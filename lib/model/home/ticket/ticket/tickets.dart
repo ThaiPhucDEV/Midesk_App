@@ -224,7 +224,6 @@ class Tickets {
       this.getTicketContact = const GetTicketContact.empty()});
 
   factory Tickets.fromRawJson(Map<String, dynamic> json) {
-    print('json tickett $json');
     return Tickets(
         firstNotify: json['first_notify'] != null
             ? FirstNotify.fromMap(json['first_notify'])

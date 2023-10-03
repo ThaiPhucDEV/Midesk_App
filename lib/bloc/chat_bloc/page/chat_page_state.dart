@@ -19,6 +19,7 @@ class ChatsPageState {
   bool isButton;
   bool idTicket;
   bool newMess;
+  String idChat;
   ChatsPageState(
       {this.chatData = const [],
       this.canLoadmore = false,
@@ -31,9 +32,10 @@ class ChatsPageState {
       this.newMess = false,
       this.fullname = '',
       this.idKey = '',
+      this.idChat = '',
       this.chatContact = const ChatContact.empty(),
       this.page = 1,
-      this.idTicket = true,
+      this.idTicket = false,
       this.status = Status.init,
       this.mess = ''});
 
@@ -48,6 +50,7 @@ class ChatsPageState {
       bool? isVisible,
       String? fullname,
       String? mess,
+      String? idChat,
       Ticketdetail? ticket,
       ChatContact? chatContact,
       int? page,
@@ -66,6 +69,7 @@ class ChatsPageState {
         newListen: newListen ?? this.newListen,
         chatContact: chatContact ?? this.chatContact,
         ticket: ticket ?? this.ticket,
+        idChat: idChat ?? this.idChat,
         idKey: idKey ?? this.idKey,
         status: status ?? this.status,
         fullname: fullname ?? this.fullname,

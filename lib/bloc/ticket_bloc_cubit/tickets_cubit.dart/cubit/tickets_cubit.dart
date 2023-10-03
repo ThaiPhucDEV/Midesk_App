@@ -87,6 +87,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     var data = User.fromJson(userMap);
     var idUser = data.data_user.agent_id;
     socket.connect();
+    socket.listenMessages((p0) {});
     socket.listenMessageTicket(
       (newData) async {
         var id = newData.first.content.assignAgent.id;

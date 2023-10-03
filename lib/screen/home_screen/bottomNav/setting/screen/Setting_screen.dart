@@ -21,6 +21,7 @@ import 'package:midesk/screen/home_screen/bottomNav/setting/screen/ChangePasswor
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/avatar_widget.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/screen/navigation/router.dart';
+import 'package:midesk/service/socket/socket_service_chat.dart';
 import 'package:midesk/utils/aes_cruypto.dart';
 import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/preference_utils.dart';
@@ -55,6 +56,7 @@ class _SettingScreenState extends State<SettingScreen> {
   void dispose() {
     // Cancel the timer
     _timer?.cancel();
+    SocketChat().dispose();
     super.dispose();
   }
 
@@ -82,8 +84,7 @@ class _SettingScreenState extends State<SettingScreen> {
     //               .add(AuthenticationLoggedOut()),
     //           print("#########################################"),
     //         });
-    BlocProvider.of<AuthenticationBloc>(context)
-                  .add(AuthenticationLoggedOut());
+    BlocProvider.of<AuthenticationBloc>(context).add(AuthenticationLoggedOut());
   }
 
   // get UniqueDevice

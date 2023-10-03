@@ -68,12 +68,14 @@ class ChatCard extends StatelessWidget {
                             ? Text(
                                 chats.name,
                                 style: TextStyle(
-                                    fontSize: SizeExtension.textSize(12.0), fontWeight: FontWeight.w400),
+                                    fontSize: SizeExtension.textSize(12.0),
+                                    fontWeight: FontWeight.w400),
                               )
                             : Text(
                                 chats.name,
                                 style: TextStyle(
-                                    fontSize:  SizeExtension.textSize(12.0), fontWeight: FontWeight.bold),
+                                    fontSize: SizeExtension.textSize(12.0),
+                                    fontWeight: FontWeight.bold),
                               ),
                         const SizedBox(height: 5),
                         Opacity(
@@ -195,7 +197,7 @@ class ChatCard extends StatelessWidget {
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 4.0, vertical: 2.0),
                                 decoration: BoxDecoration(
-                                    color: e.color.HextoColor(),
+                                    color: e.color.HexToColor(),
                                     borderRadius: const BorderRadius.all(
                                         Radius.circular(4.0))),
                                 margin: const EdgeInsets.only(right: 2.0),

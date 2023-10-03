@@ -46,10 +46,10 @@ class SocketChat {
           'array_team': "",
           'exten': 888888
         });
-        print('=========XXX=======socket connected=========XXX=======');
+        print('====socket chat connected===');
       });
     } catch (e) {
-      print('CANNOT CONNECT WITH SOCKET ' + e.toString());
+      print('CANNOT CONNECT WITH SOCKET $e');
     }
   }
 
@@ -85,7 +85,7 @@ class SocketChat {
             messages.last.name = i.name;
           }
         }
-        print('data from json socket New_message ' + messages.toString());
+        print('data from json socket New_message ' + messages.last.toString());
         onData(messages.last);
       }
     });

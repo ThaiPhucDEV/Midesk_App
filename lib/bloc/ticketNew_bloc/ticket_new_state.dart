@@ -59,50 +59,6 @@ class TicketNewState {
   //   "Thông báo",
   // ];
 
-  Map<String, dynamic> dataGiaDV = {
-    "data": [
-      {
-        "title": "Báo giá sản phẩm #102",
-        "priority": "New",
-        "category": {
-          "id": 46090,
-          "titlecate": ["Yêu cầu 01", "Yêu cầu 02", "Yêu cầu 03"]
-        },
-        "answer": HtmlEditorExampleState.dataFake, //html
-        "assignee": {"id": 13, "nameAssignee": "Tiến cọo"},
-        "tag": {"id": 370, "color": "#bcf2c5", "name": "Midesk"},
-        "label": {"id": 313, "name": "Tư vấn"},
-        "action": {"type": "public_reply_template", "value": "Báo giá"}
-      },
-      {
-        "title": "CSKH mã số 01",
-        "priority": "Urgent",
-        "category": {
-          "id": 46090,
-          "titlecate": ["CHSK1", "CHSK2", "CHSK3"]
-        },
-        "assignee": {"id": 13, "nameAssignee": "Chế anh"},
-        "answer": "Phí chăm sóc sức khỏe ",
-        "tag": {"id": 370, "color": "#69BC86", "name": "MiCXM"},
-        "label": {"id": 313, "name": "hỗ trợ"},
-        "action": {"type": "public_reply", "value": "CSKH"}
-      },
-      {
-        "title": "Tư vấn dịch vụ",
-        "priority": "Urgent",
-        "category": {
-          "id": 46090,
-          "titlecate": ["Dịch vụ 1", "Dịch vụ 2", "Dịch vụ 3"]
-        },
-        "assignee": {"id": 13, "nameAssignee": "Chế anh"},
-        "answer": "Dịch vụ micxm... ",
-        "tag": {"id": 370, "color": "#69BC86", "name": "MiCXM"},
-        "label": {"id": 313, "name": "Tư vấn"},
-        "action": {"type": "public_reply", "value": "Tư vấn nhanh cho user"}
-      },
-    ]
-  };
-
   List<Datas> macros = [];
   TicketNewState(
       {this.state = StateStatus.init,

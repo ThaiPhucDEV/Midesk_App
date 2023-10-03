@@ -48,7 +48,7 @@ class _ScreenInboxState extends State<ScreenInbox> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _cubit.fetchChats(index: 0, first: true);
+    // _cubit.fetchChats(index: 0, first: false);
   }
 
   buildSuccess(ChatState state, {int? index = -1}) {
@@ -111,6 +111,6 @@ class _ScreenInboxState extends State<ScreenInbox> {
     ).then((value) {
       _cubit.fetchChats(index: 0, first: false);
     });
-    print('idkey ${state.chats[index].id_key}');
+    print('idkeys ${state.chats[index].id_key}');
   }
 }

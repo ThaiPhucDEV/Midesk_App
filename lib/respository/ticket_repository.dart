@@ -276,7 +276,7 @@ class TicketRepository {
     }
   }
 
-  Future fetchTicketDetailCloseChat(String id) async {
+  Future<Ticketdetail> fetchTicketDetailCloseChat(String id) async {
     try {
       var rs = await api.getTicketDetailCloseChat(id);
       var data = rs['data'];

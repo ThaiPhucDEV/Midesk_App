@@ -50,7 +50,6 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       (data) {
         idTickett = data[0]['ticket_id'];
         var rs = Content.fromJson(jsonDecode(data[0]['content']));
-
         idTickett = data[0]['ticket_id'];
         if (idTickett == state.ticket.id) {
           if (idAgent == rs.createby.id) {
@@ -64,12 +63,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   getSIP(String value) async {
-    print('\n=================================================\n');
-    print(value);
     String parseData = DecryptionUtil.DecryptAES(value);
     Map<String, dynamic> decodedData = jsonDecode(parseData);
-    print('\n=================================================\n');
-
     print(parseData);
     print(decodedData['d']);
     String sipProxy = decodedData['pr'];

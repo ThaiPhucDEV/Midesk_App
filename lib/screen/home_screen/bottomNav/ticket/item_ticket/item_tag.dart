@@ -51,7 +51,7 @@ class ItemTag extends StatelessWidget {
     var cubitt = BlocProvider.of<TicketDetailCubit>(context);
     return InputChip(
       deleteIconColor: kWhiteColor,
-      backgroundColor: color.HextoColor(),
+      backgroundColor: color.HexToColor(),
       labelPadding: EdgeInsets.zero,
       onDeleted: isDeleted == 0
           ? () {

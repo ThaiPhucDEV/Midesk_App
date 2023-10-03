@@ -900,7 +900,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
             decoration: BoxDecoration(
               color: isTag == false
                   ? buildColor(context, color)
-                  : state.colorTag.HextoColor(),
+                  : state.colorTag.HexToColor(),
               borderRadius: BorderRadius.circular(15),
             ),
             child: Row(
@@ -1068,7 +1068,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               child: Container(
                 decoration: BoxDecoration(
                   borderRadius: const BorderRadius.all(Radius.circular(15.0)),
-                  color: '#F4F4F4'.HextoColor(),
+                  color: '#F4F4F4'.HexToColor(),
                 ),
 
                 //  padding: EdgeInsets.all(15.0),   padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
@@ -1133,7 +1133,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                           data[index]['fullname'] ??
                                               "null name",
                                           style: TextStyle(
-                                            color: '#69BC86'.HextoColor(),
+                                            color: '#69BC86'.HexToColor(),
                                             fontSize: 16.0,
                                           ),
                                           maxLines: 2,
@@ -1965,7 +1965,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                     children: [
                       Text(item.name),
                       Container(
-                        color: item.color.toString().HextoColor(),
+                        color: item.color.toString().HexToColor(),
                         height: 20.0,
                         width: 20.0,
                       )

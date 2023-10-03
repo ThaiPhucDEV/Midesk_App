@@ -4,6 +4,7 @@ import 'package:bloc/bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/respository/chat_respository.dart';
+import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 import '../../../model/chat/MessageDetail.dart';
 import '../../../model/home/ticket/ticket/ticket_model.dart';
@@ -17,7 +18,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   bool data = false;
 
   final ChatRepository _chatPageRepository;
-  TicketRepository? ticketRepo;
+  final TicketRepository ticketRepo;
   ChatPageCubit(this._socket, this._chatPageRepository, this.ticketRepo)
       : super(ChatsPageState()) {
     //initSocket
@@ -98,42 +99,54 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   }
 
   Future fetchTicketClose({required String id}) async {
-    await ticketRepo?.fetchTicketDetailCloseChat(id).then((value) {
-      emit(state.copyWith(ticket: value));
+    await ticketRepo.fetchTicketDetailCloseChat(id).then((value) {
+      emit(state.copyWith(
+          ticket: value, status: Status.success, idTicket: true));
     }).onError((String error, stackTrace) {
       emit(state.copyWith(idTicket: false));
     });
   }
 
-  Future initData(String id, String id2) async {
-    Future.wait([fetchData(id: id), fetchTicketClose(id: id2)]);
+  Future initData(String id) async {
+    Future.wait([fetchData(id: id)]);
   }
 
   Future fetchData({required String id, bool refresh = false}) async {
     emit(state.copyWith(status: Status.loading));
+    // IsarService().getDetailChat().then((value) {
+    //   // var newData = ResponseMessage.fromJson(value);
+    //   emit(state.copyWith(
+    //       status: Status.success,
+    //       // chatContact: newData.data.chatContact,
+    //       chatData: [value]));
+    // });
     await _chatPageRepository.fetchingMessage(1, id).then((value) {
-      var newData = value.data;
-      if (newData.to < 10 || newData.total <= 10) {
+      var newData = ResponseMessage.fromJson(value);
+      if (newData.data.to < 10 || newData.data.total <= 10) {
         emit(state.copyWith(canLoadmore: false));
       }
+      value['data']['id_chat'] is int
+          ? state.idChat = '${value['data']['id_chat']}'
+          : '';
+      fetchTicketClose(id: state.idChat);
       emit(state.copyWith(
           status: Status.success,
-          chatContact: newData.chatContact,
-          chatData: newData.chatData.data));
+          chatContact: newData.data.chatContact,
+          chatData: newData.data.chatData.data));
     }).onError((String error, stackTrace) {
       print(stackTrace);
       emit(state.copyWith(status: Status.failure, mess: error));
     });
   }
 
-  Future fetchDataLoadMore({required int id, bool refresh = false}) async {
+  Future fetchDetailLoadMore({required int id, bool refresh = false}) async {
     emit(state.copyWith(page: state.page + 1));
     await _chatPageRepository.fetchingMessage(state.page, '$id').then((value) {
-      var newData = value.data.chatData.data;
+      var newData = ResponseMessage.fromJson(value);
       var oldData = state.chatData;
-      oldData.addAll(newData);
-      int to = value.data.to;
-      int total = value.data.total;
+      oldData.addAll(newData.data.chatData.data);
+      int to = newData.data.to;
+      int total = newData.data.total;
       emit(state.copyWith(status: Status.success, chatData: oldData));
       if (to == total) {
         emit(state.copyWith(canLoadmore: false));
@@ -146,45 +159,3 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     });
   }
 }
-
-/** 
- int page = 1;
-  var oldChats = <ChatMessage>[];
-  void loadPosts({bool refresh = false}) async {
-    if (state is ChatLoading) return;
-
-    final currentState = state;
-
-    if (currentState is ChatLoaded) {
-      oldChats = currentState.chats;
-    }
-
-    if (refresh == true) {
-      page = 1;
-      emit(ChatLoading(oldChats, isFirstFetch: page == 1));
-      try {
-        ChatRepository().fetchingChat(page).then((newPosts) {
-          page++;
-          emit(ChatLoaded(newPosts.data));
-        });
-      } catch (e) {
-        print("Loading Failure + $e");
-        emit(ChatFailure([]));
-      }
-    } else {
-      emit(ChatLoading(oldChats, isFirstFetch: page == 1));
-      try {
-        ChatRepository().fetchingChat(page).then((newPosts) {
-          page++;
-          final chats = (state as ChatLoading).oldChat;
-          chats.addAll(newPosts.data);
-          emit(ChatLoaded(chats));
-        });
-      } catch (e) {
-        print("Loading Failure + $e");
-        emit(ChatFailure([]));
-      }
-    }
-  }
-
-*/

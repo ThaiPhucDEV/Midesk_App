@@ -187,7 +187,7 @@ class _ProfilePageState extends State<ProfilePage> {
         .map<Widget>((e) => Padding(
               padding:
                   const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
-              child: itemRelation(e.name, e.color.HextoColor()),
+              child: itemRelation(e.name, e.color.HexToColor()),
             ))
         .toList();
 
@@ -302,7 +302,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     padding: const EdgeInsets.symmetric(
                         vertical: 2.0, horizontal: 3.0),
                     child: itemRelation(widget.contact.relation.title,
-                        widget.contact.relation.color.HextoColor()),
+                        widget.contact.relation.color.HexToColor()),
                   )),
         // Column(
         //     children: [...relation],

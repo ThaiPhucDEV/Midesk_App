@@ -2,10 +2,12 @@
 
 import 'dart:convert';
 
+import 'package:isar/isar.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 
 import '../home/contacts/contact.dart';
 import '../home/ticket/ticket/tags.dart';
+part 'MessageDetail.g.dart';
 
 class ResponseMessage {
   final Data data;
@@ -23,25 +25,25 @@ class ResponseMessage {
   }
 }
 
-//class parent
+@Collection()
 class BaseMessenger {
-  final String channel;
-  final String message;
-  final int groupid;
-  final String pageId;
-  final String keyId;
-  final String idKey;
-  final int userId;
-  final String createdBy;
-  final int id;
-  final int reply;
-  final int replyby;
-  final dynamic name;
-  final String item;
-  final int datecreate;
-  final String avatar;
-  final String sender;
-  const BaseMessenger.empty(
+  String channel;
+  String message;
+  int groupid;
+  String pageId;
+  String keyId;
+  String idKey;
+  int userId;
+  String createdBy;
+  Id id;
+  int reply;
+  int replyby;
+  String name;
+  String item;
+  int datecreate;
+  String avatar;
+  String sender;
+  BaseMessenger.empty(
       {this.channel = '',
       this.message = '',
       this.item = '',
@@ -52,7 +54,7 @@ class BaseMessenger {
       this.reply = 0,
       this.replyby = 0,
       this.id = 0,
-      this.name = 0,
+      this.name = '',
       this.pageId = '',
       this.sender = '',
       this.keyId = '',
@@ -122,7 +124,7 @@ class ZaloMessenger extends BaseMessenger {
         // avatar: json['avatar'] ??
         avatar: json['avatar'] ??
             json['zalo_avatar'] ??
-            "" ??
+            // "" ??
             'https://dev2022.midesk.vn/upload/images/userthumb/no_user_photo-v1.jpg',
         channel: json['channel'] ?? '',
         message: json['message'] ?? '',
@@ -523,7 +525,7 @@ class Company {
 
   factory Company.fromRawJson(Map<dynamic, dynamic> jsonData) {
     return Company(
-        fullname: jsonData['fullname'],
+        fullname: jsonData['fullname'] ?? "",
         phone: jsonData['phone'] ?? "",
         email: jsonData['email'] ?? "");
   }

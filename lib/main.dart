@@ -57,7 +57,6 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 }
 
 Future main() async {
-
   debugPaintSizeEnabled = false;
   WidgetsFlutterBinding.ensureInitialized();
   NavigationService().setupLocator();
@@ -153,6 +152,9 @@ class _MyAppState extends State<MyApp> {
           ),
           child: const HomeScreen(),
         ),
+        BlocProvider<ChatCubit>(
+            create: (context) => ChatCubit(SocketChat()),
+            child: TicketScreen()),
         BlocProvider<CloseChatCubit>(
           create: (context) => CloseChatCubit(TicketRepository()),
           child: ScreenCloseChat(),

@@ -52,21 +52,6 @@ class DataMessage {
 }
 
 @collection
-class TimeStampChat {
-  int timestamp;
-  final Id id;
-  TimeStampChat({this.timestamp = 0, this.id = -1});
-  TimeStampChat.empty({this.timestamp = 0, this.id = -1});
-
-  factory TimeStampChat.fromRawJson(Map<String, dynamic> jsonData) {
-    return TimeStampChat(timestamp: jsonData['lasted_timestamp'] ?? 0);
-  }
-
-  @override
-  String toString() => 'TimeStampChat(timestamp: $timestamp, id: $id)';
-}
-
-@collection
 class ChatMessage {
   bool seen;
   int id;
@@ -92,7 +77,7 @@ class ChatMessage {
   ChatMessage.empty(
       {this.id = -1,
       this.seen = false,
-      this.flag = -1,
+      this.flag = 0,
       this.groupid = 0,
       this.name = '',
       this.message = '',
@@ -110,7 +95,7 @@ class ChatMessage {
   ChatMessage(
       {this.id = -1,
       this.seen = false,
-      this.flag = -1,
+      this.flag = 0,
       this.groupid = 0,
       this.name = '',
       this.typeChat = '',
@@ -145,7 +130,7 @@ class ChatMessage {
         seen: jsonData['seen'] ?? false,
         groupid: jsonData['groupid'] ?? 0,
         name: jsonData['name'] ?? "",
-        flag: jsonData['flag'] ?? -1,
+        flag: jsonData['flag'] ?? 0,
         typeChat: jsonData['type_chat'] ?? '',
         message: jsonData['message'] ?? "",
         datecreate: jsonData['datecreate'] ?? 0,
@@ -160,10 +145,12 @@ class ChatMessage {
         channel: jsonData['channel'] ?? "",
         id_channel: jsonData['id_channel'] ?? jsonData['key_id'] ?? "",
         id_page: jsonData['id_page'] ?? "",
-        id_key: jsonData['key_id'] ??
-            jsonData['id_key'] ??
-            jsonData['id_channel'] ??
-            "",
+        id_key: jsonData['type'] != 'comment'
+            ? jsonData['key_id'] ??
+                jsonData['id_key'] ??
+                jsonData['id_channel'] ??
+                ""
+            : jsonData['id'].toString(),
         avatar: jsonData['link'] ?? "assets/images/userunknow.png",
         assign_name:
             jsonData['assign_name'] == null ? "" : (jsonData['assign_name']));
