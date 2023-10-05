@@ -297,15 +297,19 @@ class ChatPageChild extends State<ChatPage> {
               )),
               BlocProvider.value(
                 value: _cubit,
-                child: ChatTextInput(
-                  onChatSubmitted: (value) {
-                    print('submit on chat page');
-                    print(value);
-                    if (value != null && value.isNotEmpty) {
-                      _cubit.sendMessage(widget.chats, value);
-                    }
-                  },
-                  chats: widget.chats,
+                child: Container(
+                  color: Colors.white,
+                  padding: const EdgeInsets.only(bottom: 30),
+                  child: ChatTextInput(
+                    onChatSubmitted: (value) {
+                      print('submit on chat page');
+                      print(value);
+                      if (value != null && value.isNotEmpty) {
+                        _cubit.sendMessage(widget.chats, value);
+                      }
+                    },
+                    chats: widget.chats,
+                  ),
                 ),
               ),
             ],

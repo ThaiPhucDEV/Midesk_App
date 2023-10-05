@@ -10,6 +10,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/bloc/call/bloc_call.dart';
+import 'package:midesk/bloc/call/bloc_call_event.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/libs/src_action_sheets/bottom_sheet_action.dart';
@@ -1656,10 +1658,10 @@ class _ScreenProfileState extends State<ScreenProfile> {
     } else if (MifoneSdkFlutter.instance
         .getRegisteredState()
         .contains("RegistrationStateEnum.REGISTERED")) {
-      MifoneSdkFlutter.instance.makeCall(phone); // 0768673001 // 0938790617
+       MifoneSdkFlutter.instance.makeCall(phone); // 0768673001 // 0938790617
       Navigator.push(
           context,
-          CupertinoPageRoute(
+          MaterialPageRoute(
             builder: (context) => CallScreenWidget(phone),
           ));
     }

@@ -22,7 +22,7 @@ class AppEnvironment {
     if (kReleaseMode) {
       return url_dev;
     } else {
-      return url;
+      return url_dev;
     }
   }
 

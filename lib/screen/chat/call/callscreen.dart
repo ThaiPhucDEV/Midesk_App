@@ -6,6 +6,7 @@ import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/service/call_service.dart';
 import 'package:midesk/service/context_service.dart';
+import 'package:midesk/service/service_location.dart';
 import 'package:midesk/theme/toast.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import 'widgets/action_button.dart';
@@ -211,9 +212,9 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
             check == 'CallStateEnum.FAILED') {
           _backToDialPad();
         } else if (check == "CallStateEnum.STREAM") {
-          updateCallState(CallStateEnum.STREAM);
+          //updateCallState(CallStateEnum.STREAM);
         } else if (check == "CallStateEnum.PROGRESS") {
-          updateCallState(CallStateEnum.PROGRESS);
+          //updateCallState(CallStateEnum.PROGRESS);
         }
       },
     );
@@ -223,6 +224,8 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
     isCheckEnableButton = false;
     timer.cancel();
     Navigator.of(context).maybePop(true);
+    locator<NavigationService>().navigatorKey.currentState!.popUntil((route) =>  route.isFirst);
+    //navigatorKey.currentState?.popUntil((route) => route.isFirst);
     MifoneSdkFlutter.instance.clean();
   }
 

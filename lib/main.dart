@@ -9,7 +9,7 @@ import 'package:midesk/AppLifecycleObserver.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/auth_bloc/auth_state.dart';
-import 'package:midesk/bloc/call/call_bloc.dart';
+import 'package:midesk/bloc/call/bloc_call.dart';
 import 'package:midesk/bloc/contact_bloc/contact_new/contact_new_cubit.dart';
 import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
 import 'package:midesk/bloc/setting_bloc/cubit/setting_cubit.dart';
@@ -166,10 +166,6 @@ class _MyAppState extends State<MyApp> {
         BlocProvider<NotificationCubit>(
           create: (context) => NotificationCubit(notifiRepo, socketChat),
           child: const HomeScreen(),
-        ), 
-        BlocProvider<CallDartBloc>(
-          create: (context) => CallDartBloc(),
-          child:  CallScreenWidget(''),
         ), 
       ],
       child: MaterialApp(
