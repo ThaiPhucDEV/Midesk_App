@@ -1,13 +1,16 @@
 // ignore_for_file: avoid_init_to_null
 
 import 'dart:convert';
+import 'dart:developer';
 
 import 'package:isar/isar.dart';
+
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
 
 import '../home/contacts/contact.dart';
 import '../home/ticket/ticket/tags.dart';
+
 part 'MessageDetail.g.dart';
 
 class ResponseMessage {
@@ -24,6 +27,9 @@ class ResponseMessage {
   Map<String, dynamic> toJson() {
     return {"data": data};
   }
+
+  @override
+  String toString() => 'ResponseMessage(data: $data)';
 }
 
 @Collection()
@@ -451,7 +457,7 @@ class ChatData {
     jsonData.forEach((e) {
       e as List;
       print('chat data from json');
-      print(e);
+      log(e.toString());
       final messages = e.map((data) => BaseMessenger.fromJson(data)).toList();
 
       data.add(messages);
@@ -459,6 +465,9 @@ class ChatData {
 
     return ChatData(data: data);
   }
+
+  @override
+  String toString() => 'ChatData(data: $data)';
 }
 
 // ===================================================

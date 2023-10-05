@@ -67,7 +67,7 @@ class ChatPageChild extends State<ChatPage> {
     super.initState();
     _cubit = context.read<ChatPageCubit>();
     _cubit.chatId = widget.chats.id;
-    _cubit.initData(widget.chats.id_key.toString());
+    _cubit.initData(widget.chats.id_key);
     scrollController.addListener(setupScrollController);
     _cubit.changeIdKey(widget.idKey);
     // _cubit.fetchTicketClose(id: widget.chats.id.toString());
@@ -83,7 +83,7 @@ class ChatPageChild extends State<ChatPage> {
   void setupScrollController() {
     if (scrollController.position.pixels ==
         scrollController.position.maxScrollExtent) {
-      _cubit.fetchDetailLoadMore(id: widget.chats.id);
+      _cubit.fetchDetailLoadMore(id: widget.idKey);
     }
   }
 
@@ -237,11 +237,13 @@ class ChatPageChild extends State<ChatPage> {
                           // ),
                           Align(
                             alignment: Alignment.center,
-                            child: Text(
-                              DateCommon.dateTime(item.first.datecreate)
-                                  .toString(),
-                              style: const TextStyle(fontSize: 10),
-                            ),
+                            child: item.isNotEmpty
+                                ? Text(
+                                    DateCommon.dateTime(item.first.datecreate)
+                                        .toString(),
+                                    style: const TextStyle(fontSize: 10),
+                                  )
+                                : const Text(''),
                           ),
                         ],
                         (state.canLoadmore == true)
@@ -322,13 +324,6 @@ class ChatPageChild extends State<ChatPage> {
         child: ItemLoading(),
       ),
     );
-  }
-
-  bool get _isBottom {
-    if (!scrollController.hasClients) return false;
-    final maxScroll = scrollController.position.maxScrollExtent;
-    final currentScroll = scrollController.offset;
-    return currentScroll >= (maxScroll * 0.9);
   }
 
   AppBar buildAppBar(BuildContext context, ChatsPageState state) {

@@ -59,6 +59,9 @@ class IsarService<T> {
       //     value.chatMessages.putSync(data);
       //   });
       // }
+
+      // IsarService().checkTime();
+
       value.writeTxnSync(() => value.chatMessages.putSync(data));
       print('DATA DUOC SAVE ==>' + data.toString());
     });
@@ -200,21 +203,18 @@ class IsarService<T> {
     });
   }
 
-  Future<List<BaseMessenger>> getDetailChat() async {
+  Future<List<BaseMessenger>> getDetailChat(String id) async {
     return await openDB().then((isar) async {
-      var ss = await isar.baseMessengers
+      List<BaseMessenger> data = await isar.baseMessengers
           .filter()
-          .senderEqualTo('3613079250380768467')
+          .idKeyEqualTo(id)
+          .sortByDatecreateDesc()
           .findAll();
-      log('data 1 ' + ss.toString());
-      return await isar.baseMessengers
-          .filter()
-          .senderEqualTo('3613079250380768467')
-          .findAll();
+      return data;
     });
   }
 
-  Future checkTime(String condition) async {
+  Future checkTime() async {
     final isar = await openDB();
     var dataChat = isar.chatMessages;
 
@@ -224,10 +224,27 @@ class IsarService<T> {
           .subtract(const Duration(days: 30))
           .millisecondsSinceEpoch;
       int newTime = (timeInput / 1000).floor(); //convert short time
-      dataChat
+      return dataChat.where().filter().datecreateLessThan(newTime).deleteAll();
+    });
+    // return dataChat.where().sortByDatecreateDesc().findAll();
+  }
+
+  Future checkTimeSolved() async {
+    final isar = await openDB();
+    var dataChat = isar.chatMessages;
+
+    // isar.chatMessages.where().deleteAll();
+    isar.writeTxn(() async {
+      int timeInput = DateTime.now()
+          .subtract(const Duration(days: 30))
+          .millisecondsSinceEpoch;
+      int newTime = (timeInput / 1000).floor(); //convert short time
+      return dataChat
           .where()
           .filter()
-          .typeContains(condition)
+          .flagEqualTo(1)
+          .and()
+          .groupidEqualTo(2)
           .datecreateLessThan(newTime)
           .deleteAll();
     });
@@ -262,7 +279,7 @@ class IsarService<T> {
     });
   }
 
-  Future<List<ChatMessage>> getAllChatFromInbox(String condition) async {
+  Future<List<ChatMessage>> getAllChatFromsInbox(String condition) async {
     return await openDB().then((isar) {
       var data = isar.chatMessages;
       return data
@@ -283,6 +300,7 @@ class IsarService<T> {
       return data
           .filter()
           .typeContains(condition)
+          .and()
           .flagEqualTo(0)
           .and()
           .groupidEqualTo(2)

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 
 import 'package:bloc/bloc.dart';
 import 'package:image_picker/image_picker.dart';
@@ -113,37 +114,42 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
 
   Future fetchData({required String id, bool refresh = false}) async {
     emit(state.copyWith(status: Status.loading));
-    // IsarService().getDetailChat().then((value) {
-    //   // var newData = ResponseMessage.fromJson(value);
+    // IsarService().getDetailChat(id).then((value) {
     //   emit(state.copyWith(
     //       status: Status.success,
     //       // chatContact: newData.data.chatContact,
     //       chatData: [value]));
     // });
-    await _chatPageRepository.fetchingMessage(1, id).then((value) {
-      var newData = ResponseMessage.fromJson(value);
-      if (newData.data.to < 10 || newData.data.total <= 10) {
-        emit(state.copyWith(canLoadmore: false));
-      }
-      // value['data']['id_chat'] is int
-      //     ? state.idChat = '${value['data']['id_chat']}'
-      //     : '';
-      print('ID_CHAT ${newData.data.idChat}');
-      fetchTicketClose(id: '${newData.data.idChat}');
-      emit(state.copyWith(
-          data: newData.data,
-          status: Status.success,
-          chatContact: newData.data.chatContact,
-          chatData: newData.data.chatData.data));
-    }).onError((String error, stackTrace) {
-      print(stackTrace);
-      emit(state.copyWith(status: Status.failure, mess: error));
-    });
+    // await _chatPageRepository.fetchingMessage(1, id).then((value) {
+    //   var newData = ResponseMessage.fromJson(value);
+    //   if (newData.data.to < 10 || newData.data.total <= 10) {
+    //     emit(state.copyWith(canLoadmore: false));
+    //   }
+    //   // value['data']['id_chat'] is int
+    //   //     ? state.idChat = '${value['data']['id_chat']}'
+    //   //     : '';
+    //   log('ID_CHAT ${newData.data}');
+    //   fetchTicketClose(id: '${newData.data.idChat}');
+    //   emit(state.copyWith(
+    //       data: newData.data,
+    //       status: Status.success,
+    //       chatContact: newData.data.chatContact,
+    //       chatData: newData.data.chatData.data));
+    // }).onError((String error, stackTrace) {
+    //   print(stackTrace);
+    //   emit(state.copyWith(status: Status.failure, mess: error));
+    // });
   }
 
-  Future fetchDetailLoadMore({required int id, bool refresh = false}) async {
+  Future fetchDetailLoadMore({required String id, bool refresh = false}) async {
+    await IsarService().getDetailChat(id).then((value) {
+      if (value.isNotEmpty) {
+        emit(state.copyWith(status: Status.success, chatData: [value]));
+      }
+    });
+
     emit(state.copyWith(page: state.page + 1));
-    await _chatPageRepository.fetchingMessage(state.page, '$id').then((value) {
+    await _chatPageRepository.fetchingMessage(state.page, id).then((value) {
       var newData = ResponseMessage.fromJson(value);
       var oldData = state.chatData;
       oldData.addAll(newData.data.chatData.data);

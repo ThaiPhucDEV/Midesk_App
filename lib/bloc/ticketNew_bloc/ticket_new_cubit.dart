@@ -45,16 +45,17 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   }
 
   changeEdittingAnswer(String data, String dataType) {
+    if (dataType.contains('public_reply_template')) {
+      emit(state.copyWith(isAnswerText: false));
+    } else {
+      emit(state.copyWith(isAnswerText: true));
+    }
+    print('isAnswerText ${state.isAnswerText}');
     for (var i in state.macros) {
       if (i.action.value == data) {
         return i.answer;
       }
       emit(state.copyWith(isSend: true));
-    }
-    if (dataType.contains('public_reply')) {
-      state.isAnswerText = true;
-    } else {
-      state.isAnswerText = false;
     }
   }
 

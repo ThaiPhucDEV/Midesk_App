@@ -130,7 +130,7 @@ class ChatCubit extends Cubit<ChatState> {
     int page = 1;
     emit(state.copyWith(page: 1));
     if (index == 0) {
-      IsarService().getAllChatFromInbox('inbox').then((value) async {
+      IsarService().getAllChatFromType('inbox').then((value) async {
         print('lengthh ' + value.length.toString());
         if (value.isNotEmpty) {
           if (first == true) {
