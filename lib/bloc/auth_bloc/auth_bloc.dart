@@ -67,27 +67,31 @@ class AuthenticationBloc
             .getRegisteredState()
             .contains("RegistrationStateEnum.UNREGISTERED"))) {
       prefs.remove('token');
-      prefsMode.remove("profile");
+      prefs.remove("profile");
       MifoneSdkFlutter.instance.handleUnregistered();
-      prefsMode.remove("key-sip");
+      prefs.remove("key-sip");
     } else {
       prefs.remove('token');
-      prefsMode.remove("profile");
-      prefsMode.remove("key-sip");
+      prefs.remove("profile");
+      prefs.remove("key-sip");
     }
-    removeAllKey();
+    removeKeys();
     emit(state.copyWith(page: AuthenticationPage.login));
   }
 
-  void removeAllKey() async {
-    SharedPreferences prefsMode = await PreferenceUtils.init();
-    prefsMode.remove('RegisterFailed');
-    prefsMode.remove('isTurnOn');
-    prefsMode.remove('titleTicketPin');
-    prefsMode.remove('idTicketPin');
-    prefsMode.remove('ticketId');
-    prefsMode.remove('showPin');
-    prefsMode.remove('deleteTicket');
+  void removeKeys() async {
+    SharedPreferences pref = await SharedPreferences.getInstance();
+    pref.remove('RegisterFailed');
+    pref.remove('isTurnOn');
+    pref.remove('titleTicketPin');
+    pref.remove('idTicketPin');
+    pref.remove('ticketId');
+    pref.remove('showPin');
+    pref.remove('deleteTicket');
+    pref.remove('page0');
+    pref.remove('page1');
+    pref.remove('page2');
+    pref.remove('page3');
   }
 
   void saveToken(

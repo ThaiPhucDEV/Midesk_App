@@ -17,8 +17,11 @@ import 'package:midesk/screen/chat/views/widget/component/screenComment.dart';
 import 'package:midesk/screen/chat/views/widget/component/screenInbox.dart';
 import 'package:midesk/screen/chat/views/widget/component/screenLiveChat.dart';
 import 'package:midesk/screen/chat/views/widget/component/screenSolved.dart';
+import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/theme/image.dart';
+import 'package:midesk/utils/preference_utils.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../components/text_customize.dart';
 import '../../libs/widgets/empty_data_widget.dart';
@@ -68,6 +71,7 @@ class _ChatsScreenState extends State<ChatsScreen>
     super.initState();
     _cubit = context.read<ChatCubit>();
     // _cubit.deleteAll();
+    PreferenceUtils.setBool('firstLoadMore', false);
     _cubit.fetchChats(index: 0, first: true);
     _controller = TextEditingController();
     widget.scrollController?.addListener(setupScrollController);
@@ -178,6 +182,18 @@ class _ChatsScreenState extends State<ChatsScreen>
               ),
             ]),
           ])),
+          floatingActionButton: FloatingActionButton(
+            onPressed: () {
+              SharedPreferences.getInstance().then((value) {
+                value.remove('page1');
+                value.remove('page2');
+                value.remove('page3');
+                value.remove('page0');
+              });
+              IsarService().deleteAll();
+            },
+            child: Text('a'),
+          ),
           // floatingActionButton: SpeedDial(
           //   // visible: authorize.IsView(
           //   //     'dashboard_cskh'), // Check isView not show floating

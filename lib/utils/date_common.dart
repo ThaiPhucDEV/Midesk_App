@@ -154,7 +154,7 @@ class DateCommon {
 
   static dateTime(int data) {
     DateTime date = DateTime.fromMillisecondsSinceEpoch(data * 1000);
-    String formattedDate = DateFormat('HH:mm:ss M/d/yyyy').format(date);
+    String formattedDate = DateFormat('HH:mm:ss d/M/yyyy').format(date);
     return formattedDate;
   }
 

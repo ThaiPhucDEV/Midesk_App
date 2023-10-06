@@ -15,6 +15,7 @@ class ChatState {
   final StateStatus status;
   bool canLoadmore;
   bool firstLChat;
+  bool firstInbox;
   bool firstSolved;
   bool firstComment;
   int page;
@@ -40,6 +41,7 @@ class ChatState {
     this.firstComment = false,
     this.firstSolved = false,
     this.firstLChat = false,
+    this.firstInbox = false,
     this.status = StateStatus.init,
   });
   ChatState copyWith(
@@ -55,6 +57,7 @@ class ChatState {
       int? timestamp,
       bool? firstLChat,
       bool? firstComment,
+      bool? firstInbox,
       bool? firstSolved,
       StateStatus? status,
       bool? canLoadmore}) {
@@ -69,6 +72,7 @@ class ChatState {
       mess: mess ?? this.mess,
       pageLiveChat: pageLiveChat ?? this.pageLiveChat,
       pageSolved: pageSolved ?? this.pageSolved,
+      firstInbox: firstInbox ?? this.firstInbox,
       pageInbox: pageInbox ?? this.pageInbox,
       pageComment: pageComment ?? this.pageComment,
       firstSolved: firstSolved ?? this.firstSolved,

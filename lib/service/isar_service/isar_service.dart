@@ -60,7 +60,7 @@ class IsarService<T> {
       //   });
       // }
 
-      // IsarService().checkTime();
+      IsarService().checkTime();
 
       value.writeTxnSync(() => value.chatMessages.putSync(data));
       print('DATA DUOC SAVE ==>' + data.toString());
@@ -217,7 +217,6 @@ class IsarService<T> {
   Future checkTime() async {
     final isar = await openDB();
     var dataChat = isar.chatMessages;
-
     // isar.chatMessages.where().deleteAll();
     isar.writeTxn(() async {
       int timeInput = DateTime.now()
@@ -309,7 +308,7 @@ class IsarService<T> {
     });
   }
 
-  Future<List<ChatMessage>> getAllChatFromChannel(String condition) async {
+  Future<List<ChatMessage>> getAllChatFromChannel() async {
     return await openDB().then((isar) {
       var data = isar.chatMessages;
       return data

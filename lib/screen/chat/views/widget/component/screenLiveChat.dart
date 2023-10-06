@@ -48,7 +48,7 @@ class _ScreenLiveChatState extends State<ScreenLiveChat> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _cubit.fetchChats(index: 2);
+    // _cubit.fetchChats(index: 2);
   }
 
   buildSuccess(ChatState state, {int? index = -1}) {

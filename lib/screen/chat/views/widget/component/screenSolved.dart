@@ -46,7 +46,7 @@ class _ScreenSolvedState extends State<ScreenSolved> {
   void initState() {
     super.initState();
     _cubit = context.read<ChatCubit>();
-    _cubit.fetchChats(index: 3);
+    // _cubit.fetchChats(index: 3);
   }
 
   buildSuccess(ChatState state, {int? index = -1}) {

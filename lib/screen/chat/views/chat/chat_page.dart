@@ -239,8 +239,7 @@ class ChatPageChild extends State<ChatPage> {
                             alignment: Alignment.center,
                             child: item.isNotEmpty
                                 ? Text(
-                                    DateCommon.dateTime(item.first.datecreate)
-                                        .toString(),
+                                    '${DateCommon.dateTime(item.first.datecreate)}',
                                     style: const TextStyle(fontSize: 10),
                                   )
                                 : const Text(''),
