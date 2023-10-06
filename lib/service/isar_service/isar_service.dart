@@ -60,9 +60,8 @@ class IsarService<T> {
       //   });
       // }
 
-      IsarService().checkTime();
-
       value.writeTxnSync(() => value.chatMessages.putSync(data));
+      IsarService().checkTime();
       print('DATA DUOC SAVE ==>' + data.toString());
     });
 
@@ -313,9 +312,7 @@ class IsarService<T> {
       var data = isar.chatMessages;
       return data
           .filter()
-          .channelEqualTo('chat')
-          .and()
-          .flagEqualTo(0)
+          .channelContains("chat")
           .sortByDatecreateDesc()
           .findAll();
     });

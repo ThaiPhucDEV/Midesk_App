@@ -54,8 +54,7 @@ class DataMessage {
 @collection
 class ChatMessage {
   bool seen;
-  int id;
-  //   List<Tags> tag;
+  int id; 
   int groupid;
   String name;
   String message;

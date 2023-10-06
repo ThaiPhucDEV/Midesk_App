@@ -249,7 +249,7 @@ class ChatCubit extends Cubit<ChatState> {
     IsarService().getAllChatFromChannel().then((value) async {
       if (value.isNotEmpty) {
         emit(state.copyWith(status: StateStatus.loadingShadow));
-        log('when not first Channel $value');
+        log('when not first getAllChatFromChannel $value');
         emit(state.copyWith(
             chats: value, status: StateStatus.loaded, canLoadmore: false));
       } else if (value.isEmpty) {
