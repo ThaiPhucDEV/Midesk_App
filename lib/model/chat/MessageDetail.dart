@@ -429,12 +429,12 @@ class ChatContact {
 }
 
 class ChatData {
-  final List<List<BaseMessenger>> data;
+  final List<ChatDataChild> data;
 
   const ChatData({required this.data});
   const ChatData.empty({this.data = const []});
   ChatData copyWith({
-    List<List<BaseMessenger>>? data,
+    List<ChatDataChild>? data,
   }) {
     return ChatData(
       data: data ?? this.data,
@@ -452,22 +452,42 @@ class ChatData {
   factory ChatData.fromRawJson(dynamic jsonData) {
     //List<List> jsonData
     jsonData as List<dynamic>;
-    List<List<BaseMessenger>> data = [];
+    List<ChatDataChild> data = [];
 
-    jsonData.forEach((e) {
+    for (var e in jsonData) {
       e as List;
       print('chat data from json');
       log(e.toString());
-      final messages = e.map((data) => BaseMessenger.fromJson(data)).toList();
-
+      // final messages =
+      //     e.map((data) => ChatDataChild.fromRawJson(data)).toList();
+      final messages = ChatDataChild.fromRawJson(e);
       data.add(messages);
-    });
+    }
 
     return ChatData(data: data);
   }
 
   @override
   String toString() => 'ChatData(data: $data)';
+}
+
+class ChatDataChild {
+  final List<BaseMessenger> data;
+
+  const ChatDataChild({required this.data});
+  const ChatDataChild.empty({this.data = const []});
+  ChatDataChild copyWith({List<BaseMessenger>? data}) {
+    return ChatDataChild(data: data ?? this.data);
+  }
+
+  factory ChatDataChild.fromRawJson(dynamic jsonData) {
+    return ChatDataChild(
+        data:
+            (jsonData as List).map((e) => BaseMessenger.fromJson(e)).toList());
+  }
+
+  @override
+  String toString() => 'ChatDataChild(data: $data)';
 }
 
 // ===================================================

@@ -150,8 +150,8 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     //     ]));
     //   }
     // });
-    var dataInput = state.chatData.last.last;
-    print('LAST DATA CHAT $dataInput');
+    // var dataInput = state.chatData.last.last;
+    // print('LAST DATA CHAT $dataInput');
     emit(state.copyWith(page: state.page + 1));
     await _chatPageRepository.fetchingMessage(state.page, id).then((value) {
       var newData = ResponseMessage.fromJson(value);

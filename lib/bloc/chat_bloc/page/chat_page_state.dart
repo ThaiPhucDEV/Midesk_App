@@ -3,7 +3,7 @@ part of 'chat_page_cubit.dart';
 enum Status { init, loading, success, failure }
 
 class ChatsPageState {
-  List<List<BaseMessenger>> chatData;
+  List<ChatDataChild> chatData;
   List<BaseMessenger> newListen;
   ChatContact chatContact;
   bool typing;
@@ -42,7 +42,7 @@ class ChatsPageState {
       this.mess = ''});
 
   ChatsPageState copyWith(
-      {List<List<BaseMessenger>>? chatData,
+      {List<ChatDataChild>? chatData,
       List<BaseMessenger>? newListen,
       bool? typing,
       List<XFile>? imageList,

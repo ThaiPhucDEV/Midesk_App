@@ -54,7 +54,7 @@ class ChatPage extends StatefulWidget {
 
 class ChatPageChild extends State<ChatPage> {
   late ChatPageCubit _cubit;
-  List<List<BaseMessenger>> messageChat = [];
+  List<ChatDataChild> messageChat = [];
   String? receivedMsg;
   final scrollController = ScrollController();
   List<DataQuick> dataQuickChat = [];
@@ -223,7 +223,7 @@ class ChatPageChild extends State<ChatPage> {
                             id: state.chatContact.id,
                           ),
                         for (var item in messageChat) ...[
-                          for (var chatView in item)
+                          for (var chatView in item.data)
                             MessageView(
                                 chat: chatView, id: state.chatContact.id),
                           // Container(
@@ -237,9 +237,9 @@ class ChatPageChild extends State<ChatPage> {
                           // ),
                           Align(
                             alignment: Alignment.center,
-                            child: item.isNotEmpty
+                            child: item.data.isNotEmpty
                                 ? Text(
-                                    '${DateCommon.dateTime(item.first.datecreate)}',
+                                    '${DateCommon.dateTime(item.data.first.datecreate)}',
                                     style: const TextStyle(fontSize: 10),
                                   )
                                 : const Text(''),
