@@ -12,6 +12,7 @@ class ChatsPageState {
   Ticketdetail ticket;
   String fullname;
   String mess;
+  Data data;
   bool isVisible;
   int page;
   bool canLoadmore;
@@ -27,6 +28,7 @@ class ChatsPageState {
       this.newListen = const [],
       this.typing = false,
       this.ticket = const Ticketdetail.empty(),
+      this.data = const Data.empty(),
       this.isVisible = false,
       this.isButton = false,
       this.newMess = false,
@@ -55,6 +57,7 @@ class ChatsPageState {
       ChatContact? chatContact,
       int? page,
       bool? idTicket,
+      Data? data,
       String? idKey,
       Status? status}) {
     return ChatsPageState(
@@ -64,6 +67,7 @@ class ChatsPageState {
         canLoadmore: canLoadmore ?? this.canLoadmore,
         imageList: imageList ?? this.imageList,
         page: page ?? this.page,
+        data: data ?? this.data,
         mess: mess ?? this.mess,
         newMess: newMess ?? this.newMess,
         newListen: newListen ?? this.newListen,

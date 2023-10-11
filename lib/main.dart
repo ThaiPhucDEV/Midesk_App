@@ -40,8 +40,6 @@ import 'package:midesk/service/service_location.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 import 'package:midesk/service/socket/socket_service_viewticket.dart';
 import 'package:midesk/utils/preference_utils.dart';
-import 'package:mifone_sdk_flutter/mifone_sdk.dart';
-import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import 'bloc/chat_bloc/chat_cubit.dart';
 import 'bloc/close_chat/close_chat_cubit.dart';
 import 'bloc/contact_bloc/cubit/contact_cubit.dart';
@@ -108,7 +106,8 @@ class _MyAppState extends State<MyApp> {
   final socketChat = SocketChat();
   final socketTicket = SocketTicket();
   ScrollController scrollController = ScrollController();
- 
+  final RouteObserver<PageRoute> routeObserver = RouteObserver<PageRoute>();
+
   @override
   void initState() {
     _firebase.init();
@@ -118,6 +117,16 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
+    // MifoneSdkFlutter.instance.setEventListener((event) async {
+    //   print("check state: ${event.state.toString()}");
+    //   if (event.state.toString() == "CallStateEnum.CALL_INITIATION") {
+    //     String remoteCall = MifoneSdkFlutter.instance.getRemoteIdentity();
+    //     Navigator.push(context, MaterialPageRoute(
+    //             builder: (context) =>
+    //                 CallIncomingWidgets(ext),
+    //           ),);
+    //   }
+    // });
     return MultiBlocProvider(
       providers: [
         BlocProvider<TicketsCubit>(
@@ -166,9 +175,10 @@ class _MyAppState extends State<MyApp> {
         BlocProvider<NotificationCubit>(
           create: (context) => NotificationCubit(notifiRepo, socketChat),
           child: const HomeScreen(),
-        ), 
+        ),
       ],
       child: MaterialApp(
+        navigatorObservers: [routeObserver],
         onGenerateRoute: AppRoute().generateRoute,
         debugShowCheckedModeBanner: false,
         locale: const Locale('mn', 'MN'),
@@ -223,5 +233,17 @@ void showMyDialog({String message = ''}) {
             content: Text('Please log in again'),
           );
         });
+  }
+}
+
+void makeCallOut({required String ext}) {
+  if (locator<NavigationService>().navigatorKey.currentContext != null) {
+    // Navigator.pushAndRemoveUntil(
+    //   locator<NavigationService>().navigatorKey.currentContext!,
+    //   MaterialPageRoute(
+    //     builder: (context) => CallScreenWidget(ext),
+    //   ),
+    //   ModalRoute.withName(RoutePaths.screen_call_activity),
+    // );
   }
 }

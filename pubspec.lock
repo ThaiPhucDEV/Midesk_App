@@ -337,14 +337,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.3"
-  crypton:
-    dependency: transitive
-    description:
-      name: crypton
-      sha256: "886462e83bf642ba10f5382002654d27da8c2e6e1f42d928f12764cfa204f124"
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.1.0"
   csslib:
     dependency: transitive
     description:
@@ -1376,15 +1368,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.9.1"
-  mifone_sdk_flutter:
-    dependency: "direct main"
-    description:
-      path: "."
-      ref: HEAD
-      resolved-ref: "826c9e6c13309e3ccff5cb928471a7ab32bcd8b0"
-      url: "https://bitbucket.org/mitek-mobile-app/flutter-webrtc-dart.git"
-    source: git
-    version: "0.0.1"
   mime:
     dependency: "direct main"
     description:

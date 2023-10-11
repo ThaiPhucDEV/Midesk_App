@@ -22,7 +22,6 @@ import 'package:midesk/service/call_service.dart';
 
 import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/preference_utils.dart';
-import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 
 import '../../../../accessories/size/scale_size.dart';
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
@@ -99,43 +98,6 @@ class TicketScreenState extends State<TicketScreen> {
     }
   }
 
-  // incomingCallSIP() {
-  //   MifoneSdkFlutter.instance.setEventListener(
-  //     (event) {
-  //       if (event.state.toString() == 'CallStateEnum.CONNECTING') {
-  //         String direct = MifoneSdkFlutter.instance.callDirect();
-  //         if (direct == "INCOMING") {
-  //           String remoteCall = MifoneSdkFlutter.instance.getRemoteIdentity();
-  //           String callId = MifoneSdkFlutter.instance.getCallId();
-  //           CallService().makeFakeCallInComing(
-  //               callId: callId, name: remoteCall, phone: remoteCall);
-  //           CallService().listenerEvent(onEvent, context, callId, remoteCall);
-  //           print("INCOMING CALL 1:  $direct");
-  //         }
-  //       } else if (event.state.toString() == 'CallStateEnum.PROGRESS') {
-  //         String direct = MifoneSdkFlutter.instance.callDirect();
-  //         if (direct == "INCOMING") {
-  //           String remoteCall = MifoneSdkFlutter.instance.getRemoteIdentity();
-  //           String callId = MifoneSdkFlutter.instance.getCallId();
-  //           CallService().makeFakeCallInComing(
-  //               callId: callId, name: remoteCall, phone: remoteCall);
-  //           CallService().listenerEvent(onEvent, context, callId, remoteCall);
-  //           print("INCOMING CALL 2:  $direct");
-  //         }
-  //       } else if (event.state.toString() == 'CallStateEnum.ENDED' ||
-  //           event.state.toString() == 'CallStateEnum.FAILED') {
-  //         CallService().endAllCalls();
-  //         Navigator.pop(context);
-  //       }
-  //       print("[DEBUG] State Call " + event.state.toString());
-  //     },
-  //   );
-  // }
-
-  // onEvent(event) {
-  //   return event;
-  // }
-
   @override
   Widget build(BuildContext context) {
     showPin = PreferenceUtils.getBool('showPin') ?? false;
@@ -150,6 +112,7 @@ class TicketScreenState extends State<TicketScreen> {
           centerTitle: true,
           title: buildAppBar(state),
           backgroundColor: kAppBar,
+          automaticallyImplyLeading: false,
           actions: [
             Visibility(
               visible: _cubit.departments.isNotEmpty,

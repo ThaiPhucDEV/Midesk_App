@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:isar/isar.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/home/ticket/ticket/tickets.dart';
@@ -201,8 +203,16 @@ class IsarService<T> {
   }
 
   Future<List<BaseMessenger>> getDetailChat() async {
-    return await openDB().then((isar) {
-      return isar.baseMessengers.where().findAll();
+    return await openDB().then((isar) async {
+      var ss = await isar.baseMessengers
+          .filter()
+          .senderEqualTo('3613079250380768467')
+          .findAll();
+      log('data 1 ' + ss.toString());
+      return await isar.baseMessengers
+          .filter()
+          .senderEqualTo('3613079250380768467')
+          .findAll();
     });
   }
 
@@ -275,7 +285,6 @@ class IsarService<T> {
       return data
           .filter()
           .typeContains(condition)
-          .and()
           .flagEqualTo(0)
           .and()
           .groupidEqualTo(2)
@@ -341,6 +350,8 @@ class IsarService<T> {
     });
   }
 }
+
+
 
 //   Future<void> saveTagToLocal(List<Tags> datas) async {
 //     //check tags isNotempty?

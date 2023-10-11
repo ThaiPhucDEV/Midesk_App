@@ -8,7 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/auth_bloc/auth_state.dart';
 import 'package:midesk/respository/user_repository.dart';
-import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
+import 'package:midesk/service/mifone_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../utils/preference_utils.dart';
 
@@ -68,26 +68,26 @@ class AuthenticationBloc
     SharedPreferences prefs = await SharedPreferences.getInstance();
     SharedPreferences prefsMode = await PreferenceUtils.init();
 
-    if (!(MifoneSdkFlutter.instance
-            .getRegisteredState()
+    if (!(MifoneService.instance
+            .getStateRegistered()
             .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-        MifoneSdkFlutter.instance
-            .getRegisteredState()
+        MifoneService.instance
+            .getStateRegistered()
             .contains("RegistrationStateEnum.NONE") ||
-        MifoneSdkFlutter.instance
-            .getRegisteredState()
+        MifoneService.instance
+            .getStateRegistered()
             .contains("RegistrationStateEnum.UNREGISTERED"))) {
       prefs.remove('token');
       prefsMode.remove("profile");
-      MifoneSdkFlutter.instance.handleUnregistered();
+      await MifoneService.instance.unregister();
       prefsMode.remove("key-sip");
     } else {
       prefs.remove('token');
       prefsMode.remove("profile");
       prefsMode.remove("key-sip");
     }
-    removeAllKey();
-    emit(state.copyWith(page: AuthenticationPage.login));
+    // removeAllKey();
+    // emit(state.copyWith(page: AuthenticationPage.login));
   }
 
   void removeAllKey() async {

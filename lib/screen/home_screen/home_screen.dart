@@ -15,15 +15,14 @@ import 'package:midesk/bloc/call/bloc_call_event.dart';
 import 'package:midesk/bloc/call/bloc_call_state.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
-import 'package:midesk/bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/libs/auths/authorize.dart';
+import 'package:midesk/libs/dart_sip/src/mifone_helper.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/screen/chat/call/call_incoming.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/contact/Contact_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/Ticket_screen.dart';
-import 'package:midesk/utils/aes_cruypto.dart';
-import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
+import 'package:midesk/service/mifone_service.dart';
 import '../../bloc/call/bloc_call.dart';
 import '../../model/user/User.dart';
 import '../../utils/app_string.dart';
@@ -40,7 +39,8 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen>
+    implements MiFoneHelperListener {
   ScrollController scrollController = ScrollController();
   ScrollController homecontroller = ScrollController();
   var auth = Authorize();
@@ -49,7 +49,9 @@ class _HomeScreenState extends State<HomeScreen> {
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   String deviceTokenVOIP = "";
   int count = 1;
+  final RouteObserver<PageRoute> routeObserver = RouteObserver<PageRoute>();
   late final CallBloc bloc;
+  final MiFoneHelper _helper = MiFoneHelper();
 
   @override
   void dispose() {
@@ -61,7 +63,9 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     scrollController = ScrollController();
     init();
-    bloc = CallBloc();
+    MifoneService.init();
+    _helper.addMiFoneHelperListener(this);
+    bloc = CallBloc(helper: _helper);
     bloc.add(FetchConfigEvent());
     super.initState();
   }
@@ -71,6 +75,8 @@ class _HomeScreenState extends State<HomeScreen> {
     PreferenceUtils.setString("key-tokenVOIP", deviceTokenVOIP);
     print("[Device Token Push VoIP:  $deviceTokenVOIP]");
   }
+
+  void refreshScreen() {}
 
   init() async {
     var data = User.fromJson(userMap);
@@ -110,19 +116,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   curr is IncomingCallState;
             },
             listener: (context, state) {
-              print('Day la STATE   ${state.toString()}');
-              if (state is IncomingCallState) {
-                Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) =>
-                            CallIncomingWidgets(state.remoteCall, 'Incoming Call')));
-              }
+              // if (state is IncomingCallState) {
+
+              // }
             },
             child: WillPopScope(
-                onWillPop: () async {
-                  return false;
-                },
+                onWillPop: () async => false,
                 child: Scaffold(
                   bottomNavigationBar: ShowHideBottomBar(
                     scrollController: scrollController,
@@ -262,18 +261,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   body: BlocBuilder<CallBloc, CallBlocState>(
                       builder: (context, state) {
-                    // if (state is FetchConfigSuccess) {
-                    //   return _buildBody();
-                    // }
+                    
                     return _buildBody();
                   }),
-                  floatingActionButtonLocation:
-                      FloatingActionButtonLocation.centerFloat,
-                  floatingActionButton: Container(
-                    width: 320,
-                    padding: const EdgeInsets.only(bottom: 24.0),
-                    child: _buildActionButtons(),
-                  ),
                 )),
           );
         }));
@@ -286,8 +276,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildActionButtons() {
     try {
-      String direct = MifoneSdkFlutter.instance.callDirect();
-      print("Action Call:  $direct");
+      //String direct = MifoneSdkFlutter.instance.callDirect();
+      //print("Action Call:  $direct");
     } catch (e) {
       print("Loi exception:  ${e.toString()}");
     }
@@ -370,28 +360,36 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  Future<void> listenerEvent(Function? callback) async {
-    try {
-      CallKeep.instance.onEvent.listen((event) async {
-        if (event == null) return;
-        switch (event.type) {
-          case CallKeepEventType.callAccept:
-            final data = event.data as CallKeepCallData;
-            print('call answered: ${data.toMap()}');
-            MifoneSdkFlutter.instance.answer();
+  @override
+  void callStateChanged(Call call, CallState state) {
+    if (state.state.toString() == 'CallStateEnum.CALL_INITIATION') {
+      String remoteCall = call.remote_identity.toString();
+      MifoneService.instance.initial(call);
+      Navigator.push(
+              context,
+              MaterialPageRoute(
+                  builder: (context) => CallScreenWidget( _helper, call, call.direction)))
+          .then((_) => setState(() {}));
+    }
+  }
 
-            if (callback != null) callback.call(event);
-            break;
-          case CallKeepEventType.callDecline:
-            final data = event.data as CallKeepCallData;
-            print('call declined: ${data.toMap()}');
-            MifoneSdkFlutter.instance.hangup();
-            if (callback != null) callback.call(data);
-            break;
-          default:
-            break;
-        }
-      });
-    } on Exception {}
+  @override
+  void onNewMessage(MiFoneMessageRequest msg) {
+    // TODO: implement onNewMessage
+  }
+
+  @override
+  void onNewNotify(Notify ntf) {
+    // TODO: implement onNewNotify
+  }
+
+  @override
+  void registrationStateChanged(RegistrationState state) {
+    // TODO: implement registrationStateChanged
+  }
+
+  @override
+  void transportStateChanged(TransportState state) {
+    // TODO: implement transportStateChanged
   }
 }

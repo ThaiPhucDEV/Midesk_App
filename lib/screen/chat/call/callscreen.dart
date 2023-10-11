@@ -1,115 +1,346 @@
-// ignore_for_file: must_be_immutable, no_leading_underscores_for_local_identifiers, unused_element, library_private_types_in_public_api
-
 import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:midesk/screen/home_screen/home_screen.dart';
-import 'package:midesk/screen/navigation/router.dart';
-import 'package:midesk/service/call_service.dart';
-import 'package:midesk/service/context_service.dart';
-import 'package:midesk/service/service_location.dart';
-import 'package:midesk/theme/toast.dart';
-import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
+import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:midesk/libs/dart_sip/src/mifone_helper.dart';
+import 'package:midesk/screen/chat/call/widgets/animation_pulse.dart';
+import 'package:midesk/screen/chat/call/widgets/calling_dots.dart';
+
 import 'widgets/action_button.dart';
 
-enum CallStateEnum {
-  CALL_INITIATION,
-  CONNECTING,
-  STREAM,
-  PROGRESS,
-  FAILED,
-  CONFIRMED,
-  ENDED,
-}
-
 class CallScreenWidget extends StatefulWidget {
-  CallScreenWidget(this.remoteCall, {super.key});
-  String remoteCall;
+  final MiFoneHelper? _helper;
+  final Call? _call;
+  String typeCall;
+
+  CallScreenWidget(this._helper, this._call, this.typeCall, {Key? key})
+      : super(key: key);
 
   @override
-  _MyCallScreenWidget createState() => _MyCallScreenWidget();
+  State<CallScreenWidget> createState() => _MyCallScreenWidget();
 }
 
-class _MyCallScreenWidget extends State<CallScreenWidget> {
-  late DateTime startTime;
-  late DateTime currentTime;
-  Duration totalCallDuration = Duration.zero;
-  late Timer timer = Timer(Duration.zero, () {});
+class _MyCallScreenWidget extends State<CallScreenWidget>
+    implements MiFoneHelperListener {
+  RTCVideoRenderer? _localRenderer = RTCVideoRenderer();
+  RTCVideoRenderer? _remoteRenderer = RTCVideoRenderer();
+  double? _localVideoHeight;
+  double? _localVideoWidth;
+  EdgeInsetsGeometry? _localVideoMargin;
+  MediaStream? _localStream;
+  MediaStream? _remoteStream;
 
-  late Timer _timerDots;
-  int _dotCount = 0;
-  final ValueNotifier<String> _dotsNotifier = ValueNotifier<String>('');
-
-  String? callRemote = 'Unknown';
-  String timeText = '00:00';
-  bool checkConfir = false;
-  bool checkEnded = false;
   bool _showNumPad = false;
+  String _timeLabel = '00:00';
 
-  bool checkMute = false;
-  bool checkSpeaker = true;
-  bool checkKeyboard = false;
-  bool checkHold = true;
+  String _currentState = "calling";
+
+  bool _audioMuted = false;
+  bool _videoMuted = false;
   bool _speakerOn = false;
+  bool _hold = false;
+  bool _mirror = true;
+  String? _holdOriginator;
+  CallStateEnum _state = CallStateEnum.NONE;
 
-  bool isCheckEnableButton = false;
+  bool isIncomingCall = false;
 
-  CallStateEnum lastStreamState = CallStateEnum.CALL_INITIATION;
-  bool hasLastStreamState = false;
+  late String _transferTarget;
+  Timer _timer = Timer(const Duration(milliseconds: 1), () {});
 
-  bool flagIncomingCall = false;
+  MiFoneHelper? get helper => widget._helper;
+
+  bool get voiceOnly =>
+      (_localStream == null || _localStream!.getVideoTracks().isEmpty) &&
+      (_remoteStream == null || _remoteStream!.getVideoTracks().isEmpty);
+
+  String? get remoteIdentity => call!.remote_identity;
+
+  String get direction => call!.direction;
+
+  Call? get call => widget._call;
+
+  bool isInCall = false;
+  bool isCallActive = true;
 
   @override
-  void dispose() {
-    MifoneSdkFlutter.instance.removeHelperListen();
-    MifoneSdkFlutter.instance.clean();
-
-    _stopTimer();
-    super.dispose();
+  initState() {
+    super.initState();
+    _initRenderers();
+    helper!.addMiFoneHelperListener(this);
+    _currentState = widget.typeCall;
   }
 
-  // @override
-  // deactivate() {
-  //   super.deactivate();
-  //   MifoneSdkFlutter.instance.removeHelperListen();
-  //   MifoneSdkFlutter.instance.clean();
-  // }
-
   @override
-  void initState() {
-    super.initState();
-    _startTimer();
-    //getCurrentCallRemote();
+  deactivate() {
+    super.deactivate();
+    helper!.removeMiFoneHelperListener(this);
+    _disposeRenderers();
   }
 
   void _startTimer() {
-    _timerDots = Timer.periodic(const Duration(milliseconds: 500), (timer) {
-      _dotCount = (_dotCount + 1) % 4;
-      _dotsNotifier.value = '.' * _dotCount;
+    _timer = Timer.periodic(const Duration(seconds: 1), (Timer timer) {
+      Duration duration = Duration(seconds: timer.tick);
+      if (mounted) {
+        setState(() {
+          _timeLabel = [duration.inMinutes, duration.inSeconds]
+              .map((seg) => seg.remainder(60).toString().padLeft(2, '0'))
+              .join(':');
+        });
+      } else {
+        _timer.cancel();
+      }
     });
   }
 
-  void _stopTimer() {
-    _timerDots.cancel();
-    timer.cancel();
+  void _initRenderers() async {
+    if (_localRenderer != null) {
+      await _localRenderer!.initialize();
+    }
+    if (_remoteRenderer != null) {
+      await _remoteRenderer!.initialize();
+    }
   }
 
-  void getCurrentCallRemote() {
-    MifoneSdkFlutter.instance.setEventListener(
-      (event) {
-        setState(() {
-          check = event.state.toString();
-        });
-        if (check == 'CallStateEnum.PROGRESS') {
-          setState(() {
-            callRemote = MifoneSdkFlutter.instance.getRemoteIdentity();
-          });
+  void _disposeRenderers() {
+    if (_localRenderer != null) {
+      _localRenderer!.dispose();
+      _localRenderer = null;
+    }
+    if (_remoteRenderer != null) {
+      _remoteRenderer!.dispose();
+      _remoteRenderer = null;
+    }
+  }
+
+  @override
+  void callStateChanged(Call call, CallState callState) {
+    print("CHECK CALL STATE:   ${direction.toString()}");
+    print("CHECK CALL STATE:   ${callState.state.toString()}");
+    if (callState.state == CallStateEnum.HOLD ||
+        callState.state == CallStateEnum.UNHOLD) {
+      _hold = callState.state == CallStateEnum.HOLD;
+      _holdOriginator = callState.originator;
+      setState(() {});
+      return;
+    }
+
+    if (callState.state == CallStateEnum.MUTED) {
+      if (callState.audio!) _audioMuted = true;
+      if (callState.video!) _videoMuted = true;
+      setState(() {});
+      return;
+    }
+
+    if (callState.state == CallStateEnum.UNMUTED) {
+      if (callState.audio!) _audioMuted = false;
+      if (callState.video!) _videoMuted = false;
+      setState(() {});
+      return;
+    }
+
+    if (callState.state != CallStateEnum.STREAM) {
+      _state = callState.state;
+    }
+
+    switch (callState.state) {
+      case CallStateEnum.STREAM:
+        _handelStreams(callState);
+        break;
+      case CallStateEnum.ENDED:
+      case CallStateEnum.FAILED:
+        _backToDialPad();
+        break;
+      case CallStateEnum.UNMUTED:
+      case CallStateEnum.MUTED:
+      case CallStateEnum.CONNECTING:
+      case CallStateEnum.PROGRESS:
+      case CallStateEnum.ACCEPTED:
+        if (direction == 'OUTGOING') {
+          print('CHECK Đợi');
         }
+      case CallStateEnum.CONFIRMED:
+        setState(() {
+          _currentState = 'start_timer';
+        });
+        _startTimer();
+        break;
+      case CallStateEnum.HOLD:
+      case CallStateEnum.UNHOLD:
+      case CallStateEnum.NONE:
+      case CallStateEnum.CALL_INITIATION:
+      case CallStateEnum.REFER:
+        break;
+    }
+  }
+
+  @override
+  void transportStateChanged(TransportState state) {}
+
+  @override
+  void registrationStateChanged(RegistrationState state) {}
+
+  void _cleanUp() {
+    if (_localStream == null) return;
+    _localStream?.getTracks().forEach((track) {
+      track.stop();
+    });
+    _localStream!.dispose();
+    _localStream = null;
+  }
+
+  void _backToDialPad() {
+     if (_timer.isActive) {
+    _timer.cancel();
+  }
+
+    Timer(const Duration(seconds: 1), () {
+      Navigator.of(context).pop();
+    });
+    _cleanUp();
+  }
+
+  void _handelStreams(CallState event) async {
+    MediaStream? stream = event.stream;
+    if (event.originator == 'local') {
+      if (_localRenderer != null) {
+        _localRenderer!.srcObject = stream;
+      }
+      if (!kIsWeb && !WebRTC.platformIsDesktop) {
+        event.stream?.getAudioTracks().first.enableSpeakerphone(false);
+      }
+      _localStream = stream;
+    }
+    if (event.originator == 'remote') {
+      if (_remoteRenderer != null) {
+        _remoteRenderer!.srcObject = stream;
+      }
+      _remoteStream = stream;
+    }
+
+    setState(() {
+      _resizeLocalVideo();
+    });
+  }
+
+  void _resizeLocalVideo() {
+    _localVideoMargin = _remoteStream != null
+        ? const EdgeInsets.only(top: 15, right: 15)
+        : const EdgeInsets.all(0);
+    _localVideoWidth = _remoteStream != null
+        ? MediaQuery.of(context).size.width / 4
+        : MediaQuery.of(context).size.width;
+    _localVideoHeight = _remoteStream != null
+        ? MediaQuery.of(context).size.height / 4
+        : MediaQuery.of(context).size.height;
+  }
+
+  void _handleHangup() {
+    call!.hangup({'status_code': 603});
+    if (_timer.isActive) {
+      _timer.cancel();
+    }
+  }
+
+  void _handleAccept() async {
+    bool remoteHasVideo = call!.remote_has_video;
+    final mediaConstraints = <String, dynamic>{
+      'audio': true,
+      'video': remoteHasVideo
+    };
+    MediaStream mediaStream;
+
+    if (kIsWeb && remoteHasVideo) {
+      mediaStream =
+          await navigator.mediaDevices.getDisplayMedia(mediaConstraints);
+      mediaConstraints['video'] = false;
+      MediaStream userStream =
+          await navigator.mediaDevices.getUserMedia(mediaConstraints);
+      mediaStream.addTrack(userStream.getAudioTracks()[0], addToNative: true);
+    } else {
+      mediaConstraints['video'] = remoteHasVideo;
+      mediaStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
+    }
+
+    call!.answer(helper!.buildCallOptions(!remoteHasVideo),
+        mediaStream: mediaStream);
+  }
+
+  void _switchCamera() {
+    if (_localStream != null) {
+      Helper.switchCamera(_localStream!.getVideoTracks()[0]);
+      setState(() {
+        _mirror = !_mirror;
+      });
+    }
+  }
+
+  void _muteAudio() {
+    if (_audioMuted) {
+      call!.unmute(true, false);
+    } else {
+      call!.mute(true, false);
+    }
+  }
+
+  void _muteVideo() {
+    if (_videoMuted) {
+      call!.unmute(false, true);
+    } else {
+      call!.mute(false, true);
+    }
+  }
+
+  void _handleHold() {
+    if (_hold) {
+      call!.unhold();
+    } else {
+      call!.hold();
+    }
+  }
+
+  void _handleTransfer() {
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Enter target to transfer.'),
+          content: TextField(
+            onChanged: (String text) {
+              setState(() {
+                _transferTarget = text;
+              });
+            },
+            decoration: const InputDecoration(
+              hintText: 'URI or Username',
+            ),
+            textAlign: TextAlign.center,
+          ),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('Ok'),
+              onPressed: () {
+                call!.refer(_transferTarget);
+                Navigator.of(context).pop();
+              },
+            ),
+            TextButton(
+              child: const Text('Cancel'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        );
       },
     );
   }
 
   void _handleDtmf(String tone) {
-    MifoneSdkFlutter.instance.handleCallDtmf(tone);
+    print('Dtmf tone => $tone');
+    call!.sendDTMF(tone);
   }
 
   void _handleKeyPad() {
@@ -118,9 +349,17 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
     });
   }
 
+  void _toggleSpeaker() {
+    if (_localStream != null) {
+      _speakerOn = !_speakerOn;
+      if (!kIsWeb) {
+        _localStream!.getAudioTracks()[0].enableSpeakerphone(_speakerOn);
+      }
+    }
+  }
+
   List<Widget> _buildNumPad() {
-    TextEditingController _numberController = TextEditingController();
-    var lables = [
+    final labels = [
       [
         {'1': ''},
         {'2': 'abc'},
@@ -143,361 +382,362 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
       ],
     ];
 
-    return [
-      Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: TextField(
-          controller: _numberController,
-          textAlign: TextAlign.center,
-          readOnly: true,
-          style: const TextStyle(fontSize: 20, color: Colors.white),
-        ),
-      ),
-      ...lables
-          .map(
-            (row) => Padding(
-              padding: const EdgeInsets.all(10),
-              child: Row(
+    return labels
+        .map((row) => Padding(
+            padding: const EdgeInsets.all(3),
+            child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: row
-                    .map(
-                      (label) => ActionButton(
-                        title: label.keys.first,
-                        subTitle: label.values.first,
-                        onPressed: () => {
-                          print("[ACTION NUMPAD]  ${label.keys.first}"),
-                          _numberController.text += label.keys.first,
-                          _handleDtmf(label.keys.first)
-                        },
-                        number: true,
-                      ),
-                    )
-                    .toList(),
-              ),
-            ),
-          )
-          .toList(),
-    ];
+                    .map((label) => ActionButton(
+                          title: label.keys.first,
+                          subTitle: label.values.first,
+                          onPressed: () => _handleDtmf(label.keys.first),
+                          number: true,
+                        ))
+                    .toList())))
+        .toList();
   }
 
-  String callId = '';
-  var check = '';
-  checkConfirm() {
-    MifoneSdkFlutter.instance.setEventListener(
-      (event) {
-        print("[CHECK CALL STATE] ${event.state.toString()}");
-        check = event.state.toString();
-        if (check == 'CallStateEnum.CONFIRMED') {
-          setState(() {
-            checkConfir = true;
-            startTime = DateTime.now();
-            timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-              setState(() {
-                currentTime = DateTime.now();
-                Duration timeElapsed = currentTime.difference(startTime);
-                timeText = formatTime(timeElapsed);
-                totalCallDuration = Duration.zero;
-              });
-            });
-          });
-          callId = MifoneSdkFlutter.instance.getCallId();
-        } else if (check == 'CallStateEnum.CONNECTING') {
-          String direction = MifoneSdkFlutter.instance.callDirect();
-          if (direction == 'INCOMING') {
-            flagIncomingCall = true;
-          } else {
-            flagIncomingCall = false;
-          }
-        } else if (check == 'CallStateEnum.ENDED' ||
-            check == 'CallStateEnum.FAILED') {
-          _backToDialPad();
-        } else if (check == "CallStateEnum.STREAM") {
-          //updateCallState(CallStateEnum.STREAM);
-        } else if (check == "CallStateEnum.PROGRESS") {
-          //updateCallState(CallStateEnum.PROGRESS);
-        }
+  Widget _buildActionButtons() {
+    final hangupBtn = CircleIconButton(
+      icon: Icons.call_end,
+      color: Colors.red,
+      onPressed: () {
+        _handleHangup();
       },
+    );
+
+    final hangBtnConfirm = Ink(
+      decoration: const ShapeDecoration(
+        color: Colors.red,
+        shape: CircleBorder(),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12.0),
+        child: IconButton(
+          icon: const Icon(
+            Icons.call_end,
+            color: Colors.white,
+            size: 25,
+          ),
+          onPressed: () {
+            _handleHangup();
+          },
+        ),
+      ),
+    );
+
+    final hangupBtnInactive = CircleIconButton(
+      icon: Icons.call_end,
+      color: Colors.red,
+      onPressed: () {},
+    );
+
+    final basicActions = <Widget>[];
+    final advanceActions = <Widget>[];
+
+    switch (_state) {
+      case CallStateEnum.NONE:
+      case CallStateEnum.CONNECTING:
+        if (direction == 'INCOMING') {
+          basicActions.add(
+            CircleIconButton(
+              icon: Icons.call,
+              color: Colors.green,
+              onPressed: () {
+                _handleAccept();
+              },
+            ),
+          );
+          basicActions.add(
+            const SizedBox(width: 20,)
+          );
+          basicActions.add(hangupBtn);
+        } else {
+          basicActions.add(hangupBtn);
+        }
+        break;
+      case CallStateEnum.ACCEPTED:
+      case CallStateEnum.CONFIRMED:
+        {
+          isInCall = false;
+          basicActions.add(hangBtnConfirm);
+        }
+        break;
+      case CallStateEnum.FAILED:
+      case CallStateEnum.ENDED:
+        basicActions.add(hangupBtnInactive);
+        break;
+      case CallStateEnum.PROGRESS:
+        basicActions.add(hangupBtn);
+        break;
+      default:
+        print('Other state => $_state');
+        break;
+    }
+
+    final actionWidgets = <Widget>[];
+
+    if (_showNumPad) {
+      actionWidgets.addAll(_buildNumPad());
+    } else {
+      if (advanceActions.isNotEmpty) {
+        actionWidgets.add(
+          Padding(
+            padding: const EdgeInsets.all(3),
+            child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: advanceActions),
+          ),
+        );
+      }
+    }
+
+    actionWidgets.add(
+      Padding(
+        padding: const EdgeInsets.all(3),
+        child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: basicActions),
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: actionWidgets,
     );
   }
 
-  void _backToDialPad() {
-    isCheckEnableButton = false;
-    timer.cancel();
-    Navigator.of(context).maybePop(true);
-    locator<NavigationService>().navigatorKey.currentState!.popUntil((route) =>  route.isFirst);
-    //navigatorKey.currentState?.popUntil((route) => route.isFirst);
-    MifoneSdkFlutter.instance.clean();
+  Widget _buildOptionContent() {
+    final stackWidgetsOption = <Widget>[];
+
+    stackWidgetsOption.addAll([
+      Container(
+        padding: const EdgeInsets.only(top: 40),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                InkWell(
+                  onTap: _muteAudio,
+                  highlightColor: Colors.grey,
+                  borderRadius: BorderRadius.circular(50),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Align(
+                        alignment: Alignment.bottomCenter,
+                        child: Container(
+                          width: 60,
+                          height: 60,
+                          decoration: BoxDecoration(
+                              color:
+                                  _audioMuted ? Colors.white : Colors.blue[300],
+                              borderRadius: BorderRadius.circular(100)),
+                          child: Icon(
+                              _audioMuted ? Icons.mic_off_outlined : Icons.mic,
+                              color: _audioMuted ? Colors.black : Colors.white,
+                              size: 30),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                const Text(
+                  'Mute',
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w500,
+                      fontSize: 14),
+                ),
+              ],
+            ),
+            Column(
+              children: [
+                InkWell(
+                  onTap: _handleKeyPad,
+                  highlightColor: Colors.grey,
+                  borderRadius: BorderRadius.circular(50),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Align(
+                        alignment: Alignment.bottomCenter,
+                        child: Container(
+                          width: 60,
+                          height: 60,
+                          decoration: BoxDecoration(
+                              color: Colors.blue[300],
+                              borderRadius: BorderRadius.circular(100)),
+                          child: const Icon(
+                            Icons.keyboard_alt_outlined,
+                            color: Colors.white,
+                            size: 30,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                const Text(
+                  'Numpad',
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w500,
+                      fontSize: 14),
+                ),
+              ],
+            ),
+            Column(
+              children: [
+                InkWell(
+                  onTap: _toggleSpeaker,
+                  highlightColor: Colors.grey,
+                  borderRadius: BorderRadius.circular(50),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Align(
+                        alignment: Alignment.bottomCenter,
+                        child: Container(
+                          width: 60,
+                          height: 60,
+                          decoration: BoxDecoration(
+                              color:
+                                  _speakerOn ? Colors.white : Colors.blue[300],
+                              borderRadius: BorderRadius.circular(100)),
+                          child: Icon(
+                              _speakerOn ? Icons.volume_up : Icons.volume_down,
+                              color: _speakerOn ? Colors.black : Colors.white,
+                              size: 30),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                const Text(
+                  'Speaker',
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w500,
+                      fontSize: 14),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    ]);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: stackWidgetsOption,
+    );
   }
 
-  onEvent(event) {
-    return event;
-  }
+  Widget _buildContent() {
+    final stackWidgets = <Widget>[];
 
-  void updateCallState(CallStateEnum newState) {
-    lastStreamState = newState;
-    print("[CHECK CALL STATE] ${lastStreamState.toString()}");
+    stackWidgets.addAll(
+      [
+        Positioned(
+          top: voiceOnly ? 48 : 6,
+          left: 0,
+          right: 0,
+          child: Center(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                const SizedBox(
+                  height: 80,
+                ),
+                PulseAvatar(),
+                Padding(
+                  padding: const EdgeInsets.only(top: 30, bottom: 15),
+                  child: Text(
+                    '$remoteIdentity', // gọi đến hoặc nghe máy thì hiện số, call out thì ra calling
+                    style: const TextStyle(
+                        fontSize: 22,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700),
+                  ),
+                ),
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (_currentState == 'OUTGOING') ...[const CallingDots()],
+                    if (_currentState == 'INCOMING') ...[
+                      Text(
+                        "Incoming Call",
+                        style: TextStyle(
+                            fontSize: 18,
+                            color: Colors.grey.shade50,
+                            fontWeight: FontWeight.w500),
+                      ),
+                    ],
+                    if (_currentState == 'start_timer') ...[
+                      Text(
+                        _timeLabel,
+                        style: TextStyle(
+                            fontSize: 18,
+                            color: Colors.grey.shade50,
+                            fontWeight: FontWeight.w500),
+                      ),
+                    ],
+                  ],
+                ),
+                if (_currentState == 'INCOMING') ...[Container()],
+                if (_currentState == 'calling') ...[
+                  _buildOptionContent(),
+                ],
+                if (_currentState == 'start_timer') ...[
+                  _buildOptionContent(),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
 
-    if (lastStreamState == 'CallStateEnum.STREAM' && !hasLastStreamState) {
-      isCheckEnableButton = true;
-    }
-  }
-
-  String formatTime(Duration duration) {
-    String twoDigits(int n) {
-      if (n >= 10) return "$n";
-      return "0$n";
-    }
-
-    String twoDigitMinutes = twoDigits(duration.inMinutes.remainder(60));
-    String twoDigitSeconds = twoDigits(duration.inSeconds.remainder(60));
-    return "$twoDigitMinutes:$twoDigitSeconds";
-  }
-
-  void _toggleSpeaker() {
-    setState(() {
-      _speakerOn = !_speakerOn;
-    });
-    MifoneSdkFlutter.instance.handleSpeaker(_speakerOn);
-  }
-
-  void _toggleMute() {
-    setState(() {
-      checkMute = !checkMute;
-    });
-    MifoneSdkFlutter.instance.handleMute(checkMute);
+    return Stack(
+      children: stackWidgets,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    checkConfirm();
-    Size sizeScreen = MediaQuery.of(context).size;
     return Scaffold(
       backgroundColor: Colors.blue[300],
-      body: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Column(
-            children: [
-              SizedBox(
-                height: sizeScreen.height * 0.1,
-              ),
-              Container(
-                height: 70,
-                width: 70,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(50),
-                  color: Colors.white,
-                ),
-                child: Center(
-                    child: Text(
-                  widget.remoteCall.isEmpty ? "U" : widget.remoteCall[0],
-                  style: const TextStyle(
-                      fontSize: 20,
-                      color: Color.fromARGB(255, 241, 92, 46),
-                      fontWeight: FontWeight.w600),
-                )),
-              ),
-              const SizedBox(
-                height: 10,
-              ),
-              Text(
-                widget.remoteCall,
-                style: const TextStyle(color: Colors.white, fontSize: 25),
-              ),
-              const SizedBox(
-                height: 10,
-              ),
-              ValueListenableBuilder<String>(
-                valueListenable: _dotsNotifier,
-                builder: (context, value, child) {
-                  return Text(
-                    checkConfir ? timeText : 'Calling$value',
-                    style: const TextStyle(
-                      fontSize: 20,
-                      color: Colors.white,
-                    ),
-                  );
-                },
-              )
-            ],
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                mainAxisAlignment: MainAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  InkWell(
-                    onTap: isCheckEnableButton
-                        ? () {
-                            _toggleMute();
-                          }
-                        : null,
-                    highlightColor: Colors.grey,
-                    borderRadius: BorderRadius.circular(50),
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Align(
-                          alignment: Alignment.bottomCenter,
-                          child: Container(
-                            width: 60,
-                            height: 60,
-                            decoration: BoxDecoration(
-                                color:
-                                    checkMute ? Colors.white : Colors.blue[300],
-                                borderRadius: BorderRadius.circular(100)),
-                            child: Icon(
-                                checkMute ? Icons.mic_off_outlined : Icons.mic,
-                                color: checkMute ? Colors.black : Colors.white,
-                                size: 30),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  const Text(
-                    'Mute',
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w500,
-                        fontSize: 14),
-                  ),
-                ],
-              ),
-              Column(
-                children: [
-                  InkWell(
-                    onTap: isCheckEnableButton
-                        ? () {
-                            setState(() {
-                              checkKeyboard = true;
-                              _showSimpleDialog();
-                            });
-                          }
-                        : null,
-                    highlightColor: Colors.grey,
-                    borderRadius: BorderRadius.circular(50),
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Align(
-                          alignment: Alignment.bottomCenter,
-                          child: Container(
-                            width: 60,
-                            height: 60,
-                            decoration: BoxDecoration(
-                                color: Colors.blue[300],
-                                borderRadius: BorderRadius.circular(100)),
-                            child: const Icon(
-                              Icons.keyboard_alt_outlined,
-                              color: Colors.white,
-                              size: 30,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  const Text(
-                    'Numpad',
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w500,
-                        fontSize: 14),
-                  ),
-                ],
-              ),
-              Column(
-                children: [
-                  InkWell(
-                    onTap: isCheckEnableButton
-                        ? () {
-                            _toggleSpeaker();
-                          }
-                        : null,
-                    highlightColor: Colors.grey,
-                    borderRadius: BorderRadius.circular(50),
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Align(
-                          alignment: Alignment.bottomCenter,
-                          child: Container(
-                            width: 60,
-                            height: 60,
-                            decoration: BoxDecoration(
-                                color: _speakerOn
-                                    ? Colors.white
-                                    : Colors.blue[300],
-                                borderRadius: BorderRadius.circular(100)),
-                            child: Icon(
-                                _speakerOn
-                                    ? Icons.volume_up
-                                    : Icons.volume_down,
-                                color: _speakerOn ? Colors.black : Colors.white,
-                                size: 30),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  const Text(
-                    'Speaker',
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w500,
-                        fontSize: 14),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 30),
-            child: Center(
-              child: SizedBox(
-                width: 60,
-                height: 60,
-                child: Container(
-                  decoration: const BoxDecoration(
-                    color: Colors.red,
-                    shape: BoxShape.circle,
-                  ),
-                  child: IconButton(
-                    onPressed: () {
-                      MifoneSdkFlutter.instance.hangup();
-                      Navigator.of(context).maybePop(true);
-                    },
-                    icon: const Icon(
-                      Icons.call_end,
-                      color: Colors.white,
-                    ),
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
+      body: Padding(
+          padding: const EdgeInsets.only(top: 20), child: _buildContent()),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: Container(
+        width: 320,
+        padding: const EdgeInsets.only(bottom: 10.0),
+        child: _buildActionButtons(),
       ),
     );
   }
 
-  Future<void> _showSimpleDialog() async {
-    await showDialog<void>(
-        context: context,
-        builder: (BuildContext context) {
-          return SimpleDialog(
-            backgroundColor: Colors.transparent,
-            children: _buildNumPad(),
-          );
-        });
+  @override
+  void onNewMessage(MiFoneMessageRequest msg) {
+    // NO OP
+  }
+
+  @override
+  void onNewNotify(Notify ntf) {
+    // NO OP
   }
 }

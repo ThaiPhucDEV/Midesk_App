@@ -5,15 +5,16 @@ import 'dart:math';
 
 import 'package:animated_text_kit/animated_text_kit.dart';
 import 'package:flutter/material.dart';
+import 'package:midesk/libs/dart_sip/src/mifone_helper.dart';
 import 'package:midesk/libs/ripple_animations.dart';
-import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/chat/call/widgets/action_button.dart';
-import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
+import 'package:midesk/service/mifone_service.dart';
 
 class CallIncomingWidgets extends StatefulWidget {
-  CallIncomingWidgets(this.remoteCall, this.typeCall, {super.key});
+  CallIncomingWidgets(this.remoteCall, this.typeCall, this.call, {super.key});
   String remoteCall;
   String typeCall;
+  Call call;
   @override
   _MyCallIncomingWidget createState() => _MyCallIncomingWidget();
 }
@@ -35,46 +36,35 @@ class _MyCallIncomingWidget extends State<CallIncomingWidgets> {
   bool isInCall = false;
   bool isCallActive = true;
 
-  CallStateEnum lastStreamState = CallStateEnum.CALL_INITIATION;
   bool hasLastStreamState = false;
 
   @override
   void initState() {
     super.initState();
-    if(widget.typeCall == 'Call Outgoing'){
+    if (widget.typeCall == 'Call Outgoing') {
       isInCall = false;
     }
   }
 
   checkConfirm() {
-    MifoneSdkFlutter.instance.setEventListener(
-      (event) {
-        print("[CHECK CALL STATE] ${event.state.toString()}");
-        if (event.state.toString() == 'CallStateEnum.CONFIRMED') {
-        } else if (event.state.toString() == 'CallStateEnum.CONNECTING') {
-          acceptCall = true;
-          // isCheckEnableButton = true;
-          _startTimer();
-        } else if (event.state.toString() == 'CallStateEnum.ENDED' ||
-            event.state.toString() == 'CallStateEnum.FAILED') {
-          // isCheckEnableButton = false;
-          _backToDialPad();
-        } else if (event.state.toString() == "CallStateEnum.STREAM") {
-          //updateCallState(CallStateEnum.STREAM);
-        } else if (event.state.toString() == "CallStateEnum.PROGRESS") {
-          //updateCallState(CallStateEnum.PROGRESS);
-        }
-      },
-    );
-  }
-
-  void updateCallState(CallStateEnum newState) {
-    lastStreamState = newState;
-    print("[CHECK CALL STATE ENUM] ${lastStreamState.toString()}");
-
-    if (lastStreamState == 'CallStateEnum.STREAM' && !hasLastStreamState) {
-      isCheckEnableButton = true;
-    }
+    // MifoneSdkFlutter.instance.setEventListener(
+    //   (event) {
+    //     print("[CHECK CALL STATE] ${event.state.toString()}");
+    //     if (event.state.toString() == 'CallStateEnum.CONFIRMED') {
+    //     } else if (event.state.toString() == 'CallStateEnum.CONNECTING') {
+    //       acceptCall = true;
+    //       // isCheckEnableButton = true;
+    //       _startTimer();
+    //     } else if (event.state.toString() == 'CallStateEnum.ENDED' ||
+    //         event.state.toString() == 'CallStateEnum.FAILED') {
+          
+    //     } else if (event.state.toString() == "CallStateEnum.STREAM") {
+    //       //updateCallState(CallStateEnum.STREAM);
+    //     } else if (event.state.toString() == "CallStateEnum.PROGRESS") {
+    //       //updateCallState(CallStateEnum.PROGRESS);
+    //     }
+    //   },
+    // );
   }
 
   _backToDialPad() {
@@ -152,7 +142,7 @@ class _MyCallIncomingWidget extends State<CallIncomingWidgets> {
   }
 
   void _handleDtmf(String tone) {
-    MifoneSdkFlutter.instance.handleCallDtmf(tone);
+    //MifoneService.instance.handleDtmf(tone);
   }
 
   void _handleKeyPad() {
@@ -165,14 +155,14 @@ class _MyCallIncomingWidget extends State<CallIncomingWidgets> {
     setState(() {
       _speakerOn = !_speakerOn;
     });
-    MifoneSdkFlutter.instance.handleSpeaker(_speakerOn);
+    //MifoneService.instance.enableSpeaker(_speakerOn);
   }
 
   void _toggleMute() {
     setState(() {
       checkMute = !checkMute;
     });
-    MifoneSdkFlutter.instance.handleMute(checkMute);
+   //MifoneService.instance.muteAudio(checkMute);
   }
 
   Widget _buildOptionContent() {
@@ -191,11 +181,6 @@ class _MyCallIncomingWidget extends State<CallIncomingWidgets> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 InkWell(
-                  // onTap: isCheckEnableButton
-                  //     ? () {
-                  //         _toggleMute;
-                  //       }
-                  //     : null,
                   onTap: _toggleMute,
                   highlightColor: Colors.grey,
                   borderRadius: BorderRadius.circular(50),
@@ -208,7 +193,8 @@ class _MyCallIncomingWidget extends State<CallIncomingWidgets> {
                           width: 60,
                           height: 60,
                           decoration: BoxDecoration(
-                              color: checkMute ? Colors.white : Colors.blue[300],
+                              color:
+                                  checkMute ? Colors.white : Colors.blue[300],
                               borderRadius: BorderRadius.circular(100)),
                           child: Icon(
                               checkMute ? Icons.mic_off_outlined : Icons.mic,
@@ -294,7 +280,8 @@ class _MyCallIncomingWidget extends State<CallIncomingWidgets> {
                           width: 60,
                           height: 60,
                           decoration: BoxDecoration(
-                              color: _speakerOn ? Colors.white : Colors.blue[300],
+                              color:
+                                  _speakerOn ? Colors.white : Colors.blue[300],
                               borderRadius: BorderRadius.circular(100)),
                           child: Icon(
                               _speakerOn ? Icons.volume_up : Icons.volume_down,
@@ -328,7 +315,6 @@ class _MyCallIncomingWidget extends State<CallIncomingWidgets> {
   }
 
   // Build Widget
-
   List<Widget> _buildNumPad() {
     final labels = [
       [
@@ -370,16 +356,15 @@ class _MyCallIncomingWidget extends State<CallIncomingWidgets> {
   }
 
   void _handleAccept() async {
-    MifoneSdkFlutter.instance.answer();
+    MifoneService.instance.handleAccept(call: widget.call);
     setState(() {
       isInCall = true;
-      //isCallActive = true;
     });
   }
 
   void hangUp() {
-    MifoneSdkFlutter.instance.hangup();
-    Navigator.of(context).maybePop(true);
+    //MifoneService.instance.hangup();
+    _backToDialPad();
   }
 
   @override

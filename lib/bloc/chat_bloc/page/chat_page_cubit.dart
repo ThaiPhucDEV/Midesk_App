@@ -125,11 +125,13 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       if (newData.data.to < 10 || newData.data.total <= 10) {
         emit(state.copyWith(canLoadmore: false));
       }
-      value['data']['id_chat'] is int
-          ? state.idChat = '${value['data']['id_chat']}'
-          : '';
-      fetchTicketClose(id: state.idChat);
+      // value['data']['id_chat'] is int
+      //     ? state.idChat = '${value['data']['id_chat']}'
+      //     : '';
+      print('ID_CHAT ${newData.data.idChat}');
+      fetchTicketClose(id: '${newData.data.idChat}');
       emit(state.copyWith(
+          data: newData.data,
           status: Status.success,
           chatContact: newData.data.chatContact,
           chatData: newData.data.chatData.data));

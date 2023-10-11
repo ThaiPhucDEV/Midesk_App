@@ -96,13 +96,13 @@ class AppRoute {
           },
         );
 
-      case RoutePaths.screen_call_activity:
-        return CupertinoPageRoute(
-          settings: settings,
-          builder: (context) {
-            return CallScreenWidget("remoteCall");
-          },
-        );
+      // case RoutePaths.screen_call_activity:
+      //   return CupertinoPageRoute(
+      //     settings: settings,
+      //     builder: (context) {
+      //       return CallScreenWidget("remoteCall");
+      //     },
+      //   );
       case RoutePaths.screen_signIn:
         // ArgWebView agrument = settings.arguments as ArgWebView;
         return CupertinoPageRoute(

@@ -3,7 +3,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class ContextService {
-  // Global navigation key for whole application
   GlobalKey<NavigatorState> navigationKey = GlobalKey<NavigatorState>();
 
   /// Get app context

@@ -1,0 +1,194 @@
+// ignore_for_file: unnecessary_null_comparison
+
+import 'package:flutter/material.dart';
+import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:midesk/libs/dart_sip/src/mifone_helper.dart';
+import 'package:midesk/screen/chat/call/callscreen.dart';
+import 'package:midesk/service/service_location.dart';
+
+class MifoneService implements MiFoneHelperListener {
+  static final MifoneService _instance = MifoneService._internal();
+
+  MiFoneHelper? helper;
+
+  factory MifoneService() {
+    return _instance;
+  }
+
+  static void init() {
+    _instance.helper = MiFoneHelper();
+    _instance.helper!.addMiFoneHelperListener(_instance);
+  }
+
+  bool _speakerOn = false;
+
+  MediaStream? _localStream;
+  MediaStream? _remoteStream;
+
+
+  MifoneService._internal();
+
+  static MifoneService get instance => _instance;
+
+  RegistrationState? registerState;
+
+  MiFoneHelper? get helpers => helper;
+
+  RegistrationState? get state => registerState;
+
+  CallState? callStated;
+
+  CallState? get callState => callStated;
+
+  late Call sCall;
+
+  MifoneService._privateConstructor() {
+    helper!.addMiFoneHelperListener(this);
+  }
+
+  Future<void>initial(Call call) async{
+    sCall = call;
+  }
+
+  Future<bool> configSettings(
+      {required String ext,
+      required String sipProxy,
+      required String port,
+      required String domain,
+      required String password,
+      required String deviceName,
+      required bool isPush,
+      required String platform,
+      required String appId,
+      required String token}) async {
+    bool _pushHeader = false;
+    try {
+      final Map<String, String> _wsExtraHeaders = {
+        'Origin': 'https://$sipProxy',
+        'Host': '$sipProxy:$port'
+      };
+      UaSettings settings = UaSettings();
+      settings.webSocketUrl = "wss://$sipProxy:$port/wss";
+      settings.webSocketSettings.extraHeaders = _wsExtraHeaders;
+      if (isPush != _pushHeader) {
+        if (platform.contains('android')) {
+          settings.registerParams.extraContactUriParams = <String, String>{
+            'pn-provider': 'fcm',
+            'pn-param': appId,
+            'pn-prid': token
+          };
+        } else {
+          settings.registerParams.extraContactUriParams = <String, String>{
+            'pn-provider': 'apns',
+            'pn-param': appId,
+            'pn-prid': token
+          };
+        }
+      }
+      settings.dtmfMode = DtmfMode.RFC2833;
+      settings.webSocketSettings.allowBadCertificate = true;
+      settings.uri = "sip:$ext@$domain";
+      settings.authorizationUser = ext;
+      settings.password = password;
+      settings.domain = domain;
+      settings.displayName = ext;
+      settings.userAgent = deviceName;
+      helper!.start(settings);
+      return Future.value(true);
+    } catch (exception) {
+      return Future.error(exception);
+    }
+  }
+
+  String getStateRegistered() {
+    String state = helper!.registerState.state.toString();
+    return state ?? "Unknown";
+  }
+
+  Future<bool> makeCall({required String phone, bool voiceonly = false}) async {
+    final mediaConstraints = <String, dynamic>{
+      'audio': true, 'video': false
+    };
+
+    MediaStream mediaStream;
+
+    if (!voiceonly) {
+      mediaStream =
+          await navigator.mediaDevices.getDisplayMedia(mediaConstraints);
+      mediaConstraints['earlyMedia'] = true;
+      mediaConstraints['video'] = false;
+      MediaStream userStream =
+          await navigator.mediaDevices.getUserMedia(mediaConstraints);
+      mediaStream.addTrack(userStream.getAudioTracks()[0], addToNative: true);
+    } else {
+      mediaConstraints['earlyMedia'] = true;
+      mediaConstraints['video'] = !voiceonly;
+      mediaStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
+    }
+
+    helper!.call(phone, voiceonly: voiceonly, mediaStream: mediaStream);
+
+    return true;
+  }
+
+  void handleAccept({required Call call}) async {
+    bool remoteHasVideo = call.remote_has_video;
+    final mediaConstraints = <String, dynamic>{
+      'audio': true,
+      'video': remoteHasVideo
+    };
+    MediaStream mediaStream;
+
+    if (remoteHasVideo) {
+      mediaStream =
+          await navigator.mediaDevices.getDisplayMedia(mediaConstraints);
+      mediaConstraints['video'] = false;
+      MediaStream userStream =
+          await navigator.mediaDevices.getUserMedia(mediaConstraints);
+      mediaStream.addTrack(userStream.getAudioTracks()[0], addToNative: true);
+    } else {
+      mediaConstraints['video'] = remoteHasVideo;
+      mediaStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
+    }
+
+    call.answer(helper!.buildCallOptions(!remoteHasVideo),
+        mediaStream: mediaStream);
+  }
+
+  Future<void> unregister() async {
+    helper!.unregister();
+  }
+
+  @override
+  void callStateChanged(Call call, CallState state) {
+    // TODO: implement callStateChanged
+    print('CHECK CALL STATE:  ${call.remote_identity.toString()}');
+    if (state.state.toString() == 'CallStateEnum.CALL_INITIATION') {
+      MifoneService.instance.initial(call);
+      Navigator.push(
+              locator<NavigationService>().navigatorKey.currentContext!,
+              MaterialPageRoute(
+                  builder: (context) => CallScreenWidget( helper, call, call.direction)));
+    }
+  }
+
+  @override
+  void onNewMessage(MiFoneMessageRequest msg) {
+    // TODO: implement onNewMessage
+  }
+
+  @override
+  void onNewNotify(Notify ntf) {
+    // TODO: implement onNewNotify
+  }
+
+  @override
+  void registrationStateChanged(RegistrationState state) {
+    // TODO: implement registrationStateChanged
+  }
+
+  @override
+  void transportStateChanged(TransportState state) {
+    // TODO: implement transportStateChanged
+  }
+}

@@ -1,4 +1,8 @@
 import 'package:bloc/bloc.dart';
+import 'package:isar/isar.dart';
+import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
+import 'package:midesk/model/chat/ChatMessage.dart';
+import 'package:midesk/service/isar_service/isar_service.dart';
 import '../../model/home/contacts/contacts.dart';
 import '../../model/home/ticket/ticket/category.dart';
 import '../../model/home/ticket/ticket/tags.dart';
@@ -72,6 +76,23 @@ class CloseChatCubit extends Cubit<CloseChatState> {
     // return categorys;
   }
 
+  Future nofitiCloseChat(String idChats) async {
+    IsarService().openDB().then((value) async {
+      var data = await value.chatMessages
+          .where()
+          .filter()
+          .id_keyContains(idChats)
+          .findFirst();
+      if (data != null) {
+        data.flag = 1;
+        value.writeTxnSync(() {
+          value.chatMessages.putSync(data);
+          print('data update : ' + data.flag.toString());
+        });
+      }
+    });
+  }
+
   Future createChat(
       {String? title,
       String? content,
@@ -89,6 +110,8 @@ class CloseChatCubit extends Cubit<CloseChatState> {
     var sum = init + init2 + init3;
     // var dataIdCate = state.onTapCategoryId.toList();
     // dataIdCate.join(',');
+
+    emit(state.copyWith(stateStatus: StatusClose.loading));
     await ticketRepo
         .createCloseChat(
             idCate: idCate ?? [sum],
@@ -104,8 +127,10 @@ class CloseChatCubit extends Cubit<CloseChatState> {
         .then((value) async {
       // Ticketdetail data =
       //     await ticketRepo.fetchTicketDetail(idTicket.toString());
+
       emit(state.copyWith(stateStatus: StatusClose.closeSuccess));
     }).onError((String error, stackTrace) {
+      print('BUG CLOSE CHAT $error');
       emit(state.copyWith(
           stateStatus: StatusClose.createFailed, messenger: error));
     });

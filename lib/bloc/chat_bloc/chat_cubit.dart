@@ -17,25 +17,36 @@ class ChatCubit extends Cubit<ChatState> {
     socket.listenMessages((messages) async {
       // fetchChats(refresh: false, index: state.index);
       if (state.status == StateStatus.loaded) {
-        var msg = state.chats.toList();
-        // msg.removeWhere((element) {
-        //   print('key msg' + element.id_key);
-        //   print('key mess' + messages.id_key);
-        //   return element.id_key == messages.id_key;
-        // });
-        // await IsarService().checkDataExists(messages);
-        if (!messages.name.contains(AppString.textMiDesk)) {
-          // emit(state.copyWith(status: StateStatus.loaded, chats: msg));
-          for (var i in msg) {
-            if (i.id_key == messages.id_key) {
-              msg.remove(i);
-              msg.insert(0, messages);
-            }
-            emit(state.copyWith(chats: msg, status: StateStatus.loaded));
-          }
-        } // handle logic refresh id chat
+        if (state.index == 0) {
+          IsarService().openDB().then((value) async {
+            // value.chatMessages
+            //     .watchLazy(fireImmediately: true)
+            //     .listen((event) async {
+            final chats = await IsarService().getAllChatFromType('inbox');
+            emit(state.copyWith(chats: chats, status: StateStatus.loaded));
+            // });
+          });
+        }
+        // var msg = state.chats.toList();
+        // // msg.removeWhere((element) {
+        // //   print('key msg' + element.id_key);
+        // //   print('key mess' + messages.id_key);
+        // //   return element.id_key == messages.id_key;
+        // // });
+        // // await IsarService().checkDataExists(messages);
+        // if (!messages.name.contains(AppString.textMiDesk)) {
+        //   // emit(state.copyWith(status: StateStatus.loaded, chats: msg));
+        //   for (var i in msg) {
+        //     if (i.id_key == messages.id_key) {
+        //       msg.remove(i);
+        //       msg.insert(0, messages);
+        //     }
+        //     emit(state.copyWith(chats: msg, status: StateStatus.loaded));
+        //   }
+        // }
       }
     });
+
     // IsarService().openDB().then((value) {
     //   value.chatMessages.watchLazy(fireImmediately: true).listen((event) async {
     //         final chats = await IsarService().getAllChatFromInbox('inbox');

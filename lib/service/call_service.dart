@@ -7,7 +7,6 @@ import 'package:flutter_callkeep/flutter_callkeep.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/service/service_location.dart';
-import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 class CallService {
@@ -59,19 +58,19 @@ class CallService {
           case CallKeepEventType.callAccept:
             final data = event.data as CallKeepCallData;
             print('call answered: ${data.toMap()}');
-            MifoneSdkFlutter.instance.answer();
-            Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => CallScreenWidget(number),
-                ));
+            //MifoneSdkFlutter.instance.answer();
+            // Navigator.push(
+            //     context,
+            //     MaterialPageRoute(
+            //       builder: (context) => CallScreenWidget(number),
+            //     ));
 
             if (callback != null) callback.call(data);
             break;
           case CallKeepEventType.callDecline:
             final data = event.data as CallKeepCallData;
             print('call declined: ${data.toMap()}');
-            MifoneSdkFlutter.instance.hangup();
+            //MifoneSdkFlutter.instance.hangup();
             endAllCalls();
             if (callback != null) callback.call(data);
             break;
@@ -97,7 +96,7 @@ class CallService {
       await CallKeep.instance.endCall(uuid!);
       _callIdToUUIDMap.remove(callId);
     }
-    MifoneSdkFlutter.instance.hangup();
+    //MifoneSdkFlutter.instance.hangup();
   }
 
   Future<void> activeCalls() async {
@@ -124,77 +123,77 @@ class CallService {
     var currentCall = await getCurrentCall();
     print('not answered call ${currentCall?.toMap()}');
     if (currentCall != null) {
-      Navigator.push(
-          context,
-          CupertinoPageRoute(
-            builder: (context) => CallScreenWidget(currentCall.callerName!),
-          ));
+      // Navigator.push(
+      //     context,
+      //     CupertinoPageRoute(
+      //       builder: (context) => CallScreenWidget(currentCall.callerName!),
+      //     ));
     }
   }
 
   void makeCall(String phone, BuildContext context) {
-    if (MifoneSdkFlutter.instance
-            .getRegisteredState()
-            .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-        MifoneSdkFlutter.instance
-            .getRegisteredState()
-            .contains("RegistrationStateEnum.NONE") ||
-        MifoneSdkFlutter.instance
-            .getRegisteredState()
-            .contains("RegistrationStateEnum.UNREGISTERED")) {
-      Fluttertoast.showToast(
-        msg: "User is not logged in connection!",
-        toastLength: Toast.LENGTH_SHORT,
-        gravity: ToastGravity.BOTTOM,
-        timeInSecForIosWeb: 1,
-        backgroundColor: const Color.fromARGB(255, 109, 109, 109),
-        textColor: Colors.white,
-        fontSize: 16.0,
-      );
-    } else if (MifoneSdkFlutter.instance
-        .getRegisteredState()
-        .contains("RegistrationStateEnum.REGISTERED")) {
-      MifoneSdkFlutter.instance.makeCall(phone); // 0768673001 // 0938790617
-      Navigator.push(
-          context,
-          CupertinoPageRoute(
-            builder: (context) => CallScreenWidget(phone),
-          ));
-    }
+    // if (MifoneSdkFlutter.instance
+    //         .getRegisteredState()
+    //         .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
+    //     MifoneSdkFlutter.instance
+    //         .getRegisteredState()
+    //         .contains("RegistrationStateEnum.NONE") ||
+    //     MifoneSdkFlutter.instance
+    //         .getRegisteredState()
+    //         .contains("RegistrationStateEnum.UNREGISTERED")) {
+    //   Fluttertoast.showToast(
+    //     msg: "User is not logged in connection!",
+    //     toastLength: Toast.LENGTH_SHORT,
+    //     gravity: ToastGravity.BOTTOM,
+    //     timeInSecForIosWeb: 1,
+    //     backgroundColor: const Color.fromARGB(255, 109, 109, 109),
+    //     textColor: Colors.white,
+    //     fontSize: 16.0,
+    //   );
+    // } else if (MifoneSdkFlutter.instance
+    //     .getRegisteredState()
+    //     .contains("RegistrationStateEnum.REGISTERED")) {
+    //   MifoneSdkFlutter.instance.makeCall(phone); // 0768673001 // 0938790617
+    //   // Navigator.push(
+    //   //     context,
+    //   //     CupertinoPageRoute(
+    //   //       builder: (context) => CallScreenWidget(phone),
+    //   //     ));
+    // }
   }
 
   incomingCallSIP(BuildContext context) {
-    MifoneSdkFlutter.instance.setEventListener(
-        (event) {
-          print("[DEBUG] State Call " + event.state.toString());
-          if (event.state.toString() == 'CallStateEnum.CONNECTING') {
-            String direct = MifoneSdkFlutter.instance.callDirect();
-            if (direct == "INCOMING") {
-              String remoteCall = MifoneSdkFlutter.instance.getRemoteIdentity();
-              String callId = MifoneSdkFlutter.instance.getCallId();
-              CallService().makeFakeCallInComing(
-                  callId: callId, name: remoteCall, phone: remoteCall);
-              CallService().listenerEvent(onEvent, context, callId, remoteCall);
-              print("INCOMING CALL 1:  $direct");
-            }
-          } else if (event.state.toString() ==
-              'CallStateEnum.CALL_INITIATION') {
-            String direct = MifoneSdkFlutter.instance.callDirect();
-            if (direct == "INCOMING") {
-              String remoteCall = MifoneSdkFlutter.instance.getRemoteIdentity();
-              String callId = MifoneSdkFlutter.instance.getCallId();
-              CallService().makeFakeCallInComing(
-                  callId: callId, name: remoteCall, phone: remoteCall);
-              CallService().listenerEvent(onEvent, context, callId, remoteCall);
-              print("INCOMING CALL 2:  $direct");
-            }
-          } else if (event.state.toString() == 'CallStateEnum.ENDED' ||
-              event.state.toString() == 'CallStateEnum.FAILED') {
-            CallService().endAllCalls();
-            Navigator.pop(context);
-          }
-        },
-      );
+    // MifoneSdkFlutter.instance.setEventListener(
+    //     (event) {
+    //       print("[DEBUG] State Call " + event.state.toString());
+    //       if (event.state.toString() == 'CallStateEnum.CONNECTING') {
+    //         String direct = MifoneSdkFlutter.instance.callDirect();
+    //         if (direct == "INCOMING") {
+    //           String remoteCall = MifoneSdkFlutter.instance.getRemoteIdentity();
+    //           String callId = MifoneSdkFlutter.instance.getCallId();
+    //           CallService().makeFakeCallInComing(
+    //               callId: callId, name: remoteCall, phone: remoteCall);
+    //           CallService().listenerEvent(onEvent, context, callId, remoteCall);
+    //           print("INCOMING CALL 1:  $direct");
+    //         }
+    //       } else if (event.state.toString() ==
+    //           'CallStateEnum.CALL_INITIATION') {
+    //         String direct = MifoneSdkFlutter.instance.callDirect();
+    //         if (direct == "INCOMING") {
+    //           String remoteCall = MifoneSdkFlutter.instance.getRemoteIdentity();
+    //           String callId = MifoneSdkFlutter.instance.getCallId();
+    //           CallService().makeFakeCallInComing(
+    //               callId: callId, name: remoteCall, phone: remoteCall);
+    //           CallService().listenerEvent(onEvent, context, callId, remoteCall);
+    //           print("INCOMING CALL 2:  $direct");
+    //         }
+    //       } else if (event.state.toString() == 'CallStateEnum.ENDED' ||
+    //           event.state.toString() == 'CallStateEnum.FAILED') {
+    //         CallService().endAllCalls();
+    //         Navigator.pop(context);
+    //       }
+    //     },
+    //   );
   }
 
   onEvent(event) {
