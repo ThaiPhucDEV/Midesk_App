@@ -57,6 +57,14 @@ class SocketChat {
     _userName = name;
   }
 
+  //event close ticket
+  listenCloseTab(Function(Map<String, dynamic>) onData) {
+    _socket.on('CLOSED_TAB', (value) {
+      log("value data close $value");
+      onData(value);
+    });
+  }
+
   handleTyping(Function(Map<String, dynamic>) onData) {
     _socket.on('TYPING_SOCIAL', (data) {
       print('typing...' + data.toString());

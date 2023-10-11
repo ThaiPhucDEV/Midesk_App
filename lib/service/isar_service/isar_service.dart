@@ -41,6 +41,23 @@ class IsarService<T> {
     return Future.value(Isar.getInstance());
   }
 
+  Future nofitiCloseChat(String idChats) async {
+    await openDB().then((value) async {
+      var data = await value.chatMessages
+          .where()
+          .filter()
+          .id_keyContains(idChats)
+          .findFirst();
+      if (data != null) {
+        data.flag = 1;
+        value.writeTxnSync(() {
+          value.chatMessages.putSync(data);
+          print('data update : ${data.flag}');
+        });
+      }
+    });
+  }
+
   Future checkDataExists(ChatMessage data) async {
     await openDB().then((value) async {
       // var existsChat =

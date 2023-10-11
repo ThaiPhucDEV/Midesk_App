@@ -24,7 +24,6 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       : super(ChatsPageState()) {
     //initSocket
     _socket.connect();
-
     _socket.listenMessage(
       (newMessages) {
         if (state.status == Status.success) {

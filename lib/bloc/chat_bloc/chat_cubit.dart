@@ -16,33 +16,34 @@ class ChatCubit extends Cubit<ChatState> {
   final SocketChat socket;
   ChatCubit(this.socket) : super(ChatState()) {
     socket.connect();
+    socket.listenCloseTab(
+      (data) {
+        String idChat = data['id'];
+        IsarService().nofitiCloseChat(idChat).then((value) async {
+          final chats = await IsarService().getAllChatFromType('inbox');
+          emit(state.copyWith(chats: chats));
+        });
+      },
+    );
     socket.listenMessages((messages) async {
       // fetchChats(refresh: false, index: state.index);
       if (state.status == StateStatus.loaded) {
         switch (state.index) {
           case 0:
-            {
-              final chats = await IsarService().getAllChatFromType('inbox');
-              emit(state.copyWith(chats: chats));
-            }
+            final chats = await IsarService().getAllChatFromType('inbox');
+            emit(state.copyWith(chats: chats));
           case 1:
-            {
-              final chats = await IsarService().getAllChatFromType('comment');
-              emit(state.copyWith(chats: chats));
-            }
+            final chats = await IsarService().getAllChatFromType('comment');
+            emit(state.copyWith(chats: chats));
           case 2:
-            {
-              final chats = await IsarService().getAllChatFromChannel();
-              emit(state.copyWith(chats: chats));
-            }
+            final chats = await IsarService().getAllChatFromChannel();
+            emit(state.copyWith(chats: chats));
           case 3:
-            {
-              final chats = await IsarService().getChatFlag();
-              emit(state.copyWith(chats: chats));
-            }
-            emit(state.copyWith(status: StateStatus.loaded));
+            final chats = await IsarService().getChatFlag();
+            emit(state.copyWith(chats: chats));
         }
 
+        emit(state.copyWith(status: StateStatus.loaded));
         // var msg = state.chats.toList();
         // // msg.removeWhere((element) {
         // //   print('key msg' + element.id_key);
