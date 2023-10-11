@@ -113,31 +113,59 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
 
   Future fetchData({required String id, bool refresh = false}) async {
     emit(state.copyWith(status: Status.loading));
-    // IsarService().getDetailChat(id).then((value) {
-    //   emit(state.copyWith(
-    //       status: Status.success,
-    //       // chatContact: newData.data.chatContact,
-    //       chatData: [value]));
-    // });
-    await _chatPageRepository.fetchingMessage(1, id).then((value) {
-      var newData = ResponseMessage.fromJson(value);
-      if (newData.data.to < 10 || newData.data.total <= 10) {
-        emit(state.copyWith(canLoadmore: false));
+    IsarService().getDetailChat(id).then((value) async {
+      if (value.isNotEmpty) {
+        var listResult = value.map((e) => ChatDataChild(data: [e])).toList();
+
+        emit(state.copyWith(
+            status: Status.success,
+            // chatContact: newData.data.chatContact,
+            chatData: listResult));
+        var data = await IsarService().getDataById(id);
+        fetchTicketClose(id: "${data.idChat}");
+      } else {
+        await _chatPageRepository.fetchingMessage(1, id).then((value) {
+          var newData = ResponseMessage.fromJson(value);
+          if (newData.data.to < 10 || newData.data.total <= 10) {
+            emit(state.copyWith(canLoadmore: false));
+          }
+          IsarService().saveData(newData.data);
+          // value['data']['id_chat'] is int
+          //     ? state.idChat = '${value['data']['id_chat']}'
+          //     : '';
+          log('ID_CHAT ${newData.data}');
+          fetchTicketClose(id: '${newData.data.idChat}');
+          emit(state.copyWith(
+              data: newData.data,
+              status: Status.success,
+              chatContact: newData.data.chatContact,
+              chatData: newData.data.chatData.data));
+        }).onError((String error, stackTrace) {
+          print(stackTrace);
+          emit(state.copyWith(status: Status.failure, mess: error));
+        });
       }
-      // value['data']['id_chat'] is int
-      //     ? state.idChat = '${value['data']['id_chat']}'
-      //     : '';
-      log('ID_CHAT ${newData.data}');
-      fetchTicketClose(id: '${newData.data.idChat}');
-      emit(state.copyWith(
-          data: newData.data,
-          status: Status.success,
-          chatContact: newData.data.chatContact,
-          chatData: newData.data.chatData.data));
-    }).onError((String error, stackTrace) {
-      print(stackTrace);
-      emit(state.copyWith(status: Status.failure, mess: error));
     });
+    // await _chatPageRepository.fetchingMessage(1, id).then((value) {
+    //   var newData = ResponseMessage.fromJson(value);
+    //   if (newData.data.to < 10 || newData.data.total <= 10) {
+    //     emit(state.copyWith(canLoadmore: false));
+    //   }
+    //   IsarService().saveData(newData.data);
+    //   // value['data']['id_chat'] is int
+    //   //     ? state.idChat = '${value['data']['id_chat']}'
+    //   //     : '';
+    //   log('ID_CHAT ${newData.data}');
+    //   fetchTicketClose(id: '${newData.data.idChat}');
+    //   emit(state.copyWith(
+    //       data: newData.data,
+    //       status: Status.success,
+    //       chatContact: newData.data.chatContact,
+    //       chatData: newData.data.chatData.data));
+    // }).onError((String error, stackTrace) {
+    //   print(stackTrace);
+    //   emit(state.copyWith(status: Status.failure, mess: error));
+    // });
   }
 
   Future fetchDetailLoadMore({required String id, bool refresh = false}) async {
@@ -149,10 +177,12 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     //     ]));
     //   }
     // });
-    // var dataInput = state.chatData.last.last;
-    // print('LAST DATA CHAT $dataInput');
+    var dataInput = state.chatData.last.data.last.datecreate;
+    print('LAST DATA CHAT $dataInput');
     emit(state.copyWith(page: state.page + 1));
-    await _chatPageRepository.fetchingMessage(state.page, id).then((value) {
+    await _chatPageRepository
+        .fetchingMessage2(state.page, id, dataInput)
+        .then((value) {
       var newData = ResponseMessage.fromJson(value);
       var oldData = state.chatData;
       oldData.addAll(newData.data.chatData.data);

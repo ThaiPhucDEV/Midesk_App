@@ -33,8 +33,13 @@ class IsarService<T> {
   Future<Isar> openDB() async {
     if (Isar.instanceNames.isEmpty) {
       final dir = await getApplicationDocumentsDirectory();
-      await Isar.open(
-          [TicketsSchema, ChatMessageSchema, TagsSchema, BaseMessengerSchema],
+      await Isar.open([
+        TicketsSchema,
+        ChatMessageSchema,
+        TagsSchema,
+        BaseMessengerSchema,
+        DataSchema
+      ],
           // inspector: true,
           directory: dir.path);
     }
@@ -205,11 +210,24 @@ class IsarService<T> {
     // });
   }
 
-  // Future<List<Tickets>> saveTickets(List<Tickets> tickets) async {
-  //   final isar = await db;
-  //   isar.tickets
-  //   return;
-  // }
+  Future saveData(Data data) async {
+    await openDB().then((value) async {
+      value.writeTxn(() async {
+        value.datas.put(data);
+      });
+    });
+  }
+
+  Future<Data> getDataById(String idSearch) async {
+    return await openDB().then((value) async {
+      var kq =
+          await value.datas.where().filter().idKeyEqualTo(idSearch).findFirst();
+      if (kq != null) {
+        return kq;
+      }
+      return kq ?? Data();
+    });
+  }
 
   Future saveDetailChats(ZaloMessenger data) async {
     await openDB().then((value) async {

@@ -222,27 +222,33 @@ class LinkImages {
   }
 }
 
+@Collection()
 class Data {
+  final Id id = Isar.autoIncrement;
   final ChatContact chatContact;
   final ChatData chatData;
   final int to;
   final int total;
   final int idChat;
+  final String idKey;
   const Data.empty(
       {this.chatContact = const ChatContact.empty(),
       this.to = -1,
+      this.idKey = '-1',
       this.total = -1,
       this.idChat = -1,
       this.chatData = const ChatData.empty()});
   Data(
-      {required this.chatData,
-      required this.chatContact,
-      required this.idChat,
-      required this.to,
-      required this.total}); ////this.chatContact
+      {this.chatContact = const ChatContact.empty(),
+      this.to = -1,
+      this.idKey = '-1',
+      this.total = -1,
+      this.idChat = -1,
+      this.chatData = const ChatData.empty()}); ////this.chatContact
 
   factory Data.fromRawJson(Map<String, dynamic> jsonData) {
     return Data(
+        idKey: jsonData['id_key'] ?? "",
         to: jsonData['to'] ?? jsonData['total'],
         total: jsonData['total'],
         idChat: jsonData['id_chat'] ?? -1,
@@ -266,10 +272,11 @@ class Data {
 
   @override
   String toString() {
-    return 'Data(chatContact: $chatContact, chatData: $chatData, to: $to, total: $total)';
+    return 'Data(chatContact: $chatContact, chatData: $chatData, to: $to, total: $total, "idchat" $idChat)';
   }
 }
 
+@embedded
 class ChatContact {
   final int id;
   final int groupid;
@@ -281,18 +288,23 @@ class ChatContact {
   final String relationColor;
   final String gender;
   final String avatar;
-  final List<dynamic> phone;
+  final List<String> phone;
   final String position;
-  final List<dynamic> email;
+  final List<String> email;
+  @ignore
   final Group group;
   final String address;
   final String birthday;
   final String facebookName;
   final String zaloName;
   final String zaloAvatar;
+  @ignore
   final List<Company> company;
+  @ignore
   final Relationship relation;
+  @ignore
   final List<Tags> tagList;
+  @ignore
   final List<GetAssginAgent> owner;
   final String createByUpdate;
   const ChatContact.empty({
@@ -322,32 +334,33 @@ class ChatContact {
     this.tagList = const [],
     this.owner = const [],
   });
-  ChatContact(
-      {required this.id,
-      required this.groupid,
-      required this.group,
-      required this.createByUpdate,
-      required this.contactId,
-      required this.firstname,
-      required this.relationColor,
-      required this.lastname,
-      required this.fullname,
-      required this.relationTitle,
-      required this.gender,
-      required this.avatar,
-      required this.phone,
-      required this.position,
-      required this.email,
-      required this.address,
-      required this.birthday,
-      required this.facebookName,
-      required this.zaloName,
-      required this.zaloAvatar,
-      // required this.group,
-      required this.company,
-      required this.relation,
-      required this.tagList,
-      required this.owner});
+  ChatContact({
+    this.id = 0,
+    this.groupid = 0,
+    this.createByUpdate = '',
+    this.contactId = '',
+    this.relationColor = '',
+    this.firstname = '',
+    this.lastname = '',
+    this.fullname = '',
+    this.relationTitle = '',
+    this.gender = '',
+    this.avatar = '',
+    this.group = const Group.empty(),
+    this.phone = const [],
+    this.position = '',
+    this.email = const [],
+    this.address = '',
+    this.birthday = '',
+    this.facebookName = '',
+    this.zaloName = '',
+    this.zaloAvatar = '',
+    // this.group = const Group.empty(),
+    this.company = const [],
+    this.relation = const Relationship.empty(),
+    this.tagList = const [],
+    this.owner = const [],
+  });
   factory ChatContact.fromRawJson(Map<String, dynamic> jsonData) {
     return ChatContact(
         id: jsonData['id'] == null ? 0 : (jsonData['id']),
@@ -362,9 +375,9 @@ class ChatContact {
             : (jsonData['relation_title']),
         gender: jsonData['gender'] == null ? "" : (jsonData['gender']),
         avatar: jsonData['avatar'] == null ? "" : (jsonData['avatar']),
-        phone: jsonData['phone'] == null ? [] : (jsonData['phone']),
+        // phone: jsonData['phone'] == null ? [] : (jsonData['phone']),
         position: jsonData['position'] == null ? "" : (jsonData['position']),
-        email: jsonData['email'] ?? const [],
+        // email: jsonData['email'] ?? const [],
         address: jsonData['address'] ?? "",
         createByUpdate: jsonData['creby_update'] ?? "",
         relationColor: jsonData['relation_color'] ?? "",
@@ -428,10 +441,11 @@ class ChatContact {
   }
 }
 
+@embedded
 class ChatData {
   final List<ChatDataChild> data;
 
-  const ChatData({required this.data});
+  const ChatData({this.data = const []});
   const ChatData.empty({this.data = const []});
   ChatData copyWith({
     List<ChatDataChild>? data,
@@ -471,10 +485,12 @@ class ChatData {
   String toString() => 'ChatData(data: $data)';
 }
 
+@embedded
 class ChatDataChild {
+  @ignore
   final List<BaseMessenger> data;
 
-  const ChatDataChild({required this.data});
+  const ChatDataChild({this.data = const []});
   const ChatDataChild.empty({this.data = const []});
   ChatDataChild copyWith({List<BaseMessenger>? data}) {
     return ChatDataChild(data: data ?? this.data);
