@@ -291,20 +291,15 @@ class ChatContact {
   final List<String> phone;
   final String position;
   final List<String> email;
-  @ignore
   final Group group;
   final String address;
   final String birthday;
   final String facebookName;
   final String zaloName;
   final String zaloAvatar;
-  @ignore
   final List<Company> company;
-  @ignore
   final Relationship relation;
-  @ignore
-  final List<Tags> tagList;
-  @ignore
+  final List<TagsContact> tagList;
   final List<GetAssginAgent> owner;
   final String createByUpdate;
   const ChatContact.empty({
@@ -399,7 +394,7 @@ class ChatContact {
             : const Relationship.empty(),
         tagList: (jsonData['get_all_tag'] != null)
             ? (jsonData['get_all_tag'] as List<dynamic>)
-                .map((e) => Tags.fromJson(e))
+                .map((e) => TagsContact.fromJson(e))
                 .toList()
             : [],
         owner: (jsonData['get_all_tag'] != null)
@@ -408,6 +403,37 @@ class ChatContact {
                 .toList()
             : []);
   }
+
+  static Contact convertChatContact(ChatContact chat) {
+    List<GetCustomer> customersConvert = chat.company.map((company) {
+      return GetCustomer(fullname: company.fullname);
+    }).toList();
+    // List<Tags> newTag = chat.tagList.map((e) => TagsContact()).toList();
+    var data = Contact(
+        zaloName: chat.zaloName,
+        firstname: chat.firstname,
+        id: chat.id,
+        createByUpdate: chat.createByUpdate,
+        dateCreate: chat.groupid,
+        lastname: chat.lastname,
+        fullname: chat.fullname,
+        // phone: chat.phone,
+        // email: chat.email,
+        address: chat.address,
+        birthday: chat.birthday,
+        facebookName: chat.facebookName,
+        position: chat.position,
+        relationTitle: chat.relation.title,
+        relationColor: chat.relation.color,
+        groupTitle: chat.group.group_name,
+        groupColor: chat.group.color,
+        getAssginAgent: chat.owner,
+        getCustomer: customersConvert,
+        getAllTag: chat.tagList);
+    print('map to object Data to ChatData:' + data.toString());
+    return data;
+  }
+
   Map<String, dynamic> toJson() {
     return {
       "id": id,
@@ -538,6 +564,7 @@ class Users {
   }
 }
 
+@embedded
 class Group {
   final int id;
   final String group_name;
@@ -568,12 +595,13 @@ class Group {
   }
 }
 
+@embedded
 class Company {
   String fullname;
-  final String phone;
-  final String email;
+  String phone;
+  String email;
 
-  Company({required this.fullname, required this.phone, required this.email});
+  Company({this.fullname = '', this.phone = '', this.email = ''});
 
   factory Company.fromRawJson(Map<dynamic, dynamic> jsonData) {
     return Company(
@@ -595,32 +623,75 @@ class Company {
       'Company(fullname: $fullname, phone: $phone, email: $email)';
 }
 
-class PatherRelationship {}
-
+@embedded
 class Relationship {
   final int id;
   final int groupid;
   final String title;
   final String color;
-  final String type;
+  // final String type;
 
   Relationship(
-      {required this.id,
-      required this.title,
-      required this.groupid,
-      required this.color,
-      required this.type});
+      {this.id = 0,
+      this.color = '',
+      this.title = '',
+      // this.type = '',
+      this.groupid = -1});
   const Relationship.empty(
       {this.id = 0,
       this.color = '',
       this.title = '',
-      this.type = '',
+      // this.type = '',
       this.groupid = -1});
   factory Relationship.fromRawJson(Map<dynamic, dynamic> jsonData) {
     return Relationship(
+        id: jsonData['relation_id'] ?? 0,
+        groupid: jsonData['groupid'] ?? 0,
+        // type: jsonData['relation_type'] ?? "",
+        title: jsonData['relation_title'] ?? "",
+        color: jsonData['relation_color'] ?? "");
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      "id": id,
+      "title": title,
+      "color": color,
+      // "type": type,
+      "groupid": groupid
+    };
+  }
+
+  @override
+  String toString() {
+    return 'Relationship(id: $id, groupid: $groupid, title: $title, color: $color, type: $color)';
+  }
+}
+
+class Relation {
+  final int id;
+  final int groupid;
+  final String title;
+  final String color;
+  // final String type;
+
+  Relation(
+      {this.id = 0,
+      this.color = '',
+      this.title = '',
+      // this.type = '',
+      this.groupid = -1});
+  const Relation.empty(
+      {this.id = 0,
+      this.color = '',
+      this.title = '',
+      // this.type = '',
+      this.groupid = -1});
+  factory Relation.fromRawJson(Map<dynamic, dynamic> jsonData) {
+    return Relation(
         id: jsonData['id'] ?? 0,
         groupid: jsonData['groupid'] ?? 0,
-        type: jsonData['type'] ?? "",
+        // type: jsonData['relation_type'] ?? "",
         title: jsonData['title'] ?? "",
         color: jsonData['color'] ?? "");
   }
@@ -630,14 +701,14 @@ class Relationship {
       "id": id,
       "title": title,
       "color": color,
-      "type": type,
+      // "type": type,
       "groupid": groupid
     };
   }
 
   @override
   String toString() {
-    return 'Relationship(id: $id, groupid: $groupid, title: $title, color: $color, type: $type)';
+    return 'Relation(id: $id, groupid: $groupid, title: $title, color: $color, type: $color)';
   }
 }
 

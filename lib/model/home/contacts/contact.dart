@@ -1,5 +1,8 @@
+import 'package:isar/isar.dart';
+
 import '../../chat/MessageDetail.dart';
 import '../ticket/ticket/tags.dart';
+part 'contact.g.dart';
 
 class Contact {
   final int id;
@@ -19,7 +22,7 @@ class Contact {
   final String groupColor;
   final List<GetAssginAgent> getAssginAgent;
   final List<GetCustomer> getCustomer;
-  final List<Tags> getAllTag;
+  final List<TagsContact> getAllTag;
   final int dateCreate;
   final String createByUpdate;
 
@@ -46,28 +49,27 @@ class Contact {
       this.getCustomer = const [],
       this.getAllTag = const []});
 //hàm nạp full không dc rỗng
-  Contact({
-    required this.zaloName,
-    required this.firstname,
-    required this.id,
-    required this.createByUpdate,
-    required this.dateCreate,
-    required this.lastname,
-    required this.fullname,
-    required this.phone,
-    required this.email,
-    required this.address,
-    required this.birthday,
-    required this.facebookName,
-    required this.position,
-    required this.relationTitle,
-    required this.relationColor,
-    required this.groupTitle,
-    required this.groupColor,
-    required this.getAssginAgent,
-    required this.getCustomer,
-    required this.getAllTag,
-  });
+  Contact(
+      {this.firstname = '',
+      this.id = 0,
+      this.dateCreate = 0,
+      this.createByUpdate = '',
+      this.lastname = '',
+      this.fullname = '',
+      this.phone = const [],
+      this.email = const [],
+      this.address = '',
+      this.birthday = '',
+      this.facebookName = '',
+      this.zaloName = '',
+      this.position = '',
+      this.relationTitle = '',
+      this.relationColor = '',
+      this.groupTitle = '',
+      this.groupColor = '',
+      this.getAssginAgent = const [],
+      this.getCustomer = const [],
+      this.getAllTag = const []});
 
   factory Contact.fromJson(Map<dynamic, dynamic> json) {
     return Contact(
@@ -100,7 +102,7 @@ class Contact {
             : [],
         getAllTag: (json['get_all_tag'] != null)
             ? (json['get_all_tag'] as List)
-                .map((e) => Tags.fromJson(e))
+                .map((e) => TagsContact.fromJson(e))
                 .toList()
             : []);
   }
@@ -154,7 +156,7 @@ class Contact {
     String? groupColor,
     List<GetAssginAgent>? getAssginAgent,
     List<GetCustomer>? getCustomer,
-    List<Tags>? getAllTag,
+    List<TagsContact>? getAllTag,
     int? dateCreate,
     String? createByUpdate,
   }) {
@@ -183,11 +185,12 @@ class Contact {
   }
 }
 
+@embedded
 class GetAssginAgent {
   String fullname;
   int id;
 
-  GetAssginAgent({required this.fullname, required this.id});
+  GetAssginAgent({this.fullname = '', this.id = -1});
 
   factory GetAssginAgent.fromJson(Map<String, dynamic> json) {
     return GetAssginAgent(

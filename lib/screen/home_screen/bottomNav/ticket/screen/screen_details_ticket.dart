@@ -3,8 +3,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:ui';
-import 'package:device_info_plus/device_info_plus.dart';
+import 'dart:ui'; 
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
@@ -22,6 +21,7 @@ import 'package:midesk/action/actionPriotiry.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/libs/widgets/nested_category_dialog.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
+import 'package:midesk/screen/home_screen/bottomNav/customer/screen_profile.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_channel.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_comment.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_merge.dart';
@@ -32,21 +32,17 @@ import 'package:midesk/utils/changeColorItem.dart';
 import 'package:midesk/utils/date_common.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import 'package:open_file/open_file.dart';
-import 'package:path/path.dart' as p;
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:path/path.dart' as p;  
 import 'package:simple_ripple_animation/simple_ripple_animation.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../../../../../action/actionStatus.dart';
-import '../../../../../bloc/contact_bloc/cubit/contact_cubit.dart';
+import '../../../../../action/actionStatus.dart'; 
 import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../../../libs/auths/authorize.dart';
 import '../../../../../libs/item_loading.dart';
 import '../../../../../libs/src_action_sheets/bottom_sheet_action.dart';
 import '../../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
 import '../../../../../libs/src_action_sheets/cancel_action.dart';
-import '../../../../../model/home/ticket/ticket/category.dart';
-import '../../../../../respository/firebase_push_token.dart';
-import '../../../../../utils/aes_cruypto.dart';
+import '../../../../../model/home/ticket/ticket/category.dart'; 
 import '../../../../../utils/app_string.dart';
 import '../../../../../utils/preference_utils.dart';
 import '../../../../chat/call/callscreen.dart';
@@ -412,7 +408,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                       ArgInforContact(
                                                                     id: state
                                                                         .ticket
-                                                                        .requester,
+                                                                        .requester, tContact: typeContact.fromMain 
                                                                   );
                                                                   Navigator.pushNamed(
                                                                           context,

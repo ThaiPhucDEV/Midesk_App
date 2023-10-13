@@ -220,12 +220,15 @@ class ChatPageChild extends State<ChatPage> {
                         for (var data in state.newListen)
                           MessageView(
                             chat: data,
+                            idKey: widget.idKey,
                             id: state.chatContact.id,
                           ),
                         for (var item in messageChat) ...[
                           for (var chatView in item.data)
                             MessageView(
-                                chat: chatView, id: state.chatContact.id),
+                                chat: chatView,
+                                idKey: widget.idKey,
+                                id: state.chatContact.id),
                           // Container(
                           //   margin: const EdgeInsets.only(right: 12),
                           //   alignment: Alignment.centerRight,
@@ -341,7 +344,10 @@ class ChatPageChild extends State<ChatPage> {
       ),
       title: GestureDetector(
         onTap: () {
-          ArgInforContact data = ArgInforContact(id: state.chatContact.id);
+          ArgInforContact data = ArgInforContact(
+              id: state.chatContact.id,
+              tContact: typeContact.fromChat,
+              idKey: widget.idKey);
 
           Navigator.pushNamed(context, RoutePaths.screen_inforContact,
               arguments: data);
@@ -455,8 +461,10 @@ class ChatPageChild extends State<ChatPage> {
                 ],
                 onSelected: (int menu) {
                   if (menu == 1) {
-                    ArgInforContact data =
-                        ArgInforContact(id: state.chatContact.id);
+                    ArgInforContact data = ArgInforContact(
+                        id: state.chatContact.id,
+                        idKey: widget.idKey,
+                        tContact: typeContact.fromChat);
 
                     Navigator.pushNamed(context, RoutePaths.screen_inforContact,
                         arguments: data);
@@ -487,7 +495,10 @@ class ChatPageChild extends State<ChatPage> {
                   }
                   if (menu == 3) {
                     ArgInforContact data = ArgInforContact(
-                        id: state.chatContact.id, type: typeScreen.fromChat);
+                        tContact: typeContact.fromChat,
+                        id: state.chatContact.id,
+                        type: typeScreen.fromChat,
+                        idKey: widget.idKey);
                     Navigator.pushNamed(context, RoutePaths.screen_inforContact,
                         arguments: data);
                   }

@@ -2650,6 +2650,11 @@ const DataSchema = CollectionSchema(
   links: {},
   embeddedSchemas: {
     r'ChatContact': ChatContactSchema,
+    r'Group': GroupSchema,
+    r'Company': CompanySchema,
+    r'Relationship': RelationshipSchema,
+    r'TagsContact': TagsContactSchema,
+    r'GetAssginAgent': GetAssginAgentSchema,
     r'ChatData': ChatDataSchema,
     r'ChatDataChild': ChatDataChildSchema
   },
@@ -3410,83 +3415,113 @@ const ChatContactSchema = Schema(
       name: r'birthday',
       type: IsarType.string,
     ),
-    r'contactId': PropertySchema(
+    r'company': PropertySchema(
       id: 3,
+      name: r'company',
+      type: IsarType.objectList,
+      target: r'Company',
+    ),
+    r'contactId': PropertySchema(
+      id: 4,
       name: r'contactId',
       type: IsarType.string,
     ),
     r'createByUpdate': PropertySchema(
-      id: 4,
+      id: 5,
       name: r'createByUpdate',
       type: IsarType.string,
     ),
     r'email': PropertySchema(
-      id: 5,
+      id: 6,
       name: r'email',
       type: IsarType.stringList,
     ),
     r'facebookName': PropertySchema(
-      id: 6,
+      id: 7,
       name: r'facebookName',
       type: IsarType.string,
     ),
     r'firstname': PropertySchema(
-      id: 7,
+      id: 8,
       name: r'firstname',
       type: IsarType.string,
     ),
     r'fullname': PropertySchema(
-      id: 8,
+      id: 9,
       name: r'fullname',
       type: IsarType.string,
     ),
     r'gender': PropertySchema(
-      id: 9,
+      id: 10,
       name: r'gender',
       type: IsarType.string,
     ),
+    r'group': PropertySchema(
+      id: 11,
+      name: r'group',
+      type: IsarType.object,
+      target: r'Group',
+    ),
     r'groupid': PropertySchema(
-      id: 10,
+      id: 12,
       name: r'groupid',
       type: IsarType.long,
     ),
     r'id': PropertySchema(
-      id: 11,
+      id: 13,
       name: r'id',
       type: IsarType.long,
     ),
     r'lastname': PropertySchema(
-      id: 12,
+      id: 14,
       name: r'lastname',
       type: IsarType.string,
     ),
+    r'owner': PropertySchema(
+      id: 15,
+      name: r'owner',
+      type: IsarType.objectList,
+      target: r'GetAssginAgent',
+    ),
     r'phone': PropertySchema(
-      id: 13,
+      id: 16,
       name: r'phone',
       type: IsarType.stringList,
     ),
     r'position': PropertySchema(
-      id: 14,
+      id: 17,
       name: r'position',
       type: IsarType.string,
     ),
+    r'relation': PropertySchema(
+      id: 18,
+      name: r'relation',
+      type: IsarType.object,
+      target: r'Relationship',
+    ),
     r'relationColor': PropertySchema(
-      id: 15,
+      id: 19,
       name: r'relationColor',
       type: IsarType.string,
     ),
     r'relationTitle': PropertySchema(
-      id: 16,
+      id: 20,
       name: r'relationTitle',
       type: IsarType.string,
     ),
+    r'tagList': PropertySchema(
+      id: 21,
+      name: r'tagList',
+      type: IsarType.objectList,
+      target: r'TagsContact',
+    ),
     r'zaloAvatar': PropertySchema(
-      id: 17,
+      id: 22,
       name: r'zaloAvatar',
       type: IsarType.string,
     ),
     r'zaloName': PropertySchema(
-      id: 18,
+      id: 23,
       name: r'zaloName',
       type: IsarType.string,
     )
@@ -3506,6 +3541,14 @@ int _chatContactEstimateSize(
   bytesCount += 3 + object.address.length * 3;
   bytesCount += 3 + object.avatar.length * 3;
   bytesCount += 3 + object.birthday.length * 3;
+  bytesCount += 3 + object.company.length * 3;
+  {
+    final offsets = allOffsets[Company]!;
+    for (var i = 0; i < object.company.length; i++) {
+      final value = object.company[i];
+      bytesCount += CompanySchema.estimateSize(value, offsets, allOffsets);
+    }
+  }
   bytesCount += 3 + object.contactId.length * 3;
   bytesCount += 3 + object.createByUpdate.length * 3;
   bytesCount += 3 + object.email.length * 3;
@@ -3519,7 +3562,18 @@ int _chatContactEstimateSize(
   bytesCount += 3 + object.firstname.length * 3;
   bytesCount += 3 + object.fullname.length * 3;
   bytesCount += 3 + object.gender.length * 3;
+  bytesCount += 3 +
+      GroupSchema.estimateSize(object.group, allOffsets[Group]!, allOffsets);
   bytesCount += 3 + object.lastname.length * 3;
+  bytesCount += 3 + object.owner.length * 3;
+  {
+    final offsets = allOffsets[GetAssginAgent]!;
+    for (var i = 0; i < object.owner.length; i++) {
+      final value = object.owner[i];
+      bytesCount +=
+          GetAssginAgentSchema.estimateSize(value, offsets, allOffsets);
+    }
+  }
   bytesCount += 3 + object.phone.length * 3;
   {
     for (var i = 0; i < object.phone.length; i++) {
@@ -3528,8 +3582,19 @@ int _chatContactEstimateSize(
     }
   }
   bytesCount += 3 + object.position.length * 3;
+  bytesCount += 3 +
+      RelationshipSchema.estimateSize(
+          object.relation, allOffsets[Relationship]!, allOffsets);
   bytesCount += 3 + object.relationColor.length * 3;
   bytesCount += 3 + object.relationTitle.length * 3;
+  bytesCount += 3 + object.tagList.length * 3;
+  {
+    final offsets = allOffsets[TagsContact]!;
+    for (var i = 0; i < object.tagList.length; i++) {
+      final value = object.tagList[i];
+      bytesCount += TagsContactSchema.estimateSize(value, offsets, allOffsets);
+    }
+  }
   bytesCount += 3 + object.zaloAvatar.length * 3;
   bytesCount += 3 + object.zaloName.length * 3;
   return bytesCount;
@@ -3544,22 +3609,52 @@ void _chatContactSerialize(
   writer.writeString(offsets[0], object.address);
   writer.writeString(offsets[1], object.avatar);
   writer.writeString(offsets[2], object.birthday);
-  writer.writeString(offsets[3], object.contactId);
-  writer.writeString(offsets[4], object.createByUpdate);
-  writer.writeStringList(offsets[5], object.email);
-  writer.writeString(offsets[6], object.facebookName);
-  writer.writeString(offsets[7], object.firstname);
-  writer.writeString(offsets[8], object.fullname);
-  writer.writeString(offsets[9], object.gender);
-  writer.writeLong(offsets[10], object.groupid);
-  writer.writeLong(offsets[11], object.id);
-  writer.writeString(offsets[12], object.lastname);
-  writer.writeStringList(offsets[13], object.phone);
-  writer.writeString(offsets[14], object.position);
-  writer.writeString(offsets[15], object.relationColor);
-  writer.writeString(offsets[16], object.relationTitle);
-  writer.writeString(offsets[17], object.zaloAvatar);
-  writer.writeString(offsets[18], object.zaloName);
+  writer.writeObjectList<Company>(
+    offsets[3],
+    allOffsets,
+    CompanySchema.serialize,
+    object.company,
+  );
+  writer.writeString(offsets[4], object.contactId);
+  writer.writeString(offsets[5], object.createByUpdate);
+  writer.writeStringList(offsets[6], object.email);
+  writer.writeString(offsets[7], object.facebookName);
+  writer.writeString(offsets[8], object.firstname);
+  writer.writeString(offsets[9], object.fullname);
+  writer.writeString(offsets[10], object.gender);
+  writer.writeObject<Group>(
+    offsets[11],
+    allOffsets,
+    GroupSchema.serialize,
+    object.group,
+  );
+  writer.writeLong(offsets[12], object.groupid);
+  writer.writeLong(offsets[13], object.id);
+  writer.writeString(offsets[14], object.lastname);
+  writer.writeObjectList<GetAssginAgent>(
+    offsets[15],
+    allOffsets,
+    GetAssginAgentSchema.serialize,
+    object.owner,
+  );
+  writer.writeStringList(offsets[16], object.phone);
+  writer.writeString(offsets[17], object.position);
+  writer.writeObject<Relationship>(
+    offsets[18],
+    allOffsets,
+    RelationshipSchema.serialize,
+    object.relation,
+  );
+  writer.writeString(offsets[19], object.relationColor);
+  writer.writeString(offsets[20], object.relationTitle);
+  writer.writeObjectList<TagsContact>(
+    offsets[21],
+    allOffsets,
+    TagsContactSchema.serialize,
+    object.tagList,
+  );
+  writer.writeString(offsets[22], object.zaloAvatar);
+  writer.writeString(offsets[23], object.zaloName);
 }
 
 ChatContact _chatContactDeserialize(
@@ -3572,22 +3667,55 @@ ChatContact _chatContactDeserialize(
     address: reader.readStringOrNull(offsets[0]) ?? '',
     avatar: reader.readStringOrNull(offsets[1]) ?? '',
     birthday: reader.readStringOrNull(offsets[2]) ?? '',
-    contactId: reader.readStringOrNull(offsets[3]) ?? '',
-    createByUpdate: reader.readStringOrNull(offsets[4]) ?? '',
-    email: reader.readStringList(offsets[5]) ?? const [],
-    facebookName: reader.readStringOrNull(offsets[6]) ?? '',
-    firstname: reader.readStringOrNull(offsets[7]) ?? '',
-    fullname: reader.readStringOrNull(offsets[8]) ?? '',
-    gender: reader.readStringOrNull(offsets[9]) ?? '',
-    groupid: reader.readLongOrNull(offsets[10]) ?? 0,
-    id: reader.readLongOrNull(offsets[11]) ?? 0,
-    lastname: reader.readStringOrNull(offsets[12]) ?? '',
-    phone: reader.readStringList(offsets[13]) ?? const [],
-    position: reader.readStringOrNull(offsets[14]) ?? '',
-    relationColor: reader.readStringOrNull(offsets[15]) ?? '',
-    relationTitle: reader.readStringOrNull(offsets[16]) ?? '',
-    zaloAvatar: reader.readStringOrNull(offsets[17]) ?? '',
-    zaloName: reader.readStringOrNull(offsets[18]) ?? '',
+    company: reader.readObjectList<Company>(
+          offsets[3],
+          CompanySchema.deserialize,
+          allOffsets,
+          Company(),
+        ) ??
+        const [],
+    contactId: reader.readStringOrNull(offsets[4]) ?? '',
+    createByUpdate: reader.readStringOrNull(offsets[5]) ?? '',
+    email: reader.readStringList(offsets[6]) ?? const [],
+    facebookName: reader.readStringOrNull(offsets[7]) ?? '',
+    firstname: reader.readStringOrNull(offsets[8]) ?? '',
+    fullname: reader.readStringOrNull(offsets[9]) ?? '',
+    gender: reader.readStringOrNull(offsets[10]) ?? '',
+    group: reader.readObjectOrNull<Group>(
+          offsets[11],
+          GroupSchema.deserialize,
+          allOffsets,
+        ) ??
+        const Group.empty(),
+    groupid: reader.readLongOrNull(offsets[12]) ?? 0,
+    id: reader.readLongOrNull(offsets[13]) ?? 0,
+    lastname: reader.readStringOrNull(offsets[14]) ?? '',
+    owner: reader.readObjectList<GetAssginAgent>(
+          offsets[15],
+          GetAssginAgentSchema.deserialize,
+          allOffsets,
+          GetAssginAgent(),
+        ) ??
+        const [],
+    phone: reader.readStringList(offsets[16]) ?? const [],
+    position: reader.readStringOrNull(offsets[17]) ?? '',
+    relation: reader.readObjectOrNull<Relationship>(
+          offsets[18],
+          RelationshipSchema.deserialize,
+          allOffsets,
+        ) ??
+        const Relationship.empty(),
+    relationColor: reader.readStringOrNull(offsets[19]) ?? '',
+    relationTitle: reader.readStringOrNull(offsets[20]) ?? '',
+    tagList: reader.readObjectList<TagsContact>(
+          offsets[21],
+          TagsContactSchema.deserialize,
+          allOffsets,
+          TagsContact(),
+        ) ??
+        const [],
+    zaloAvatar: reader.readStringOrNull(offsets[22]) ?? '',
+    zaloName: reader.readStringOrNull(offsets[23]) ?? '',
   );
   return object;
 }
@@ -3606,13 +3734,19 @@ P _chatContactDeserializeProp<P>(
     case 2:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 3:
-      return (reader.readStringOrNull(offset) ?? '') as P;
+      return (reader.readObjectList<Company>(
+            offset,
+            CompanySchema.deserialize,
+            allOffsets,
+            Company(),
+          ) ??
+          const []) as P;
     case 4:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 5:
-      return (reader.readStringList(offset) ?? const []) as P;
-    case 6:
       return (reader.readStringOrNull(offset) ?? '') as P;
+    case 6:
+      return (reader.readStringList(offset) ?? const []) as P;
     case 7:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 8:
@@ -3620,22 +3754,54 @@ P _chatContactDeserializeProp<P>(
     case 9:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 10:
-      return (reader.readLongOrNull(offset) ?? 0) as P;
-    case 11:
-      return (reader.readLongOrNull(offset) ?? 0) as P;
-    case 12:
       return (reader.readStringOrNull(offset) ?? '') as P;
+    case 11:
+      return (reader.readObjectOrNull<Group>(
+            offset,
+            GroupSchema.deserialize,
+            allOffsets,
+          ) ??
+          const Group.empty()) as P;
+    case 12:
+      return (reader.readLongOrNull(offset) ?? 0) as P;
     case 13:
-      return (reader.readStringList(offset) ?? const []) as P;
+      return (reader.readLongOrNull(offset) ?? 0) as P;
     case 14:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 15:
-      return (reader.readStringOrNull(offset) ?? '') as P;
+      return (reader.readObjectList<GetAssginAgent>(
+            offset,
+            GetAssginAgentSchema.deserialize,
+            allOffsets,
+            GetAssginAgent(),
+          ) ??
+          const []) as P;
     case 16:
-      return (reader.readStringOrNull(offset) ?? '') as P;
+      return (reader.readStringList(offset) ?? const []) as P;
     case 17:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 18:
+      return (reader.readObjectOrNull<Relationship>(
+            offset,
+            RelationshipSchema.deserialize,
+            allOffsets,
+          ) ??
+          const Relationship.empty()) as P;
+    case 19:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 20:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 21:
+      return (reader.readObjectList<TagsContact>(
+            offset,
+            TagsContactSchema.deserialize,
+            allOffsets,
+            TagsContact(),
+          ) ??
+          const []) as P;
+    case 22:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 23:
       return (reader.readStringOrNull(offset) ?? '') as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -4044,6 +4210,95 @@ extension ChatContactQueryFilter
         property: r'birthday',
         value: '',
       ));
+    });
+  }
+
+  QueryBuilder<ChatContact, ChatContact, QAfterFilterCondition>
+      companyLengthEqualTo(int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'company',
+        length,
+        true,
+        length,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<ChatContact, ChatContact, QAfterFilterCondition>
+      companyIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'company',
+        0,
+        true,
+        0,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<ChatContact, ChatContact, QAfterFilterCondition>
+      companyIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'company',
+        0,
+        false,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<ChatContact, ChatContact, QAfterFilterCondition>
+      companyLengthLessThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'company',
+        0,
+        true,
+        length,
+        include,
+      );
+    });
+  }
+
+  QueryBuilder<ChatContact, ChatContact, QAfterFilterCondition>
+      companyLengthGreaterThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'company',
+        length,
+        include,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<ChatContact, ChatContact, QAfterFilterCondition>
+      companyLengthBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'company',
+        lower,
+        includeLower,
+        upper,
+        includeUpper,
+      );
     });
   }
 
@@ -5327,6 +5582,94 @@ extension ChatContactQueryFilter
   }
 
   QueryBuilder<ChatContact, ChatContact, QAfterFilterCondition>
+      ownerLengthEqualTo(int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'owner',
+        length,
+        true,
+        length,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<ChatContact, ChatContact, QAfterFilterCondition> ownerIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'owner',
+        0,
+        true,
+        0,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<ChatContact, ChatContact, QAfterFilterCondition>
+      ownerIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'owner',
+        0,
+        false,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<ChatContact, ChatContact, QAfterFilterCondition>
+      ownerLengthLessThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'owner',
+        0,
+        true,
+        length,
+        include,
+      );
+    });
+  }
+
+  QueryBuilder<ChatContact, ChatContact, QAfterFilterCondition>
+      ownerLengthGreaterThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'owner',
+        length,
+        include,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<ChatContact, ChatContact, QAfterFilterCondition>
+      ownerLengthBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'owner',
+        lower,
+        includeLower,
+        upper,
+        includeUpper,
+      );
+    });
+  }
+
+  QueryBuilder<ChatContact, ChatContact, QAfterFilterCondition>
       phoneElementEqualTo(
     String value, {
     bool caseSensitive = true,
@@ -5958,6 +6301,95 @@ extension ChatContactQueryFilter
   }
 
   QueryBuilder<ChatContact, ChatContact, QAfterFilterCondition>
+      tagListLengthEqualTo(int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'tagList',
+        length,
+        true,
+        length,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<ChatContact, ChatContact, QAfterFilterCondition>
+      tagListIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'tagList',
+        0,
+        true,
+        0,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<ChatContact, ChatContact, QAfterFilterCondition>
+      tagListIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'tagList',
+        0,
+        false,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<ChatContact, ChatContact, QAfterFilterCondition>
+      tagListLengthLessThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'tagList',
+        0,
+        true,
+        length,
+        include,
+      );
+    });
+  }
+
+  QueryBuilder<ChatContact, ChatContact, QAfterFilterCondition>
+      tagListLengthGreaterThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'tagList',
+        length,
+        include,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<ChatContact, ChatContact, QAfterFilterCondition>
+      tagListLengthBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'tagList',
+        lower,
+        includeLower,
+        upper,
+        includeUpper,
+      );
+    });
+  }
+
+  QueryBuilder<ChatContact, ChatContact, QAfterFilterCondition>
       zaloAvatarEqualTo(
     String value, {
     bool caseSensitive = true,
@@ -6230,7 +6662,42 @@ extension ChatContactQueryFilter
 }
 
 extension ChatContactQueryObject
-    on QueryBuilder<ChatContact, ChatContact, QFilterCondition> {}
+    on QueryBuilder<ChatContact, ChatContact, QFilterCondition> {
+  QueryBuilder<ChatContact, ChatContact, QAfterFilterCondition> companyElement(
+      FilterQuery<Company> q) {
+    return QueryBuilder.apply(this, (query) {
+      return query.object(q, r'company');
+    });
+  }
+
+  QueryBuilder<ChatContact, ChatContact, QAfterFilterCondition> group(
+      FilterQuery<Group> q) {
+    return QueryBuilder.apply(this, (query) {
+      return query.object(q, r'group');
+    });
+  }
+
+  QueryBuilder<ChatContact, ChatContact, QAfterFilterCondition> ownerElement(
+      FilterQuery<GetAssginAgent> q) {
+    return QueryBuilder.apply(this, (query) {
+      return query.object(q, r'owner');
+    });
+  }
+
+  QueryBuilder<ChatContact, ChatContact, QAfterFilterCondition> relation(
+      FilterQuery<Relationship> q) {
+    return QueryBuilder.apply(this, (query) {
+      return query.object(q, r'relation');
+    });
+  }
+
+  QueryBuilder<ChatContact, ChatContact, QAfterFilterCondition> tagListElement(
+      FilterQuery<TagsContact> q) {
+    return QueryBuilder.apply(this, (query) {
+      return query.object(q, r'tagList');
+    });
+  }
+}
 
 // coverage:ignore-file
 // ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
@@ -6474,3 +6941,1495 @@ extension ChatDataChildQueryFilter
 
 extension ChatDataChildQueryObject
     on QueryBuilder<ChatDataChild, ChatDataChild, QFilterCondition> {}
+
+// coverage:ignore-file
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+
+const GroupSchema = Schema(
+  name: r'Group',
+  id: -2045556087275737047,
+  properties: {
+    r'color': PropertySchema(
+      id: 0,
+      name: r'color',
+      type: IsarType.string,
+    ),
+    r'group_name': PropertySchema(
+      id: 1,
+      name: r'group_name',
+      type: IsarType.string,
+    ),
+    r'group_type': PropertySchema(
+      id: 2,
+      name: r'group_type',
+      type: IsarType.string,
+    ),
+    r'id': PropertySchema(
+      id: 3,
+      name: r'id',
+      type: IsarType.long,
+    )
+  },
+  estimateSize: _groupEstimateSize,
+  serialize: _groupSerialize,
+  deserialize: _groupDeserialize,
+  deserializeProp: _groupDeserializeProp,
+);
+
+int _groupEstimateSize(
+  Group object,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  var bytesCount = offsets.last;
+  bytesCount += 3 + object.color.length * 3;
+  bytesCount += 3 + object.group_name.length * 3;
+  bytesCount += 3 + object.group_type.length * 3;
+  return bytesCount;
+}
+
+void _groupSerialize(
+  Group object,
+  IsarWriter writer,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  writer.writeString(offsets[0], object.color);
+  writer.writeString(offsets[1], object.group_name);
+  writer.writeString(offsets[2], object.group_type);
+  writer.writeLong(offsets[3], object.id);
+}
+
+Group _groupDeserialize(
+  Id id,
+  IsarReader reader,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  final object = Group(
+    color: reader.readStringOrNull(offsets[0]) ?? '',
+    group_name: reader.readStringOrNull(offsets[1]) ?? '',
+    group_type: reader.readStringOrNull(offsets[2]) ?? '',
+    id: reader.readLongOrNull(offsets[3]) ?? 0,
+  );
+  return object;
+}
+
+P _groupDeserializeProp<P>(
+  IsarReader reader,
+  int propertyId,
+  int offset,
+  Map<Type, List<int>> allOffsets,
+) {
+  switch (propertyId) {
+    case 0:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 1:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 2:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 3:
+      return (reader.readLongOrNull(offset) ?? 0) as P;
+    default:
+      throw IsarError('Unknown property with id $propertyId');
+  }
+}
+
+extension GroupQueryFilter on QueryBuilder<Group, Group, QFilterCondition> {
+  QueryBuilder<Group, Group, QAfterFilterCondition> colorEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'color',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Group, Group, QAfterFilterCondition> colorGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'color',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Group, Group, QAfterFilterCondition> colorLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'color',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Group, Group, QAfterFilterCondition> colorBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'color',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Group, Group, QAfterFilterCondition> colorStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'color',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Group, Group, QAfterFilterCondition> colorEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'color',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Group, Group, QAfterFilterCondition> colorContains(String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'color',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Group, Group, QAfterFilterCondition> colorMatches(String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'color',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Group, Group, QAfterFilterCondition> colorIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'color',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Group, Group, QAfterFilterCondition> colorIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'color',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Group, Group, QAfterFilterCondition> group_nameEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'group_name',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Group, Group, QAfterFilterCondition> group_nameGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'group_name',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Group, Group, QAfterFilterCondition> group_nameLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'group_name',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Group, Group, QAfterFilterCondition> group_nameBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'group_name',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Group, Group, QAfterFilterCondition> group_nameStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'group_name',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Group, Group, QAfterFilterCondition> group_nameEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'group_name',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Group, Group, QAfterFilterCondition> group_nameContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'group_name',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Group, Group, QAfterFilterCondition> group_nameMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'group_name',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Group, Group, QAfterFilterCondition> group_nameIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'group_name',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Group, Group, QAfterFilterCondition> group_nameIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'group_name',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Group, Group, QAfterFilterCondition> group_typeEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'group_type',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Group, Group, QAfterFilterCondition> group_typeGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'group_type',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Group, Group, QAfterFilterCondition> group_typeLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'group_type',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Group, Group, QAfterFilterCondition> group_typeBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'group_type',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Group, Group, QAfterFilterCondition> group_typeStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'group_type',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Group, Group, QAfterFilterCondition> group_typeEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'group_type',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Group, Group, QAfterFilterCondition> group_typeContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'group_type',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Group, Group, QAfterFilterCondition> group_typeMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'group_type',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Group, Group, QAfterFilterCondition> group_typeIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'group_type',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Group, Group, QAfterFilterCondition> group_typeIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'group_type',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Group, Group, QAfterFilterCondition> idEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'id',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Group, Group, QAfterFilterCondition> idGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'id',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Group, Group, QAfterFilterCondition> idLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'id',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Group, Group, QAfterFilterCondition> idBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'id',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+}
+
+extension GroupQueryObject on QueryBuilder<Group, Group, QFilterCondition> {}
+
+// coverage:ignore-file
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+
+const CompanySchema = Schema(
+  name: r'Company',
+  id: -3921622125198845844,
+  properties: {
+    r'email': PropertySchema(
+      id: 0,
+      name: r'email',
+      type: IsarType.string,
+    ),
+    r'fullname': PropertySchema(
+      id: 1,
+      name: r'fullname',
+      type: IsarType.string,
+    ),
+    r'phone': PropertySchema(
+      id: 2,
+      name: r'phone',
+      type: IsarType.string,
+    )
+  },
+  estimateSize: _companyEstimateSize,
+  serialize: _companySerialize,
+  deserialize: _companyDeserialize,
+  deserializeProp: _companyDeserializeProp,
+);
+
+int _companyEstimateSize(
+  Company object,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  var bytesCount = offsets.last;
+  bytesCount += 3 + object.email.length * 3;
+  bytesCount += 3 + object.fullname.length * 3;
+  bytesCount += 3 + object.phone.length * 3;
+  return bytesCount;
+}
+
+void _companySerialize(
+  Company object,
+  IsarWriter writer,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  writer.writeString(offsets[0], object.email);
+  writer.writeString(offsets[1], object.fullname);
+  writer.writeString(offsets[2], object.phone);
+}
+
+Company _companyDeserialize(
+  Id id,
+  IsarReader reader,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  final object = Company(
+    email: reader.readStringOrNull(offsets[0]) ?? '',
+    fullname: reader.readStringOrNull(offsets[1]) ?? '',
+    phone: reader.readStringOrNull(offsets[2]) ?? '',
+  );
+  return object;
+}
+
+P _companyDeserializeProp<P>(
+  IsarReader reader,
+  int propertyId,
+  int offset,
+  Map<Type, List<int>> allOffsets,
+) {
+  switch (propertyId) {
+    case 0:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 1:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 2:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    default:
+      throw IsarError('Unknown property with id $propertyId');
+  }
+}
+
+extension CompanyQueryFilter
+    on QueryBuilder<Company, Company, QFilterCondition> {
+  QueryBuilder<Company, Company, QAfterFilterCondition> emailEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'email',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Company, Company, QAfterFilterCondition> emailGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'email',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Company, Company, QAfterFilterCondition> emailLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'email',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Company, Company, QAfterFilterCondition> emailBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'email',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Company, Company, QAfterFilterCondition> emailStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'email',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Company, Company, QAfterFilterCondition> emailEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'email',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Company, Company, QAfterFilterCondition> emailContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'email',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Company, Company, QAfterFilterCondition> emailMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'email',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Company, Company, QAfterFilterCondition> emailIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'email',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Company, Company, QAfterFilterCondition> emailIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'email',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Company, Company, QAfterFilterCondition> fullnameEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'fullname',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Company, Company, QAfterFilterCondition> fullnameGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'fullname',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Company, Company, QAfterFilterCondition> fullnameLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'fullname',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Company, Company, QAfterFilterCondition> fullnameBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'fullname',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Company, Company, QAfterFilterCondition> fullnameStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'fullname',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Company, Company, QAfterFilterCondition> fullnameEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'fullname',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Company, Company, QAfterFilterCondition> fullnameContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'fullname',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Company, Company, QAfterFilterCondition> fullnameMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'fullname',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Company, Company, QAfterFilterCondition> fullnameIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'fullname',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Company, Company, QAfterFilterCondition> fullnameIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'fullname',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Company, Company, QAfterFilterCondition> phoneEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'phone',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Company, Company, QAfterFilterCondition> phoneGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'phone',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Company, Company, QAfterFilterCondition> phoneLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'phone',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Company, Company, QAfterFilterCondition> phoneBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'phone',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Company, Company, QAfterFilterCondition> phoneStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'phone',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Company, Company, QAfterFilterCondition> phoneEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'phone',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Company, Company, QAfterFilterCondition> phoneContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'phone',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Company, Company, QAfterFilterCondition> phoneMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'phone',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Company, Company, QAfterFilterCondition> phoneIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'phone',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Company, Company, QAfterFilterCondition> phoneIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'phone',
+        value: '',
+      ));
+    });
+  }
+}
+
+extension CompanyQueryObject
+    on QueryBuilder<Company, Company, QFilterCondition> {}
+
+// coverage:ignore-file
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+
+const RelationshipSchema = Schema(
+  name: r'Relationship',
+  id: 5747360760384919173,
+  properties: {
+    r'color': PropertySchema(
+      id: 0,
+      name: r'color',
+      type: IsarType.string,
+    ),
+    r'groupid': PropertySchema(
+      id: 1,
+      name: r'groupid',
+      type: IsarType.long,
+    ),
+    r'id': PropertySchema(
+      id: 2,
+      name: r'id',
+      type: IsarType.long,
+    ),
+    r'title': PropertySchema(
+      id: 3,
+      name: r'title',
+      type: IsarType.string,
+    )
+  },
+  estimateSize: _relationshipEstimateSize,
+  serialize: _relationshipSerialize,
+  deserialize: _relationshipDeserialize,
+  deserializeProp: _relationshipDeserializeProp,
+);
+
+int _relationshipEstimateSize(
+  Relationship object,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  var bytesCount = offsets.last;
+  bytesCount += 3 + object.color.length * 3;
+  bytesCount += 3 + object.title.length * 3;
+  return bytesCount;
+}
+
+void _relationshipSerialize(
+  Relationship object,
+  IsarWriter writer,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  writer.writeString(offsets[0], object.color);
+  writer.writeLong(offsets[1], object.groupid);
+  writer.writeLong(offsets[2], object.id);
+  writer.writeString(offsets[3], object.title);
+}
+
+Relationship _relationshipDeserialize(
+  Id id,
+  IsarReader reader,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  final object = Relationship(
+    color: reader.readStringOrNull(offsets[0]) ?? '',
+    groupid: reader.readLongOrNull(offsets[1]) ?? -1,
+    id: reader.readLongOrNull(offsets[2]) ?? 0,
+    title: reader.readStringOrNull(offsets[3]) ?? '',
+  );
+  return object;
+}
+
+P _relationshipDeserializeProp<P>(
+  IsarReader reader,
+  int propertyId,
+  int offset,
+  Map<Type, List<int>> allOffsets,
+) {
+  switch (propertyId) {
+    case 0:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 1:
+      return (reader.readLongOrNull(offset) ?? -1) as P;
+    case 2:
+      return (reader.readLongOrNull(offset) ?? 0) as P;
+    case 3:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    default:
+      throw IsarError('Unknown property with id $propertyId');
+  }
+}
+
+extension RelationshipQueryFilter
+    on QueryBuilder<Relationship, Relationship, QFilterCondition> {
+  QueryBuilder<Relationship, Relationship, QAfterFilterCondition> colorEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'color',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Relationship, Relationship, QAfterFilterCondition>
+      colorGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'color',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Relationship, Relationship, QAfterFilterCondition> colorLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'color',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Relationship, Relationship, QAfterFilterCondition> colorBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'color',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Relationship, Relationship, QAfterFilterCondition>
+      colorStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'color',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Relationship, Relationship, QAfterFilterCondition> colorEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'color',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Relationship, Relationship, QAfterFilterCondition> colorContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'color',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Relationship, Relationship, QAfterFilterCondition> colorMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'color',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Relationship, Relationship, QAfterFilterCondition>
+      colorIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'color',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Relationship, Relationship, QAfterFilterCondition>
+      colorIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'color',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Relationship, Relationship, QAfterFilterCondition>
+      groupidEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'groupid',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Relationship, Relationship, QAfterFilterCondition>
+      groupidGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'groupid',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Relationship, Relationship, QAfterFilterCondition>
+      groupidLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'groupid',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Relationship, Relationship, QAfterFilterCondition>
+      groupidBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'groupid',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<Relationship, Relationship, QAfterFilterCondition> idEqualTo(
+      int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'id',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Relationship, Relationship, QAfterFilterCondition> idGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'id',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Relationship, Relationship, QAfterFilterCondition> idLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'id',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Relationship, Relationship, QAfterFilterCondition> idBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'id',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<Relationship, Relationship, QAfterFilterCondition> titleEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'title',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Relationship, Relationship, QAfterFilterCondition>
+      titleGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'title',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Relationship, Relationship, QAfterFilterCondition> titleLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'title',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Relationship, Relationship, QAfterFilterCondition> titleBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'title',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Relationship, Relationship, QAfterFilterCondition>
+      titleStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'title',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Relationship, Relationship, QAfterFilterCondition> titleEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'title',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Relationship, Relationship, QAfterFilterCondition> titleContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'title',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Relationship, Relationship, QAfterFilterCondition> titleMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'title',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Relationship, Relationship, QAfterFilterCondition>
+      titleIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'title',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Relationship, Relationship, QAfterFilterCondition>
+      titleIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'title',
+        value: '',
+      ));
+    });
+  }
+}
+
+extension RelationshipQueryObject
+    on QueryBuilder<Relationship, Relationship, QFilterCondition> {}

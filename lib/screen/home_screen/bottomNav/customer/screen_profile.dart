@@ -28,6 +28,8 @@ import '../ticket/component/shimmer.dart';
 
 enum typeScreen { fromTicket, fromChat }
 
+enum typeContact { fromChat, fromMain }
+
 typedef ButtonCallback = void Function();
 
 // ignore: must_be_immutable
@@ -36,13 +38,17 @@ class ScreenProfile extends StatefulWidget {
       {Key? key,
       // required this.contact,
       required this.type,
+      required this.tContact,
+      required this.idKey,
       required this.id,
       required this.image})
       : super(key: key);
   // Contact contact;
   typeScreen type;
+  typeContact tContact;
   String image;
   int id;
+  String idKey;
   @override
   State<ScreenProfile> createState() => _ScreenProfileState();
 }
@@ -81,8 +87,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
     cubit.getOwners();
     cubit.getTags();
     cubit.getGroup();
-
-    cubit.fetchDetailContacts(id: widget.id);
+    cubit.fetchDetailContacts(
+        id: widget.id, idKey: widget.idKey, type: widget.tContact);
   }
 
   void setButtonCallback(ButtonCallback callback) {
@@ -448,7 +454,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
             dialogEdit(context,
                 title: AppString.textPosition,
                 controller: positionController, submit: () {
-              cubit.updatePositionAddress(position: positionController.text);
+              cubit.updatePositionAddress(
+                  position: positionController.text, idKey: widget.idKey);
             },
                 icon: positionController.text.isEmpty
                     ? iconAdd()

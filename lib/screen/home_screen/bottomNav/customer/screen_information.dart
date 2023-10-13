@@ -19,10 +19,16 @@ import 'screen_tickets_contact.dart';
 // ignore: must_be_immutable
 class ScreenInformation extends StatefulWidget {
   ScreenInformation(
-      {Key? key, required this.id, this.type = typeScreen.fromTicket})
+      {Key? key,
+      required this.id,
+      this.idKey = '',
+      this.type = typeScreen.fromTicket,
+      required this.tContact})
       : super(key: key);
   int id;
   typeScreen? type;
+  String idKey;
+  typeContact tContact;
 
   late ContactsRepo contactsRepo;
   @override
@@ -45,7 +51,8 @@ class _ScreenInformationState extends State<ScreenInformation> {
   void initState() {
     _cubit = context.read<ContactsCubit>();
     _ticketsCubit = context.read<TicketsCubit>();
-    _cubit.fetchDetailContacts(id: widget.id);
+    _cubit.fetchDetailContacts(
+        id: widget.id, idKey: widget.idKey, type: widget.tContact);
     super.initState();
     var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
     authorize.init(userMap);
@@ -143,6 +150,8 @@ class _ScreenInformationState extends State<ScreenInformation> {
                   ScreenProfile(
                       image: state.contact.address,
                       id: widget.id,
+                      idKey: widget.idKey,
+                      tContact: widget.tContact,
                       // contact: state.contact,
                       type: typeScreen.fromTicket),
                   ScreenTicketsContact(

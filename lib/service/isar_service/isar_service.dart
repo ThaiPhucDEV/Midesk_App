@@ -8,6 +8,7 @@ import 'package:midesk/model/user/User.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../model/chat/MessageDetail.dart';
+import '../../model/home/contacts/contact.dart';
 import '../../model/home/ticket/ticket/tags.dart';
 import '../../utils/app_string.dart';
 
@@ -65,23 +66,6 @@ class IsarService<T> {
 
   Future checkDataExists(ChatMessage data) async {
     await openDB().then((value) async {
-      // var existsChat =
-      //     value.chatMessages.filter().id_keyEqualTo(data.id_key).findAllSync();
-      // if (existsChat.isNotEmpty) {
-      //   value.writeTxnSync(() {
-      //     // for (var i in existsChat) {
-      //     //   value.chatMessages.putSync(i);
-      //     //   // value.chatMessages.putSync(data);
-      //     // }
-      //     value.chatMessages.putSync(data);
-      //     // value.chatMessages.deleteSync(existsChat.id);)
-      //   });
-      // } else {
-      //   value.writeTxnSync(() {
-      //     value.chatMessages.putSync(data);
-      //   });
-      // }
-
       value.writeTxnSync(() => value.chatMessages.putSync(data));
       IsarService().checkTime();
       print('DATA DUOC SAVE ==>' + data.toString());
@@ -94,31 +78,6 @@ class IsarService<T> {
     //   });
     // });
   }
-
-  // Future checkDataExistsComment(ChatMessage data) async {
-  //   await openDB().then((value) async {
-  //     // await value.writeTxn(() => value.chatMessages.put(data));
-  //     var existsChat = value.chatMessages
-  //         .where()
-  //         .filter()
-  //         .id_channelEqualTo(data.id_channel)
-  //         .findAllSync();
-  //     if (existsChat.isNotEmpty) {
-  //       value.writeTxnSync(() {
-  //         for (var i in existsChat) {
-  //           value.chatMessages.deleteSync(i.id);
-  //         }
-  //         value.chatMessages.putSync(data);
-  //         // value.chatMessages.deleteSync(existsChat.id);)
-  //       });
-  //     } else {
-  //       value.writeTxnSync(() {
-  //         value.chatMessages.putSync(data);
-  //         print('DATA DUOC SAVEs ==>' + data.toString());
-  //       });
-  //     }
-  //   });
-  // }
 
   saveTags(var newTags) async {
     await openDB().then((value) {
@@ -220,14 +179,47 @@ class IsarService<T> {
 
   Future<Data> getDataById(String idSearch) async {
     return await openDB().then((value) async {
-      var kq =
+      var result =
           await value.datas.where().filter().idKeyEqualTo(idSearch).findFirst();
-      if (kq != null) {
-        return kq;
+      if (result != null) {
+        return result;
       }
-      return kq ?? Data();
+      return Data();
     });
   }
+
+  Future<ChatContact> getContactById(String idSearch) async {
+    return await openDB().then((value) async {
+      var result = ChatContact();
+      var valueQuery =
+          await value.datas.where().filter().idKeyEqualTo(idSearch).findFirst();
+      if (valueQuery != null) {
+        result = valueQuery.chatContact;
+        return result;
+      } else {
+        return result;
+      }
+    });
+  }
+
+  // Future<ChatContact> updateContact(
+  //     ChatContact contact, String idSearch) async {
+  //   return await openDB().then((value) async {
+  //     var result = ChatContact();
+  //     var valueQuery =
+  //         await value.datas.where().filter().idKeyEqualTo(idSearch).findFirst();
+  //     if (valueQuery != null) {
+  //       // result = valueQuery.chatContact.put;
+  //       value.writeTxnSync(() {
+  //         // valueQuery.chatContact
+  //         // value.datas.putAllSync(valueQuery.chatContact);
+  //       });
+  //       return result;
+  //     } else {
+  //       return result;
+  //     }
+  //   });
+  // }
 
   Future saveDetailChats(ZaloMessenger data) async {
     await openDB().then((value) async {

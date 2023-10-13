@@ -90,14 +90,14 @@ class ContactsRepo {
     }
   }
 
-  Future<List<Relationship>> getRelationships() async {
+  Future<List<Relation>> getRelationships() async {
     try {
       var data = await api.getRelationships();
       // var ks = data['data']['data'].map((e) {
       //   Relationship.fromRawJson(e);
       // }).toList();
-      List<Relationship> rs = (data['data']['data'] as List)
-          .map((e) => Relationship.fromRawJson(e))
+      List<Relation> rs = (data['data']['data'] as List)
+          .map((e) => Relation.fromRawJson(e))
           .toList();
       return rs;
     } catch (e) {

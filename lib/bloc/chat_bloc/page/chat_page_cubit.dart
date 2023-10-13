@@ -117,12 +117,14 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       if (value.isNotEmpty) {
         var listResult = value.map((e) => ChatDataChild(data: [e])).toList();
 
-        emit(state.copyWith(
-            status: Status.success,
-            // chatContact: newData.data.chatContact,
-            chatData: listResult));
-        var data = await IsarService().getDataById(id);
-        fetchTicketClose(id: "${data.idChat}");
+        emit(state.copyWith(status: Status.success, chatData: listResult));
+        await IsarService().getDataById(id).then((result) {
+          emit(state.copyWith(
+              data: result,
+              status: Status.success,
+              chatContact: result.chatContact));
+          fetchTicketClose(id: "${result.idChat}");
+        });
       } else {
         await _chatPageRepository.fetchingMessage(1, id).then((value) {
           var newData = ResponseMessage.fromJson(value);
@@ -130,9 +132,6 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
             emit(state.copyWith(canLoadmore: false));
           }
           IsarService().saveData(newData.data);
-          // value['data']['id_chat'] is int
-          //     ? state.idChat = '${value['data']['id_chat']}'
-          //     : '';
           log('ID_CHAT ${newData.data}');
           fetchTicketClose(id: '${newData.data.idChat}');
           emit(state.copyWith(

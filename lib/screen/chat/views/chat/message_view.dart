@@ -6,6 +6,7 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
+import 'package:midesk/screen/home_screen/bottomNav/customer/screen_profile.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/utils/date_common.dart';
 import 'package:midesk/utils/preference_utils.dart';
@@ -14,9 +15,10 @@ import 'package:html/dom.dart' as dom;
 import '../../../navigation/router.dart';
 
 class MessageView extends StatelessWidget {
+  String idKey;
   BaseMessenger chat;
   int id;
-  MessageView({Key? key, required this.id, required this.chat})
+  MessageView({Key? key, required this.id, required this.chat, this.idKey = ''})
       : super(key: key);
   final f = DateFormat('hh:mm a');
 
@@ -62,8 +64,10 @@ class MessageView extends StatelessWidget {
                                 // if (!isSendByUser)
                                 GestureDetector(
                                   onTap: () {
-                                    ArgInforContact data =
-                                        ArgInforContact(id: id);
+                                    ArgInforContact data = ArgInforContact(
+                                        id: id,
+                                        tContact: typeContact.fromChat,
+                                        idKey: idKey);
                                     Navigator.pushNamed(
                                         context, RoutePaths.screen_inforContact,
                                         arguments: data);
@@ -133,6 +137,7 @@ class MessageView extends StatelessWidget {
     } else {
       return TextMessage(
         message: chatMessage,
+        idKey: idKey,
         id: id,
         isSender: isSendByUser,
         name: chat.name,
@@ -175,10 +180,12 @@ class ImageMessage extends StatelessWidget {
 }
 
 class TextMessage extends StatelessWidget {
+  String idKey;
   int id;
   TextMessage(
       {Key? key,
       this.message,
+      this.idKey = '',
       required this.isSender,
       required this.id,
       required this.name})
@@ -238,7 +245,8 @@ class TextMessage extends StatelessWidget {
           GestureDetector(
             onTap: sender == false
                 ? () {
-                    ArgInforContact data = ArgInforContact(id: id);
+                    ArgInforContact data = ArgInforContact(
+                        id: id, tContact: typeContact.fromChat, idKey: idKey);
                     Navigator.pushNamed(context, RoutePaths.screen_inforContact,
                         arguments: data);
                   }

@@ -1,11 +1,13 @@
-import 'dart:math';
+import 'dart:developer';
 
 import 'package:bloc/bloc.dart';
 import 'package:midesk/model/home/contacts/contacts.dart';
 import 'package:midesk/respository/contacts_repository.dart';
+import 'package:midesk/service/isar_service/isar_service.dart';
 import '../../../model/chat/MessageDetail.dart';
 import '../../../model/home/contacts/contact.dart';
 import '../../../model/home/ticket/ticket/tags.dart';
+import '../../../screen/home_screen/bottomNav/customer/screen_profile.dart';
 import '../../../utils/app_string.dart';
 
 part 'contact_state.dart';
@@ -116,6 +118,7 @@ class ContactsCubit extends Cubit<ContactsState> {
       {String? address,
       String? position,
       String? facebook,
+      String idKey = '',
       String? zalo,
       int id = 0}) {
     contactsRepo
@@ -134,6 +137,7 @@ class ContactsCubit extends Cubit<ContactsState> {
               position: position,
               facebookName: facebook,
               zaloName: zalo)));
+      fetchDetailContacts(id: state.contact.id, refresh: false, idKey: idKey);
       // fetchDetailContacts(id: state.contact.id, refresh: false);
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateStatusContact.actionFailure));
@@ -319,16 +323,30 @@ class ContactsCubit extends Cubit<ContactsState> {
   //   });
   // }
 
-  Future fetchDetailContacts({int id = 315770, bool refresh = true}) async {
-    if (refresh == true) {
+  Future fetchDetailContacts(
+      {int id = 315770,
+      bool refresh = true,
+      String idKey = '',
+      typeContact type = typeContact.fromChat}) async {
+    if (type == typeContact.fromChat) {
+      await IsarService().getContactById(idKey).then((value) async {
+        var rs = ChatContact.convertChatContact(value);
+        emit(state.copyWith(status: StateStatusContact.success, contact: rs));
+      });
+    } else {
+      if (refresh == true) {
+        emit(state.copyWith(status: StateStatusContact.loading));
+      }
       emit(state.copyWith(status: StateStatusContact.loading));
+      await contactsRepo.fetchDetailContact(id).then((value) {
+        emit(
+            state.copyWith(status: StateStatusContact.success, contact: value));
+        initCompany();
+      }).onError((String error, stackTrace) {
+        emit(
+            state.copyWith(status: StateStatusContact.failure, message: error));
+      });
     }
-    await contactsRepo.fetchDetailContact(id).then((value) {
-      emit(state.copyWith(status: StateStatusContact.success, contact: value));
-      initCompany();
-    }).onError((String error, stackTrace) {
-      emit(state.copyWith(status: StateStatusContact.failure, message: error));
-    });
   }
 
   Future searchContactsCubit({required String data}) async {
