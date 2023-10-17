@@ -179,8 +179,12 @@ class IsarService<T> {
 
   Future<Data> getDataById(String idSearch) async {
     return await openDB().then((value) async {
-      var result =
-          await value.datas.where().filter().idKeyEqualTo(idSearch).findFirst();
+      var result = await value.datas
+          .where()
+          .filter()
+          .idKeyEqualTo(idSearch)
+          .limit(3)
+          .findFirst();
       if (result != null) {
         return result;
       }
@@ -235,6 +239,20 @@ class IsarService<T> {
           .filter()
           .idKeyEqualTo(id)
           .sortByDatecreateDesc()
+          .findAll();
+      return data;
+    });
+  }
+
+  Future<List<BaseMessenger>> getDetailChatLoadMore(
+      String id, int offset) async {
+    return await openDB().then((isar) async {
+      List<BaseMessenger> data = await isar.baseMessengers
+          .filter()
+          .idKeyEqualTo(id)
+          .sortByDatecreateDesc()
+          .offset(offset)
+          .limit(10)
           .findAll();
       return data;
     });

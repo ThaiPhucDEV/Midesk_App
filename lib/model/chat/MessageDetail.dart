@@ -430,7 +430,6 @@ class ChatContact {
     List<GetCustomer> customersConvert = chat.company.map((company) {
       return GetCustomer(fullname: company.fullname, id: company.id);
     }).toList();
-    // List<Tags> newTag = chat.tagList.map((e) => TagsContact()).toList();
     var data = Contact(
         zaloName: chat.zaloName,
         firstname: chat.firstname,
