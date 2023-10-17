@@ -107,25 +107,44 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     });
   }
 
-  Future initData(String id) async {
-    Future.wait([fetchData(id: id)]);
+  Future initData(String id, bool isDelete) async {
+    Future.wait([fetchData(id: id, isReload: isDelete)]);
   }
 
-  Future fetchData({required String id, bool refresh = false}) async {
-    emit(state.copyWith(status: Status.loading));
-    IsarService().getDetailChat(id).then((value) async {
-      if (value.isNotEmpty) {
-        var listResult = value.map((e) => ChatDataChild(data: [e])).toList();
-
-        emit(state.copyWith(status: Status.success, chatData: listResult));
-        await IsarService().getDataById(id).then((result) {
+  Future fetchData(
+      {required String id, bool refresh = false, bool isReload = false}) async {
+    await IsarService().getDetailChat(id).then((value) async {
+      if (isReload == true) {
+        await _chatPageRepository.fetchingMessage(1, id).then((value) {
+          var newData = ResponseMessage.fromJson(value);
+          if (newData.data.to < 10 || newData.data.total <= 10) {
+            emit(state.copyWith(canLoadmore: false));
+          }
+          IsarService().saveData(newData.data);
+          log('ID_CHAT ${newData.data}');
+          fetchTicketClose(id: '${newData.data.idChat}');
           emit(state.copyWith(
-              data: result,
+              data: newData.data,
               status: Status.success,
-              chatContact: result.chatContact));
-          fetchTicketClose(id: "${result.idChat}");
+              chatContact: newData.data.chatContact,
+              chatData: newData.data.chatData.data));
+        }).onError((String error, stackTrace) {
+          print(stackTrace);
+          emit(state.copyWith(status: Status.failure, mess: error));
         });
-      } else {
+      }
+      if (value.isNotEmpty) {
+        var results = value.map((e) => ChatDataChild(data: [e])).toList();
+        emit(state.copyWith(status: Status.success, chatData: results));
+        await IsarService().getDataById(id).then((value) {
+          emit(state.copyWith(
+              data: value,
+              status: Status.success,
+              chatContact: value.chatContact));
+          fetchTicketClose(id: "${value.idChat}");
+        });
+      } else if (value.isEmpty) {
+        emit(state.copyWith(status: Status.loading));
         await _chatPageRepository.fetchingMessage(1, id).then((value) {
           var newData = ResponseMessage.fromJson(value);
           if (newData.data.to < 10 || newData.data.total <= 10) {
@@ -187,6 +206,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       oldData.addAll(newData.data.chatData.data);
       int to = newData.data.to;
       int total = newData.data.total;
+
       emit(state.copyWith(status: Status.success, chatData: oldData));
       if (to == total) {
         emit(state.copyWith(canLoadmore: false));

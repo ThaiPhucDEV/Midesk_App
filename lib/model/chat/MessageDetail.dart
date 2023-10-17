@@ -5,7 +5,6 @@ import 'dart:developer';
 
 import 'package:isar/isar.dart';
 
-import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
 
 import '../home/contacts/contact.dart';
@@ -14,14 +13,14 @@ import '../home/ticket/ticket/tags.dart';
 part 'MessageDetail.g.dart';
 
 class ResponseMessage {
-  final Data data;
+  Data data;
   ResponseMessage({required this.data});
-  const ResponseMessage.empty({this.data = const Data.empty()});
+  // const ResponseMessage.empty({this.data = const Data.empty()});
 
   factory ResponseMessage.fromJson(Map<String, dynamic> jsonData) {
     return ResponseMessage(
         data: (jsonData['data'] == [] || jsonData['data'].isEmpty)
-            ? const Data.empty()
+            ? Data()
             : Data.fromRawJson(jsonData['data']));
   }
   Map<String, dynamic> toJson() {
@@ -224,13 +223,28 @@ class LinkImages {
 
 @Collection()
 class Data {
-  final Id id = Isar.autoIncrement;
   final ChatContact chatContact;
   final ChatData chatData;
   final int to;
   final int total;
   final int idChat;
   final String idKey;
+  Id get isarId => fastHash(idKey);
+  int fastHash(String string) {
+    var hash = 0xcbf29ce484222325;
+
+    var i = 0;
+    while (i < string.length) {
+      final codeUnit = string.codeUnitAt(i++);
+      hash ^= codeUnit >> 8;
+      hash *= 0x100000001b3;
+      hash ^= codeUnit & 0xFF;
+      hash *= 0x100000001b3;
+    }
+
+    return hash;
+  }
+
   const Data.empty(
       {this.chatContact = const ChatContact.empty(),
       this.to = -1,
@@ -357,7 +371,13 @@ class ChatContact {
     this.owner = const [],
   });
   factory ChatContact.fromRawJson(Map<String, dynamic> jsonData) {
-    return ChatContact(
+    var phoneData =
+        (jsonData['phone'] as List).map((e) => e.toString()).toList() ??
+            const [];
+    var emailData =
+        (jsonData['email'] as List).map((e) => e.toString()).toList() ??
+            const [];
+    var dataContact = ChatContact(
         id: jsonData['id'] == null ? 0 : (jsonData['id']),
         groupid: jsonData['groupid'] == null ? 0 : (jsonData['groupid']),
         contactId:
@@ -370,9 +390,9 @@ class ChatContact {
             : (jsonData['relation_title']),
         gender: jsonData['gender'] == null ? "" : (jsonData['gender']),
         avatar: jsonData['avatar'] == null ? "" : (jsonData['avatar']),
-        // phone: jsonData['phone'] == null ? [] : (jsonData['phone']),
+        phone: phoneData,
         position: jsonData['position'] == null ? "" : (jsonData['position']),
-        // email: jsonData['email'] ?? const [],
+        email: emailData,
         address: jsonData['address'] ?? "",
         createByUpdate: jsonData['creby_update'] ?? "",
         relationColor: jsonData['relation_color'] ?? "",
@@ -384,11 +404,12 @@ class ChatContact {
             : const Group.empty(),
         zaloAvatar: jsonData['zalo_avatar'] ?? "",
         // group: Group.fromRawJson((jsonData['group'] ?? "")),
-        company: (jsonData['company'] != null || jsonData['company'] == [])
-            ? (jsonData['company'] as List<dynamic>)
-                .map((e) => Company.fromRawJson(e))
-                .toList()
-            : [],
+        company:
+            (jsonData['get_customer'] != null || jsonData['get_customer'] != [])
+                ? (jsonData['get_customer'] as List)
+                    .map((e) => Company.fromRawJson(e))
+                    .toList()
+                : [],
         relation: jsonData['relation'] != null
             ? Relationship.fromRawJson(jsonData['relation'])
             : const Relationship.empty(),
@@ -402,11 +423,12 @@ class ChatContact {
                 .map((e) => GetAssginAgent.fromJson(e))
                 .toList()
             : []);
+    return dataContact;
   }
 
   static Contact convertChatContact(ChatContact chat) {
     List<GetCustomer> customersConvert = chat.company.map((company) {
-      return GetCustomer(fullname: company.fullname);
+      return GetCustomer(fullname: company.fullname, id: company.id);
     }).toList();
     // List<Tags> newTag = chat.tagList.map((e) => TagsContact()).toList();
     var data = Contact(
@@ -417,8 +439,8 @@ class ChatContact {
         dateCreate: chat.groupid,
         lastname: chat.lastname,
         fullname: chat.fullname,
-        // phone: chat.phone,
-        // email: chat.email,
+        phone: chat.phone,
+        email: chat.email,
         address: chat.address,
         birthday: chat.birthday,
         facebookName: chat.facebookName,
@@ -599,28 +621,28 @@ class Group {
 class Company {
   String fullname;
   String phone;
-  String email;
+  int id;
 
-  Company({this.fullname = '', this.phone = '', this.email = ''});
+  Company({this.fullname = '', this.phone = '', this.id = 0});
 
   factory Company.fromRawJson(Map<dynamic, dynamic> jsonData) {
     return Company(
         fullname: jsonData['fullname'] ?? "",
         phone: jsonData['phone'] ?? "",
-        email: jsonData['email'] ?? "");
+        id: jsonData['id'] ?? 0);
   }
 
   Map<String, dynamic> toJson() {
     return {
       "fullname": fullname,
       "phone": phone,
-      "email": email,
+      "id": id,
     };
   }
 
   @override
   String toString() =>
-      'Company(fullname: $fullname, phone: $phone, email: $email)';
+      'Company(fullname: $fullname, phone: $phone, email: $id)';
 }
 
 @embedded

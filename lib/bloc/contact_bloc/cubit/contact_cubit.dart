@@ -84,7 +84,8 @@ class ContactsCubit extends Cubit<ContactsState> {
 
   deletePhone(int index) {
     contactsRepo.deletePhone(index, state.contact.id).then((value) {
-      fetchDetailContacts(id: state.contact.id, refresh: false);
+      fetchDetailContacts(
+          id: state.contact.id, refresh: false, type: typeContact.fromMain);
       emit(state.copyWith(
           status: StateStatusContact.actionSuccess,
           message: "Delete Successfully"));
@@ -96,7 +97,8 @@ class ContactsCubit extends Cubit<ContactsState> {
 
   deleteEmail(int index) {
     contactsRepo.deleteEmail(index, state.contact.id).then((value) {
-      fetchDetailContacts(id: state.contact.id, refresh: false);
+      fetchDetailContacts(
+          id: state.contact.id, refresh: false, type: typeContact.fromMain);
       emit(state.copyWith(
           status: StateStatusContact.actionSuccess,
           message: "Delete Successfully"));
@@ -137,7 +139,11 @@ class ContactsCubit extends Cubit<ContactsState> {
               position: position,
               facebookName: facebook,
               zaloName: zalo)));
-      fetchDetailContacts(id: state.contact.id, refresh: false, idKey: idKey);
+      // fetchDetailContacts(
+      //     id: state.contact.id,
+      //     refresh: false,
+      //     idKey: idKey,
+      //     type: typeContact.fromMain);
       // fetchDetailContacts(id: state.contact.id, refresh: false);
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateStatusContact.actionFailure));
@@ -205,11 +211,13 @@ class ContactsCubit extends Cubit<ContactsState> {
     if (dbPhone != "") {
       state.contact.phone.map((e) {
         if (state.contact.phone.indexOf(e) == index) {
-          e = phone;
-          print('==data phone' + e);
-          emit(state.copyWith(
-              index: index, phone: e, status: StateStatusContact.success));
-          print('=dât phone' + state.phone);
+          if (phone != null) {
+            e = phone;
+
+            emit(state.copyWith(
+                index: index, phone: e, status: StateStatusContact.success));
+            print('=dât phone' + state.phone);
+          }
           // updatePhoneEmail(
           //     phone: phone ?? "", id: state.contact.id, indexPhone: index);
         }
@@ -223,9 +231,11 @@ class ContactsCubit extends Cubit<ContactsState> {
     if (dbEmail != "") {
       state.contact.email.map((e) {
         if (state.contact.email.indexOf(e) == index) {
-          e = email;
-          emit(state.copyWith(email: e));
-          print('==data emaixl' + state.email);
+          if (email != null) {
+            e = email;
+            emit(state.copyWith(email: e));
+            print('==data emaixl' + state.email);
+          }
         }
       }).toList();
     }
@@ -328,20 +338,22 @@ class ContactsCubit extends Cubit<ContactsState> {
       bool refresh = true,
       String idKey = '',
       typeContact type = typeContact.fromChat}) async {
+    initCompany();
     if (type == typeContact.fromChat) {
+      emit(state.copyWith(status: StateStatusContact.loading));
       await IsarService().getContactById(idKey).then((value) async {
         var rs = ChatContact.convertChatContact(value);
         emit(state.copyWith(status: StateStatusContact.success, contact: rs));
       });
     } else {
+      emit(state.copyWith(status: StateStatusContact.loading));
       if (refresh == true) {
         emit(state.copyWith(status: StateStatusContact.loading));
       }
-      emit(state.copyWith(status: StateStatusContact.loading));
+      // emit(state.copyWith(status: StateStatusContact.loading));
       await contactsRepo.fetchDetailContact(id).then((value) {
         emit(
             state.copyWith(status: StateStatusContact.success, contact: value));
-        initCompany();
       }).onError((String error, stackTrace) {
         emit(
             state.copyWith(status: StateStatusContact.failure, message: error));
@@ -394,7 +406,7 @@ class ContactsCubit extends Cubit<ContactsState> {
             textAddress: textAddress ?? "",
             id: id)
         .then((value) {
-      fetchDetailContacts(id: id, refresh: false);
+      fetchDetailContacts(id: id, refresh: false, type: typeContact.fromMain);
       emit(state.copyWith(
           status: StateStatusContact.actionSuccess, message: "Create success"));
     }).onError((String error, stackTrace) {
@@ -405,7 +417,8 @@ class ContactsCubit extends Cubit<ContactsState> {
 
   Future deleteCompany(int idCompany) async {
     await contactsRepo.deleteCompany(state.contact.id, idCompany).then((value) {
-      fetchDetailContacts(id: state.contact.id, refresh: false);
+      fetchDetailContacts(
+          id: state.contact.id, refresh: false, type: typeContact.fromMain);
       emit(state.copyWith(
           status: StateStatusContact.actionSuccess, message: "Delete success"));
     }).onError((error, stackTrace) {
@@ -429,7 +442,8 @@ class ContactsCubit extends Cubit<ContactsState> {
       emit(state.copyWith(
           status: StateStatusContact.actionSuccess,
           message: "Delete Successfully"));
-      return fetchDetailContacts(id: id, refresh: false);
+      return fetchDetailContacts(
+          id: id, refresh: false, type: typeContact.fromMain);
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateStatusContact.actionFailure));
     });
@@ -448,7 +462,8 @@ class ContactsCubit extends Cubit<ContactsState> {
         .then((value) {
       emit(state.copyWith(
           status: StateStatusContact.actionSuccess, message: "Successfully"));
-      fetchDetailContacts(id: idContact, refresh: false);
+      fetchDetailContacts(
+          id: idContact, refresh: false, type: typeContact.fromMain);
     }).onError((String error, stackTrace) {
       emit(state.copyWith(
           status: StateStatusContact.actionFailure, message: "Create Failed"));
@@ -457,7 +472,7 @@ class ContactsCubit extends Cubit<ContactsState> {
 
   removeTagAgent({required int id, int? idTag, int? idAgent}) async {
     await contactsRepo.removeTag(id, idTag, idAgent).then((value) {
-      fetchDetailContacts(id: id, refresh: false);
+      fetchDetailContacts(id: id, refresh: false, type: typeContact.fromMain);
       emit(state.copyWith(
           status: StateStatusContact.actionSuccess,
           message: "Delete Successfully"));

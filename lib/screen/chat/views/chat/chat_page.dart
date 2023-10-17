@@ -67,7 +67,7 @@ class ChatPageChild extends State<ChatPage> {
     super.initState();
     _cubit = context.read<ChatPageCubit>();
     _cubit.chatId = widget.chats.id;
-    _cubit.initData(widget.chats.id_key);
+    _cubit.initData(widget.chats.id_key, false);
     scrollController.addListener(setupScrollController);
     _cubit.changeIdKey(widget.idKey);
     // _cubit.fetchTicketClose(id: widget.chats.id.toString());
@@ -350,7 +350,10 @@ class ChatPageChild extends State<ChatPage> {
               idKey: widget.idKey);
 
           Navigator.pushNamed(context, RoutePaths.screen_inforContact,
-              arguments: data);
+                  arguments: data)
+              .whenComplete(() {
+            _cubit.initData(widget.chats.id_key, true);
+          });
         },
         child: Row(
           children: [
@@ -467,7 +470,10 @@ class ChatPageChild extends State<ChatPage> {
                         tContact: typeContact.fromChat);
 
                     Navigator.pushNamed(context, RoutePaths.screen_inforContact,
-                        arguments: data);
+                            arguments: data)
+                        .whenComplete(() {
+                      _cubit.initData(widget.chats.id_key, true);
+                    });
                   }
                   if (menu == 2) {
                     Navigator.of(context)

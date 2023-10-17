@@ -9,8 +9,8 @@ class Contact {
   final String firstname;
   final String lastname;
   final String fullname;
-  final List<dynamic> phone;
-  final List<dynamic> email;
+  final List<String> phone;
+  final List<String> email;
   final String address;
   final String birthday;
   final String facebookName;
@@ -72,15 +72,19 @@ class Contact {
       this.getAllTag = const []});
 
   factory Contact.fromJson(Map<dynamic, dynamic> json) {
-    return Contact(
+    var phoneData =
+        (json['phone'] as List).map((e) => e.toString()).toList() ?? const [];
+    var emailData =
+        (json['email'] as List).map((e) => e.toString()).toList() ?? const [];
+    var data = Contact(
         firstname: json['firstname'] ?? "",
         lastname: json['lastname'] ?? "",
         id: json['id'] ?? 0,
         createByUpdate: json['creby_update'] ?? '',
         dateCreate: json['datecreate'] ?? 0,
         fullname: json['fullname'] ?? "",
-        phone: json['phone'] ?? const [],
-        email: json['email'] ?? const [],
+        phone: phoneData,
+        email: emailData,
         address: json['address'] ?? "",
         birthday: json['birthday'] ?? "",
         facebookName: json['facebook_name'] ?? "",
@@ -105,6 +109,7 @@ class Contact {
                 .map((e) => TagsContact.fromJson(e))
                 .toList()
             : []);
+    return data;
   }
 
   Map<String, dynamic> toJson() {
@@ -143,8 +148,8 @@ class Contact {
     String? firstname,
     String? lastname,
     String? fullname,
-    List<dynamic>? phone,
-    List<dynamic>? email,
+    List<String>? phone,
+    List<String>? email,
     String? address,
     String? birthday,
     String? facebookName,
