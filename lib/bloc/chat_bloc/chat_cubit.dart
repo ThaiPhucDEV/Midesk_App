@@ -35,6 +35,9 @@ class ChatCubit extends Cubit<ChatState> {
           case 3:
             final chats = await IsarService().getChatFlag();
             emit(state.copyWith(chats: chats));
+          default:
+            final chats = await IsarService().getAllChatFromType('inbox');
+            emit(state.copyWith(chats: chats));
         }
 
         emit(state.copyWith(status: StateStatus.loaded));

@@ -103,7 +103,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       emit(state.copyWith(
           ticket: value, status: Status.success, idTicket: true));
     }).onError((String error, stackTrace) {
-      emit(state.copyWith(idTicket: false));
+      emit(state.copyWith(idTicket: false, status: Status.success));
     });
   }
 

@@ -70,25 +70,20 @@ class IsarService<T> {
       IsarService().checkTime();
       print('DATA DUOC SAVE ==>' + data.toString());
     });
-
-    // await openDB().then((isar) {
-    //   isar.writeTxnSync(() {
-    //     isar.tags.putAllSync(newTags);
-    //     isar.chatMessages.putSync(data);
-    //   });
-    // });
   }
 
-  saveTags(var newTags) async {
-    await openDB().then((value) {
+  Future saveAllChatMessage({required ChatMessage data}) async {
+    await checkDataExists(data);
+  }
+
+  Future saveAllTags(List<Tags> newTags) async {
+    await openDB().then((value) async {
       for (final item in newTags) {
         // Kiểm tra xem tag có tồn tại trong cơ sở dữ liệu không
         final existingTag =
             value.tags.where().filter().idTagEqualTo(item.idTag).findAllSync();
-
         if (existingTag.isNotEmpty) {
           print("existingTag.isNotEmpty");
-          // Nếu tag đã tồn tại, cập nhật thông tin tag
           for (var item1 in existingTag) {
             for (var item2 in newTags) {
               if (item1.idTag == item2.idTag) {
@@ -96,7 +91,6 @@ class IsarService<T> {
                 value.writeTxnSync(() {
                   value.tags.putSync(item2);
                 });
-                // Có ít nhất một phần tử chung
               }
             }
           }
@@ -108,65 +102,6 @@ class IsarService<T> {
         }
       }
     });
-  }
-
-  Future saveAllChatMessage(List<Tags> newTags,
-      {required ChatMessage data}) async {
-    await openDB().then((value) async {
-      // if (existsChat.isNotEmpty) {
-      //   value.writeTxnSync(() {
-      //     for (var i in existsChat) {
-      //       value.chatMessages.deleteSync(i.id);
-      //     }
-      //     value.chatMessages.putSync(data);
-      //     // value.chatMessages.deleteSync(existsChat.id);)
-      //   });
-      if (!data.name.contains(AppString.textMiDesk)) {
-        for (final item in newTags) {
-          // Kiểm tra xem tag có tồn tại trong cơ sở dữ liệu không
-          final existingTag = value.tags
-              .where()
-              .filter()
-              .idTagEqualTo(item.idTag)
-              .findAllSync();
-          if (existingTag.isNotEmpty) {
-            print("existingTag.isNotEmpty");
-            // Nếu tag đã tồn tại, cập nhật thông tin tag
-            for (var item1 in existingTag) {
-              for (var item2 in newTags) {
-                if (item1.idTag == item2.idTag) {
-                  print('data dc update ' + item2.toString());
-                  value.writeTxnSync(() {
-                    value.tags.putSync(item2);
-                  });
-                  // Có ít nhất một phần tử chung
-                }
-              }
-            }
-          } else {
-            print(' Nếu TAG chưa tồn tại, thêm mới tag');
-            value.writeTxnSync(() {
-              value.tags.putSync(item);
-            });
-          }
-        }
-        checkDataExists(data);
-      }
-      // else {
-      //   // value.writeTxnSync(() {
-      //   //   value.chatMessages.putSync(data);
-      //   // });
-
-      // }
-      // }
-    });
-
-    // await openDB().then((isar) {
-    //   isar.writeTxnSync(() {
-    //     isar.tags.putAllSync(newTags);
-    //     isar.chatMessages.putSync(data);
-    //   });
-    // });
   }
 
   Future saveData(Data data) async {
@@ -227,8 +162,8 @@ class IsarService<T> {
 
   Future saveDetailChats(ZaloMessenger data) async {
     await openDB().then((value) async {
-      value.writeTxnSync(() {
-        value.baseMessengers.putSync(data);
+      value.writeTxn(() async {
+        value.baseMessengers.put(data);
       });
     });
   }
@@ -238,6 +173,8 @@ class IsarService<T> {
       List<BaseMessenger> data = await isar.baseMessengers
           .filter()
           .idKeyEqualTo(id)
+          .or()
+          .keyIdContains(id)
           .sortByDatecreateDesc()
           .findAll();
       return data;

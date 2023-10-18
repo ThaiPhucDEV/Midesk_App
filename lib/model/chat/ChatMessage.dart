@@ -54,7 +54,7 @@ class DataMessage {
 @collection
 class ChatMessage {
   bool seen;
-  int id; 
+  int id;
   int groupid;
   String name;
   String message;
@@ -124,21 +124,29 @@ class ChatMessage {
   }
 
   factory ChatMessage.fromRawJson(Map<String, dynamic> jsonData) {
+    String input = jsonData['channel'];
+    String result = '';
+    String dataInit = jsonData['name'];
+    switch (input) {
+      case "zalo":
+        result = jsonData['zalo_name'] ?? dataInit;
+      case "chat":
+        result = jsonData['chat_name'] ?? dataInit;
+      case "facebook" || "youtube" || "videocall":
+        result = jsonData['fb_name'] ?? dataInit;
+      default:
+        result = dataInit;
+    }
     final chatMessage = ChatMessage(
         id: jsonData['id'] ?? 0,
         seen: jsonData['seen'] ?? false,
         groupid: jsonData['groupid'] ?? 0,
-        name: jsonData['name'] ?? "",
+        name: result,
         flag: jsonData['flag'] ?? 0,
         typeChat: jsonData['type_chat'] ?? '',
         message: jsonData['message'] ?? "",
         datecreate: jsonData['datecreate'] ?? 0,
         phone: jsonData['phone'] ?? "",
-        // tag: (jsonData['get_all_tag'] == null)
-        //     ? []
-        //     : (jsonData['get_all_tag'] as List)
-        //         .map((e) => Tags.fromJson(e))
-        //         .toList(),
         type: jsonData['type'] == null ? "" : (jsonData['type']),
         email: jsonData['email'] ?? "",
         channel: jsonData['channel'] ?? "",
@@ -160,16 +168,8 @@ class ChatMessage {
             .map((e) => Tags.fromJson(e))
             .toList();
     chatMessage.tag.addAll(tags);
-    IsarService().saveAllChatMessage(tags, data: chatMessage);
-    // IsarService().openDB().then((value) {
-    //   value.writeTxnSync(() {
-    //     value.tags.putAllSync(tags);
-    //     // value.chatMessages.putSync(chatMessage);
-    //   });
-    // });
-
-    print(tags);
-
+    IsarService().saveAllChatMessage(data: chatMessage);
+    IsarService().saveAllTags(tags);
     return chatMessage;
   }
   Map<String, dynamic> toJson() {
