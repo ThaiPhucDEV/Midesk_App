@@ -168,7 +168,7 @@ class ChatMessage {
             .map((e) => Tags.fromJson(e))
             .toList();
     chatMessage.tag.addAll(tags);
-    IsarService().saveAllChatMessage(data: chatMessage);
+    IsarService().checkDataExists(chatMessage);
     IsarService().saveAllTags(tags);
     return chatMessage;
   }

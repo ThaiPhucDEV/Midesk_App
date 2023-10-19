@@ -60,6 +60,7 @@ class ChatCubit extends Cubit<ChatState> {
         // }
       }
     });
+    socket.listenMessage((p0) => null);
 
     // IsarService().openDB().then((value) {
     //   value.chatMessages.watchLazy(fireImmediately: true).listen((event) async {

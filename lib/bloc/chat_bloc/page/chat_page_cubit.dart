@@ -56,6 +56,10 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       },
     );
   }
+  dispores() {
+    _socket.dispose();
+  }
+
   changeStateNewMess(bool data) {
     emit(state.copyWith(newMess: data));
   }
@@ -76,10 +80,6 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     emit(state.copyWith(imageList: data));
   }
 
-  dispose() {
-    _socket.dispose();
-  }
-
   void sendMessage(ChatMessage chat, String message) {
     _socket.sendMessage(chat, message, state.imageList);
     // emit(state.copyWith(status: Status.success));
@@ -94,10 +94,6 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     print('isButton ' + state.isButton.toString());
   }
 
-  getStateButton() {
-    return state.isButton;
-  }
-
   Future fetchTicketClose({required String id}) async {
     await ticketRepo.fetchTicketDetailCloseChat(id).then((value) {
       emit(state.copyWith(
@@ -108,7 +104,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   }
 
   Future initData(String id, bool isDelete) async {
-    Future.wait([fetchData(id: id, isReload: isDelete)]);
+    await fetchData(id: id, isReload: isDelete);
   }
 
   Future fetchData(
