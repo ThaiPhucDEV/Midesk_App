@@ -107,7 +107,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     await fetchData(id: id, isReload: isDelete);
   }
 
-  int lengths = 0;
+  int lengthOffset = 0;
   Future fetchData(
       {required String id, bool refresh = false, bool isReload = false}) async {
     await IsarService().getDetailChat(id).then((value) async {
@@ -131,10 +131,9 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         });
       }
       if (value.isNotEmpty) {
-        lengths = value.length;
-        print('%length $lengths');
+        lengthOffset = value.length;
+        print('%length $lengthOffset');
         var results = value.map((e) => ChatDataChild(data: [e])).toList();
-
         emit(state.copyWith(status: Status.success, chatData: results));
 
         await IsarService().getDataById(id).then((value) {
@@ -145,9 +144,11 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
           fetchTicketClose(id: "${value.idChat}");
         });
       } else if (value.isEmpty) {
+        lengthOffset = 10;
         emit(state.copyWith(status: Status.loading));
         await _chatPageRepository.fetchingMessage(1, id).then((value) {
           var newData = ResponseMessage.fromJson(value);
+
           if (newData.data.to < 10 || newData.data.total <= 10) {
             emit(state.copyWith(canLoadmore: false));
           }
@@ -189,37 +190,16 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
 
   bool isFirst = false;
   Future fetchDetailLoadMore({required String id, bool refresh = false}) async {
-    // lengths = lengths;
     if (isFirst == false) {
       isFirst = true;
     } else {
-      lengths = lengths + 10;
+      lengthOffset = lengthOffset + 10;
     }
-    await IsarService().getDetailChatLoadMore(id, lengths).then((value) {
+    await IsarService().getDetailChatLoadMore(id, lengthOffset).then((value) {
       var data = value.map((e) => ChatDataChild(data: [e])).toList();
       if (value.isNotEmpty) {
         emit(state.copyWith(
             status: Status.success, chatData: [...state.chatData, ...data]));
-        // if (data.length == state.chatData.length || data.length == 0) {
-        //   var dataInput = state.chatData.last.data.last.datecreate;
-        //   _chatPageRepository.fetchingMessage2(id, dataInput).then((value) {
-        //     var newData = ResponseMessage.fromJson(value);
-        //     var oldData = state.chatData;
-        //     oldData.addAll(newData.data.chatData.data);
-        //     int to = newData.data.to;
-        //     int total = newData.data.total;
-
-        //     emit(state.copyWith(status: Status.success, chatData: oldData));
-        //     if (to == total) {
-        //       emit(state.copyWith(canLoadmore: false));
-        //     } else {
-        //       emit(state.copyWith(canLoadmore: true));
-        //     }
-        //   }).onError((String error, stackTrace) {
-        //     print(stackTrace);
-        //     emit(state.copyWith(status: Status.failure, mess: error));
-        //   });
-        // }
       } else if (value.isEmpty) {
         var dataInput = state.chatData.last.data.last.datecreate;
         _chatPageRepository.fetchingMessage2(id, dataInput).then((value) {
@@ -241,26 +221,6 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         });
       }
     });
-    //lan sau +10
-    print('%offset $lengths');
-
-    // var dataInput = state.chatData.last.data.last.datecreate;
-    // await _chatPageRepository.fetchingMessage2(id, dataInput).then((value) {
-    //   var newData = ResponseMessage.fromJson(value);
-    //   var oldData = state.chatData;
-    //   oldData.addAll(newData.data.chatData.data);
-    //   int to = newData.data.to;
-    //   int total = newData.data.total;
-
-    //   emit(state.copyWith(status: Status.success, chatData: oldData));
-    //   if (to == total) {
-    //     emit(state.copyWith(canLoadmore: false));
-    //   } else {
-    //     emit(state.copyWith(canLoadmore: true));
-    //   }
-    // }).onError((String error, stackTrace) {
-    //   print(stackTrace);
-    //   emit(state.copyWith(status: Status.failure, mess: error));
-    // });
+    print('%offset $lengthOffset');
   }
 }
