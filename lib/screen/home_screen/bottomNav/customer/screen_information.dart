@@ -11,6 +11,7 @@ import 'package:midesk/respository/contacts_repository.dart';
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../components/text_customize.dart';
 import '../../../../libs/auths/authorize.dart';
+import '../../../../model/user/User.dart';
 import '../../../../utils/app_string.dart';
 import '../../../../utils/preference_utils.dart';
 import 'screen_profile.dart';
@@ -47,6 +48,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
   ];
 
   final _dbTab2 = [AppString.textProfile, AppString.textTicket];
+  User dataUser = User.empty();
   @override
   void initState() {
     _cubit = context.read<ContactsCubit>();
@@ -55,6 +57,8 @@ class _ScreenInformationState extends State<ScreenInformation> {
         id: widget.id, idKey: widget.idKey, type: widget.tContact);
     super.initState();
     var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
+
+    dataUser = User.fromJson(userMap);
     authorize.init(userMap);
   }
 
@@ -181,6 +185,10 @@ class _ScreenInformationState extends State<ScreenInformation> {
     return authorize.IsDelete('timeline');
   }
 
+  buildNameContact(String input) {
+    return input.replaceAll(" ", "");
+  }
+
   _buildAppBar(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
@@ -238,7 +246,11 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                           fontWeight: FontWeight.w500),
                                     ),
                                   ),
-                                if (authorize.IsDelete('contact'))
+                                if (authorize.IsDelete('contact') &&
+                                    buildNameContact(
+                                            dataUser.data_user.fullname) !=
+                                        buildNameContact(
+                                            state.contact.fullname))
                                   const PopupMenuItem(
                                     value: 2,
                                     child: Text(

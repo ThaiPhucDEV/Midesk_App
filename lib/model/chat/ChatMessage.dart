@@ -195,6 +195,6 @@ class ChatMessage {
 
   @override
   String toString() {
-    return 'ChatMessage(id: $id, groupid: $groupid,typechat:$typeChat name: $name, message: $message, datecreate: $datecreate, phone: $phone, tag: $tag, type: $type, email: $email, channel: $channel, id_channel: $id_channel, id_page: $id_page, id_key: $id_key, avatar: $avatar, assign_name: $assign_name)';
+    return 'ChatMessage(seen: $seen, id: $id, groupid: $groupid, name: $name, message: $message, datecreate: $datecreate, phone: $phone, type: $type, typeChat: $typeChat, email: $email, channel: $channel, id_channel: $id_channel, id_page: $id_page, id_key: $id_key, avatar: $avatar, assign_name: $assign_name, flag: $flag)';
   }
 }

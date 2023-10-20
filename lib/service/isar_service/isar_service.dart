@@ -114,12 +114,8 @@ class IsarService<T> {
 
   Future<Data> getDataById(String idSearch) async {
     return await openDB().then((value) async {
-      var result = await value.datas
-          .where()
-          .filter()
-          .idKeyEqualTo(idSearch)
-          .limit(3)
-          .findFirst();
+      var result =
+          await value.datas.where().filter().idKeyEqualTo(idSearch).findFirst();
       if (result != null) {
         return result;
       }
@@ -176,6 +172,7 @@ class IsarService<T> {
           .or()
           .keyIdContains(id)
           .sortByDatecreateDesc()
+          .limit(10)
           .findAll();
       return data;
     });
@@ -185,8 +182,11 @@ class IsarService<T> {
       String id, int offset) async {
     return await openDB().then((isar) async {
       List<BaseMessenger> data = await isar.baseMessengers
+          .where()
           .filter()
           .idKeyEqualTo(id)
+          .or()
+          .keyIdContains(id)
           .sortByDatecreateDesc()
           .offset(offset)
           .limit(10)

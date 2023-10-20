@@ -72,10 +72,13 @@ class Contact {
       this.getAllTag = const []});
 
   factory Contact.fromJson(Map<dynamic, dynamic> json) {
-    var phoneData =
-        (json['phone'] as List).map((e) => e.toString()).toList() ?? const [];
-    var emailData =
-        (json['email'] as List).map((e) => e.toString()).toList() ?? const [];
+    List<String> phoneData = json['phone'] == null
+        ? const []
+        : (json['phone'] as List).map((e) => e.toString()).toList();
+    List<String> emailData = json['email'] == null
+        ? const []
+        : (json['email'] as List).map((e) => e.toString()).toList();
+
     var data = Contact(
         firstname: json['firstname'] ?? "",
         lastname: json['lastname'] ?? "",

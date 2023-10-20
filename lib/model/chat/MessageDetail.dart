@@ -371,12 +371,13 @@ class ChatContact {
     this.owner = const [],
   });
   factory ChatContact.fromRawJson(Map<String, dynamic> jsonData) {
-    var phoneData =
-        (jsonData['phone'] as List).map((e) => e.toString()).toList() ??
-            const [];
-    var emailData =
-        (jsonData['email'] as List).map((e) => e.toString()).toList() ??
-            const [];
+    List<String> phoneData = jsonData['phone'] == null
+        ? const []
+        : (jsonData['phone'] as List).map((e) => e.toString()).toList();
+    List<String> emailData = jsonData['email'] == null
+        ? const []
+        : (jsonData['email'] as List).map((e) => e.toString()).toList();
+
     var dataContact = ChatContact(
         id: jsonData['id'] == null ? 0 : (jsonData['id']),
         groupid: jsonData['groupid'] == null ? 0 : (jsonData['groupid']),

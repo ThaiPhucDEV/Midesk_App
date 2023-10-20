@@ -107,6 +107,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     await fetchData(id: id, isReload: isDelete);
   }
 
+  int lengths = 0;
   Future fetchData(
       {required String id, bool refresh = false, bool isReload = false}) async {
     await IsarService().getDetailChat(id).then((value) async {
@@ -130,8 +131,12 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         });
       }
       if (value.isNotEmpty) {
+        lengths = value.length;
+        print('%length $lengths');
         var results = value.map((e) => ChatDataChild(data: [e])).toList();
+
         emit(state.copyWith(status: Status.success, chatData: results));
+
         await IsarService().getDataById(id).then((value) {
           emit(state.copyWith(
               data: value,
@@ -182,32 +187,80 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     // });
   }
 
+  bool isFirst = false;
   Future fetchDetailLoadMore({required String id, bool refresh = false}) async {
-    // await IsarService().getDetailChat(id).then((value) {
-    //   if (value.isNotEmpty) {
-    //     emit(state.copyWith(status: Status.success, chatData: [
-    //       ...state.chatData,
-    //       ...[value]
-    //     ]));
-    //   }
-    // });
-    var dataInput = state.chatData.last.data.last.datecreate;
-    await _chatPageRepository.fetchingMessage2(id, dataInput).then((value) {
-      var newData = ResponseMessage.fromJson(value);
-      var oldData = state.chatData;
-      oldData.addAll(newData.data.chatData.data);
-      int to = newData.data.to;
-      int total = newData.data.total;
+    // lengths = lengths;
+    if (isFirst == false) {
+      isFirst = true;
+    } else {
+      lengths = lengths + 10;
+    }
+    await IsarService().getDetailChatLoadMore(id, lengths).then((value) {
+      var data = value.map((e) => ChatDataChild(data: [e])).toList();
+      if (value.isNotEmpty) {
+        emit(state.copyWith(
+            status: Status.success, chatData: [...state.chatData, ...data]));
+        // if (data.length == state.chatData.length || data.length == 0) {
+        //   var dataInput = state.chatData.last.data.last.datecreate;
+        //   _chatPageRepository.fetchingMessage2(id, dataInput).then((value) {
+        //     var newData = ResponseMessage.fromJson(value);
+        //     var oldData = state.chatData;
+        //     oldData.addAll(newData.data.chatData.data);
+        //     int to = newData.data.to;
+        //     int total = newData.data.total;
 
-      emit(state.copyWith(status: Status.success, chatData: oldData));
-      if (to == total) {
-        emit(state.copyWith(canLoadmore: false));
-      } else {
-        emit(state.copyWith(canLoadmore: true));
+        //     emit(state.copyWith(status: Status.success, chatData: oldData));
+        //     if (to == total) {
+        //       emit(state.copyWith(canLoadmore: false));
+        //     } else {
+        //       emit(state.copyWith(canLoadmore: true));
+        //     }
+        //   }).onError((String error, stackTrace) {
+        //     print(stackTrace);
+        //     emit(state.copyWith(status: Status.failure, mess: error));
+        //   });
+        // }
+      } else if (value.isEmpty) {
+        var dataInput = state.chatData.last.data.last.datecreate;
+        _chatPageRepository.fetchingMessage2(id, dataInput).then((value) {
+          var newData = ResponseMessage.fromJson(value);
+          var oldData = state.chatData;
+          oldData.addAll(newData.data.chatData.data);
+          int to = newData.data.to;
+          int total = newData.data.total;
+
+          emit(state.copyWith(status: Status.success, chatData: oldData));
+          if (to == total) {
+            emit(state.copyWith(canLoadmore: false));
+          } else {
+            emit(state.copyWith(canLoadmore: true));
+          }
+        }).onError((String error, stackTrace) {
+          print(stackTrace);
+          emit(state.copyWith(status: Status.failure, mess: error));
+        });
       }
-    }).onError((String error, stackTrace) {
-      print(stackTrace);
-      emit(state.copyWith(status: Status.failure, mess: error));
     });
+    //lan sau +10
+    print('%offset $lengths');
+
+    // var dataInput = state.chatData.last.data.last.datecreate;
+    // await _chatPageRepository.fetchingMessage2(id, dataInput).then((value) {
+    //   var newData = ResponseMessage.fromJson(value);
+    //   var oldData = state.chatData;
+    //   oldData.addAll(newData.data.chatData.data);
+    //   int to = newData.data.to;
+    //   int total = newData.data.total;
+
+    //   emit(state.copyWith(status: Status.success, chatData: oldData));
+    //   if (to == total) {
+    //     emit(state.copyWith(canLoadmore: false));
+    //   } else {
+    //     emit(state.copyWith(canLoadmore: true));
+    //   }
+    // }).onError((String error, stackTrace) {
+    //   print(stackTrace);
+    //   emit(state.copyWith(status: Status.failure, mess: error));
+    // });
   }
 }
