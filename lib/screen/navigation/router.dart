@@ -83,6 +83,7 @@ class AppRoute {
                 tContact: agrument.tContact,
                 id: agrument.id,
                 idKey: agrument.idKey,
+                contactType: agrument.contactType,
                 type: agrument.type,
               ),
             );

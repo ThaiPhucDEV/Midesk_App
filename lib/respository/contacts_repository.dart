@@ -278,7 +278,9 @@ class ContactsRepo {
   Future updatePositionAdress(
       String email, position, facebook, zalo, int id) async {
     try {
-      await api.updatePositionAdress(email, position, facebook, zalo, id);
+      var data =
+          await api.updatePositionAdress(email, position, facebook, zalo, id);
+      print("update fb $data ");
     } on TimeOutException {
       return Future.error(AppString.textInternetFail);
     } on BadRequestException catch (e) {

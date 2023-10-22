@@ -172,7 +172,7 @@ class IsarService<T> {
           .or()
           .keyIdContains(id)
           .sortByDatecreateDesc()
-          .limit(10)
+          .limit(100)
           .findAll();
       return data;
     });

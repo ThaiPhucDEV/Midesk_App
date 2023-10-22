@@ -213,6 +213,7 @@ class ChatPageChild extends State<ChatPage> {
                         for (var data in state.newListen)
                           MessageView(
                             chat: data,
+                            datetime: data.datecreate.toString(),
                             idKey: widget.idKey,
                             id: state.chatContact.id,
                           ),
@@ -220,6 +221,7 @@ class ChatPageChild extends State<ChatPage> {
                           for (var chatView in item.data)
                             MessageView(
                                 chat: chatView,
+                                datetime: item.data.first.datecreate.toString(),
                                 idKey: widget.idKey,
                                 id: state.chatContact.id),
                           // Container(
@@ -231,15 +233,15 @@ class ChatPageChild extends State<ChatPage> {
                           //         fontSize: 13, fontWeight: FontWeight.bold),
                           //   ),
                           // ),
-                          Align(
-                            alignment: Alignment.center,
-                            child: item.data.isNotEmpty
-                                ? Text(
-                                    '${DateCommon.dateTime(item.data.first.datecreate)}',
-                                    style: const TextStyle(fontSize: 10),
-                                  )
-                                : const Text(''),
-                          ),
+                          // Align(
+                          //   alignment: Alignment.center,
+                          //   child: item.data.isNotEmpty
+                          //       ? Text(
+                          //           '${DateCommon.dateTime(item.data.first.datecreate)}',
+                          //           style: const TextStyle(fontSize: 10),
+                          //         )
+                          //       : const Text(''),
+                          // ),
                         ],
                         (state.canLoadmore == true)
                             ? Center(

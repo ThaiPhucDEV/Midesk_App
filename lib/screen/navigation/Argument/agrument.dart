@@ -32,9 +32,14 @@ class ArgInforContact {
   typeContact tContact;
   typeScreen? type;
   String idKey;
+  String contactType;
 
   ArgInforContact(
-      {this.id = -1, this.type, required this.tContact, this.idKey = ''});
+      {this.id = -1,
+      this.type,
+      required this.tContact,
+      this.idKey = '',
+      this.contactType = 'contact'});
 }
 
 class ArgSeemore {

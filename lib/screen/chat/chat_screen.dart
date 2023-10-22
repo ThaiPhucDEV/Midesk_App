@@ -173,18 +173,18 @@ class _ChatsScreenState extends State<ChatsScreen>
               ),
             ]),
           ])),
-          floatingActionButton: FloatingActionButton(
-            onPressed: () {
-              SharedPreferences.getInstance().then((value) {
-                value.remove('page1');
-                value.remove('page2');
-                value.remove('page3');
-                value.remove('page0');
-              });
-              IsarService().deleteAll();
-            },
-            child: Text('a'),
-          ),
+          // floatingActionButton: FloatingActionButton(
+          //   onPressed: () {
+          //     SharedPreferences.getInstance().then((value) {
+          //       value.remove('page1');
+          //       value.remove('page2');
+          //       value.remove('page3');
+          //       value.remove('page0');
+          //     });
+          //     IsarService().deleteAll();
+          //   },
+          //   child: Text('a'),
+          // ),
           // floatingActionButton: SpeedDial(
           //   // visible: authorize.IsView(
           //   //     'dashboard_cskh'), // Check isView not show floating
