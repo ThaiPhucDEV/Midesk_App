@@ -79,7 +79,6 @@ class TicketScreenState extends State<TicketScreen> {
 
   void _scrollListener() {
     if (mounted) {
-      print(widget.scrollController!.position.extentAfter);
       if (widget.scrollController!.position.pixels ==
           widget.scrollController!.position.maxScrollExtent) {
         var data = User.fromJson(userMap);

@@ -51,7 +51,6 @@ class _ScreenInformationState extends State<ScreenInformation> {
   ];
 
   final _dbTab2 = [AppString.textProfile, AppString.textTicket];
-  User dataUser = User.empty();
   @override
   void initState() {
     _cubit = context.read<ContactsCubit>();
@@ -60,8 +59,6 @@ class _ScreenInformationState extends State<ScreenInformation> {
         id: widget.id, idKey: widget.idKey, type: widget.tContact);
     super.initState();
     var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
-
-    dataUser = User.fromJson(userMap);
     authorize.init(userMap);
   }
 
@@ -242,28 +239,21 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                 itemBuilder: (context) => [
                                   if (authorize.IsEdit('contact'))
                                     PopupMenuItem(
-                                      value: 1,
-                                      child: Text(
-                                        state.isEdit ? "Unedit" : "Edit",
-                                        style: const TextStyle(
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w500),
-                                      ),
+                                        value: 1,
+                                        child: Text(
+                                            state.isEdit ? "Unedit" : "Edit",
+                                            style: const TextStyle(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w500))),
+                                  const PopupMenuItem(
+                                    value: 2,
+                                    child: Text(
+                                      'Delete',
+                                      style: TextStyle(
+                                          color: Colors.black,
+                                          fontWeight: FontWeight.w500),
                                     ),
-                                  if (authorize.IsDelete('contact') &&
-                                      buildNameContact(
-                                              dataUser.data_user.fullname) !=
-                                          buildNameContact(
-                                              state.contact.fullname))
-                                    const PopupMenuItem(
-                                      value: 2,
-                                      child: Text(
-                                        'Delete',
-                                        style: TextStyle(
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w500),
-                                      ),
-                                    ),
+                                  ),
                                 ],
                                 onSelected: (int menu) {
                                   if (menu == 1) {
@@ -282,8 +272,8 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                                                   12))),
                                               content: const Text(
                                                   'Do you want to delete this Contact?'),
-                                              title: const Text(
-                                                  "Delete Contact !"),
+                                              title:
+                                                  const Text("Delete Contact!"),
                                               actions: [
                                                 TextButton(
                                                     onPressed: () {

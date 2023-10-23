@@ -74,8 +74,8 @@ class ChatPageChild extends State<ChatPage> {
   }
 
   void setupScrollController() {
-    if (scrollController.position.pixels ==
-        scrollController.position.maxScrollExtent) {
+    if (scrollController.position.maxScrollExtent ==
+        scrollController.position.pixels) {
       _cubit.fetchDetailLoadMore(id: widget.idKey);
     }
   }
