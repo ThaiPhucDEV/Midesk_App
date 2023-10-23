@@ -8,6 +8,7 @@ import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/assistant/login_screen.dart';
+import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/chat/views/chat/chat_page.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_information.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_new_contact.dart';
@@ -94,6 +95,14 @@ class AppRoute {
             return ScreenWebView(title: agrument.title, url: agrument.url);
           },
         );
+
+      // case RoutePaths.screen_call_activity:
+      //   return CupertinoPageRoute(
+      //     settings: settings,
+      //     builder: (context) {
+      //       return CallScreenWidget("remoteCall");
+      //     },
+      //   );
       case RoutePaths.screen_signIn:
         // ArgWebView agrument = settings.arguments as ArgWebView;
         return CupertinoPageRoute(
@@ -126,6 +135,13 @@ class AppRoute {
             return ScreenNewContact();
           },
         );
+      // case RoutePaths.screen_call_activity:
+      // return MaterialPageRoute<String>(
+      //   settings: settings,
+      //   builder: (context) {
+      //     return CallScreenWidget();
+      //   },
+      // );
       case RoutePaths.screen_chatPage:
         ArgChatPage agrument = settings.arguments as ArgChatPage;
         return MaterialPageRoute<String>(
@@ -181,4 +197,5 @@ class RoutePaths {
   static const String screen_createTicket = '/create_ticket';
   static const String screen_webView = '/webview';
   static const String screen_chatPage = '/chat_page';
+  static const String screen_call_activity = '/callscreen';
 }

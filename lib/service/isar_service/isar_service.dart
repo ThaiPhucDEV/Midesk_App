@@ -14,13 +14,15 @@ import '../../utils/app_string.dart';
 // import '../../model/home/ticket/ticket/category.dart';
 
 class IsarService<T> {
+  
   //case1
   // late Future<Isar> db;
   // IsarService() {
   //   db = openDB();
   // }
   // late final Isar isar;
-//case2
+
+  //case2
   //singleton
   // static final IsarService _isarService = IsarService._internal();
 
@@ -379,6 +381,8 @@ class IsarService<T> {
     });
   }
 }
+
+
 
 //   Future<void> saveTagToLocal(List<Tags> datas) async {
 //     //check tags isNotempty?

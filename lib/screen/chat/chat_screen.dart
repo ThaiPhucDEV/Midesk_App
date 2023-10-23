@@ -47,7 +47,6 @@ class _ChatsScreenState extends State<ChatsScreen>
   bool tokenExpired = false;
   bool rmIcons = false;
   Color colors = const Color.fromARGB(255, 223, 221, 221);
-  final NavigationService navigationService = locator<NavigationService>();
   Timer? timer;
   late ChatCubit _cubit;
   String? receivedState;
