@@ -87,7 +87,7 @@ class CloseChatCubit extends Cubit<CloseChatState> {
         data.flag = 1;
         value.writeTxnSync(() {
           value.chatMessages.putSync(data);
-          print('data update : ' + data.flag.toString());
+          print('data update flag : ${data.flag}');
         });
       }
     });
@@ -145,7 +145,7 @@ class CloseChatCubit extends Cubit<CloseChatState> {
         stateStatus: StatusClose.success, category: data, idCate: idcate
         // state: StateStatus.success, idCategory: idcate
         ));
-    print('object' + state.idCate);
+    print('object${state.idCate}');
   }
 
   Future onTapCategoryCubit(String data, String id) async {
@@ -159,7 +159,7 @@ class CloseChatCubit extends Cubit<CloseChatState> {
         onTapCategory: select,
         stateStatus: StatusClose.success,
         onTapCategoryId: selectId));
-    print('new data selectId' + state.onTapCategoryId.toString());
+    print('new data selectId${state.onTapCategoryId}');
   }
 
   Future getTags() async {

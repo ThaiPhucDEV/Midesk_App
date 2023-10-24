@@ -56,6 +56,10 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       },
     );
   }
+  dispores() {
+    _socket.dispose();
+  }
+
   changeStateNewMess(bool data) {
     emit(state.copyWith(newMess: data));
   }
@@ -76,10 +80,6 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     emit(state.copyWith(imageList: data));
   }
 
-  dispose() {
-    _socket.dispose();
-  }
-
   void sendMessage(ChatMessage chat, String message) {
     _socket.sendMessage(chat, message, state.imageList);
     // emit(state.copyWith(status: Status.success));
@@ -94,79 +94,133 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     print('isButton ' + state.isButton.toString());
   }
 
-  getStateButton() {
-    return state.isButton;
-  }
-
   Future fetchTicketClose({required String id}) async {
     await ticketRepo.fetchTicketDetailCloseChat(id).then((value) {
       emit(state.copyWith(
           ticket: value, status: Status.success, idTicket: true));
     }).onError((String error, stackTrace) {
-      emit(state.copyWith(idTicket: false));
+      emit(state.copyWith(idTicket: false, status: Status.success));
     });
   }
 
-  Future initData(String id) async {
-    Future.wait([fetchData(id: id)]);
+  Future initData(String id, bool isDelete) async {
+    await fetchData(id: id, isReload: isDelete);
   }
 
-  Future fetchData({required String id, bool refresh = false}) async {
-    emit(state.copyWith(status: Status.loading));
-    // IsarService().getDetailChat(id).then((value) {
-    //   emit(state.copyWith(
-    //       status: Status.success,
-    //       // chatContact: newData.data.chatContact,
-    //       chatData: [value]));
-    // });
-    await _chatPageRepository.fetchingMessage(1, id).then((value) {
-      var newData = ResponseMessage.fromJson(value);
-      if (newData.data.to < 10 || newData.data.total <= 10) {
-        emit(state.copyWith(canLoadmore: false));
+  int lengthOffset = 0;
+  Future fetchData(
+      {required String id, bool refresh = false, bool isReload = false}) async {
+    await IsarService().getDetailChat(id).then((value) async {
+      if (isReload == true) {
+        await _chatPageRepository.fetchingMessage(1, id).then((value) {
+          var newData = ResponseMessage.fromJson(value);
+          if (newData.data.to < 10 || newData.data.total <= 10) {
+            emit(state.copyWith(canLoadmore: false));
+          }
+          IsarService().saveData(newData.data);
+          log('ID_CHAT ${newData.data}');
+          fetchTicketClose(id: '${newData.data.idChat}');
+          emit(state.copyWith(
+              data: newData.data,
+              status: Status.success,
+              chatContact: newData.data.chatContact,
+              chatData: newData.data.chatData.data));
+        }).onError((String error, stackTrace) {
+          print(stackTrace);
+          emit(state.copyWith(status: Status.failure, mess: error));
+        });
       }
-      // value['data']['id_chat'] is int
-      //     ? state.idChat = '${value['data']['id_chat']}'
-      //     : '';
-      log('ID_CHAT ${newData.data}');
-      fetchTicketClose(id: '${newData.data.idChat}');
-      emit(state.copyWith(
-          data: newData.data,
-          status: Status.success,
-          chatContact: newData.data.chatContact,
-          chatData: newData.data.chatData.data));
-    }).onError((String error, stackTrace) {
-      print(stackTrace);
-      emit(state.copyWith(status: Status.failure, mess: error));
-    });
-  }
+      if (value.isNotEmpty) {
+        lengthOffset = value.length;
+        print('%length $lengthOffset');
+        var results = value.map((e) => ChatDataChild(data: [e])).toList();
+        emit(state.copyWith(status: Status.success, chatData: results));
 
-  Future fetchDetailLoadMore({required String id, bool refresh = false}) async {
-    // await IsarService().getDetailChat(id).then((value) {
-    //   if (value.isNotEmpty) {
-    //     emit(state.copyWith(status: Status.success, chatData: [
-    //       ...state.chatData,
-    //       ...[value]
-    //     ]));
+        await IsarService().getDataById(id).then((value) {
+          emit(state.copyWith(
+              data: value,
+              status: Status.success,
+              chatContact: value.chatContact));
+          fetchTicketClose(id: "${value.idChat}");
+        });
+      } else if (value.isEmpty) {
+        lengthOffset = 10;
+        emit(state.copyWith(status: Status.loading));
+        await _chatPageRepository.fetchingMessage(1, id).then((value) {
+          var newData = ResponseMessage.fromJson(value);
+
+          if (newData.data.to < 10 || newData.data.total <= 10) {
+            emit(state.copyWith(canLoadmore: false));
+          }
+          IsarService().saveData(newData.data);
+          log('ID_CHAT ${newData.data}');
+          fetchTicketClose(id: '${newData.data.idChat}');
+          emit(state.copyWith(
+              data: newData.data,
+              status: Status.success,
+              chatContact: newData.data.chatContact,
+              chatData: newData.data.chatData.data));
+        }).onError((String error, stackTrace) {
+          print(stackTrace);
+          emit(state.copyWith(status: Status.failure, mess: error));
+        });
+      }
+    });
+    // await _chatPageRepository.fetchingMessage(1, id).then((value) {
+    //   var newData = ResponseMessage.fromJson(value);
+    //   if (newData.data.to < 10 || newData.data.total <= 10) {
+    //     emit(state.copyWith(canLoadmore: false));
     //   }
+    //   IsarService().saveData(newData.data);
+    //   // value['data']['id_chat'] is int
+    //   //     ? state.idChat = '${value['data']['id_chat']}'
+    //   //     : '';
+    //   log('ID_CHAT ${newData.data}');
+    //   fetchTicketClose(id: '${newData.data.idChat}');
+    //   emit(state.copyWith(
+    //       data: newData.data,
+    //       status: Status.success,
+    //       chatContact: newData.data.chatContact,
+    //       chatData: newData.data.chatData.data));
+    // }).onError((String error, stackTrace) {
+    //   print(stackTrace);
+    //   emit(state.copyWith(status: Status.failure, mess: error));
     // });
-    // var dataInput = state.chatData.last.last;
-    // print('LAST DATA CHAT $dataInput');
-    emit(state.copyWith(page: state.page + 1));
-    await _chatPageRepository.fetchingMessage(state.page, id).then((value) {
-      var newData = ResponseMessage.fromJson(value);
-      var oldData = state.chatData;
-      oldData.addAll(newData.data.chatData.data);
-      int to = newData.data.to;
-      int total = newData.data.total;
-      emit(state.copyWith(status: Status.success, chatData: oldData));
-      if (to == total) {
-        emit(state.copyWith(canLoadmore: false));
-      } else {
-        emit(state.copyWith(canLoadmore: true));
+  }
+
+  bool isFirst = false;
+  Future fetchDetailLoadMore({required String id, bool refresh = false}) async {
+    if (isFirst == false) {
+      isFirst = true;
+    } else {
+      lengthOffset = lengthOffset + 10;
+    }
+    await IsarService().getDetailChatLoadMore(id, lengthOffset).then((value) {
+      var data = value.map((e) => ChatDataChild(data: [e])).toList();
+      if (value.isNotEmpty) {
+        emit(state.copyWith(
+            status: Status.success, chatData: [...state.chatData, ...data]));
+      } else if (value.isEmpty) {
+        var dataInput = state.chatData.last.data.last.datecreate;
+        _chatPageRepository.fetchingMessage2(id, dataInput).then((value) {
+          var newData = ResponseMessage.fromJson(value);
+          var oldData = state.chatData;
+          oldData.addAll(newData.data.chatData.data);
+          int to = newData.data.to;
+          int total = newData.data.total;
+
+          emit(state.copyWith(status: Status.success, chatData: oldData));
+          if (to == total) {
+            emit(state.copyWith(canLoadmore: false));
+          } else {
+            emit(state.copyWith(canLoadmore: true));
+          }
+        }).onError((String error, stackTrace) {
+          print(stackTrace);
+          emit(state.copyWith(status: Status.failure, mess: error));
+        });
       }
-    }).onError((String error, stackTrace) {
-      print(stackTrace);
-      emit(state.copyWith(status: Status.failure, mess: error));
     });
+    print('%offset $lengthOffset');
   }
 }

@@ -29,9 +29,17 @@ class ArgNewTicket {
 
 class ArgInforContact {
   final int id;
+  typeContact tContact;
   typeScreen? type;
+  String idKey;
+  String contactType;
 
-  ArgInforContact({this.id = -1, this.type});
+  ArgInforContact(
+      {this.id = -1,
+      this.type,
+      required this.tContact,
+      this.idKey = '',
+      this.contactType = 'contact'});
 }
 
 class ArgSeemore {

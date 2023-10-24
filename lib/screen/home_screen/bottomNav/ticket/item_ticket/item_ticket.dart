@@ -305,8 +305,7 @@ class _ItemTicketState extends State<ItemTicket>
                                             children: [
                                               Expanded(
                                                   flex: 6,
-                                                  child: (widget.content ==
-                                                              null ||
+                                                  child: (widget.content.isEmpty||
                                                           widget.content == "")
                                                       ? Text(
                                                           _parseHtmlString(widget

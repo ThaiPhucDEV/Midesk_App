@@ -177,9 +177,11 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
           ticket: state.ticket.copyWith(
               requesterInfo:
                   state.ticket.requesterInfo.copyWith(phone: phone))));
+      emit(state.copyWith(ticketstatus: StatusDetail.success));
     }).onError((String error, stackTrace) {
       emit(state.copyWith(
           ticketstatus: StatusDetail.createPhoneFailed, mess: error));
+      emit(state.copyWith(ticketstatus: StatusDetail.success));
     });
   }
 

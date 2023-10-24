@@ -43,3 +43,44 @@ class Tags {
   @override
   String toString() => 'Tags(idTag: $idTag, name: $name, color: $color)';
 }
+
+@embedded
+class TagsContact {
+  final int idTag;
+  final String name;
+  final String color;
+
+  const TagsContact.empty(
+      {this.idTag = -1, this.name = "", this.color = '#FF0000'});
+  TagsContact({this.idTag = -1, this.name = "", this.color = '#FF0000'});
+
+  factory TagsContact.fromJson(Map<String, dynamic> json) {
+    return TagsContact(
+        idTag: json['id'] ?? -1,
+        name: json['name'] ?? "",
+        color: json['color'] ?? "#FF0000");
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = Map<String, dynamic>();
+    data['id'] = this.idTag;
+    data['name'] = this.name;
+    data['color'] = this.color;
+    return data;
+  }
+
+  TagsContact copyWith({
+    int? id,
+    String? name,
+    String? color,
+  }) {
+    return TagsContact(
+      idTag: id ?? this.idTag,
+      name: name ?? this.name,
+      color: color ?? this.color,
+    );
+  }
+
+  @override
+  String toString() => 'TagsContact(idTag: $idTag, name: $name, color: $color)';
+}

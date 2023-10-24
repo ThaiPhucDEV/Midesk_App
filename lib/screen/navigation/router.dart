@@ -81,7 +81,10 @@ class AppRoute {
               create: (context) => ContactsCubit(contactRepo),
               // value: BlocProvider.of<ContactsCubit>(context),
               child: ScreenInformation(
+                tContact: agrument.tContact,
                 id: agrument.id,
+                idKey: agrument.idKey,
+                contactType: agrument.contactType,
                 type: agrument.type,
               ),
             );

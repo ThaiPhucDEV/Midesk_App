@@ -83,7 +83,7 @@ class ContactAPI {
       var body = {'page': 1, 'order_by': "groupid:desc,id:asc"};
       var rs =
           await _apiDioHttpProvider.dioGetRequest('v3/Relation', params: body);
-      print('this is data from Relationship ' + rs.toString());
+      print('this is data from Relationship $rs');
       return rs;
     } catch (e) {
       print(e.toString());
@@ -267,6 +267,7 @@ class ContactAPI {
           params: body);
       return rs;
     } catch (e) {
+      print('update fbb $e');
       return Future.error(e);
     }
   }

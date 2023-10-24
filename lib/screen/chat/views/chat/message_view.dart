@@ -6,6 +6,7 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
+import 'package:midesk/screen/home_screen/bottomNav/customer/screen_profile.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/utils/date_common.dart';
 import 'package:midesk/utils/preference_utils.dart';
@@ -14,9 +15,16 @@ import 'package:html/dom.dart' as dom;
 import '../../../navigation/router.dart';
 
 class MessageView extends StatelessWidget {
+  String idKey;
+  String datetime;
   BaseMessenger chat;
   int id;
-  MessageView({Key? key, required this.id, required this.chat})
+  MessageView(
+      {Key? key,
+      required this.id,
+      required this.chat,
+      this.idKey = '',
+      this.datetime = ''})
       : super(key: key);
   final f = DateFormat('hh:mm a');
 
@@ -62,8 +70,10 @@ class MessageView extends StatelessWidget {
                                 // if (!isSendByUser)
                                 GestureDetector(
                                   onTap: () {
-                                    ArgInforContact data =
-                                        ArgInforContact(id: id);
+                                    ArgInforContact data = ArgInforContact(
+                                        id: id,
+                                        tContact: typeContact.fromChat,
+                                        idKey: idKey);
                                     Navigator.pushNamed(
                                         context, RoutePaths.screen_inforContact,
                                         arguments: data);
@@ -78,14 +88,16 @@ class MessageView extends StatelessWidget {
                                     ),
                                   ),
                                 ),
-                                buildContentMessage(chat, isSendByUser, id),
+                                buildContentMessage(
+                                    chat, isSendByUser, id, datetime),
                               ],
                             )
                           : Row(
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                buildContentMessage(chat, isSendByUser, id),
+                                buildContentMessage(
+                                    chat, isSendByUser, id, datetime),
                                 // if (!isSendByUser)
                                 Container(
                                   padding: const EdgeInsets.only(left: 8),
@@ -127,12 +139,15 @@ class MessageView extends StatelessWidget {
     return false;
   }
 
-  buildContentMessage(BaseMessenger chatMessage, bool isSendByUser, int id) {
+  buildContentMessage(
+      BaseMessenger chatMessage, bool isSendByUser, int id, String datetime) {
     if (chatMessage.item == "image") {
       return ImageMessage(message: chatMessage);
     } else {
       return TextMessage(
         message: chatMessage,
+        idKey: idKey,
+        datetime: datetime,
         id: id,
         isSender: isSendByUser,
         name: chat.name,
@@ -175,11 +190,14 @@ class ImageMessage extends StatelessWidget {
 }
 
 class TextMessage extends StatelessWidget {
+  String idKey;
   int id;
   TextMessage(
       {Key? key,
       this.message,
+      this.idKey = '',
       required this.isSender,
+      required this.datetime,
       required this.id,
       required this.name})
       : super(key: key);
@@ -187,6 +205,7 @@ class TextMessage extends StatelessWidget {
   final BaseMessenger? message;
   final bool isSender;
   final String name;
+  String datetime;
   @override
   Widget build(BuildContext context) {
     late ContactsCubit cubit;
@@ -215,7 +234,8 @@ class TextMessage extends StatelessWidget {
               "Unknown",
               style: TextStyle(color: Colors.black),
             ))
-          : _buildContentMessage(message!.message, isSender, name, context, id),
+          : _buildContentMessage(
+              message!.message, isSender, name, context, id, datetime),
     );
   }
 
@@ -225,6 +245,7 @@ class TextMessage extends StatelessWidget {
     String name,
     BuildContext context,
     int id,
+    String datetime,
   ) {
     if (content!.startsWith('<b>')) {
       return Html(
@@ -238,7 +259,8 @@ class TextMessage extends StatelessWidget {
           GestureDetector(
             onTap: sender == false
                 ? () {
-                    ArgInforContact data = ArgInforContact(id: id);
+                    ArgInforContact data = ArgInforContact(
+                        id: id, tContact: typeContact.fromChat, idKey: idKey);
                     Navigator.pushNamed(context, RoutePaths.screen_inforContact,
                         arguments: data);
                   }
@@ -258,6 +280,9 @@ class TextMessage extends StatelessWidget {
             content,
             style: const TextStyle(color: Colors.black),
           ),
+          SizedBox(height: 8.0),
+          Text('${DateCommon.dateTime(int.parse(datetime))}',
+              style: const TextStyle(fontSize: 10))
         ],
       );
     }

@@ -1,7 +1,3 @@
-// ignore_for_file: unnecessary_this, unnecessary_null_comparison, non_constant_identifier_names
-
-import 'package:isar/isar.dart';
-
 import 'tags.dart';
 import 'tickets.dart';
 

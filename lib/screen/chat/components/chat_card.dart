@@ -19,6 +19,7 @@ class ChatCard extends StatelessWidget {
     sizer.SizeExtension().init(context);
     // final f = DateFormat('hh:mm a');
     var url = chats.avatar;
+    String conditon = "Cám ơn bạn đã nhắn";
     // var isSeen = chats.seen ? Colors.white : kF4F4F4;
     return InkWell(
       onTap: press,
@@ -30,17 +31,16 @@ class ChatCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Stack(
-                  children: [
-                    Container(
-                      width: 50,
-                      height: 50,
-                      child: PreviewCardImage(
-                          url: url,
-                          errorImage:
-                              const AssetImage('assets/images/userunknow.png')),
-                    ),
-                    Positioned(
+                Stack(children: [
+                  Container(
+                    width: 50,
+                    height: 50,
+                    child: PreviewCardImage(
+                        url: url,
+                        errorImage:
+                            const AssetImage('assets/images/userunknow.png')),
+                  ),
+                  Positioned(
                       right: 0,
                       bottom: 0,
                       child: SizedBox(
@@ -53,86 +53,48 @@ class ChatCard extends StatelessWidget {
                               ),
                               child: Padding(
                                   padding: const EdgeInsets.all(2.0),
-                                  child: _icons(chats.channel)))),
-                    )
-                  ],
-                ),
+                                  child: _icons(chats.channel)))))
+                ]),
                 Expanded(
-                  flex: 2,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        chats.seen
-                            ? Text(
-                                chats.name,
-                                style: TextStyle(
-                                    fontSize: SizeExtension.textSize(12.0),
-                                    fontWeight: FontWeight.w400),
-                              )
-                            : Text(
-                                chats.name,
-                                style: TextStyle(
-                                    fontSize: SizeExtension.textSize(12.0),
-                                    fontWeight: FontWeight.bold),
-                              ),
-                        const SizedBox(height: 5),
-                        Opacity(
-                          opacity: 0.64,
-                          child: chats.seen
-                              ? Text(
-                                  chats.message,
-                                  maxLines: 1,
-                                  style: TextStyle(
-                                    fontSize: SizeExtension.textSize(11.0),
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                )
-                              : Text(chats.message,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                      fontSize: SizeExtension.textSize(11.0),
-                                      fontWeight: FontWeight.bold)),
-                        ),
-                        const SizedBox(
-                          height: 0,
-                        ),
-                        // chats.tag.isEmpty
-                        //     ? (const SizedBox(
-                        //         height: 5,
-                        //       ))
-                        //     : (SizedBox(
-                        //         height: SizeExtension.sizeBox(35.0),
-                        //         child: ListView(
-                        //             scrollDirection: Axis.horizontal,
-                        //             children: chats.tag.map((tag) {
-                        //               return Padding(
-                        //                 padding: const EdgeInsets.all(5.0),
-                        //                 child: Container(
-                        //                     color: Colors.orangeAccent,
-                        //                     height: SizeExtension.sizeBox(3),
-                        //                     alignment: Alignment.center,
-                        //                     child: Padding(
-                        //                       padding:
-                        //                           const EdgeInsets.all(5.0),
-                        //                       child: Text(
-                        //                         tag,
-                        //                         style: TextStyle(
-                        //                             color: Colors.white,
-                        //                             fontSize:
-                        //                                 SizeExtension.textSize(
-                        //                                     10.0)),
-                        //                       ),
-                        //                     )),
-                        //               );
-                        //             }).toList()),
-                        //       ))
-                      ],
-                    ),
-                  ),
-                ),
+                    flex: 2,
+                    child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              chats.seen
+                                  ? Text(chats.name,
+                                      style: TextStyle(
+                                          fontSize:
+                                              SizeExtension.textSize(12.0),
+                                          fontWeight: FontWeight.w400))
+                                  : Text(chats.name,
+                                      style: TextStyle(
+                                          fontSize:
+                                              SizeExtension.textSize(12.0),
+                                          fontWeight: FontWeight.bold)),
+                              const SizedBox(height: 5),
+                              Opacity(
+                                  opacity: 0.64,
+                                  child: Row(children: [
+                                    Expanded(
+                                      child: Text(chats.message,
+                                          maxLines: 1,
+                                          style: TextStyle(
+                                              fontSize:
+                                                  SizeExtension.textSize(11.0),
+                                              fontWeight: chats.seen
+                                                  ? FontWeight.normal
+                                                  : FontWeight.bold),
+                                          overflow: TextOverflow.ellipsis),
+                                    ),
+                                    if (chats.message.contains(conditon))
+                                      const SizedBox(
+                                          width: 15.0,
+                                          child: Icon(Icons.reply,
+                                              size: 16.0, color: Colors.green))
+                                  ]))
+                            ]))),
                 Expanded(
                   flex: 1,
                   child: Column(

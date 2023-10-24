@@ -1,14 +1,10 @@
 import 'dart:developer';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:isar/isar.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
-import 'package:midesk/model/home/ticket/ticket/newcontact.dart';
 import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 import 'package:midesk/utils/preference_utils.dart';
-import '../../model/home/ticket/ticket/tags.dart';
 import '../../utils/app_string.dart';
 import 'chat_state.dart';
 
@@ -16,15 +12,13 @@ class ChatCubit extends Cubit<ChatState> {
   final SocketChat socket;
   ChatCubit(this.socket) : super(ChatState()) {
     socket.connect();
-    socket.listenCloseTab(
-      (data) {
-        String idChat = data['id'];
-        IsarService().nofitiCloseChat(idChat).then((value) async {
-          final chats = await IsarService().getAllChatFromType('inbox');
-          emit(state.copyWith(chats: chats));
-        });
-      },
-    );
+    socket.listenCloseTab((data) {
+      String idChat = data['id'];
+      IsarService().nofitiCloseChat(idChat).then((value) async {
+        final chats = await IsarService().getAllChatFromType('inbox');
+        emit(state.copyWith(chats: chats));
+      });
+    });
     socket.listenMessages((messages) async {
       // fetchChats(refresh: false, index: state.index);
       if (state.status == StateStatus.loaded) {
@@ -41,8 +35,10 @@ class ChatCubit extends Cubit<ChatState> {
           case 3:
             final chats = await IsarService().getChatFlag();
             emit(state.copyWith(chats: chats));
+          default:
+            final chats = await IsarService().getAllChatFromType('inbox');
+            emit(state.copyWith(chats: chats));
         }
-
         emit(state.copyWith(status: StateStatus.loaded));
         // var msg = state.chats.toList();
         // // msg.removeWhere((element) {
@@ -63,6 +59,7 @@ class ChatCubit extends Cubit<ChatState> {
         // }
       }
     });
+    socket.listenMessage((p0) => null);
 
     // IsarService().openDB().then((value) {
     //   value.chatMessages.watchLazy(fireImmediately: true).listen((event) async {
@@ -88,14 +85,14 @@ class ChatCubit extends Cubit<ChatState> {
           page0 = page0 + 1;
           PreferenceUtils.setInt('page0', page0);
           page0 = PreferenceUtils.getInt('page0') ?? page0;
-          print('data page0 $page0');
+
           pageInput = page0;
           break;
         case 1:
           page1 = page1 + 1;
           PreferenceUtils.setInt('page1', page1);
           page1 = PreferenceUtils.getInt('page1') ?? 1;
-          print('data page1 $page1');
+
           pageInput = page1;
           break;
         case 2:
