@@ -18,6 +18,8 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/component/show_hidden
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
+import 'package:midesk/service/call_service.dart';
+
 import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/preference_utils.dart';
 
@@ -62,7 +64,7 @@ class TicketScreenState extends State<TicketScreen> {
     FirebaseMessaging.onMessage.listen(handleFirebase);
     widget.scrollController!.addListener(_scrollListener);
   }
-
+  
   @override
   void didChangeDependencies() {
     // TODO: implement didChangeDependencies
@@ -109,6 +111,7 @@ class TicketScreenState extends State<TicketScreen> {
           centerTitle: true,
           title: buildAppBar(state),
           backgroundColor: kAppBar,
+          automaticallyImplyLeading: false,
           actions: [
             Visibility(
               visible: _cubit.departments.isNotEmpty,
@@ -395,7 +398,7 @@ class TicketScreenState extends State<TicketScreen> {
                   ShowHideBottomBar(
                     scrollController: widget.scrollController!,
                     height: Platform.isIOS
-                        ? (SizeExtension.safeBlockVertical! * 12)
+                        ? (SizeExtension.safeBlockVertical! * 14)
                         : state.hideTime == true
                             ? 70
                             : 110,

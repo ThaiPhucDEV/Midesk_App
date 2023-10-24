@@ -28,9 +28,9 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_merg
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status_detail.dart';
 import 'package:midesk/screen/navigation/router.dart';
+import 'package:midesk/service/mifone_service.dart';
 import 'package:midesk/utils/changeColorItem.dart';
 import 'package:midesk/utils/date_common.dart';
-import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path/path.dart' as p;
 import 'package:simple_ripple_animation/simple_ripple_animation.dart';
@@ -451,15 +451,15 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                               GestureDetector(
                                                                 onTap:
                                                                     () async {
-                                                                  if (!(MifoneSdkFlutter.instance.getRegisteredState().contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-                                                                      MifoneSdkFlutter
+                                                                  if (!(MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
+                                                                      MifoneService
                                                                           .instance
-                                                                          .getRegisteredState()
+                                                                          .getStateRegistered()
                                                                           .contains(
                                                                               "RegistrationStateEnum.NONE") ||
-                                                                      MifoneSdkFlutter
+                                                                      MifoneService
                                                                           .instance
-                                                                          .getRegisteredState()
+                                                                          .getStateRegistered()
                                                                           .contains(
                                                                               "RegistrationStateEnum.UNREGISTERED"))) {
                                                                     if (state
@@ -2650,14 +2650,14 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   }
 
   customSnackBar(BuildContext context, String phone) {
-    if (MifoneSdkFlutter.instance
-            .getRegisteredState()
+    if (MifoneService.instance
+            .getStateRegistered()
             .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-        MifoneSdkFlutter.instance
-            .getRegisteredState()
+        MifoneService.instance
+            .getStateRegistered()
             .contains("RegistrationStateEnum.NONE") ||
-        MifoneSdkFlutter.instance
-            .getRegisteredState()
+        MifoneService.instance
+            .getStateRegistered()
             .contains("RegistrationStateEnum.UNREGISTERED")) {
       showAdaptiveActionSheet(
         context: context,
@@ -2723,14 +2723,14 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   }
 
   _handleCall(String phone) {
-    if (MifoneSdkFlutter.instance
-            .getRegisteredState()
+    if (MifoneService.instance
+            .getStateRegistered()
             .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-        MifoneSdkFlutter.instance
-            .getRegisteredState()
+        MifoneService.instance
+            .getStateRegistered()
             .contains("RegistrationStateEnum.NONE") ||
-        MifoneSdkFlutter.instance
-            .getRegisteredState()
+        MifoneService.instance
+            .getStateRegistered()
             .contains("RegistrationStateEnum.UNREGISTERED")) {
       Fluttertoast.showToast(
         msg: "User is not logged in connection!",
@@ -2741,15 +2741,15 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         textColor: Colors.white,
         fontSize: 16.0,
       );
-    } else if (MifoneSdkFlutter.instance
-        .getRegisteredState()
+    } else if (MifoneService.instance
+        .getStateRegistered()
         .contains("RegistrationStateEnum.REGISTERED")) {
-      MifoneSdkFlutter.instance.makeCall(phone); // 0768673001 // 0938790617
-      Navigator.push(
-          context,
-          CupertinoPageRoute(
-            builder: (context) => CallScreenWidget(phone),
-          ));
+      MifoneService.instance.makeCall(phone: phone); // 0768673001 // 0938790617
+      // Navigator.push(
+      //     context,
+      //     CupertinoPageRoute(
+      //       builder: (context) => CallScreenWidget(phone),
+      //     ));
     }
   }
 

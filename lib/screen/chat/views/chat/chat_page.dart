@@ -14,8 +14,8 @@ import 'package:midesk/constants.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/screen/navigation/router.dart';
+import 'package:midesk/service/mifone_service.dart';
 import 'package:midesk/utils/app_string.dart';
-import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'package:flutter/cupertino.dart';
@@ -296,15 +296,19 @@ class ChatPageChild extends State<ChatPage> {
               )),
               BlocProvider.value(
                 value: _cubit,
-                child: ChatTextInput(
-                  onChatSubmitted: (value) {
-                    print('submit on chat page');
-                    print(value);
-                    if (value != null && value.isNotEmpty) {
-                      _cubit.sendMessage(widget.chats, value);
-                    }
-                  },
-                  chats: widget.chats,
+                child: Container(
+                  color: Colors.white,
+                  padding: const EdgeInsets.only(bottom: 30),
+                  child: ChatTextInput(
+                    onChatSubmitted: (value) {
+                      print('submit on chat page');
+                      print(value);
+                      if (value != null && value.isNotEmpty) {
+                        _cubit.sendMessage(widget.chats, value);
+                      }
+                    },
+                    chats: widget.chats,
+                  ),
                 ),
               ),
             ],
@@ -535,14 +539,14 @@ class ChatPageChild extends State<ChatPage> {
   }
 
   customSnackBar(BuildContext context, String phone) {
-    if (MifoneSdkFlutter.instance
-            .getRegisteredState()
+    if (MifoneService.instance
+            .getStateRegistered()
             .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-        MifoneSdkFlutter.instance
-            .getRegisteredState()
+        MifoneService.instance
+            .getStateRegistered()
             .contains("RegistrationStateEnum.NONE") ||
-        MifoneSdkFlutter.instance
-            .getRegisteredState()
+        MifoneService.instance
+            .getStateRegistered()
             .contains("RegistrationStateEnum.UNREGISTERED")) {
       showAdaptiveActionSheet(
         context: context,
@@ -599,14 +603,14 @@ class ChatPageChild extends State<ChatPage> {
               ),
               onPressed: (context) {
                 Navigator.of(context).pop();
-                MifoneSdkFlutter.instance
-                    .makeCall(widget.chats.phone); // 0768673001 // 0938790617
-                Navigator.push(
-                    context,
-                    CupertinoPageRoute(
-                      builder: (context) =>
-                          CallScreenWidget(widget.chats.phone),
-                    ));
+                MifoneService.instance
+                    .makeCall(phone: widget.chats.phone); // 0768673001 // 0938790617
+                // Navigator.push(
+                //     context,
+                //     CupertinoPageRoute(
+                //       builder: (context) =>
+                //           CallScreenWidget(widget.chats.phone),
+                //     ));
               }),
         ],
         cancelAction: CancelAction(title: const Text('Cancel')),
@@ -631,14 +635,14 @@ class ChatPageChild extends State<ChatPage> {
   //           ),
   //           onPressed: (context) {
   //             Navigator.of(context).pop();
-  //             if (MifoneSdkFlutter.instance
-  //                     .getRegisteredState()
+  //             if (MifoneService.instance
+  //                     .getStateRegistered()
   //                     .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-  //                 MifoneSdkFlutter.instance
-  //                     .getRegisteredState()
+  //                 MifoneService.instance
+  //                     .getStateRegistered()
   //                     .contains("RegistrationStateEnum.NONE") ||
-  //                 MifoneSdkFlutter.instance
-  //                     .getRegisteredState()
+  //                 MifoneService.instance
+  //                     .getStateRegistered()
   //                     .contains("RegistrationStateEnum.UNREGISTERED")) {
   //               Fluttertoast.showToast(
   //                 msg: "User is not logged in connection!",
@@ -649,17 +653,17 @@ class ChatPageChild extends State<ChatPage> {
   //                 textColor: Colors.white,
   //                 fontSize: 16.0,
   //               );
-  //             } else if (MifoneSdkFlutter.instance
-  //                 .getRegisteredState()
+  //             } else if (MifoneService.instance
+  //                     .getStateRegistered()
   //                 .contains("RegistrationStateEnum.REGISTERED")) {
-  //               MifoneSdkFlutter.instance
-  //                   .makeCall(widget.chats.phone); // 0768673001 // 0938790617
-  //               Navigator.push(
-  //                   context,
-  //                   CupertinoPageRoute(
-  //                     builder: (context) =>
-  //                         CallScreenWidget(widget.chats.phone),
-  //                   ));
+  //               MifoneService.instance
+  //                   .makeCall(phone: widget.chats.phone); // 0768673001 // 0938790617
+  //               // Navigator.push(
+  //               //     context,
+  //               //     CupertinoPageRoute(
+  //               //       builder: (context) =>
+  //               //           CallScreenWidget(widget.chats.phone),
+  //               //     ));
   //             }
   //             // MifoneSdkFlutter.instance
   //             //     .makeCall("0938790617"); // 0768673001 // 0938790617

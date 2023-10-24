@@ -9,7 +9,6 @@ import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
-import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../libs/widgets/advanced_search.dart';
 import '../../../libs/widgets/nested_menu_dialog.dart';
@@ -76,8 +75,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     String appId = '12312312312312';
     String token = 'StringTokenFCM';
     String? deviceName = await _getDeviceName();
-    MifoneSdkFlutter.instance.setConfigureAccount(sipProxy, port, ext, password,
-        domain, deviceName!, platform, appId, token, false);
+    // MifoneSdkFlutter.instance.setConfigureAccount(sipProxy, port, ext, password,
+    //     domain, deviceName!, platform, appId, token, false);
   }
 
   Future<String?> _getDeviceName() async {

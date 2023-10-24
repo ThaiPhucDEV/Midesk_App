@@ -10,16 +10,19 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/bloc/call/bloc_call.dart';
+import 'package:midesk/bloc/call/bloc_call_event.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/libs/src_action_sheets/bottom_sheet_action.dart';
 import 'package:midesk/libs/src_action_sheets/cancel_action.dart';
+import 'package:midesk/main.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
+import 'package:midesk/service/mifone_service.dart';
 import 'package:midesk/utils/date_common.dart';
 import 'package:midesk/utils/preference_utils.dart';
-import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
 import '../../../../utils/app_string.dart';
@@ -109,7 +112,6 @@ class _ScreenProfileState extends State<ScreenProfile> {
 
   @override
   Widget build(BuildContext context) {
-    print("[CHECK REGISTER] ${MifoneSdkFlutter.instance.getRegisteredState()}");
     return BlocConsumer<ContactsCubit, ContactsState>(
       listener: (context, state) {
         if (state.status == StateStatusContact.actionSuccess) {
@@ -1569,14 +1571,14 @@ class _ScreenProfileState extends State<ScreenProfile> {
   }
 
   customSnackBar(BuildContext context, String phone) {
-    if (MifoneSdkFlutter.instance
-            .getRegisteredState()
+    if (MifoneService.instance
+        .getStateRegistered()
             .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-        MifoneSdkFlutter.instance
-            .getRegisteredState()
+        MifoneService.instance
+        .getStateRegistered()
             .contains("RegistrationStateEnum.NONE") ||
-        MifoneSdkFlutter.instance
-            .getRegisteredState()
+        MifoneService.instance
+        .getStateRegistered()
             .contains("RegistrationStateEnum.UNREGISTERED")) {
       showAdaptiveActionSheet(
         context: context,
@@ -1642,14 +1644,14 @@ class _ScreenProfileState extends State<ScreenProfile> {
   }
 
   _handleCall(String phone) {
-    if (MifoneSdkFlutter.instance
-            .getRegisteredState()
+    if (MifoneService.instance
+        .getStateRegistered()
             .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-        MifoneSdkFlutter.instance
-            .getRegisteredState()
+        MifoneService.instance
+        .getStateRegistered()
             .contains("RegistrationStateEnum.NONE") ||
-        MifoneSdkFlutter.instance
-            .getRegisteredState()
+        MifoneService.instance
+        .getStateRegistered()
             .contains("RegistrationStateEnum.UNREGISTERED")) {
       Fluttertoast.showToast(
         msg: "User is not logged in connection!",
@@ -1660,15 +1662,16 @@ class _ScreenProfileState extends State<ScreenProfile> {
         textColor: Colors.white,
         fontSize: 16.0,
       );
-    } else if (MifoneSdkFlutter.instance
-        .getRegisteredState()
+    } else if (MifoneService.instance
+        .getStateRegistered()
         .contains("RegistrationStateEnum.REGISTERED")) {
-      MifoneSdkFlutter.instance.makeCall(phone); // 0768673001 // 0938790617
-      Navigator.push(
-          context,
-          CupertinoPageRoute(
-            builder: (context) => CallScreenWidget(phone),
-          ));
+       MifoneService.instance.makeCall(phone: phone); // 0768673001 // 0938790617
+      // Navigator.push(
+      //     context,
+      //     MaterialPageRoute(
+      //       builder: (context) => CallScreenWidget(phone),
+      //     ));
+      //makeCallOut(ext: phone);
     }
   }
 
@@ -1678,14 +1681,14 @@ class _ScreenProfileState extends State<ScreenProfile> {
 }
 
 BottomSheetAction buildActionBottom(String phone, String title, bool isHiden) {
-  if (MifoneSdkFlutter.instance
-          .getRegisteredState()
+  if (MifoneService.instance
+        .getStateRegistered()
           .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-      MifoneSdkFlutter.instance
-          .getRegisteredState()
+      MifoneService.instance
+        .getStateRegistered()
           .contains("RegistrationStateEnum.NONE") ||
-      MifoneSdkFlutter.instance
-          .getRegisteredState()
+      MifoneService.instance
+        .getStateRegistered()
           .contains("RegistrationStateEnum.UNREGISTERED")) {}
   return BottomSheetAction(
       title: Text(

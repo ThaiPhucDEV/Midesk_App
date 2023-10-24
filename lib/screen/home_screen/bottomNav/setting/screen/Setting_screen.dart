@@ -1,4 +1,4 @@
-// ignore_for_file: prefer_interpolation_to_compose_strings, avoid_print, sort_child_properties_last, unnecessary_string_interpolations, use_build_context_synchronously
+// ignore_for_file: prefer_interpolation_to_compose_strings, avoid_print, sort_child_properties_last, unnecessary_string_interpolations, use_build_context_synchronously, avoid_unnecessary_containers
 
 import 'dart:async';
 import 'dart:convert';
@@ -18,14 +18,15 @@ import 'package:midesk/model/user/User.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/respository/setting_repository.dart';
 import 'package:midesk/screen/home_screen/bottomNav/setting/screen/ChangePassword.dart';
+import 'package:midesk/screen/home_screen/bottomNav/setting/screen/detail/preference.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/avatar_widget.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/screen/navigation/router.dart';
+import 'package:midesk/service/mifone_service.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 import 'package:midesk/utils/aes_cruypto.dart';
 import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/preference_utils.dart';
-import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 class SettingScreen extends StatefulWidget {
@@ -36,7 +37,6 @@ class SettingScreen extends StatefulWidget {
 }
 
 class _SettingScreenState extends State<SettingScreen> {
-  //late AuthenticationBloc _authBloc;
   late String version;
   var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
   String? valueSip = '';
@@ -50,6 +50,7 @@ class _SettingScreenState extends State<SettingScreen> {
     super.initState();
     _initPackageInfo();
     checkStatus();
+    print('HOME SCREEN STATE:  ${MifoneService.instance.getStateRegistered()}');
   }
 
   @override
@@ -76,15 +77,15 @@ class _SettingScreenState extends State<SettingScreen> {
   Future<void> removeToken() async {
     var data = User.fromJson(userMap);
     String deviceId = await _getId();
-    // FirebaseTokenRepository()
-    //     .deleteToken(deviceId!, data.data_user.agent_id)
-    //     .then((value) => {
-    //           print("[DELETE TOKEN FIREBASE]  ${value.toString()}"),
-    //           BlocProvider.of<AuthenticationBloc>(context)
-    //               .add(AuthenticationLoggedOut()),
-    //           print("#########################################"),
-    //         });
-    BlocProvider.of<AuthenticationBloc>(context).add(AuthenticationLoggedOut());
+    FirebaseTokenRepository()
+        .deleteToken(deviceId!, data.data_user.agent_id)
+        .then((value) => {
+              print("[DELETE TOKEN FIREBASE]  ${value.toString()}"),
+              BlocProvider.of<AuthenticationBloc>(context)
+                  .add(AuthenticationLoggedOut()),
+              print("#########################################"),
+            });
+    //BlocProvider.of<AuthenticationBloc>(context).add(AuthenticationLoggedOut());
   }
 
   // get UniqueDevice
@@ -137,19 +138,19 @@ class _SettingScreenState extends State<SettingScreen> {
   checkStatus() async {
     valueSip = PreferenceUtils.getString('key-sip');
     print(
-        "STATUS::  ${MifoneSdkFlutter.instance.getRegisteredState().toString()}");
+        "STATUS::  ${MifoneService.instance.getStateRegistered().toString()}");
     if (valueSip != null) {
       String parseData = DecryptionUtil.DecryptAES(valueSip!);
       Map<String, dynamic> decodedData = jsonDecode(parseData);
       userExtension = decodedData['u'] ?? 'Unknown';
-      if (!(MifoneSdkFlutter.instance
-              .getRegisteredState()
+      if (!(MifoneService.instance
+              .getStateRegistered()
               .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-          MifoneSdkFlutter.instance
-              .getRegisteredState()
+          MifoneService.instance
+              .getStateRegistered()
               .contains("RegistrationStateEnum.NONE") ||
-          MifoneSdkFlutter.instance
-              .getRegisteredState()
+          MifoneService.instance
+              .getStateRegistered()
               .contains("RegistrationStateEnum.UNREGISTERED"))) {
         if (mounted) {
           setState(() {
@@ -165,7 +166,7 @@ class _SettingScreenState extends State<SettingScreen> {
 
   void handleEvent() {
     if (!checkRegister) {
-      MifoneSdkFlutter.instance.handleUnregistered();
+      MifoneService.instance.unregister();
 
       setState(() {
         checkRegister = false;
@@ -221,8 +222,17 @@ class _SettingScreenState extends State<SettingScreen> {
     String appId = 'mitek.midesk.omi.build';
     String token = "null";
     String? deviceName = await _getDeviceName();
-    MifoneSdkFlutter.instance.setConfigureAccount(sipProxy, port, ext, password,
-        domain, deviceName!, platform, appId, token, false);
+    MifoneService.instance.configSettings(
+        sipProxy: sipProxy,
+        port: port,
+        ext: ext,
+        password: password,
+        domain: domain,
+        deviceName: deviceName!,
+        isPush: false,
+        platform: platform,
+        appId: appId,
+        token: token);
   }
 
   Future<String?> _getDeviceName() async {
@@ -344,7 +354,7 @@ class _SettingScreenState extends State<SettingScreen> {
                                       //     : "Unkown",
                                       userExtension!.isEmpty
                                           ? "Unknown"
-                                          : "${userExtension}",
+                                          : "$userExtension",
                                       style: const TextStyle(fontSize: 15),
                                     ),
                                     flex: 2,
@@ -388,6 +398,33 @@ class _SettingScreenState extends State<SettingScreen> {
                 ),
                 const SizedBox(
                   height: 20.0,
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 0, bottom: 10),
+                  child: GestureDetector(
+                      onTap: () => {
+                            Navigator.of(context).push(MaterialPageRoute(
+                              builder: (_) => const SettingsScreenDetail(),
+                            )),
+                          },
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment
+                            .start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text(
+                            'Advanced ',
+                            style: TextStyle(fontSize: 15),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.only(top: 5),
+                            child: const Text(
+                              'Advanced Settings',
+                              style: TextStyle(fontSize: 12, color:  Colors.grey),
+                            ),
+                          )
+                        ],
+                      )),
                 ),
                 Container(
                   alignment: Alignment.topRight,

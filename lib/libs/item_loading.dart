@@ -25,7 +25,7 @@ class ItemLoading extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 10.0),
             child: Text(
               title ?? AppString.textLoadingWait,
-              style: TextStyle(fontSize: 12.0),
+              style: const TextStyle(fontSize: 12.0),
             ),
           ),
         ],

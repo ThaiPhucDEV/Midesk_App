@@ -155,7 +155,7 @@ class _InputMessage extends State<ChatTextInput> {
                           height: 120.0,
                           child: GridView.builder(
                             scrollDirection: Axis.horizontal,
-                            itemCount: state.imageList!.length,
+                            itemCount: state.imageList.length,
                             gridDelegate:
                                 const SliverGridDelegateWithFixedCrossAxisCount(
                               crossAxisCount: 1,
