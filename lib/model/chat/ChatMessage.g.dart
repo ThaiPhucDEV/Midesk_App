@@ -87,18 +87,23 @@ const ChatMessageSchema = CollectionSchema(
       name: r'phone',
       type: IsarType.string,
     ),
-    r'seen': PropertySchema(
+    r'reply': PropertySchema(
       id: 14,
+      name: r'reply',
+      type: IsarType.long,
+    ),
+    r'seen': PropertySchema(
+      id: 15,
       name: r'seen',
       type: IsarType.bool,
     ),
     r'type': PropertySchema(
-      id: 15,
+      id: 16,
       name: r'type',
       type: IsarType.string,
     ),
     r'typeChat': PropertySchema(
-      id: 16,
+      id: 17,
       name: r'typeChat',
       type: IsarType.string,
     )
@@ -165,9 +170,10 @@ void _chatMessageSerialize(
   writer.writeString(offsets[11], object.message);
   writer.writeString(offsets[12], object.name);
   writer.writeString(offsets[13], object.phone);
-  writer.writeBool(offsets[14], object.seen);
-  writer.writeString(offsets[15], object.type);
-  writer.writeString(offsets[16], object.typeChat);
+  writer.writeLong(offsets[14], object.reply);
+  writer.writeBool(offsets[15], object.seen);
+  writer.writeString(offsets[16], object.type);
+  writer.writeString(offsets[17], object.typeChat);
 }
 
 ChatMessage _chatMessageDeserialize(
@@ -191,9 +197,10 @@ ChatMessage _chatMessageDeserialize(
     message: reader.readStringOrNull(offsets[11]) ?? '',
     name: reader.readStringOrNull(offsets[12]) ?? '',
     phone: reader.readStringOrNull(offsets[13]) ?? '',
-    seen: reader.readBoolOrNull(offsets[14]) ?? false,
-    type: reader.readStringOrNull(offsets[15]) ?? '',
-    typeChat: reader.readStringOrNull(offsets[16]) ?? '',
+    reply: reader.readLongOrNull(offsets[14]) ?? -1,
+    seen: reader.readBoolOrNull(offsets[15]) ?? false,
+    type: reader.readStringOrNull(offsets[16]) ?? '',
+    typeChat: reader.readStringOrNull(offsets[17]) ?? '',
   );
   return object;
 }
@@ -234,10 +241,12 @@ P _chatMessageDeserializeProp<P>(
     case 13:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 14:
-      return (reader.readBoolOrNull(offset) ?? false) as P;
+      return (reader.readLongOrNull(offset) ?? -1) as P;
     case 15:
-      return (reader.readStringOrNull(offset) ?? '') as P;
+      return (reader.readBoolOrNull(offset) ?? false) as P;
     case 16:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 17:
       return (reader.readStringOrNull(offset) ?? '') as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -1948,6 +1957,60 @@ extension ChatMessageQueryFilter
     });
   }
 
+  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition> replyEqualTo(
+      int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'reply',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition>
+      replyGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'reply',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition> replyLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'reply',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition> replyBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'reply',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
   QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition> seenEqualTo(
       bool value) {
     return QueryBuilder.apply(this, (query) {
@@ -2460,6 +2523,18 @@ extension ChatMessageQuerySortBy
     });
   }
 
+  QueryBuilder<ChatMessage, ChatMessage, QAfterSortBy> sortByReply() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'reply', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterSortBy> sortByReplyDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'reply', Sort.desc);
+    });
+  }
+
   QueryBuilder<ChatMessage, ChatMessage, QAfterSortBy> sortBySeen() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'seen', Sort.asc);
@@ -2679,6 +2754,18 @@ extension ChatMessageQuerySortThenBy
     });
   }
 
+  QueryBuilder<ChatMessage, ChatMessage, QAfterSortBy> thenByReply() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'reply', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterSortBy> thenByReplyDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'reply', Sort.desc);
+    });
+  }
+
   QueryBuilder<ChatMessage, ChatMessage, QAfterSortBy> thenBySeen() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'seen', Sort.asc);
@@ -2812,6 +2899,12 @@ extension ChatMessageQueryWhereDistinct
     });
   }
 
+  QueryBuilder<ChatMessage, ChatMessage, QDistinct> distinctByReply() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'reply');
+    });
+  }
+
   QueryBuilder<ChatMessage, ChatMessage, QDistinct> distinctBySeen() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'seen');
@@ -2922,6 +3015,12 @@ extension ChatMessageQueryProperty
   QueryBuilder<ChatMessage, String, QQueryOperations> phoneProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'phone');
+    });
+  }
+
+  QueryBuilder<ChatMessage, int, QQueryOperations> replyProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'reply');
     });
   }
 

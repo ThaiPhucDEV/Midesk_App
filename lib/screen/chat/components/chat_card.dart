@@ -19,20 +19,17 @@ class ChatCard extends StatelessWidget {
     sizer.SizeExtension().init(context);
     // final f = DateFormat('hh:mm a');
     var url = chats.avatar;
-    String conditon = "Cám ơn bạn đã nhắn";
-    // var isSeen = chats.seen ? Colors.white : kF4F4F4;
+    int isPageReply = chats.reply;
+
     return InkWell(
-      onTap: press,
-      child: Container(
-        decoration: const BoxDecoration(color: Colors.white),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
-        child: Column(
-          children: <Widget>[
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+        onTap: press,
+        child: Container(
+            decoration: const BoxDecoration(color: Colors.white),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
+            child: Column(children: <Widget>[
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Stack(children: [
-                  Container(
+                  SizedBox(
                     width: 50,
                     height: 50,
                     child: PreviewCardImage(
@@ -77,7 +74,7 @@ class ChatCard extends StatelessWidget {
                               Opacity(
                                   opacity: 0.64,
                                   child: Row(children: [
-                                    Expanded(
+                                    Flexible(
                                       child: Text(chats.message,
                                           maxLines: 1,
                                           style: TextStyle(
@@ -88,7 +85,7 @@ class ChatCard extends StatelessWidget {
                                                   : FontWeight.bold),
                                           overflow: TextOverflow.ellipsis),
                                     ),
-                                    if (chats.message.contains(conditon))
+                                    if (isPageReply == 1)
                                       const SizedBox(
                                           width: 15.0,
                                           child: Icon(Icons.reply,
@@ -96,139 +93,111 @@ class ChatCard extends StatelessWidget {
                                   ]))
                             ]))),
                 Expanded(
-                  flex: 1,
-                  child: Column(
-                    children: <Widget>[
+                    flex: 1,
+                    child: Column(children: <Widget>[
                       Align(
-                        alignment: Alignment.centerRight,
-                        // ignore: avoid_unnecessary_containers
-                        child: Container(
-                          child: Opacity(
-                            opacity: 1,
-                            child: chats.seen
-                                ? Text(
-                                    style: const TextStyle(
-                                        fontWeight: FontWeight.w400,
-                                        fontSize: 12.0,
-                                        color: Colors.grey),
-                                    DateCommon.getVerboseDateTimeRepresentation(
-                                        chats.datecreate))
-                                : Text(
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 12.0,
-                                    ),
-                                    DateCommon.getVerboseDateTimeRepresentation(
-                                        chats.datecreate)),
-                          ),
-                        ),
-                      ),
-                      // Align(
-                      //   alignment: Alignment.centerRight,
-                      //   // ignore: avoid_unnecessary_containers
-                      //   child: Container(
-                      //     padding: const EdgeInsets.symmetric(vertical: 10.0),
-                      //     child: Opacity(
-                      //       opacity: 0.64,
-                      //       child: _iconsInbox(chats.type),
-                      //     ),
-                      //   ),
-                      // ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            Row(
-              children: [
+                          alignment: Alignment.centerRight,
+                          // ignore: avoid_unnecessary_containers
+                          child: Container(
+                              child: Opacity(
+                                  opacity: 1,
+                                  child: chats.seen
+                                      ? Text(
+                                          style: const TextStyle(
+                                              fontWeight: FontWeight.w400,
+                                              fontSize: 12.0,
+                                              color: Colors.grey),
+                                          DateCommon
+                                              .getVerboseDateTimeRepresentation(
+                                                  chats.datecreate))
+                                      : Text(
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 12.0,
+                                          ),
+                                          DateCommon
+                                              .getVerboseDateTimeRepresentation(
+                                                  chats.datecreate)))))
+                    ]))
+              ]),
+              Row(children: [
                 const Expanded(
                   child: SizedBox(),
                 ),
                 Expanded(
-                  flex: 2,
-                  child: SizedBox(
-                    height: MediaQuery.of(context).size.height * 0.025,
-                    child: chats.tag.isNotEmpty
-                        ? ListView(
-                            physics: const BouncingScrollPhysics(),
-                            shrinkWrap: true,
-                            scrollDirection: Axis.horizontal,
-                            children: chats.tag.map((e) {
-                              return Container(
-                                alignment: Alignment.center,
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 4.0, vertical: 2.0),
-                                decoration: BoxDecoration(
-                                    color: e.color.HexToColor(),
-                                    borderRadius: const BorderRadius.all(
-                                        Radius.circular(4.0))),
-                                margin: const EdgeInsets.only(right: 2.0),
-                                child: FittedBox(
-                                  fit: BoxFit.contain,
-                                  child: Text(
-                                    e.name,
-                                    style: const TextStyle(
-                                        fontSize: 12.0, color: kWhiteColor),
-                                  ),
-                                ),
-                              );
-                            }).toList())
-                        : null,
-                  ),
-                ),
-                SizedBox(width: 10.0),
+                    flex: 2,
+                    child: SizedBox(
+                        height: MediaQuery.of(context).size.height * 0.025,
+                        child: chats.tag.isNotEmpty
+                            ? ListView(
+                                physics: const BouncingScrollPhysics(),
+                                shrinkWrap: true,
+                                scrollDirection: Axis.horizontal,
+                                children: chats.tag.map((e) {
+                                  return Container(
+                                      alignment: Alignment.center,
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 4.0, vertical: 2.0),
+                                      decoration: BoxDecoration(
+                                          color: e.color.HexToColor(),
+                                          borderRadius: const BorderRadius.all(
+                                              Radius.circular(4.0))),
+                                      margin: const EdgeInsets.only(right: 2.0),
+                                      child: FittedBox(
+                                          fit: BoxFit.contain,
+                                          child: Text(e.name,
+                                              style: const TextStyle(
+                                                  fontSize: 12.0,
+                                                  color: kWhiteColor))));
+                                }).toList())
+                            : null)),
+                const SizedBox(width: 10.0),
                 Expanded(
-                  flex: 2,
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    // ignore: avoid_unnecessary_containers
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 5.0),
-                      child: Opacity(
-                        opacity: 0.64,
-                        child: RichText(
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          text: TextSpan(
-                            style: DefaultTextStyle.of(context).style,
-                            children: <TextSpan>[
-                              const TextSpan(
-                                  text: 'Assigee to: ',
-                                  style: TextStyle(fontSize: 11.0)),
-                              chats.seen
-                                  ? TextSpan(
-                                      text: chats.assign_name,
-                                      style: const TextStyle(
-                                          overflow: TextOverflow.ellipsis,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: 12.0))
-                                  : TextSpan(
-                                      text: chats.assign_name,
-                                      style: const TextStyle(
-                                          overflow: TextOverflow.ellipsis,
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 12.0),
-                                    ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            Row(
-              children: [
+                    flex: 2,
+                    child: Align(
+                        alignment: Alignment.centerRight,
+                        // ignore: avoid_unnecessary_containers
+                        child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 5.0),
+                            child: Opacity(
+                                opacity: 0.64,
+                                child: RichText(
+                                    textAlign: TextAlign.right,
+                                    maxLines: 2,
+                                    // chats.assign_name.length >= 11 ? 2 : 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    text: TextSpan(
+                                        style:
+                                            DefaultTextStyle.of(context).style,
+                                        children: <TextSpan>[
+                                          const TextSpan(
+                                              text: 'Assigee to: ',
+                                              style: TextStyle(fontSize: 11.0)),
+                                          chats.seen
+                                              ? TextSpan(
+                                                  text: chats.assign_name,
+                                                  style: const TextStyle(
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      fontWeight:
+                                                          FontWeight.w500,
+                                                      fontSize: 10.0))
+                                              : TextSpan(
+                                                  text: chats.assign_name,
+                                                  style: const TextStyle(
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      color: Colors.black,
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                      fontSize: 10.0))
+                                        ]))))))
+              ]),
+              Row(children: [
                 const Expanded(flex: 1, child: SizedBox()),
-                Expanded(flex: 5, child: Divider(color: Colors.grey[400])),
-              ],
-            )
-          ],
-        ),
-      ),
-    );
+                Expanded(flex: 5, child: Divider(color: Colors.grey[400]))
+              ])
+            ])));
   }
 
   Widget _icons(String? channel) {
@@ -252,24 +221,6 @@ class ChatCard extends StatelessWidget {
       );
     }
   }
-
-  // Widget _iconsInbox(String? type) {
-  //   if (type == "inbox") {
-  //     return const Icon(
-  //       Icons.inbox,
-  //       color: Color.fromARGB(255, 196, 196, 196),
-  //       size: 18.0,
-  //     );
-  //   } else if (type == "comment") {
-  //     return const Icon(
-  //       Icons.comment,
-  //       color: Color.fromARGB(255, 196, 196, 196),
-  //       size: 18.0,
-  //     );
-  //   } else {
-  //     return const SizedBox();
-  //   }
-  // }
 }
 
 // ignore: must_be_immutable
@@ -296,34 +247,29 @@ class PreviewCardImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CachedNetworkImage(
-      imageUrl: url,
-      imageBuilder: (context, imageProvider) => Container(
-        height: 50.0,
-        width: 50.0,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(25),
-          color: Colors.white,
-          image: DecorationImage(
-            image: imageProvider,
-            fit: BoxFit.fill,
-          ),
-        ),
-      ),
-      placeholder: (context, url) => const CircularProgressIndicator(),
-      errorWidget: (context, url, error) => Container(
-        height: 50.0,
-        width: 50.0,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(25),
-          color: Colors.white,
-          image: DecorationImage(
-            image:
-                errorImage ?? const AssetImage('assets/images/userunknow.png'),
-            fit: BoxFit.fill,
-          ),
-        ),
-      ),
-    );
+        imageUrl: url,
+        imageBuilder: (context, imageProvider) => Container(
+            height: 50.0,
+            width: 50.0,
+            decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(25),
+                color: Colors.white,
+                image: DecorationImage(
+                  image: imageProvider,
+                  fit: BoxFit.fill,
+                ))),
+        placeholder: (context, url) => const CircularProgressIndicator(),
+        errorWidget: (context, url, error) => Container(
+            height: 50.0,
+            width: 50.0,
+            decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(25),
+                color: Colors.white,
+                image: DecorationImage(
+                  image: errorImage ??
+                      const AssetImage('assets/images/userunknow.png'),
+                  fit: BoxFit.fill,
+                ))));
   }
 }
 
@@ -332,9 +278,8 @@ class _NetworkImageHandlerViewerState extends State<NetworkImageHandlerViewer> {
   Widget build(BuildContext context) {
     var size = MediaQuery.of(context).size;
 
-    return Column(
-      children: [
-        Container(
+    return Column(children: [
+      Container(
           padding: const EdgeInsets.all(4.0),
           constraints: BoxConstraints(
             maxWidth: size.width * 0.5,
@@ -342,33 +287,27 @@ class _NetworkImageHandlerViewerState extends State<NetworkImageHandlerViewer> {
           ),
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
           child: (widget.errorFoundInImageLoad)
-              ? Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Text(
-                      "Unable To Fetch Image",
-                    ),
-                    IconButton(
-                      iconSize: 40,
-                      onPressed: () {
-                        setState(() {
-                          if (mounted) {
-                            print("reloading image again");
-                            setState(() {
-                              widget.errorFoundInImageLoad = false;
-                            });
-                          }
-                        });
-                      },
-                      icon: const Icon(Icons.refresh),
-                    ),
-                    const Text(
-                      "Tap Refresh Icon To Reload!!!",
-                    ),
-                  ],
-                )
-              : Image.network(
-                  widget.imageURL,
+              ? Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  const Text(
+                    "Unable To Fetch Image",
+                  ),
+                  IconButton(
+                    iconSize: 40,
+                    onPressed: () {
+                      setState(() {
+                        if (mounted) {
+                          print("reloading image again");
+                          setState(() {
+                            widget.errorFoundInImageLoad = false;
+                          });
+                        }
+                      });
+                    },
+                    icon: const Icon(Icons.refresh),
+                  ),
+                  const Text("Tap Refresh Icon To Reload!!!")
+                ])
+              : Image.network(widget.imageURL,
                   fit: BoxFit.fill,
                   loadingBuilder: (context, child, loadingProgress) =>
                       (loadingProgress == null)
@@ -377,22 +316,16 @@ class _NetworkImageHandlerViewerState extends State<NetworkImageHandlerViewer> {
                               child: CircularProgressIndicator(),
                             ),
                   errorBuilder: (context, error, stackTrace) {
-                    Future.delayed(
-                      const Duration(milliseconds: 0),
-                      () {
-                        if (mounted) {
-                          setState(() {
-                            widget.errorFoundInImageLoad = true;
-                          });
-                        }
-                      },
-                    );
+                    Future.delayed(const Duration(milliseconds: 0), () {
+                      if (mounted) {
+                        setState(() {
+                          widget.errorFoundInImageLoad = true;
+                        });
+                      }
+                    });
                     return const Text('Your error widget...');
-                  },
-                ),
-        ),
-        const SizedBox(height: 25),
-      ],
-    );
+                  })),
+      const SizedBox(height: 25),
+    ]);
   }
 }

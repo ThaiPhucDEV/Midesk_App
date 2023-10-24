@@ -314,6 +314,7 @@ class ChatContact {
   final List<Company> company;
   final Relationship relation;
   final List<TagsContact> tagList;
+  final int dateCreate;
   final List<GetAssginAgent> owner;
   final String createByUpdate;
   const ChatContact.empty({
@@ -323,6 +324,7 @@ class ChatContact {
     this.contactId = '',
     this.relationColor = '',
     this.firstname = '',
+    this.dateCreate = -1,
     this.lastname = '',
     this.fullname = '',
     this.relationTitle = '',
@@ -346,6 +348,7 @@ class ChatContact {
   ChatContact({
     this.id = 0,
     this.groupid = 0,
+    this.dateCreate = -1,
     this.createByUpdate = '',
     this.contactId = '',
     this.relationColor = '',
@@ -395,6 +398,7 @@ class ChatContact {
         position: jsonData['position'] == null ? "" : (jsonData['position']),
         email: emailData,
         address: jsonData['address'] ?? "",
+        dateCreate: jsonData['datecreate'] ?? 0,
         createByUpdate: jsonData['creby_update'] ?? "",
         relationColor: jsonData['relation_color'] ?? "",
         birthday: jsonData['birthday'] == null ? "" : (jsonData['birthday']),
@@ -436,7 +440,7 @@ class ChatContact {
         firstname: chat.firstname,
         id: chat.id,
         createByUpdate: chat.createByUpdate,
-        dateCreate: chat.groupid,
+        dateCreate: chat.dateCreate,
         lastname: chat.lastname,
         fullname: chat.fullname,
         phone: chat.phone,
@@ -445,8 +449,8 @@ class ChatContact {
         birthday: chat.birthday,
         facebookName: chat.facebookName,
         position: chat.position,
-        relationTitle: chat.relation.title,
-        relationColor: chat.relation.color,
+        relationTitle: chat.relationTitle,
+        relationColor: chat.relationColor,
         groupTitle: chat.group.group_name,
         groupColor: chat.group.color,
         getAssginAgent: chat.owner,

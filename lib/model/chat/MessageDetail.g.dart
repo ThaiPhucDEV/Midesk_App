@@ -3431,97 +3431,102 @@ const ChatContactSchema = Schema(
       name: r'createByUpdate',
       type: IsarType.string,
     ),
-    r'email': PropertySchema(
+    r'dateCreate': PropertySchema(
       id: 6,
+      name: r'dateCreate',
+      type: IsarType.long,
+    ),
+    r'email': PropertySchema(
+      id: 7,
       name: r'email',
       type: IsarType.stringList,
     ),
     r'facebookName': PropertySchema(
-      id: 7,
+      id: 8,
       name: r'facebookName',
       type: IsarType.string,
     ),
     r'firstname': PropertySchema(
-      id: 8,
+      id: 9,
       name: r'firstname',
       type: IsarType.string,
     ),
     r'fullname': PropertySchema(
-      id: 9,
+      id: 10,
       name: r'fullname',
       type: IsarType.string,
     ),
     r'gender': PropertySchema(
-      id: 10,
+      id: 11,
       name: r'gender',
       type: IsarType.string,
     ),
     r'group': PropertySchema(
-      id: 11,
+      id: 12,
       name: r'group',
       type: IsarType.object,
       target: r'Group',
     ),
     r'groupid': PropertySchema(
-      id: 12,
+      id: 13,
       name: r'groupid',
       type: IsarType.long,
     ),
     r'id': PropertySchema(
-      id: 13,
+      id: 14,
       name: r'id',
       type: IsarType.long,
     ),
     r'lastname': PropertySchema(
-      id: 14,
+      id: 15,
       name: r'lastname',
       type: IsarType.string,
     ),
     r'owner': PropertySchema(
-      id: 15,
+      id: 16,
       name: r'owner',
       type: IsarType.objectList,
       target: r'GetAssginAgent',
     ),
     r'phone': PropertySchema(
-      id: 16,
+      id: 17,
       name: r'phone',
       type: IsarType.stringList,
     ),
     r'position': PropertySchema(
-      id: 17,
+      id: 18,
       name: r'position',
       type: IsarType.string,
     ),
     r'relation': PropertySchema(
-      id: 18,
+      id: 19,
       name: r'relation',
       type: IsarType.object,
       target: r'Relationship',
     ),
     r'relationColor': PropertySchema(
-      id: 19,
+      id: 20,
       name: r'relationColor',
       type: IsarType.string,
     ),
     r'relationTitle': PropertySchema(
-      id: 20,
+      id: 21,
       name: r'relationTitle',
       type: IsarType.string,
     ),
     r'tagList': PropertySchema(
-      id: 21,
+      id: 22,
       name: r'tagList',
       type: IsarType.objectList,
       target: r'TagsContact',
     ),
     r'zaloAvatar': PropertySchema(
-      id: 22,
+      id: 23,
       name: r'zaloAvatar',
       type: IsarType.string,
     ),
     r'zaloName': PropertySchema(
-      id: 23,
+      id: 24,
       name: r'zaloName',
       type: IsarType.string,
     )
@@ -3617,44 +3622,45 @@ void _chatContactSerialize(
   );
   writer.writeString(offsets[4], object.contactId);
   writer.writeString(offsets[5], object.createByUpdate);
-  writer.writeStringList(offsets[6], object.email);
-  writer.writeString(offsets[7], object.facebookName);
-  writer.writeString(offsets[8], object.firstname);
-  writer.writeString(offsets[9], object.fullname);
-  writer.writeString(offsets[10], object.gender);
+  writer.writeLong(offsets[6], object.dateCreate);
+  writer.writeStringList(offsets[7], object.email);
+  writer.writeString(offsets[8], object.facebookName);
+  writer.writeString(offsets[9], object.firstname);
+  writer.writeString(offsets[10], object.fullname);
+  writer.writeString(offsets[11], object.gender);
   writer.writeObject<Group>(
-    offsets[11],
+    offsets[12],
     allOffsets,
     GroupSchema.serialize,
     object.group,
   );
-  writer.writeLong(offsets[12], object.groupid);
-  writer.writeLong(offsets[13], object.id);
-  writer.writeString(offsets[14], object.lastname);
+  writer.writeLong(offsets[13], object.groupid);
+  writer.writeLong(offsets[14], object.id);
+  writer.writeString(offsets[15], object.lastname);
   writer.writeObjectList<GetAssginAgent>(
-    offsets[15],
+    offsets[16],
     allOffsets,
     GetAssginAgentSchema.serialize,
     object.owner,
   );
-  writer.writeStringList(offsets[16], object.phone);
-  writer.writeString(offsets[17], object.position);
+  writer.writeStringList(offsets[17], object.phone);
+  writer.writeString(offsets[18], object.position);
   writer.writeObject<Relationship>(
-    offsets[18],
+    offsets[19],
     allOffsets,
     RelationshipSchema.serialize,
     object.relation,
   );
-  writer.writeString(offsets[19], object.relationColor);
-  writer.writeString(offsets[20], object.relationTitle);
+  writer.writeString(offsets[20], object.relationColor);
+  writer.writeString(offsets[21], object.relationTitle);
   writer.writeObjectList<TagsContact>(
-    offsets[21],
+    offsets[22],
     allOffsets,
     TagsContactSchema.serialize,
     object.tagList,
   );
-  writer.writeString(offsets[22], object.zaloAvatar);
-  writer.writeString(offsets[23], object.zaloName);
+  writer.writeString(offsets[23], object.zaloAvatar);
+  writer.writeString(offsets[24], object.zaloName);
 }
 
 ChatContact _chatContactDeserialize(
@@ -3676,46 +3682,47 @@ ChatContact _chatContactDeserialize(
         const [],
     contactId: reader.readStringOrNull(offsets[4]) ?? '',
     createByUpdate: reader.readStringOrNull(offsets[5]) ?? '',
-    email: reader.readStringList(offsets[6]) ?? const [],
-    facebookName: reader.readStringOrNull(offsets[7]) ?? '',
-    firstname: reader.readStringOrNull(offsets[8]) ?? '',
-    fullname: reader.readStringOrNull(offsets[9]) ?? '',
-    gender: reader.readStringOrNull(offsets[10]) ?? '',
+    dateCreate: reader.readLongOrNull(offsets[6]) ?? -1,
+    email: reader.readStringList(offsets[7]) ?? const [],
+    facebookName: reader.readStringOrNull(offsets[8]) ?? '',
+    firstname: reader.readStringOrNull(offsets[9]) ?? '',
+    fullname: reader.readStringOrNull(offsets[10]) ?? '',
+    gender: reader.readStringOrNull(offsets[11]) ?? '',
     group: reader.readObjectOrNull<Group>(
-          offsets[11],
+          offsets[12],
           GroupSchema.deserialize,
           allOffsets,
         ) ??
         const Group.empty(),
-    groupid: reader.readLongOrNull(offsets[12]) ?? 0,
-    id: reader.readLongOrNull(offsets[13]) ?? 0,
-    lastname: reader.readStringOrNull(offsets[14]) ?? '',
+    groupid: reader.readLongOrNull(offsets[13]) ?? 0,
+    id: reader.readLongOrNull(offsets[14]) ?? 0,
+    lastname: reader.readStringOrNull(offsets[15]) ?? '',
     owner: reader.readObjectList<GetAssginAgent>(
-          offsets[15],
+          offsets[16],
           GetAssginAgentSchema.deserialize,
           allOffsets,
           GetAssginAgent(),
         ) ??
         const [],
-    phone: reader.readStringList(offsets[16]) ?? const [],
-    position: reader.readStringOrNull(offsets[17]) ?? '',
+    phone: reader.readStringList(offsets[17]) ?? const [],
+    position: reader.readStringOrNull(offsets[18]) ?? '',
     relation: reader.readObjectOrNull<Relationship>(
-          offsets[18],
+          offsets[19],
           RelationshipSchema.deserialize,
           allOffsets,
         ) ??
         const Relationship.empty(),
-    relationColor: reader.readStringOrNull(offsets[19]) ?? '',
-    relationTitle: reader.readStringOrNull(offsets[20]) ?? '',
+    relationColor: reader.readStringOrNull(offsets[20]) ?? '',
+    relationTitle: reader.readStringOrNull(offsets[21]) ?? '',
     tagList: reader.readObjectList<TagsContact>(
-          offsets[21],
+          offsets[22],
           TagsContactSchema.deserialize,
           allOffsets,
           TagsContact(),
         ) ??
         const [],
-    zaloAvatar: reader.readStringOrNull(offsets[22]) ?? '',
-    zaloName: reader.readStringOrNull(offsets[23]) ?? '',
+    zaloAvatar: reader.readStringOrNull(offsets[23]) ?? '',
+    zaloName: reader.readStringOrNull(offsets[24]) ?? '',
   );
   return object;
 }
@@ -3746,9 +3753,9 @@ P _chatContactDeserializeProp<P>(
     case 5:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 6:
-      return (reader.readStringList(offset) ?? const []) as P;
+      return (reader.readLongOrNull(offset) ?? -1) as P;
     case 7:
-      return (reader.readStringOrNull(offset) ?? '') as P;
+      return (reader.readStringList(offset) ?? const []) as P;
     case 8:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 9:
@@ -3756,19 +3763,21 @@ P _chatContactDeserializeProp<P>(
     case 10:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 11:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 12:
       return (reader.readObjectOrNull<Group>(
             offset,
             GroupSchema.deserialize,
             allOffsets,
           ) ??
           const Group.empty()) as P;
-    case 12:
-      return (reader.readLongOrNull(offset) ?? 0) as P;
     case 13:
       return (reader.readLongOrNull(offset) ?? 0) as P;
     case 14:
-      return (reader.readStringOrNull(offset) ?? '') as P;
+      return (reader.readLongOrNull(offset) ?? 0) as P;
     case 15:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 16:
       return (reader.readObjectList<GetAssginAgent>(
             offset,
             GetAssginAgentSchema.deserialize,
@@ -3776,22 +3785,22 @@ P _chatContactDeserializeProp<P>(
             GetAssginAgent(),
           ) ??
           const []) as P;
-    case 16:
-      return (reader.readStringList(offset) ?? const []) as P;
     case 17:
-      return (reader.readStringOrNull(offset) ?? '') as P;
+      return (reader.readStringList(offset) ?? const []) as P;
     case 18:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 19:
       return (reader.readObjectOrNull<Relationship>(
             offset,
             RelationshipSchema.deserialize,
             allOffsets,
           ) ??
           const Relationship.empty()) as P;
-    case 19:
-      return (reader.readStringOrNull(offset) ?? '') as P;
     case 20:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 21:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 22:
       return (reader.readObjectList<TagsContact>(
             offset,
             TagsContactSchema.deserialize,
@@ -3799,9 +3808,9 @@ P _chatContactDeserializeProp<P>(
             TagsContact(),
           ) ??
           const []) as P;
-    case 22:
-      return (reader.readStringOrNull(offset) ?? '') as P;
     case 23:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 24:
       return (reader.readStringOrNull(offset) ?? '') as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -4570,6 +4579,62 @@ extension ChatContactQueryFilter
       return query.addFilterCondition(FilterCondition.greaterThan(
         property: r'createByUpdate',
         value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ChatContact, ChatContact, QAfterFilterCondition>
+      dateCreateEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'dateCreate',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ChatContact, ChatContact, QAfterFilterCondition>
+      dateCreateGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'dateCreate',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ChatContact, ChatContact, QAfterFilterCondition>
+      dateCreateLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'dateCreate',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ChatContact, ChatContact, QAfterFilterCondition>
+      dateCreateBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'dateCreate',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
       ));
     });
   }

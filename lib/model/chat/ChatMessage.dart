@@ -73,6 +73,7 @@ class ChatMessage {
   String avatar;
   String assign_name;
   int flag;
+  int reply;
   ChatMessage.empty(
       {this.id = -1,
       this.seen = false,
@@ -84,6 +85,7 @@ class ChatMessage {
       this.phone = '',
       this.type = '',
       this.email = '',
+      this.reply = -1,
       this.typeChat = '',
       this.channel = '',
       this.id_channel = '',
@@ -96,6 +98,7 @@ class ChatMessage {
       this.seen = false,
       this.flag = 0,
       this.groupid = 0,
+      this.reply = -1,
       this.name = '',
       this.typeChat = '',
       this.message = '',
@@ -143,6 +146,7 @@ class ChatMessage {
         groupid: jsonData['groupid'] ?? 0,
         name: result,
         flag: jsonData['flag'] ?? 0,
+        reply: jsonData['reply'] ?? -1,
         typeChat: jsonData['type_chat'] ?? '',
         message: jsonData['message'] ?? "",
         datecreate: jsonData['datecreate'] ?? 0,
@@ -158,7 +162,7 @@ class ChatMessage {
                 jsonData['id_channel'] ??
                 ""
             : jsonData['id'].toString(),
-        avatar: jsonData['link'] ?? "assets/images/userunknow.png",
+        avatar: jsonData['zalo_avatar'] ?? jsonData['link'] ?? "",
         assign_name:
             jsonData['assign_name'] == null ? "" : (jsonData['assign_name']));
 
@@ -195,6 +199,6 @@ class ChatMessage {
 
   @override
   String toString() {
-    return 'ChatMessage(seen: $seen, id: $id, groupid: $groupid, name: $name, message: $message, datecreate: $datecreate, phone: $phone, type: $type, typeChat: $typeChat, email: $email, channel: $channel, id_channel: $id_channel, id_page: $id_page, id_key: $id_key, avatar: $avatar, assign_name: $assign_name, flag: $flag)';
+    return 'ChatMessage( tag:$tag seen: $seen, id: $id, groupid: $groupid, name: $name, message: $message, datecreate: $datecreate, phone: $phone, type: $type, typeChat: $typeChat, email: $email, channel: $channel, id_channel: $id_channel, id_page: $id_page, id_key: $id_key, avatar: $avatar, assign_name: $assign_name, flag: $flag, reply: $reply)';
   }
 }

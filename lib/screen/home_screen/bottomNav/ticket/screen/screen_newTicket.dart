@@ -262,15 +262,12 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         }
       }, builder: (context, state) {
         if (state.state == StateStatus.loadingImage) {
-          return Stack(
-            children: [
-              buildBody(context, state),
-              Scaffold(
+          return Stack(children: [
+            buildBody(context, state),
+            Scaffold(
                 body: loadingWidget(title: AppString.textUpdating),
-                backgroundColor: Colors.transparent,
-              ),
-            ],
-          );
+                backgroundColor: Colors.transparent)
+          ]);
         }
 
         return Stack(children: [

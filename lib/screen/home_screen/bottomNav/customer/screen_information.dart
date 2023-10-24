@@ -224,6 +224,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                           _filterdialogticket();
                         },
                       ),
+                    // if (state.status == StateStatusContact.success)
                     if (widget.contactType == 'contact')
                       if (DefaultTabController.of(context).index == 0)
                         (authorize.IsEdit('contact') == false &&

@@ -5,6 +5,7 @@ import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 import 'package:midesk/utils/preference_utils.dart';
+import '../../model/home/ticket/ticket/tags.dart';
 import '../../utils/app_string.dart';
 import 'chat_state.dart';
 
@@ -331,10 +332,10 @@ class ChatCubit extends Cubit<ChatState> {
         emit(state.copyWith(status: StateStatus.loaded, chats: value));
       } else if (value.isNotEmpty) {
         if (first == true) {
-          fetchChatUnRead().then((data) async {
+          fetchChatUnRead().then((dataa) async {
             IsarService().getAllChatFromType('inbox').then((values) {
               emit(state.copyWith(chats: values, status: StateStatus.loaded));
-              log('check data when chats NotEmptys fetchChatUnRead $value');
+              log('check data when chats NotEmptys fetchChatUnRead $values');
             });
           }).onError((String error, stackTrace) {
             emit(state.copyWith(status: StateStatus.failure, mess: error));
