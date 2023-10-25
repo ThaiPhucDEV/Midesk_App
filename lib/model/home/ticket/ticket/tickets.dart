@@ -167,6 +167,26 @@ class FirstNotify {
   }
 }
 
+class TicketList {
+  List<Tickets> tickets;
+  TicketList({this.tickets = const []});
+
+  TicketList copyWith({List<Tickets>? tickets}) {
+    return TicketList(tickets: tickets ?? this.tickets);
+  }
+
+  factory TicketList.fromJson(Map<String, dynamic> jsonData) {
+    return TicketList(
+        tickets: (jsonData['data'] as List)
+                .map((e) => Tickets.fromRawJson(e))
+                .toList() ??
+            []);
+  }
+
+  @override
+  String toString() => 'TicketList(tickets: $tickets)';
+}
+
 @collection
 class Tickets {
   final Id id;

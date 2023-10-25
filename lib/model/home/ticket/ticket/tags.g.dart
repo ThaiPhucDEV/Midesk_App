@@ -3,17 +3,13 @@
 part of 'tags.dart';
 
 // **************************************************************************
-// IsarCollectionGenerator
+// IsarEmbeddedGenerator
 // **************************************************************************
 
 // coverage:ignore-file
 // ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
 
-extension GetTagsCollection on Isar {
-  IsarCollection<Tags> get tags => this.collection();
-}
-
-const TagsSchema = CollectionSchema(
+const TagsSchema = Schema(
   name: r'Tags',
   id: -8090000258435900783,
   properties: {
@@ -22,8 +18,13 @@ const TagsSchema = CollectionSchema(
       name: r'color',
       type: IsarType.string,
     ),
-    r'name': PropertySchema(
+    r'idTag': PropertySchema(
       id: 1,
+      name: r'idTag',
+      type: IsarType.long,
+    ),
+    r'name': PropertySchema(
+      id: 2,
       name: r'name',
       type: IsarType.string,
     )
@@ -32,14 +33,6 @@ const TagsSchema = CollectionSchema(
   serialize: _tagsSerialize,
   deserialize: _tagsDeserialize,
   deserializeProp: _tagsDeserializeProp,
-  idName: r'idTag',
-  indexes: {},
-  links: {},
-  embeddedSchemas: {},
-  getId: _tagsGetId,
-  getLinks: _tagsGetLinks,
-  attach: _tagsAttach,
-  version: '3.1.0+1',
 );
 
 int _tagsEstimateSize(
@@ -60,7 +53,8 @@ void _tagsSerialize(
   Map<Type, List<int>> allOffsets,
 ) {
   writer.writeString(offsets[0], object.color);
-  writer.writeString(offsets[1], object.name);
+  writer.writeLong(offsets[1], object.idTag);
+  writer.writeString(offsets[2], object.name);
 }
 
 Tags _tagsDeserialize(
@@ -71,8 +65,8 @@ Tags _tagsDeserialize(
 ) {
   final object = Tags(
     color: reader.readStringOrNull(offsets[0]) ?? '#FF0000',
-    idTag: id,
-    name: reader.readStringOrNull(offsets[1]) ?? "",
+    idTag: reader.readLongOrNull(offsets[1]) ?? -1,
+    name: reader.readStringOrNull(offsets[2]) ?? "",
   );
   return object;
 }
@@ -87,94 +81,11 @@ P _tagsDeserializeProp<P>(
     case 0:
       return (reader.readStringOrNull(offset) ?? '#FF0000') as P;
     case 1:
+      return (reader.readLongOrNull(offset) ?? -1) as P;
+    case 2:
       return (reader.readStringOrNull(offset) ?? "") as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
-  }
-}
-
-Id _tagsGetId(Tags object) {
-  return object.idTag;
-}
-
-List<IsarLinkBase<dynamic>> _tagsGetLinks(Tags object) {
-  return [];
-}
-
-void _tagsAttach(IsarCollection<dynamic> col, Id id, Tags object) {}
-
-extension TagsQueryWhereSort on QueryBuilder<Tags, Tags, QWhere> {
-  QueryBuilder<Tags, Tags, QAfterWhere> anyIdTag() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(const IdWhereClause.any());
-    });
-  }
-}
-
-extension TagsQueryWhere on QueryBuilder<Tags, Tags, QWhereClause> {
-  QueryBuilder<Tags, Tags, QAfterWhereClause> idTagEqualTo(Id idTag) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: idTag,
-        upper: idTag,
-      ));
-    });
-  }
-
-  QueryBuilder<Tags, Tags, QAfterWhereClause> idTagNotEqualTo(Id idTag) {
-    return QueryBuilder.apply(this, (query) {
-      if (query.whereSort == Sort.asc) {
-        return query
-            .addWhereClause(
-              IdWhereClause.lessThan(upper: idTag, includeUpper: false),
-            )
-            .addWhereClause(
-              IdWhereClause.greaterThan(lower: idTag, includeLower: false),
-            );
-      } else {
-        return query
-            .addWhereClause(
-              IdWhereClause.greaterThan(lower: idTag, includeLower: false),
-            )
-            .addWhereClause(
-              IdWhereClause.lessThan(upper: idTag, includeUpper: false),
-            );
-      }
-    });
-  }
-
-  QueryBuilder<Tags, Tags, QAfterWhereClause> idTagGreaterThan(Id idTag,
-      {bool include = false}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(
-        IdWhereClause.greaterThan(lower: idTag, includeLower: include),
-      );
-    });
-  }
-
-  QueryBuilder<Tags, Tags, QAfterWhereClause> idTagLessThan(Id idTag,
-      {bool include = false}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(
-        IdWhereClause.lessThan(upper: idTag, includeUpper: include),
-      );
-    });
-  }
-
-  QueryBuilder<Tags, Tags, QAfterWhereClause> idTagBetween(
-    Id lowerIdTag,
-    Id upperIdTag, {
-    bool includeLower = true,
-    bool includeUpper = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: lowerIdTag,
-        includeLower: includeLower,
-        upper: upperIdTag,
-        includeUpper: includeUpper,
-      ));
-    });
   }
 }
 
@@ -307,7 +218,7 @@ extension TagsQueryFilter on QueryBuilder<Tags, Tags, QFilterCondition> {
     });
   }
 
-  QueryBuilder<Tags, Tags, QAfterFilterCondition> idTagEqualTo(Id value) {
+  QueryBuilder<Tags, Tags, QAfterFilterCondition> idTagEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.equalTo(
         property: r'idTag',
@@ -317,7 +228,7 @@ extension TagsQueryFilter on QueryBuilder<Tags, Tags, QFilterCondition> {
   }
 
   QueryBuilder<Tags, Tags, QAfterFilterCondition> idTagGreaterThan(
-    Id value, {
+    int value, {
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
@@ -330,7 +241,7 @@ extension TagsQueryFilter on QueryBuilder<Tags, Tags, QFilterCondition> {
   }
 
   QueryBuilder<Tags, Tags, QAfterFilterCondition> idTagLessThan(
-    Id value, {
+    int value, {
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
@@ -343,8 +254,8 @@ extension TagsQueryFilter on QueryBuilder<Tags, Tags, QFilterCondition> {
   }
 
   QueryBuilder<Tags, Tags, QAfterFilterCondition> idTagBetween(
-    Id lower,
-    Id upper, {
+    int lower,
+    int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
@@ -489,112 +400,6 @@ extension TagsQueryFilter on QueryBuilder<Tags, Tags, QFilterCondition> {
 }
 
 extension TagsQueryObject on QueryBuilder<Tags, Tags, QFilterCondition> {}
-
-extension TagsQueryLinks on QueryBuilder<Tags, Tags, QFilterCondition> {}
-
-extension TagsQuerySortBy on QueryBuilder<Tags, Tags, QSortBy> {
-  QueryBuilder<Tags, Tags, QAfterSortBy> sortByColor() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'color', Sort.asc);
-    });
-  }
-
-  QueryBuilder<Tags, Tags, QAfterSortBy> sortByColorDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'color', Sort.desc);
-    });
-  }
-
-  QueryBuilder<Tags, Tags, QAfterSortBy> sortByName() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'name', Sort.asc);
-    });
-  }
-
-  QueryBuilder<Tags, Tags, QAfterSortBy> sortByNameDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'name', Sort.desc);
-    });
-  }
-}
-
-extension TagsQuerySortThenBy on QueryBuilder<Tags, Tags, QSortThenBy> {
-  QueryBuilder<Tags, Tags, QAfterSortBy> thenByColor() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'color', Sort.asc);
-    });
-  }
-
-  QueryBuilder<Tags, Tags, QAfterSortBy> thenByColorDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'color', Sort.desc);
-    });
-  }
-
-  QueryBuilder<Tags, Tags, QAfterSortBy> thenByIdTag() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'idTag', Sort.asc);
-    });
-  }
-
-  QueryBuilder<Tags, Tags, QAfterSortBy> thenByIdTagDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'idTag', Sort.desc);
-    });
-  }
-
-  QueryBuilder<Tags, Tags, QAfterSortBy> thenByName() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'name', Sort.asc);
-    });
-  }
-
-  QueryBuilder<Tags, Tags, QAfterSortBy> thenByNameDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'name', Sort.desc);
-    });
-  }
-}
-
-extension TagsQueryWhereDistinct on QueryBuilder<Tags, Tags, QDistinct> {
-  QueryBuilder<Tags, Tags, QDistinct> distinctByColor(
-      {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'color', caseSensitive: caseSensitive);
-    });
-  }
-
-  QueryBuilder<Tags, Tags, QDistinct> distinctByName(
-      {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'name', caseSensitive: caseSensitive);
-    });
-  }
-}
-
-extension TagsQueryProperty on QueryBuilder<Tags, Tags, QQueryProperty> {
-  QueryBuilder<Tags, int, QQueryOperations> idTagProperty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'idTag');
-    });
-  }
-
-  QueryBuilder<Tags, String, QQueryOperations> colorProperty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'color');
-    });
-  }
-
-  QueryBuilder<Tags, String, QQueryOperations> nameProperty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'name');
-    });
-  }
-}
-
-// **************************************************************************
-// IsarEmbeddedGenerator
-// **************************************************************************
 
 // coverage:ignore-file
 // ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types

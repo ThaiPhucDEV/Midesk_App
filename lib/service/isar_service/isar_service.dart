@@ -38,7 +38,7 @@ class IsarService<T> {
       await Isar.open([
         TicketsSchema,
         ChatMessageSchema,
-        TagsSchema,
+        // TagsSchema,
         BaseMessengerSchema,
         DataSchema
       ],
@@ -73,51 +73,63 @@ class IsarService<T> {
     });
   }
 
-  updateTags(int id, Tags tags) async {
+  Future saveAllChatMessage({required ChatMessage data}) async {
+    await checkDataExists(data);
+  }
+
+  Future saveAllChatMessage2({required ChatMessage data}) async {
     await openDB().then((value) async {
-      var data = await value.chatMessages
-          .where()
-          .filter()
-          .idEqualTo(id)
-          .tag((q) => q.idTagEqualTo(tags.idTag));
-      data;
-      value.writeTxn(() {
-        return value.tags.put(tags);
-      });
+      value.writeTxnSync(() => value.chatMessages.putSync(data));
+      IsarService().checkTime();
+      print('DATA DUOC SAVE ==>' + data.toString());
     });
   }
 
-  Future saveAllTags(List<Tags> newTags) async {
-    await openDB().then((value) async {
-      for (final item in newTags) {
-        print(' Nếu TAG chưa tồn tại, thêm mới tag');
-        value.writeTxnSync(() async {
-          value.tags.putSync(item);
-        });
-        // Kiểm tra xem tag có tồn tại trong cơ sở dữ liệu không
-        // final existingTag =
-        //     value.tags.where().filter().idTagEqualTo(item.idTag).findAllSync();
-        // if (existingTag.isNotEmpty) {
-        //   print("existingTag.isNotEmpty");
-        //   for (var item1 in existingTag) {
-        //     for (var item2 in newTags) {
-        //       if (item1.idTag == item2.idTag) {
-        //         print('data dc update ' + item2.toString());
-        //         value.writeTxnSync(() {
-        //           value.tags.putSync(item2);
-        //         });
-        //       }
-        //     }
-        //   }
-        // } else {
-        //   print(' Nếu TAG chưa tồn tại, thêm mới tag');
-        //   value.writeTxnSync(() {
-        //     value.tags.putSync(item);
-        //   });
-        // }
-      }
-    });
-  }
+  // updateTags(int id, Tags tags) async {
+  //   await openDB().then((value) async {
+  //     var data = await value.chatMessages
+  //         .where()
+  //         .filter()
+  //         .idEqualTo(id)
+  //         .tag((q) => q.idTagEqualTo(tags.idTag));
+  //     data;
+  //     value.writeTxn(() {
+  //       return value.tags.put(tags);
+  //     });
+  //   });
+  // }
+
+  // Future saveAllTags(List<Tags> newTags) async {
+  //   await openDB().then((value) async {
+  //     for (final item in newTags) {
+  //       print(' Nếu TAG chưa tồn tại, thêm mới tag');
+  //       value.writeTxnSync(() async {
+  //         value.tags.putSync(item);
+  //       });
+  //       // Kiểm tra xem tag có tồn tại trong cơ sở dữ liệu không
+  //       // final existingTag =
+  //       //     value.tags.where().filter().idTagEqualTo(item.idTag).findAllSync();
+  //       // if (existingTag.isNotEmpty) {
+  //       //   print("existingTag.isNotEmpty");
+  //       //   for (var item1 in existingTag) {
+  //       //     for (var item2 in newTags) {
+  //       //       if (item1.idTag == item2.idTag) {
+  //       //         print('data dc update ' + item2.toString());
+  //       //         value.writeTxnSync(() {
+  //       //           value.tags.putSync(item2);
+  //       //         });
+  //       //       }
+  //       //     }
+  //       //   }
+  //       // } else {
+  //       //   print(' Nếu TAG chưa tồn tại, thêm mới tag');
+  //       //   value.writeTxnSync(() {
+  //       //     value.tags.putSync(item);
+  //       //   });
+  //       // }
+  //     }
+  //   });
+  // }
 
   Future saveData(Data data) async {
     await openDB().then((value) async {
@@ -249,7 +261,7 @@ class IsarService<T> {
   deleteAll() async {
     final isar = await openDB();
     isar.writeTxnSync(() {
-      isar.tags.clearSync();
+      // isar.tags.clearSync();
       isar.chatMessages.clearSync();
     });
     return isar.chatMessages.where().findAll();
@@ -345,7 +357,7 @@ class IsarService<T> {
 
       if (T is List<Tags>) {
         print('data is tags');
-        await isar.tags.putAll(data as List<Tags>);
+        // await isar.tags.putAll(data as List<Tags>);
       }
     });
 

@@ -128,12 +128,12 @@ class ChatCard extends StatelessWidget {
                     flex: 2,
                     child: SizedBox(
                         height: MediaQuery.of(context).size.height * 0.025,
-                        child: chats.tag.isNotEmpty
+                        child: chats.tags.isNotEmpty
                             ? ListView(
                                 physics: const BouncingScrollPhysics(),
                                 shrinkWrap: true,
                                 scrollDirection: Axis.horizontal,
-                                children: chats.tag.map((e) {
+                                children: chats.tags.map((e) {
                                   return Container(
                                       alignment: Alignment.center,
                                       padding: const EdgeInsets.symmetric(

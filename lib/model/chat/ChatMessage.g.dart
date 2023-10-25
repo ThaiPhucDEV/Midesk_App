@@ -97,13 +97,19 @@ const ChatMessageSchema = CollectionSchema(
       name: r'seen',
       type: IsarType.bool,
     ),
-    r'type': PropertySchema(
+    r'tags': PropertySchema(
       id: 16,
+      name: r'tags',
+      type: IsarType.objectList,
+      target: r'Tags',
+    ),
+    r'type': PropertySchema(
+      id: 17,
       name: r'type',
       type: IsarType.string,
     ),
     r'typeChat': PropertySchema(
-      id: 17,
+      id: 18,
       name: r'typeChat',
       type: IsarType.string,
     )
@@ -114,15 +120,8 @@ const ChatMessageSchema = CollectionSchema(
   deserializeProp: _chatMessageDeserializeProp,
   idName: r'hashedKey',
   indexes: {},
-  links: {
-    r'tag': LinkSchema(
-      id: 7111550669979967257,
-      name: r'tag',
-      target: r'Tags',
-      single: false,
-    )
-  },
-  embeddedSchemas: {},
+  links: {},
+  embeddedSchemas: {r'Tags': TagsSchema},
   getId: _chatMessageGetId,
   getLinks: _chatMessageGetLinks,
   attach: _chatMessageAttach,
@@ -145,6 +144,14 @@ int _chatMessageEstimateSize(
   bytesCount += 3 + object.message.length * 3;
   bytesCount += 3 + object.name.length * 3;
   bytesCount += 3 + object.phone.length * 3;
+  bytesCount += 3 + object.tags.length * 3;
+  {
+    final offsets = allOffsets[Tags]!;
+    for (var i = 0; i < object.tags.length; i++) {
+      final value = object.tags[i];
+      bytesCount += TagsSchema.estimateSize(value, offsets, allOffsets);
+    }
+  }
   bytesCount += 3 + object.type.length * 3;
   bytesCount += 3 + object.typeChat.length * 3;
   return bytesCount;
@@ -172,8 +179,14 @@ void _chatMessageSerialize(
   writer.writeString(offsets[13], object.phone);
   writer.writeLong(offsets[14], object.reply);
   writer.writeBool(offsets[15], object.seen);
-  writer.writeString(offsets[16], object.type);
-  writer.writeString(offsets[17], object.typeChat);
+  writer.writeObjectList<Tags>(
+    offsets[16],
+    allOffsets,
+    TagsSchema.serialize,
+    object.tags,
+  );
+  writer.writeString(offsets[17], object.type);
+  writer.writeString(offsets[18], object.typeChat);
 }
 
 ChatMessage _chatMessageDeserialize(
@@ -199,8 +212,15 @@ ChatMessage _chatMessageDeserialize(
     phone: reader.readStringOrNull(offsets[13]) ?? '',
     reply: reader.readLongOrNull(offsets[14]) ?? -1,
     seen: reader.readBoolOrNull(offsets[15]) ?? false,
-    type: reader.readStringOrNull(offsets[16]) ?? '',
-    typeChat: reader.readStringOrNull(offsets[17]) ?? '',
+    tags: reader.readObjectList<Tags>(
+          offsets[16],
+          TagsSchema.deserialize,
+          allOffsets,
+          Tags(),
+        ) ??
+        const [],
+    type: reader.readStringOrNull(offsets[17]) ?? '',
+    typeChat: reader.readStringOrNull(offsets[18]) ?? '',
   );
   return object;
 }
@@ -245,8 +265,16 @@ P _chatMessageDeserializeProp<P>(
     case 15:
       return (reader.readBoolOrNull(offset) ?? false) as P;
     case 16:
-      return (reader.readStringOrNull(offset) ?? '') as P;
+      return (reader.readObjectList<Tags>(
+            offset,
+            TagsSchema.deserialize,
+            allOffsets,
+            Tags(),
+          ) ??
+          const []) as P;
     case 17:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 18:
       return (reader.readStringOrNull(offset) ?? '') as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -258,13 +286,11 @@ Id _chatMessageGetId(ChatMessage object) {
 }
 
 List<IsarLinkBase<dynamic>> _chatMessageGetLinks(ChatMessage object) {
-  return [object.tag];
+  return [];
 }
 
 void _chatMessageAttach(
-    IsarCollection<dynamic> col, Id id, ChatMessage object) {
-  object.tag.attach(col, col.isar.collection<Tags>(), r'tag', id);
-}
+    IsarCollection<dynamic> col, Id id, ChatMessage object) {}
 
 extension ChatMessageQueryWhereSort
     on QueryBuilder<ChatMessage, ChatMessage, QWhere> {
@@ -2021,6 +2047,94 @@ extension ChatMessageQueryFilter
     });
   }
 
+  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition>
+      tagsLengthEqualTo(int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'tags',
+        length,
+        true,
+        length,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition> tagsIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'tags',
+        0,
+        true,
+        0,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition>
+      tagsIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'tags',
+        0,
+        false,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition>
+      tagsLengthLessThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'tags',
+        0,
+        true,
+        length,
+        include,
+      );
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition>
+      tagsLengthGreaterThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'tags',
+        length,
+        include,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition>
+      tagsLengthBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'tags',
+        lower,
+        includeLower,
+        upper,
+        includeUpper,
+      );
+    });
+  }
+
   QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition> typeEqualTo(
     String value, {
     bool caseSensitive = true,
@@ -2289,69 +2403,17 @@ extension ChatMessageQueryFilter
 }
 
 extension ChatMessageQueryObject
-    on QueryBuilder<ChatMessage, ChatMessage, QFilterCondition> {}
-
-extension ChatMessageQueryLinks
     on QueryBuilder<ChatMessage, ChatMessage, QFilterCondition> {
-  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition> tag(
+  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition> tagsElement(
       FilterQuery<Tags> q) {
     return QueryBuilder.apply(this, (query) {
-      return query.link(q, r'tag');
-    });
-  }
-
-  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition>
-      tagLengthEqualTo(int length) {
-    return QueryBuilder.apply(this, (query) {
-      return query.linkLength(r'tag', length, true, length, true);
-    });
-  }
-
-  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition> tagIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.linkLength(r'tag', 0, true, 0, true);
-    });
-  }
-
-  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition>
-      tagIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.linkLength(r'tag', 0, false, 999999, true);
-    });
-  }
-
-  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition>
-      tagLengthLessThan(
-    int length, {
-    bool include = false,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.linkLength(r'tag', 0, true, length, include);
-    });
-  }
-
-  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition>
-      tagLengthGreaterThan(
-    int length, {
-    bool include = false,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.linkLength(r'tag', length, include, 999999, true);
-    });
-  }
-
-  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition>
-      tagLengthBetween(
-    int lower,
-    int upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.linkLength(r'tag', lower, includeLower, upper, includeUpper);
+      return query.object(q, r'tags');
     });
   }
 }
+
+extension ChatMessageQueryLinks
+    on QueryBuilder<ChatMessage, ChatMessage, QFilterCondition> {}
 
 extension ChatMessageQuerySortBy
     on QueryBuilder<ChatMessage, ChatMessage, QSortBy> {
@@ -3027,6 +3089,12 @@ extension ChatMessageQueryProperty
   QueryBuilder<ChatMessage, bool, QQueryOperations> seenProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'seen');
+    });
+  }
+
+  QueryBuilder<ChatMessage, List<Tags>, QQueryOperations> tagsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'tags');
     });
   }
 

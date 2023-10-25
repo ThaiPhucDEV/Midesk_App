@@ -3,10 +3,10 @@ import 'package:isar/isar.dart';
 part 'tags.g.dart';
 
 // @embedded
-@collection
+@embedded
 class Tags {
   // final Id id = Isar.autoIncrement;
-  final Id idTag;
+  final int idTag;
   final String name;
   final String color;
 

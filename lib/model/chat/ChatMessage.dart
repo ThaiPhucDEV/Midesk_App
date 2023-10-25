@@ -61,7 +61,7 @@ class ChatMessage {
   int datecreate;
   String phone;
   //   List<Tags> tag;
-  var tag = IsarLinks<Tags>();
+  List<Tags> tags;
   String type;
   String typeChat;
   String email;
@@ -81,6 +81,7 @@ class ChatMessage {
       this.groupid = 0,
       this.name = '',
       this.message = '',
+      this.tags = const [],
       this.datecreate = 0,
       this.phone = '',
       this.type = '',
@@ -111,6 +112,7 @@ class ChatMessage {
       this.id_page = '',
       this.id_key = '',
       this.avatar = '',
+      this.tags = const [],
       this.assign_name = ''});
   int fastHash(String string) {
     var hash = 0xcbf29ce484222325;
@@ -162,18 +164,23 @@ class ChatMessage {
                 jsonData['id_channel'] ??
                 ""
             : jsonData['id'].toString(),
+        tags: (jsonData['get_all_tag'] == null)
+            ? <Tags>[]
+            : (jsonData['get_all_tag'] as List)
+                .map((e) => Tags.fromJson(e))
+                .toList(),
         avatar: jsonData['zalo_avatar'] ?? jsonData['link'] ?? "",
         assign_name:
             jsonData['assign_name'] == null ? "" : (jsonData['assign_name']));
 
-    final tags = (jsonData['get_all_tag'] == null)
-        ? <Tags>[]
-        : (jsonData['get_all_tag'] as List)
-            .map((e) => Tags.fromJson(e))
-            .toList();
-    chatMessage.tag.addAll(tags);
+    // final tags = (jsonData['get_all_tag'] == null)
+    //     ? <Tags>[]
+    //     : (jsonData['get_all_tag'] as List)
+    //         .map((e) => Tags.fromJson(e))
+    //         .toList();
+    // tags.addAll(tags);
     IsarService().checkDataExists(chatMessage);
-    IsarService().saveAllTags(tags);
+    // IsarService().saveAllTags(tags);
     return chatMessage;
   }
   Map<String, dynamic> toJson() {
@@ -185,7 +192,7 @@ class ChatMessage {
       "datecreate": datecreate,
       "phone": phone,
       "seen": seen,
-      "tag": tag,
+      "tag": tags,
       "type": type,
       "email": email,
       "channel": channel,
@@ -199,6 +206,6 @@ class ChatMessage {
 
   @override
   String toString() {
-    return 'ChatMessage( tag:$tag seen: $seen, id: $id, groupid: $groupid, name: $name, message: $message, datecreate: $datecreate, phone: $phone, type: $type, typeChat: $typeChat, email: $email, channel: $channel, id_channel: $id_channel, id_page: $id_page, id_key: $id_key, avatar: $avatar, assign_name: $assign_name, flag: $flag, reply: $reply)';
+    return 'ChatMessage( tag:$tags seen: $seen, id: $id, groupid: $groupid, name: $name, message: $message, datecreate: $datecreate, phone: $phone, type: $type, typeChat: $typeChat, email: $email, channel: $channel, id_channel: $id_channel, id_page: $id_page, id_key: $id_key, avatar: $avatar, assign_name: $assign_name, flag: $flag, reply: $reply)';
   }
 }
