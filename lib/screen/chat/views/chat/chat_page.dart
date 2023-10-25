@@ -129,192 +129,171 @@ class ChatPageChild extends State<ChatPage> {
       }
       if (state.status == Status.failure) {
         return Scaffold(
-          appBar: buildAppBar(context, state),
-          body: Center(
-            child: Text(state.mess),
-          ),
-        );
+            appBar: buildAppBar(context, state),
+            body: Center(child: Text(state.mess)));
       }
 
       return Scaffold(
-        floatingActionButton: onScrollController
-            ? Padding(
-                padding: const EdgeInsets.only(bottom: 50),
-                child: SizedBox(
-                  height: 50,
-                  width: 50,
-                  child: FloatingActionButton(
-                      backgroundColor: Colors.grey,
-                      onPressed: () {
-                        _onScrollHiden();
-                      },
-                      child: const Icon(
-                        Icons.arrow_downward,
-                        size: 16,
-                      )).animate(
-                    effects: [
-                      FadeEffect(duration: 1.0.seconds),
-                    ],
-                  ),
-                ),
-              )
-            : null,
-        backgroundColor: ColorHex.kBackgroundChat.HexToColor(),
-        appBar: buildAppBar(context, state),
-        body: NotificationListener<UserScrollNotification>(
-          onNotification: (notification) {
-            if (notification.direction == ScrollDirection.forward) {
-              setState(() {
-                onScrollController = false;
-              });
-            } else if (notification.direction == ScrollDirection.reverse) {
-              setState(() {
-                onScrollController = true;
-              });
-            }
-            return true;
-          },
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                  child: Stack(
-                children: [
-                  ListView(
-                      reverse: true,
-                      physics: const BouncingScrollPhysics(),
-                      controller: scrollController,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.only(
-                            left: 10.0,
-                          ),
-                          child: state.typing == false
-                              ? null
-                              : Stack(
-                                  children: [
-                                    const TypingIndicator(showIndicator: true),
-                                    Positioned(
-                                      top: 30.0,
-                                      left: 15.0,
-                                      child: Text(
-                                        '${state.fullname} is typing...',
-                                        style: const TextStyle(
-                                            fontSize: 9.0,
-                                            color: Colors.green,
-                                            fontStyle: FontStyle.italic),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                        ),
-                        for (var data in state.newListen)
-                          MessageView(
-                            chat: data,
-                            datetime: data.datecreate.toString(),
-                            idKey: widget.idKey,
-                            id: state.chatContact.id,
-                          ),
-                        for (var item in messageChat) ...[
-                          for (var chatView in item.data)
-                            MessageView(
-                                chat: chatView,
-                                datetime: item.data.first.datecreate.toString(),
-                                idKey: widget.idKey,
-                                id: state.chatContact.id),
-                          // Container(
-                          //   margin: const EdgeInsets.only(right: 12),
-                          //   alignment: Alignment.centerRight,
-                          //   child: Text(
-                          //     (item.first.name ?? ''),
-                          //     style: const TextStyle(
-                          //         fontSize: 13, fontWeight: FontWeight.bold),
-                          //   ),
-                          // ),
-                          // Align(
-                          //   alignment: Alignment.center,
-                          //   child: item.data.isNotEmpty
-                          //       ? Text(
-                          //           '${DateCommon.dateTime(item.data.first.datecreate)}',
-                          //           style: const TextStyle(fontSize: 10),
-                          //         )
-                          //       : const Text(''),
-                          // ),
-                        ],
-                        (state.canLoadmore == true)
-                            ? Center(
-                                child: Container(
-                                margin:
-                                    const EdgeInsets.symmetric(vertical: 5.0),
-                                width: 20.0,
-                                height: 20.0,
-                                child: const CircularProgressIndicator(
-                                  color: kThemeApp,
-                                ),
+          floatingActionButton: onScrollController
+              ? Padding(
+                  padding: const EdgeInsets.only(bottom: 50),
+                  child: SizedBox(
+                      height: 50,
+                      width: 50,
+                      child: FloatingActionButton(
+                              backgroundColor: Colors.grey,
+                              onPressed: () {
+                                _onScrollHiden();
+                              },
+                              child: const Icon(
+                                Icons.arrow_downward,
+                                size: 16,
                               ))
-                            : Container(
-                                alignment: Alignment.center,
-                                margin:
-                                    const EdgeInsets.symmetric(vertical: 8.0),
-                                child: const Text(
-                                  'No more chat to load ',
-                                  style: TextStyle(
-                                      fontStyle: FontStyle.italic,
-                                      fontSize: 14.0,
-                                      color: Colors.black54),
+                          .animate(
+                              effects: [FadeEffect(duration: 1.0.seconds)])))
+              : null,
+          backgroundColor: ColorHex.kBackgroundChat.HexToColor(),
+          appBar: buildAppBar(context, state),
+          body: NotificationListener<UserScrollNotification>(
+              onNotification: (notification) {
+                if (notification.direction == ScrollDirection.forward) {
+                  setState(() {
+                    onScrollController = false;
+                  });
+                } else if (notification.direction == ScrollDirection.reverse) {
+                  setState(() {
+                    onScrollController = true;
+                  });
+                }
+                return true;
+              },
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                        child: Stack(
+                      children: [
+                        ListView(
+                            reverse: true,
+                            physics: const BouncingScrollPhysics(),
+                            controller: scrollController,
+                            children: [
+                              Container(
+                                  padding: const EdgeInsets.only(
+                                    left: 10.0,
+                                  ),
+                                  child: state.typing == false
+                                      ? null
+                                      : Stack(children: [
+                                          const TypingIndicator(
+                                              showIndicator: true),
+                                          Positioned(
+                                              top: 30.0,
+                                              left: 15.0,
+                                              child: Text(
+                                                  '${state.fullname} is typing...',
+                                                  style: const TextStyle(
+                                                      fontSize: 9.0,
+                                                      color: Colors.green,
+                                                      fontStyle:
+                                                          FontStyle.italic),
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis))
+                                        ])),
+                              for (var data in state.newListen)
+                                MessageView(
+                                  chat: data,
+                                  datetime: data.datecreate.toString(),
+                                  idKey: widget.idKey,
+                                  id: state.chatContact.id,
                                 ),
-                              )
-                      ]),
-                  if (state.newMess == true &&
-                      (state.newListen.first.replyby !=
-                          dataUser.data_user.agent_id))
-                    Align(
-                        alignment: Alignment.bottomCenter,
+                              for (var item in messageChat) ...[
+                                for (var chatView in item.data)
+                                  MessageView(
+                                      chat: chatView,
+                                      datetime:
+                                          item.data.first.datecreate.toString(),
+                                      idKey: widget.idKey,
+                                      id: state.chatContact.id),
+                                // Container(
+                                //   margin: const EdgeInsets.only(right: 12),
+                                //   alignment: Alignment.centerRight,
+                                //   child: Text(
+                                //     (item.first.name ?? ''),
+                                //     style: const TextStyle(
+                                //         fontSize: 13, fontWeight: FontWeight.bold),
+                                //   ),
+                                // ),
+                                // Align(
+                                //   alignment: Alignment.center,
+                                //   child: item.data.isNotEmpty
+                                //       ? Text(
+                                //           '${DateCommon.dateTime(item.data.first.datecreate)}',
+                                //           style: const TextStyle(fontSize: 10),
+                                //         )
+                                //       : const Text(''),
+                                // ),
+                              ],
+                              (state.canLoadmore == true)
+                                  ? Center(
+                                      child: Container(
+                                      margin: const EdgeInsets.symmetric(
+                                          vertical: 5.0),
+                                      width: 20.0,
+                                      height: 20.0,
+                                      child: const CircularProgressIndicator(
+                                        color: kThemeApp,
+                                      ),
+                                    ))
+                                  : Container(
+                                      alignment: Alignment.center,
+                                      margin: const EdgeInsets.symmetric(
+                                          vertical: 8.0),
+                                      child: const Text('No more chat to load ',
+                                          style: TextStyle(
+                                              fontStyle: FontStyle.italic,
+                                              fontSize: 14.0,
+                                              color: Colors.black54)))
+                            ]),
+                        if (state.newMess == true &&
+                            (state.newListen.first.replyby !=
+                                dataUser.data_user.agent_id))
+                          Align(
+                              alignment: Alignment.bottomCenter,
+                              child: Container(
+                                  margin: const EdgeInsets.only(bottom: 6.0),
+                                  decoration: const BoxDecoration(
+                                      color: Colors.black45,
+                                      borderRadius: BorderRadius.all(
+                                          Radius.circular(20))),
+                                  child: const Padding(
+                                      padding: EdgeInsets.symmetric(
+                                          vertical: 2.0, horizontal: 6.0),
+                                      child: Text('New message',
+                                          style: TextStyle(
+                                              fontSize: 15.0,
+                                              color: Colors.white,
+                                              fontStyle: FontStyle.italic),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis))))
+                      ],
+                    )),
+                    BlocProvider.value(
+                        value: _cubit,
                         child: Container(
-                          margin: const EdgeInsets.only(bottom: 6.0),
-                          decoration: const BoxDecoration(
-                              color: Colors.black45,
-                              borderRadius:
-                                  BorderRadius.all(Radius.circular(20))),
-                          child: const Padding(
-                            padding: EdgeInsets.symmetric(
-                                vertical: 2.0, horizontal: 6.0),
-                            child: Text(
-                              'New message',
-                              style: TextStyle(
-                                  fontSize: 15.0,
-                                  color: Colors.white,
-                                  fontStyle: FontStyle.italic),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ))
-                ],
-              )),
-              BlocProvider.value(
-                value: _cubit,
-                child: Container(
-                  color: Colors.white,
-                  padding: const EdgeInsets.only(bottom: 30),
-                  child: ChatTextInput(
-                    onChatSubmitted: (value) {
-                      print('submit on chat page');
-                      print(value);
-                      if (value != null && value.isNotEmpty) {
-                        _cubit.sendMessage(widget.chats, value);
-                      }
-                    },
-                    chats: widget.chats,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
+                            color: Colors.white,
+                            padding: const EdgeInsets.only(bottom: 30),
+                            child: ChatTextInput(
+                                onChatSubmitted: (value) {
+                                  print('submit on chat page');
+                                  print(value);
+                                  if (value != null && value.isNotEmpty) {
+                                    _cubit.sendMessage(widget.chats, value);
+                                  }
+                                },
+                                chats: widget.chats)))
+                  ])));
     });
   }
 
@@ -603,8 +582,8 @@ class ChatPageChild extends State<ChatPage> {
               ),
               onPressed: (context) {
                 Navigator.of(context).pop();
-                MifoneService.instance
-                    .makeCall(phone: widget.chats.phone); // 0768673001 // 0938790617
+                MifoneService.instance.makeCall(
+                    phone: widget.chats.phone); // 0768673001 // 0938790617
                 // Navigator.push(
                 //     context,
                 //     CupertinoPageRoute(
@@ -617,166 +596,12 @@ class ChatPageChild extends State<ChatPage> {
       );
     }
   }
-
-  // customSnackBar(BuildContext context) {
-  //   showAdaptiveActionSheet(
-  //     context: context,
-  //     title: const Text(
-  //       'Would you like to call the number',
-  //       textAlign: TextAlign.center,
-  //       style: TextStyle(fontSize: 16.0, color: Colors.black),
-  //     ),
-  //     androidBorderRadius: 30,
-  //     actions: <BottomSheetAction>[
-  //       BottomSheetAction(
-  //           title: Text(
-  //             widget.chats.phone,
-  //             style: const TextStyle(color: Colors.blue),
-  //           ),
-  //           onPressed: (context) {
-  //             Navigator.of(context).pop();
-  //             if (MifoneService.instance
-  //                     .getStateRegistered()
-  //                     .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-  //                 MifoneService.instance
-  //                     .getStateRegistered()
-  //                     .contains("RegistrationStateEnum.NONE") ||
-  //                 MifoneService.instance
-  //                     .getStateRegistered()
-  //                     .contains("RegistrationStateEnum.UNREGISTERED")) {
-  //               Fluttertoast.showToast(
-  //                 msg: "User is not logged in connection!",
-  //                 toastLength: Toast.LENGTH_SHORT,
-  //                 gravity: ToastGravity.BOTTOM,
-  //                 timeInSecForIosWeb: 1,
-  //                 backgroundColor: const Color.fromARGB(255, 109, 109, 109),
-  //                 textColor: Colors.white,
-  //                 fontSize: 16.0,
-  //               );
-  //             } else if (MifoneService.instance
-  //                     .getStateRegistered()
-  //                 .contains("RegistrationStateEnum.REGISTERED")) {
-  //               MifoneService.instance
-  //                   .makeCall(phone: widget.chats.phone); // 0768673001 // 0938790617
-  //               // Navigator.push(
-  //               //     context,
-  //               //     CupertinoPageRoute(
-  //               //       builder: (context) =>
-  //               //           CallScreenWidget(widget.chats.phone),
-  //               //     ));
-  //             }
-  //             // MifoneSdkFlutter.instance
-  //             //     .makeCall("0938790617"); // 0768673001 // 0938790617
-  //             // Navigator.push(
-  //             //     context,
-  //             //     CupertinoPageRoute(
-  //             //       builder: (context) => CallScreenWidget("0938790617"),
-  //             //     ));
-  //           }),
-  //     ],
-  //     cancelAction: CancelAction(
-  //         title: const Text(
-  //             'Cancel')), // onPressed parameter is optional by default will dismiss the ActionSheet
-  //   );
-  // }
-
-  _buildActionPriority(BuildContext context, dynamic txt, Widget widget) {
-    return showGeneralDialog(
-        context: context,
-        barrierDismissible: true,
-        barrierLabel:
-            MaterialLocalizations.of(context).modalBarrierDismissLabel,
-        barrierColor: Colors.black45,
-        transitionDuration: const Duration(milliseconds: 200),
-        pageBuilder: (BuildContext buildContext, Animation animation,
-            Animation secondaryAnimation) {
-          return Center(
-            child: Container(
-                alignment: Alignment.center,
-                width: MediaQuery.of(context).size.width - 40,
-                height: MediaQuery.of(context).size.width -
-                    MediaQuery.of(context).size.width * 0.4,
-                decoration: const BoxDecoration(
-                  borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                  color: kF4F4F4,
-                ),
-                child: DefaultTextStyle(
-                    style: const TextStyle(color: Colors.black),
-                    child: Column(
-                      children: [
-                        Align(
-                          alignment: Alignment.center,
-                          child: Container(
-                            child: Text(txt,
-                                style: const TextStyle(
-                                    fontSize: 20.0,
-                                    fontWeight: FontWeight.w600)),
-                            padding:
-                                const EdgeInsets.only(top: 30.0, bottom: 15.0),
-                          ),
-                        ),
-                        const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 20.0),
-                          //child: Divider(color: Colors.black),
-                        ),
-                        widget
-                      ],
-                    ))),
-          );
-        });
-  }
-
-  _buildItemPriority(
-      BuildContext context, List<dynamic> status, dynamic color) {
-    return Expanded(
-        child: Padding(
-      padding: const EdgeInsets.only(bottom: 15.0),
-      child: ListView.builder(
-          padding: EdgeInsets.zero,
-          itemBuilder: (context, index) {
-            return GestureDetector(
-              onTap: () {
-                print(
-                    "============================================================================");
-                print(index);
-                setState(() {
-                  _selectedPriority = status[index].toString();
-                });
-                Navigator.pop(context);
-              },
-              child: Container(
-                  color: Colors.white,
-                  margin: const EdgeInsets.symmetric(
-                      horizontal: 20.0, vertical: 5.0),
-                  padding: const EdgeInsets.all(10.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        status[index].toString(),
-                        style: const TextStyle(fontSize: 15.0),
-                      ),
-                      Container(
-                        color: color[index],
-                        height: 20.0,
-                        width: 20.0,
-                      )
-                    ],
-                  )),
-            );
-          },
-          itemCount: status.length,
-          shrinkWrap: true),
-    ));
-  }
 }
 
 final ButtonStyle raisedButtonStyle = ElevatedButton.styleFrom(
-  foregroundColor: Colors.black87,
-  primary: const Color.fromARGB(255, 11, 147, 115),
-  minimumSize: const Size(88, 36),
-  padding: const EdgeInsets.symmetric(horizontal: 16),
-  shape: const RoundedRectangleBorder(
-    borderRadius: BorderRadius.all(Radius.circular(2)),
-  ),
-);
+    foregroundColor: Colors.black87,
+    primary: const Color.fromARGB(255, 11, 147, 115),
+    minimumSize: const Size(88, 36),
+    padding: const EdgeInsets.symmetric(horizontal: 16),
+    shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(2))));

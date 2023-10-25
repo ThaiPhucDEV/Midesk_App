@@ -248,9 +248,13 @@ void showMyDialog({String message = ''}) {
   }
 }
 
-void routerCallScreen({required MiFoneHelper helper ,required Call currentCall}) {
+void routerCallScreen(
+    {required MiFoneHelper helper, required Call currentCall}) {
   if (locator<NavigationService>().navigatorKey.currentContext != null) {
-    Navigator.push(locator<NavigationService>().navigatorKey.currentContext!,
-        MaterialPageRoute(builder: (context) => CallScreenWidget(helper, currentCall, "INCOMING")));
+    Navigator.push(
+        locator<NavigationService>().navigatorKey.currentContext!,
+        MaterialPageRoute(
+            builder: (context) =>
+                CallScreenWidget(helper, currentCall, "INCOMING")));
   }
 }
