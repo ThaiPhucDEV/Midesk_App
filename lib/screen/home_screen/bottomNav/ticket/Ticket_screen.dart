@@ -915,20 +915,17 @@ class TicketScreenState extends State<TicketScreen> {
                                                     contentSystem: item
                                                         .getTicketsComment
                                                         .contentSystem,
-                                                    datecreate: item.datecreate,
-                                                    longPress: () {
-                                                      print(
-                                                          'long press ticket  ');
-                                                    }),
+                                                    datecreate: item.datecreate
+                                                  )
                                               );
                                             },
                                             shrinkWrap: true,
                                             itemCount: state.tickets.length + 1,
                                           )
-                                        : EmptyDataWidget(title: 'Empty list!'),
+                                        : EmptyDataWidget(title: 'Empty list!')
                                   )
-                                ],
-                              ),
+                                ]
+                              )
                             );
                           }
                           return const Center(

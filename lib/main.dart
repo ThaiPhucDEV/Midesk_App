@@ -138,85 +138,75 @@ class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
-      providers: [
-        BlocProvider<TicketsCubit>(
-            create: (context) => TicketsCubit(ticketRepo, socketChat),
-            child: TicketScreen(scrollController: scrollController)),
-        BlocProvider<ShowhidebottomCubit>(
-            create: (context) => ShowhidebottomCubit(),
-            child: TicketScreen(scrollController: scrollController)),
-        BlocProvider<TicketDetailCubit>(
-            create: (context) => TicketDetailCubit(
-                ticketRepo, seemoreRepo, socketTicket, socketChat),
-            child: TicketScreen(scrollController: scrollController)),
-        BlocProvider<ChatCubit>(
-            create: (context) => ChatCubit(SocketChat()), child: ChatsScreen()),
-        BlocProvider<ContactsCubit>(
-            create: (context) => ContactsCubit(customersRepo),
-            child: ContactScreen()),
-        BlocProvider<SettingCubit>(
-            create: (context) => SettingCubit(SettingRepo()),
-            child: ContactScreen()),
-        BlocProvider<NotificationCubit>(
-            create: (context) => NotificationCubit(notifiRepo, socketChat)),
-        BlocProvider<TicketNewCubit>(
-          create: (context) => TicketNewCubit(
-            ticketRepo: ticketRepo,
+        providers: [
+          BlocProvider<TicketsCubit>(
+              create: (context) => TicketsCubit(ticketRepo, socketChat),
+              child: TicketScreen(scrollController: scrollController)),
+          BlocProvider<ShowhidebottomCubit>(
+              create: (context) => ShowhidebottomCubit(),
+              child: TicketScreen(scrollController: scrollController)),
+          BlocProvider<TicketDetailCubit>(
+              create: (context) => TicketDetailCubit(
+                  ticketRepo, seemoreRepo, socketTicket, socketChat),
+              child: TicketScreen(scrollController: scrollController)),
+          BlocProvider<ChatCubit>(
+              create: (context) => ChatCubit(SocketChat()),
+              child: ChatsScreen()),
+          BlocProvider<ContactsCubit>(
+              create: (context) => ContactsCubit(customersRepo),
+              child: ContactScreen()),
+          BlocProvider<SettingCubit>(
+              create: (context) => SettingCubit(SettingRepo()),
+              child: ContactScreen()),
+          BlocProvider<NotificationCubit>(
+              create: (context) => NotificationCubit(notifiRepo, socketChat)),
+          BlocProvider<TicketNewCubit>(
+            create: (context) => TicketNewCubit(ticketRepo: ticketRepo),
+            child: ScreenNewTicket(newContact: const Contact.empty()),
           ),
-          child: ScreenNewTicket(newContact: const Contact.empty()),
-        ),
-        BlocProvider<TicketNewCubit>(
-          create: (context) => TicketNewCubit(
-            ticketRepo: ticketRepo,
-          ),
-          child: const HomeScreen(),
-        ),
-        BlocProvider<ChatCubit>(
-            create: (context) => ChatCubit(SocketChat()),
-            child: TicketScreen()),
-        BlocProvider<CloseChatCubit>(
-          create: (context) => CloseChatCubit(TicketRepository()),
-          child: ScreenCloseChat(),
-        ),
-        BlocProvider<ContactNewCubit>(
-          create: (context) => ContactNewCubit(customersRepo),
-          child: const ScreenNewContact(),
-        ),
-        BlocProvider<NotificationCubit>(
-          create: (context) => NotificationCubit(notifiRepo, socketChat),
-          child: const HomeScreen(),
-        ),
-      ],
-      child: MaterialApp(
-        navigatorObservers: [routeObserver],
-        onGenerateRoute: AppRoute().generateRoute,
-        debugShowCheckedModeBanner: false,
-        navigatorKey: locator<NavigationService>().navigatorKey,
-        theme: ThemeData(
-          fontFamily: 'Rubik',
-          primarySwatch: Colors.blueGrey,
-        ),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        locale: _locale,
-        home: BlocBuilder<AuthenticationBloc, AuthenticationState>(
-          builder: (context, state) {
-            switch (state.page) {
-              case AuthenticationPage.intro:
-                return IntroPage(
-                  userRepository: userRepository,
-                );
-              case AuthenticationPage.login:
-                return LoginScreen(
-                  userRepository: userRepository,
-                );
-              case AuthenticationPage.main:
-                return const HomeScreen();
-            }
-          },
-        ),
-      ),
-    );
+          BlocProvider<TicketNewCubit>(
+              create: (context) => TicketNewCubit(ticketRepo: ticketRepo),
+              child: const HomeScreen()),
+          BlocProvider<ChatCubit>(
+              create: (context) => ChatCubit(SocketChat()),
+              child: TicketScreen()),
+          BlocProvider<CloseChatCubit>(
+              create: (context) => CloseChatCubit(TicketRepository()),
+              child: ScreenCloseChat()),
+          BlocProvider<ContactNewCubit>(
+              create: (context) => ContactNewCubit(customersRepo),
+              child: const ScreenNewContact()),
+          BlocProvider<NotificationCubit>(
+              create: (context) => NotificationCubit(notifiRepo, socketChat),
+              child: const HomeScreen())
+        ],
+        child: MaterialApp(
+            navigatorObservers: [routeObserver],
+            onGenerateRoute: AppRoute().generateRoute,
+            debugShowCheckedModeBanner: false,
+            navigatorKey: locator<NavigationService>().navigatorKey,
+            theme: ThemeData(
+              fontFamily: 'Rubik',
+              primarySwatch: Colors.blueGrey,
+            ),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: _locale,
+            home: BlocBuilder<AuthenticationBloc, AuthenticationState>(
+                builder: (context, state) {
+              switch (state.page) {
+                case AuthenticationPage.intro:
+                  return IntroPage(
+                    userRepository: userRepository,
+                  );
+                case AuthenticationPage.login:
+                  return LoginScreen(
+                    userRepository: userRepository,
+                  );
+                case AuthenticationPage.main:
+                  return const HomeScreen();
+              }
+            })));
   }
 }
 

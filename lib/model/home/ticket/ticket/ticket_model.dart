@@ -1,5 +1,6 @@
 import 'tags.dart';
 import 'tickets.dart';
+import 'package:isar/isar.dart';
 
 class TicketDetails {
   final String message;
@@ -25,9 +26,10 @@ class TicketDetails {
   }
 }
 
+@collection
 class Ticketdetail {
   final int id;
-  final dynamic ticketId;
+  final String ticketId;
   final String title;
   final int eventId;
   final int priority;
@@ -105,7 +107,7 @@ class Ticketdetail {
     return Ticketdetail(
         id: json['id'] ?? -1,
         isDeleted: json['is_delete'] ?? -1,
-        ticketId: json['ticket_id'] ?? -1,
+        ticketId: json['ticket_id'] ?? "",
         title: json['title'] ?? "",
         eventId: json['event_id'] ?? -1,
         priority: json['priority'] ?? -1,
