@@ -9,6 +9,7 @@ import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
+import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../libs/widgets/advanced_search.dart';
 import '../../../libs/widgets/nested_menu_dialog.dart';
@@ -356,11 +357,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       emit(state.copyWith(ticketstatus: StatusDetail.loading));
     }
     // emit(state.copyWith(ticketstatus: StatusDetail.loading));
-    await ticketRepo
-        .fetchTicketDetail(id)
-        .then((value) => emit(
-            state.copyWith(ticketstatus: StatusDetail.success, ticket: value)))
-        .onError((String error, stackTrace) {
+    await ticketRepo.fetchTicketDetail(id).then((value) {
+      IsarService().saveTicketDetail(value);
+      emit(state.copyWith(ticketstatus: StatusDetail.success, ticket: value));
+    }).onError((String error, stackTrace) {
       emit(state.copyWith(ticketstatus: StatusDetail.failure, mess: error));
     });
   }

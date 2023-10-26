@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../model/chat/MessageDetail.dart';
 import '../../model/home/contacts/contact.dart';
 import '../../model/home/ticket/ticket/tags.dart';
+import '../../model/home/ticket/ticket/ticket_model.dart';
 import '../../utils/app_string.dart';
 
 // import '../../model/home/ticket/ticket/category.dart';
@@ -38,14 +39,37 @@ class IsarService<T> {
       await Isar.open([
         TicketsSchema,
         ChatMessageSchema,
-        // TagsSchema,
         BaseMessengerSchema,
-        DataSchema
+        DataSchema,
+        TicketdetailSchema
       ],
           // inspector: true,
           directory: dir.path);
     }
     return Future.value(Isar.getInstance());
+  }
+
+  Future saveTicketDetail(Ticketdetail ticket) async {
+    await openDB().then((isar) {
+      isar.writeTxnSync(() {
+        isar.ticketdetails.putSync(ticket);
+      });
+    });
+  }
+
+  Future getTicketDetail(int idTicket) async {
+    await openDB().then((isar) async {
+      var result = await isar.ticketdetails
+          .where()
+          .filter()
+          .idEqualTo(idTicket)
+          .findAll();
+      if (result.isNotEmpty) {
+        return result;
+      } else {
+        return const Ticketdetail.empty();
+      }
+    });
   }
 
   Future nofitiCloseChat(String idChats) async {
