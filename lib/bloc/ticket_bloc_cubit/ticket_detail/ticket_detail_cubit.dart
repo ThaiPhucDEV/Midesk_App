@@ -356,12 +356,28 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     if (refresh == true) {
       emit(state.copyWith(ticketstatus: StatusDetail.loading));
     }
+    if (state.checkLoad == true) {
+      await ticketRepo.fetchTicketDetail(id).then((value) {
+        IsarService().saveTicketDetail(value);
+        emit(state.copyWith(ticketstatus: StatusDetail.success, ticket: value));
+      }).onError((String error, stackTrace) {
+        emit(state.copyWith(ticketstatus: StatusDetail.failure, mess: error));
+      });
+    }
     // emit(state.copyWith(ticketstatus: StatusDetail.loading));
-    await ticketRepo.fetchTicketDetail(id).then((value) {
-      IsarService().saveTicketDetail(value);
-      emit(state.copyWith(ticketstatus: StatusDetail.success, ticket: value));
-    }).onError((String error, stackTrace) {
-      emit(state.copyWith(ticketstatus: StatusDetail.failure, mess: error));
+    IsarService().getTicketDetail(int.parse(id)).then((valueIsar) async {
+      if (valueIsar != const Ticketdetail.empty()) {
+        emit(state.copyWith(
+            ticketstatus: StatusDetail.success, ticket: valueIsar));
+      } else {
+        await ticketRepo.fetchTicketDetail(id).then((value) {
+          IsarService().saveTicketDetail(value);
+          emit(state.copyWith(
+              ticketstatus: StatusDetail.success, ticket: value));
+        }).onError((String error, stackTrace) {
+          emit(state.copyWith(ticketstatus: StatusDetail.failure, mess: error));
+        });
+      }
     });
   }
 
@@ -537,6 +553,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         .then((value) async {
       emit(state.copyWith(images: [], files: []));
       var data = await ticketRepo.fetchTicketDetail(idTicket.toString());
+      IsarService().saveTicketDetail(data);
       emit(state.copyWith(ticketstatus: StatusDetail.success, ticket: data));
     }).onError((String error, stackTrace) {
       emit(state.copyWith(ticketstatus: StatusDetail.failure, mess: error));

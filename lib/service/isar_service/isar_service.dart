@@ -57,14 +57,14 @@ class IsarService<T> {
     });
   }
 
-  Future getTicketDetail(int idTicket) async {
-    await openDB().then((isar) async {
+  Future<Ticketdetail> getTicketDetail(int idTicket) async {
+    return await openDB().then((isar) async {
       var result = await isar.ticketdetails
           .where()
           .filter()
           .idEqualTo(idTicket)
-          .findAll();
-      if (result.isNotEmpty) {
+          .findFirst();
+      if (result != null) {
         return result;
       } else {
         return const Ticketdetail.empty();

@@ -639,8 +639,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                     _cubit
                                                                         .removeSelectedCategories();
                                                                   }
-                                                                  handleOneTapCategory(
-                                                                      state);
+                                                                  handleOneTapCategory(state);
                                                                 }
                                                               }
                                                             : null,
@@ -710,21 +709,21 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                 overflow:
                                                                     TextOverflow
                                                                         .ellipsis,
-                                                                maxLines: 2,
-                                                              ),
+                                                                maxLines: 2
+                                                              )
                                                             ),
                                                             const SizedBox(
                                                                 width: 5),
                                                             const Icon(
                                                               Icons.edit,
                                                               color: k9E9E9E,
-                                                              size: 15,
+                                                              size: 15
                                                             )
-                                                          ],
-                                                        ),
+                                                          ]
+                                                        )
                                                       ),
                                                       const SizedBox(
-                                                        height: 22,
+                                                        height: 22
                                                       ),
                                                       Row(
                                                         mainAxisAlignment:
@@ -770,7 +769,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                               .toString()),
                                                                       icon:
                                                                           iconDangerous()))
-                                                            ],
+                                                            ]
                                                           ),
                                                           Row(
                                                             children: [
@@ -812,9 +811,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                             .priority
                                                                             .toString()),
                                                                     icon:
-                                                                        const SizedBox()),
+                                                                        const SizedBox())
                                                               )
-                                                            ],
+                                                            ]
                                                           ),
                                                           Row(
                                                             children: [
@@ -839,10 +838,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                           .channel
                                                                           .toString()),
                                                                   icon:
-                                                                      const SizedBox()),
-                                                            ],
-                                                          ),
-                                                        ],
+                                                                      const SizedBox())
+                                                            ]
+                                                          )
+                                                        ]
                                                       ),
                                                       const SizedBox(
                                                         height: 7,
@@ -863,7 +862,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                     fontSize:
                                                                         13,
                                                                     color:
-                                                                        k9E9E9E),
+                                                                        k9E9E9E)
                                                               ),
                                                               const SizedBox(
                                                                   height: 8),
@@ -901,9 +900,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                                         DialogAssignee().dialogAssigneeDetail(state: state, idTicket: widget.id.toString(), context: context, editingController: textSearchAssigneeController);
                                                                                       }
                                                                                     }
-                                                                                  : () {},
-                                                                            ),
-                                                                          ),
+                                                                                  : () {}
+                                                                            )
+                                                                          )
                                                                         )
                                                                       : Container(
                                                                           height:
@@ -917,12 +916,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                             onPressed:
                                                                                 () {
                                                                               DialogAssignee().dialogAssigneeDetail(idTicket: widget.id.toString(), state: state, context: context, editingController: textSearchAssigneeController);
-                                                                            },
-                                                                          ),
-                                                                        ),
-                                                                ],
+                                                                            }
+                                                                          )
+                                                                        )
+                                                                ]
                                                               )
-                                                            ],
+                                                            ]
                                                           ),
                                                           Padding(
                                                             padding:
@@ -941,7 +940,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                         textSeemore,
                                                                     fontWeight:
                                                                         FontWeight
-                                                                            .w500),
+                                                                            .w500)
                                                               ),
                                                               onTap: () {
                                                                 ArgSeemore argument = ArgSeemore(
@@ -991,16 +990,16 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
                                                                 //         // SeemoreScreen();
                                                                 //         ));
-                                                              },
-                                                            ),
+                                                              }
+                                                            )
                                                           )
-                                                        ],
+                                                        ]
                                                       ),
                                                       const SizedBox(height: 10)
-                                                    ],
-                                                  ),
-                                                ),
-                                              ]),
+                                                    ]
+                                                  )
+                                                )
+                                              ])
                                             ),
                                             if (state.ticket.getTicketsDetail
                                                 .isNotEmpty)

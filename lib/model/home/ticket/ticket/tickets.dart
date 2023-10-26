@@ -165,6 +165,20 @@ class FirstNotify {
   String toString() {
     return 'FirstNotify(id: $id, ticketId: $ticketId, view: $view, hasView: $hasView)';
   }
+
+  FirstNotify copyWith({
+    int? id,
+    int? ticketId,
+    String? view,
+    bool? hasView,
+  }) {
+    return FirstNotify(
+      id: id ?? this.id,
+      ticketId: ticketId ?? this.ticketId,
+      view: view ?? this.view,
+      hasView: hasView ?? this.hasView,
+    );
+  }
 }
 
 class TicketList {
@@ -303,26 +317,27 @@ class Tickets {
     return 'Tickets(id: $id,requester: $requesterInfo, ticketId: $ticketId, title: $title, priority: $priority, status: $status, assignAgent: $assignAgent, assignTeam: $assignTeam, channel: $channel, datecreate: $datecreate, dateupdate: $dateupdate, getTicketsComment: $getTicketsComment, getTicketContact: $getTicketContact)';
   }
 
-  Tickets copyWith({
-    Id? id,
-    String? type,
-    String? ticketId,
-    String? title,
-    int? priority,
-    String? status,
-    int? assignAgent,
-    int? assignTeam,
-    String? channel,
-    int? datecreate,
-    int? dateupdate,
-    int? isDeleted,
-    RequesterInfo? requesterInfo,
-    GetTicketsAssign? getTicketsAssign,
-    GetTicketsComment? getTicketsComment,
-    GetTicketContact? getTicketContact,
-  }) {
+  Tickets copyWith(
+      {Id? id,
+      String? type,
+      String? ticketId,
+      String? title,
+      int? priority,
+      String? status,
+      int? assignAgent,
+      int? assignTeam,
+      String? channel,
+      int? datecreate,
+      int? dateupdate,
+      int? isDeleted,
+      RequesterInfo? requesterInfo,
+      GetTicketsAssign? getTicketsAssign,
+      GetTicketsComment? getTicketsComment,
+      GetTicketContact? getTicketContact,
+      FirstNotify? first}) {
     return Tickets(
       id: id ?? this.id,
+      firstNotify: first ?? this.firstNotify,
       type: type ?? this.type,
       ticketId: ticketId ?? this.ticketId,
       title: title ?? this.title,
