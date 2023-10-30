@@ -102,10 +102,20 @@ class ChatPageChild extends State<ChatPage> {
         duration: const Duration(milliseconds: 1000), curve: Curves.easeInOut);
   }
 
+  loadingWidget() {
+    return Center(
+        child: Container(
+            margin: const EdgeInsets.symmetric(vertical: 5.0),
+            width: 20.0,
+            height: 20.0,
+            child: const CircularProgressIndicator(color: kThemeApp)));
+  }
+
   _buildBody(BuildContext ctt) {
     var dataUser = User.fromJson(userMap);
     return BlocBuilder<ChatPageCubit, ChatsPageState>(
         builder: (context, state) {
+      String timeCreate = DateTime.now().millisecondsSinceEpoch.toString();
       if (state.status == Status.loading) {
         return Scaffold(
             appBar: AppBar(
@@ -178,6 +188,7 @@ class ChatPageChild extends State<ChatPage> {
                             physics: const BouncingScrollPhysics(),
                             controller: scrollController,
                             children: [
+                              if (state.loadChatCheckTime) loadingWidget(),
                               Container(
                                   padding: const EdgeInsets.only(
                                     left: 10.0,
@@ -201,6 +212,53 @@ class ChatPageChild extends State<ChatPage> {
                                                   overflow:
                                                       TextOverflow.ellipsis))
                                         ])),
+                              if (state.isSended)
+                                Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      MessageView(
+                                          chat: BaseMessenger().copyWith(
+                                              message: state.content,
+                                              reply: 1,
+                                              name:
+                                                  dataUser.data_user.fullname),
+                                          datetime: timeCreate,
+                                          idKey: widget.idKey,
+                                          id: state.chatContact.id),
+                                      Padding(
+                                          padding: const EdgeInsets.only(
+                                              bottom: 5.0, right: 20.0),
+                                          child: Container(
+                                              alignment: Alignment.centerRight,
+                                              child: Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  children: [
+                                                    const SizedBox(),
+                                                    Container(
+                                                        decoration: const BoxDecoration(
+                                                            color: kC3C3C3,
+                                                            borderRadius:
+                                                                BorderRadius.all(
+                                                                    Radius.circular(
+                                                                        12.0))),
+                                                        child: const Padding(
+                                                            padding: EdgeInsets
+                                                                .symmetric(
+                                                                    vertical:
+                                                                        4.0,
+                                                                    horizontal:
+                                                                        6.0),
+                                                            child: Text(
+                                                                'Sending...',
+                                                                style: TextStyle(
+                                                                    color: Colors
+                                                                        .white,
+                                                                    fontSize:
+                                                                        12.0))))
+                                                  ])))
+                                    ]),
                               for (var data in state.newListen)
                                 MessageView(
                                   chat: data,
@@ -236,16 +294,7 @@ class ChatPageChild extends State<ChatPage> {
                                 // ),
                               ],
                               (state.canLoadmore == true)
-                                  ? Center(
-                                      child: Container(
-                                      margin: const EdgeInsets.symmetric(
-                                          vertical: 5.0),
-                                      width: 20.0,
-                                      height: 20.0,
-                                      child: const CircularProgressIndicator(
-                                        color: kThemeApp,
-                                      ),
-                                    ))
+                                  ? loadingWidget()
                                   : Container(
                                       alignment: Alignment.center,
                                       margin: const EdgeInsets.symmetric(
@@ -276,7 +325,7 @@ class ChatPageChild extends State<ChatPage> {
                                               color: Colors.white,
                                               fontStyle: FontStyle.italic),
                                           maxLines: 1,
-                                          overflow: TextOverflow.ellipsis))))
+                                          overflow: TextOverflow.ellipsis)))),
                       ],
                     )),
                     BlocProvider.value(

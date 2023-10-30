@@ -49,6 +49,19 @@ class IsarService<T> {
     return Future.value(Isar.getInstance());
   }
 
+  Future<List<Tickets>> getTicketFilter(int data) async {
+    List<Tickets> data2 = [];
+    await openDB().then((value) async {
+      data2 = await value.tickets
+          .where()
+          .filter()
+          .assignAgentEqualTo(1034)
+          .assignTeamEqualTo(data)
+          .findAll();
+    });
+    return data2;
+  }
+
   Future saveTicketDetail(Ticketdetail ticket) async {
     await openDB().then((isar) {
       isar.writeTxnSync(() {

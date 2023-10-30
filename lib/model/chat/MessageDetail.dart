@@ -66,24 +66,23 @@ class BaseMessenger {
       this.keyId = '',
       this.userId = 0,
       this.createdBy = ''});
-  BaseMessenger({
-    required this.id,
-    required this.idKey,
-    required this.avatar,
-    required this.reply,
-    required this.replyby,
-    required this.datecreate,
-    required this.item,
-    required this.channel,
-    required this.message,
-    required this.groupid,
-    required this.sender,
-    required this.name,
-    required this.pageId,
-    required this.keyId,
-    required this.userId,
-    required this.createdBy,
-  });
+  BaseMessenger(
+      {this.channel = '',
+      this.message = '',
+      this.item = '',
+      this.avatar = '',
+      this.datecreate = 0,
+      this.idKey = '',
+      this.groupid = 0,
+      this.reply = 0,
+      this.replyby = 0,
+      this.id = 0,
+      this.name = '',
+      this.pageId = '',
+      this.sender = '',
+      this.keyId = '',
+      this.userId = 0,
+      this.createdBy = ''});
 
   factory BaseMessenger.fromJson(dynamic json) {
     if (json['channel'] == 'zalo') {
@@ -95,7 +94,45 @@ class BaseMessenger {
 
   @override
   String toString() {
-    return 'BaseMessenger(channel: $channel, avatar: $avatar, message: $message, groupid: $groupid, pageId: $pageId, keyId: $keyId, idKey: $idKey, userId: $userId, createdBy: $createdBy, id: $id, reply: $reply, replyby: $replyby, name: $name, item: $item, datecreate: $datecreate, sender: $sender)';
+    return 'BaseMessenger(channel: $channel, message: $message, groupid: $groupid, pageId: $pageId, keyId: $keyId, idKey: $idKey, userId: $userId, createdBy: $createdBy, id: $id, reply: $reply, replyby: $replyby, name: $name, item: $item, datecreate: $datecreate, avatar: $avatar, sender: $sender)';
+  }
+
+  BaseMessenger copyWith({
+    String? channel,
+    String? message,
+    int? groupid,
+    String? pageId,
+    String? keyId,
+    String? idKey,
+    int? userId,
+    String? createdBy,
+    Id? id,
+    int? reply,
+    int? replyby,
+    String? name,
+    String? item,
+    int? datecreate,
+    String? avatar,
+    String? sender,
+  }) {
+    return BaseMessenger(
+      channel: channel ?? this.channel,
+      message: message ?? this.message,
+      groupid: groupid ?? this.groupid,
+      pageId: pageId ?? this.pageId,
+      keyId: keyId ?? this.keyId,
+      idKey: idKey ?? this.idKey,
+      userId: userId ?? this.userId,
+      createdBy: createdBy ?? this.createdBy,
+      id: id ?? this.id,
+      reply: reply ?? this.reply,
+      replyby: replyby ?? this.replyby,
+      name: name ?? this.name,
+      item: item ?? this.item,
+      datecreate: datecreate ?? this.datecreate,
+      avatar: avatar ?? this.avatar,
+      sender: sender ?? this.sender,
+    );
   }
 }
 

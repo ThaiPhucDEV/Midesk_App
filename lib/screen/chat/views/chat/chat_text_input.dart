@@ -11,13 +11,9 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/network/rest_api.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
-import '../../../../libs/src_action_sheets/bottom_sheet_action.dart';
-import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
 import 'package:flutter/cupertino.dart';
-import '../../../../libs/src_action_sheets/cancel_action.dart';
 import '../../../../model/chat/ChatMessage.dart';
 import '../../../../model/chat/QuickChat.dart';
-import '../../../../model/chat/Typing.dart';
 
 import 'package:path/path.dart' as p;
 
@@ -284,7 +280,7 @@ class _InputMessage extends State<ChatTextInput> {
                           },
                           maxLines: 6,
                           minLines: 1,
-                          decoration: InputDecoration(
+                          decoration: const InputDecoration(
                             hintText: 'Send a message..',
                             border: InputBorder.none,
                             // prefixIcon: InkWell(
@@ -321,7 +317,7 @@ class _InputMessage extends State<ChatTextInput> {
                             // sendMessage();
                           },
                           onChanged: (text) {
-                            // cubit.onTextChanged(text);
+                            cubit.changeContent(text);
                           },
                           textCapitalization: TextCapitalization.sentences,
                         ),
@@ -347,8 +343,9 @@ class _InputMessage extends State<ChatTextInput> {
                             color: Theme.of(context).primaryColor,
                             onPressed: () {
                               // socket?.sendMessage(widget.chats, textController.text);
-                              if (textController.text.isNotEmpty)
+                              if (textController.text.isNotEmpty) {
                                 widget.onChatSubmitted(textController.text);
+                              }
 
                               textController.text = '';
                               focusNode.requestFocus();

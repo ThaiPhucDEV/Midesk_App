@@ -280,8 +280,8 @@ class TextMessage extends StatelessWidget {
             content,
             style: const TextStyle(color: Colors.black),
           ),
-          SizedBox(height: 8.0),
-          Text('${DateCommon.dateTime(int.parse(datetime))}',
+          const SizedBox(height: 8.0),
+          Text(DateCommon.convertTimeStampToDMHM(int.parse(datetime)),
               style: const TextStyle(fontSize: 10))
         ],
       );

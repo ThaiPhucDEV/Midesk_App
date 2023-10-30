@@ -368,7 +368,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     PreferenceUtils.setBool('showPin', true);
   }
 
-  Future initial(int id) async {
+  Future initData(int id) async {
     // await getDataFromLocal();
     int count = 1;
     print('Check lan thu ${count++} nhan bik lan quay lai man hinh');
