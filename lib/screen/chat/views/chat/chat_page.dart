@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:animated_text_kit/animated_text_kit.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -146,7 +147,7 @@ class ChatPageChild extends State<ChatPage> {
       return Scaffold(
           floatingActionButton: onScrollController
               ? Padding(
-                  padding: const EdgeInsets.only(bottom: 50),
+                  padding: const EdgeInsets.only(bottom: 80.0),
                   child: SizedBox(
                       height: 50,
                       width: 50,
@@ -155,10 +156,7 @@ class ChatPageChild extends State<ChatPage> {
                               onPressed: () {
                                 _onScrollHiden();
                               },
-                              child: const Icon(
-                                Icons.arrow_downward,
-                                size: 16,
-                              ))
+                              child: const Icon(Icons.arrow_downward, size: 16))
                           .animate(
                               effects: [FadeEffect(duration: 1.0.seconds)])))
               : null,
@@ -243,20 +241,22 @@ class ChatPageChild extends State<ChatPage> {
                                                                 BorderRadius.all(
                                                                     Radius.circular(
                                                                         12.0))),
-                                                        child: const Padding(
-                                                            padding: EdgeInsets
-                                                                .symmetric(
+                                                        child: Padding(
+                                                            padding:
+                                                                const EdgeInsets
+                                                                        .symmetric(
                                                                     vertical:
                                                                         4.0,
                                                                     horizontal:
                                                                         6.0),
-                                                            child: Text(
-                                                                'Sending...',
-                                                                style: TextStyle(
-                                                                    color: Colors
-                                                                        .white,
-                                                                    fontSize:
-                                                                        12.0))))
+                                                            child: AnimatedTextKit(
+                                                                animatedTexts: [
+                                                                  TyperAnimatedText(
+                                                                      'Sending...',
+                                                                      textStyle:
+                                                                          const TextStyle(
+                                                                              fontSize: 10.0))
+                                                                ])))
                                                   ])))
                                     ]),
                               for (var data in state.newListen)

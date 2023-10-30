@@ -99,14 +99,14 @@ class MessageView extends StatelessWidget {
                                 buildContentMessage(
                                     chat, isSendByUser, id, datetime),
                                 // if (!isSendByUser)
-                                Container(
-                                  padding: const EdgeInsets.only(left: 8),
-                                  child: const CircleAvatar(
-                                    radius: 14.0,
-                                    backgroundImage: AssetImage(
-                                        "assets/images/userunknow.png"),
-                                  ),
-                                ),
+                                // Container(
+                                //   padding: const EdgeInsets.only(left: 8),
+                                //   child: const CircleAvatar(
+                                //     radius: 14.0,
+                                //     backgroundImage: AssetImage(
+                                //         "assets/images/userunknow.png"),
+                                //   ),
+                                // ),
                               ],
                             ),
                       const SizedBox(height: 4),

@@ -67,6 +67,7 @@ class _ItemTicketState extends State<ItemTicket>
   void initState() {
     super.initState();
   }
+
   var delete = "Your browser does not support the audio element";
   String _parseHtmlString(String htmlString) {
     var document = parse(htmlString.replaceAll(delete, ""));
@@ -305,7 +306,8 @@ class _ItemTicketState extends State<ItemTicket>
                                             children: [
                                               Expanded(
                                                   flex: 6,
-                                                  child: (widget.content.isEmpty||
+                                                  child: (widget.content
+                                                              .isEmpty ||
                                                           widget.content == "")
                                                       ? Text(
                                                           _parseHtmlString(widget

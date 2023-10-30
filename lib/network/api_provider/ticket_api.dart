@@ -236,7 +236,7 @@ class TicketAPI {
         url = 'v2/pending/ticket';
         if (!isFilterAdvance) params.addAll(params2);
         break;
-      case TicketsFilter.processed:
+      case TicketsFilter.ticketSolved:
         params2 = {
           'order_by': 'id:desc,groupid:desc',
           'field': 'tag',

@@ -16,12 +16,12 @@ import '../../utils/app_string.dart';
 // import '../../model/home/ticket/ticket/category.dart';
 
 class IsarService<T> {
-  //case1
-  // late Future<Isar> db;
-  // IsarService() {
-  //   db = openDB();
-  // }
-  // late final Isar isar;
+  // case1
+  late Future<Isar> db;
+  IsarService() {
+    db = openDB();
+  }
+  late final Isar isar;
 
   //case2
   //singleton
@@ -49,17 +49,80 @@ class IsarService<T> {
     return Future.value(Isar.getInstance());
   }
 
-  Future<List<Tickets>> getTicketFilter(int data) async {
-    List<Tickets> data2 = [];
+  Future<List<Tickets>> getTicketFilter(
+      int idUser, int index, List<int> idAssignTeam) async {
+    List<Tickets> newData = [];
     await openDB().then((value) async {
-      data2 = await value.tickets
-          .where()
-          .filter()
-          .assignAgentEqualTo(1034)
-          .assignTeamEqualTo(data)
-          .findAll();
+      switch (index) {
+        case 0:
+          newData = await value.tickets
+              .where()
+              .filter()
+              .assignAgentEqualTo(idUser)
+              .sortByDatecreateDesc()
+              .findAll();
+          break;
+        case 1:
+          for (int i in idAssignTeam) {
+            newData = await value.tickets
+                .where()
+                .filter()
+                .assignTeamEqualTo(i)
+                .or()
+                .statusContains('New')
+                .or()
+                .statusContains('Pending')
+                .or()
+                .statusContains('Open')
+                .or()
+                .assignTeamEqualTo(0)
+                .not()
+                .statusEqualTo('Solved')
+
+                // .assignAgentEqualTo(idUser)
+                .sortByDatecreateDesc()
+                .findAll();
+          }
+        case 2:
+          newData = await value.tickets
+              .where()
+              .filter()
+              .assignAgentEqualTo(0)
+              .and()
+              .assignTeamEqualTo(0)
+              .sortByDatecreateDesc()
+              .findAll();
+          break;
+        case 3: //(WHERE groupid = 2 AND assignt_team IN (team_id) AND (status like pending) )
+          for (var i in idAssignTeam) {
+            newData = await value.tickets
+                .where()
+                .filter()
+                // .assignTeamEqualTo(i)
+                // .and()
+                .statusEqualTo('Pending')
+                .sortByDatecreateDesc()
+                .findAll();
+          }
+          break;
+        case 4:
+//(WHERE groupid = 2 AND assignt_team IN (team_id) AND (status like solved) )
+          // for (int i in idAssignTeam) {
+          newData = await value.tickets
+              .where()
+              .filter()
+              // .assignTeamEqualTo(0)
+              // .or()
+              // .assignTeamEqualTo(i)
+              // .or()
+              .statusContains('Solved')
+              .sortByDatecreateDesc()
+              .findAll();
+          // }
+          break;
+      }
     });
-    return data2;
+    return newData;
   }
 
   Future saveTicketDetail(Ticketdetail ticket) async {

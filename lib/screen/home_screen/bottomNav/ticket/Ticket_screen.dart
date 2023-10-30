@@ -294,7 +294,7 @@ class TicketScreenState extends State<TicketScreen> {
             filters = TicketsFilter.unresolvedDepartment;
             break;
           case 2:
-            filters = TicketsFilter.processed;
+            filters = TicketsFilter.ticketSolved;
             break;
           case 3:
             filters = TicketsFilter.unassigned;
@@ -430,7 +430,7 @@ class TicketScreenState extends State<TicketScreen> {
                                     _cubit.solvedCount,
                                     2,
                                     TicketsCubit.valueFilterSelected ==
-                                        TicketsFilter.processed),
+                                        TicketsFilter.ticketSolved),
                                 buildCountAction(
                                     "Unassigned",
                                     'assets/icon/ticket_not_assign.svg',
