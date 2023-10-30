@@ -356,7 +356,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     if (refresh == true) {
       emit(state.copyWith(ticketstatus: StatusDetail.loading));
     }
-    if (state.checkLoad == true) {
+    if (state.checkLoad == true || refresh == false) {
       await ticketRepo.fetchTicketDetail(id).then((value) {
         IsarService().saveTicketDetail(value);
         emit(state.copyWith(ticketstatus: StatusDetail.success, ticket: value));
