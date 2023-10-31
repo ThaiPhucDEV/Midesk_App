@@ -51,11 +51,11 @@ class IsarService<T> {
 
   Future<List<Tickets>> getTicketFilter(
       int idUser, int index, List<int> idAssignTeam) async {
-    List<Tickets> newData = [];
+    List<Tickets> tickets = [];
     await openDB().then((value) async {
       switch (index) {
         case 0:
-          newData = await value.tickets
+          tickets = await value.tickets
               .where()
               .filter()
               .assignAgentEqualTo(idUser)
@@ -63,28 +63,23 @@ class IsarService<T> {
               .findAll();
           break;
         case 1:
-          for (int i in idAssignTeam) {
-            newData = await value.tickets
+          for (var i in idAssignTeam) {
+            tickets = await value.tickets
                 .where()
                 .filter()
                 .assignTeamEqualTo(i)
                 .or()
-                .statusContains('New')
-                .or()
-                .statusContains('Pending')
-                .or()
-                .statusContains('Open')
-                .or()
                 .assignTeamEqualTo(0)
+                .or()
+                .assignAgentEqualTo(idUser)
                 .not()
-                .statusEqualTo('Solved')
-
-                // .assignAgentEqualTo(idUser)
+                .statusContains('Solved')
                 .sortByDatecreateDesc()
                 .findAll();
           }
+          break;
         case 2:
-          newData = await value.tickets
+          tickets = await value.tickets
               .where()
               .filter()
               .assignAgentEqualTo(0)
@@ -93,36 +88,41 @@ class IsarService<T> {
               .sortByDatecreateDesc()
               .findAll();
           break;
-        case 3: //(WHERE groupid = 2 AND assignt_team IN (team_id) AND (status like pending) )
-          for (var i in idAssignTeam) {
-            newData = await value.tickets
-                .where()
-                .filter()
-                // .assignTeamEqualTo(i)
-                // .and()
-                .statusEqualTo('Pending')
-                .sortByDatecreateDesc()
-                .findAll();
-          }
-          break;
-        case 4:
-//(WHERE groupid = 2 AND assignt_team IN (team_id) AND (status like solved) )
-          // for (int i in idAssignTeam) {
-          newData = await value.tickets
+        case 3:
+          await value.tickets
               .where()
               .filter()
-              // .assignTeamEqualTo(0)
-              // .or()
-              // .assignTeamEqualTo(i)
-              // .or()
+              .statusEqualTo('Pending')
+              .sortByDatecreateDesc()
+              .findAll();
+          break;
+        case 4:
+          tickets = await value.tickets
+              .where()
+              .filter()
               .statusContains('Solved')
               .sortByDatecreateDesc()
               .findAll();
-          // }
+          break;
+        case 7:
+          tickets = await value.tickets
+              .where()
+              .filter()
+              .statusContains('Closed')
+              .sortByDateupdateDesc()
+              .findAll();
+          break;
+        case 8:
+          tickets = await value.tickets
+              .where()
+              .filter()
+              .isDeletedEqualTo(1)
+              .sortByDateupdateDesc()
+              .findAll();
           break;
       }
     });
-    return newData;
+    return tickets;
   }
 
   Future saveTicketDetail(Ticketdetail ticket) async {
@@ -471,8 +471,6 @@ class IsarService<T> {
     });
   }
 }
-
-
 
 //   Future<void> saveTagToLocal(List<Tags> datas) async {
 //     //check tags isNotempty?

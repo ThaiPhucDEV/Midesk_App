@@ -552,7 +552,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
             title: title ?? "")
         .then((value) async {
       emit(state.copyWith(images: [], files: []));
-      var data = await ticketRepo.fetchTicketDetail(idTicket.toString());
+      var data = await ticketRepo.fetchTicketDetail('$idTicket');
       IsarService().saveTicketDetail(data);
       emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: data));
     }).onError((String error, stackTrace) {

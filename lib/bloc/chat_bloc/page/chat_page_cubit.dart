@@ -89,7 +89,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     if (state.isSended == false) {
       emit(state.copyWith(isSended: true));
       _socket.sendMessage(chat, message, state.imageList);
-      Future.delayed(const Duration(milliseconds: 1500), () {
+      Future.delayed(const Duration(seconds: 2), () {
         emit(state.copyWith(isSended: false));
       });
     }

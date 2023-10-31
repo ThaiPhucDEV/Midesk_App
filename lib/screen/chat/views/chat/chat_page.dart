@@ -255,7 +255,7 @@ class ChatPageChild extends State<ChatPage> {
                                                                       'Sending...',
                                                                       textStyle:
                                                                           const TextStyle(
-                                                                              fontSize: 10.0))
+                                                                              fontSize: 9.0))
                                                                 ])))
                                                   ])))
                                     ]),

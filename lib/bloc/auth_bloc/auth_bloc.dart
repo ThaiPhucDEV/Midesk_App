@@ -67,9 +67,9 @@ class AuthenticationBloc
             .getStateRegistered()
             .contains("RegistrationStateEnum.UNREGISTERED"))) {
       prefs.remove('token');
-      prefsMode.remove("profile");
+      prefs.remove("profile");
+      prefs.remove("key-sip");
       await MifoneService.instance.unregister();
-      prefsMode.remove("key-sip");
     } else {
       prefs.remove('token');
       prefs.remove("profile");

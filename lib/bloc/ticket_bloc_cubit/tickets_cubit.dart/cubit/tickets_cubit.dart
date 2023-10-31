@@ -424,19 +424,32 @@ class TicketsCubit extends Cubit<TicketsState> {
     // int selectIndex = 0;
     // if (filters == TicketsFilter.yourUnresolved) {
     //   selectIndex = 0;
-    //   request(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority, requesterId);
+    //   request(idUser, selectIndex, idAssignTeam, filters, refresh, id, time,
+    //       status, assigneeId, departmentId, priority, requesterId);
     // } else if (filters == TicketsFilter.unresolvedDepartment) {
     //   selectIndex = 1;
-    //  request(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority, requesterId);
+    //   request(idUser, selectIndex, idAssignTeam, filters, refresh, id, time,
+    //       status, assigneeId, departmentId, priority, requesterId);
     // } else if (filters == TicketsFilter.unassigned) {
     //   selectIndex = 2;
-    //    request(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority, requesterId);
+    //   request(idUser, selectIndex, idAssignTeam, filters, refresh, id, time,
+    //       status, assigneeId, departmentId, priority, requesterId);
     // } else if (filters == TicketsFilter.pending) {
     //   selectIndex = 3;
-    //   request(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority, requesterId);
+    //   request(idUser, selectIndex, idAssignTeam, filters, refresh, id, time,
+    //       status, assigneeId, departmentId, priority, requesterId);
     // } else if (filters == TicketsFilter.ticketSolved) {
     //   selectIndex = 4;
-    //  request(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority, requesterId);
+    //   request(idUser, selectIndex, idAssignTeam, filters, refresh, id, time,
+    //       status, assigneeId, departmentId, priority, requesterId);
+    // } else if (filters == TicketsFilter.closed) {
+    //   selectIndex = 7;
+    //   request(idUser, selectIndex, idAssignTeam, filters, refresh, id, time,
+    //       status, assigneeId, departmentId, priority, requesterId);
+    // } else if (filters == TicketsFilter.deleted) {
+    //   selectIndex = 8;
+    //   request(idUser, selectIndex, idAssignTeam, filters, refresh, id, time,
+    //       status, assigneeId, departmentId, priority, requesterId);
     // }
     emit(state.copyWith(filter: filters, status: StateStatus.success));
   }

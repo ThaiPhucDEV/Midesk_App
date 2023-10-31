@@ -15,14 +15,9 @@ class ServiceFireBase {
         var dataId = message.data["code"];
         var datatitle = message.data["title"];
         if (route != null) {
-          locator<NavigationService>()
-              .navigatorKey
-              .currentState
-              ?.pushNamed('/$route',
-                  arguments: ArgDetailTicket(
-                    index: 2,
-                    id: int.parse(dataId),
-                  ));
+          locator<NavigationService>().navigatorKey.currentState?.pushNamed(
+              '/$route',
+              arguments: ArgDetailTicket(index: 2, id: int.parse(dataId)));
         }
       }
     });
@@ -30,7 +25,7 @@ class ServiceFireBase {
     //get token
     var token = await FirebaseMessaging.instance.getToken();
     print('getToken Device:' + token.toString());
-
+    //when app foreground // app open
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       print("Message nhận được:  ${message.data}");
       if (message.notification != null) {
@@ -42,7 +37,7 @@ class ServiceFireBase {
             payload: message.data['payload']);
       }
     });
-
+    //start when tap on notifi
     ///When the app is in background but opened and user taps
     ///on the notification
     FirebaseMessaging.onMessageOpenedApp.listen((message) {
@@ -79,8 +74,7 @@ class ServiceFireBase {
 
   String _parseHtmlString(String htmlString) {
     var unescape = HtmlUnescape();
-    var text =
-        unescape.convert(htmlString);
+    var text = unescape.convert(htmlString);
     return text;
   }
 }
