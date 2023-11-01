@@ -13,6 +13,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_callkeep/flutter_callkeep.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
+import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/call/bloc_call_event.dart';
 import 'package:midesk/bloc/call/bloc_call_state.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
@@ -72,11 +74,12 @@ class _HomeScreenState extends State<HomeScreen>
   void initState() {
     scrollController = ScrollController();
     init();
+    // BlocProvider.of<AuthenticationBloc>(context)
+    //               .add(AuthenticationLoggedOut());
     MifoneService.init();
     _helper.addMiFoneHelperListener(this);
     bloc = CallBloc(helper: _helper);
     bloc.add(FetchConfigEvent());
-    //CallService().checkAndNavigationCallingPage(context: context);
     super.initState();
   }
 
@@ -196,7 +199,8 @@ class _HomeScreenState extends State<HomeScreen>
                                         SizeExtension.safeBlockHorizontal! * 6,
                                   ),
                                 ),
-                                label: AppString.textMessage,
+                                //label: AppString.textMessage,
+                                label: translation(context).messenger,
                                 icon: Padding(
                                   padding: const EdgeInsets.only(bottom: 5),
                                   child: Image.asset(
@@ -217,7 +221,8 @@ class _HomeScreenState extends State<HomeScreen>
                                       SizeExtension.safeBlockHorizontal! * 6,
                                 ),
                               ),
-                              label: AppString.textContact,
+                              //label: AppString.textContact,
+                              label: translation(context).contact,
                               icon: Padding(
                                 padding: const EdgeInsets.only(bottom: 5),
                                 child: Image.asset(
@@ -239,7 +244,8 @@ class _HomeScreenState extends State<HomeScreen>
                                         SizeExtension.safeBlockHorizontal! * 6,
                                   ),
                                 ),
-                                label: AppString.textNotification,
+                                //label: AppString.textNotification,
+                                label: translation(context).notification,
                                 icon: Padding(
                                   padding: const EdgeInsets.only(bottom: 5),
                                   child: Stack(children: [
@@ -264,7 +270,8 @@ class _HomeScreenState extends State<HomeScreen>
                                       SizeExtension.safeBlockHorizontal! * 6,
                                 ),
                               ),
-                              label: AppString.textSetting,
+                              //label: AppString.textSetting,
+                              label: translation(context).setting,
                               icon: Padding(
                                 padding: const EdgeInsets.only(bottom: 5),
                                 child: Image.asset(

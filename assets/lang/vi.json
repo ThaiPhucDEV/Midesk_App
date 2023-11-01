@@ -1,3 +1,7 @@
 {
-    "ticket" : "Phiếu"
+    "ticket" : "Phiếu", 
+    "messenger" : "Tin nhắn",
+    "contact" : "Liên hệ",
+    "notification" : "Thông báo",
+    "setting" : "Cài đặt"
 }

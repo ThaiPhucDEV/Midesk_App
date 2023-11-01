@@ -93,7 +93,6 @@ class CallService {
   }
 
   initCurrentCall() async {
-    
     var calls = await CallKeep.instance.activeCalls();
     if (calls.isNotEmpty) {
       _currentUuid = calls[0].uuid;
