@@ -10,6 +10,7 @@ import 'package:midesk/service/socket/socket_service_chat.dart';
 import '../../../model/chat/MessageDetail.dart';
 import '../../../model/home/ticket/ticket/ticket_model.dart';
 import '../../../respository/ticket_repository.dart';
+import '../chat_cubit.dart';
 
 part 'chat_page_state.dart';
 
@@ -25,20 +26,19 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       : super(ChatsPageState()) {
     //initSocket
     _socket.connect();
-    _socket.listenMessage(
-      (newMessages) {
-        if (state.status == Status.success) {
-          var a1 = newMessages.first.keyId;
-          var a = state.idKey;
-          if (a1 == a) {
-            var msg = state.newListen.toList();
-            msg.insertAll(0, newMessages);
-            emit(state.copyWith(
-                newListen: msg, status: Status.success, newMess: true));
-          }
+    _socket.listenMessage((newMessages) {
+      if (state.status == Status.success) {
+        var a1 = newMessages.first.keyId;
+        var a = state.idKey;
+        if (a1 == a) {
+          var msg = state.newListen.toList();
+          msg.insertAll(0, newMessages);
+          emit(state.copyWith(
+              newListen: msg, status: Status.success, newMess: true));
         }
-      },
-    );
+      }
+      print('NEW MESS1 $newMessages');
+    });
 
     _socket.handleTyping(
       (dataListen) {
@@ -114,12 +114,14 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     });
   }
 
-  Future initData(String id, bool isDelete) async {
-    await fetchData(id: id, isReload: isDelete);
+  Future initData(String id, bool isDelete,
+      {List<ChatMessage>? dataChat = const [], int countNewChat = -1}) async {
+    await fetchData(id: id, isReload: isDelete, dataChat: dataChat ?? []);
+    ddNewChat(dataChat ?? [], id, countNewChat);
   }
 
   Future<bool> checkTimeChat(String idChat) async {
-    return await IsarService().getDetailChat(idChat).then((value) {
+    return await IsarService().getDetailChat(idChat, []).then((value) {
       if (value.isNotEmpty) {
         int inputTimestamp = value.first.datecreate;
         DateTime inputDateTime = DateTime.fromMillisecondsSinceEpoch(
@@ -147,8 +149,11 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
 
   int lengthOffset = 0;
   Future fetchData(
-      {required String id, bool refresh = false, bool isReload = false}) async {
-    await IsarService().getDetailChat(id).then((values) async {
+      {required String id,
+      bool refresh = false,
+      bool isReload = false,
+      required List<ChatMessage> dataChat}) async {
+    await IsarService().getDetailChat(id, dataChat).then((values) async {
       // bool input = await checkTimeChat(id);
       // if (input == false) {
       //   var data = checkTimeChat(id);
@@ -276,6 +281,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         });
       }
     });
+
     // await _chatPageRepository.fetchingMessage(1, id).then((value) {
     //   var newData = ResponseMessage.fromJson(value);
     //   if (newData.data.to < 10 || newData.data.total <= 10) {
@@ -296,6 +302,31 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     //   print(stackTrace);
     //   emit(state.copyWith(status: Status.failure, mess: error));
     // });
+  }
+
+  ddNewChat(List<ChatMessage> inputChat, String idkey, int countNewChat) {
+    for (var i in inputChat) {
+      if (i.id_key == idkey) {
+        // var result = inputChat.map((e) {
+        //   IsarService().saveAllChatMessage(data: e);
+        //   return ChatDataChild(data: [BaseMessenger.chatMessToBaseMess(e)]);
+        // }).toList();
+        emit(state.copyWith(countNewMess: countNewChat));
+      }
+    }
+    // emit(state.copyWith(chatData: [...state.chatData, ...datax]));
+  }
+
+  addNewChat(String idkey) {
+    IsarService().getDetailChat2(idkey).then((value) {
+      var result = value.map((e) {
+        return ChatDataChild(data: [e]);
+      }).toList();
+      emit(state.copyWith(
+          status: Status.success, chatData: result, countNewMess: 0));
+    });
+
+    // emit(state.copyWith(chatData: [...state.chatData, ...datax]));
   }
 
   bool isFirst = false;

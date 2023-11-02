@@ -156,22 +156,22 @@ BaseMessenger _baseMessengerDeserialize(
   Map<Type, List<int>> allOffsets,
 ) {
   final object = BaseMessenger(
-    avatar: reader.readString(offsets[0]),
-    channel: reader.readString(offsets[1]),
-    createdBy: reader.readString(offsets[2]),
-    datecreate: reader.readLong(offsets[3]),
-    groupid: reader.readLong(offsets[4]),
+    avatar: reader.readStringOrNull(offsets[0]) ?? '',
+    channel: reader.readStringOrNull(offsets[1]) ?? '',
+    createdBy: reader.readStringOrNull(offsets[2]) ?? '',
+    datecreate: reader.readLongOrNull(offsets[3]) ?? 0,
+    groupid: reader.readLongOrNull(offsets[4]) ?? 0,
     id: id,
-    idKey: reader.readString(offsets[5]),
-    item: reader.readString(offsets[6]),
-    keyId: reader.readString(offsets[7]),
-    message: reader.readString(offsets[8]),
-    name: reader.readString(offsets[9]),
-    pageId: reader.readString(offsets[10]),
-    reply: reader.readLong(offsets[11]),
-    replyby: reader.readLong(offsets[12]),
-    sender: reader.readString(offsets[13]),
-    userId: reader.readLong(offsets[14]),
+    idKey: reader.readStringOrNull(offsets[5]) ?? '',
+    item: reader.readStringOrNull(offsets[6]) ?? '',
+    keyId: reader.readStringOrNull(offsets[7]) ?? '',
+    message: reader.readStringOrNull(offsets[8]) ?? '',
+    name: reader.readStringOrNull(offsets[9]) ?? '',
+    pageId: reader.readStringOrNull(offsets[10]) ?? '',
+    reply: reader.readLongOrNull(offsets[11]) ?? 0,
+    replyby: reader.readLongOrNull(offsets[12]) ?? 0,
+    sender: reader.readStringOrNull(offsets[13]) ?? '',
+    userId: reader.readLongOrNull(offsets[14]) ?? 0,
   );
   return object;
 }
@@ -184,35 +184,35 @@ P _baseMessengerDeserializeProp<P>(
 ) {
   switch (propertyId) {
     case 0:
-      return (reader.readString(offset)) as P;
+      return (reader.readStringOrNull(offset) ?? '') as P;
     case 1:
-      return (reader.readString(offset)) as P;
+      return (reader.readStringOrNull(offset) ?? '') as P;
     case 2:
-      return (reader.readString(offset)) as P;
+      return (reader.readStringOrNull(offset) ?? '') as P;
     case 3:
-      return (reader.readLong(offset)) as P;
+      return (reader.readLongOrNull(offset) ?? 0) as P;
     case 4:
-      return (reader.readLong(offset)) as P;
+      return (reader.readLongOrNull(offset) ?? 0) as P;
     case 5:
-      return (reader.readString(offset)) as P;
+      return (reader.readStringOrNull(offset) ?? '') as P;
     case 6:
-      return (reader.readString(offset)) as P;
+      return (reader.readStringOrNull(offset) ?? '') as P;
     case 7:
-      return (reader.readString(offset)) as P;
+      return (reader.readStringOrNull(offset) ?? '') as P;
     case 8:
-      return (reader.readString(offset)) as P;
+      return (reader.readStringOrNull(offset) ?? '') as P;
     case 9:
-      return (reader.readString(offset)) as P;
+      return (reader.readStringOrNull(offset) ?? '') as P;
     case 10:
-      return (reader.readString(offset)) as P;
+      return (reader.readStringOrNull(offset) ?? '') as P;
     case 11:
-      return (reader.readLong(offset)) as P;
+      return (reader.readLongOrNull(offset) ?? 0) as P;
     case 12:
-      return (reader.readLong(offset)) as P;
+      return (reader.readLongOrNull(offset) ?? 0) as P;
     case 13:
-      return (reader.readString(offset)) as P;
+      return (reader.readStringOrNull(offset) ?? '') as P;
     case 14:
-      return (reader.readLong(offset)) as P;
+      return (reader.readLongOrNull(offset) ?? 0) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }

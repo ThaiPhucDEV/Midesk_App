@@ -37,11 +37,18 @@ import '../../../../model/chat/QuickChat.dart';
 // ignore: must_be_immutable
 class ChatPage extends StatefulWidget {
   ChatPage(
-      {Key? key, required this.chats, required this.idKey, required this.flag})
+      {Key? key,
+      required this.chats,
+      required this.idKey,
+      required this.flag,
+      this.countNewChat = -1,
+      this.newChats = const []})
       : super(key: key);
   ChatMessage chats;
   String idKey;
+  int countNewChat;
   int flag;
+  List<ChatMessage> newChats;
 
   @override
   ChatPageChild createState() => ChatPageChild();
@@ -62,7 +69,8 @@ class ChatPageChild extends State<ChatPage> {
     super.initState();
     _cubit = context.read<ChatPageCubit>();
     _cubit.chatId = widget.chats.id;
-    _cubit.initData(widget.chats.id_key, false);
+    _cubit.initData(widget.chats.id_key, false,
+        dataChat: widget.newChats, countNewChat: widget.countNewChat);
     scrollController.addListener(setupScrollController);
     _cubit.changeIdKey(widget.idKey);
     // _cubit.fetchTicketClose(id: widget.chats.id.toString());
@@ -145,21 +153,47 @@ class ChatPageChild extends State<ChatPage> {
       }
 
       return Scaffold(
-          floatingActionButton: onScrollController
-              ? Padding(
-                  padding: const EdgeInsets.only(bottom: 80.0),
-                  child: SizedBox(
-                      height: 50,
-                      width: 50,
-                      child: FloatingActionButton(
-                              backgroundColor: Colors.grey,
-                              onPressed: () {
-                                _onScrollHiden();
-                              },
-                              child: const Icon(Icons.arrow_downward, size: 16))
-                          .animate(
-                              effects: [FadeEffect(duration: 1.0.seconds)])))
-              : null,
+          floatingActionButton: Container(
+            padding: const EdgeInsets.only(bottom: 80.0),
+            child: state.countNewMess == 0
+                ? null
+                : Stack(alignment: AlignmentDirectional.topEnd, children: [
+                    FloatingActionButton(
+                      backgroundColor: kThemeApp,
+                      onPressed: () {
+                        _cubit.addNewChat(widget.idKey);
+                      },
+                      child: const Icon(Icons.chat_bubble_rounded),
+                    ),
+                    Container(
+                      decoration: const BoxDecoration(
+                          borderRadius: BorderRadius.all(Radius.circular(10.0)),
+                          color: Colors.red),
+                      height: 20,
+                      width: 20,
+                      alignment: Alignment.center,
+                      child: Text(
+                        '${state.countNewMess}',
+                        style: const TextStyle(color: kWhiteColor),
+                      ),
+                    )
+                  ]),
+          ),
+          // floatingActionButton: onScrollController
+          // ? Padding(
+          //     padding: const EdgeInsets.only(bottom: 80.0),
+          //     child: SizedBox(
+          //         height: 50,
+          //         width: 50,
+          //         child: FloatingActionButton(
+          //                 backgroundColor: Colors.grey,
+          //                 onPressed: () {
+          //                   _onScrollHiden();
+          //                 },
+          //                 child: const Icon(Icons.arrow_downward, size: 16))
+          //             .animate(
+          //                 effects: [FadeEffect(duration: 1.0.seconds)])))
+          // : null,
           backgroundColor: ColorHex.kBackgroundChat.HexToColor(),
           appBar: buildAppBar(context, state),
           body: NotificationListener<UserScrollNotification>(

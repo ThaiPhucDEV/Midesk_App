@@ -80,12 +80,12 @@ class SocketChat {
   }
 
 //onData name function
-  listenMessages(Function(ChatMessage) onData) {
+  Future listenMessages(Function(List<ChatMessage>) onData) async {
     _socket.on('NEW_MESSAGE', (value) {
       var json = value as List;
       log('json lisenner NEW_MESSAGE ' + json.toString());
       if (json.isEmpty) {
-        onData(ChatMessage.empty());
+        onData([]);
       } else {
         var messages = json.map((e) => ChatMessage.fromRawJson(e)).toList();
         for (var i in messages) {
@@ -94,7 +94,7 @@ class SocketChat {
           }
         }
         print('data from json socket New_message ' + messages.last.toString());
-        onData(messages.last);
+        onData(messages);
       }
     });
   }
@@ -102,7 +102,7 @@ class SocketChat {
   listenMessage(Function(List<BaseMessenger>) onData) {
     _socket.on('NEW_MESSAGE', (value) {
       var json = value as List;
-      print('this is data NEW_MESSAGE :' + value.toString());
+      log('this is data NEW_MESSAGE BaseMessenger :' + value.toString());
       if (json.isEmpty) {
         onData([]);
       } else {

@@ -67,8 +67,9 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     var newdata = (data['data']['data'] as List)
         .map((e) => Datas.fromJson(e["data"]))
         .toList();
-    newdata
-        .removeWhere((e) => e.action.value.contains('che anh')); //remove html
+    newdata.removeWhere((e) {
+      return e.action.value.contains('che anh') || e.action.value.isEmpty;
+    }); //remove html
     emit(state.copyWith(macros: newdata, state: StateStatus.success));
   }
 
@@ -539,9 +540,9 @@ class Datas {
       assignee: json['agent'] is! List
           ? Assignee.fromJson(json['agent'])
           : Assignee.empty(),
-      action: json['action'] != null
-          ? Action.fromJson(json['action'])
-          : const Action.empty(),
+      action: (json['action'] is List || json['action'] == null)
+          ? const Action.empty()
+          : Action.fromJson(json['action']),
     );
   }
 

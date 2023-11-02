@@ -277,6 +277,8 @@ class _ChatsScreenState extends State<ChatsScreen>
                               controller: _tabbarController,
                               children: [
                                 ScreenInbox(
+                                    newChats: state.chatsNew,
+                                    countNewChat: state.countNewChat,
                                     scrollController: widget.scrollController!),
                                 ScreenComment(
                                     scrollController: widget.scrollController!),
@@ -339,6 +341,8 @@ class _ChatsScreenState extends State<ChatsScreen>
                         controller: _tabbarController,
                         children: [
                           ScreenInbox(
+                              newChats: state.chatsNew,
+                              countNewChat: state.countNewChat,
                               scrollController: widget.scrollController!),
                           ScreenComment(
                               scrollController: widget.scrollController!),

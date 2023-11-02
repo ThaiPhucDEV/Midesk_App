@@ -9,6 +9,7 @@ import 'package:midesk/service/isar_service/isar_service.dart';
 
 import '../home/contacts/contact.dart';
 import '../home/ticket/ticket/tags.dart';
+import 'ChatMessage.dart';
 
 part 'MessageDetail.g.dart';
 
@@ -83,6 +84,26 @@ class BaseMessenger {
       this.keyId = '',
       this.userId = 0,
       this.createdBy = ''});
+
+  static BaseMessenger chatMessToBaseMess(ChatMessage data) {
+    return BaseMessenger(
+        avatar: data.avatar,
+        channel: data.channel,
+        createdBy: data.assign_name,
+        datecreate: data.datecreate,
+        groupid: data.groupid,
+        id: data.id,
+        idKey: data.id_key,
+        item: data.assign_name,
+        keyId: data.id_key,
+        message: data.message,
+        name: data.name,
+        pageId: data.id_page,
+        reply: data.reply,
+        replyby: data.reply,
+        sender: data.id_channel,
+        userId: data.id);
+  }
 
   factory BaseMessenger.fromJson(dynamic json) {
     if (json['channel'] == 'zalo') {

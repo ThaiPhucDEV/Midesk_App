@@ -5,6 +5,7 @@ import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/bloc/chat_bloc/chat_state.dart';
 import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/screen/chat/components/chat_card.dart';
@@ -12,8 +13,14 @@ import 'package:midesk/screen/chat/views/chat/chat_page.dart';
 import '../../../../../service/socket/socket_service_chat.dart';
 
 class ScreenInbox extends StatefulWidget {
-  ScreenInbox({super.key, required this.scrollController});
+  ScreenInbox(
+      {super.key,
+      required this.scrollController,
+      required this.newChats,
+      this.countNewChat = -1});
   ScrollController scrollController;
+  int countNewChat;
+  List<ChatMessage> newChats;
   @override
   State<ScreenInbox> createState() => _ScreenInboxState();
 }
@@ -97,6 +104,8 @@ class _ScreenInboxState extends State<ScreenInbox> {
               ChatPageCubit(SocketChat(), ChatRepository(), TicketRepository()),
           child: ChatPage(
               flag: state.chats[index].flag,
+              newChats: widget.newChats,
+              countNewChat: widget.countNewChat,
               chats: state.chats[index],
               idKey: state.chats[index].id_key.toString()),
         ),

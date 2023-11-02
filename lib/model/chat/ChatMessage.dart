@@ -74,6 +74,7 @@ class ChatMessage {
   String assign_name;
   int flag;
   int reply;
+  int countNew;
   ChatMessage.empty(
       {this.id = -1,
       this.seen = false,
@@ -87,6 +88,7 @@ class ChatMessage {
       this.type = '',
       this.email = '',
       this.reply = -1,
+      this.countNew = -1,
       this.typeChat = '',
       this.channel = '',
       this.id_channel = '',
@@ -104,6 +106,7 @@ class ChatMessage {
       this.typeChat = '',
       this.message = '',
       this.datecreate = 0,
+      this.countNew = 0,
       this.phone = '',
       this.type = '',
       this.email = '',
@@ -158,6 +161,7 @@ class ChatMessage {
         channel: jsonData['channel'] ?? "",
         id_channel: jsonData['id_channel'] ?? jsonData['key_id'] ?? "",
         id_page: jsonData['id_page'] ?? "",
+        countNew: jsonData['groupid'] ?? "",
         id_key: jsonData['type'] != 'comment'
             ? jsonData['key_id'] ??
                 jsonData['id_key'] ??
@@ -207,5 +211,51 @@ class ChatMessage {
   @override
   String toString() {
     return 'ChatMessage( tag:$tags seen: $seen, id: $id, groupid: $groupid, name: $name, message: $message, datecreate: $datecreate, phone: $phone, type: $type, typeChat: $typeChat, email: $email, channel: $channel, id_channel: $id_channel, id_page: $id_page, id_key: $id_key, avatar: $avatar, assign_name: $assign_name, flag: $flag, reply: $reply)';
+  }
+
+  ChatMessage copyWith({
+    bool? seen,
+    int? id,
+    int? groupid,
+    String? name,
+    String? message,
+    int? datecreate,
+    String? phone,
+    List<Tags>? tags,
+    String? type,
+    String? typeChat,
+    String? email,
+    String? channel,
+    String? id_channel,
+    String? id_page,
+    String? id_key,
+    String? avatar,
+    String? assign_name,
+    int? flag,
+    int? reply,
+    int? countNew,
+  }) {
+    return ChatMessage(
+      seen: seen ?? this.seen,
+      id: id ?? this.id,
+      groupid: groupid ?? this.groupid,
+      name: name ?? this.name,
+      message: message ?? this.message,
+      datecreate: datecreate ?? this.datecreate,
+      phone: phone ?? this.phone,
+      tags: tags ?? this.tags,
+      type: type ?? this.type,
+      typeChat: typeChat ?? this.typeChat,
+      email: email ?? this.email,
+      channel: channel ?? this.channel,
+      id_channel: id_channel ?? this.id_channel,
+      id_page: id_page ?? this.id_page,
+      id_key: id_key ?? this.id_key,
+      avatar: avatar ?? this.avatar,
+      assign_name: assign_name ?? this.assign_name,
+      flag: flag ?? this.flag,
+      reply: reply ?? this.reply,
+      countNew: countNew ?? this.countNew,
+    );
   }
 }

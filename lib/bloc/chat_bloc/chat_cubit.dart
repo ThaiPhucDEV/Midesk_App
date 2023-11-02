@@ -25,7 +25,21 @@ class ChatCubit extends Cubit<ChatState> {
       if (state.status == StateStatus.loaded) {
         switch (state.index) {
           case 0:
-            final chats = await IsarService().getAllChatFromType('inbox');
+            List<ChatMessage> chats =
+                await IsarService().getAllChatFromType('inbox');
+
+            for (var i in messages) {
+              for (var item in chats) {
+                if (i.id_key == item.id_key) {
+                  chats.remove(item);
+                  int result = messages.length + state.chats.first.countNew;
+
+                  chats.insert(0, messages.first.copyWith(countNew: result));
+                  emit(
+                      state.copyWith(chatsNew: messages, countNewChat: result));
+                }
+              }
+            }
             emit(state.copyWith(chats: chats));
           case 1:
             final chats = await IsarService().getAllChatFromType('comment');
@@ -60,8 +74,7 @@ class ChatCubit extends Cubit<ChatState> {
         // }
       }
     });
-    socket.listenMessage((p0) => null);
-
+    socket.listenMessage((p0) {});
     // IsarService().openDB().then((value) {
     //   value.chatMessages.watchLazy(fireImmediately: true).listen((event) async {
     //         final chats = await IsarService().getAllChatFromInbox('inbox');

@@ -165,6 +165,10 @@ class IsarService<T> {
     });
   }
 
+  Future plushNew(String id, List<ChatMessage> data) async {
+    await openDB().then((value) async {});
+  }
+
   Future checkDataExists(ChatMessage data) async {
     await openDB().then((value) async {
       value.writeTxnSync(() => value.chatMessages.putSync(data));
@@ -291,7 +295,8 @@ class IsarService<T> {
     });
   }
 
-  Future<List<BaseMessenger>> getDetailChat(String id) async {
+  Future<List<BaseMessenger>> getDetailChat(
+      String id, List<ChatMessage> dataChat) async {
     return await openDB().then((isar) async {
       List<BaseMessenger> data = await isar.baseMessengers
           .filter()
@@ -299,7 +304,26 @@ class IsarService<T> {
           .or()
           .keyIdContains(id)
           .sortByDatecreateDesc()
-          .limit(50)
+          .limit(100)
+          .findAll();
+      if (dataChat.isNotEmpty) {
+        for (var item in dataChat) {
+          data.removeWhere((e) => e.datecreate == item.datecreate);
+        }
+      }
+      return data;
+    });
+  }
+
+  Future<List<BaseMessenger>> getDetailChat2(String id) async {
+    return await openDB().then((isar) async {
+      List<BaseMessenger> data = await isar.baseMessengers
+          .filter()
+          .idKeyEqualTo(id)
+          .or()
+          .keyIdContains(id)
+          .sortByDatecreateDesc()
+          .limit(100)
           .findAll();
       return data;
     });

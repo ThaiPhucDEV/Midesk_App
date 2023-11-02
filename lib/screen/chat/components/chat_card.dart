@@ -9,8 +9,11 @@ import 'package:midesk/theme/image.dart';
 import 'package:midesk/utils/date_common.dart';
 
 class ChatCard extends StatelessWidget {
-  const ChatCard({Key? key, required this.chats, required this.press})
-      : super(key: key);
+  ChatCard({
+    Key? key,
+    required this.chats,
+    required this.press,
+  }) : super(key: key);
 
   final ChatMessage chats;
   final VoidCallback press;
@@ -92,6 +95,19 @@ class ChatCard extends StatelessWidget {
                                               size: 16.0, color: Colors.green))
                                   ]))
                             ]))),
+                Padding(
+                    padding: const EdgeInsets.only(top: 12.0),
+                    child: Container(
+                        width: 20,
+                        height: 20,
+                        decoration: const BoxDecoration(
+                            color: Colors.redAccent,
+                            borderRadius:
+                                BorderRadius.all(Radius.circular(12.0))),
+                        child: Align(
+                            child: Text(chats.countNew.toString(),
+                                style: const TextStyle(
+                                    color: kWhiteColor, fontSize: 10))))),
                 Expanded(
                     flex: 1,
                     child: Column(children: <Widget>[

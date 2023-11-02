@@ -24,6 +24,7 @@ class ChatsPageState {
   bool newMess;
   String idChat;
   String content;
+  int countNewMess;
   ChatsPageState(
       {this.chatData = const [],
       this.canLoadmore = false,
@@ -43,6 +44,7 @@ class ChatsPageState {
       this.idChat = '',
       this.chatContact = const ChatContact.empty(),
       this.page = 1,
+      this.countNewMess = 0,
       this.idTicket = false,
       this.status = Status.init,
       this.mess = ''});
@@ -63,6 +65,7 @@ class ChatsPageState {
       String? idChat,
       Ticketdetail? ticket,
       ChatContact? chatContact,
+      int? countNewMess,
       int? page,
       bool? idTicket,
       bool? loadChatCheckTime,
@@ -77,6 +80,7 @@ class ChatsPageState {
         canLoadmore: canLoadmore ?? this.canLoadmore,
         imageList: imageList ?? this.imageList,
         page: page ?? this.page,
+        countNewMess: countNewMess ?? this.countNewMess,
         data: data ?? this.data,
         loadChatCheckTime: loadChatCheckTime ?? this.loadChatCheckTime,
         content: content ?? this.content,
