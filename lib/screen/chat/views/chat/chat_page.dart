@@ -18,6 +18,7 @@ import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/service/mifone_service.dart';
 import 'package:midesk/utils/app_string.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../../../bloc/chat_bloc/chat_cubit.dart';
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'package:flutter/cupertino.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_action.dart';
@@ -80,6 +81,7 @@ class ChatPageChild extends State<ChatPage> {
   void dispose() {
     super.dispose();
     _cubit.dispores();
+    issCheck = false;
   }
 
   void setupScrollController() {

@@ -3,6 +3,7 @@ import 'dart:developer';
 
 import 'package:bloc/bloc.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
@@ -24,6 +25,8 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   final TicketRepository ticketRepo;
   ChatPageCubit(this._socket, this._chatPageRepository, this.ticketRepo)
       : super(ChatsPageState()) {
+    issCheck = true;
+    print('VALUE ISCHECK $issCheck');
     //initSocket
     _socket.connect();
     _socket.listenMessage((newMessages) {

@@ -32,18 +32,19 @@ class ChatCubit extends Cubit<ChatState> {
                 await IsarService().getAllChatFromType('inbox');
 
             emit(state.copyWith(chats: chats));
-
-            for (var item in state.chats) {
-              if (messages.first.id_key == item.id_key) {
-                // chats.remove(item);
-                result = messages.length + item.countNew;
-                outPuts.addAll(messages);
-                String keyLocal = ChatMessage.encode(outPuts);
-                PreferenceUtils.setString("newChat", keyLocal);
-                item.countNew = result;
-                IsarService().saveAllChatMessage(data: item);
-                // chats.insert(0, messages.first.copyWith(countNew: result));
-                emit(state.copyWith(countNewChat: item.countNew));
+            if (issCheck == false) {
+              for (var item in state.chats) {
+                if (messages.first.id_key == item.id_key) {
+                  // chats.remove(item);
+                  result = messages.length + item.countNew;
+                  outPuts.addAll(messages);
+                  String keyLocal = ChatMessage.encode(outPuts);
+                  PreferenceUtils.setString("newChat", keyLocal);
+                  item.countNew = result;
+                  IsarService().saveAllChatMessage(data: item);
+                  // chats.insert(0, messages.first.copyWith(countNew: result));
+                  emit(state.copyWith(countNewChat: item.countNew));
+                }
               }
             }
 
