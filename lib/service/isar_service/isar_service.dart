@@ -171,7 +171,7 @@ class IsarService<T> {
 
   Future checkDataExists(ChatMessage data) async {
     await openDB().then((value) async {
-      value.writeTxnSync(() => value.chatMessages.putSync(data));
+      value.writeTxn(() => value.chatMessages.put(data));
       IsarService().checkTime();
       print('DATA DUOC SAVE ==>' + data.toString());
     });

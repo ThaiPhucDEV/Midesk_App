@@ -340,6 +340,7 @@ class ChatPageChild extends State<ChatPage> {
                                               color: Colors.black54)))
                             ]),
                         if (state.newMess == true &&
+                            state.newListen.isNotEmpty &&
                             (state.newListen.first.replyby !=
                                 dataUser.data_user.agent_id))
                           Align(

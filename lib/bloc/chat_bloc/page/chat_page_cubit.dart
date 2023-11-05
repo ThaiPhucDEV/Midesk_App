@@ -7,10 +7,10 @@ import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
+import 'package:midesk/utils/preference_utils.dart';
 import '../../../model/chat/MessageDetail.dart';
 import '../../../model/home/ticket/ticket/ticket_model.dart';
 import '../../../respository/ticket_repository.dart';
-import '../chat_cubit.dart';
 
 part 'chat_page_state.dart';
 
@@ -116,8 +116,10 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
 
   Future initData(String id, bool isDelete,
       {List<ChatMessage>? dataChat = const [], int countNewChat = -1}) async {
-    await fetchData(id: id, isReload: isDelete, dataChat: dataChat ?? []);
-    ddNewChat(dataChat ?? [], id, countNewChat);
+    var dd = PreferenceUtils.getString('newChat') ?? "";
+    List<ChatMessage> data = ChatMessage.decode(dd);
+    await fetchData(id: id, isReload: isDelete, dataChat: data);
+    initNewChat(data, id, 2);
   }
 
   Future<bool> checkTimeChat(String idChat) async {
@@ -304,7 +306,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     // });
   }
 
-  ddNewChat(List<ChatMessage> inputChat, String idkey, int countNewChat) {
+  initNewChat(List<ChatMessage> inputChat, String idkey, int countNewChat) {
     for (var i in inputChat) {
       if (i.id_key == idkey) {
         // var result = inputChat.map((e) {
@@ -318,13 +320,23 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   }
 
   addNewChat(String idkey) {
+    emit(state.copyWith(chatData: [], countNewMess: 0, newListen: []));
     IsarService().getDetailChat2(idkey).then((value) {
       var result = value.map((e) {
         return ChatDataChild(data: [e]);
       }).toList();
-      emit(state.copyWith(
-          status: Status.success, chatData: result, countNewMess: 0));
+      emit(state.copyWith(status: Status.success, chatData: result));
     });
+    var data = PreferenceUtils.getString('newChat') ?? "";
+    List<ChatMessage> value = ChatMessage.decode(data);
+    List<ChatMessage> newData = [];
+    for (var i in value) {
+      if (i.id_key != idkey) {
+        newData.add(i);
+      }
+    }
+    String output = ChatMessage.encode(newData);
+    PreferenceUtils.setString('newChat', output);
 
     // emit(state.copyWith(chatData: [...state.chatData, ...datax]));
   }

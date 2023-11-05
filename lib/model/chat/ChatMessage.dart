@@ -131,6 +131,40 @@ class ChatMessage {
     return hash;
   }
 
+  static String encode(List<ChatMessage> musics) => json.encode(
+        musics.map<Map<String, dynamic>>((e) => ChatMessage.toMap(e)).toList(),
+      );
+
+  static List<ChatMessage> decode(String data) =>
+      (json.decode(data) as List<dynamic>)
+          .map<ChatMessage>((item) => ChatMessage.fromRawJson(item))
+          .toList();
+
+  static Map<String, dynamic> toMap(ChatMessage e) {
+    return {
+      'seen': e.seen,
+      'id': e.id,
+      'groupid': e.groupid,
+      'name': e.name,
+      'message': e.message,
+      'datecreate': e.datecreate,
+      'phone': e.phone,
+      'tags': e.tags.map((x) => x.toJson()).toList(),
+      'type': e.type,
+      'typeChat': e.typeChat,
+      'email': e.email,
+      'channel': e.channel,
+      'id_channel': e.id_channel,
+      'id_page': e.id_page,
+      'id_key': e.id_key,
+      'avatar': e.avatar,
+      'assign_name': e.assign_name,
+      'flag': e.flag,
+      'reply': e.reply,
+      'countNew': e.countNew,
+    };
+  }
+
   factory ChatMessage.fromRawJson(Map<String, dynamic> jsonData) {
     String input = jsonData['channel'];
     String result = '';
