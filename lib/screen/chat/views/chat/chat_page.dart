@@ -162,19 +162,26 @@ class ChatPageChild extends State<ChatPage> {
                       onPressed: () {
                         _cubit.addNewChat(widget.idKey);
                       },
-                      child: const Icon(Icons.chat_bubble_rounded),
+                      child: const Icon(
+                        Icons.maps_ugc_outlined,
+                        size: 30,
+                      ),
                     ),
-                    Container(
-                      decoration: const BoxDecoration(
-                          borderRadius: BorderRadius.all(Radius.circular(10.0)),
-                          color: Colors.red),
-                      height: 10.0,
-                      width: 10.0,
-                      // alignment: Alignment.center,
-                      // child: Text(
-                      //   '${state.countNewMess}',
-                      //   style: const TextStyle(color: kWhiteColor),
-                      // ),
+                    Positioned(
+                      top: 4.0,
+                      child: Container(
+                        decoration: const BoxDecoration(
+                            borderRadius:
+                                BorderRadius.all(Radius.circular(10.0)),
+                            color: Colors.red),
+                        height: 10.0,
+                        width: 10.0,
+                        // alignment: Alignment.center,
+                        // child: Text(
+                        //   '${state.countNewMess}',
+                        //   style: const TextStyle(color: kWhiteColor),
+                        // ),
+                      ),
                     )
                   ]),
           ),

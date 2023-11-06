@@ -223,8 +223,8 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         });
       }
       if (values.isNotEmpty) {
-        lengthOffset = values.length;
-        print('%length isNotEmpty $lengthOffset');
+        // lengthOffset = values.length;
+        // print('%length isNotEmpty $lengthOffset');
         var results = values.map((e) => ChatDataChild(data: [e])).toList();
         emit(state.copyWith(status: Status.success, chatData: results));
 
@@ -237,6 +237,60 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         });
         emit(state.copyWith(canLoadmore: false));
         bool input = await checkTimeChat(id);
+        if (input == false) {
+          // lengthOffset = values.length;
+          // print('%lengths $lengthOffset');
+          // emit(state.copyWith(status: Status.success, chatData: []));
+          // var results = values.map((e) => ChatDataChild(data: [e])).toList();
+          // emit(state.copyWith(status: Status.success, chatData: results));
+
+          // lengthOffset = 10;
+          emit(state.copyWith(loadChatCheckTime: true));
+          // var dataInput = state.chatData.last.data.last.datecreate;DateTime now = DateTime.now(); // Lấy thời gian hiện tại
+          DateTime now = DateTime.now(); // Lấy thời gian hiện tại
+
+          int microsecondsSinceEpoch = now
+              .microsecondsSinceEpoch; // Thời gian tính từ Epoch tính bằng micro giây
+          int nanosecondsSinceEpoch = microsecondsSinceEpoch *
+              1000; // Chuyển đổi micro giây thành nanosecond
+          String nanosecondsAsString = nanosecondsSinceEpoch
+              .toString()
+              .substring(0, 10); // Lấy 10 chữ số đầu tiên
+
+          print('Nanoseconds since epoch (10 digits): $nanosecondsAsString');
+          await _chatPageRepository
+              .fetchingMessage2(id, int.parse(nanosecondsAsString))
+              .then((value) {
+            var newData = ResponseMessage.fromJson(value);
+            if (newData.data.to < 10 || newData.data.total <= 10) {
+              emit(state.copyWith(canLoadmore: false));
+            }
+            IsarService().saveData(newData.data);
+            log('ID_CHAT ${newData.data}');
+            // fetchTicketClose(id: '${newData.data.idChat}');
+            if (newData.data.chatData.data.isNotEmpty) {
+              IsarService().getDetailChat(id, dataChat).then((values) {
+                emit(state.copyWith(status: Status.success, chatData: []));
+                var results =
+                    values.map((e) => ChatDataChild(data: [e])).toList();
+                emit(state.copyWith(status: Status.success, chatData: results));
+                emit(state.copyWith(
+                    data: newData.data,
+                    status: Status.success,
+                    chatContact: newData.data.chatContact,
+                    chatData: results));
+                emit(state.copyWith(loadChatCheckTime: false)); //
+              });
+            } else {
+              var results =
+                  values.map((e) => ChatDataChild(data: [e])).toList();
+              emit(state.copyWith(status: Status.success, chatData: results));
+            }
+          }).onError((String error, stackTrace) {
+            print(stackTrace);
+            emit(state.copyWith(status: Status.failure, mess: error));
+          });
+        }
       } else if (values.isEmpty) {
         lengthOffset = 10;
         emit(state.copyWith(status: Status.loading));

@@ -306,11 +306,11 @@ class IsarService<T> {
           .sortByDatecreateDesc()
           // .limit(100)
           .findAll();
-      // if (dataChat.isNotEmpty) {
-      //   for (var item in dataChat) {
-      //     data.removeWhere((e) => e.datecreate == item.datecreate);
-      //   }
-      // }
+      if (dataChat.isNotEmpty) {
+        for (var item in dataChat) {
+          data.removeWhere((e) => e.datecreate == item.datecreate);
+        }
+      }
       return data;
     });
   }
