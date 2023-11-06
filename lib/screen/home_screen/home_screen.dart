@@ -38,6 +38,8 @@ import 'bottomNav/notification/Nofiti_screen.dart';
 import 'bottomNav/setting/screen/Setting_screen.dart';
 import 'bottomNav/ticket/component/show_hidden_bottombar.dart';
 
+bool mountedSocket = false;
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
 

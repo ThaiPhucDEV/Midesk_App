@@ -304,13 +304,13 @@ class IsarService<T> {
           .or()
           .keyIdContains(id)
           .sortByDatecreateDesc()
-          .limit(100)
+          // .limit(100)
           .findAll();
-      if (dataChat.isNotEmpty) {
-        for (var item in dataChat) {
-          data.removeWhere((e) => e.datecreate == item.datecreate);
-        }
-      }
+      // if (dataChat.isNotEmpty) {
+      //   for (var item in dataChat) {
+      //     data.removeWhere((e) => e.datecreate == item.datecreate);
+      //   }
+      // }
       return data;
     });
   }

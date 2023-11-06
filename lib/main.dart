@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/cupertino.dart';
@@ -64,6 +66,8 @@ Future main() async {
   IsarService().openDB();
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
+  var aa = PreferenceUtils.getString('newChat') ?? "";
+  log('PreferenceUtils.setString2 $aa');
   runApp(
     MultiRepositoryProvider(
       providers: [

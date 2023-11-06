@@ -3,7 +3,6 @@ import 'package:animated_text_kit/animated_text_kit.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/libs/item_loading.dart';
@@ -12,13 +11,12 @@ import 'package:midesk/model/home/contacts/contact.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/constants.dart';
-import 'package:midesk/screen/chat/call/callscreen.dart';
+import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/service/mifone_service.dart';
 import 'package:midesk/utils/app_string.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../../../../bloc/chat_bloc/chat_cubit.dart';
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'package:flutter/cupertino.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_action.dart';
@@ -26,7 +24,6 @@ import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
 import '../../../../libs/src_action_sheets/cancel_action.dart';
 import '../../../../model/chat/Typing.dart';
 import '../../../../model/user/User.dart';
-import '../../../../utils/date_common.dart';
 import '../../../../utils/preference_utils.dart';
 import '../../../home_screen/bottomNav/customer/screen_profile.dart';
 import '../../../home_screen/bottomNav/ticket/component/shimmer.dart';
@@ -81,7 +78,7 @@ class ChatPageChild extends State<ChatPage> {
   void dispose() {
     super.dispose();
     _cubit.dispores();
-    issCheck = false;
+    mountedSocket = false;
   }
 
   void setupScrollController() {
@@ -171,13 +168,13 @@ class ChatPageChild extends State<ChatPage> {
                       decoration: const BoxDecoration(
                           borderRadius: BorderRadius.all(Radius.circular(10.0)),
                           color: Colors.red),
-                      height: 20,
-                      width: 20,
-                      alignment: Alignment.center,
-                      child: Text(
-                        '${state.countNewMess}',
-                        style: const TextStyle(color: kWhiteColor),
-                      ),
+                      height: 10.0,
+                      width: 10.0,
+                      // alignment: Alignment.center,
+                      // child: Text(
+                      //   '${state.countNewMess}',
+                      //   style: const TextStyle(color: kWhiteColor),
+                      // ),
                     )
                   ]),
           ),

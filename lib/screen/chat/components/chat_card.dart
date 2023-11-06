@@ -95,19 +95,19 @@ class ChatCard extends StatelessWidget {
                                               size: 16.0, color: Colors.green))
                                   ]))
                             ]))),
-                Padding(
-                    padding: const EdgeInsets.only(top: 12.0),
-                    child: Container(
-                        width: 20,
-                        height: 20,
-                        decoration: const BoxDecoration(
-                            color: Colors.redAccent,
-                            borderRadius:
-                                BorderRadius.all(Radius.circular(12.0))),
-                        child: Align(
-                            child: Text(chats.countNew.toString(),
-                                style: const TextStyle(
-                                    color: kWhiteColor, fontSize: 10))))),
+                // Padding(
+                //     padding: const EdgeInsets.only(top: 12.0),
+                //     child: Container(
+                //         width: 20,
+                //         height: 20,
+                //         decoration: const BoxDecoration(
+                //             color: Colors.redAccent,
+                //             borderRadius:
+                //                 BorderRadius.all(Radius.circular(12.0))),
+                //         child: const Align(
+                //             child: Text('New', //chats.countNew.toString()
+                //                 style: TextStyle(
+                //                     color: kWhiteColor, fontSize: 8))))),
                 Expanded(
                     flex: 1,
                     child: Column(children: <Widget>[
@@ -133,7 +133,22 @@ class ChatCard extends StatelessWidget {
                                           ),
                                           DateCommon
                                               .getVerboseDateTimeRepresentation(
-                                                  chats.datecreate)))))
+                                                  chats.datecreate))))),
+                      Padding(
+                          padding: const EdgeInsets.only(top: 12.0),
+                          child: Container(
+                              width: 20,
+                              height: 15,
+                              decoration: const BoxDecoration(
+                                  color: Colors.redAccent,
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(12.0))),
+                              child: Align(
+                                  child: Text(
+                                      chats.countNew
+                                          .toString(), //chats.countNew.toString()
+                                      style: TextStyle(
+                                          color: kWhiteColor, fontSize: 8))))),
                     ]))
               ]),
               Row(children: [

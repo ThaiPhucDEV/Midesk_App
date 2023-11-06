@@ -1,15 +1,13 @@
 import 'dart:developer';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
-import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 import 'package:midesk/utils/preference_utils.dart';
+import '../../screen/home_screen/home_screen.dart';
 import '../../utils/app_string.dart';
 import 'chat_state.dart';
-
-bool issCheck = false;
 
 class ChatCubit extends Cubit<ChatState> {
   final SocketChat socket;
@@ -27,20 +25,19 @@ class ChatCubit extends Cubit<ChatState> {
       if (state.status == StateStatus.loaded) {
         switch (state.index) {
           case 0:
-            int result = 0;
             List<ChatMessage> chats =
                 await IsarService().getAllChatFromType('inbox');
+            if (mountedSocket == false) {
+              outPuts.addAll(messages);
+              String keyLocal = ChatMessage.encode(outPuts);
+              PreferenceUtils.setString("newChat", keyLocal);
 
-            emit(state.copyWith(chats: chats));
-            if (issCheck == false) {
-              for (var item in state.chats) {
+              for (var item in chats) {
                 if (messages.first.id_key == item.id_key) {
                   // chats.remove(item);
-                  result = messages.length + item.countNew;
-                  outPuts.addAll(messages);
-                  String keyLocal = ChatMessage.encode(outPuts);
-                  PreferenceUtils.setString("newChat", keyLocal);
-                  item.countNew = result;
+                  result;
+                  result = 1 + item.countNew;
+                  item.countNew = result ?? 0;
                   IsarService().saveAllChatMessage(data: item);
                   // chats.insert(0, messages.first.copyWith(countNew: result));
                   emit(state.copyWith(countNewChat: item.countNew));
@@ -90,9 +87,10 @@ class ChatCubit extends Cubit<ChatState> {
     //   });
     // });
   }
-  int numPage = 0;
-  List<ChatMessage> outPuts = [];
+  int? result;
+  static List<ChatMessage> outPuts = [];
 
+  int numPage = 0;
   void loadMoreChats() async {
     int page0 = PreferenceUtils.getInt('page0') ?? 1;
     int page1 = PreferenceUtils.getInt('page1') ?? 1;

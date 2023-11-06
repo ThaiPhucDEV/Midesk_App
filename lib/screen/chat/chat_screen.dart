@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:flutter/material.dart';
@@ -172,6 +173,13 @@ class _ChatsScreenState extends State<ChatsScreen>
               ),
             ]),
           ])),
+          floatingActionButton: FloatingActionButton(
+            onPressed: () {
+              var aa = PreferenceUtils.getString("newChat") ?? "";
+              log('PreferenceUtils.setString2 $aa');
+            },
+            child: Text('ss'),
+          ),
           // floatingActionButton: FloatingActionButton(
           //   onPressed: () {
           //     SharedPreferences.getInstance().then((value) {
