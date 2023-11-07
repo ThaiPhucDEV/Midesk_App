@@ -3,6 +3,7 @@ import 'package:animated_text_kit/animated_text_kit.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/libs/item_loading.dart';
@@ -154,19 +155,40 @@ class ChatPageChild extends State<ChatPage> {
       return Scaffold(
           floatingActionButton: Container(
             padding: const EdgeInsets.only(bottom: 80.0),
-            child: state.countNewMess == 0
-                ? null
-                : Stack(alignment: AlignmentDirectional.topEnd, children: [
-                    FloatingActionButton(
-                      backgroundColor: kThemeApp,
-                      onPressed: () {
-                        _cubit.addNewChat(widget.idKey);
-                      },
-                      child: const Icon(
-                        Icons.maps_ugc_outlined,
-                        size: 30,
-                      ),
-                    ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (onScrollController)
+                  Padding(
+                      padding: const EdgeInsets.only(bottom: 10.0),
+                      child: SizedBox(
+                          height: 40.0,
+                          width: 40.0,
+                          child: Tooltip(
+                            message: "Jump to bottom",
+                            child: FloatingActionButton(
+                                    backgroundColor: Colors.grey,
+                                    onPressed: () {
+                                      _onScrollHiden();
+                                    },
+                                    child: const Icon(
+                                        Icons.keyboard_double_arrow_down,
+                                        size: 16))
+                                .animate(effects: [
+                              FadeEffect(duration: 1.0.seconds)
+                            ]),
+                          ))),
+                if (state.countNewMess != 0)
+                  Stack(alignment: AlignmentDirectional.topEnd, children: [
+                    SizedBox(
+                        height: 40.0,
+                        width: 40.0,
+                        child: FloatingActionButton(
+                            backgroundColor: kThemeApp,
+                            onPressed: () {
+                              _cubit.addNewChat(widget.idKey);
+                            },
+                            child: const Icon(Icons.maps_ugc_outlined))),
                     Positioned(
                       top: 4.0,
                       child: Container(
@@ -182,24 +204,11 @@ class ChatPageChild extends State<ChatPage> {
                         //   style: const TextStyle(color: kWhiteColor),
                         // ),
                       ),
-                    )
-                  ]),
+                    ),
+                  ])
+              ],
+            ),
           ),
-          // floatingActionButton: onScrollController
-          // ? Padding(
-          //     padding: const EdgeInsets.only(bottom: 80.0),
-          //     child: SizedBox(
-          //         height: 50,
-          //         width: 50,
-          //         child: FloatingActionButton(
-          //                 backgroundColor: Colors.grey,
-          //                 onPressed: () {
-          //                   _onScrollHiden();
-          //                 },
-          //                 child: const Icon(Icons.arrow_downward, size: 16))
-          //             .animate(
-          //                 effects: [FadeEffect(duration: 1.0.seconds)])))
-          // : null,
           backgroundColor: ColorHex.kBackgroundChat.HexToColor(),
           appBar: buildAppBar(context, state),
           body: NotificationListener<UserScrollNotification>(

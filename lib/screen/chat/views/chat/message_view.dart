@@ -135,8 +135,6 @@ class MessageView extends StatelessWidget {
     } else {
       return false;
     }
-    // ignore: dead_code
-    return false;
   }
 
   buildContentMessage(

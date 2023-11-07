@@ -246,21 +246,13 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
 
           // lengthOffset = 10;
           emit(state.copyWith(loadChatCheckTime: true));
-          // var dataInput = state.chatData.last.data.last.datecreate;DateTime now = DateTime.now(); // Lấy thời gian hiện tại
-          DateTime now = DateTime.now(); // Lấy thời gian hiện tại
+          var now = DateTime.now();
+          int microsecondsSinceEpoch = now.microsecondsSinceEpoch;
+          int nanosecondsSinceEpoch = microsecondsSinceEpoch * 1000;
+          String output = nanosecondsSinceEpoch.toString().substring(0, 10);
+          int date = int.parse(output);
 
-          int microsecondsSinceEpoch = now
-              .microsecondsSinceEpoch; // Thời gian tính từ Epoch tính bằng micro giây
-          int nanosecondsSinceEpoch = microsecondsSinceEpoch *
-              1000; // Chuyển đổi micro giây thành nanosecond
-          String nanosecondsAsString = nanosecondsSinceEpoch
-              .toString()
-              .substring(0, 10); // Lấy 10 chữ số đầu tiên
-
-          print('Nanoseconds since epoch (10 digits): $nanosecondsAsString');
-          await _chatPageRepository
-              .fetchingMessage2(id, int.parse(nanosecondsAsString))
-              .then((value) {
+          await _chatPageRepository.fetchingMessage2(id, date).then((value) {
             var newData = ResponseMessage.fromJson(value);
             if (newData.data.to < 10 || newData.data.total <= 10) {
               emit(state.copyWith(canLoadmore: false));
@@ -273,7 +265,6 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
                 emit(state.copyWith(status: Status.success, chatData: []));
                 var results =
                     values.map((e) => ChatDataChild(data: [e])).toList();
-                emit(state.copyWith(status: Status.success, chatData: results));
                 emit(state.copyWith(
                     data: newData.data,
                     status: Status.success,
