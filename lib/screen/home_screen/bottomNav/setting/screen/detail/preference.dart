@@ -100,7 +100,8 @@ class _SettingsScreenDetailState extends State<SettingsScreenDetail> {
           },
         ),
         title: Text(
-          translation(context).setting,
+          'Setting',
+          // translation(context).setting,
           style: const TextStyle(fontSize: 14.0),
         ),
         centerTitle: true,

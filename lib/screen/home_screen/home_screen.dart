@@ -223,8 +223,8 @@ class _HomeScreenState extends State<HomeScreen>
                                       SizeExtension.safeBlockHorizontal! * 6,
                                 ),
                               ),
-                              //label: AppString.textContact,
-                              label: translation(context).contact,
+                              label: AppString.textContact,
+                              // label: translation(context).contact,
                               icon: Padding(
                                 padding: const EdgeInsets.only(bottom: 5),
                                 child: Image.asset(
@@ -246,8 +246,8 @@ class _HomeScreenState extends State<HomeScreen>
                                         SizeExtension.safeBlockHorizontal! * 6,
                                   ),
                                 ),
-                                //label: AppString.textNotification,
-                                label: translation(context).notification,
+                                label: AppString.textNotification,
+                                // label: translation(context).notification,
                                 icon: Padding(
                                   padding: const EdgeInsets.only(bottom: 5),
                                   child: Stack(children: [
@@ -272,8 +272,8 @@ class _HomeScreenState extends State<HomeScreen>
                                       SizeExtension.safeBlockHorizontal! * 6,
                                 ),
                               ),
-                              //label: AppString.textSetting,
-                              label: translation(context).setting,
+                              label: AppString.textSetting,
+                              // label: translation(context).setting,
                               icon: Padding(
                                 padding: const EdgeInsets.only(bottom: 5),
                                 child: Image.asset(
