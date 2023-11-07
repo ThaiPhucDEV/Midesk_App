@@ -11,13 +11,9 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/network/rest_api.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
-import '../../../../libs/src_action_sheets/bottom_sheet_action.dart';
-import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
 import 'package:flutter/cupertino.dart';
-import '../../../../libs/src_action_sheets/cancel_action.dart';
 import '../../../../model/chat/ChatMessage.dart';
 import '../../../../model/chat/QuickChat.dart';
-import '../../../../model/chat/Typing.dart';
 
 import 'package:path/path.dart' as p;
 
@@ -152,122 +148,122 @@ class _InputMessage extends State<ChatTextInput> {
                         padding: const EdgeInsets.all(8.0),
                         color: Colors.white,
                         child: SizedBox(
-                          height: 120.0,
-                          child: GridView.builder(
-                            scrollDirection: Axis.horizontal,
-                            itemCount: state.imageList.length,
-                            gridDelegate:
-                                const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 1,
-                            ),
-                            itemBuilder: (BuildContext contexts, int index) {
-                              return HeroMode(
-                                enabled: false,
-                                child: Hero(
-                                  tag: 'photo',
-                                  child: InkWell(
-                                    onTap: () {
-                                      Navigator.push(context,
-                                          CupertinoPageRoute(
-                                        builder: (context) {
-                                          return Scaffold(
-                                            body: SafeArea(
-                                              child: SingleChildScrollView(
-                                                child: Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    IconButton(
-                                                        onPressed: () {
-                                                          Navigator.pop(
-                                                              context);
-                                                        },
-                                                        icon: const Icon(
-                                                          Icons
-                                                              .keyboard_backspace_rounded,
-                                                          color: Colors.black,
-                                                        )),
-                                                    HeroMode(
-                                                      enabled: false,
-                                                      child: Hero(
-                                                          tag: 'photo',
+                            height: 120.0,
+                            child: GridView.builder(
+                                scrollDirection: Axis.horizontal,
+                                itemCount: state.imageList.length,
+                                gridDelegate:
+                                    const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 1,
+                                ),
+                                itemBuilder:
+                                    (BuildContext contexts, int index) {
+                                  return HeroMode(
+                                      enabled: false,
+                                      child: Hero(
+                                          tag: 'photo',
+                                          child: InkWell(
+                                              onTap: () {
+                                                Navigator.push(context,
+                                                    CupertinoPageRoute(
+                                                  builder: (context) {
+                                                    return Scaffold(
+                                                      body: SafeArea(
+                                                        child:
+                                                            SingleChildScrollView(
                                                           child: Column(
+                                                            crossAxisAlignment:
+                                                                CrossAxisAlignment
+                                                                    .start,
                                                             children: [
-                                                              Image.file(
-                                                                File(state
-                                                                    .imageList![
-                                                                        index]
-                                                                    .path),
-                                                                fit: BoxFit
-                                                                    .contain,
+                                                              IconButton(
+                                                                  onPressed:
+                                                                      () {
+                                                                    Navigator.pop(
+                                                                        context);
+                                                                  },
+                                                                  icon:
+                                                                      const Icon(
+                                                                    Icons
+                                                                        .keyboard_backspace_rounded,
+                                                                    color: Colors
+                                                                        .black,
+                                                                  )),
+                                                              HeroMode(
+                                                                enabled: false,
+                                                                child: Hero(
+                                                                    tag:
+                                                                        'photo',
+                                                                    child:
+                                                                        Column(
+                                                                      children: [
+                                                                        Image
+                                                                            .file(
+                                                                          File(state
+                                                                              .imageList![index]
+                                                                              .path),
+                                                                          fit: BoxFit
+                                                                              .contain,
+                                                                        ),
+                                                                      ],
+                                                                    )),
                                                               ),
                                                             ],
-                                                          )),
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    );
+                                                  },
+                                                ));
+                                              },
+                                              child: Stack(children: [
+                                                Center(
+                                                    child: Column(children: [
+                                                  Expanded(
+                                                    flex: 5,
+                                                    child: Image.file(
+                                                      File(state
+                                                          .imageList![index]
+                                                          .path),
+                                                      height: 80.0,
+                                                      width: 80.0,
                                                     ),
-                                                  ],
-                                                ),
-                                              ),
-                                            ),
-                                          );
-                                        },
-                                      ));
-                                    },
-                                    child: Stack(
-                                      children: [
-                                        Center(
-                                          child: Column(
-                                            children: [
-                                              Expanded(
-                                                flex: 5,
-                                                child: Image.file(
-                                                  File(state
-                                                      .imageList![index].path),
-                                                  height: 80.0,
-                                                  width: 80.0,
-                                                ),
-                                              ),
-                                              Expanded(
-                                                flex: 1,
-                                                child: ConstrainedBox(
-                                                  constraints:
-                                                      const BoxConstraints(
-                                                          maxWidth: 100),
-                                                  child: Text(
-                                                    File(state.imageList![index]
-                                                            .path)
-                                                        .toString()
-                                                        .split('/')
-                                                        .last,
-                                                    style: const TextStyle(
-                                                        fontSize: 9.0),
                                                   ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        Positioned(
-                                          width: 20.0,
-                                          right: 4.0,
-                                          child: GestureDetector(
-                                            onTap: () {
-                                              removeImages(contexts, index);
-                                            },
-                                            child: const Icon(
-                                              Icons.remove_circle,
-                                              color: Colors.red,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      ),
+                                                  Expanded(
+                                                      flex: 1,
+                                                      child: ConstrainedBox(
+                                                          constraints:
+                                                              const BoxConstraints(
+                                                                  maxWidth:
+                                                                      100),
+                                                          child: Text(
+                                                            File(state
+                                                                    .imageList![
+                                                                        index]
+                                                                    .path)
+                                                                .toString()
+                                                                .split('/')
+                                                                .last,
+                                                            style:
+                                                                const TextStyle(
+                                                                    fontSize:
+                                                                        9.0),
+                                                          )))
+                                                ])),
+                                                Positioned(
+                                                    width: 20.0,
+                                                    right: 4.0,
+                                                    child: GestureDetector(
+                                                        onTap: () {
+                                                          removeImages(
+                                                              contexts, index);
+                                                        },
+                                                        child: const Icon(
+                                                          Icons.remove_circle,
+                                                          color: Colors.red,
+                                                        )))
+                                              ]))));
+                                }))),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 5),
                   color: Colors.white,
@@ -284,7 +280,7 @@ class _InputMessage extends State<ChatTextInput> {
                           },
                           maxLines: 6,
                           minLines: 1,
-                          decoration: InputDecoration(
+                          decoration: const InputDecoration(
                             hintText: 'Send a message..',
                             border: InputBorder.none,
                             // prefixIcon: InkWell(
@@ -321,7 +317,7 @@ class _InputMessage extends State<ChatTextInput> {
                             // sendMessage();
                           },
                           onChanged: (text) {
-                            // cubit.onTextChanged(text);
+                            cubit.changeContent(text);
                           },
                           textCapitalization: TextCapitalization.sentences,
                         ),
@@ -347,8 +343,9 @@ class _InputMessage extends State<ChatTextInput> {
                             color: Theme.of(context).primaryColor,
                             onPressed: () {
                               // socket?.sendMessage(widget.chats, textController.text);
-                              if (textController.text.isNotEmpty)
+                              if (textController.text.isNotEmpty) {
                                 widget.onChatSubmitted(textController.text);
+                              }
 
                               textController.text = '';
                               focusNode.requestFocus();

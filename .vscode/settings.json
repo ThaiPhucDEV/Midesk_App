@@ -11,7 +11,7 @@
         "**/.fvm": true
     },
     // Remove from file watching
-    // "files.watcherExclude": {
-    //     "**/.fvm": true
-    // }
+    "files.watcherExclude": {
+        "**/.fvm": true
+    }
 }

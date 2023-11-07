@@ -56,6 +56,15 @@ class User {
     required this.data_user,
     required this.permissionUser,
   });
+  const User.empty({
+    this.departments = const [],
+    this.roles = const Roles.empty(),
+    this.access_token = '',
+    this.token_type = '',
+    this.expires_in = -1,
+    this.data_user = const DataUser.empty(),
+    this.permissionUser,
+  });
 
   factory User.fromJson(Map<String, dynamic> jsonData) {
     return User(

@@ -10,6 +10,7 @@ import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/item_customer/item_contact.dart';
+import 'package:midesk/screen/home_screen/bottomNav/customer/screen_profile.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import '../../../../bloc/contact_bloc/cubit/contact_cubit.dart';
@@ -290,7 +291,8 @@ class _ContactScreenState extends State<ContactScreen> {
                           Navigator.pushNamed(
                                   context, RoutePaths.screen_inforContact,
                                   arguments: ArgInforContact(
-                                      id: state.contacts[index].id))
+                                      id: state.contacts[index].id,
+                                      tContact: typeContact.fromMain))
                               .then((value) => _cubit.fetchContacts());
                           context
                               .read<TicketsCubit>()

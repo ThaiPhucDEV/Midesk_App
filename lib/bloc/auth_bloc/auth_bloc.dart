@@ -52,17 +52,6 @@ class AuthenticationBloc
     return null;
   }
 
-  // void loggedOut(
-  //     AuthenticationLoggedOut event, Emitter<AuthenticationState> emit) async {
-  //   SharedPreferences prefs = await SharedPreferences.getInstance();
-  //   SharedPreferences prefsMode = await PreferenceUtils.init();
-  //   prefs.remove('token');
-  //   prefsMode.remove("profile");
-  //   MifoneSdkFlutter.instance.handleUnregistered();
-  //   prefsMode.remove("key-sip");
-  //   emit(state.copyWith(page: AuthenticationPage.login));
-  // }
-
   void loggedOut(
       AuthenticationLoggedOut event, Emitter<AuthenticationState> emit) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -78,27 +67,31 @@ class AuthenticationBloc
             .getStateRegistered()
             .contains("RegistrationStateEnum.UNREGISTERED"))) {
       prefs.remove('token');
-      prefsMode.remove("profile");
+      prefs.remove("profile");
+      prefs.remove("key-sip");
       await MifoneService.instance.unregister();
-      prefsMode.remove("key-sip");
     } else {
       prefs.remove('token');
-      prefsMode.remove("profile");
-      prefsMode.remove("key-sip");
+      prefs.remove("profile");
+      prefs.remove("key-sip");
     }
-    // removeAllKey();
-    // emit(state.copyWith(page: AuthenticationPage.login));
+    removeKeys();
+    emit(state.copyWith(page: AuthenticationPage.login));
   }
 
-  void removeAllKey() async {
-    SharedPreferences prefsMode = await PreferenceUtils.init();
-    prefsMode.remove('RegisterFailed');
-    prefsMode.remove('isTurnOn');
-    prefsMode.remove('titleTicketPin');
-    prefsMode.remove('idTicketPin');
-    prefsMode.remove('ticketId');
-    prefsMode.remove('showPin');
-    prefsMode.remove('deleteTicket');
+  void removeKeys() async {
+    SharedPreferences pref = await SharedPreferences.getInstance();
+    pref.remove('RegisterFailed');
+    pref.remove('isTurnOn');
+    pref.remove('titleTicketPin');
+    pref.remove('idTicketPin');
+    pref.remove('ticketId');
+    pref.remove('showPin');
+    pref.remove('deleteTicket');
+    pref.remove('page0');
+    pref.remove('page1');
+    pref.remove('page2');
+    pref.remove('page3');
   }
 
   void saveToken(

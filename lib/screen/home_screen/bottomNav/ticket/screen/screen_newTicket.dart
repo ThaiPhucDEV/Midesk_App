@@ -262,15 +262,12 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         }
       }, builder: (context, state) {
         if (state.state == StateStatus.loadingImage) {
-          return Stack(
-            children: [
-              buildBody(context, state),
-              Scaffold(
+          return Stack(children: [
+            buildBody(context, state),
+            Scaffold(
                 body: loadingWidget(title: AppString.textUpdating),
-                backgroundColor: Colors.transparent,
-              ),
-            ],
-          );
+                backgroundColor: Colors.transparent)
+          ]);
         }
 
         return Stack(children: [
@@ -2018,7 +2015,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
 
   String? isSelected;
   // String initMic = "Báo giá";
-  _offsetPopup() => DropdownButtonHideUnderline(
+  _offsetPopup(TicketNewState state) => DropdownButtonHideUnderline(
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -2055,52 +2052,47 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               buttonHeight: 30,
               itemHeight: 30,
             ),
-            BlocBuilder<TicketNewCubit, TicketNewState>(
-              builder: (context, state) {
-                return DropdownButton2(
-                  offset: const Offset(0.0, 12.0),
-                  dropdownMaxHeight: 100,
-                  alignment: AlignmentDirectional.center,
-                  itemPadding: EdgeInsets.zero,
-                  hint: state.macros.isEmpty
-                      ? Container(
-                          child: CircularProgressIndicator(),
-                          width: 18.0,
-                          height: 18.0)
-                      : const Text(
-                          '--Choose macro--',
-                          style: TextStyle(fontSize: 14, color: Colors.grey),
-                          overflow: TextOverflow.ellipsis,
+            DropdownButton2(
+              offset: const Offset(0.0, 12.0),
+              dropdownMaxHeight: 100,
+              alignment: AlignmentDirectional.center,
+              itemPadding: EdgeInsets.zero,
+              hint: state.macros.isEmpty
+                  ? Container(
+                      child: CircularProgressIndicator(),
+                      width: 18.0,
+                      height: 18.0)
+                  : const Text(
+                      '--Choose macro--',
+                      style: TextStyle(fontSize: 14, color: Colors.grey),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+              value: isSelected,
+              items: <DropdownMenuItem>[
+                for (var i in state.macros)
+                  DropdownMenuItem<String>(
+                      value: i.action.value,
+                      onTap: () async {
+                        await cubit.changeDataMacro(i);
+                        edittingTitle.text = cubit.changeTitle(i.action.value);
+                        edittingAnswer.text = cubit.changeEdittingAnswer(
+                            i.action.value, i.action.type);
+                        controller.clear();
+                        controller.insertHtml(i.answer);
+                      },
+                      child: SizedBox(
+                        width: 100,
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 8.0),
+                          child: Text(i.action.value,
+                              maxLines: 2, overflow: TextOverflow.ellipsis),
                         ),
-                  value: isSelected,
-                  items: <DropdownMenuItem>[
-                    for (var i in state.macros)
-                      DropdownMenuItem<String>(
-                          value: i.action.value,
-                          onTap: () async {
-                            await cubit.changeDataMacro(i);
-                            edittingTitle.text =
-                                cubit.changeTitle(i.action.value);
-                            edittingAnswer.text = cubit.changeEdittingAnswer(
-                                i.action.value, i.action.type);
-                            controller.clear();
-                            controller.insertHtml(i.answer);
-                          },
-                          child: SizedBox(
-                            width: 100,
-                            child: Padding(
-                              padding: const EdgeInsets.only(left: 8.0),
-                              child: Text(i.action.value,
-                                  maxLines: 2, overflow: TextOverflow.ellipsis),
-                            ),
-                          )),
-                  ],
-                  onChanged: (data) {
-                    setState(() {
-                      isSelected = data;
-                    });
-                  },
-                );
+                      )),
+              ],
+              onChanged: (data) {
+                setState(() {
+                  isSelected = data;
+                });
               },
             )
           ],
@@ -2122,7 +2114,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _offsetPopup(),
+                _offsetPopup(state),
                 Container(
                     color: kWhiteColor,
                     child: state.dataMic.action.type == 'public_reply' ||

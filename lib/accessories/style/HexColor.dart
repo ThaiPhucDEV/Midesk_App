@@ -79,6 +79,7 @@ const Color k03A9F4 = Color(0xFF03A9F4);
 const Color k3FFF3C = Color(0xFF3FFF3C);
 const Color kD9D9D9 = Color(0xFFD9D9D9);
 const Color kEBEBEB = Color(0xFFEBEBEB);
+const Color kC3C3C3 = Color(0xFFC3C3C3);
 const Color kF6F6F6 = Color(0xFFF6F6F6);
 
 const Color kBackGroundItemLink = Color(0xFFD0D0D0);

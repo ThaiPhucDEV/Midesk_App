@@ -1,9 +1,7 @@
-// ignore_for_file: unnecessary_this, unnecessary_null_comparison, non_constant_identifier_names
-
-import 'package:isar/isar.dart';
-
 import 'tags.dart';
 import 'tickets.dart';
+import 'package:isar/isar.dart';
+part 'ticket_model.g.dart';
 
 class TicketDetails {
   final String message;
@@ -29,9 +27,10 @@ class TicketDetails {
   }
 }
 
+@collection
 class Ticketdetail {
-  final int id;
-  final dynamic ticketId;
+  final Id id;
+  final String ticketId;
   final String title;
   final int eventId;
   final int priority;
@@ -55,32 +54,30 @@ class Ticketdetail {
   final Tags getTicketLabel;
   // List<Null>? getTicketsEvent;
 
-  Ticketdetail({
-    // this.getTicketsEvent
-    required this.id,
-    required this.ticketId,
-    required this.title,
-    required this.eventId,
-    required this.priority,
-    required this.status,
-    required this.isDeleted,
-    required this.assignAgent,
-    required this.assignTeam,
-    required this.category,
-    required this.label,
-    required this.channel,
-    required this.labelCreby,
-    required this.requester,
-    required this.requesterType,
-    required this.datecreate,
-    required this.dateupdate,
-    required this.requesterInfo,
-    required this.tags,
-    required this.getTicketsDetail,
-    required this.getTicketAssign,
-    required this.getTicketCategory,
-    required this.getTicketLabel,
-  });
+  Ticketdetail(
+      {this.id = -1,
+      this.ticketId = '',
+      this.title = '',
+      this.isDeleted = 0,
+      this.eventId = -1,
+      this.priority = -1,
+      this.status = '',
+      this.assignAgent = 0,
+      this.assignTeam = -1,
+      this.category = 0,
+      this.label = -1,
+      this.channel = '',
+      this.labelCreby = -1,
+      this.requester = 0,
+      this.requesterType = '',
+      this.datecreate = -1,
+      this.dateupdate = -1,
+      this.requesterInfo = const RequesterInfo.empty(),
+      this.tags = const [],
+      this.getTicketsDetail = const [],
+      this.getTicketAssign = const GetTicketAssign.empty(),
+      this.getTicketCategory = const GetTicketCategory.empty(),
+      this.getTicketLabel = const Tags.empty()});
   const Ticketdetail.empty(
       {this.id = -1,
       this.ticketId = '',
@@ -109,7 +106,7 @@ class Ticketdetail {
     return Ticketdetail(
         id: json['id'] ?? -1,
         isDeleted: json['is_delete'] ?? -1,
-        ticketId: json['ticket_id'] ?? -1,
+        ticketId: json['ticket_id'] ?? "",
         title: json['title'] ?? "",
         eventId: json['event_id'] ?? -1,
         priority: json['priority'] ?? -1,
@@ -183,10 +180,6 @@ class Ticketdetail {
     if (getTicketLabel != null) {
       data['get_ticket_label'] = getTicketLabel.toJson();
     }
-    // if (this.getTicketsEvent != null) {
-    //   data['get_tickets_event'] =
-    //       this.getTicketsEvent!.map((v) => v.toJson()).toList();
-    // }
     return data;
   }
 
@@ -248,6 +241,7 @@ class Ticketdetail {
   }
 }
 
+@embedded
 class GetTicketCategory {
   final ChildrenLevel childrenLevel1;
   final ChildrenLevel childrenLevel2;
@@ -257,9 +251,9 @@ class GetTicketCategory {
       this.childrenLevel2 = const ChildrenLevel.empty(),
       this.childrenLevel3 = const ChildrenLevel.empty()});
   GetTicketCategory(
-      {required this.childrenLevel1,
-      required this.childrenLevel2,
-      required this.childrenLevel3});
+      {this.childrenLevel1 = const ChildrenLevel.empty(),
+      this.childrenLevel2 = const ChildrenLevel.empty(),
+      this.childrenLevel3 = const ChildrenLevel.empty()});
 
   factory GetTicketCategory.fromJson(Map<String, dynamic> json) {
     return GetTicketCategory(
@@ -301,12 +295,13 @@ class GetTicketCategory {
   }
 }
 
+@embedded
 class ChildrenLevel {
   final int id;
   final String name;
   final int parent;
 
-  ChildrenLevel({required this.id, required this.name, required this.parent});
+  ChildrenLevel({this.id = -1, this.name = '', this.parent = -1});
   const ChildrenLevel.empty({this.id = -1, this.name = '', this.parent = -1});
   factory ChildrenLevel.fromJson(Map<String, dynamic> json) {
     return ChildrenLevel(
@@ -336,6 +331,7 @@ class ChildrenLevel {
   }
 }
 
+@embedded
 class GetTicketsDetail {
   final int id;
   final String content;
@@ -343,6 +339,7 @@ class GetTicketsDetail {
   final int dateCreate;
   //
   final String audio;
+  @ignore
   final List<dynamic> tag_content;
   //
   final List<Attaments> attaments;
@@ -359,15 +356,15 @@ class GetTicketsDetail {
       this.private = -1,
       this.getTicketCreator = const GetTicketsCreator.empty()});
   GetTicketsDetail(
-      {required this.id,
-      required this.dateCreate,
-      required this.audio,
-      required this.tag_content,
-      required this.private,
-      required this.content,
-      required this.type,
-      required this.attaments,
-      required this.getTicketCreator});
+      {this.id = -1,
+      this.content = "",
+      this.type = "",
+      this.dateCreate = -1,
+      this.audio = "",
+      this.tag_content = const [],
+      this.attaments = const [],
+      this.private = -1,
+      this.getTicketCreator = const GetTicketsCreator.empty()});
 
   factory GetTicketsDetail.fromJson(Map<String, dynamic> json) {
     print("[DATA JSON] ${json.toString()}");
@@ -407,7 +404,9 @@ class GetTicketsDetail {
   }
 }
 
+@embedded
 class Attaments {
+  @ignore
   final dynamic fileSize;
   final String fileExtension;
   final String fileName;
@@ -415,11 +414,11 @@ class Attaments {
   final String link;
 
   Attaments(
-      {required this.fileSize,
-      required this.fileExtension,
-      required this.fileName,
-      required this.fileOriginal,
-      required this.link});
+      {this.fileSize = '',
+      this.fileExtension = '',
+      this.fileName = '',
+      this.fileOriginal = '',
+      this.link = ''});
   const Attaments.empty(
       {this.fileSize = '',
       this.fileExtension = '',
@@ -451,6 +450,7 @@ class Attaments {
   }
 }
 
+@embedded
 class GetTicketsCreator {
   final int id;
   final String fullname;
@@ -458,10 +458,7 @@ class GetTicketsCreator {
   final String level;
 
   GetTicketsCreator(
-      {required this.id,
-      required this.fullname,
-      required this.path,
-      required this.level});
+      {this.id = 0, this.fullname = 'Unknow', this.path = '', this.level = ''});
   const GetTicketsCreator.empty(
       {this.id = 0, this.fullname = 'Unknow', this.path = '', this.level = ''});
   factory GetTicketsCreator.fromJson(Map<String, dynamic> json) {
@@ -482,6 +479,7 @@ class GetTicketsCreator {
   }
 }
 
+@embedded
 class GetTicketAssign {
   final int id;
   final String fullname;

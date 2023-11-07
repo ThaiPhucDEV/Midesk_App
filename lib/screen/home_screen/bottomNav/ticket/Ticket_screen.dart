@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
-
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/cupertino.dart';
@@ -13,16 +12,12 @@ import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/model/user/User.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/component/avatar_widget.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/show_hidden_bottombar.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
-import 'package:midesk/service/call_service.dart';
-
 import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/preference_utils.dart';
-
 import '../../../../accessories/size/scale_size.dart';
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../components/text_customize.dart';
@@ -55,7 +50,7 @@ class TicketScreenState extends State<TicketScreen> {
     authPermission.init(userMap);
     _cubit = BlocProvider.of<TicketsCubit>(context);
     authorize.init(userMap);
-    _cubit.initial(id);
+    _cubit.initData(id);
     _cubit.hideTime(false);
     _cubit.initSocket();
     titleTicketPrefe = PreferenceUtils.getString('titleTicketPin') ?? "";
@@ -64,7 +59,7 @@ class TicketScreenState extends State<TicketScreen> {
     FirebaseMessaging.onMessage.listen(handleFirebase);
     widget.scrollController!.addListener(_scrollListener);
   }
-  
+
   @override
   void didChangeDependencies() {
     // TODO: implement didChangeDependencies
@@ -81,7 +76,6 @@ class TicketScreenState extends State<TicketScreen> {
 
   void _scrollListener() {
     if (mounted) {
-      print(widget.scrollController!.position.extentAfter);
       if (widget.scrollController!.position.pixels ==
           widget.scrollController!.position.maxScrollExtent) {
         var data = User.fromJson(userMap);
@@ -300,7 +294,7 @@ class TicketScreenState extends State<TicketScreen> {
             filters = TicketsFilter.unresolvedDepartment;
             break;
           case 2:
-            filters = TicketsFilter.processed;
+            filters = TicketsFilter.ticketSolved;
             break;
           case 3:
             filters = TicketsFilter.unassigned;
@@ -436,7 +430,7 @@ class TicketScreenState extends State<TicketScreen> {
                                     _cubit.solvedCount,
                                     2,
                                     TicketsCubit.valueFilterSelected ==
-                                        TicketsFilter.processed),
+                                        TicketsFilter.ticketSolved),
                                 buildCountAction(
                                     "Unassigned",
                                     'assets/icon/ticket_not_assign.svg',
@@ -455,6 +449,7 @@ class TicketScreenState extends State<TicketScreen> {
                             )),
                         // if (authorize.IsViewDepartment('type'))
                         Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Flexible(
                               child: Container(
@@ -566,104 +561,108 @@ class TicketScreenState extends State<TicketScreen> {
                                 // state.isPinTicket.ticketId == ''
                                 //     ? Text('')
                                 //     :
-                                Padding(
-                                    padding: const EdgeInsets.only(left: 8.0),
-                                    child: Row(
-                                      children: [
-                                        GestureDetector(
-                                          onTap: () {
-                                            if (state.isPinTicket.ticketId !=
-                                                '') {
-                                              Navigator.pushNamed(
-                                                  context,
-                                                  RoutePaths
-                                                      .screen_ticketDetail,
-                                                  arguments: ArgDetailTicket(
-                                                      // index: widget.indexx,
-                                                      id: state.isPinTicket.id,
-                                                      isDeleted: state
-                                                          .isPinTicket
-                                                          .isDeleted));
-                                            } else if (state
-                                                .isPinTicket.ticketId
-                                                .contains('')) {
-                                              print('doing PreferenceUtils');
-                                              int id = PreferenceUtils.getInt(
-                                                      'idTicketPin') ??
-                                                  -1;
-                                              String payload = id.toString();
-                                              String newId =
-                                                  payload.replaceAll('#', "");
-                                              Navigator.pushNamed(
-                                                  context,
-                                                  RoutePaths
-                                                      .screen_ticketDetail,
-                                                  arguments: ArgDetailTicket(
-                                                      // index: widget.indexx,
-                                                      id: int.parse(newId),
-                                                      isDeleted:
-                                                          deleteTicketPrefe));
-                                            }
-                                          },
-                                          child: Row(
-                                            children: [
-                                              const RotationTransition(
-                                                turns: AlwaysStoppedAnimation(
-                                                    45 / 360),
-                                                child: Icon(Icons.push_pin,
-                                                    color: Colors.red,
-                                                    size: 22.0),
-                                              ),
-                                              const SizedBox(width: 2.0),
-                                              Container(
-                                                  width: 150,
-                                                  child: state.isPinTicket
-                                                              .ticketId ==
-                                                          ''
-                                                      ? Text(
-                                                          "[$ticketIdPrefe] $titleTicketPrefe",
-                                                          maxLines: 1,
-                                                          overflow: TextOverflow
-                                                              .ellipsis,
-                                                          style:
-                                                              TextStyle(
-                                                                  fontSize:
-                                                                      textSmall,
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .bold))
-                                                      : Text(
-                                                          '[${state.isPinTicket.ticketId}] ${state.isPinTicket.title}',
-                                                          maxLines: 1,
-                                                          overflow: TextOverflow
-                                                              .ellipsis,
-                                                          style: TextStyle(
-                                                              fontSize:
-                                                                  textSmall,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .bold))),
-                                            ],
+                                Flexible(
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(left: 8.0),
+                                      child: Row(
+                                        children: [
+                                          GestureDetector(
+                                            onTap: () {
+                                              if (state.isPinTicket.ticketId !=
+                                                  '') {
+                                                Navigator.pushNamed(
+                                                    context,
+                                                    RoutePaths
+                                                        .screen_ticketDetail,
+                                                    arguments: ArgDetailTicket(
+                                                        // index: widget.indexx,
+                                                        id: state
+                                                            .isPinTicket.id,
+                                                        isDeleted: state
+                                                            .isPinTicket
+                                                            .isDeleted));
+                                              } else if (state
+                                                  .isPinTicket.ticketId
+                                                  .contains('')) {
+                                                print('doing PreferenceUtils');
+                                                int id = PreferenceUtils.getInt(
+                                                        'idTicketPin') ??
+                                                    -1;
+                                                String payload = id.toString();
+                                                String newId =
+                                                    payload.replaceAll('#', "");
+                                                Navigator.pushNamed(
+                                                    context,
+                                                    RoutePaths
+                                                        .screen_ticketDetail,
+                                                    arguments: ArgDetailTicket(
+                                                        // index: widget.indexx,
+                                                        id: int.parse(newId),
+                                                        isDeleted:
+                                                            deleteTicketPrefe));
+                                              }
+                                            },
+                                            child: Row(
+                                              children: [
+                                                const RotationTransition(
+                                                  turns: AlwaysStoppedAnimation(
+                                                      45 / 360),
+                                                  child: Icon(Icons.push_pin,
+                                                      color: Colors.red,
+                                                      size: 22.0),
+                                                ),
+                                                const SizedBox(width: 2.0),
+                                                Container(
+                                                    width: 150,
+                                                    child: state.isPinTicket
+                                                                .ticketId ==
+                                                            ''
+                                                        ? Text(
+                                                            "[$ticketIdPrefe] $titleTicketPrefe",
+                                                            maxLines: 1,
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                            style: TextStyle(
+                                                                fontSize:
+                                                                    textSmall,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .bold))
+                                                        : Text(
+                                                            '[${state.isPinTicket.ticketId}] ${state.isPinTicket.title}',
+                                                            maxLines: 1,
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                            style: TextStyle(
+                                                                fontSize:
+                                                                    textSmall,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .bold))),
+                                              ],
+                                            ),
                                           ),
-                                        ),
-                                        Padding(
-                                          padding:
-                                              const EdgeInsets.only(left: 6.0),
-                                          child: GestureDetector(
-                                              onTap: () {
-                                                _cubit.resetPin();
-                                                setState(() {});
-                                                // setState(() {
-                                                //   // hidePin = false;
-                                                // });
-                                              },
-                                              child: const Icon(
-                                                  Icons
-                                                      .highlight_remove_outlined,
-                                                  color: Colors.grey,
-                                                  size: 22.0)),
-                                        )
-                                      ],
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                                left: 6.0),
+                                            child: GestureDetector(
+                                                onTap: () {
+                                                  _cubit.resetPin();
+                                                  setState(() {});
+                                                  // setState(() {
+                                                  //   // hidePin = false;
+                                                  // });
+                                                },
+                                                child: const Icon(
+                                                    Icons
+                                                        .highlight_remove_outlined,
+                                                    color: Colors.grey,
+                                                    size: 22.0)),
+                                          )
+                                        ],
+                                      ),
                                     ),
                                   )
                                 : Flexible(
@@ -744,188 +743,192 @@ class TicketScreenState extends State<TicketScreen> {
                           }
                           if (state.status == StateStatus.success) {
                             return Container(
-                              color: kWhiteColor,
-                              child: Column(
-                                children: [
+                                color: kWhiteColor,
+                                child: Column(children: [
                                   Expanded(
-                                    child: state.tickets.isNotEmpty
-                                        ? ListView.builder(
-                                            // physics: BouncingScrollPhysics(),
-                                            padding: const EdgeInsets.only(
-                                                top: 10.0),
-                                            controller: widget.scrollController,
-                                            itemBuilder: (context, index) {
-                                              if (index ==
-                                                  state.tickets.length) {
-                                                if (state.canLoadmore) {
-                                                  return const Padding(
-                                                    padding:
-                                                        EdgeInsets.symmetric(
-                                                            vertical: 8.0),
-                                                    child: Align(
+                                      child: state.tickets.isNotEmpty
+                                          ? ListView.builder(
+                                              // physics: BouncingScrollPhysics(),
+                                              padding: const EdgeInsets.only(
+                                                  top: 10.0),
+                                              controller:
+                                                  widget.scrollController,
+                                              itemBuilder: (context, index) {
+                                                if (index ==
+                                                    state.tickets.length) {
+                                                  if (state.canLoadmore) {
+                                                    return const Padding(
+                                                      padding:
+                                                          EdgeInsets.symmetric(
+                                                              vertical: 8.0),
+                                                      child: Align(
+                                                          alignment:
+                                                              Alignment.center,
+                                                          child:
+                                                              CircularProgressIndicator(
+                                                            color: kThemeApp,
+                                                          )),
+                                                    );
+                                                  } else {
+                                                    return Container(
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .all(10.0),
                                                         alignment:
                                                             Alignment.center,
-                                                        child:
-                                                            CircularProgressIndicator(
-                                                          color: kThemeApp,
-                                                        )),
-                                                  );
-                                                } else {
-                                                  return Container(
-                                                      padding:
-                                                          const EdgeInsets.all(
-                                                              10.0),
-                                                      alignment:
-                                                          Alignment.center,
-                                                      child: const Text(
-                                                        'No more ticket to load!',
-                                                        style: TextStyle(
-                                                            fontSize: 14.0,
-                                                            color:
-                                                                Colors.black54),
-                                                      ));
+                                                        child: const Text(
+                                                          'No more ticket to load!',
+                                                          style: TextStyle(
+                                                              fontSize: 14.0,
+                                                              color: Colors
+                                                                  .black54),
+                                                        ));
+                                                  }
                                                 }
-                                              }
 
-                                              var item = state.tickets[index];
-                                              return Dismissible(
-                                                direction:
-                                                    DismissDirection.endToStart,
-                                                key: UniqueKey(),
-                                                // direction:
-                                                //     DismissDirection.horizontal,
-                                                onDismissed: (DismissDirection
-                                                    direction) {
-                                                  print(
-                                                      'Dismissed with direction $direction');
-                                                },
-                                                confirmDismiss:
-                                                    (DismissDirection
-                                                        direction) async {
-                                                  final confirmed =
-                                                      await showDialog<bool>(
-                                                    context: context,
-                                                    builder: (context) {
-                                                      return BlocProvider.value(
-                                                        value: _cubit,
-                                                        child:
-                                                            CupertinoAlertDialog(
-                                                          title: const Text(
-                                                              'Would you like to pin this ticket to the top?'),
-                                                          actions: [
-                                                            TextButton(
-                                                              onPressed: () {
-                                                                _cubit
-                                                                    .addItemToPin(
-                                                                        item);
-                                                                // hidePin = true;
-                                                                // widget.scrollController
-                                                                //     .jumpTo();
-                                                                Navigator.pop(
-                                                                    context);
-                                                                ScaffoldMessenger.of(
-                                                                        context)
-                                                                    .showSnackBar(
-                                                                        SnackBar(
-                                                                  behavior:
-                                                                      SnackBarBehavior
-                                                                          .floating,
-                                                                  duration: const Duration(
-                                                                      milliseconds:
-                                                                          2800),
-                                                                  content: Text(
-                                                                      'You\'ve pinned ticket ${item.ticketId} to the top'),
-                                                                ));
-                                                              },
-                                                              child: const Text(
-                                                                  AppString
-                                                                      .txtYes),
-                                                            ),
-                                                            TextButton(
-                                                              onPressed: () =>
-                                                                  Navigator.pop(
-                                                                      context,
-                                                                      false),
-                                                              child: const Text(
-                                                                  AppString
-                                                                      .txtNo),
-                                                            )
-                                                          ],
-                                                        ),
-                                                      );
+                                                var item = state.tickets[index];
+                                                return Dismissible(
+                                                    direction: DismissDirection
+                                                        .endToStart,
+                                                    key: UniqueKey(),
+                                                    // direction:
+                                                    //     DismissDirection.horizontal,
+                                                    onDismissed:
+                                                        (DismissDirection
+                                                            direction) {
+                                                      print(
+                                                          'Dismissed with direction $direction');
                                                     },
-                                                  );
-                                                  print(
-                                                      'Deletion confirmed: $confirmed');
-                                                  return confirmed;
-                                                },
-                                                background: Container(
-                                                  decoration:
-                                                      const BoxDecoration(
-                                                    borderRadius:
-                                                        BorderRadius.all(
-                                                            Radius.circular(
-                                                                12.0)),
-                                                    color: Color.fromARGB(
-                                                        255, 145, 145, 145),
-                                                  ),
-                                                  child: const Align(
-                                                    alignment:
-                                                        Alignment.centerRight,
-                                                    child: Padding(
-                                                      padding:
-                                                          EdgeInsets.all(16.0),
-                                                      child: RotationTransition(
-                                                        turns:
-                                                            AlwaysStoppedAnimation(
-                                                                45 / 360),
-                                                        child: Icon(
-                                                            Icons.push_pin,
-                                                            color: Colors.white,
-                                                            size: 26.0),
+                                                    confirmDismiss:
+                                                        (DismissDirection
+                                                            direction) async {
+                                                      final confirmed =
+                                                          await showDialog<
+                                                              bool>(
+                                                        context: context,
+                                                        builder: (context) {
+                                                          return BlocProvider
+                                                              .value(
+                                                            value: _cubit,
+                                                            child:
+                                                                CupertinoAlertDialog(
+                                                              title: const Text(
+                                                                  'Would you like to pin this ticket to the top?'),
+                                                              actions: [
+                                                                TextButton(
+                                                                  onPressed:
+                                                                      () {
+                                                                    _cubit.addItemToPin(
+                                                                        item);
+                                                                    // hidePin = true;
+                                                                    // widget.scrollController
+                                                                    //     .jumpTo();
+                                                                    Navigator.pop(
+                                                                        context);
+                                                                    ScaffoldMessenger.of(
+                                                                            context)
+                                                                        .showSnackBar(
+                                                                            SnackBar(
+                                                                      behavior:
+                                                                          SnackBarBehavior
+                                                                              .floating,
+                                                                      duration: const Duration(
+                                                                          milliseconds:
+                                                                              2800),
+                                                                      content: Text(
+                                                                          'You\'ve pinned ticket ${item.ticketId} to the top'),
+                                                                    ));
+                                                                  },
+                                                                  child: const Text(
+                                                                      AppString
+                                                                          .txtYes),
+                                                                ),
+                                                                TextButton(
+                                                                  onPressed: () =>
+                                                                      Navigator.pop(
+                                                                          context,
+                                                                          false),
+                                                                  child: const Text(
+                                                                      AppString
+                                                                          .txtNo),
+                                                                )
+                                                              ],
+                                                            ),
+                                                          );
+                                                        },
+                                                      );
+                                                      print(
+                                                          'Deletion confirmed: $confirmed');
+                                                      return confirmed;
+                                                    },
+                                                    background: Container(
+                                                      decoration:
+                                                          const BoxDecoration(
+                                                        borderRadius:
+                                                            BorderRadius.all(
+                                                                Radius.circular(
+                                                                    12.0)),
+                                                        color: Color.fromARGB(
+                                                            255, 145, 145, 145),
+                                                      ),
+                                                      child: const Align(
+                                                        alignment: Alignment
+                                                            .centerRight,
+                                                        child: Padding(
+                                                          padding:
+                                                              EdgeInsets.all(
+                                                                  16.0),
+                                                          child:
+                                                              RotationTransition(
+                                                            turns:
+                                                                AlwaysStoppedAnimation(
+                                                                    45 / 360),
+                                                            child: Icon(
+                                                                Icons.push_pin,
+                                                                color: Colors
+                                                                    .white,
+                                                                size: 26.0),
+                                                          ),
+                                                        ),
                                                       ),
                                                     ),
-                                                  ),
-                                                ),
-                                                child: ItemTicket(
-                                                    isDeleted: item.isDeleted,
-                                                    indexx: index,
-                                                    ticket: item.title,
-                                                    hasView: item
-                                                        .firstNotify.hasView,
-                                                    channel: item.channel,
-                                                    status: item.status,
-                                                    fullnameAssign: item
-                                                        .getTicketsAssign
-                                                        .fullname,
-                                                    fullnameContact: item
-                                                        .requesterInfo.fullname,
-                                                    type: item.type,
-                                                    priority: item.priority,
-                                                    title: item.title,
-                                                    id: item.id,
-                                                    ticketId: item.ticketId,
-                                                    content: item
-                                                        .getTicketsComment
-                                                        .content,
-                                                    contentSystem: item
-                                                        .getTicketsComment
-                                                        .contentSystem,
-                                                    datecreate: item.datecreate,
-                                                    longPress: () {
-                                                      print(
-                                                          'long press ticket  ');
-                                                    }),
-                                              );
-                                            },
-                                            shrinkWrap: true,
-                                            itemCount: state.tickets.length + 1,
-                                          )
-                                        : EmptyDataWidget(title: 'Empty list!'),
-                                  )
-                                ],
-                              ),
-                            );
+                                                    child: ItemTicket(
+                                                        isDeleted:
+                                                            item.isDeleted,
+                                                        indexx: index,
+                                                        ticket: item.title,
+                                                        hasView: item
+                                                            .firstNotify
+                                                            .hasView,
+                                                        channel: item.channel,
+                                                        status: item.status,
+                                                        fullnameAssign: item
+                                                            .getTicketsAssign
+                                                            .fullname,
+                                                        fullnameContact: item
+                                                            .requesterInfo
+                                                            .fullname,
+                                                        type: item.type,
+                                                        priority: item.priority,
+                                                        title: item.title,
+                                                        id: item.id,
+                                                        ticketId: item.ticketId,
+                                                        content: item
+                                                            .getTicketsComment
+                                                            .content,
+                                                        contentSystem: item
+                                                            .getTicketsComment
+                                                            .contentSystem,
+                                                        datecreate:
+                                                            item.datecreate));
+                                              },
+                                              shrinkWrap: true,
+                                              itemCount:
+                                                  state.tickets.length + 1,
+                                            )
+                                          : EmptyDataWidget(
+                                              title: 'Empty list!'))
+                                ]));
                           }
                           return const Center(
                             child: Text('Failed'),
@@ -1330,7 +1333,8 @@ class TicketScreenState extends State<TicketScreen> {
                                                                 null)
                                                             ? Colors.black
                                                             : Colors.grey,
-                                                    fontSize: 12),
+                                                    fontWeight: FontWeight.w500,
+                                                    fontSize: textMini),
                                               ),
                                               const Spacer(),
                                               Visibility(
@@ -1434,7 +1438,8 @@ class TicketScreenState extends State<TicketScreen> {
                                                                 null)
                                                             ? Colors.black
                                                             : Colors.grey,
-                                                    fontSize: 12),
+                                                    fontWeight: FontWeight.w500,
+                                                    fontSize: textMini),
                                               ),
                                               const Spacer(),
                                               Visibility(

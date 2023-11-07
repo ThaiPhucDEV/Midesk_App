@@ -1,28 +1,23 @@
 import 'dart:async';
-import 'dart:io';
+import 'dart:developer';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:flutter/material.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/bloc/chat_bloc/chat_state.dart';
-import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:midesk/libs/item_loading.dart';
-import 'package:midesk/respository/chat_respository.dart';
-import 'package:midesk/respository/ticket_repository.dart';
-import 'package:midesk/screen/chat/components/chat_card.dart';
-import 'package:midesk/screen/chat/views/chat/chat_page.dart';
 import 'package:midesk/screen/chat/views/widget/component/screenComment.dart';
 import 'package:midesk/screen/chat/views/widget/component/screenInbox.dart';
 import 'package:midesk/screen/chat/views/widget/component/screenLiveChat.dart';
 import 'package:midesk/screen/chat/views/widget/component/screenSolved.dart';
+import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/theme/image.dart';
-
+import 'package:midesk/utils/preference_utils.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../components/text_customize.dart';
 import '../../libs/widgets/empty_data_widget.dart';
-import '../../service/socket/socket_service_chat.dart';
 import '../../utils/app_string.dart';
 import '../home_screen/bottomNav/ticket/component/shimmer.dart';
 
@@ -67,6 +62,7 @@ class _ChatsScreenState extends State<ChatsScreen>
     super.initState();
     _cubit = context.read<ChatCubit>();
     // _cubit.deleteAll();
+    PreferenceUtils.setBool('firstLoadMore', false);
     _cubit.fetchChats(index: 0, first: true);
     _controller = TextEditingController();
     widget.scrollController?.addListener(setupScrollController);
@@ -177,6 +173,7 @@ class _ChatsScreenState extends State<ChatsScreen>
               ),
             ]),
           ])),
+
           // floatingActionButton: SpeedDial(
           //   // visible: authorize.IsView(
           //   //     'dashboard_cskh'), // Check isView not show floating
@@ -270,6 +267,8 @@ class _ChatsScreenState extends State<ChatsScreen>
                               controller: _tabbarController,
                               children: [
                                 ScreenInbox(
+                                    newChats: state.chatsNew,
+                                    countNewChat: state.countNewChat,
                                     scrollController: widget.scrollController!),
                                 ScreenComment(
                                     scrollController: widget.scrollController!),
@@ -332,6 +331,8 @@ class _ChatsScreenState extends State<ChatsScreen>
                         controller: _tabbarController,
                         children: [
                           ScreenInbox(
+                              newChats: state.chatsNew,
+                              countNewChat: state.countNewChat,
                               scrollController: widget.scrollController!),
                           ScreenComment(
                               scrollController: widget.scrollController!),

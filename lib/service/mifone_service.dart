@@ -1,30 +1,32 @@
 // ignore_for_file: unnecessary_null_comparison
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:midesk/libs/dart_sip/src/mifone_helper.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
+import 'package:midesk/service/call_service.dart';
 import 'package:midesk/service/service_location.dart';
+import 'package:midesk/utils/common.dart';
+import 'package:midesk/utils/preference_utils.dart';
 
 class MifoneService implements MiFoneHelperListener {
   static final MifoneService _instance = MifoneService._internal();
 
   MiFoneHelper? helper;
 
+  MethodChannel channel = const MethodChannel("channel_check_flag");
+
   factory MifoneService() {
     return _instance;
   }
 
-  static void init() {
+  static void init() async {
     _instance.helper = MiFoneHelper();
     _instance.helper!.addMiFoneHelperListener(_instance);
+    await Common().getDevicePushTokenVoIP();
+    CallService().initialize();
   }
-
-  bool _speakerOn = false;
-
-  MediaStream? _localStream;
-  MediaStream? _remoteStream;
-
 
   MifoneService._internal();
 
@@ -46,7 +48,7 @@ class MifoneService implements MiFoneHelperListener {
     helper!.addMiFoneHelperListener(this);
   }
 
-  Future<void>initial(Call call) async{
+  Future<void> initial(Call call) async {
     sCall = call;
   }
 
@@ -100,15 +102,17 @@ class MifoneService implements MiFoneHelperListener {
     }
   }
 
+  Call? getCurrentCall() {
+    return sCall;
+  }
+
   String getStateRegistered() {
     String state = helper!.registerState.state.toString();
-    return state ?? "Unknown";
+    return state;
   }
 
   Future<bool> makeCall({required String phone, bool voiceonly = false}) async {
-    final mediaConstraints = <String, dynamic>{
-      'audio': true, 'video': false
-    };
+    final mediaConstraints = <String, dynamic>{'audio': true, 'video': false};
 
     MediaStream mediaStream;
 
@@ -131,8 +135,8 @@ class MifoneService implements MiFoneHelperListener {
     return true;
   }
 
-  void handleAccept({required Call call}) async {
-    bool remoteHasVideo = call.remote_has_video;
+  void handleAccept() async {
+    bool remoteHasVideo = sCall.remote_has_video;
     final mediaConstraints = <String, dynamic>{
       'audio': true,
       'video': remoteHasVideo
@@ -151,7 +155,7 @@ class MifoneService implements MiFoneHelperListener {
       mediaStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
     }
 
-    call.answer(helper!.buildCallOptions(!remoteHasVideo),
+    sCall.answer(helper!.buildCallOptions(!remoteHasVideo),
         mediaStream: mediaStream);
   }
 
@@ -160,15 +164,17 @@ class MifoneService implements MiFoneHelperListener {
   }
 
   @override
-  void callStateChanged(Call call, CallState state) {
+  void callStateChanged(Call call, CallState state) async {
     // TODO: implement callStateChanged
     print('CHECK CALL STATE:  ${call.remote_identity.toString()}');
+    MifoneService.instance.initial(call);
+
     if (state.state.toString() == 'CallStateEnum.CALL_INITIATION') {
-      MifoneService.instance.initial(call);
       Navigator.push(
-              locator<NavigationService>().navigatorKey.currentContext!,
-              MaterialPageRoute(
-                  builder: (context) => CallScreenWidget( helper, call, call.direction)));
+          locator<NavigationService>().navigatorKey.currentContext!,
+          MaterialPageRoute(
+              builder: (context) =>
+                  CallScreenWidget(helper, call, call.direction)));
     }
   }
 
@@ -190,5 +196,43 @@ class MifoneService implements MiFoneHelperListener {
   @override
   void transportStateChanged(TransportState state) {
     // TODO: implement transportStateChanged
+  }
+
+  void checkFlagChannel(Call call, CallState state) async {
+    bool isIncomingFlag = await channel.invokeMethod("check_flag_incoming");
+    if (isIncomingFlag == true) {
+      //handleAccept();
+      CallService().checkAndNavigationCallingPage(
+          context: locator<NavigationService>().navigatorKey.currentContext!,
+          sCall: call,
+          helper: helper!);
+    } else {
+      if (state.state.toString() == 'CallStateEnum.CALL_INITIATION') {
+        Navigator.push(
+            locator<NavigationService>().navigatorKey.currentContext!,
+            MaterialPageRoute(
+                builder: (context) =>
+                    CallScreenWidget(helper, call, call.direction)));
+      }
+    }
+  }
+
+  Future<bool> checkIncomingFlag() async {
+    try {
+      final bool isIncomingFlag =
+          await channel.invokeMethod('check_flag_incoming');
+      return isIncomingFlag;
+    } on PlatformException catch (e) {
+      print('Error: ${e.message}');
+      return false;
+    }
+  }
+
+  Future<void> setIncomingFlag(bool value) async {
+    try {
+      await channel.invokeMethod('check_flag_incoming', value);
+    } on PlatformException catch (e) {
+      print('Error: ${e.message}');
+    }
   }
 }

@@ -6,8 +6,15 @@ import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:midesk/libs/dart_sip/src/mifone_helper.dart';
 import 'package:midesk/screen/chat/call/widgets/animation_pulse.dart';
 import 'package:midesk/screen/chat/call/widgets/calling_dots.dart';
+import 'package:midesk/service/call_service.dart';
+import 'package:midesk/service/mifone_service.dart';
+import 'package:midesk/utils/preference_utils.dart';
 
 import 'widgets/action_button.dart';
+
+// main ==> call_screen
+// init call with incoming
+// if accept call ==> make call with call already
 
 class CallScreenWidget extends StatefulWidget {
   final MiFoneHelper? _helper;
@@ -41,6 +48,7 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
   bool _speakerOn = false;
   bool _hold = false;
   bool _mirror = true;
+  bool checkKeyboard = false;
   String? _holdOriginator;
   CallStateEnum _state = CallStateEnum.NONE;
 
@@ -191,14 +199,18 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
   }
 
   void _backToDialPad() {
-     if (_timer.isActive) {
-    _timer.cancel();
-  }
+    try {
+      if (_timer.isActive) {
+        _timer.cancel();
+      }
 
-    Timer(const Duration(seconds: 1), () {
-      Navigator.of(context).pop();
-    });
-    _cleanUp();
+      Timer(const Duration(seconds: 1), () {
+        Navigator.of(context).pop();
+      });
+      _cleanUp();
+    } catch (e) {
+      print("Erorr: ${e.toString()}");
+    }
   }
 
   void _handelStreams(CallState event) async {
@@ -237,9 +249,15 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
   }
 
   void _handleHangup() {
-    call!.hangup({'status_code': 603});
-    if (_timer.isActive) {
-      _timer.cancel();
+    try {
+      call!.hangup({'status_code': 603});
+      MifoneService.instance.setIncomingFlag(false);
+      CallService().endAllCalls();
+      if (_timer.isActive) {
+        _timer.cancel();
+      }
+    } catch (e) {
+      print("Eror: ${e.toString()}");
     }
   }
 
@@ -344,8 +362,13 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
   }
 
   void _handleKeyPad() {
+    // setState(() {
+    //   _showNumPad = !_showNumPad;
+    // });
+
     setState(() {
-      _showNumPad = !_showNumPad;
+      checkKeyboard = true;
+      _showSimpleDialog();
     });
   }
 
@@ -358,8 +381,49 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
     }
   }
 
+  // List<Widget> _buildNumPad() {
+  //   final labels = [
+  //     [
+  //       {'1': ''},
+  //       {'2': 'abc'},
+  //       {'3': 'def'}
+  //     ],
+  //     [
+  //       {'4': 'ghi'},
+  //       {'5': 'jkl'},
+  //       {'6': 'mno'}
+  //     ],
+  //     [
+  //       {'7': 'pqrs'},
+  //       {'8': 'tuv'},
+  //       {'9': 'wxyz'}
+  //     ],
+  //     [
+  //       {'*': ''},
+  //       {'0': '+'},
+  //       {'#': ''}
+  //     ],
+  //   ];
+
+  //   return labels
+  //       .map((row) => Padding(
+  //           padding: const EdgeInsets.all(3),
+  //           child: Row(
+  //               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+  //               children: row
+  //                   .map((label) => ActionButton(
+  //                         title: label.keys.first,
+  //                         subTitle: label.values.first,
+  //                         onPressed: () => _handleDtmf(label.keys.first),
+  //                         number: true,
+  //                       ))
+  //                   .toList())))
+  //       .toList();
+  // }
+
   List<Widget> _buildNumPad() {
-    final labels = [
+    TextEditingController _numberController = TextEditingController();
+    var lables = [
       [
         {'1': ''},
         {'2': 'abc'},
@@ -382,20 +446,52 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
       ],
     ];
 
-    return labels
-        .map((row) => Padding(
-            padding: const EdgeInsets.all(3),
-            child: Row(
+    return [
+      Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: TextField(
+          controller: _numberController,
+          textAlign: TextAlign.center,
+          readOnly: true,
+          style: const TextStyle(fontSize: 20, color: Colors.white),
+        ),
+      ),
+      ...lables
+          .map(
+            (row) => Padding(
+              padding: const EdgeInsets.all(10),
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: row
-                    .map((label) => ActionButton(
-                          title: label.keys.first,
-                          subTitle: label.values.first,
-                          onPressed: () => _handleDtmf(label.keys.first),
-                          number: true,
-                        ))
-                    .toList())))
-        .toList();
+                    .map(
+                      (label) => ActionButton(
+                        title: label.keys.first,
+                        subTitle: label.values.first,
+                        onPressed: () => {
+                          print("[ACTION NUMPAD]  ${label.keys.first}"),
+                          _numberController.text += label.keys.first,
+                          _handleDtmf(label.keys.first)
+                        },
+                        number: true,
+                      ),
+                    )
+                    .toList(),
+              ),
+            ),
+          )
+          .toList(),
+    ];
+  }
+
+  Future<void> _showSimpleDialog() async {
+    await showDialog<void>(
+        context: context,
+        builder: (BuildContext context) {
+          return SimpleDialog(
+            backgroundColor: Colors.transparent,
+            children: _buildNumPad(),
+          );
+        });
   }
 
   Widget _buildActionButtons() {
@@ -449,9 +545,9 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
               },
             ),
           );
-          basicActions.add(
-            const SizedBox(width: 20,)
-          );
+          basicActions.add(const SizedBox(
+            width: 20,
+          ));
           basicActions.add(hangupBtn);
         } else {
           basicActions.add(hangupBtn);
@@ -718,15 +814,20 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.blue[300],
-      body: Padding(
-          padding: const EdgeInsets.only(top: 20), child: _buildContent()),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      floatingActionButton: Container(
-        width: 320,
-        padding: const EdgeInsets.only(bottom: 10.0),
-        child: _buildActionButtons(),
+    return WillPopScope(
+      onWillPop: () async {
+        return false;
+      },
+      child: Scaffold(
+        backgroundColor: Colors.blue[300],
+        body: Padding(
+            padding: const EdgeInsets.only(top: 20), child: _buildContent()),
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+        floatingActionButton: Container(
+          width: 320,
+          padding: const EdgeInsets.only(bottom: 10.0),
+          child: _buildActionButtons(),
+        ),
       ),
     );
   }

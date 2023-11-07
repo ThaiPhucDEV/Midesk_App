@@ -43,7 +43,7 @@ class _ScreenCommentState extends State<ScreenComment> {
   void initState() {
     super.initState();
     _cubit = context.read<ChatCubit>();
-    _cubit.fetchChats(index: 1);
+    // _cubit.fetchChats(index: 1);
   }
 
   buildSuccess(ChatState state, {int? index = -1}) {

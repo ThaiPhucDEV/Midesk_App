@@ -11,10 +11,12 @@ enum StateStatus {
 
 class ChatState {
   final List<ChatMessage> chats;
+  final List<ChatMessage> chatsNew;
   final String mess;
   final StateStatus status;
   bool canLoadmore;
   bool firstLChat;
+  bool firstInbox;
   bool firstSolved;
   bool firstComment;
   int page;
@@ -23,9 +25,11 @@ class ChatState {
   int pageLiveChat;
   int pageSolved;
   int index;
+  int countNewChat;
   String type;
   int timestamp;
   ChatState({
+    this.chatsNew = const [],
     this.chats = const [],
     this.page = 1,
     this.pageInbox = 1,
@@ -33,6 +37,7 @@ class ChatState {
     this.pageLiveChat = 1,
     this.pageSolved = 1,
     this.index = 0,
+    this.countNewChat = 0,
     this.timestamp = 0,
     this.type = 'inbox',
     this.mess = '',
@@ -40,10 +45,12 @@ class ChatState {
     this.firstComment = false,
     this.firstSolved = false,
     this.firstLChat = false,
+    this.firstInbox = false,
     this.status = StateStatus.init,
   });
   ChatState copyWith(
       {List<ChatMessage>? chats,
+      List<ChatMessage>? chatsNew,
       String? type,
       String? mess,
       int? page,
@@ -55,6 +62,8 @@ class ChatState {
       int? timestamp,
       bool? firstLChat,
       bool? firstComment,
+      bool? firstInbox,
+      int? countNewChat,
       bool? firstSolved,
       StateStatus? status,
       bool? canLoadmore}) {
@@ -66,14 +75,17 @@ class ChatState {
       canLoadmore: canLoadmore ?? this.canLoadmore,
       status: status ?? this.status,
       firstLChat: firstLChat ?? this.firstLChat,
+      chatsNew: chatsNew ?? this.chatsNew,
       mess: mess ?? this.mess,
       pageLiveChat: pageLiveChat ?? this.pageLiveChat,
       pageSolved: pageSolved ?? this.pageSolved,
+      firstInbox: firstInbox ?? this.firstInbox,
       pageInbox: pageInbox ?? this.pageInbox,
       pageComment: pageComment ?? this.pageComment,
       firstSolved: firstSolved ?? this.firstSolved,
       index: index ?? this.index,
       type: type ?? this.type,
+      countNewChat: countNewChat ?? this.countNewChat,
     );
   }
 }

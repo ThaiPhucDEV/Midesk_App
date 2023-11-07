@@ -9,11 +9,7 @@ class AppLifecycleObserver with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      handleIncomingCall(_context!);
     }
   }
   
-  void handleIncomingCall(BuildContext context) {
-    CallService().incomingCallSIP(context);
-  }
 }

@@ -1,21 +1,14 @@
 import 'package:flutter/material.dart';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:midesk/accessories/size/scale_size.dart';
-import 'package:flutter/material.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/bloc/chat_bloc/chat_state.dart';
 import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/screen/chat/components/chat_card.dart';
 import 'package:midesk/screen/chat/views/chat/chat_page.dart';
-import 'package:midesk/screen/chat/views/widget/component/screenComment.dart';
-import 'package:midesk/service/service_location.dart';
-import 'package:midesk/theme/image.dart';
 
 import '../../../../../service/socket/socket_service_chat.dart';
 
@@ -31,9 +24,12 @@ class _ScreenSolvedState extends State<ScreenSolved> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       body: BlocBuilder<ChatCubit, ChatState>(
         builder: (context, state) {
-          return Container(child: buildSuccess(state, index: 3));
+          return Container(
+            child: buildSuccess(state, index: 3),
+          );
         },
       ),
     );
@@ -43,7 +39,7 @@ class _ScreenSolvedState extends State<ScreenSolved> {
   void initState() {
     super.initState();
     _cubit = context.read<ChatCubit>();
-    _cubit.fetchChats(index: 3);
+    // _cubit.fetchChats(index: 3);
   }
 
   buildSuccess(ChatState state, {int? index = -1}) {

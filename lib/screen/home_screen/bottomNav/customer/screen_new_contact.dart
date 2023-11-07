@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -6,6 +8,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/contact_new/contact_new_cubit.dart';
 import 'package:midesk/bloc/contact_bloc/contact_new/contact_new_state.dart';
+import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/home/contacts/contacts.dart';
 import 'package:midesk/utils/app_string.dart';
 
@@ -44,44 +47,37 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(
-            Icons.keyboard_backspace_rounded,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        centerTitle: true,
-        title: Text(AppString.textNewcontact,
-            style:
-                TextStyle(fontSize: textMedium, fontWeight: FontWeight.bold)),
-        backgroundColor: kAppBar,
-        actions: [
-          IconButton(
-              onPressed: () {
-                if (_formkey.currentState!.validate()) {
-                  DataContacts2 data = DataContacts2(
-                      fullname: editName.text,
-                      phone: editPhone.text,
-                      email: editEmail.text,
-                      address: editAddress.text);
-                  cubit.createContactCubit(contact: data);
-                }
-              },
-              icon: SvgPicture.asset(
-                AppString.sendIcon,
-                height: 20.0,
-                width: 20.0,
-                color: kWhiteColor,
-              ))
-        ],
-      ),
-      body: ListView(
-        padding: EdgeInsets.zero,
-        children: [_buildAvatar(context), _buildContent(context)],
-      ),
-    );
+        appBar: AppBar(
+            elevation: 0,
+            leading: IconButton(
+                icon: const Icon(
+                  Icons.keyboard_backspace_rounded,
+                ),
+                onPressed: () => Navigator.of(context).pop()),
+            centerTitle: true,
+            title: Text(AppString.textNewcontact,
+                style: TextStyle(
+                    fontSize: textMedium, fontWeight: FontWeight.bold)),
+            backgroundColor: kAppBar,
+            actions: [
+              IconButton(
+                  onPressed: () {
+                    if (_formkey.currentState!.validate()) {
+                      DataContacts2 data = DataContacts2(
+                          fullname: editName.text,
+                          phone: editPhone.text,
+                          email: editEmail.text,
+                          address: editAddress.text);
+                      cubit.createContactCubit(contact: data);
+                    }
+                  },
+                  icon: SvgPicture.asset(AppString.sendIcon,
+                      height: 20.0, width: 20.0, color: kWhiteColor))
+            ]),
+        body: ListView(
+          padding: EdgeInsets.zero,
+          children: [_buildAvatar(context), _buildContent(context)],
+        ));
   }
 
   _buildAvatar(BuildContext context) {
@@ -123,30 +119,35 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
     return BlocConsumer<ContactNewCubit, ContactNewState>(
       listener: (context, state) {
         if (state.status == StateNewContact.failure) {
+          Navigator.pop(context);
           showDialog(
               context: context,
               builder: (context) {
                 return CupertinoAlertDialog(
-                  title: Text('Duplicates!'),
-                  content: Text(state.message),
-                  // 'The value was already entered. All Items must be unique. Please try another one!'),
-                  // content: Text('!'),
-                  actions: <Widget>[
-                    TextButton(
-                        onPressed: () {
-                          Navigator.of(context).pop();
-                        },
-                        child: Text('OK')),
-                  ],
-                );
+                    title: const Text('Duplicates!'),
+                    content: Text(state.message),
+                    actions: <Widget>[
+                      TextButton(
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                          },
+                          child: const Text('OK'))
+                    ]);
               });
         }
         if (state.status == StateNewContact.submited) {
+          Navigator.popUntil(context, (route) => route.isFirst);
           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text(AppString.textSuccessfully),
-            behavior: SnackBarBehavior.floating,
-          ));
-          Navigator.of(context).pop();
+              content: Text(AppString.textSuccessfully),
+              behavior: SnackBarBehavior.floating,
+              backgroundColor: Colors.green));
+        }
+        if (state.status == StateNewContact.loading) {
+          showDialog(
+              context: context,
+              builder: (context) {
+                return loadingWidget(title: 'Creating...');
+              });
         }
       },
       builder: (context, state) {
@@ -160,7 +161,7 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
                 children: [
                   Row(children: [
                     _buildStyleTitle(AppString.textFullName),
-                    Text('*', style: TextStyle(color: kRedColor))
+                    const Text('*', style: TextStyle(color: kRedColor))
                   ]),
                   _buildTextFormField(
                     type: TextInputType.name,
@@ -168,7 +169,7 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
                   ),
                   Row(children: [
                     _buildStyleTitle(AppString.textPhone),
-                    Text('*', style: TextStyle(color: kRedColor))
+                    const Text('*', style: TextStyle(color: kRedColor))
                   ]),
                   _buildTextFormFieldPhone(
                       controller: editPhone, type: TextInputType.phone),
@@ -231,7 +232,7 @@ _buildTextFormFieldPhone({required controller, required TextInputType type}) {
   return Padding(
     padding: const EdgeInsets.only(bottom: 15),
     child: TextFormField(
-        keyboardType: TextInputType.numberWithOptions(decimal: true),
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
         inputFormatters: [
           FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
         ],
@@ -266,13 +267,13 @@ _buildTextFormNoCondition({required controller}) {
     child: TextFormField(
         textInputAction: TextInputAction.next,
         controller: controller,
-        style: TextStyle(fontWeight: FontWeight.bold),
+        style: const TextStyle(fontWeight: FontWeight.bold),
         onChanged: (_) {},
         decoration: InputDecoration(
             isDense: true,
             focusedBorder: UnderlineInputBorder(
-                borderSide: new BorderSide(color: Colors.grey[350]!)),
+                borderSide: BorderSide(color: Colors.grey[350]!)),
             enabledBorder: UnderlineInputBorder(
-                borderSide: new BorderSide(color: Colors.grey[350]!)))),
+                borderSide: BorderSide(color: Colors.grey[350]!)))),
   );
 }

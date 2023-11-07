@@ -4,6 +4,7 @@ import 'package:midesk/store/share_preference_manager.dart';
 GetIt locator = GetIt.instance;
 
 Future setupLocator() async {
-  SharedPreferencesManager sharedPreferencesManager = await SharedPreferencesManager.getInstance();
+  SharedPreferencesManager sharedPreferencesManager =
+      await SharedPreferencesManager.getInstance();
   locator.registerSingleton<SharedPreferencesManager>(sharedPreferencesManager);
 }

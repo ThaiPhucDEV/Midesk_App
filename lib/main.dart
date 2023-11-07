@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/cupertino.dart';
@@ -5,17 +7,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:midesk/AppLifecycleObserver.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/auth_bloc/auth_state.dart';
-import 'package:midesk/bloc/call/bloc_call.dart';
 import 'package:midesk/bloc/contact_bloc/contact_new/contact_new_cubit.dart';
 import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
 import 'package:midesk/bloc/setting_bloc/cubit/setting_cubit.dart';
 import 'package:midesk/bloc/showhide_cubit/showhidebottom_cubit.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/core/observe.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/respository/nofitication_repository.dart';
@@ -33,7 +34,6 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTick
 import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/screen/splash_screen/intro_page.dart';
-import 'package:midesk/service/call_service.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/service_firebase.dart';
 import 'package:midesk/service/service_location.dart';
@@ -45,9 +45,11 @@ import 'bloc/close_chat/close_chat_cubit.dart';
 import 'bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import 'libs/dart_sip/src/mifone_helper.dart';
 import 'model/home/contacts/contact.dart';
 import 'network/rest_api.dart';
 import 'screen/chat/chat_screen.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 // 1 check backgroundless
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -64,6 +66,8 @@ Future main() async {
   IsarService().openDB();
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
+  var aa = PreferenceUtils.getString('newChat') ?? "";
+  log('PreferenceUtils.setString2 $aa');
   runApp(
     MultiRepositoryProvider(
       providers: [
@@ -91,8 +95,13 @@ class MyApp extends StatefulWidget {
     Key? key,
   }) : super(key: key);
 
+  static void setLocale(BuildContext context, Locale newLocale) {
+    _MyAppState? state = context.findAncestorStateOfType<_MyAppState>();
+    state?.setLocale(newLocale);
+  }
+
   @override
-  State<MyApp> createState() => _MyAppState();
+  State<StatefulWidget> createState() => _MyAppState();
 }
 
 class _MyAppState extends State<MyApp> {
@@ -105,8 +114,23 @@ class _MyAppState extends State<MyApp> {
   final notifiRepo = NotificationRepo();
   final socketChat = SocketChat();
   final socketTicket = SocketTicket();
+
+  Locale? _locale;
+
   ScrollController scrollController = ScrollController();
   final RouteObserver<PageRoute> routeObserver = RouteObserver<PageRoute>();
+
+  setLocale(Locale locale) {
+    setState(() {
+      _locale = locale;
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    getLocale().then((locale) => {setLocale(locale)});
+    super.didChangeDependencies();
+  }
 
   @override
   void initState() {
@@ -117,94 +141,76 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    // MifoneSdkFlutter.instance.setEventListener((event) async {
-    //   print("check state: ${event.state.toString()}");
-    //   if (event.state.toString() == "CallStateEnum.CALL_INITIATION") {
-    //     String remoteCall = MifoneSdkFlutter.instance.getRemoteIdentity();
-    //     Navigator.push(context, MaterialPageRoute(
-    //             builder: (context) =>
-    //                 CallIncomingWidgets(ext),
-    //           ),);
-    //   }
-    // });
     return MultiBlocProvider(
-      providers: [
-        BlocProvider<TicketsCubit>(
-            create: (context) => TicketsCubit(ticketRepo, socketChat),
-            child: TicketScreen(scrollController: scrollController)),
-        BlocProvider<ShowhidebottomCubit>(
-            create: (context) => ShowhidebottomCubit(),
-            child: TicketScreen(scrollController: scrollController)),
-        BlocProvider<TicketDetailCubit>(
-            create: (context) => TicketDetailCubit(
-                ticketRepo, seemoreRepo, socketTicket, socketChat),
-            child: TicketScreen(scrollController: scrollController)),
-        BlocProvider<ChatCubit>(
-            create: (context) => ChatCubit(SocketChat()), child: ChatsScreen()),
-        BlocProvider<ContactsCubit>(
-            create: (context) => ContactsCubit(customersRepo),
-            child: ContactScreen()),
-        BlocProvider<SettingCubit>(
-            create: (context) => SettingCubit(SettingRepo()),
-            child: ContactScreen()),
-        BlocProvider<NotificationCubit>(
-            create: (context) => NotificationCubit(notifiRepo, socketChat)),
-        BlocProvider<TicketNewCubit>(
-          create: (context) => TicketNewCubit(
-            ticketRepo: ticketRepo,
+        providers: [
+          BlocProvider<TicketsCubit>(
+              create: (context) => TicketsCubit(ticketRepo, socketChat),
+              child: TicketScreen(scrollController: scrollController)),
+          BlocProvider<ShowhidebottomCubit>(
+              create: (context) => ShowhidebottomCubit(),
+              child: TicketScreen(scrollController: scrollController)),
+          BlocProvider<TicketDetailCubit>(
+              create: (context) => TicketDetailCubit(
+                  ticketRepo, seemoreRepo, socketTicket, socketChat),
+              child: TicketScreen(scrollController: scrollController)),
+          BlocProvider<ChatCubit>(
+              create: (context) => ChatCubit(SocketChat()),
+              child: ChatsScreen()),
+          BlocProvider<ContactsCubit>(
+              create: (context) => ContactsCubit(customersRepo),
+              child: ContactScreen()),
+          BlocProvider<SettingCubit>(
+              create: (context) => SettingCubit(SettingRepo()),
+              child: ContactScreen()),
+          BlocProvider<NotificationCubit>(
+              create: (context) => NotificationCubit(notifiRepo, socketChat)),
+          BlocProvider<TicketNewCubit>(
+            create: (context) => TicketNewCubit(ticketRepo: ticketRepo),
+            child: ScreenNewTicket(newContact: const Contact.empty()),
           ),
-          child: ScreenNewTicket(newContact: const Contact.empty()),
-        ),
-        BlocProvider<TicketNewCubit>(
-          create: (context) => TicketNewCubit(
-            ticketRepo: ticketRepo,
-          ),
-          child: const HomeScreen(),
-        ),
-        BlocProvider<ChatCubit>(
-            create: (context) => ChatCubit(SocketChat()),
-            child: TicketScreen()),
-        BlocProvider<CloseChatCubit>(
-          create: (context) => CloseChatCubit(TicketRepository()),
-          child: ScreenCloseChat(),
-        ),
-        BlocProvider<ContactNewCubit>(
-          create: (context) => ContactNewCubit(customersRepo),
-          child: const ScreenNewContact(),
-        ),
-        BlocProvider<NotificationCubit>(
-          create: (context) => NotificationCubit(notifiRepo, socketChat),
-          child: const HomeScreen(),
-        ),
-      ],
-      child: MaterialApp(
-        navigatorObservers: [routeObserver],
-        onGenerateRoute: AppRoute().generateRoute,
-        debugShowCheckedModeBanner: false,
-        locale: const Locale('mn', 'MN'),
-        navigatorKey: locator<NavigationService>().navigatorKey,
-        theme: ThemeData(
-          fontFamily: 'Rubik',
-          primarySwatch: Colors.blueGrey,
-        ),
-        home: BlocBuilder<AuthenticationBloc, AuthenticationState>(
-          builder: (context, state) {
-            switch (state.page) {
-              case AuthenticationPage.intro:
-                return IntroPage(
-                  userRepository: userRepository,
-                );
-              case AuthenticationPage.login:
-                return LoginScreen(
-                  userRepository: userRepository,
-                );
-              case AuthenticationPage.main:
-                return const HomeScreen();
-            }
-          },
-        ),
-      ),
-    );
+          BlocProvider<TicketNewCubit>(
+              create: (context) => TicketNewCubit(ticketRepo: ticketRepo),
+              child: const HomeScreen()),
+          BlocProvider<ChatCubit>(
+              create: (context) => ChatCubit(SocketChat()),
+              child: TicketScreen()),
+          BlocProvider<CloseChatCubit>(
+              create: (context) => CloseChatCubit(TicketRepository()),
+              child: ScreenCloseChat()),
+          BlocProvider<ContactNewCubit>(
+              create: (context) => ContactNewCubit(customersRepo),
+              child: const ScreenNewContact()),
+          BlocProvider<NotificationCubit>(
+              create: (context) => NotificationCubit(notifiRepo, socketChat),
+              child: const HomeScreen())
+        ],
+        child: MaterialApp(
+            navigatorObservers: [routeObserver],
+            onGenerateRoute: AppRoute().generateRoute,
+            debugShowCheckedModeBanner: false,
+            navigatorKey: locator<NavigationService>().navigatorKey,
+            theme: ThemeData(
+              fontFamily: 'Rubik',
+              primarySwatch: Colors.blueGrey,
+            ),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: _locale,
+            home: BlocBuilder<AuthenticationBloc, AuthenticationState>(
+                builder: (context, state) {
+              switch (state.page) {
+                case AuthenticationPage.intro:
+                  return IntroPage(
+                    userRepository: userRepository,
+                  );
+                case AuthenticationPage.login:
+                  return LoginScreen(
+                    userRepository: userRepository,
+                  );
+                case AuthenticationPage.main:
+                  return const HomeScreen();
+              }
+            })));
   }
 }
 
@@ -236,14 +242,13 @@ void showMyDialog({String message = ''}) {
   }
 }
 
-void makeCallOut({required String ext}) {
+void routerCallScreen(
+    {required MiFoneHelper helper, required Call currentCall}) {
   if (locator<NavigationService>().navigatorKey.currentContext != null) {
-    // Navigator.pushAndRemoveUntil(
-    //   locator<NavigationService>().navigatorKey.currentContext!,
-    //   MaterialPageRoute(
-    //     builder: (context) => CallScreenWidget(ext),
-    //   ),
-    //   ModalRoute.withName(RoutePaths.screen_call_activity),
-    // );
+    Navigator.push(
+        locator<NavigationService>().navigatorKey.currentContext!,
+        MaterialPageRoute(
+            builder: (context) =>
+                CallScreenWidget(helper, currentCall, "INCOMING")));
   }
 }

@@ -11,6 +11,7 @@ import 'package:midesk/respository/contacts_repository.dart';
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../components/text_customize.dart';
 import '../../../../libs/auths/authorize.dart';
+import '../../../../model/user/User.dart';
 import '../../../../utils/app_string.dart';
 import '../../../../utils/preference_utils.dart';
 import 'screen_profile.dart';
@@ -19,10 +20,19 @@ import 'screen_tickets_contact.dart';
 // ignore: must_be_immutable
 class ScreenInformation extends StatefulWidget {
   ScreenInformation(
-      {Key? key, required this.id, this.type = typeScreen.fromTicket})
+      {Key? key,
+      required this.id,
+      this.idKey = '',
+      this.contactType = 'contact',
+      this.type = typeScreen.fromTicket,
+      required this.tContact})
       : super(key: key);
   int id;
+  String contactType = 'contact';
   typeScreen? type;
+  String idKey;
+
+  typeContact tContact;
 
   late ContactsRepo contactsRepo;
   @override
@@ -45,7 +55,8 @@ class _ScreenInformationState extends State<ScreenInformation> {
   void initState() {
     _cubit = context.read<ContactsCubit>();
     _ticketsCubit = context.read<TicketsCubit>();
-    _cubit.fetchDetailContacts(id: widget.id);
+    _cubit.fetchDetailContacts(
+        id: widget.id, idKey: widget.idKey, type: widget.tContact);
     super.initState();
     var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
     authorize.init(userMap);
@@ -143,6 +154,8 @@ class _ScreenInformationState extends State<ScreenInformation> {
                   ScreenProfile(
                       image: state.contact.address,
                       id: widget.id,
+                      idKey: widget.idKey,
+                      tContact: widget.tContact,
                       // contact: state.contact,
                       type: typeScreen.fromTicket),
                   ScreenTicketsContact(
@@ -170,6 +183,10 @@ class _ScreenInformationState extends State<ScreenInformation> {
 
   checkPerDelete() {
     return authorize.IsDelete('timeline');
+  }
+
+  buildNameContact(String input) {
+    return input.replaceAll(" ", "");
   }
 
   _buildAppBar(BuildContext context) {
@@ -207,29 +224,28 @@ class _ScreenInformationState extends State<ScreenInformation> {
                           _filterdialogticket();
                         },
                       ),
-                    if (DefaultTabController.of(context).index == 0)
-                      (authorize.IsEdit('contact') == false &&
-                              authorize.IsDelete('contact') == false)
-                          ? PopupMenuButton(
-                              enabled: false,
-                              icon: const Text(''),
-                              itemBuilder: (context) {
-                                return [];
-                              },
-                            )
-                          : PopupMenuButton<int>(
-                              itemBuilder: (context) => [
-                                if (authorize.IsEdit('contact'))
-                                  PopupMenuItem(
-                                    value: 1,
-                                    child: Text(
-                                      state.isEdit ? "Unedit" : "Edit",
-                                      style: const TextStyle(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500),
-                                    ),
-                                  ),
-                                if (authorize.IsDelete('contact'))
+                    // if (state.status == StateStatusContact.success)
+                    if (widget.contactType == 'contact')
+                      if (DefaultTabController.of(context).index == 0)
+                        (authorize.IsEdit('contact') == false &&
+                                authorize.IsDelete('contact') == false)
+                            ? PopupMenuButton(
+                                enabled: false,
+                                icon: const Text(''),
+                                itemBuilder: (context) {
+                                  return [];
+                                },
+                              )
+                            : PopupMenuButton<int>(
+                                itemBuilder: (context) => [
+                                  if (authorize.IsEdit('contact'))
+                                    PopupMenuItem(
+                                        value: 1,
+                                        child: Text(
+                                            state.isEdit ? "Unedit" : "Edit",
+                                            style: const TextStyle(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w500))),
                                   const PopupMenuItem(
                                     value: 2,
                                     child: Text(
@@ -239,60 +255,64 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                           fontWeight: FontWeight.w500),
                                     ),
                                   ),
-                              ],
-                              onSelected: (int menu) {
-                                if (menu == 1) {
-                                  _cubit.isEdit(state.isEdit);
-                                }
-                                if (menu == 2) {
-                                  showDialog(
-                                    context: context,
-                                    builder: (context) {
-                                      return AlertDialog(
-                                        shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.all(
-                                                Radius.circular(12))),
-                                        content: Text(
-                                            'Do you want to delete this Contact?'),
-                                        title: Text("Delete Contact !"),
-                                        actions: [
-                                          TextButton(
-                                              onPressed: () {
-                                                _cubit
-                                                    .deleteContact(widget.id)
-                                                    .then((value) {
-                                                  Navigator.of(context)
-                                                      .popUntil((route) =>
-                                                          route.isFirst);
-                                                });
-                                              },
-                                              child: Text('OK')),
-                                          TextButton(
-                                              onPressed: () {
-                                                Navigator.of(context).pop();
-                                              },
-                                              child: Text('CANCEL'))
-                                        ],
-                                      );
-                                    },
-                                  );
-                                }
-                              },
-                              icon: const Icon(
-                                Icons.more_vert_rounded,
-                                color: Colors.white,
+                                ],
+                                onSelected: (int menu) {
+                                  if (menu == 1) {
+                                    _cubit.isEdit(state.isEdit);
+                                  }
+                                  if (menu == 2) {
+                                    showDialog(
+                                        context: context,
+                                        builder: (context) {
+                                          return AlertDialog(
+                                              shape:
+                                                  const RoundedRectangleBorder(
+                                                      borderRadius:
+                                                          BorderRadius.all(
+                                                              Radius.circular(
+                                                                  12))),
+                                              content: const Text(
+                                                  'Do you want to delete this Contact?'),
+                                              title:
+                                                  const Text("Delete Contact!"),
+                                              actions: [
+                                                TextButton(
+                                                    onPressed: () {
+                                                      _cubit
+                                                          .deleteContact(
+                                                              widget.id)
+                                                          .then((value) {
+                                                        Navigator.of(context)
+                                                            .popUntil((route) =>
+                                                                route.isFirst);
+                                                      });
+                                                    },
+                                                    child: const Text('OK')),
+                                                TextButton(
+                                                    onPressed: () {
+                                                      Navigator.of(context)
+                                                          .pop();
+                                                    },
+                                                    child: const Text('CANCEL'))
+                                              ]);
+                                        });
+                                  }
+                                },
+                                icon: const Icon(
+                                  Icons.more_vert_rounded,
+                                  color: Colors.white,
+                                ),
+                                offset: const Offset(40.0, 50.0),
                               ),
-                              offset: const Offset(40, 50.0),
-                            ),
-                    // if (authorize.IsEdit('contact') == false &&
-                    //     authorize.IsDelete('contact') == false)
-                    //   PopupMenuButton(
-                    //     enabled: false,
-                    //     icon: const Text(''),
-                    //     itemBuilder: (context) {
-                    //       return [];
-                    //     },
-                    //   )
+                    if (widget.contactType == 'agent')
+                      if (DefaultTabController.of(context).index == 0)
+                        PopupMenuButton(
+                          enabled: false,
+                          icon: const Text(''),
+                          itemBuilder: (context) {
+                            return [];
+                          },
+                        )
                   ],
                 ),
               ],

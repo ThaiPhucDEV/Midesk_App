@@ -130,7 +130,7 @@ class TicketDetailState {
 
   TicketDetailState copyWith(
       {Ticketdetail? ticket,
-      StatusDetail? ticketstatus,
+      StatusDetail? ticketStatus,
       List<String>? selectedCategories,
       List<dynamic>? selectedLabels,
       List<dynamic>? searchedCategories,
@@ -218,7 +218,7 @@ class TicketDetailState {
         idRequester: idRequester ?? this.idRequester,
         departments: departments ?? this.departments,
         agents: agents ?? this.agents,
-        ticketstatus: ticketstatus ?? this.ticketstatus);
+        ticketstatus: ticketStatus ?? this.ticketstatus);
   }
 
   @override

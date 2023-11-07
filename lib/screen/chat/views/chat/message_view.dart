@@ -1,11 +1,12 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_html/flutter_html.dart';
+import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
+import 'package:midesk/screen/home_screen/bottomNav/customer/screen_profile.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/utils/date_common.dart';
 import 'package:midesk/utils/preference_utils.dart';
@@ -14,9 +15,16 @@ import 'package:html/dom.dart' as dom;
 import '../../../navigation/router.dart';
 
 class MessageView extends StatelessWidget {
+  String idKey;
+  String datetime;
   BaseMessenger chat;
   int id;
-  MessageView({Key? key, required this.id, required this.chat})
+  MessageView(
+      {Key? key,
+      required this.id,
+      required this.chat,
+      this.idKey = '',
+      this.datetime = ''})
       : super(key: key);
   final f = DateFormat('hh:mm a');
 
@@ -38,82 +46,85 @@ class MessageView extends StatelessWidget {
     bool isSendByUser = _isSenderMe(chat.reply);
 
     return GestureDetector(
-      onTap: () {
-        FocusScope.of(context).unfocus();
-      },
-      child: (chat.reply != 2)
-          ? Column(children: [
-              Align(
-                alignment:
-                    isSendByUser ? Alignment.centerRight : Alignment.centerLeft,
-                child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Column(
-                    crossAxisAlignment: isSendByUser
-                        ? CrossAxisAlignment.end
-                        : CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 10),
-                      (!isSendByUser)
-                          ? Row(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                // if (!isSendByUser)
-                                GestureDetector(
-                                  onTap: () {
-                                    ArgInforContact data =
-                                        ArgInforContact(id: id);
-                                    Navigator.pushNamed(
-                                        context, RoutePaths.screen_inforContact,
-                                        arguments: data);
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.only(right: 8),
-                                    child: CircleAvatar(
-                                      radius: 14.0,
-                                      backgroundImage:
-                                          CachedNetworkImageProvider(
-                                              chat.avatar),
+        onTap: () {
+          FocusScope.of(context).unfocus();
+        },
+        child: (chat.reply != 2)
+            ? Column(children: [
+                Align(
+                  alignment: isSendByUser
+                      ? Alignment.centerRight
+                      : Alignment.centerLeft,
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Column(
+                      crossAxisAlignment: isSendByUser
+                          ? CrossAxisAlignment.end
+                          : CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 10),
+                        (!isSendByUser)
+                            ? Row(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  // if (!isSendByUser)
+                                  GestureDetector(
+                                    onTap: () {
+                                      ArgInforContact data = ArgInforContact(
+                                          id: id,
+                                          tContact: typeContact.fromChat,
+                                          idKey: idKey);
+                                      Navigator.pushNamed(context,
+                                          RoutePaths.screen_inforContact,
+                                          arguments: data);
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.only(right: 8),
+                                      child: CircleAvatar(
+                                        radius: 14.0,
+                                        backgroundImage:
+                                            CachedNetworkImageProvider(
+                                                chat.avatar),
+                                      ),
                                     ),
                                   ),
-                                ),
-                                buildContentMessage(chat, isSendByUser, id),
-                              ],
-                            )
-                          : Row(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                buildContentMessage(chat, isSendByUser, id),
-                                // if (!isSendByUser)
-                                Container(
-                                  padding: const EdgeInsets.only(left: 8),
-                                  child: const CircleAvatar(
-                                    radius: 14.0,
-                                    backgroundImage: AssetImage(
-                                        "assets/images/userunknow.png"),
-                                  ),
-                                ),
-                              ],
-                            ),
-                      const SizedBox(height: 4),
-                    ],
+                                  buildContentMessage(
+                                      chat, isSendByUser, id, datetime),
+                                ],
+                              )
+                            : Row(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  buildContentMessage(
+                                      chat, isSendByUser, id, datetime),
+                                  // if (!isSendByUser)
+                                  // Container(
+                                  //   padding: const EdgeInsets.only(left: 8),
+                                  //   child: const CircleAvatar(
+                                  //     radius: 14.0,
+                                  //     backgroundImage: AssetImage(
+                                  //         "assets/images/userunknow.png"),
+                                  //   ),
+                                  // ),
+                                ],
+                              ),
+                        const SizedBox(height: 4),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ])
-          : Html(
-              data: chat.message,
-              style: {
-                "body": Style(
-                    fontSize: FontSize(12.0),
-                    fontStyle: FontStyle.italic,
-                    color: Colors.grey,
-                    textAlign: TextAlign.center),
-              },
-            ),
-    );
+              ])
+            : Container(
+                padding: const EdgeInsets.symmetric(vertical: 12.0),
+                alignment: Alignment.center,
+                child: HtmlWidget(chat.message,
+                    textStyle: const TextStyle(
+                        fontSize: (12.0),
+                        textBaseline: TextBaseline.ideographic,
+                        fontStyle: FontStyle.italic,
+                        color: Colors.grey))));
   }
 
   // ignore: unused_element
@@ -123,16 +134,17 @@ class MessageView extends StatelessWidget {
     } else {
       return false;
     }
-    // ignore: dead_code
-    return false;
   }
 
-  buildContentMessage(BaseMessenger chatMessage, bool isSendByUser, int id) {
+  buildContentMessage(
+      BaseMessenger chatMessage, bool isSendByUser, int id, String datetime) {
     if (chatMessage.item == "image") {
       return ImageMessage(message: chatMessage);
     } else {
       return TextMessage(
         message: chatMessage,
+        idKey: idKey,
+        datetime: datetime,
         id: id,
         isSender: isSendByUser,
         name: chat.name,
@@ -175,11 +187,14 @@ class ImageMessage extends StatelessWidget {
 }
 
 class TextMessage extends StatelessWidget {
+  String idKey;
   int id;
   TextMessage(
       {Key? key,
       this.message,
+      this.idKey = '',
       required this.isSender,
+      required this.datetime,
       required this.id,
       required this.name})
       : super(key: key);
@@ -187,6 +202,7 @@ class TextMessage extends StatelessWidget {
   final BaseMessenger? message;
   final bool isSender;
   final String name;
+  String datetime;
   @override
   Widget build(BuildContext context) {
     late ContactsCubit cubit;
@@ -210,12 +226,8 @@ class TextMessage extends StatelessWidget {
                   topLeft: Radius.circular(15.0),
                   bottomRight: Radius.circular(12.0)),
           color: isSender ? 'D5F1FF'.HexToColor() : Colors.white),
-      child: message!.message.isEmpty
-          ? (const Text(
-              "Unknown",
-              style: TextStyle(color: Colors.black),
-            ))
-          : _buildContentMessage(message!.message, isSender, name, context, id),
+      child: _buildContentMessage(
+          message!.message, isSender, name, context, id, datetime),
     );
   }
 
@@ -225,42 +237,48 @@ class TextMessage extends StatelessWidget {
     String name,
     BuildContext context,
     int id,
+    String datetime,
   ) {
-    if (content!.startsWith('<b>')) {
-      return Html(
-        data: content,
-      );
-    } else {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          GestureDetector(
-            onTap: sender == false
-                ? () {
-                    ArgInforContact data = ArgInforContact(id: id);
-                    Navigator.pushNamed(context, RoutePaths.screen_inforContact,
-                        arguments: data);
-                  }
-                : () {},
-            child: Text(
-              (name),
-              style: TextStyle(
-                  fontSize: 11.0,
-                  fontWeight: FontWeight.w400,
-                  color: sender ? k03A9F4 : Colors.red[400]),
-            ),
+    // if (content!.startsWith('<b>')) {
+    //   return HtmlWidget(
+    //      content,
+    //   );
+    // } else {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        GestureDetector(
+          onTap: sender == false
+              ? () {
+                  ArgInforContact data = ArgInforContact(
+                      id: id, tContact: typeContact.fromChat, idKey: idKey);
+                  Navigator.pushNamed(context, RoutePaths.screen_inforContact,
+                      arguments: data);
+                }
+              : () {},
+          child: Text(
+            (name),
+            style: TextStyle(
+                fontSize: 11.0,
+                fontWeight: FontWeight.w400,
+                color: sender ? k03A9F4 : Colors.red[400]),
           ),
-          const SizedBox(
-            height: 5.0,
-          ),
-          SelectableText(
-            content,
-            style: const TextStyle(color: Colors.black),
-          ),
-        ],
-      );
-    }
+        ),
+        const SizedBox(
+          height: 5.0,
+        ),
+        message!.message.isEmpty
+            ? const Text('Sorry, invalid data')
+            : HtmlWidget(
+                content ?? 'Invalid data',
+              ),
+        const SizedBox(height: 8.0),
+        Text(DateCommon.convertTimeStampToDMHM(int.parse(datetime)),
+            style: const TextStyle(fontSize: 10))
+      ],
+    );
+    // }
   }
 }
 

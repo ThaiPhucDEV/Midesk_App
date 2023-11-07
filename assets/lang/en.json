@@ -1,0 +1,7 @@
+{
+    "ticket" : "Ticket", 
+    "messenger" : "Messenger",
+    "contact" : "Contact",
+    "notification" : "Notification",
+    "setting" : "Setting"
+}

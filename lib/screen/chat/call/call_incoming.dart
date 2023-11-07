@@ -356,7 +356,7 @@ class _MyCallIncomingWidget extends State<CallIncomingWidgets> {
   }
 
   void _handleAccept() async {
-    MifoneService.instance.handleAccept(call: widget.call);
+    //MifoneService.instance.handleAccept(call: widget.call);
     setState(() {
       isInCall = true;
     });

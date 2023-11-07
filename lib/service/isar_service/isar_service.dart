@@ -8,19 +8,20 @@ import 'package:midesk/model/user/User.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../model/chat/MessageDetail.dart';
+import '../../model/home/contacts/contact.dart';
 import '../../model/home/ticket/ticket/tags.dart';
+import '../../model/home/ticket/ticket/ticket_model.dart';
 import '../../utils/app_string.dart';
 
 // import '../../model/home/ticket/ticket/category.dart';
 
 class IsarService<T> {
-  
-  //case1
-  // late Future<Isar> db;
-  // IsarService() {
-  //   db = openDB();
-  // }
-  // late final Isar isar;
+  // case1
+  late Future<Isar> db;
+  IsarService() {
+    db = openDB();
+  }
+  late final Isar isar;
 
   //case2
   //singleton
@@ -35,188 +36,331 @@ class IsarService<T> {
   Future<Isar> openDB() async {
     if (Isar.instanceNames.isEmpty) {
       final dir = await getApplicationDocumentsDirectory();
-      await Isar.open(
-          [TicketsSchema, ChatMessageSchema, TagsSchema, BaseMessengerSchema],
+      await Isar.open([
+        TicketsSchema,
+        ChatMessageSchema,
+        BaseMessengerSchema,
+        DataSchema,
+        TicketdetailSchema
+      ],
           // inspector: true,
           directory: dir.path);
     }
     return Future.value(Isar.getInstance());
   }
 
-  Future checkDataExists(ChatMessage data) async {
+  Future<List<Tickets>> getTicketFilter(
+      int idUser, int index, List<int> idAssignTeam) async {
+    List<Tickets> tickets = [];
     await openDB().then((value) async {
-      // var existsChat =
-      //     value.chatMessages.filter().id_keyEqualTo(data.id_key).findAllSync();
-      // if (existsChat.isNotEmpty) {
-      //   value.writeTxnSync(() {
-      //     // for (var i in existsChat) {
-      //     //   value.chatMessages.putSync(i);
-      //     //   // value.chatMessages.putSync(data);
-      //     // }
-      //     value.chatMessages.putSync(data);
-      //     // value.chatMessages.deleteSync(existsChat.id);)
-      //   });
-      // } else {
-      //   value.writeTxnSync(() {
-      //     value.chatMessages.putSync(data);
-      //   });
-      // }
-      value.writeTxnSync(() => value.chatMessages.putSync(data));
-      print('DATA DUOC SAVE ==>' + data.toString());
-    });
-
-    // await openDB().then((isar) {
-    //   isar.writeTxnSync(() {
-    //     isar.tags.putAllSync(newTags);
-    //     isar.chatMessages.putSync(data);
-    //   });
-    // });
-  }
-
-  // Future checkDataExistsComment(ChatMessage data) async {
-  //   await openDB().then((value) async {
-  //     // await value.writeTxn(() => value.chatMessages.put(data));
-  //     var existsChat = value.chatMessages
-  //         .where()
-  //         .filter()
-  //         .id_channelEqualTo(data.id_channel)
-  //         .findAllSync();
-  //     if (existsChat.isNotEmpty) {
-  //       value.writeTxnSync(() {
-  //         for (var i in existsChat) {
-  //           value.chatMessages.deleteSync(i.id);
-  //         }
-  //         value.chatMessages.putSync(data);
-  //         // value.chatMessages.deleteSync(existsChat.id);)
-  //       });
-  //     } else {
-  //       value.writeTxnSync(() {
-  //         value.chatMessages.putSync(data);
-  //         print('DATA DUOC SAVEs ==>' + data.toString());
-  //       });
-  //     }
-  //   });
-  // }
-
-  saveTags(var newTags) async {
-    await openDB().then((value) {
-      for (final item in newTags) {
-        // Kiểm tra xem tag có tồn tại trong cơ sở dữ liệu không
-        final existingTag =
-            value.tags.where().filter().idTagEqualTo(item.idTag).findAllSync();
-
-        if (existingTag.isNotEmpty) {
-          print("existingTag.isNotEmpty");
-          // Nếu tag đã tồn tại, cập nhật thông tin tag
-          for (var item1 in existingTag) {
-            for (var item2 in newTags) {
-              if (item1.idTag == item2.idTag) {
-                print('data dc update ' + item2.toString());
-                value.writeTxnSync(() {
-                  value.tags.putSync(item2);
-                });
-                // Có ít nhất một phần tử chung
-              }
-            }
-          }
-        } else {
-          print(' Nếu TAG chưa tồn tại, thêm mới tag');
-          value.writeTxnSync(() {
-            value.tags.putSync(item);
-          });
-        }
-      }
-    });
-  }
-
-  Future saveAllChatMessage(List<Tags> newTags,
-      {required ChatMessage data}) async {
-    await openDB().then((value) async {
-      // if (existsChat.isNotEmpty) {
-      //   value.writeTxnSync(() {
-      //     for (var i in existsChat) {
-      //       value.chatMessages.deleteSync(i.id);
-      //     }
-      //     value.chatMessages.putSync(data);
-      //     // value.chatMessages.deleteSync(existsChat.id);)
-      //   });
-      if (!data.name.contains(AppString.textMiDesk)) {
-        for (final item in newTags) {
-          // Kiểm tra xem tag có tồn tại trong cơ sở dữ liệu không
-          final existingTag = value.tags
+      switch (index) {
+        case 0:
+          tickets = await value.tickets
               .where()
               .filter()
-              .idTagEqualTo(item.idTag)
-              .findAllSync();
-          if (existingTag.isNotEmpty) {
-            print("existingTag.isNotEmpty");
-            // Nếu tag đã tồn tại, cập nhật thông tin tag
-            for (var item1 in existingTag) {
-              for (var item2 in newTags) {
-                if (item1.idTag == item2.idTag) {
-                  print('data dc update ' + item2.toString());
-                  value.writeTxnSync(() {
-                    value.tags.putSync(item2);
-                  });
-                  // Có ít nhất một phần tử chung
-                }
-              }
-            }
-          } else {
-            print(' Nếu TAG chưa tồn tại, thêm mới tag');
-            value.writeTxnSync(() {
-              value.tags.putSync(item);
-            });
+              .assignAgentEqualTo(idUser)
+              .sortByDatecreateDesc()
+              .findAll();
+          break;
+        case 1:
+          for (var i in idAssignTeam) {
+            tickets = await value.tickets
+                .where()
+                .filter()
+                .assignTeamEqualTo(i)
+                .or()
+                .assignTeamEqualTo(0)
+                .or()
+                .assignAgentEqualTo(idUser)
+                .not()
+                .statusContains('Solved')
+                .sortByDatecreateDesc()
+                .findAll();
           }
-        }
-        checkDataExists(data);
+          break;
+        case 2:
+          tickets = await value.tickets
+              .where()
+              .filter()
+              .assignAgentEqualTo(0)
+              .and()
+              .assignTeamEqualTo(0)
+              .sortByDatecreateDesc()
+              .findAll();
+          break;
+        case 3:
+          await value.tickets
+              .where()
+              .filter()
+              .statusEqualTo('Pending')
+              .sortByDatecreateDesc()
+              .findAll();
+          break;
+        case 4:
+          tickets = await value.tickets
+              .where()
+              .filter()
+              .statusContains('Solved')
+              .sortByDatecreateDesc()
+              .findAll();
+          break;
+        case 7:
+          tickets = await value.tickets
+              .where()
+              .filter()
+              .statusContains('Closed')
+              .sortByDateupdateDesc()
+              .findAll();
+          break;
+        case 8:
+          tickets = await value.tickets
+              .where()
+              .filter()
+              .isDeletedEqualTo(1)
+              .sortByDateupdateDesc()
+              .findAll();
+          break;
       }
-      // else {
-      //   // value.writeTxnSync(() {
-      //   //   value.chatMessages.putSync(data);
-      //   // });
-
-      // }
-      // }
     });
-
-    // await openDB().then((isar) {
-    //   isar.writeTxnSync(() {
-    //     isar.tags.putAllSync(newTags);
-    //     isar.chatMessages.putSync(data);
-    //   });
-    // });
+    return tickets;
   }
 
-  // Future<List<Tickets>> saveTickets(List<Tickets> tickets) async {
-  //   final isar = await db;
-  //   isar.tickets
-  //   return;
-  // }
-
-  Future saveDetailChats(ZaloMessenger data) async {
-    await openDB().then((value) async {
-      value.writeTxnSync(() {
-        value.baseMessengers.putSync(data);
+  Future saveTicketDetail(Ticketdetail ticket) async {
+    await openDB().then((isar) {
+      isar.writeTxnSync(() {
+        isar.ticketdetails.putSync(ticket);
       });
     });
   }
 
-  Future<List<BaseMessenger>> getDetailChat() async {
+  Future<Ticketdetail> getTicketDetail(int idTicket) async {
     return await openDB().then((isar) async {
-      var ss = await isar.baseMessengers
+      var result = await isar.ticketdetails
+          .where()
           .filter()
-          .senderEqualTo('3613079250380768467')
-          .findAll();
-      log('data 1 ' + ss.toString());
-      return await isar.baseMessengers
-          .filter()
-          .senderEqualTo('3613079250380768467')
-          .findAll();
+          .idEqualTo(idTicket)
+          .findFirst();
+      if (result != null) {
+        return result;
+      } else {
+        return const Ticketdetail.empty();
+      }
     });
   }
 
-  Future checkTime(String condition) async {
+  Future nofitiCloseChat(String idChats) async {
+    await openDB().then((value) async {
+      var data = await value.chatMessages
+          .where()
+          .filter()
+          .id_keyContains(idChats)
+          .findFirst();
+      if (data != null) {
+        data.flag = 1;
+        value.writeTxnSync(() {
+          value.chatMessages.putSync(data);
+          print('data update : ${data.flag}');
+        });
+      }
+    });
+  }
+
+  Future plushNew(String id, List<ChatMessage> data) async {
+    await openDB().then((value) async {});
+  }
+
+  Future checkDataExists(ChatMessage data) async {
+    await openDB().then((value) async {
+      value.writeTxn(() => value.chatMessages.put(data));
+      IsarService().checkTime();
+      print('DATA DUOC SAVE ==>' + data.toString());
+    });
+  }
+
+  Future saveAllChatMessage({required ChatMessage data}) async {
+    await checkDataExists(data);
+  }
+
+  Future saveAllChatMessage2({required ChatMessage data}) async {
+    await openDB().then((value) async {
+      value.writeTxnSync(() => value.chatMessages.putSync(data));
+      IsarService().checkTime();
+      print('DATA DUOC SAVE ==>' + data.toString());
+    });
+  }
+
+  // updateTags(int id, Tags tags) async {
+  //   await openDB().then((value) async {
+  //     var data = await value.chatMessages
+  //         .where()
+  //         .filter()
+  //         .idEqualTo(id)
+  //         .tag((q) => q.idTagEqualTo(tags.idTag));
+  //     data;
+  //     value.writeTxn(() {
+  //       return value.tags.put(tags);
+  //     });
+  //   });
+  // }
+
+  // Future saveAllTags(List<Tags> newTags) async {
+  //   await openDB().then((value) async {
+  //     for (final item in newTags) {
+  //       print(' Nếu TAG chưa tồn tại, thêm mới tag');
+  //       value.writeTxnSync(() async {
+  //         value.tags.putSync(item);
+  //       });
+  //       // Kiểm tra xem tag có tồn tại trong cơ sở dữ liệu không
+  //       // final existingTag =
+  //       //     value.tags.where().filter().idTagEqualTo(item.idTag).findAllSync();
+  //       // if (existingTag.isNotEmpty) {
+  //       //   print("existingTag.isNotEmpty");
+  //       //   for (var item1 in existingTag) {
+  //       //     for (var item2 in newTags) {
+  //       //       if (item1.idTag == item2.idTag) {
+  //       //         print('data dc update ' + item2.toString());
+  //       //         value.writeTxnSync(() {
+  //       //           value.tags.putSync(item2);
+  //       //         });
+  //       //       }
+  //       //     }
+  //       //   }
+  //       // } else {
+  //       //   print(' Nếu TAG chưa tồn tại, thêm mới tag');
+  //       //   value.writeTxnSync(() {
+  //       //     value.tags.putSync(item);
+  //       //   });
+  //       // }
+  //     }
+  //   });
+  // }
+
+  Future saveData(Data data) async {
+    await openDB().then((value) async {
+      value.writeTxn(() async {
+        value.datas.put(data);
+      });
+    });
+  }
+
+  Future<Data> getDataById(String idSearch) async {
+    return await openDB().then((value) async {
+      var result =
+          await value.datas.where().filter().idKeyEqualTo(idSearch).findFirst();
+      if (result != null) {
+        return result;
+      }
+      return Data();
+    });
+  }
+
+  Future<ChatContact> getContactById(String idSearch) async {
+    return await openDB().then((value) async {
+      var result = ChatContact();
+      var valueQuery =
+          await value.datas.where().filter().idKeyEqualTo(idSearch).findFirst();
+      if (valueQuery != null) {
+        result = valueQuery.chatContact;
+        return result;
+      } else {
+        return result;
+      }
+    });
+  }
+
+  // Future<ChatContact> updateContact(
+  //     ChatContact contact, String idSearch) async {
+  //   return await openDB().then((value) async {
+  //     var result = ChatContact();
+  //     var valueQuery =
+  //         await value.datas.where().filter().idKeyEqualTo(idSearch).findFirst();
+  //     if (valueQuery != null) {
+  //       // result = valueQuery.chatContact.put;
+  //       value.writeTxnSync(() {
+  //         // valueQuery.chatContact
+  //         // value.datas.putAllSync(valueQuery.chatContact);
+  //       });
+  //       return result;
+  //     } else {
+  //       return result;
+  //     }
+  //   });
+  // }
+
+  Future saveDetailChats(ZaloMessenger data) async {
+    await openDB().then((value) async {
+      value.writeTxn(() async {
+        value.baseMessengers.put(data);
+      });
+    });
+  }
+
+  Future<List<BaseMessenger>> getDetailChat(
+      String id, List<ChatMessage> dataChat) async {
+    return await openDB().then((isar) async {
+      List<BaseMessenger> data = await isar.baseMessengers
+          .filter()
+          .idKeyEqualTo(id)
+          .or()
+          .keyIdContains(id)
+          .sortByDatecreateDesc()
+          // .limit(100)
+          .findAll();
+      if (dataChat.isNotEmpty) {
+        for (var item in dataChat) {
+          data.removeWhere((e) => e.datecreate == item.datecreate);
+        }
+      }
+      return data;
+    });
+  }
+
+  Future<List<BaseMessenger>> getDetailChat2(String id) async {
+    return await openDB().then((isar) async {
+      List<BaseMessenger> data = await isar.baseMessengers
+          .filter()
+          .idKeyEqualTo(id)
+          .or()
+          .keyIdContains(id)
+          .sortByDatecreateDesc()
+          .limit(100)
+          .findAll();
+      return data;
+    });
+  }
+
+  Future<List<BaseMessenger>> getDetailChatLoadMore(
+      String id, int offset) async {
+    return await openDB().then((isar) async {
+      List<BaseMessenger> data = await isar.baseMessengers
+          .where()
+          .filter()
+          .idKeyEqualTo(id)
+          .or()
+          .keyIdContains(id)
+          .sortByDatecreateDesc()
+          .offset(offset)
+          .limit(10)
+          .findAll();
+      return data;
+    });
+  }
+
+  Future checkTime() async {
+    final isar = await openDB();
+    var dataChat = isar.chatMessages;
+    // isar.chatMessages.where().deleteAll();
+    isar.writeTxn(() async {
+      int timeInput = DateTime.now()
+          .subtract(const Duration(days: 30))
+          .millisecondsSinceEpoch;
+      int newTime = (timeInput / 1000).floor(); //convert short time
+      dataChat.where().filter().datecreateLessThan(newTime).deleteAll();
+    });
+    // return dataChat.where().sortByDatecreateDesc().findAll();
+  }
+
+  Future checkTimeSolved() async {
     final isar = await openDB();
     var dataChat = isar.chatMessages;
 
@@ -226,10 +370,12 @@ class IsarService<T> {
           .subtract(const Duration(days: 30))
           .millisecondsSinceEpoch;
       int newTime = (timeInput / 1000).floor(); //convert short time
-      dataChat
+      return dataChat
           .where()
           .filter()
-          .typeContains(condition)
+          .flagEqualTo(1)
+          .and()
+          .groupidEqualTo(2)
           .datecreateLessThan(newTime)
           .deleteAll();
     });
@@ -239,7 +385,7 @@ class IsarService<T> {
   deleteAll() async {
     final isar = await openDB();
     isar.writeTxnSync(() {
-      isar.tags.clearSync();
+      // isar.tags.clearSync();
       isar.chatMessages.clearSync();
     });
     return isar.chatMessages.where().findAll();
@@ -264,7 +410,7 @@ class IsarService<T> {
     });
   }
 
-  Future<List<ChatMessage>> getAllChatFromInbox(String condition) async {
+  Future<List<ChatMessage>> getAllChatFromsInbox(String condition) async {
     return await openDB().then((isar) {
       var data = isar.chatMessages;
       return data
@@ -285,6 +431,7 @@ class IsarService<T> {
       return data
           .filter()
           .typeContains(condition)
+          .and()
           .flagEqualTo(0)
           .and()
           .groupidEqualTo(2)
@@ -293,14 +440,12 @@ class IsarService<T> {
     });
   }
 
-  Future<List<ChatMessage>> getAllChatFromChannel(String condition) async {
+  Future<List<ChatMessage>> getAllChatFromChannel() async {
     return await openDB().then((isar) {
       var data = isar.chatMessages;
       return data
           .filter()
-          .channelEqualTo('chat')
-          .and()
-          .flagEqualTo(0)
+          .channelContains("chat")
           .sortByDatecreateDesc()
           .findAll();
     });
@@ -336,7 +481,7 @@ class IsarService<T> {
 
       if (T is List<Tags>) {
         print('data is tags');
-        await isar.tags.putAll(data as List<Tags>);
+        // await isar.tags.putAll(data as List<Tags>);
       }
     });
 
@@ -350,8 +495,6 @@ class IsarService<T> {
     });
   }
 }
-
-
 
 //   Future<void> saveTagToLocal(List<Tags> datas) async {
 //     //check tags isNotempty?

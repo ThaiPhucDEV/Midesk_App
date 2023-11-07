@@ -3,7 +3,7 @@ part of 'chat_page_cubit.dart';
 enum Status { init, loading, success, failure }
 
 class ChatsPageState {
-  List<List<BaseMessenger>> chatData;
+  List<ChatDataChild> chatData;
   List<BaseMessenger> newListen;
   ChatContact chatContact;
   bool typing;
@@ -16,33 +16,41 @@ class ChatsPageState {
   bool isVisible;
   int page;
   bool canLoadmore;
+  bool loadChatCheckTime;
   List<XFile> imageList;
   bool isButton;
+  bool isSended;
   bool idTicket;
   bool newMess;
   String idChat;
+  String content;
+  int countNewMess;
   ChatsPageState(
       {this.chatData = const [],
       this.canLoadmore = false,
+      this.isSended = false,
       this.imageList = const [],
       this.newListen = const [],
       this.typing = false,
       this.ticket = const Ticketdetail.empty(),
       this.data = const Data.empty(),
+      this.loadChatCheckTime = false,
       this.isVisible = false,
       this.isButton = false,
       this.newMess = false,
       this.fullname = '',
+      this.content = '',
       this.idKey = '',
       this.idChat = '',
       this.chatContact = const ChatContact.empty(),
       this.page = 1,
+      this.countNewMess = 0,
       this.idTicket = false,
       this.status = Status.init,
       this.mess = ''});
 
   ChatsPageState copyWith(
-      {List<List<BaseMessenger>>? chatData,
+      {List<ChatDataChild>? chatData,
       List<BaseMessenger>? newListen,
       bool? typing,
       List<XFile>? imageList,
@@ -50,24 +58,32 @@ class ChatsPageState {
       bool? isButton,
       bool? newMess,
       bool? isVisible,
+      bool? isSended,
       String? fullname,
       String? mess,
+      String? content,
       String? idChat,
       Ticketdetail? ticket,
       ChatContact? chatContact,
+      int? countNewMess,
       int? page,
       bool? idTicket,
+      bool? loadChatCheckTime,
       Data? data,
       String? idKey,
       Status? status}) {
     return ChatsPageState(
         isVisible: isVisible ?? this.isVisible,
         chatData: chatData ?? this.chatData,
+        isSended: isSended ?? this.isSended,
         idTicket: idTicket ?? this.idTicket,
         canLoadmore: canLoadmore ?? this.canLoadmore,
         imageList: imageList ?? this.imageList,
         page: page ?? this.page,
+        countNewMess: countNewMess ?? this.countNewMess,
         data: data ?? this.data,
+        loadChatCheckTime: loadChatCheckTime ?? this.loadChatCheckTime,
+        content: content ?? this.content,
         mess: mess ?? this.mess,
         newMess: newMess ?? this.newMess,
         newListen: newListen ?? this.newListen,

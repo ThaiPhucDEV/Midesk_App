@@ -23,7 +23,7 @@ class ContactsState {
   final int page;
   final bool canLoadmore;
   final bool isEdit;
-  final List<Relationship> relationships;
+  final List<Relation> relationships;
   final List<dynamic> owners;
   final List<Tags> tags;
   final List<GetCustomer> initCompany;
@@ -58,7 +58,7 @@ class ContactsState {
       String? phone,
       int? index,
       int? page,
-      List<Relationship>? relationships,
+      List<Relation>? relationships,
       bool? isEdit,
       Contact? contact}) {
     return ContactsState(

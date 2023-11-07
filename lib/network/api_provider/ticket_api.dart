@@ -224,9 +224,8 @@ class TicketAPI {
           'search': 'assign_agent<=>$assigneeId',
           'search_or': 'status<like>pending,status<like>open,status<like>new'
         };
-        // == params2[subfield]
         url = 'v2/getall/ticket';
-        if (!isFilterAdvance) params.addAll(params2);
+        params.addAll(params2);
         break;
       case TicketsFilter.pending: //{{url}}api/v2/pending/ticket?page=2&limit=1
         params2 = {
@@ -237,7 +236,7 @@ class TicketAPI {
         url = 'v2/pending/ticket';
         if (!isFilterAdvance) params.addAll(params2);
         break;
-      case TicketsFilter.processed:
+      case TicketsFilter.ticketSolved:
         params2 = {
           'order_by': 'id:desc,groupid:desc',
           'field': 'tag',

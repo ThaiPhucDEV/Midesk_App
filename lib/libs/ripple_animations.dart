@@ -14,32 +14,24 @@ class RippleAnimation extends StatefulWidget {
     Key? key,
   }) : super(key: key);
 
-  ///[Widget] this widget will placed at center of the animation
   final Widget child;
 
-  ///[Duration] delay of the animation
   final Duration delay;
 
-  /// [double] minimum radius of the animation
   final double minRadius;
 
-  /// [Color] color of the animation
   final Color color;
 
-  /// [int] number of circle that u want to display in the animation
   final int ripplesCount;
 
-  /// [Duration]  of the animation
   final Duration duration;
 
-  /// [bool] provide true if u want repeat ani9mation
   final bool repeat;
 
   @override
   RippleAnimationState createState() => RippleAnimationState();
 }
 
-///state of the animation
 class RippleAnimationState extends State<RippleAnimation>
     with TickerProviderStateMixin {
   AnimationController? _controller;
@@ -51,7 +43,6 @@ class RippleAnimationState extends State<RippleAnimation>
       vsync: this,
     );
 
-    // repeating or just forwarding the animation once.
     Timer(widget.delay, () {
       widget.repeat ? _controller?.repeat() : _controller?.forward();
     });
@@ -73,13 +64,12 @@ class RippleAnimationState extends State<RippleAnimation>
   @override
   void dispose() {
     _controller!.dispose();
+    _controller!.stop();
     super.dispose();
   }
 }
 
-/// Creating a Circular painter for clipping the rects and creating circle shape
 class CirclePainter extends CustomPainter {
-  ///initialize the painter
   CirclePainter(
     this._animation, {
     required this.wavesCount,
@@ -90,7 +80,6 @@ class CirclePainter extends CustomPainter {
   ///[Color] of the painter
   final Color color;
 
-  ///[double] minimum radius of the painter
   final double? minRadius;
 
   ///[int] number of wave count in the animation

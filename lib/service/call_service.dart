@@ -5,8 +5,12 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_callkeep/flutter_callkeep.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:midesk/libs/dart_sip/src/mifone_helper.dart';
+import 'package:midesk/main.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
-import 'package:midesk/service/service_location.dart';
+import 'package:midesk/screen/chat/call/test.dart';
+import 'package:midesk/service/mifone_service.dart';
+import 'package:midesk/utils/preference_utils.dart';
 import 'package:uuid/uuid.dart';
 
 class CallService {
@@ -14,7 +18,22 @@ class CallService {
   late final Uuid _uuid;
   static final Map<String, String> _callIdToUUIDMap = {};
 
-  Future<void> makeFakeCallInComing(
+  static final CallService _instance = CallService._internal();
+
+  factory CallService() {
+    return _instance;
+  }
+
+  CallService._internal();
+
+  void initialize() {
+    // Initialize any necessary variables here
+    _uuid = Uuid();
+    initCurrentCall();
+    listenerEvent(onEvent);
+  }
+
+  Future<void> displayCallInComing(
       {required String callId,
       required String name,
       required String phone}) async {
@@ -49,29 +68,21 @@ class CallService {
     await CallKeep.instance.displayIncomingCall(config);
   }
 
-  Future<void> listenerEvent(Function? callback, BuildContext context,
-      String callId, String number) async {
+  Future<void> listenerEvent(Function? callback) async {
     try {
       CallKeep.instance.onEvent.listen((event) async {
         if (event == null) return;
         switch (event.type) {
           case CallKeepEventType.callAccept:
             final data = event.data as CallKeepCallData;
-            print('call answered: ${data.toMap()}');
-            //MifoneSdkFlutter.instance.answer();
-            // Navigator.push(
-            //     context,
-            //     MaterialPageRoute(
-            //       builder: (context) => CallScreenWidget(number),
-            //     ));
-
+            
             if (callback != null) callback.call(data);
             break;
           case CallKeepEventType.callDecline:
             final data = event.data as CallKeepCallData;
             print('call declined: ${data.toMap()}');
-            //MifoneSdkFlutter.instance.hangup();
             endAllCalls();
+            MifoneService.instance.setIncomingFlag(false);
             if (callback != null) callback.call(data);
             break;
           default:
@@ -85,8 +96,10 @@ class CallService {
     var calls = await CallKeep.instance.activeCalls();
     if (calls.isNotEmpty) {
       _currentUuid = calls[0].uuid;
+      print("[CallKeep] Current call: ${calls[0]}");
       return calls[0];
     }
+    
   }
 
   Future<void> endCurrentCall(String callId) async {
@@ -96,7 +109,6 @@ class CallService {
       await CallKeep.instance.endCall(uuid!);
       _callIdToUUIDMap.remove(callId);
     }
-    //MifoneSdkFlutter.instance.hangup();
   }
 
   Future<void> activeCalls() async {
@@ -119,81 +131,16 @@ class CallService {
     }
   }
 
-  void checkAndNavigationCallingPage({required BuildContext context}) async {
+  void checkAndNavigationCallingPage({required BuildContext context, required Call sCall, required MiFoneHelper helper}) async {
     var currentCall = await getCurrentCall();
     print('not answered call ${currentCall?.toMap()}');
     if (currentCall != null) {
-      // Navigator.push(
-      //     context,
-      //     CupertinoPageRoute(
-      //       builder: (context) => CallScreenWidget(currentCall.callerName!),
-      //     ));
+      Navigator.push(
+          context,
+          CupertinoPageRoute(
+            builder: (context) => CallScreenWidget(helper, sCall, sCall.direction),
+          ));
     }
-  }
-
-  void makeCall(String phone, BuildContext context) {
-    // if (MifoneSdkFlutter.instance
-    //         .getRegisteredState()
-    //         .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-    //     MifoneSdkFlutter.instance
-    //         .getRegisteredState()
-    //         .contains("RegistrationStateEnum.NONE") ||
-    //     MifoneSdkFlutter.instance
-    //         .getRegisteredState()
-    //         .contains("RegistrationStateEnum.UNREGISTERED")) {
-    //   Fluttertoast.showToast(
-    //     msg: "User is not logged in connection!",
-    //     toastLength: Toast.LENGTH_SHORT,
-    //     gravity: ToastGravity.BOTTOM,
-    //     timeInSecForIosWeb: 1,
-    //     backgroundColor: const Color.fromARGB(255, 109, 109, 109),
-    //     textColor: Colors.white,
-    //     fontSize: 16.0,
-    //   );
-    // } else if (MifoneSdkFlutter.instance
-    //     .getRegisteredState()
-    //     .contains("RegistrationStateEnum.REGISTERED")) {
-    //   MifoneSdkFlutter.instance.makeCall(phone); // 0768673001 // 0938790617
-    //   // Navigator.push(
-    //   //     context,
-    //   //     CupertinoPageRoute(
-    //   //       builder: (context) => CallScreenWidget(phone),
-    //   //     ));
-    // }
-  }
-
-  incomingCallSIP(BuildContext context) {
-    // MifoneSdkFlutter.instance.setEventListener(
-    //     (event) {
-    //       print("[DEBUG] State Call " + event.state.toString());
-    //       if (event.state.toString() == 'CallStateEnum.CONNECTING') {
-    //         String direct = MifoneSdkFlutter.instance.callDirect();
-    //         if (direct == "INCOMING") {
-    //           String remoteCall = MifoneSdkFlutter.instance.getRemoteIdentity();
-    //           String callId = MifoneSdkFlutter.instance.getCallId();
-    //           CallService().makeFakeCallInComing(
-    //               callId: callId, name: remoteCall, phone: remoteCall);
-    //           CallService().listenerEvent(onEvent, context, callId, remoteCall);
-    //           print("INCOMING CALL 1:  $direct");
-    //         }
-    //       } else if (event.state.toString() ==
-    //           'CallStateEnum.CALL_INITIATION') {
-    //         String direct = MifoneSdkFlutter.instance.callDirect();
-    //         if (direct == "INCOMING") {
-    //           String remoteCall = MifoneSdkFlutter.instance.getRemoteIdentity();
-    //           String callId = MifoneSdkFlutter.instance.getCallId();
-    //           CallService().makeFakeCallInComing(
-    //               callId: callId, name: remoteCall, phone: remoteCall);
-    //           CallService().listenerEvent(onEvent, context, callId, remoteCall);
-    //           print("INCOMING CALL 2:  $direct");
-    //         }
-    //       } else if (event.state.toString() == 'CallStateEnum.ENDED' ||
-    //           event.state.toString() == 'CallStateEnum.FAILED') {
-    //         CallService().endAllCalls();
-    //         Navigator.pop(context);
-    //       }
-    //     },
-    //   );
   }
 
   onEvent(event) {

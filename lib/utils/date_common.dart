@@ -147,6 +147,11 @@ class DateCommon {
     return DateFormat('dd/MM/yyyy HH:mm').format(dateToTimeStamp);
   }
 
+  static String convertTimeStampToDMHM(int timeStamp) {
+    var dateToTimeStamp = DateTime.fromMillisecondsSinceEpoch(timeStamp * 1000);
+    return DateFormat('dd/MM HH:mm a').format(dateToTimeStamp);
+  }
+
   static String convertTimeStampDateHours(int timeStamp) {
     var dateToTimeStamp = DateTime.fromMillisecondsSinceEpoch(timeStamp * 1000);
     return DateFormat('dd/MM/yyyy - HH:mm').format(dateToTimeStamp);
@@ -154,7 +159,7 @@ class DateCommon {
 
   static dateTime(int data) {
     DateTime date = DateTime.fromMillisecondsSinceEpoch(data * 1000);
-    String formattedDate = DateFormat('HH:mm:ss M/d/yyyy').format(date);
+    String formattedDate = DateFormat('HH:mm:ss d/M/yyyy').format(date);
     return formattedDate;
   }
 

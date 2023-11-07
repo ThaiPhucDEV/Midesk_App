@@ -2,19 +2,25 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui';
 
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_callkeep/flutter_callkeep.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
+import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/call/bloc_call_event.dart';
 import 'package:midesk/bloc/call/bloc_call_state.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
+import 'package:midesk/lang/language/languages.dart';
 import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/libs/dart_sip/src/mifone_helper.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
@@ -22,7 +28,9 @@ import 'package:midesk/screen/chat/call/call_incoming.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/contact/Contact_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/Ticket_screen.dart';
+import 'package:midesk/service/call_service.dart';
 import 'package:midesk/service/mifone_service.dart';
+import 'package:midesk/utils/common.dart';
 import '../../bloc/call/bloc_call.dart';
 import '../../model/user/User.dart';
 import '../../utils/app_string.dart';
@@ -32,6 +40,8 @@ import 'bottomNav/notification/Nofiti_screen.dart';
 import 'bottomNav/setting/screen/Setting_screen.dart';
 import 'bottomNav/ticket/component/show_hidden_bottombar.dart';
 
+bool mountedSocket = false;
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
 
@@ -40,7 +50,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen>
-    implements MiFoneHelperListener {
+    implements MiFoneHelperListener, WidgetsBindingObserver {
   ScrollController scrollController = ScrollController();
   ScrollController homecontroller = ScrollController();
   var auth = Authorize();
@@ -53,6 +63,9 @@ class _HomeScreenState extends State<HomeScreen>
   late final CallBloc bloc;
   final MiFoneHelper _helper = MiFoneHelper();
 
+  MethodChannel channel = const MethodChannel("channel_check_flag");
+  bool isIncomingFlag = false;
+
   @override
   void dispose() {
     super.dispose();
@@ -63,6 +76,8 @@ class _HomeScreenState extends State<HomeScreen>
   void initState() {
     scrollController = ScrollController();
     init();
+    // BlocProvider.of<AuthenticationBloc>(context)
+    //               .add(AuthenticationLoggedOut());
     MifoneService.init();
     _helper.addMiFoneHelperListener(this);
     bloc = CallBloc(helper: _helper);
@@ -70,30 +85,44 @@ class _HomeScreenState extends State<HomeScreen>
     super.initState();
   }
 
-  Future<void> getDevicePushTokenVoIP() async {
-    deviceTokenVOIP = await CallKeep.instance.getDevicePushTokenVoIP();
-    PreferenceUtils.setString("key-tokenVOIP", deviceTokenVOIP);
-    print("[Device Token Push VoIP:  $deviceTokenVOIP]");
+  @override
+  Future<void> didChangeAppLifecycleState(AppLifecycleState state) async {
+    print("[CHECK LifeCycleState:  $state]");
+    if (state == AppLifecycleState.resumed) {
+      //Check call when open app from background
+    }
   }
-
-  void refreshScreen() {}
 
   init() async {
     var data = User.fromJson(userMap);
     String deviceToken = await getDeviceToken();
     print("TOKEN PUSH NOTIFICATION  [$deviceToken]");
-    PreferenceUtils.setString("key-tokenFirebase", deviceTokenVOIP);
-    String platformDevice = await getPlatform();
-    String? deviceId = await _getId();
-    String? deviceName = await _getDeviceName();
+    PreferenceUtils.setString("key-tokenFirebase", deviceToken);
+    String platformDevice = await Common().getPlatform();
+    String? deviceId = await Common().getId();
+    String? deviceName = await Common().getDeviceName();
 
     await FirebaseTokenRepository()
         .insertToken(deviceToken, platformDevice, deviceId!, deviceName!,
             data.data_user.agent_id, data.data_user.extension)
         .then((value) => {
               print("[PUSH TOKEN TO SERVER]  ${value.toString()}"),
+              PreferenceUtils.setBool("key-PushNotification", true),
             });
-    await getDevicePushTokenVoIP();
+
+    bool isIncoming = await checkIncomingFlag();
+    print('Is incoming flag: $isIncoming');
+  }
+
+  Future<bool> checkIncomingFlag() async {
+    try {
+      final bool isIncomingFlag =
+          await channel.invokeMethod('check_flag_incoming');
+      return isIncomingFlag;
+    } on PlatformException catch (e) {
+      print('Error: ${e.message}');
+      return false;
+    }
   }
 
   int selectedIndex = 0;
@@ -150,7 +179,7 @@ class _HomeScreenState extends State<HomeScreen>
                                 height: SizeExtension.safeBlockHorizontal! * 6,
                               ),
                             ),
-                            label: AppString.textTicket,
+                            label: translation(context).ticket,
                             icon: Padding(
                               padding: const EdgeInsets.only(bottom: 5),
                               child: Image.asset(
@@ -172,7 +201,8 @@ class _HomeScreenState extends State<HomeScreen>
                                         SizeExtension.safeBlockHorizontal! * 6,
                                   ),
                                 ),
-                                label: AppString.textMessage,
+                                //label: AppString.textMessage,
+                                label: translation(context).messenger,
                                 icon: Padding(
                                   padding: const EdgeInsets.only(bottom: 5),
                                   child: Image.asset(
@@ -194,6 +224,7 @@ class _HomeScreenState extends State<HomeScreen>
                                 ),
                               ),
                               label: AppString.textContact,
+                              // label: translation(context).contact,
                               icon: Padding(
                                 padding: const EdgeInsets.only(bottom: 5),
                                 child: Image.asset(
@@ -216,6 +247,7 @@ class _HomeScreenState extends State<HomeScreen>
                                   ),
                                 ),
                                 label: AppString.textNotification,
+                                // label: translation(context).notification,
                                 icon: Padding(
                                   padding: const EdgeInsets.only(bottom: 5),
                                   child: Stack(children: [
@@ -241,6 +273,7 @@ class _HomeScreenState extends State<HomeScreen>
                                 ),
                               ),
                               label: AppString.textSetting,
+                              // label: translation(context).setting,
                               icon: Padding(
                                 padding: const EdgeInsets.only(bottom: 5),
                                 child: Image.asset(
@@ -261,7 +294,6 @@ class _HomeScreenState extends State<HomeScreen>
                   ),
                   body: BlocBuilder<CallBloc, CallBlocState>(
                       builder: (context, state) {
-                    
                     return _buildBody();
                   }),
                 )),
@@ -269,62 +301,11 @@ class _HomeScreenState extends State<HomeScreen>
         }));
   }
 
-  onEvent(event) {
-    if (!mounted) return;
-    print("Event Listen Observer:  ${event.toString()}");
-  }
-
-  Widget _buildActionButtons() {
-    try {
-      //String direct = MifoneSdkFlutter.instance.callDirect();
-      //print("Action Call:  $direct");
-    } catch (e) {
-      print("Loi exception:  ${e.toString()}");
-    }
-
-    return const SizedBox();
-  }
-
   Future getDeviceToken() async {
     FirebaseMessaging.instance.requestPermission();
     FirebaseMessaging firebaseMessage = FirebaseMessaging.instance;
     String? deviceToken = await firebaseMessage.getToken();
     return (deviceToken == null) ? "" : deviceToken;
-  }
-
-  Future getPlatform() async {
-    if (Platform.isAndroid) {
-      print("Platform Android");
-      return "Android";
-    } else if (Platform.isIOS) {
-      print("Platform IOS");
-      return "IOS";
-    }
-  }
-
-  Future<String?> _getId() async {
-    var deviceInfo = DeviceInfoPlugin();
-    if (Platform.isIOS) {
-      IosDeviceInfo iosDeviceInfo = await deviceInfo.iosInfo;
-      return iosDeviceInfo.identifierForVendor; // unique ID on iOS
-    } else if (Platform.isAndroid) {
-      AndroidDeviceInfo androidDeviceInfo = await deviceInfo.androidInfo;
-      print('====DEVICE ID===== ' + '${androidDeviceInfo.id}');
-      return androidDeviceInfo.id;
-    }
-    return null;
-  }
-
-  Future<String?> _getDeviceName() async {
-    var deviceInfo = DeviceInfoPlugin();
-    if (Platform.isIOS) {
-      var iosDeviceInfo = await deviceInfo.iosInfo;
-      return iosDeviceInfo.name;
-    } else if (Platform.isAndroid) {
-      var androidDeviceInfo = await deviceInfo.androidInfo;
-      return androidDeviceInfo.device;
-    }
-    return null;
   }
 
   _buildBody() {
@@ -368,7 +349,8 @@ class _HomeScreenState extends State<HomeScreen>
       Navigator.push(
               context,
               MaterialPageRoute(
-                  builder: (context) => CallScreenWidget( _helper, call, call.direction)))
+                  builder: (context) =>
+                      CallScreenWidget(_helper, call, call.direction)))
           .then((_) => setState(() {}));
     }
   }
@@ -391,5 +373,59 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void transportStateChanged(TransportState state) {
     // TODO: implement transportStateChanged
+  }
+
+  @override
+  void didChangeAccessibilityFeatures() {
+    // TODO: implement didChangeAccessibilityFeatures
+  }
+
+  @override
+  void didChangeLocales(List<Locale>? locales) {
+    // TODO: implement didChangeLocales
+  }
+
+  @override
+  void didChangeMetrics() {
+    // TODO: implement didChangeMetrics
+  }
+
+  @override
+  void didChangePlatformBrightness() {
+    // TODO: implement didChangePlatformBrightness
+  }
+
+  @override
+  void didChangeTextScaleFactor() {
+    // TODO: implement didChangeTextScaleFactor
+  }
+
+  @override
+  void didHaveMemoryPressure() {
+    // TODO: implement didHaveMemoryPressure
+  }
+
+  @override
+  Future<bool> didPopRoute() {
+    // TODO: implement didPopRoute
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<bool> didPushRoute(String route) {
+    // TODO: implement didPushRoute
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<bool> didPushRouteInformation(RouteInformation routeInformation) {
+    // TODO: implement didPushRouteInformation
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<AppExitResponse> didRequestAppExit() {
+    // TODO: implement didRequestAppExit
+    throw UnimplementedError();
   }
 }

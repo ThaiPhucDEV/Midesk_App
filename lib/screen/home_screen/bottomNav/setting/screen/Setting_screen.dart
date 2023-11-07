@@ -1,4 +1,4 @@
-// ignore_for_file: prefer_interpolation_to_compose_strings, avoid_print, sort_child_properties_last, unnecessary_string_interpolations, use_build_context_synchronously
+// ignore_for_file: prefer_interpolation_to_compose_strings, avoid_print, sort_child_properties_last, unnecessary_string_interpolations, use_build_context_synchronously, avoid_unnecessary_containers
 
 import 'dart:async';
 import 'dart:convert';
@@ -18,6 +18,7 @@ import 'package:midesk/model/user/User.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/respository/setting_repository.dart';
 import 'package:midesk/screen/home_screen/bottomNav/setting/screen/ChangePassword.dart';
+import 'package:midesk/screen/home_screen/bottomNav/setting/screen/detail/preference.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/avatar_widget.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/screen/navigation/router.dart';
@@ -36,7 +37,6 @@ class SettingScreen extends StatefulWidget {
 }
 
 class _SettingScreenState extends State<SettingScreen> {
-  //late AuthenticationBloc _authBloc;
   late String version;
   var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
   String? valueSip = '';
@@ -77,7 +77,15 @@ class _SettingScreenState extends State<SettingScreen> {
   Future<void> removeToken() async {
     var data = User.fromJson(userMap);
     String deviceId = await _getId();
-    BlocProvider.of<AuthenticationBloc>(context).add(AuthenticationLoggedOut());
+    FirebaseTokenRepository()
+        .deleteToken(deviceId!, data.data_user.agent_id)
+        .then((value) => {
+              print("[DELETE TOKEN FIREBASE]  ${value.toString()}"),
+              BlocProvider.of<AuthenticationBloc>(context)
+                  .add(AuthenticationLoggedOut()),
+              print("#########################################"),
+            });
+    //BlocProvider.of<AuthenticationBloc>(context).add(AuthenticationLoggedOut());
   }
 
   // get UniqueDevice
@@ -390,6 +398,33 @@ class _SettingScreenState extends State<SettingScreen> {
                 ),
                 const SizedBox(
                   height: 20.0,
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 0, bottom: 10),
+                  child: GestureDetector(
+                      onTap: () => {
+                            Navigator.of(context).push(MaterialPageRoute(
+                              builder: (_) => const SettingsScreenDetail(),
+                            )),
+                          },
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment
+                            .start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text(
+                            'Advanced ',
+                            style: TextStyle(fontSize: 15),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.only(top: 5),
+                            child: const Text(
+                              'Advanced Settings',
+                              style: TextStyle(fontSize: 12, color:  Colors.grey),
+                            ),
+                          )
+                        ],
+                      )),
                 ),
                 Container(
                   alignment: Alignment.topRight,

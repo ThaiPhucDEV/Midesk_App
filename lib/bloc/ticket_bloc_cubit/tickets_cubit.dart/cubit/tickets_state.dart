@@ -102,7 +102,7 @@ enum TicketsFilter {
   unresolvedDepartment,
   unassigned,
   pending,
-  processed,
+  ticketSolved,
   follow,
   created,
   closed,
@@ -122,7 +122,7 @@ enum TicketsFilter {
       case TicketsFilter.pending:
         return 'Pending tickets';
 
-      case TicketsFilter.processed:
+      case TicketsFilter.ticketSolved:
         return 'Solved tickets';
       case TicketsFilter.follow:
         return 'My followed tickets';
