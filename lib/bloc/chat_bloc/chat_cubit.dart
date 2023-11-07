@@ -372,7 +372,7 @@ class ChatCubit extends Cubit<ChatState> {
     });
   }
 
-  void getChatsSolved(int page, int index) {
+  void getChatsSolved(int page, int index) async {
     if (state.firstSolved == false) {
       emit(state.copyWith(status: StateStatus.loadingShadow));
       ChatRepository()
@@ -395,9 +395,9 @@ class ChatCubit extends Cubit<ChatState> {
         }
         emit(state.copyWith(
             status: StateStatus.loaded, canLoadmore: false, firstSolved: true));
-        await Future.delayed(Duration.zero, () {
-          handleLogicSovled(page, index);
-        });
+      });
+      await Future.delayed(Duration.zero, () {
+        handleLogicSovled2(page, index);
       });
     } else if (state.firstSolved == true) {
       handleLogicSovled(page, index);
@@ -415,7 +415,7 @@ class ChatCubit extends Cubit<ChatState> {
         ChatRepository()
             .fetchChat(page: page, index: index)
             .then((response) async {
-          var newData = response['data']['data'] != null
+          response['data']['data'] != null
               ? (response['data']['data'] as List)
                   .map((e) => ChatMessage.fromRawJson(e))
                   .toList()
@@ -431,7 +431,31 @@ class ChatCubit extends Cubit<ChatState> {
             emit(state.copyWith(canLoadmore: true));
           }
           emit(state.copyWith(status: StateStatus.loaded, canLoadmore: false));
+          IsarService().getChatFlag().then((value) {
+            if (value.isNotEmpty) {
+              emit(state.copyWith(
+                  chats: values,
+                  status: StateStatus.loaded,
+                  canLoadmore: false));
+            } else {
+              emit(state.copyWith(
+                  chats: [], status: StateStatus.loaded, canLoadmore: false));
+            }
+          });
         });
+      }
+    });
+  }
+
+  void handleLogicSovled2(int page, int index) {
+    IsarService().getChatFlag().then((values) async {
+      if (values.isNotEmpty) {
+        emit(state.copyWith(
+            chats: values, status: StateStatus.loaded, canLoadmore: false));
+        log('1check data when chats NotEmptys $values');
+      } else if (values.isEmpty) {
+        emit(state.copyWith(
+            status: StateStatus.loaded, canLoadmore: false, chats: []));
       }
     });
   }

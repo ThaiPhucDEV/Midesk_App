@@ -355,7 +355,7 @@ class IsarService<T> {
           .subtract(const Duration(days: 30))
           .millisecondsSinceEpoch;
       int newTime = (timeInput / 1000).floor(); //convert short time
-      return dataChat.where().filter().datecreateLessThan(newTime).deleteAll();
+      dataChat.where().filter().datecreateLessThan(newTime).deleteAll();
     });
     // return dataChat.where().sortByDatecreateDesc().findAll();
   }

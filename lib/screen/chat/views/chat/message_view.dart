@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
+import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
@@ -227,13 +228,8 @@ class TextMessage extends StatelessWidget {
                   topLeft: Radius.circular(15.0),
                   bottomRight: Radius.circular(12.0)),
           color: isSender ? 'D5F1FF'.HexToColor() : Colors.white),
-      child: message!.message.isEmpty
-          ? (const Text(
-              "Unknown",
-              style: TextStyle(color: Colors.black),
-            ))
-          : _buildContentMessage(
-              message!.message, isSender, name, context, id, datetime),
+      child: _buildContentMessage(
+          message!.message, isSender, name, context, id, datetime),
     );
   }
 
@@ -245,45 +241,44 @@ class TextMessage extends StatelessWidget {
     int id,
     String datetime,
   ) {
-    if (content!.startsWith('<b>')) {
-      return Html(
-        data: content,
-      );
-    } else {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          GestureDetector(
-            onTap: sender == false
-                ? () {
-                    ArgInforContact data = ArgInforContact(
-                        id: id, tContact: typeContact.fromChat, idKey: idKey);
-                    Navigator.pushNamed(context, RoutePaths.screen_inforContact,
-                        arguments: data);
-                  }
-                : () {},
-            child: Text(
-              (name),
-              style: TextStyle(
-                  fontSize: 11.0,
-                  fontWeight: FontWeight.w400,
-                  color: sender ? k03A9F4 : Colors.red[400]),
-            ),
+    // if (content!.startsWith('<b>')) {
+    //   return HtmlWidget(
+    //      content,
+    //   );
+    // } else {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        GestureDetector(
+          onTap: sender == false
+              ? () {
+                  ArgInforContact data = ArgInforContact(
+                      id: id, tContact: typeContact.fromChat, idKey: idKey);
+                  Navigator.pushNamed(context, RoutePaths.screen_inforContact,
+                      arguments: data);
+                }
+              : () {},
+          child: Text(
+            (name),
+            style: TextStyle(
+                fontSize: 11.0,
+                fontWeight: FontWeight.w400,
+                color: sender ? k03A9F4 : Colors.red[400]),
           ),
-          const SizedBox(
-            height: 5.0,
-          ),
-          SelectableText(
-            content,
-            style: const TextStyle(color: Colors.black),
-          ),
-          const SizedBox(height: 8.0),
-          Text(DateCommon.convertTimeStampToDMHM(int.parse(datetime)),
-              style: const TextStyle(fontSize: 10))
-        ],
-      );
-    }
+        ),
+        const SizedBox(
+          height: 5.0,
+        ),
+        message!.message.isEmpty
+            ? const Text('Sorry, invalid data')
+            : HtmlWidget(content ?? 'Invalid data'),
+        const SizedBox(height: 8.0),
+        Text(DateCommon.convertTimeStampToDMHM(int.parse(datetime)),
+            style: const TextStyle(fontSize: 10))
+      ],
+    );
+    // }
   }
 }
 
