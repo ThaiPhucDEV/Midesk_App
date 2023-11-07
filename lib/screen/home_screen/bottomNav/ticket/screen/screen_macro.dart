@@ -42,9 +42,9 @@ class _MacroScreenState extends State<MacroScreen> {
                       onPressed: () {
                         Navigator.pop(context);
                       },
-                      icon: Icon(Icons.keyboard_backspace_rounded)),
+                      icon: const Icon(Icons.keyboard_backspace_rounded)),
                 ),
-                Expanded(
+                const Expanded(
                   flex: 5,
                   child: Padding(
                     padding:
@@ -59,10 +59,10 @@ class _MacroScreenState extends State<MacroScreen> {
                 Expanded(
                     flex: 1,
                     child: IconButton(
-                        onPressed: () {}, icon: Icon(Icons.search_outlined)))
+                        onPressed: () {}, icon: const Icon(Icons.search_outlined)))
               ],
             ),
-            Divider(
+            const Divider(
               thickness: 1,
             ),
             ListView.builder(

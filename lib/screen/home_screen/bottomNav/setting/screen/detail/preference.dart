@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_settings_ui/flutter_settings_ui.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
@@ -89,7 +90,21 @@ class _SettingsScreenDetailState extends State<SettingsScreenDetail> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      //appBar: AppBar(title: const Text('Preference')),
+      appBar: AppBar(
+        elevation: 0,
+        backgroundColor: kAppBar,
+        leading: IconButton(
+          icon: const Icon(Icons.keyboard_backspace_rounded),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+        ),
+        title: Text(
+          translation(context).setting,
+          style: const TextStyle(fontSize: 14.0),
+        ),
+        centerTitle: true,
+      ),
       body: buildSettingsList(),
     );
   }
