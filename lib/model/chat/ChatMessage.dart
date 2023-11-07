@@ -195,7 +195,7 @@ class ChatMessage {
         channel: jsonData['channel'] ?? "",
         id_channel: jsonData['id_channel'] ?? jsonData['key_id'] ?? "",
         id_page: jsonData['id_page'] ?? "",
-        countNew: jsonData['groupid'] ?? "",
+        countNew: jsonData['unread_count'] ?? 0,
         id_key: jsonData['type'] != 'comment'
             ? jsonData['key_id'] ??
                 jsonData['id_key'] ??
