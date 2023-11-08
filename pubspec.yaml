@@ -60,7 +60,7 @@ dependencies:
   flutter_svg: ^1.0.3
   flutter_speed_dial: ^6.0.0
   toggle_switch: ^2.0.1
-  font_awesome_flutter: ^10.1.0
+  font_awesome_flutter: ^10.6.0
   chat_bubbles: ^1.2.0
   #audioplayers: ^1.1.1
   google_fonts: ^3.0.1

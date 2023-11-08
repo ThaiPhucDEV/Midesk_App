@@ -270,9 +270,7 @@ class TextMessage extends StatelessWidget {
         ),
         message!.message.isEmpty
             ? const Text('Sorry, invalid data')
-            : HtmlWidget(
-                content ?? 'Invalid data',
-              ),
+            : HtmlWidget(content ?? 'Invalid data'),
         const SizedBox(height: 8.0),
         Text(DateCommon.convertTimeStampToDMHM(int.parse(datetime)),
             style: const TextStyle(fontSize: 10))

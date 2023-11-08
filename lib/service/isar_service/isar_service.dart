@@ -27,7 +27,7 @@ class IsarService<T> {
   //singleton
   // static final IsarService _isarService = IsarService._internal();
 
-  // IsarService._internal();
+  // IsarService._internal();//IsarService._();
 
   // factory IsarService() {
   //   return _isarService;
@@ -304,7 +304,7 @@ class IsarService<T> {
           .or()
           .keyIdContains(id)
           .sortByDatecreateDesc()
-          // .limit(100)
+          .limit(100)
           .findAll();
       if (dataChat.isNotEmpty) {
         for (var item in dataChat) {
@@ -315,7 +315,7 @@ class IsarService<T> {
     });
   }
 
-  Future<List<BaseMessenger>> getDetailChat2(String id) async {
+  Future<List<BaseMessenger>> getDetailChatAddNew(String id) async {
     return await openDB().then((isar) async {
       List<BaseMessenger> data = await isar.baseMessengers
           .filter()

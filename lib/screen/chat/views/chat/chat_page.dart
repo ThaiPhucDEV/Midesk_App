@@ -235,7 +235,21 @@ class ChatPageChild extends State<ChatPage> {
                             physics: const BouncingScrollPhysics(),
                             controller: scrollController,
                             children: [
-                              if (state.loadChatCheckTime) loadingWidget(),
+                              if (state.loadChatCheckTime)
+                                Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 6.0),
+                                    child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          loadingWidget(),
+                                          // AnimatedTextKit(animatedTexts: [
+                                          //   TyperAnimatedText(
+                                          //       'Loading new messages',
+                                          //       textStyle: const TextStyle(
+                                          //           color: Colors.grey))
+                                          // ])
+                                        ])),
                               Container(
                                   padding: const EdgeInsets.only(
                                     left: 10.0,
@@ -467,7 +481,7 @@ class ChatPageChild extends State<ChatPage> {
                     child: Text("Contact Profile",
                         style: TextStyle(
                             color: Colors.black, fontWeight: FontWeight.w500))),
-                if (state.idTicket ==true)
+                if (state.idTicket == true)
                   const PopupMenuItem(
                       value: 2,
                       child: Text("Close Chat",
