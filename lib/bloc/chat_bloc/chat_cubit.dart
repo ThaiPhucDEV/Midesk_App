@@ -25,27 +25,26 @@ class ChatCubit extends Cubit<ChatState> {
       if (state.status == StateStatus.loaded) {
         switch (state.index) {
           case 0:
-            List<ChatMessage> chats =
-                await IsarService().getAllChatFromType('inbox');
-            if (mountedSocket == false) {
-              outPuts.addAll(messages);
-              String keyLocal = ChatMessage.encode(outPuts);
-              PreferenceUtils.setString("newChat", keyLocal);
+            await IsarService().getAllChatFromType('inbox').then((chats) {
+              emit(state.copyWith(chats: chats));
+              if (mountedSocket == false) {
+                outPuts.addAll(messages);
+                String keyLocal = ChatMessage.encode(outPuts);
+                PreferenceUtils.setString("newChat", keyLocal);
 
-              for (var item in chats) {
-                if (messages.first.id_key == item.id_key) {
-                  // chats.remove(item);
-                  result;
-                  result = 1 + item.countNew;
-                  item.countNew = result ?? 0;
-                  IsarService().saveAllChatMessage(data: item);
-                  // chats.insert(0, messages.first.copyWith(countNew: result));
-                  emit(state.copyWith(countNewChat: item.countNew));
+                for (var item in chats) {
+                  if (messages.first.id_key == item.id_key) {
+                    // chats.remove(item);
+                    result;
+                    result = 1 + item.countNew;
+                    item.countNew = result ?? 0;
+                    IsarService().saveAllChatMessage(data: item);
+                    // chats.insert(0, messages.first.copyWith(countNew: result));
+                    emit(state.copyWith(countNewChat: item.countNew));
+                  }
                 }
               }
-            }
-
-            emit(state.copyWith(chats: chats));
+            });
           case 1:
             final chats = await IsarService().getAllChatFromType('comment');
             emit(state.copyWith(chats: chats));

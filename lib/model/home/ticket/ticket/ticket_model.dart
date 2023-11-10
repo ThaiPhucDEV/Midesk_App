@@ -1,6 +1,8 @@
+import 'package:isar/isar.dart';
+
 import 'tags.dart';
 import 'tickets.dart';
-import 'package:isar/isar.dart';
+
 part 'ticket_model.g.dart';
 
 class TicketDetails {
@@ -237,7 +239,7 @@ class Ticketdetail {
 
   @override
   String toString() {
-    return 'Ticketdetail(id: $id, ticketId: $ticketId, title: $title, eventId: $eventId, priority: $priority, status: $status, assignAgent: $assignAgent)';
+    return 'Ticketdetail(id: $id, ticketId: $ticketId, title: $title, eventId: $eventId, priority: $priority, status: $status, assignAgent: $assignAgent, assignTeam: $assignTeam, category: $category, label: $label, isDeleted: $isDeleted, channel: $channel, labelCreby: $labelCreby, requester: $requester, requesterType: $requesterType, datecreate: $datecreate, dateupdate: $dateupdate, requesterInfo: $requesterInfo, tags: $tags, getTicketsDetail: $getTicketsDetail, getTicketAssign: $getTicketAssign, getTicketCategory: $getTicketCategory, getTicketLabel: $getTicketLabel)';
   }
 }
 
@@ -401,6 +403,11 @@ class GetTicketsDetail {
       data['get_tickets_creator'] = this.getTicketCreator.toJson();
     }
     return data;
+  }
+
+  @override
+  String toString() {
+    return 'GetTicketsDetail(id: $id, content: $content, type: $type, dateCreate: $dateCreate, audio: $audio, tag_content: $tag_content, attaments: $attaments, private: $private, getTicketCreator: $getTicketCreator)';
   }
 }
 

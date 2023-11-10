@@ -2,7 +2,9 @@ import 'dart:async';
 import 'dart:developer';
 
 import 'package:bloc/bloc.dart';
+import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:isar/isar.dart';
 import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/respository/chat_respository.dart';
@@ -116,6 +118,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   Future initData(String id, bool isDelete,
       {List<ChatMessage>? dataChat = const [], int countNewChat = -1}) async {
     var dd = PreferenceUtils.getString('newChat') ?? "";
+    //change seen
     if (dd.isNotEmpty) {
       List<ChatMessage> data = ChatMessage.decode(dd);
       await fetchData(id: id, isReload: isDelete, dataChat: data);
@@ -123,6 +126,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     } else {
       await fetchData(id: id, isReload: isDelete, dataChat: []);
     }
+    await IsarService().changeSeenChatMessage(id);
   }
 
   Future<bool> checkTimeChat(String idChat) async {

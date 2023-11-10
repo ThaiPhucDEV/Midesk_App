@@ -15,6 +15,7 @@ import 'package:midesk/constants.dart';
 import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/screen/navigation/router.dart';
+import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/mifone_service.dart';
 import 'package:midesk/utils/app_string.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -185,8 +186,10 @@ class ChatPageChild extends State<ChatPage> {
                         width: 40.0,
                         child: FloatingActionButton(
                             backgroundColor: kThemeApp,
-                            onPressed: () {
+                            onPressed: () async {
                               _cubit.addNewChat(widget.idKey);
+                              await IsarService()
+                                  .changeSeenChatMessage(widget.idKey);
                             },
                             child: const Icon(Icons.maps_ugc_outlined))),
                     Positioned(

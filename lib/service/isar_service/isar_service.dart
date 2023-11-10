@@ -21,7 +21,6 @@ class IsarService<T> {
   IsarService() {
     db = openDB();
   }
-  late final Isar isar;
 
   //case2
   //singleton
@@ -104,6 +103,8 @@ class IsarService<T> {
               .sortByDatecreateDesc()
               .findAll();
           break;
+        case 5:
+        case 6:
         case 7:
           tickets = await value.tickets
               .where()
@@ -292,6 +293,43 @@ class IsarService<T> {
       value.writeTxn(() async {
         value.baseMessengers.put(data);
       });
+    });
+  }
+
+  Future changeSeenChatMessage(String id) async {
+    await IsarService().openDB().then((value) async {
+      var data = await value.chatMessages
+          .where()
+          .filter()
+          .id_keyEqualTo(id)
+          .findFirst();
+      if (data != null) {
+        final newData = ChatMessage(
+            assign_name: data.assign_name,
+            avatar: data.avatar,
+            channel: data.channel,
+            datecreate: data.datecreate,
+            countNew: data.countNew,
+            email: data.email,
+            flag: data.flag,
+            groupid: data.groupid,
+            id: data.id,
+            id_channel: data.id_channel,
+            id_key: data.id_key,
+            id_page: data.id_page,
+            message: data.message,
+            name: data.name,
+            phone: data.phone,
+            reply: data.reply,
+            seen: true,
+            tags: data.tags,
+            type: data.type,
+            typeChat: data.typeChat);
+        value.writeTxn(() async {
+          await value.chatMessages.put(newData);
+          print('data update $newData');
+        });
+      }
     });
   }
 

@@ -66,8 +66,6 @@ Future main() async {
   IsarService().openDB();
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
-  var aa = PreferenceUtils.getString('newChat') ?? "";
-  log('PreferenceUtils.setString2 $aa');
   runApp(
     MultiRepositoryProvider(
       providers: [
@@ -193,6 +191,9 @@ class _MyAppState extends State<MyApp> {
               fontFamily: 'Rubik',
               primarySwatch: Colors.blueGrey,
             ),
+            // theme: ThemeData(),
+            // darkTheme: ThemeData.dark(), MODE follow system device
+            themeMode: ThemeMode.system,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             locale: _locale,
