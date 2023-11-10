@@ -88,7 +88,7 @@ class IsarService<T> {
               .findAll();
           break;
         case 3:
-          await value.tickets
+          tickets = await value.tickets
               .where()
               .filter()
               .statusEqualTo('Pending')
@@ -105,6 +105,13 @@ class IsarService<T> {
           break;
         case 5:
         case 6:
+          tickets = await value.tickets
+              .where()
+              .filter()
+              .createbyContains('$idUser')
+              .sortByDatecreateDesc()
+              .findAll();
+          break;
         case 7:
           tickets = await value.tickets
               .where()

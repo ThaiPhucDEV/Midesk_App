@@ -72,19 +72,15 @@ class MessageView extends StatelessWidget {
                                   children: [
                                     Text(chat.name,
                                         style: TextStyle(
-                                          color: chat.reply == 0
-                                              ? Colors.red
-                                              : Colors.blue,
-                                        )),
+                                            color: chat.reply == 0
+                                                ? Colors.red
+                                                : Colors.blue)),
                                     GestureDetector(
-                                      onTap: () => Navigator.pop(context),
-                                      child: const Icon(Icons.close,
-                                          color: Colors.red),
-                                    )
+                                        onTap: () => Navigator.pop(context),
+                                        child: const Icon(Icons.close,
+                                            color: Colors.red))
                                   ]),
-                              const SizedBox(
-                                height: 10,
-                              ),
+                              const SizedBox(height: 10.0),
                               chat.message.contains('<')
                                   ? HtmlWidget(chat.message)
                                   : SelectableText(chat.message),
@@ -101,69 +97,69 @@ class MessageView extends StatelessWidget {
         child: (chat.reply != 2)
             ? Column(children: [
                 Align(
-                  alignment: isSendByUser
-                      ? Alignment.centerRight
-                      : Alignment.centerLeft,
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Column(
-                      crossAxisAlignment: isSendByUser
-                          ? CrossAxisAlignment.end
-                          : CrossAxisAlignment.start,
-                      children: [
-                        const SizedBox(height: 10),
-                        (!isSendByUser)
-                            ? Row(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  // if (!isSendByUser)
-                                  GestureDetector(
-                                    onTap: () {
-                                      ArgInforContact data = ArgInforContact(
-                                          id: id,
-                                          tContact: typeContact.fromChat,
-                                          idKey: idKey);
-                                      Navigator.pushNamed(context,
-                                          RoutePaths.screen_inforContact,
-                                          arguments: data);
-                                    },
-                                    child: Container(
-                                      padding: const EdgeInsets.only(right: 8),
-                                      child: CircleAvatar(
-                                        radius: 14.0,
-                                        backgroundImage:
-                                            CachedNetworkImageProvider(
-                                                chat.avatar),
-                                      ),
-                                    ),
-                                  ),
-                                  buildContentMessage(
-                                      chat, isSendByUser, id, datetime),
-                                ],
-                              )
-                            : Row(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  buildContentMessage(
-                                      chat, isSendByUser, id, datetime),
-                                  // if (!isSendByUser)
-                                  // Container(
-                                  //   padding: const EdgeInsets.only(left: 8),
-                                  //   child: const CircleAvatar(
-                                  //     radius: 14.0,
-                                  //     backgroundImage: AssetImage(
-                                  //         "assets/images/userunknow.png"),
-                                  //   ),
-                                  // ),
-                                ],
-                              ),
-                        const SizedBox(height: 4),
-                      ],
-                    ),
-                  ),
-                ),
+                    alignment: isSendByUser
+                        ? Alignment.centerRight
+                        : Alignment.centerLeft,
+                    child: Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 8),
+                        child: Column(
+                            crossAxisAlignment: isSendByUser
+                                ? CrossAxisAlignment.end
+                                : CrossAxisAlignment.start,
+                            children: [
+                              const SizedBox(height: 10),
+                              (!isSendByUser)
+                                  ? Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                          // if (!isSendByUser)
+                                          GestureDetector(
+                                              onTap: () {
+                                                ArgInforContact data =
+                                                    ArgInforContact(
+                                                        id: id,
+                                                        tContact: typeContact
+                                                            .fromChat,
+                                                        idKey: idKey);
+                                                Navigator.pushNamed(
+                                                    context,
+                                                    RoutePaths
+                                                        .screen_inforContact,
+                                                    arguments: data);
+                                              },
+                                              child: Container(
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                          right: 8),
+                                                  child: CircleAvatar(
+                                                      radius: 14.0,
+                                                      backgroundImage:
+                                                          CachedNetworkImageProvider(
+                                                              chat.avatar)))),
+                                          buildContentMessage(
+                                              chat, isSendByUser, id, datetime)
+                                        ])
+                                  : Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                          buildContentMessage(
+                                              chat, isSendByUser, id, datetime),
+                                          // if (!isSendByUser)
+                                          // Container(
+                                          //   padding: const EdgeInsets.only(left: 8),
+                                          //   child: const CircleAvatar(
+                                          //     radius: 14.0,
+                                          //     backgroundImage: AssetImage(
+                                          //         "assets/images/userunknow.png"),
+                                          //   ),
+                                          // ),
+                                        ]),
+                              const SizedBox(height: 4.0)
+                            ])))
               ])
             : Container(
                 padding: const EdgeInsets.symmetric(vertical: 12.0),

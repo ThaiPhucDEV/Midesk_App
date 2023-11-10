@@ -441,6 +441,10 @@ class TicketsCubit extends Cubit<TicketsState> {
     //   selectIndex = 4;
     //   request(idUser, selectIndex, idAssignTeam, filters, refresh, id, time,
     //       status, assigneeId, departmentId, priority, requesterId);
+    // } else if (filters == TicketsFilter.created) {
+    //   selectIndex = 6;
+    //   request(idUser, selectIndex, idAssignTeam, filters, refresh, id, time,
+    //       status, assigneeId, departmentId, priority, requesterId);
     // } else if (filters == TicketsFilter.closed) {
     //   selectIndex = 7;
     //   request(idUser, selectIndex, idAssignTeam, filters, refresh, id, time,

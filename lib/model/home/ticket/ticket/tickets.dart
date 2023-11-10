@@ -212,6 +212,7 @@ class Tickets {
   final int assignAgent;
   final int assignTeam;
   final String channel;
+  final String createby;
   final int datecreate;
   final int dateupdate;
   final int isDeleted;
@@ -230,6 +231,7 @@ class Tickets {
       this.status = '',
       this.assignAgent = -1,
       this.assignTeam = -1,
+      this.createby = '',
       this.channel = '',
       this.datecreate = -1,
       this.requesterInfo = const RequesterInfo.empty(),
@@ -241,6 +243,7 @@ class Tickets {
   const Tickets.empty(
       {this.id = 1,
       this.type = '',
+      this.createby = '',
       this.isDeleted = 0,
       this.ticketId = '',
       this.title = '',
@@ -267,6 +270,7 @@ class Tickets {
         ticketId: json['ticket_id'] ?? "",
         type: json['type'] ?? "",
         title: json['title'] ?? "",
+        createby: json['createby'] ?? "",
         requesterInfo:
             (json['requester_info'] != null && json['requester_info'] != '')
                 ? RequesterInfo.fromJson(json['requester_info'])
@@ -299,6 +303,7 @@ class Tickets {
     data['assign_agent'] = this.assignAgent;
     data['assign_team'] = this.assignTeam;
     data['channel'] = this.channel;
+    data['createby'] = this.createby;
     data['datecreate'] = this.datecreate;
     data['dateupdate'] = this.dateupdate;
 
@@ -324,6 +329,7 @@ class Tickets {
       String? title,
       int? priority,
       String? status,
+      String? createby,
       int? assignAgent,
       int? assignTeam,
       String? channel,
@@ -340,6 +346,7 @@ class Tickets {
       firstNotify: first ?? this.firstNotify,
       type: type ?? this.type,
       ticketId: ticketId ?? this.ticketId,
+      createby: createby ?? this.createby,
       title: title ?? this.title,
       priority: priority ?? this.priority,
       status: status ?? this.status,
