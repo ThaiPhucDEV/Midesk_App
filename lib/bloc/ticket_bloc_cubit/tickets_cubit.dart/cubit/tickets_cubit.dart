@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:developer';
 
 import 'package:bloc/bloc.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
@@ -375,9 +376,31 @@ class TicketsCubit extends Cubit<TicketsState> {
         assigneeId: id.toString(), filters: TicketsFilter.yourUnresolved);
     await getTotalTicketcubit();
     await fetchDepartmentsCubit();
+    await fetchIdFollow();
+  }
+
+  changeStateFirst(
+      {bool? firstPenTeam,
+      bool? firstUnSTeam,
+      bool? firstFl,
+      bool? firstSolved,
+      bool? firstClosed,
+      bool? firstDeleted,
+      bool? firstUnassignTeam,
+      bool? firstCreated}) {
+    emit(state.copyWith(
+        firstCreated: firstCreated,
+        firstUnSTeam: firstUnSTeam,
+        firstPenTeam: firstPenTeam,
+        firstSolved: firstSolved,
+        firstClosed: firstClosed,
+        firstDeleted: firstDeleted,
+        firstUnassignTeam: firstUnassignTeam,
+        firstFl: firstFl));
   }
 
 //new
+  static List<int> idFollows = [];
   int? id;
   String? timer;
   String? status;
@@ -385,6 +408,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   String? assigneeId;
   String? departmentId;
   String? priority;
+  int selectIndex = 0;
   Future<void> changeTicketFilter(
       {TicketsFilter? filters,
       int? id,
@@ -404,60 +428,179 @@ class TicketsCubit extends Cubit<TicketsState> {
     this.priority = priority;
     TicketsCubit.valueFilterSelected = filters ?? TicketsFilter.yourUnresolved;
     state.page = 1;
-    fetchTickets(
-        refresh: refresh ?? false,
-        filter: filters,
-        id: id,
-        time: time,
-        status: status,
-        assigneeId: assigneeId,
-        departmentId: departmentId,
-        priority: priority,
-        requesterId: requesterId);
-    // var data = User.fromJson(userMap);
-    // var idUser = data.data_user.agent_id;
-    // List<int> idAssignTeam = [];
-    // for (var i in data.departments) {
-    //   idAssignTeam.add(i.id);
-    // }
-    // int selectIndex = 0;
-    // if (filters == TicketsFilter.yourUnresolved) {
-    //   selectIndex = 0;
-    //   request(idUser, selectIndex, idAssignTeam, filters, refresh, id, time,
-    //       status, assigneeId, departmentId, priority, requesterId);
-    // } else if (filters == TicketsFilter.unresolvedDepartment) {
-    //   selectIndex = 1;
-    //   request(idUser, selectIndex, idAssignTeam, filters, refresh, id, time,
-    //       status, assigneeId, departmentId, priority, requesterId);
-    // } else if (filters == TicketsFilter.unassigned) {
-    //   selectIndex = 2;
-    //   request(idUser, selectIndex, idAssignTeam, filters, refresh, id, time,
-    //       status, assigneeId, departmentId, priority, requesterId);
-    // } else if (filters == TicketsFilter.pending) {
-    //   selectIndex = 3;
-    //   request(idUser, selectIndex, idAssignTeam, filters, refresh, id, time,
-    //       status, assigneeId, departmentId, priority, requesterId);
-    // } else if (filters == TicketsFilter.ticketSolved) {
-    //   selectIndex = 4;
-    //   request(idUser, selectIndex, idAssignTeam, filters, refresh, id, time,
-    //       status, assigneeId, departmentId, priority, requesterId);
-    // } else if (filters == TicketsFilter.created) {
-    //   selectIndex = 6;
-    //   request(idUser, selectIndex, idAssignTeam, filters, refresh, id, time,
-    //       status, assigneeId, departmentId, priority, requesterId);
-    // } else if (filters == TicketsFilter.closed) {
-    //   selectIndex = 7;
-    //   request(idUser, selectIndex, idAssignTeam, filters, refresh, id, time,
-    //       status, assigneeId, departmentId, priority, requesterId);
-    // } else if (filters == TicketsFilter.deleted) {
-    //   selectIndex = 8;
-    //   request(idUser, selectIndex, idAssignTeam, filters, refresh, id, time,
-    //       status, assigneeId, departmentId, priority, requesterId);
-    // }
+    // fetchTickets(
+    //     refresh: refresh ?? false,
+    //     filter: filters,
+    //     id: id,
+    //     time: time,
+    //     status: status,
+    //     assigneeId: assigneeId,
+    //     departmentId: departmentId,
+    //     priority: priority,
+    //     requesterId: requesterId);
+    var data = User.fromJson(userMap);
+    var idUser = data.data_user.agent_id;
+    List<int> idAssignTeam = [];
+    for (var i in data.departments) {
+      idAssignTeam.add(i.id);
+    }
+
+    if (filters == TicketsFilter.yourUnresolved) {
+      Future.delayed(const Duration(milliseconds: 500), () {
+        selectIndex = 0;
+        requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id,
+            time, status, assigneeId, departmentId, priority, requesterId);
+      });
+    } else if (filters == TicketsFilter.unresolvedDepartment) {
+      selectIndex = 1;
+      if (state.firstUnSTeam == false) {
+        fetchTickets(
+            refresh: refresh ?? false,
+            filter: filters,
+            id: id,
+            time: time,
+            status: status,
+            assigneeId: assigneeId,
+            departmentId: departmentId,
+            priority: priority,
+            requesterId: requesterId);
+        changeStateFirst(firstUnSTeam: true);
+      } else {
+        requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id,
+            time, status, assigneeId, departmentId, priority, requesterId);
+      }
+    } else if (filters == TicketsFilter.unassigned) {
+      selectIndex = 2;
+      if (state.firstUnassignTeam == false) {
+        fetchTickets(
+            refresh: refresh ?? false,
+            filter: filters,
+            id: id,
+            time: time,
+            status: status,
+            assigneeId: assigneeId,
+            departmentId: departmentId,
+            priority: priority,
+            requesterId: requesterId);
+        changeStateFirst(firstUnassignTeam: true);
+      } else {
+        requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id,
+            time, status, assigneeId, departmentId, priority, requesterId);
+      }
+    } else if (filters == TicketsFilter.pending) {
+      selectIndex = 3;
+      if (state.firstPenTeam == false) {
+        fetchTickets(
+            refresh: refresh ?? false,
+            filter: filters,
+            id: id,
+            time: time,
+            status: status,
+            assigneeId: assigneeId,
+            departmentId: departmentId,
+            priority: priority,
+            requesterId: requesterId);
+        changeStateFirst(firstPenTeam: true);
+      } else {
+        requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id,
+            time, status, assigneeId, departmentId, priority, requesterId);
+      }
+    } else if (filters == TicketsFilter.ticketSolved) {
+      selectIndex = 4;
+      if (state.firstSolved == false) {
+        fetchTickets(
+            refresh: refresh ?? false,
+            filter: filters,
+            id: id,
+            time: time,
+            status: status,
+            assigneeId: assigneeId,
+            departmentId: departmentId,
+            priority: priority,
+            requesterId: requesterId);
+        changeStateFirst(firstSolved: true);
+      } else {
+        requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id,
+            time, status, assigneeId, departmentId, priority, requesterId);
+      }
+    } else if (filters == TicketsFilter.follow) {
+      selectIndex = 5;
+      if (state.firstFl == false) {
+        fetchTickets(
+            refresh: refresh ?? false,
+            filter: filters,
+            id: id,
+            time: time,
+            status: status,
+            assigneeId: assigneeId,
+            departmentId: departmentId,
+            priority: priority,
+            requesterId: requesterId);
+        changeStateFirst(firstFl: true);
+      } else {
+        requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id,
+            time, status, assigneeId, departmentId, priority, requesterId,
+            idTicketFl: idFollows);
+      }
+    } else if (filters == TicketsFilter.created) {
+      selectIndex = 6;
+      if (state.firstCreated == false) {
+        fetchTickets(
+            refresh: refresh ?? false,
+            filter: filters,
+            id: id,
+            time: time,
+            status: status,
+            assigneeId: assigneeId,
+            departmentId: departmentId,
+            priority: priority,
+            requesterId: requesterId);
+        changeStateFirst(firstCreated: true);
+      } else {
+        requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id,
+            time, status, assigneeId, departmentId, priority, requesterId);
+      }
+    } else if (filters == TicketsFilter.closed) {
+      selectIndex = 7;
+      if (state.firstClosed == false) {
+        fetchTickets(
+            refresh: refresh ?? false,
+            filter: filters,
+            id: id,
+            time: time,
+            status: status,
+            assigneeId: assigneeId,
+            departmentId: departmentId,
+            priority: priority,
+            requesterId: requesterId);
+        changeStateFirst(firstClosed: true);
+      } else {
+        requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id,
+            time, status, assigneeId, departmentId, priority, requesterId);
+      }
+    } else if (filters == TicketsFilter.deleted) {
+      selectIndex = 8;
+      if (state.firstDeleted == false) {
+        fetchTickets(
+            refresh: refresh ?? false,
+            filter: filters,
+            id: id,
+            time: time,
+            status: status,
+            assigneeId: assigneeId,
+            departmentId: departmentId,
+            priority: priority,
+            requesterId: requesterId);
+        changeStateFirst(firstDeleted: true);
+      } else {
+        requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id,
+            time, status, assigneeId, departmentId, priority, requesterId);
+      }
+    }
     emit(state.copyWith(filter: filters, status: StateStatus.success));
   }
 
-  void request(
+  void requestIsar(
       int idUser,
       int selectIndex,
       List<int> idAssignTeam,
@@ -469,13 +612,16 @@ class TicketsCubit extends Cubit<TicketsState> {
       String? assigneeId,
       String? departmentId,
       String? priority,
-      String? requesterId) {
+      String? requesterId,
+      {List<int>? idTicketFl}) {
     IsarService()
-        .getTicketFilter(idUser, selectIndex, idAssignTeam)
+        .getTicketFilter(idUser, selectIndex, idAssignTeam,
+            idTicketFl: idTicketFl)
         .then((value) async {
       if (value.isNotEmpty) {
         emit(state.copyWith(
             filter: filters, tickets: value, status: StateStatus.success));
+        emit(state.copyWith(canLoadmore: false));
       } else {
         await callFetchTickets(refresh, filters, id, time, status, assigneeId,
             departmentId, priority, requesterId);
@@ -589,6 +735,16 @@ class TicketsCubit extends Cubit<TicketsState> {
           status: StateStatus.failureToken,
           message: 'Please refresh layout !'));
     });
+  }
+
+  Future fetchIdFollow() async {
+    var data = User.fromJson(userMap);
+    var idUser = data.data_user.agent_id;
+    var result = await repository.fetchIdFollow(idUser);
+    idFollows.clear();
+    for (var i in result['data']) {
+      idFollows.add(i);
+    }
   }
 
   Future<void> fetchTickets(

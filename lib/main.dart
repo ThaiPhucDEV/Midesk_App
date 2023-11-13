@@ -66,8 +66,7 @@ Future main() async {
   IsarService().openDB();
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
-  runApp(
-    MultiRepositoryProvider(
+  runApp(MultiRepositoryProvider(
       providers: [
         RepositoryProvider(create: (context) => UserRepository()),
         RepositoryProvider(create: (context) => TicketRepository()),
@@ -81,9 +80,7 @@ Future main() async {
                 userRepository: context.read<UserRepository>())
               ..add(AuthenticationInited());
           },
-          child: MyApp()),
-    ),
-  );
+          child: MyApp())));
 }
 
 final userRepository = UserRepository();

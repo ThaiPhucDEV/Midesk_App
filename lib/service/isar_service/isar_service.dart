@@ -49,7 +49,8 @@ class IsarService<T> {
   }
 
   Future<List<Tickets>> getTicketFilter(
-      int idUser, int index, List<int> idAssignTeam) async {
+      int idUser, int index, List<int> idAssignTeam,
+      {List<int>? idTicketFl}) async {
     List<Tickets> tickets = [];
     await openDB().then((value) async {
       switch (index) {
@@ -58,19 +59,21 @@ class IsarService<T> {
               .where()
               .filter()
               .assignAgentEqualTo(idUser)
+              .not()
+              .statusContains('Solved')
               .sortByDatecreateDesc()
               .findAll();
           break;
         case 1:
-          for (var i in idAssignTeam) {
+          idAssignTeam.add(0);
+          for (int item in idAssignTeam) {
             tickets = await value.tickets
                 .where()
                 .filter()
-                .assignTeamEqualTo(i)
-                .or()
-                .assignTeamEqualTo(0)
+                .assignTeamEqualTo(item)
                 .or()
                 .assignAgentEqualTo(idUser)
+                .or()
                 .not()
                 .statusContains('Solved')
                 .sortByDatecreateDesc()
@@ -104,12 +107,23 @@ class IsarService<T> {
               .findAll();
           break;
         case 5:
+          List<Tickets> result = [];
+          for (var i in idTicketFl!) {
+            result = await value.tickets
+                .where()
+                .filter()
+                .idEqualTo(i)
+                .sortByDatecreateDesc()
+                .findAll();
+            tickets.addAll(result);
+          }
+          break;
         case 6:
           tickets = await value.tickets
               .where()
               .filter()
               .createbyContains('$idUser')
-              .sortByDatecreateDesc()
+              .sortByDateupdateDesc()
               .findAll();
           break;
         case 7:
@@ -125,7 +139,7 @@ class IsarService<T> {
               .where()
               .filter()
               .isDeletedEqualTo(1)
-              .sortByDateupdateDesc()
+              .sortByCreatebyDesc()
               .findAll();
           break;
       }

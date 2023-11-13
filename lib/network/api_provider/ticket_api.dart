@@ -43,6 +43,13 @@ class TicketAPI {
     }
   }
 
+  fetchIdFollow(int id) async {
+    dynamic res = (await _apiDioHttpProvider
+        .dioGetRequest('v2/ticket/follow-id-list/$id'));
+    print('api called: $res');
+    return res;
+  }
+
   Future<dynamic> filterTickets(Map<String, dynamic> params) async {
     try {
       var params2 = {"sub_field": "field:contact,field:creator,field:assign"};

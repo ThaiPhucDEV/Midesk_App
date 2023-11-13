@@ -396,9 +396,11 @@ class ChatCubit extends Cubit<ChatState> {
             status: StateStatus.loaded, canLoadmore: false, firstSolved: true));
       });
       await Future.delayed(Duration.zero, () {
+        IsarService().checkTime();
         handleLogicSovled2(page, index);
       });
     } else if (state.firstSolved == true) {
+      IsarService().checkTime();
       handleLogicSovled(page, index);
     }
   }

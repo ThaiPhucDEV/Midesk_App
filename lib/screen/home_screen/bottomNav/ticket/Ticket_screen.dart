@@ -41,7 +41,8 @@ class TicketScreenState extends State<TicketScreen> {
   String titleTicketPrefe = '';
   int deleteTicketPrefe = -1;
   String ticketIdPrefe = "-1";
-  bool showPin = false;
+  bool showPin = false; 
+
   @override
   void initState() {
     super.initState();
@@ -959,9 +960,7 @@ class TicketScreenState extends State<TicketScreen> {
     return Center(
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
       Text(state.message),
-      const SizedBox(
-        height: 15.0
-      ),
+      const SizedBox(height: 15.0),
       IconButton(
           icon: const Icon(Icons.replay),
           onPressed: () {
