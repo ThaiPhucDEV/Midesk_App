@@ -15,6 +15,7 @@ import 'package:midesk/constants.dart';
 import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/screen/navigation/router.dart';
+import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/mifone_service.dart';
 import 'package:midesk/utils/app_string.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -185,8 +186,10 @@ class ChatPageChild extends State<ChatPage> {
                         width: 40.0,
                         child: FloatingActionButton(
                             backgroundColor: kThemeApp,
-                            onPressed: () {
+                            onPressed: () async {
                               _cubit.addNewChat(widget.idKey);
+                              await IsarService()
+                                  .changeSeenChatMessage(widget.idKey);
                             },
                             child: const Icon(Icons.maps_ugc_outlined))),
                     Positioned(
@@ -235,7 +238,21 @@ class ChatPageChild extends State<ChatPage> {
                             physics: const BouncingScrollPhysics(),
                             controller: scrollController,
                             children: [
-                              if (state.loadChatCheckTime) loadingWidget(),
+                              if (state.loadChatCheckTime)
+                                Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 6.0),
+                                    child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          loadingWidget(),
+                                          // AnimatedTextKit(animatedTexts: [
+                                          //   TyperAnimatedText(
+                                          //       'Loading new messages',
+                                          //       textStyle: const TextStyle(
+                                          //           color: Colors.grey))
+                                          // ])
+                                        ])),
                               Container(
                                   padding: const EdgeInsets.only(
                                     left: 10.0,
@@ -467,7 +484,7 @@ class ChatPageChild extends State<ChatPage> {
                     child: Text("Contact Profile",
                         style: TextStyle(
                             color: Colors.black, fontWeight: FontWeight.w500))),
-                if (state.idTicket ==true)
+                if (state.idTicket == true)
                   const PopupMenuItem(
                       value: 2,
                       child: Text("Close Chat",

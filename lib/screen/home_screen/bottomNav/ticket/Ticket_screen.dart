@@ -41,7 +41,8 @@ class TicketScreenState extends State<TicketScreen> {
   String titleTicketPrefe = '';
   int deleteTicketPrefe = -1;
   String ticketIdPrefe = "-1";
-  bool showPin = false;
+  bool showPin = false; 
+
   @override
   void initState() {
     super.initState();
@@ -957,25 +958,18 @@ class TicketScreenState extends State<TicketScreen> {
 
   Center handleRefreshToken(TicketsState state) {
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(state.message),
-          const SizedBox(
-            height: 15.0,
-          ),
-          IconButton(
-            icon: const Icon(Icons.replay),
-            onPressed: () {
-              Future.wait([
-                _cubit.fetchTickets(refresh: true),
-                _cubit.getTotalTicketcubit()
-              ]);
-            },
-          )
-        ],
-      ),
-    );
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+      Text(state.message),
+      const SizedBox(height: 15.0),
+      IconButton(
+          icon: const Icon(Icons.replay),
+          onPressed: () {
+            Future.wait([
+              _cubit.fetchTickets(refresh: true),
+              _cubit.getTotalTicketcubit()
+            ]);
+          })
+    ]));
   }
 
   // _buildTicketsLoaded(TicketsState state) {

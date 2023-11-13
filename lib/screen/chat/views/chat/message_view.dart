@@ -1,10 +1,12 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/constants.dart';
+import 'package:midesk/main.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_profile.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
@@ -27,7 +29,6 @@ class MessageView extends StatelessWidget {
       this.datetime = ''})
       : super(key: key);
   final f = DateFormat('hh:mm a');
-
   @override
   Widget build(BuildContext context) {
     if (chat.id == null) {
@@ -46,75 +47,119 @@ class MessageView extends StatelessWidget {
     bool isSendByUser = _isSenderMe(chat.reply);
 
     return GestureDetector(
-        onTap: () {
-          FocusScope.of(context).unfocus();
+        onLongPress: () {
+          //FocusScope.of(context).unfocus();
+
+          showDialog(
+              context: context,
+              builder: (context) {
+                return Dialog(
+                    backgroundColor:
+                        chat.reply == 0 ? kWhiteColor : 'D5F1FF'.HexToColor(),
+                    shape: const RoundedRectangleBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(20.0)),
+                        side: BorderSide(color: Colors.blue)),
+                    child: Padding(
+                        padding: const EdgeInsets.all(14.0),
+                        child: SingleChildScrollView(
+                            child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                              Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(chat.name,
+                                        style: TextStyle(
+                                            color: chat.reply == 0
+                                                ? Colors.red
+                                                : Colors.blue)),
+                                    GestureDetector(
+                                        onTap: () => Navigator.pop(context),
+                                        child: const Icon(Icons.close,
+                                            color: Colors.red))
+                                  ]),
+                              const SizedBox(height: 10.0),
+                              chat.message.contains('<')
+                                  ? HtmlWidget(chat.message)
+                                  : SelectableText(chat.message),
+                              const SizedBox(
+                                height: 10,
+                              ),
+                              Text(
+                                  DateCommon.convertTimeStampToDMHM(
+                                      int.parse(chat.datecreate.toString())),
+                                  style: const TextStyle(fontSize: 10))
+                            ]))));
+              });
         },
         child: (chat.reply != 2)
             ? Column(children: [
                 Align(
-                  alignment: isSendByUser
-                      ? Alignment.centerRight
-                      : Alignment.centerLeft,
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Column(
-                      crossAxisAlignment: isSendByUser
-                          ? CrossAxisAlignment.end
-                          : CrossAxisAlignment.start,
-                      children: [
-                        const SizedBox(height: 10),
-                        (!isSendByUser)
-                            ? Row(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  // if (!isSendByUser)
-                                  GestureDetector(
-                                    onTap: () {
-                                      ArgInforContact data = ArgInforContact(
-                                          id: id,
-                                          tContact: typeContact.fromChat,
-                                          idKey: idKey);
-                                      Navigator.pushNamed(context,
-                                          RoutePaths.screen_inforContact,
-                                          arguments: data);
-                                    },
-                                    child: Container(
-                                      padding: const EdgeInsets.only(right: 8),
-                                      child: CircleAvatar(
-                                        radius: 14.0,
-                                        backgroundImage:
-                                            CachedNetworkImageProvider(
-                                                chat.avatar),
-                                      ),
-                                    ),
-                                  ),
-                                  buildContentMessage(
-                                      chat, isSendByUser, id, datetime),
-                                ],
-                              )
-                            : Row(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  buildContentMessage(
-                                      chat, isSendByUser, id, datetime),
-                                  // if (!isSendByUser)
-                                  // Container(
-                                  //   padding: const EdgeInsets.only(left: 8),
-                                  //   child: const CircleAvatar(
-                                  //     radius: 14.0,
-                                  //     backgroundImage: AssetImage(
-                                  //         "assets/images/userunknow.png"),
-                                  //   ),
-                                  // ),
-                                ],
-                              ),
-                        const SizedBox(height: 4),
-                      ],
-                    ),
-                  ),
-                ),
+                    alignment: isSendByUser
+                        ? Alignment.centerRight
+                        : Alignment.centerLeft,
+                    child: Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 8),
+                        child: Column(
+                            crossAxisAlignment: isSendByUser
+                                ? CrossAxisAlignment.end
+                                : CrossAxisAlignment.start,
+                            children: [
+                              const SizedBox(height: 10),
+                              (!isSendByUser)
+                                  ? Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                          // if (!isSendByUser)
+                                          GestureDetector(
+                                              onTap: () {
+                                                ArgInforContact data =
+                                                    ArgInforContact(
+                                                        id: id,
+                                                        tContact: typeContact
+                                                            .fromChat,
+                                                        idKey: idKey);
+                                                Navigator.pushNamed(
+                                                    context,
+                                                    RoutePaths
+                                                        .screen_inforContact,
+                                                    arguments: data);
+                                              },
+                                              child: Container(
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                          right: 8),
+                                                  child: CircleAvatar(
+                                                      radius: 14.0,
+                                                      backgroundImage:
+                                                          CachedNetworkImageProvider(
+                                                              chat.avatar)))),
+                                          buildContentMessage(
+                                              chat, isSendByUser, id, datetime)
+                                        ])
+                                  : Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                          buildContentMessage(
+                                              chat, isSendByUser, id, datetime),
+                                          // if (!isSendByUser)
+                                          // Container(
+                                          //   padding: const EdgeInsets.only(left: 8),
+                                          //   child: const CircleAvatar(
+                                          //     radius: 14.0,
+                                          //     backgroundImage: AssetImage(
+                                          //         "assets/images/userunknow.png"),
+                                          //   ),
+                                          // ),
+                                        ]),
+                              const SizedBox(height: 4.0)
+                            ])))
               ])
             : Container(
                 padding: const EdgeInsets.symmetric(vertical: 12.0),
@@ -239,46 +284,73 @@ class TextMessage extends StatelessWidget {
     int id,
     String datetime,
   ) {
-    // if (content!.startsWith('<b>')) {
-    //   return HtmlWidget(
-    //      content,
-    //   );
-    // } else {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        GestureDetector(
-          onTap: sender == false
-              ? () {
-                  ArgInforContact data = ArgInforContact(
-                      id: id, tContact: typeContact.fromChat, idKey: idKey);
-                  Navigator.pushNamed(context, RoutePaths.screen_inforContact,
-                      arguments: data);
-                }
-              : () {},
-          child: Text(
-            (name),
-            style: TextStyle(
-                fontSize: 11.0,
-                fontWeight: FontWeight.w400,
-                color: sender ? k03A9F4 : Colors.red[400]),
+    if (content!.contains('<')) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          GestureDetector(
+            onTap: sender == false
+                ? () {
+                    ArgInforContact data = ArgInforContact(
+                        id: id, tContact: typeContact.fromChat, idKey: idKey);
+                    Navigator.pushNamed(context, RoutePaths.screen_inforContact,
+                        arguments: data);
+                  }
+                : () {},
+            child: Text(
+              (name),
+              style: TextStyle(
+                  fontSize: 11.0,
+                  fontWeight: FontWeight.w400,
+                  color: sender ? k03A9F4 : Colors.red[400]),
+            ),
           ),
-        ),
-        const SizedBox(
-          height: 5.0,
-        ),
-        message!.message.isEmpty
-            ? const Text('Sorry, invalid data')
-            : HtmlWidget(
-                content ?? 'Invalid data',
-              ),
-        const SizedBox(height: 8.0),
-        Text(DateCommon.convertTimeStampToDMHM(int.parse(datetime)),
-            style: const TextStyle(fontSize: 10))
-      ],
-    );
-    // }
+          const SizedBox(
+            height: 5.0,
+          ),
+          message!.message.isEmpty
+              ? const Text('Sorry, invalid data')
+              : HtmlWidget(content ?? 'Invalid data'),
+          const SizedBox(height: 8.0),
+          Text(DateCommon.convertTimeStampToDMHM(int.parse(datetime)),
+              style: const TextStyle(fontSize: 10))
+        ],
+      );
+    } else {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          GestureDetector(
+            onTap: sender == false
+                ? () {
+                    ArgInforContact data = ArgInforContact(
+                        id: id, tContact: typeContact.fromChat, idKey: idKey);
+                    Navigator.pushNamed(context, RoutePaths.screen_inforContact,
+                        arguments: data);
+                  }
+                : () {},
+            child: Text(
+              (name),
+              style: TextStyle(
+                  fontSize: 11.0,
+                  fontWeight: FontWeight.w400,
+                  color: sender ? k03A9F4 : Colors.red[400]),
+            ),
+          ),
+          const SizedBox(
+            height: 5.0,
+          ),
+          message!.message.isEmpty
+              ? const Text('Sorry, invalid data')
+              : SelectableText(content ?? 'Invalid data'),
+          const SizedBox(height: 8.0),
+          Text(DateCommon.convertTimeStampToDMHM(int.parse(datetime)),
+              style: const TextStyle(fontSize: 10))
+        ],
+      );
+    }
   }
 }
 

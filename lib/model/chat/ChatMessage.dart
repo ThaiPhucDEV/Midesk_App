@@ -207,7 +207,10 @@ class ChatMessage {
             : (jsonData['get_all_tag'] as List)
                 .map((e) => Tags.fromJson(e))
                 .toList(),
-        avatar: jsonData['zalo_avatar'] ?? jsonData['link'] ?? "",
+        avatar: jsonData['zalo_avatar'] ??
+            jsonData['link'] ??
+            jsonData['zalo_avatar_page'] ??
+            "",
         assign_name:
             jsonData['assign_name'] == null ? "" : (jsonData['assign_name']));
 

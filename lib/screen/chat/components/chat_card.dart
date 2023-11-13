@@ -203,9 +203,11 @@ class ChatCard extends StatelessWidget {
                                         style:
                                             DefaultTextStyle.of(context).style,
                                         children: <TextSpan>[
-                                          const TextSpan(
-                                              text: 'Assigee to: ',
-                                              style: TextStyle(fontSize: 11.0)),
+                                          if (chats.assign_name != '')
+                                            const TextSpan(
+                                                text: 'Assigee to: ',
+                                                style:
+                                                    TextStyle(fontSize: 11.0)),
                                           chats.seen
                                               ? TextSpan(
                                                   text: chats.assign_name,

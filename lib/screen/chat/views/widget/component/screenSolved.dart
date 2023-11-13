@@ -24,15 +24,10 @@ class _ScreenSolvedState extends State<ScreenSolved> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: BlocBuilder<ChatCubit, ChatState>(
-        builder: (context, state) {
-          return Container(
-            child: buildSuccess(state, index: 3),
-          );
-        },
-      ),
-    );
+        backgroundColor: Colors.white,
+        body: BlocBuilder<ChatCubit, ChatState>(builder: (context, state) {
+          return Container(child: buildSuccess(state, index: 3));
+        }));
   }
 
   @override
@@ -44,62 +39,54 @@ class _ScreenSolvedState extends State<ScreenSolved> {
 
   buildSuccess(ChatState state, {int? index = -1}) {
     return RefreshIndicator(
-      onRefresh: () async {
-        _cubit.fetchChats(index: 3);
-      },
-      child: ListView.builder(
-        padding: const EdgeInsets.only(top: 16.0),
-        shrinkWrap: true,
-        controller: widget.scrollController,
-        itemBuilder: (context, index) {
-          if (index == state.chats.length) {
-            return Container(
-              color: Colors.white,
-              child: Align(
-                  alignment: Alignment.center,
-                  child: (state.canLoadmore == true)
-                      ? Container(
-                          margin: const EdgeInsets.symmetric(vertical: 15.0),
-                          child: const CircularProgressIndicator(
-                            color: kThemeApp,
-                          ),
-                        )
-                      : const Text(
-                          'No chat to load!',
-                          style:
-                              TextStyle(fontSize: 14.0, color: Colors.black54),
-                        )),
-            );
-          }
-          return Padding(
-            padding: const EdgeInsets.only(top: 0.0),
-            child: ChatCard(
-                chats: state.chats[index],
-                press: () {
-                  onTap(context, state, index);
-                  // onTap(state.chats[index]);
-                }),
-          );
+        onRefresh: () async {
+          _cubit.fetchChats(index: 3);
         },
-        itemCount: state.chats.length + 1,
-      ),
-    );
+        child: ListView.builder(
+            padding: const EdgeInsets.only(top: 16.0),
+            shrinkWrap: true,
+            controller: widget.scrollController,
+            itemBuilder: (context, index) {
+              if (index == state.chats.length) {
+                return Container(
+                    color: Colors.white,
+                    child: Align(
+                        alignment: Alignment.center,
+                        child: (state.canLoadmore == true)
+                            ? Container(
+                                margin:
+                                    const EdgeInsets.symmetric(vertical: 15.0),
+                                child: const CircularProgressIndicator(
+                                    color: kThemeApp))
+                            : const Text(
+                                'No chat to load!',
+                                style: TextStyle(
+                                    fontSize: 14.0, color: Colors.black54),
+                              )));
+              }
+              return Padding(
+                  padding: const EdgeInsets.only(top: 0.0),
+                  child: ChatCard(
+                      chats: state.chats[index],
+                      press: () {
+                        onTap(context, state, index);
+                      }));
+            },
+            itemCount: state.chats.length + 1));
   }
 
   void onTap(BuildContext context, ChatState state, int index) {
     Navigator.push(
-      context,
-      CupertinoPageRoute(
-        builder: (context) => BlocProvider(
-          create: (context) =>
-              ChatPageCubit(SocketChat(), ChatRepository(), TicketRepository()),
-          child: ChatPage(
-              flag: state.chats[index].flag,
-              chats: state.chats[index],
-              idKey: state.chats[index].id_key.toString()),
-        ),
-      ),
-    ).then((value) {
+            context,
+            CupertinoPageRoute(
+                builder: (context) => BlocProvider(
+                    create: (context) => ChatPageCubit(
+                        SocketChat(), ChatRepository(), TicketRepository()),
+                    child: ChatPage(
+                        flag: state.chats[index].flag,
+                        chats: state.chats[index],
+                        idKey: state.chats[index].id_key.toString()))))
+        .then((value) {
       _cubit.fetchChats(index: 3);
     });
     print('idkey ${state.chats[index].id_key}');

@@ -111,13 +111,11 @@ class _ItemCommentState extends State<ItemComment> {
           await player.setVolume(200.0);
           duration = await player.getDuration();
           //await player.resume();
-          player.onPositionChanged.listen(
-            (Duration d) {
-              setState(() {
-                value = d.inSeconds.toDouble();
-              });
-            },
-          );
+          player.onPositionChanged.listen((Duration d) {
+            setState(() {
+              value = d.inSeconds.toDouble();
+            });
+          });
 
           player.onPlayerComplete.listen((state) {
             print("[onPlayerComplete]");
@@ -219,38 +217,32 @@ class _ItemCommentState extends State<ItemComment> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        value == null ? "00:00" : "${formatWithInt(value)}",
-                        style: const TextStyle(color: Colors.black),
-                      ),
-                      SizedBox(
+                  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    Text(
+                      value == null ? "00:00" : "${formatWithInt(value)}",
+                      style: const TextStyle(color: Colors.black),
+                    ),
+                    SizedBox(
                         width: 260.0,
                         child: Slider.adaptive(
-                          onChangeEnd: (new_value) async {
-                            setState(() {
-                              value = new_value;
-                            });
-                            await player
-                                .seek(Duration(seconds: new_value.toInt()));
-                          },
-                          min: 0.0,
-                          value: value,
-                          max: getMaxValue(duration),
-                          onChanged: (value) {},
-                          activeColor: Colors.green,
-                        ),
-                      ),
-                      Text(
+                            onChangeEnd: (new_value) async {
+                              setState(() {
+                                value = new_value;
+                              });
+                              await player
+                                  .seek(Duration(seconds: new_value.toInt()));
+                            },
+                            min: 0.0,
+                            value: value,
+                            max: getMaxValue(duration),
+                            onChanged: (value) {},
+                            activeColor: Colors.green)),
+                    Text(
                         duration == null
                             ? "00:00"
                             : "${formatDuration(duration)}",
-                        style: const TextStyle(color: Colors.black),
-                      ),
-                    ],
-                  ),
+                        style: const TextStyle(color: Colors.black))
+                  ]),
                   //setting the player controller
                   const SizedBox(
                     height: 10.0,
@@ -336,141 +328,126 @@ class _ItemCommentState extends State<ItemComment> {
     // print("[DEBUG TICKET DETAIL]  ${widget.audio}");
     // print("[DEBUG TICKET DETAILS]  ${widget.tag_content}");
     return InkWell(
-      onTap: () {
-        // cubit.changeVisible(payload: true);
-      },
-      child: Container(
-        decoration: BoxDecoration(
-            color: widget.private != 0 ? kColorCommentPublic : Colors.white,
-            border: Border.all(
-              width: 0.3,
-              color: kBorderComment,
-            ),
-            borderRadius: const BorderRadius.all(Radius.circular(17.0))),
-        padding: const EdgeInsets.all(10.0),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(
-            children: [
-              widget.image == ""
-                  ? ClipOval(
-                      child: CircleAvatar(
-                          child: Image.asset('assets/images/userunknow.png')),
-                    )
-                  : SizedBox(
-                      child: CustomizeAvatar(
-                        heigth: 40,
-                        image: widget.image,
-                        width: 40,
-                      ),
-                      height: 40,
-                      width: 40,
-                    ),
-              Container(
-                padding: const EdgeInsets.only(
-                  left: 13.0,
+        onTap: () {
+          // cubit.changeVisible(payload: true);
+        },
+        child: Container(
+            decoration: BoxDecoration(
+                color: widget.private != 0 ? kColorCommentPublic : Colors.white,
+                border: Border.all(
+                  width: 0.3,
+                  color: kBorderComment,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: MediaQuery.of(context).size.width * 0.5,
-                      padding: const EdgeInsets.only(bottom: 5.0),
-                      child: Text(widget.name.toString(),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: textMedium,
-                          )),
+                borderRadius: const BorderRadius.all(Radius.circular(17.0))),
+            padding: const EdgeInsets.all(10.0),
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(
+                children: [
+                  widget.image == ""
+                      ? ClipOval(
+                          child: CircleAvatar(
+                              child:
+                                  Image.asset('assets/images/userunknow.png')),
+                        )
+                      : SizedBox(
+                          child: CustomizeAvatar(
+                            heigth: 40,
+                            image: widget.image,
+                            width: 40,
+                          ),
+                          height: 40,
+                          width: 40,
+                        ),
+                  Container(
+                    padding: const EdgeInsets.only(
+                      left: 13.0,
                     ),
-                    Text(DateCommon.formatTime(widget.date),
-                        style:
-                            const TextStyle(fontSize: 13.0, color: kDateTime)),
-                  ],
-                ),
-              )
-            ],
-          ),
-          Padding(
-              padding: const EdgeInsets.only(top: 10.0, bottom: 5.0),
-              child: Builder(
-                builder: (context) {
-                  return Platform.isIOS && !widget.audio.contains("null")
-                      ? buildContextIOS(widget.audio, widget.tag_content)
-                      : HtmlWidget(
-                          // customStylesBuilder: (element) {},
-                          widget.title,
-                          onTapUrl: (p0) {
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: MediaQuery.of(context).size.width * 0.5,
+                          padding: const EdgeInsets.only(bottom: 5.0),
+                          child: Text(widget.name.toString(),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: textMedium,
+                              )),
+                        ),
+                        Text(DateCommon.formatTime(widget.date),
+                            style: const TextStyle(
+                                fontSize: 13.0, color: kDateTime)),
+                      ],
+                    ),
+                  )
+                ],
+              ),
+              Padding(
+                  padding: const EdgeInsets.only(top: 10.0, bottom: 5.0),
+                  child: Builder(builder: (context) {
+                    return Platform.isIOS && !widget.audio.contains("null")
+                        ? buildContextIOS(widget.audio, widget.tag_content)
+                        : HtmlWidget(
+                            // customStylesBuilder: (element) {},
+                            widget.title, onTapUrl: (p0) {
                             Navigator.push(
                                 context,
                                 CupertinoPageRoute(
-                                    builder: (context) => ScreenWebView(
-                                          url: p0,
-                                          title: p0,
-                                        )));
+                                    builder: (context) =>
+                                        ScreenWebView(url: p0, title: p0)));
                             return true;
-                          },
-                        );
-                },
-              )),
-          widget.file?.length != 0
-              ? const Padding(
-                  padding: EdgeInsets.only(bottom: 5.0),
-                  child: Text(
-                    "File đính kèm",
-                    style:
-                        TextStyle(fontSize: 12.0, fontWeight: FontWeight.w300),
-                  ),
-                )
-              : const SizedBox(),
-          widget.file?.length != 0
-              ? SizedBox(
-                  height: SizeExtension.maxHeight * 0.075,
-                  child: GridView.builder(
-                      padding: EdgeInsets.zero,
-                      physics: const BouncingScrollPhysics(),
-                      scrollDirection: Axis.horizontal,
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 1,
-                        mainAxisSpacing: 4.0,
-                        mainAxisExtent: 70.0,
-                      ),
-                      shrinkWrap: true,
-                      itemCount: widget.file?.length ?? 0,
-                      itemBuilder: (context, index) {
-                        return InkWell(
-                          onTap: () async {
-                            print("[TEST]");
-                            await openFile(context,
-                                name: widget.file![index].fileName,
-                                url: widget.file![index].link.toString(),
-                                fileName: widget.file![index].fileName);
-                          },
-                          child: Column(
-                            children: [
-                              functionCommon()
-                                  .iconFile(widget.file?[index].fileExtension),
-                              Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 4.0),
-                                child: Text(
-                                    widget.file?[index].fileOriginal
-                                            .toString() ??
-                                        // widget.file?[index].fileOriginal.toString() ??
-                                        "",
-                                    maxLines: 2,
-                                    style: TextStyle(fontSize: textMiniSmall),
-                                    overflow: TextOverflow.ellipsis),
-                              )
-                            ],
-                          ),
-                        );
-                      }),
-                )
-              : const SizedBox()
-        ]),
-      ),
-    );
+                          });
+                  })),
+              widget.file?.length != 0
+                  ? const Padding(
+                      padding: EdgeInsets.only(bottom: 5.0),
+                      child: Text("File đính kèm",
+                          style: TextStyle(
+                              fontSize: 12.0, fontWeight: FontWeight.w300)))
+                  : const SizedBox(),
+              widget.file?.length != 0
+                  ? SizedBox(
+                      height: SizeExtension.maxHeight * 0.075,
+                      child: GridView.builder(
+                          padding: EdgeInsets.zero,
+                          physics: const BouncingScrollPhysics(),
+                          scrollDirection: Axis.horizontal,
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 1,
+                                  mainAxisSpacing: 4.0,
+                                  mainAxisExtent: 70.0),
+                          shrinkWrap: true,
+                          itemCount: widget.file?.length ?? 0,
+                          itemBuilder: (context, index) {
+                            return InkWell(
+                                onTap: () async {
+                                  print("[TEST]");
+                                  await openFile(context,
+                                      name: widget.file![index].fileName,
+                                      url: widget.file![index].link.toString(),
+                                      fileName: widget.file![index].fileName);
+                                },
+                                child: Column(children: [
+                                  functionCommon().iconFile(
+                                      widget.file?[index].fileExtension),
+                                  Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 4.0),
+                                      child: Text(
+                                          widget.file?[index].fileOriginal
+                                                  .toString() ??
+                                              "",
+                                          maxLines: 2,
+                                          style: TextStyle(
+                                              fontSize: textMiniSmall),
+                                          overflow: TextOverflow.ellipsis))
+                                ]));
+                          }))
+                  : const SizedBox()
+            ])));
   }
 }
 
@@ -478,13 +455,7 @@ Future openFile(BuildContext context,
     {required String name, required String url, String? fileName}) async {
   if (name.contains('png') || name.contains('jpg')) {
     Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => ImageMore(
-          src: url,
-        ),
-      ),
-    );
+        context, MaterialPageRoute(builder: (context) => ImageMore(src: url)));
   } else {
     final file = await downloadFile(url, fileName!);
     if (file == null) return;
@@ -525,12 +496,9 @@ Future<bool> checkUrlIsValid(String url) async {
 
 String formatDuration(Duration? duration) {
   if (duration == null) return '00:00';
-
   String twoDigits(int n) => n.toString().padLeft(2, '0');
-
   String minutes = twoDigits(duration.inMinutes);
   String seconds = twoDigits(duration.inSeconds % 60);
-
   return '$minutes:$seconds';
 }
 

@@ -24,6 +24,7 @@ class _ScreenLiveChatState extends State<ScreenLiveChat> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       body: BlocBuilder<ChatCubit, ChatState>(
         builder: (context, state) {
           return Container(child: buildSuccess(state, index: 0));

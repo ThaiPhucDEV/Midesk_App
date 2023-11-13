@@ -18,7 +18,6 @@ class ChatsPageState {
   bool canLoadmore;
   bool loadChatCheckTime;
   List<XFile> imageList;
-  bool isButton;
   bool isSended;
   bool idTicket;
   bool newMess;
@@ -36,7 +35,6 @@ class ChatsPageState {
       this.data = const Data.empty(),
       this.loadChatCheckTime = false,
       this.isVisible = false,
-      this.isButton = false,
       this.newMess = false,
       this.fullname = '',
       this.content = '',
@@ -55,7 +53,6 @@ class ChatsPageState {
       bool? typing,
       List<XFile>? imageList,
       bool? canLoadmore,
-      bool? isButton,
       bool? newMess,
       bool? isVisible,
       bool? isSended,

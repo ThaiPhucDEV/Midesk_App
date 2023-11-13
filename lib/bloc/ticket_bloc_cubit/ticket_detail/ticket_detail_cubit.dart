@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer';
 import 'dart:io';
 
 import 'package:bloc/bloc.dart';
@@ -358,6 +359,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     }
     if (state.checkLoad == true || refresh == false) {
       await ticketRepo.fetchTicketDetail(id).then((value) {
+        log('LOGg ' + value.toString());
         IsarService().saveTicketDetail(value);
         emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: value));
       }).onError((String error, stackTrace) {
@@ -371,6 +373,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
             ticketStatus: StatusDetail.success, ticket: valueIsar));
       } else {
         await ticketRepo.fetchTicketDetail(id).then((value) {
+          log('log detail ' + value.toString());
           IsarService().saveTicketDetail(value);
           emit(state.copyWith(
               ticketStatus: StatusDetail.success, ticket: value));

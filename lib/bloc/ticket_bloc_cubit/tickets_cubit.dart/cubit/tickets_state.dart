@@ -182,6 +182,15 @@ class TicketsState {
   final int idcontact;
   int page;
   bool canLoadmore;
+  //load data first
+  bool firstUnSTeam = false;
+  bool firstPenTeam = false;
+  bool firstFl = false;
+  bool firstCreated = false;
+  bool firstSolved = false;
+  bool firstClosed = false;
+  bool firstDeleted = false;
+  bool firstUnassignTeam = false;
   TicketsState(
       {this.status = StateStatus.init,
       this.dataTotal = const [],
@@ -192,6 +201,14 @@ class TicketsState {
       this.isHideBottom = true,
       this.hideTime = false,
       this.isPin = false,
+      this.firstPenTeam = false,
+      this.firstFl = false,
+      this.firstUnSTeam = false,
+      this.firstSolved = false,
+      this.firstClosed = false,
+      this.firstDeleted = false,
+      this.firstUnassignTeam = false,
+      this.firstCreated = false,
       this.isCount = 0,
       this.departments = const [],
       this.idDepartment = -1,
@@ -219,10 +236,18 @@ class TicketsState {
       String? agent,
       int? idAgent,
       bool? hideTime,
+      bool? firstFl,
       bool? isHideBottom,
+      bool? firstPenTeam,
       bool? canLoadmore,
+      bool? firstUnSTeam,
+      bool? firstSolved,
+      bool? firstClosed,
+      bool? firstDeleted,
+      bool? firstUnassignTeam,
       bool? isPin,
       bool? showPin,
+      bool? firstCreated,
       int? page,
       int? idcontact,
       Tickets? isPinTicket,
@@ -238,12 +263,20 @@ class TicketsState {
     return TicketsState(
       filterTimeTicketContact:
           filterTimeTicketContact ?? this.filterTimeTicketContact,
+      firstFl: firstFl ?? this.firstFl,
+      firstUnassignTeam: firstUnassignTeam ?? this.firstUnassignTeam,
       status: status ?? this.status,
+      firstSolved: firstSolved ?? this.firstSolved,
+      firstDeleted: firstDeleted ?? this.firstDeleted,
+      firstClosed: firstClosed ?? this.firstClosed,
       isHideBottom: isHideBottom ?? this.isHideBottom,
       hideTime: hideTime ?? this.hideTime,
       idcontact: idcontact ?? this.idcontact,
+      firstCreated: firstCreated ?? this.firstCreated,
+      firstUnSTeam: firstUnSTeam ?? this.firstUnSTeam,
       page: page ?? this.page,
       idAgent: idAgent ?? this.idAgent,
+      firstPenTeam: firstPenTeam ?? this.firstPenTeam,
       showPin: showPin ?? this.showPin,
       departments: departments ?? this.departments,
       canLoadmore: canLoadmore ?? this.canLoadmore,

@@ -51,6 +51,7 @@ class ContactAPI {
       String url = 'contact';
       var params = {
         "search_all": "$value",
+        'limit': 12,
         "order_by": "id:asc,contact_id:desc"
       };
       // var res =

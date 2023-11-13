@@ -35,6 +35,10 @@ class TicketRepository {
     }
   }
 
+  fetchIdFollow(int id) async {
+    return await api.fetchIdFollow(id);
+  }
+
   Future<dynamic> getTicketFilter(
       TicketsFilter? filter,
       String? startDate,
