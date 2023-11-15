@@ -213,6 +213,7 @@ class Tickets {
   final int assignTeam;
   final String channel;
   final String createby;
+  final int isDeleteDate;
   final int datecreate;
   final int dateupdate;
   final int isDeleted;
@@ -232,8 +233,9 @@ class Tickets {
       this.assignAgent = -1,
       this.assignTeam = -1,
       this.createby = '',
+      this.isDeleteDate = -1,
       this.channel = '',
-      this.datecreate = -1,
+      this.datecreate = 0,
       this.requesterInfo = const RequesterInfo.empty(),
       this.dateupdate = -1,
       this.isDeleted = -1,
@@ -244,6 +246,7 @@ class Tickets {
       {this.id = 1,
       this.type = '',
       this.createby = '',
+      this.isDeleteDate = -1,
       this.isDeleted = 0,
       this.ticketId = '',
       this.title = '',
@@ -270,6 +273,7 @@ class Tickets {
         ticketId: json['ticket_id'] ?? "",
         type: json['type'] ?? "",
         title: json['title'] ?? "",
+        isDeleteDate: json['is_delete_date'] ?? 0,
         createby: json['createby'] ?? "",
         requesterInfo:
             (json['requester_info'] != null && json['requester_info'] != '')

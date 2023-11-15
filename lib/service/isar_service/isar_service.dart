@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:flutter/foundation.dart';
 import 'package:isar/isar.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/home/ticket/ticket/tickets.dart';
@@ -46,6 +47,46 @@ class IsarService<T> {
           directory: dir.path);
     }
     return Future.value(Isar.getInstance());
+  }
+
+  updateTickets(ListenTicket newData) async {
+    debugPrint('UPDATE TICKET');
+    await openDB().then((value) async {
+      var data = await value.tickets
+          .where()
+          .filter()
+          .idEqualTo(newData.ticketId)
+          .findAll();
+      if (data.isNotEmpty) {
+        String dd = newData.content.status[0].toUpperCase();
+        String aa = newData.content.status.substring(1);
+
+        String status = "$dd$aa";
+        Tickets ticket = Tickets(
+          getTicketsComment:
+              GetTicketsComment(content: newData.content.content),
+          assignAgent: int.parse(newData.content.assignAgent.id),
+          status: status,
+          title: newData.content.title,
+          ticketId: data.first.ticketId,
+          datecreate: data.first.datecreate,
+          firstNotify: FirstNotify(hasView: false),
+          requesterInfo:
+              RequesterInfo(fullname: data.first.requesterInfo.fullname),
+          getTicketsAssign:
+              GetTicketsAssign(fullname: newData.content.assignAgent.name),
+          dateupdate: data.first.dateupdate,
+          id: newData.ticketId,
+          channel: data.first.channel,
+          createby: newData.content.createby.name,
+          priority: int.parse(newData.content.priority.id),
+        );
+        value.writeTxn(() async {
+          log('UPDATE TICKET2 $ticket');
+          await value.tickets.put(ticket);
+        });
+      }
+    });
   }
 
   Future<List<Tickets>> getTicketFilter(
@@ -139,7 +180,7 @@ class IsarService<T> {
               .where()
               .filter()
               .isDeletedEqualTo(1)
-              .sortByCreatebyDesc()
+              .sortByIsDeleteDateDesc()
               .findAll();
           break;
       }

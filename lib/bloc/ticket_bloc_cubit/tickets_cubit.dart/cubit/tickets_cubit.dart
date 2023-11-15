@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:developer';
 
 import 'package:bloc/bloc.dart';
+import 'package:equatable/equatable.dart';
+import 'package:isar/isar.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket/tickets.dart';
@@ -83,15 +85,21 @@ class TicketsCubit extends Cubit<TicketsState> {
     emit(state.copyWith(status: StateStatus.onRemoveAgent));
   }
 
+  bool socketEvent = false;
   initSocket() {
+    bool a = false;
     var data = User.fromJson(userMap);
     var idUser = data.data_user.agent_id;
     socket.connect();
     socket.listenMessages((p0) {});
     socket.listenMessageTicket(
       (newData) async {
+        socketEvent = true;
         var id = newData.first.content.assignAgent.id;
         var idTicket = newData.first.ticketId;
+        if (valueFilterSelected != TicketsFilter.yourUnresolved) {
+          await IsarService().updateTickets(newData.first);
+        }
 
         // if (int.tryParse(id) == idUser &&
         //     valueFilterSelected == TicketsFilter.yourUnresolved) {
@@ -130,6 +138,7 @@ class TicketsCubit extends Cubit<TicketsState> {
         //   emit(state.copyWith(status: StateStatus.success, tickets: msg));
         // } else {
         // await fetchTickets(id: idTicket, filter: state.filter);
+
         await changeTicketFilter(
                 refresh: false,
                 filters: valueFilterSelected,
@@ -143,6 +152,7 @@ class TicketsCubit extends Cubit<TicketsState> {
             .then((value) {
           fetchTicketsDetail('$idTicket');
         });
+        emit(state.copyWith(status: StateStatus.updateFromSocket));
         // }
       },
     );
@@ -154,9 +164,6 @@ class TicketsCubit extends Cubit<TicketsState> {
     return data;
   }
 
-  dispose() {
-    // socket.dispose();
-  }
   List dataTotal = [];
   void hideTime(bool data) {
     emit(state.copyWith(hideTime: data));
@@ -253,6 +260,9 @@ class TicketsCubit extends Cubit<TicketsState> {
               "${startDateObj!.day}/${startDateObj.month}/${startDateObj.year}";
           endDate = "${endDateObj.day}/${endDateObj.month}/${endDateObj.year}";
         }
+        // int inputDate = state.tickets.last.datecreate;
+        int inputDate = state.page;
+
         var data = await repository.fetchTicketsRepo(
             isLoadMore: true,
             departmentId: departmentId,
@@ -261,7 +271,7 @@ class TicketsCubit extends Cubit<TicketsState> {
             status: status,
             idAssign: assignAgents,
             filter: state.filter,
-            page: state.page,
+            datecreate: inputDate,
             date: (startDate != null) ? "$startDate<=>$endDate" : null);
         isLoadmored = true;
         print('====isLoadmored====1 $isLoadmored');
@@ -370,8 +380,6 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   Future initData(int id) async {
     // await getDataFromLocal();
-    int count = 1;
-    print('Check lan thu ${count++} nhan bik lan quay lai man hinh');
     await changeTicketFilter(
         assigneeId: id.toString(), filters: TicketsFilter.yourUnresolved);
     await getTotalTicketcubit();
@@ -428,16 +436,19 @@ class TicketsCubit extends Cubit<TicketsState> {
     this.priority = priority;
     TicketsCubit.valueFilterSelected = filters ?? TicketsFilter.yourUnresolved;
     state.page = 1;
-    // fetchTickets(
-    //     refresh: refresh ?? false,
-    //     filter: filters,
-    //     id: id,
-    //     time: time,
-    //     status: status,
-    //     assigneeId: assigneeId,
-    //     departmentId: departmentId,
-    //     priority: priority,
-    //     requesterId: requesterId);
+    if (socketEvent) {
+      fetchTickets(
+          refresh: refresh ?? false,
+          filter: filters,
+          id: id,
+          time: time,
+          status: status,
+          assigneeId: assigneeId,
+          departmentId: departmentId,
+          priority: priority,
+          requesterId: requesterId);
+      socketEvent = false;
+    }
     var data = User.fromJson(userMap);
     var idUser = data.data_user.agent_id;
     List<int> idAssignTeam = [];
@@ -674,7 +685,7 @@ class TicketsCubit extends Cubit<TicketsState> {
 //no loading
   Future loadTicketBack({required int id, TicketsFilter? filters}) async {
     var resultTickets = await repository.fetchTicketsRepo(
-        page: state.page, idAssign: id.toString(), filter: state.filter);
+        datecreate: state.page, idAssign: id.toString(), filter: state.filter);
     var resultTotal = await repository.getTotalTicketRepo();
     if (resultTickets != null && resultTotal != null) {
       var data = (resultTickets['data']['data'] as List)
@@ -791,7 +802,8 @@ class TicketsCubit extends Cubit<TicketsState> {
             status: status,
             idAssign: assigneeId,
             filter: filter ?? TicketsFilter.yourUnresolved,
-            page: 1,
+            // datecreate: 0,
+            datecreate: state.page,
             date: (startDate != null) ? "$startDate<=>$endDate" : null)
         .then((value) {
       List<Tickets>? data2 = value['data']['data'] != null

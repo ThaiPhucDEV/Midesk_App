@@ -369,7 +369,6 @@ class GetTicketsDetail {
       this.getTicketCreator = const GetTicketsCreator.empty()});
 
   factory GetTicketsDetail.fromJson(Map<String, dynamic> json) {
-    print("[DATA JSON] ${json.toString()}");
     return GetTicketsDetail(
         private: json['private'] ?? -1,
         id: json['id'] ?? 0,

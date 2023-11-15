@@ -2,12 +2,14 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'package:animated_text_kit/animated_text_kit.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
@@ -41,7 +43,7 @@ class TicketScreenState extends State<TicketScreen> {
   String titleTicketPrefe = '';
   int deleteTicketPrefe = -1;
   String ticketIdPrefe = "-1";
-  bool showPin = false; 
+  bool showPin = false;
 
   @override
   void initState() {
@@ -157,7 +159,29 @@ class TicketScreenState extends State<TicketScreen> {
                 ),
               )
             : null,
-        body: BlocBuilder<TicketsCubit, TicketsState>(
+        body: BlocConsumer<TicketsCubit, TicketsState>(
+          listener: (context, state) {
+            if (state.status != StateStatus.updateFromSocket) {
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                  duration: Duration(seconds: 2),
+                  width: 250.0,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(10.0))),
+                  backgroundColor: kSnackbar,
+                  content: Align(
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    SizedBox(
+                        width: 22.0,
+                        height: 22.0,
+                        child: CircularProgressIndicator(color: Colors.blue)),
+                    SizedBox(width: 8.0),
+                    Text('Updating tickets from server',
+                        style: TextStyle(color: kWhiteColor))
+                  ])),
+                  behavior: SnackBarBehavior.floating));
+            }
+          },
           buildWhen: (prev, curr) {
             return curr.status == StateStatus.failureToken ||
                 curr.status == StateStatus.loading ||

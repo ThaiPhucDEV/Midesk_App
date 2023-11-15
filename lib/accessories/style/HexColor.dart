@@ -34,6 +34,7 @@ class ColorHex {
 
 const Color kAppBar = Color(0xFF69BC86);
 const Color kThemeApp = Color(0xFF69BC86);
+const Color kSnackbar = Color.fromARGB(255, 99, 98, 98);
 const Color kThemeApp1 = Color(0x555555);
 
 const Color kColorCommentPublic = Color(0xFFFFFAED);
