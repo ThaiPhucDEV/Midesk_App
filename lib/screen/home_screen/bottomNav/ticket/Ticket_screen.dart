@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
@@ -161,15 +162,15 @@ class TicketScreenState extends State<TicketScreen> {
             : null,
         body: BlocConsumer<TicketsCubit, TicketsState>(
           listener: (context, state) {
-            if (state.status != StateStatus.updateFromSocket) {
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                  duration: Duration(seconds: 2),
+            if (state.status == StateStatus.updateFromSocket) {
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                  duration: const Duration(seconds: 2),
                   width: 250.0,
                   elevation: 0,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.all(Radius.circular(10.0))),
-                  backgroundColor: kSnackbar,
-                  content: Align(
+                  shape: const RoundedRectangleBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(20.0))),
+                  backgroundColor: kThemeApp.withOpacity(0.8),
+                  content: const Align(
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                     SizedBox(
                         width: 22.0,
@@ -841,33 +842,32 @@ class TicketScreenState extends State<TicketScreen> {
                                                                   'Would you like to pin this ticket to the top?'),
                                                               actions: [
                                                                 TextButton(
-                                                                  onPressed:
-                                                                      () {
-                                                                    _cubit.addItemToPin(
-                                                                        item);
-                                                                    // hidePin = true;
-                                                                    // widget.scrollController
-                                                                    //     .jumpTo();
-                                                                    Navigator.pop(
-                                                                        context);
-                                                                    ScaffoldMessenger.of(
-                                                                            context)
-                                                                        .showSnackBar(
-                                                                            SnackBar(
-                                                                      behavior:
-                                                                          SnackBarBehavior
-                                                                              .floating,
-                                                                      duration: const Duration(
-                                                                          milliseconds:
-                                                                              2800),
-                                                                      content: Text(
-                                                                          'You\'ve pinned ticket ${item.ticketId} to the top'),
-                                                                    ));
-                                                                  },
-                                                                  child: const Text(
-                                                                      AppString
-                                                                          .txtYes),
-                                                                ),
+                                                                    onPressed:
+                                                                        () {
+                                                                      _cubit.addItemToPin(
+                                                                          item);
+                                                                      // hidePin = true;
+                                                                      // widget.scrollController
+                                                                      //     .jumpTo();
+                                                                      Navigator.pop(
+                                                                          context);
+                                                                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                                                                          backgroundColor: kThemeApp,
+                                                                          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(15.0))),
+                                                                          behavior: SnackBarBehavior.floating,
+                                                                          duration: const Duration(milliseconds: 2800),
+                                                                          content: Row(mainAxisSize: MainAxisSize.min, children: [
+                                                                            Icon(
+                                                                              FontAwesomeIcons.circleExclamation,
+                                                                              color: Colors.red.withOpacity(0.8),
+                                                                            ),
+                                                                            const SizedBox(width: 5.0),
+                                                                            Text('You\'ve pinned ticket ${item.ticketId} to the top'),
+                                                                          ])));
+                                                                    },
+                                                                    child: const Text(
+                                                                        AppString
+                                                                            .txtYes)),
                                                                 TextButton(
                                                                   onPressed: () =>
                                                                       Navigator.pop(
