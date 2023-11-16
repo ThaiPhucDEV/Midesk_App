@@ -260,8 +260,8 @@ class TicketsCubit extends Cubit<TicketsState> {
               "${startDateObj!.day}/${startDateObj.month}/${startDateObj.year}";
           endDate = "${endDateObj.day}/${endDateObj.month}/${endDateObj.year}";
         }
-        // int inputDate = state.tickets.last.datecreate;
-        int inputDate = state.page;
+        int dateCreate = state.tickets.last.datecreate;
+        // int inputDate = state.page;
 
         var data = await repository.fetchTicketsRepo(
             isLoadMore: true,
@@ -271,7 +271,7 @@ class TicketsCubit extends Cubit<TicketsState> {
             status: status,
             idAssign: assignAgents,
             filter: state.filter,
-            datecreate: inputDate,
+            datecreate: dateCreate,
             date: (startDate != null) ? "$startDate<=>$endDate" : null);
         isLoadmored = true;
         print('====isLoadmored====1 $isLoadmored');
@@ -802,8 +802,8 @@ class TicketsCubit extends Cubit<TicketsState> {
             status: status,
             idAssign: assigneeId,
             filter: filter ?? TicketsFilter.yourUnresolved,
-            // datecreate: 0,
-            datecreate: state.page,
+            datecreate: 0,
+            // datecreate: state.page,
             date: (startDate != null) ? "$startDate<=>$endDate" : null)
         .then((value) {
       List<Tickets>? data2 = value['data']['data'] != null
