@@ -97,10 +97,8 @@ class _NotifiScreenState extends State<NotifiScreen> {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10.0),
                 ),
-                content: const Text(
-                  AppString.textMarkSuccess,
-                  textAlign: TextAlign.center,
-                )));
+                content: const Text(AppString.textMarkSuccess,
+                    textAlign: TextAlign.center)));
           }
         },
         builder: (context, state) {

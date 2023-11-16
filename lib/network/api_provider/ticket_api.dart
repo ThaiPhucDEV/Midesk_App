@@ -1,6 +1,7 @@
 // ignore_for_file: prefer_interpolation_to_compose_strings, avoid_print
 
 import 'dart:convert';
+import 'dart:developer';
 
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
@@ -125,7 +126,7 @@ class TicketAPI {
       {TicketsFilter? filter,
       bool isLoadMore = false,
       int limit = 10,
-      int page = 1,
+      int? datecreate,
       String? priority,
       String? status,
       String? requesterId,
@@ -135,7 +136,8 @@ class TicketAPI {
     String? valueSearchOrLoadMore;
 
     Map<String, dynamic> params = {
-      'page': page,
+      'datecreate_asc': datecreate,
+      // 'page': datecreate,
       'limit': limit,
       'order_by': "id:desc",
       'sub_field': 'field:detail,field:contact,field:creator,field:assign'
@@ -288,7 +290,7 @@ class TicketAPI {
         break;
       case TicketsFilter.deleted:
         params2 = {
-          'order_by': 'id:DESC',
+          'order_by': 'is_delete_date:DESC',
           'search_or': (isLoadMore) ? valueSearchOrLoadMore : null
         };
         url = 'v2/deleteList/ticket';
@@ -306,6 +308,8 @@ class TicketAPI {
       var res = await _apiDioHttpProvider.dioGetRequest(
           (isFilterAdvance) ? ConstantBase.filterTicketAPI : url,
           params: params);
+
+      log('result fetch ticket $res');
       return res;
     } catch (e) {
       print('this is bug change ticket & ticket filter: $e');

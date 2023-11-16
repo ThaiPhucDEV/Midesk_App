@@ -71,39 +71,44 @@ const TicketsSchema = CollectionSchema(
       type: IsarType.object,
       target: r'GetTicketsComment',
     ),
-    r'isDeleted': PropertySchema(
+    r'isDeleteDate': PropertySchema(
       id: 10,
+      name: r'isDeleteDate',
+      type: IsarType.long,
+    ),
+    r'isDeleted': PropertySchema(
+      id: 11,
       name: r'isDeleted',
       type: IsarType.long,
     ),
     r'priority': PropertySchema(
-      id: 11,
+      id: 12,
       name: r'priority',
       type: IsarType.long,
     ),
     r'requesterInfo': PropertySchema(
-      id: 12,
+      id: 13,
       name: r'requesterInfo',
       type: IsarType.object,
       target: r'RequesterInfo',
     ),
     r'status': PropertySchema(
-      id: 13,
+      id: 14,
       name: r'status',
       type: IsarType.string,
     ),
     r'ticketId': PropertySchema(
-      id: 14,
+      id: 15,
       name: r'ticketId',
       type: IsarType.string,
     ),
     r'title': PropertySchema(
-      id: 15,
+      id: 16,
       name: r'title',
       type: IsarType.string,
     ),
     r'type': PropertySchema(
-      id: 16,
+      id: 17,
       name: r'type',
       type: IsarType.string,
     )
@@ -194,18 +199,19 @@ void _ticketsSerialize(
     GetTicketsCommentSchema.serialize,
     object.getTicketsComment,
   );
-  writer.writeLong(offsets[10], object.isDeleted);
-  writer.writeLong(offsets[11], object.priority);
+  writer.writeLong(offsets[10], object.isDeleteDate);
+  writer.writeLong(offsets[11], object.isDeleted);
+  writer.writeLong(offsets[12], object.priority);
   writer.writeObject<RequesterInfo>(
-    offsets[12],
+    offsets[13],
     allOffsets,
     RequesterInfoSchema.serialize,
     object.requesterInfo,
   );
-  writer.writeString(offsets[13], object.status);
-  writer.writeString(offsets[14], object.ticketId);
-  writer.writeString(offsets[15], object.title);
-  writer.writeString(offsets[16], object.type);
+  writer.writeString(offsets[14], object.status);
+  writer.writeString(offsets[15], object.ticketId);
+  writer.writeString(offsets[16], object.title);
+  writer.writeString(offsets[17], object.type);
 }
 
 Tickets _ticketsDeserialize(
@@ -246,18 +252,19 @@ Tickets _ticketsDeserialize(
         ) ??
         const GetTicketsComment.empty(),
     id: id,
-    isDeleted: reader.readLongOrNull(offsets[10]) ?? -1,
-    priority: reader.readLongOrNull(offsets[11]) ?? -1,
+    isDeleteDate: reader.readLongOrNull(offsets[10]) ?? -1,
+    isDeleted: reader.readLongOrNull(offsets[11]) ?? -1,
+    priority: reader.readLongOrNull(offsets[12]) ?? -1,
     requesterInfo: reader.readObjectOrNull<RequesterInfo>(
-          offsets[12],
+          offsets[13],
           RequesterInfoSchema.deserialize,
           allOffsets,
         ) ??
         const RequesterInfo.empty(),
-    status: reader.readStringOrNull(offsets[13]) ?? '',
-    ticketId: reader.readStringOrNull(offsets[14]) ?? '',
-    title: reader.readStringOrNull(offsets[15]) ?? '',
-    type: reader.readStringOrNull(offsets[16]) ?? '',
+    status: reader.readStringOrNull(offsets[14]) ?? '',
+    ticketId: reader.readStringOrNull(offsets[15]) ?? '',
+    title: reader.readStringOrNull(offsets[16]) ?? '',
+    type: reader.readStringOrNull(offsets[17]) ?? '',
   );
   return object;
 }
@@ -314,19 +321,21 @@ P _ticketsDeserializeProp<P>(
     case 11:
       return (reader.readLongOrNull(offset) ?? -1) as P;
     case 12:
+      return (reader.readLongOrNull(offset) ?? -1) as P;
+    case 13:
       return (reader.readObjectOrNull<RequesterInfo>(
             offset,
             RequesterInfoSchema.deserialize,
             allOffsets,
           ) ??
           const RequesterInfo.empty()) as P;
-    case 13:
-      return (reader.readStringOrNull(offset) ?? '') as P;
     case 14:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 15:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 16:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 17:
       return (reader.readStringOrNull(offset) ?? '') as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -936,6 +945,59 @@ extension TicketsQueryFilter
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.between(
         property: r'id',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<Tickets, Tickets, QAfterFilterCondition> isDeleteDateEqualTo(
+      int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'isDeleteDate',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Tickets, Tickets, QAfterFilterCondition> isDeleteDateGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'isDeleteDate',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Tickets, Tickets, QAfterFilterCondition> isDeleteDateLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'isDeleteDate',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Tickets, Tickets, QAfterFilterCondition> isDeleteDateBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'isDeleteDate',
         lower: lower,
         includeLower: includeLower,
         upper: upper,
@@ -1685,6 +1747,18 @@ extension TicketsQuerySortBy on QueryBuilder<Tickets, Tickets, QSortBy> {
     });
   }
 
+  QueryBuilder<Tickets, Tickets, QAfterSortBy> sortByIsDeleteDate() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isDeleteDate', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Tickets, Tickets, QAfterSortBy> sortByIsDeleteDateDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isDeleteDate', Sort.desc);
+    });
+  }
+
   QueryBuilder<Tickets, Tickets, QAfterSortBy> sortByIsDeleted() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isDeleted', Sort.asc);
@@ -1844,6 +1918,18 @@ extension TicketsQuerySortThenBy
     });
   }
 
+  QueryBuilder<Tickets, Tickets, QAfterSortBy> thenByIsDeleteDate() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isDeleteDate', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Tickets, Tickets, QAfterSortBy> thenByIsDeleteDateDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isDeleteDate', Sort.desc);
+    });
+  }
+
   QueryBuilder<Tickets, Tickets, QAfterSortBy> thenByIsDeleted() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isDeleted', Sort.asc);
@@ -1957,6 +2043,12 @@ extension TicketsQueryWhereDistinct
     });
   }
 
+  QueryBuilder<Tickets, Tickets, QDistinct> distinctByIsDeleteDate() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'isDeleteDate');
+    });
+  }
+
   QueryBuilder<Tickets, Tickets, QDistinct> distinctByIsDeleted() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'isDeleted');
@@ -2066,6 +2158,12 @@ extension TicketsQueryProperty
       getTicketsCommentProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'getTicketsComment');
+    });
+  }
+
+  QueryBuilder<Tickets, int, QQueryOperations> isDeleteDateProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'isDeleteDate');
     });
   }
 

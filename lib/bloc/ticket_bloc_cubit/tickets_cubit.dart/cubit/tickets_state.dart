@@ -9,6 +9,7 @@ enum StateStatus {
   searchLoading,
   searchSuccess,
   onChooseAgent,
+  updateFromSocket,
   onRemoveAgent
 }
 
@@ -153,7 +154,7 @@ class AgentSearchByName extends SearchState {
 
 class LoadingState extends SearchState {}
 
-class TicketsState {
+class TicketsState extends Equatable {
   //--ticket--//
   final StateStatus status;
   bool showPin = false;
@@ -180,7 +181,7 @@ class TicketsState {
   final Datas1 contacts;
   final FilterTicketStatus filterTicketStatus;
   final int idcontact;
-  int page;
+  int page = 1;
   bool canLoadmore;
   //load data first
   bool firstUnSTeam = false;
@@ -226,6 +227,42 @@ class TicketsState {
       this.filterTicketStatus = FilterTicketStatus.statusDefault,
       this.tickets = const []});
 
+  @override
+  List<Object?> get props => [
+        status,
+        isPin,
+        isPinTicket,
+        firstUnassignTeam,
+        filterTimeTicketContact,
+        filter,
+        contacts,
+        filterTicketStatus,
+        idcontact,
+        page,
+        canLoadmore,
+        firstUnSTeam,
+        firstPenTeam,
+        firstFl,
+        firstCreated,
+        firstSolved,
+        firstClosed,
+        firstDeleted,
+        showPin,
+        hideTime,
+        message,
+        tickets,
+        agents,
+        agent,
+        idDepartment,
+        idAgent,
+        searchedAgents,
+        dataTotal,
+        department,
+        departments,
+        selectedDepartment,
+        isCount,
+        isHideBottom
+      ];
   TicketsState copyWith(
       {StateStatus? status,
       List<dynamic>? searchedAgents,

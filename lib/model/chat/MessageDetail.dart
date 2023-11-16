@@ -824,13 +824,22 @@ class ListenTicket {
     required this.content,
     required this.ticketId,
   });
-
   Content content;
   int ticketId;
 
   factory ListenTicket.fromJson(Map<String, dynamic> json) => ListenTicket(
       content: Content.fromJson(json['content'] ?? ""),
       ticketId: json['ticket_id'] ?? "");
+
+  ListenTicket copyWith({
+    Content? content,
+    int? ticketId,
+  }) {
+    return ListenTicket(
+      content: content ?? this.content,
+      ticketId: ticketId ?? this.ticketId,
+    );
+  }
 }
 
 class Content {
@@ -843,7 +852,6 @@ class Content {
     required this.content,
     required this.private,
   });
-
   String title;
   AssignAgent assignAgent;
   String status;
@@ -880,6 +888,26 @@ class Content {
   String toString() {
     return 'Content listen(title: $title,  )';
   }
+
+  Content copyWith({
+    String? title,
+    AssignAgent? assignAgent,
+    String? status,
+    AssignAgent? createby,
+    Priority? priority,
+    String? content,
+    int? private,
+  }) {
+    return Content(
+      title: title ?? this.title,
+      assignAgent: assignAgent ?? this.assignAgent,
+      status: status ?? this.status,
+      createby: createby ?? this.createby,
+      priority: priority ?? this.priority,
+      content: content ?? this.content,
+      private: private ?? this.private,
+    );
+  }
 }
 
 class AssignAgent {
@@ -895,6 +923,16 @@ class AssignAgent {
         id: json["id"]?.toString() ?? "",
         name: json["name"] ?? "",
       );
+
+  AssignAgent copyWith({
+    String? id,
+    String? name,
+  }) {
+    return AssignAgent(
+      id: id ?? this.id,
+      name: name ?? this.name,
+    );
+  }
 }
 
 class AssignTeam {

@@ -336,7 +336,7 @@ class TicketRepository {
   Future fetchTicketsRepo(
       {required TicketsFilter filter,
       bool isLoadMore = false,
-      required int page,
+      required int datecreate,
       String? idAssign,
       String? priority,
       String? status,
@@ -348,7 +348,7 @@ class TicketRepository {
           filter: filter,
           isLoadMore: isLoadMore,
           assigneeId: idAssign,
-          page: page,
+          datecreate: datecreate,
           date: date,
           status: status,
           departmentId: departmentId,
