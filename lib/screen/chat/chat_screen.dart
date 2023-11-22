@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/bloc/chat_bloc/chat_state.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/screen/chat/views/widget/component/screenComment.dart';
 import 'package:midesk/screen/chat/views/widget/component/screenInbox.dart';
@@ -18,8 +19,10 @@ import 'package:midesk/utils/preference_utils.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../components/text_customize.dart';
 import '../../libs/widgets/empty_data_widget.dart';
+import '../../main.dart';
 import '../../utils/app_string.dart';
 import '../home_screen/bottomNav/ticket/component/shimmer.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 
 class ChatsScreen extends StatefulWidget {
   ScrollController? scrollController;
@@ -43,8 +46,9 @@ class _ChatsScreenState extends State<ChatsScreen>
   late ChatCubit _cubit;
   String? receivedState;
   TextEditingController _controller = TextEditingController();
-  Widget appBarTitle = const Text(
-    AppString.textMessage,
+
+  Widget appBarTitle = Text(
+    locateCurrent == 'vi' ? "Tin nhắn" : AppString.textMessage,
     style: TextStyle(color: Colors.white),
   );
   Icon actionIcon = const Icon(Icons.search, color: Colors.white);
@@ -105,7 +109,6 @@ class _ChatsScreenState extends State<ChatsScreen>
         return Scaffold(
           appBar: AppBar(
             elevation: 0,
-            backgroundColor: kAppBar,
             title: appBarTitle,
             centerTitle: true,
             leadingWidth: 54,
@@ -143,7 +146,7 @@ class _ChatsScreenState extends State<ChatsScreen>
                               },
                               color: Colors.white,
                             ),
-                            hintText: "Search...",
+                            hintText: translation(context).search,
                             contentPadding:
                                 const EdgeInsets.fromLTRB(0, 15.0, 0, 0),
                             hintStyle: const TextStyle(color: Colors.white),
@@ -157,7 +160,7 @@ class _ChatsScreenState extends State<ChatsScreen>
                         );
                       } else {
                         actionIcon = const Icon(Icons.search);
-                        appBarTitle = const Text("Messenger");
+                        appBarTitle = Text(translation(context).message);
                         _controller.text = "";
                         _cubit.fetchChats(index: state.index);
                       }
@@ -249,11 +252,11 @@ class _ChatsScreenState extends State<ChatsScreen>
                         child: TabBar(
                           indicatorColor: kThemeApp,
                           labelColor: Colors.black,
-                          tabs: const <Widget>[
-                            Tab(text: "Inbox"),
-                            Tab(text: "Comment"),
-                            Tab(text: "Live Chat"),
-                            Tab(text: "Solved"),
+                          tabs: <Widget>[
+                            Tab(text: translation(context).inbox),
+                            Tab(text: translation(context).comment),
+                            const Tab(text: "Live Chat"),
+                            Tab(text: translation(context).solvedInbox),
                           ],
                           controller: _tabbarController,
                         ),
@@ -294,35 +297,32 @@ class _ChatsScreenState extends State<ChatsScreen>
           child: Column(
             children: [
               Material(
-                color: Colors.grey[200],
-                child: SizedBox(
-                  height: 30,
-                  child: TabBar(
-                    onTap: (index) {
-                      switch (index) {
-                        case 0:
-                          _cubit.fetchChats(index: 0, first: false);
-                        case 1:
-                          _cubit.fetchChats(index: 1);
-                        case 2:
-                          _cubit.fetchChats(index: 2);
-                        case 3:
-                          _cubit.fetchChats(index: 3);
-                      }
-                      _cubit.changeIndex(index);
-                    },
-                    indicatorColor: kThemeApp,
-                    labelColor: Colors.black,
-                    tabs: const <Widget>[
-                      Tab(text: "Inbox"),
-                      Tab(text: "Comment"),
-                      Tab(text: "Live Chat"),
-                      Tab(text: "Solved"),
-                    ],
-                    controller: _tabbarController,
-                  ),
-                ),
-              ),
+                  color: Colors.grey[200],
+                  child: SizedBox(
+                      height: 30,
+                      child: TabBar(
+                          onTap: (index) {
+                            switch (index) {
+                              case 0:
+                                _cubit.fetchChats(index: 0, first: false);
+                              case 1:
+                                _cubit.fetchChats(index: 1);
+                              case 2:
+                                _cubit.fetchChats(index: 2);
+                              case 3:
+                                _cubit.fetchChats(index: 3);
+                            }
+                            _cubit.changeIndex(index);
+                          },
+                          indicatorColor: kThemeApp,
+                          labelColor: Colors.black,
+                          tabs: <Widget>[
+                            Tab(text: translation(context).inbox),
+                            Tab(text: translation(context).comment),
+                            const Tab(text: "Live Chat"),
+                            Tab(text: translation(context).solvedInbox),
+                          ],
+                          controller: _tabbarController))),
               Expanded(
                 child: (state.chats.isEmpty)
                     ? EmptyDataWidget()

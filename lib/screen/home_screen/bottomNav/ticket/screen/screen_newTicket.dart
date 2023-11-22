@@ -22,6 +22,7 @@ import 'package:open_file/open_file.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import '../../../../../bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import '../../../../../components/text_customize.dart';
+import '../../../../../lang/l10n/language_constant.dart';
 import '../../../../../libs/widgets/nested_category_dialog.dart';
 import '../../../../../model/home/contacts/contact.dart';
 import '../../../../../model/home/ticket/ticket/category.dart';
@@ -300,7 +301,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         appBar: AppBar(
           elevation: 0,
           title: _buildAppBar(context),
-          backgroundColor: kAppBar,
           leading: IconButton(
             icon: const Icon(
               Icons.keyboard_backspace_rounded,
@@ -337,7 +337,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                           borderSide: new BorderSide(color: Colors.grey[350]!)),
                       enabledBorder: UnderlineInputBorder(
                           borderSide: new BorderSide(color: Colors.grey[350]!)),
-                      hintText: AppString.textWriteSubject,
+                      hintText: translation(context).textWriteSubject,
                       fillColor: Colors.grey[50],
                       filled: true,
                       hintStyle: TextStyle(
@@ -371,7 +371,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                           _buildActionRequest(
                                             state: state,
                                             context: context,
-                                            title: AppString.textRequester,
+                                            title:
+                                                translation(context).requester,
                                           );
                                         },
                                         child: Row(
@@ -391,7 +392,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                 text: TextSpan(
                                                     children: <TextSpan>[
                                                   TextSpan(
-                                                      text: state.request,
+                                                      text: translation(context)
+                                                          .requester,
                                                       style: TextStyle(
                                                           overflow: TextOverflow
                                                               .ellipsis,
@@ -417,7 +419,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                           Row(
                                             children: [
                                               _buildStyleTitle(
-                                                  AppString.textRequester),
+                                                  translation(context)
+                                                      .requester),
                                               const Text(
                                                 '*',
                                                 style:
@@ -434,8 +437,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                   _buildActionRequest(
                                                     state: state,
                                                     context: context,
-                                                    title:
-                                                        AppString.textRequester,
+                                                    title: translation(context)
+                                                        .requester,
                                                   );
                                                 },
                                                 child: Chip(
@@ -464,9 +467,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                         style: ElevatedButton.styleFrom(
                                             primary: kBlueColor),
                                         child: RichText(
-                                            text: const TextSpan(children: [
+                                            text: TextSpan(children: [
                                           TextSpan(
-                                            text: AppString.textAssign,
+                                            text: translation(context).assignee,
                                           ),
                                           // TextSpan(
                                           //     text: " *",
@@ -482,7 +485,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                             MainAxisAlignment.start,
                                         children: [
                                           _buildStyleTitle(
-                                              AppString.textAssignee),
+                                              translation(context).assignee),
                                           GestureDetector(
                                             onTap: () {
                                               dialogAssigneeCreate(
@@ -528,7 +531,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                             onTap: () {
                               _buildActionPriority(
                                   context,
-                                  AppString.textPriority,
+                                  translation(context).priority,
                                   _buildItemPriority(
                                       context, _priority, _colorPri));
                             },
@@ -537,11 +540,11 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                 child: state.dbPriority == ''
                                     ? itemColumn(context,
                                         title: _buildStyleTitle(
-                                            AppString.textPriority))
+                                            translation(context).priority))
                                     : itemRow(context,
                                         state: state,
                                         title: _buildStyleTitle(
-                                            AppString.textPriority),
+                                            translation(context).priority),
                                         widget: Text(
                                             state.dbPriority.toString(),
                                             textAlign: TextAlign.center,
@@ -561,10 +564,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                 child: state.onTapCategory.isEmpty
                                     ? itemColumn(context,
                                         title: _buildStyleTitle(
-                                            AppString.textCategory))
+                                            translation(context).category))
                                     : ItemLine(context,
                                         title: _buildStyleTitle(
-                                            AppString.textCategory),
+                                            translation(context).category),
                                         widget: Text(
                                             functionCommon.textCategory([
                                               if (state
@@ -611,11 +614,11 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                 child: state.label == ''
                                     ? itemColumn(context,
                                         title: _buildStyleTitle(
-                                            AppString.textLabel))
+                                            translation(context).label))
                                     : itemRow(context,
                                         state: state,
                                         title: _buildStyleTitle(
-                                            AppString.textLabel),
+                                            translation(context).label),
                                         widget: Text(state.label,
                                             maxLines: 2,
                                             overflow: TextOverflow.ellipsis,
@@ -733,9 +736,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                               Container(
                                 margin: const EdgeInsets.only(bottom: 10.0),
                                 alignment: Alignment.center,
-                                child: const Text(
-                                  AppString.textAssignee,
-                                  style: TextStyle(
+                                child: Text(
+                                  translation(context).assignee,
+                                  style: const TextStyle(
                                       color: Colors.black,
                                       fontSize: 18.0,
                                       fontWeight: FontWeight.bold),
@@ -841,9 +844,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
 
                                     Navigator.pop(context);
                                   },
-                                  child: const Text(
-                                    AppString.btnTakeme,
-                                    style: TextStyle(color: Colors.blue),
+                                  child: Text(
+                                    translation(context).takeme,
+                                    style: const TextStyle(color: Colors.blue),
                                   ))
                             ],
                           )),
@@ -955,15 +958,12 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         return Row(
           children: [
             Expanded(
-              flex: 5,
-              child: Align(
-                child: Text(
-                  AppString.textNewticket,
-                  style: TextStyle(
-                      fontSize: textMedium, fontWeight: FontWeight.bold),
-                ),
-              ),
-            ),
+                flex: 5,
+                child: Align(
+                    child: Text(translation(context).newTicket,
+                        style: TextStyle(
+                            fontSize: textMedium,
+                            fontWeight: FontWeight.bold)))),
             Expanded(
               child: GestureDetector(
                 child: Container(
@@ -1080,9 +1080,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                         Container(
                           margin: const EdgeInsets.only(bottom: 10.0),
                           alignment: Alignment.center,
-                          child: const Text(
-                            'Agent',
-                            style: TextStyle(
+                          child: Text(
+                            translation(context).assignee,
+                            style: const TextStyle(
                                 color: Colors.black,
                                 fontSize: 18.0,
                                 fontWeight: FontWeight.bold),
@@ -1226,7 +1226,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                     },
                                     controller: txtQuery,
                                     decoration: InputDecoration(
-                                        hintText: AppString.textSearch,
+                                        hintText: translation(context).search,
                                         hintStyle:
                                             const TextStyle(color: kCFCFCF),
                                         suffixIcon: IconButton(
@@ -1320,7 +1320,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                       height: 400,
                                       child: Center(
                                         child: Text(
-                                          AppString.textSearchFailNameContact,
+                                          translation(context)
+                                              .textSearchFailNameContact,
                                           style: TextStyleCustom
                                               .dynamicLightTextStyle(
                                                   fontStyle: FontStyle.italic,
@@ -1348,7 +1349,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                           Navigator.of(context).pop();
                                           addnewdialog();
                                         },
-                                        child: const Row(
+                                        child: Row(
                                           children: [
                                             CircleAvatar(
                                               backgroundColor: Colors.blue,
@@ -1359,7 +1360,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                             Padding(
                                               padding:
                                                   EdgeInsets.only(left: 5.0),
-                                              child: Text(AppString.btnAddnew),
+                                              child: Text(
+                                                  translation(context).addnew),
                                             )
                                           ],
                                         )),
@@ -1371,9 +1373,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                           cubit.changeKindSend(value: true);
                                           Navigator.pop(context);
                                         },
-                                        child: const Text(
-                                          AppString.btnTakeme,
-                                          style: TextStyle(color: Colors.blue),
+                                        child: Text(
+                                          translation(context).takeme,
+                                          style: const TextStyle(
+                                              color: Colors.blue),
                                         ))
                                   ],
                                 ),
@@ -1643,7 +1646,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                             padding: const EdgeInsets.only(bottom: 15.0),
                             child: _buildItemLabel(
                               context,
-                              AppString.textLabel,
+                              translation(context).label,
                               data,
                               state,
                             ),
@@ -1713,7 +1716,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                     },
                                     controller: edittingSearch,
                                     decoration: InputDecoration(
-                                        hintText: AppString.textSearch,
+                                        hintText: translation(context).search,
                                         hintStyle:
                                             const TextStyle(color: kCFCFCF),
                                         suffixIcon: IconButton(
@@ -1900,37 +1903,24 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     return BlocBuilder<TicketNewCubit, TicketNewState>(
       builder: (context, state) {
         if (state.state == StateStatus.searchFailed) {
-          return Column(
-            children: [
-              Padding(
+          return Column(children: [
+            Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8.0),
                 child: Center(
-                  child: Text(
-                    AppString.textSearchFailNameContact,
-                    style: TextStyleCustom.dynamicLightTextStyle(
-                      fontStyle: FontStyle.italic,
-                    ),
-                  ),
-                ),
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(right: 24.0),
-                    child: Text(
-                      'Suggest',
+                    child: Text(translation(context).textSearchFailNameContact,
+                        style: TextStyleCustom.dynamicLightTextStyle(
+                            fontStyle: FontStyle.italic)))),
+            Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+              Padding(
+                  padding: const EdgeInsets.only(right: 24.0),
+                  child: Text(translation(context).suggest,
                       style: TextStyleCustom.dynamicLightTextStyle(
                           fontStyle: FontStyle.italic,
                           fontSize: 13,
-                          fontWeight: FontWeight.w400),
-                    ),
-                  ),
-                ],
-              ),
-              Expanded(child: buildSuccess(state, context))
-            ],
-          );
+                          fontWeight: FontWeight.w400)))
+            ]),
+            Expanded(child: buildSuccess(state, context))
+          ]);
         }
         return buildSuccess(state, context);
       },
@@ -2016,88 +2006,81 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   String? isSelected;
   // String initMic = "Báo giá";
   _offsetPopup(TicketNewState state) => DropdownButtonHideUnderline(
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            DropdownButton2(
-              itemPadding: const EdgeInsets.only(left: 10),
-              iconEnabledColor: Colors.blue,
-              hint: const Text(
-                AppString.textInternalReply,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.blue,
-                ),
-              ),
-              items: items
-                  .map((item) => DropdownMenuItem<String>(
-                        value: item,
-                        child: Text(
-                          item,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Colors.blue,
-                          ),
-                        ),
-                      ))
-                  .toList(),
-              value: selectedValue,
-              onChanged: (value) {
-                int data = (value == "Internal Note") ? 0 : 1;
-                setState(() {
-                  selectedValue = value.toString();
-                  cubit.changePrivate(data: data);
-                });
-              },
-              buttonHeight: 30,
-              itemHeight: 30,
-            ),
-            DropdownButton2(
-              offset: const Offset(0.0, 12.0),
-              dropdownMaxHeight: 100,
-              alignment: AlignmentDirectional.center,
-              itemPadding: EdgeInsets.zero,
-              hint: state.macros.isEmpty
-                  ? Container(
-                      child: CircularProgressIndicator(),
-                      width: 18.0,
-                      height: 18.0)
-                  : const Text(
-                      '--Choose macro--',
-                      style: TextStyle(fontSize: 14, color: Colors.grey),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-              value: isSelected,
-              items: <DropdownMenuItem>[
-                for (var i in state.macros)
-                  DropdownMenuItem<String>(
-                      value: i.action.value,
-                      onTap: () async {
-                        await cubit.changeDataMacro(i);
-                        edittingTitle.text = cubit.changeTitle(i.action.value);
-                        edittingAnswer.text = cubit.changeEdittingAnswer(
-                            i.action.value, i.action.type);
-                        controller.clear();
-                        controller.insertHtml(i.answer);
-                      },
-                      child: SizedBox(
+          child:
+              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+        DropdownButton2(
+            itemPadding: const EdgeInsets.only(left: 10),
+            iconEnabledColor: Colors.blue,
+            hint: Text(translation(context).internal,
+                style: const TextStyle(fontSize: 12, color: Colors.blue)),
+            items: items
+                .map((item) => DropdownMenuItem<String>(
+                    value: item,
+                    child: Text(getInternal(item),
+                        style: const TextStyle(
+                            fontSize: 12.0, color: Colors.blue))))
+                .toList(),
+            value: selectedValue,
+            onChanged: (value) {
+              int data = (value == "Internal Note") ? 0 : 1;
+              setState(() {
+                selectedValue = value.toString();
+                cubit.changePrivate(data: data);
+              });
+            },
+            buttonHeight: 30,
+            itemHeight: 30),
+        DropdownButton2(
+            offset: const Offset(0.0, 12.0),
+            dropdownMaxHeight: 100,
+            alignment: AlignmentDirectional.center,
+            itemPadding: EdgeInsets.zero,
+            hint: state.macros.isEmpty
+                ? Container(
+                    child: const CircularProgressIndicator(),
+                    width: 18.0,
+                    height: 18.0)
+                : Text(translation(context).macros,
+                    style: const TextStyle(fontSize: 14, color: Colors.grey),
+                    overflow: TextOverflow.ellipsis),
+            value: isSelected,
+            items: <DropdownMenuItem>[
+              for (var i in state.macros)
+                DropdownMenuItem<String>(
+                    value: i.action.value,
+                    onTap: () async {
+                      await cubit.changeDataMacro(i);
+                      edittingTitle.text = cubit.changeTitle(i.action.value);
+                      edittingAnswer.text = cubit.changeEdittingAnswer(
+                          i.action.value, i.action.type);
+                      controller.clear();
+                      controller.insertHtml(i.answer);
+                    },
+                    child: SizedBox(
                         width: 100,
                         child: Padding(
-                          padding: const EdgeInsets.only(left: 8.0),
-                          child: Text(i.action.value,
-                              maxLines: 2, overflow: TextOverflow.ellipsis),
-                        ),
-                      )),
-              ],
-              onChanged: (data) {
-                setState(() {
-                  isSelected = data;
-                });
-              },
-            )
-          ],
-        ),
-      );
+                            padding: const EdgeInsets.only(left: 8.0),
+                            child: Text(i.action.value,
+                                maxLines: 2, overflow: TextOverflow.ellipsis))))
+            ],
+            onChanged: (data) {
+              setState(() {
+                isSelected = data;
+              });
+            })
+      ]));
+
+  String getInternal(String name) {
+    switch (name) {
+      case 'Internal Note':
+        return translation(context).internal;
+      case 'Public Reply':
+        return translation(context).public;
+      default:
+        return "";
+    }
+  }
+
   final HtmlEditorController controller = HtmlEditorController();
   _buildBottom(BuildContext context, TicketNewState state) {
     return Column(
@@ -2139,7 +2122,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                       BorderSide(color: Colors.grey[350]!)),
                               contentPadding:
                                   const EdgeInsets.symmetric(horizontal: 10),
-                              hintText: AppString.textEnteradescription,
+                              hintText:
+                                  translation(context).textEnteradescription,
                               hintStyle: const TextStyle(
                                   fontSize: 13.0, color: kD9D9D9),
                               border: InputBorder.none,

@@ -10,6 +10,7 @@ import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/screen/chat/components/chat_card.dart';
 import 'package:midesk/screen/chat/views/chat/chat_page.dart';
+import '../../../../../lang/l10n/language_constant.dart';
 import '../../../../../service/socket/socket_service_chat.dart';
 
 class ScreenInbox extends StatefulWidget {
@@ -73,8 +74,8 @@ class _ScreenInboxState extends State<ScreenInbox> {
                             color: kThemeApp,
                           ),
                         )
-                      : const Text(
-                          'No chat to load!',
+                      : Text(
+                          translation(context).noChatLoad,
                           style:
                               TextStyle(fontSize: 14.0, color: Colors.black54),
                         )),

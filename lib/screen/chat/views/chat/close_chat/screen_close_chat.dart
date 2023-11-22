@@ -263,7 +263,6 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
               ),
             )
           ],
-          backgroundColor: kThemeApp,
         ),
         body: Padding(
             padding:
@@ -1218,29 +1217,22 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
       required Widget widget}) {
     controller?.text = state.subject;
     return Container(
-      margin: const EdgeInsets.only(top: 14.0),
-      padding: const EdgeInsets.only(top: 8.0),
-      child: InkWell(
-        onTap: function,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
+        margin: const EdgeInsets.only(top: 14.0),
+        padding: const EdgeInsets.only(top: 8.0),
+        child: InkWell(
+            onTap: function,
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                 Padding(
                     padding: const EdgeInsets.only(bottom: 8.0, top: 3.0),
                     child: Text(title,
                         style: const TextStyle(
                             fontWeight: FontWeight.bold, color: k9E9E9E))),
                 IconPlus()
-              ],
-            ),
-            widget
-          ],
-        ),
-      ),
-    );
+              ]),
+              widget
+            ])));
   }
 
   divider() {

@@ -3,12 +3,12 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:midesk/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-
 const String LAGUAGE_CODE = 'languageCode';
 
 //languages code
 const String ENGLISH = 'en';
 const String VIETNAM = 'vi';
+const String VIETNAMs = 'es';
 
 Future<Locale> setLocale(String languageCode) async {
   SharedPreferences _prefs = await SharedPreferences.getInstance();
@@ -28,14 +28,16 @@ Locale _locale(String languageCode) {
       return const Locale(ENGLISH, '');
     case VIETNAM:
       return const Locale(VIETNAM, "");
+    case VIETNAMs:
+      return const Locale(VIETNAMs, "");
     default:
       return const Locale(ENGLISH, '');
   }
 }
 
 AppLocalizations translation(BuildContext context) {
-  return AppLocalizations.of(context)!;
-  
+  // return AppLocalizations.of(context)!;
+  return Localizations.of(context, AppLocalizations);
 }
 
 void changeLanguage(BuildContext context, String selectedLanguageCode) async {

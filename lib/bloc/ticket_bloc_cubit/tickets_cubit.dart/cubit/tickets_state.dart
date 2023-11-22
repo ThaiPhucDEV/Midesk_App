@@ -9,7 +9,7 @@ enum StateStatus {
   searchLoading,
   searchSuccess,
   onChooseAgent,
-  updateFromSocket,
+  notifiSocket,
   onRemoveAgent
 }
 
@@ -113,7 +113,6 @@ enum TicketsFilter {
     switch (this) {
       case TicketsFilter.yourUnresolved:
         return 'My unsolved tickets';
-
       case TicketsFilter.unresolvedDepartment:
         return 'Unsolved tickets in team';
 

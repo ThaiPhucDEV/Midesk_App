@@ -6,6 +6,7 @@ import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/utils/app_string.dart';
 
 import '../../components/text_customize.dart';
@@ -80,7 +81,7 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
             children: [
               SizedBox(),
               Text(
-                'Suggest',
+                translation(context).suggest,
                 style: TextStyleCustom.dynamicLightTextStyle(
                     fontStyle: FontStyle.italic,
                     fontSize: 13,
@@ -174,97 +175,87 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
     // currentMenuItems = widget.menuItems;
     SizeExtension().init(context);
     return GestureDetector(
-      onTap: () {
-        Navigator.of(context).pop();
-      },
-      child: Scaffold(
-        backgroundColor: Colors.black26,
-        body: Center(
-          child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 18.0),
-            width: SizeExtension.sizeBox(400.0),
-            height: SizeExtension.sizeBox(320.0),
-            decoration: BoxDecoration(
-              color: kF4F4F4,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Column(
-              children: [
-                const Padding(
-                  padding: EdgeInsets.all(10.0),
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(0, 10, 0, 0),
-                    child: Text(
-                      AppString.textLabel,
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
+        onTap: () {
+          Navigator.of(context).pop();
+        },
+        child: Scaffold(
+            backgroundColor: Colors.black26,
+            body: Center(
+                child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 18.0),
+                    width: SizeExtension.sizeBox(400.0),
+                    height: SizeExtension.sizeBox(320.0),
+                    decoration: BoxDecoration(
+                      color: kF4F4F4,
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                  ),
-                ),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20.0),
-                  child: TextFormField(
-                    onSaved: (data) {},
-                    onChanged: (value) {
-                      String query = controller.text.toLowerCase();
-                      if (query.isEmpty || query == "") {
-                        widget.menuItems = original;
-                        updateMenu(widget.menuItems);
-                      }
-                      time.run(milisecon: 500, () {
-                        hanldeSearch();
-                      });
-                    },
-                    controller: controller,
-                    decoration: InputDecoration(
-                        hintText: AppString.textSearch,
-                        hintStyle: const TextStyle(color: kCFCFCF),
-                        suffixIcon: IconButton(
-                          icon: const Icon(Icons.search),
-                          onPressed: () {
-                            hanldeSearch();
+                    child: Column(children: [
+                      Padding(
+                          padding: const EdgeInsets.all(10.0),
+                          child: Padding(
+                              padding: const EdgeInsets.fromLTRB(0, 10, 0, 0),
+                              child: Text(translation(context).label,
+                                  style: const TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.bold,
+                                  )))),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 20.0),
+                        child: TextFormField(
+                          onSaved: (data) {},
+                          onChanged: (value) {
+                            String query = controller.text.toLowerCase();
+                            if (query.isEmpty || query == "") {
+                              widget.menuItems = original;
+                              updateMenu(widget.menuItems);
+                            }
+                            time.run(milisecon: 500, () {
+                              hanldeSearch();
+                            });
                           },
-                        )),
-                  ),
-                ),
-                if (check == true)
-                  Container(
-                    alignment: Alignment.center,
-                    padding: const EdgeInsets.only(top: 10.0),
-                    child: Text(
-                      AppString.textSearchFailNameContact,
-                      style: TextStyleCustom.dynamicLightTextStyle(
-                          fontStyle: FontStyle.italic,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w300),
-                    ),
-                  ),
-                if (currentMenuItems.isEmpty)
-                  Expanded(
-                    child: Center(
-                      child: Text(
-                        AppString.textSearchFailNameContact,
-                        style: TextStyleCustom.dynamicLightTextStyle(
-                            fontStyle: FontStyle.italic,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w300),
+                          controller: controller,
+                          decoration: InputDecoration(
+                              hintText: translation(context).search,
+                              hintStyle: const TextStyle(color: kCFCFCF),
+                              suffixIcon: IconButton(
+                                icon: const Icon(Icons.search),
+                                onPressed: () {
+                                  hanldeSearch();
+                                },
+                              )),
+                        ),
                       ),
-                    ),
-                  ),
-                Expanded(
-                  child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 15.0, vertical: 8.0),
-                      child: buildMenu(currentMenuItems)),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
+                      if (check == true)
+                        Container(
+                          alignment: Alignment.center,
+                          padding: const EdgeInsets.only(top: 10.0),
+                          child: Text(
+                            translation(context).textSearchFailNameContact,
+                            style: TextStyleCustom.dynamicLightTextStyle(
+                                fontStyle: FontStyle.italic,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w300),
+                          ),
+                        ),
+                      if (currentMenuItems.isEmpty)
+                        Expanded(
+                          child: Center(
+                            child: Text(
+                              translation(context).textSearchFailNameContact,
+                              style: TextStyleCustom.dynamicLightTextStyle(
+                                  fontStyle: FontStyle.italic,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w300),
+                            ),
+                          ),
+                        ),
+                      Expanded(
+                        child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 15.0, vertical: 8.0),
+                            child: buildMenu(currentMenuItems)),
+                      )
+                    ])))));
   }
 
   void hanldeSearch() {

@@ -1,17 +1,16 @@
 import 'dart:convert';
 
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
 import 'package:midesk/components/text_customize.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/screen/home_screen/bottomNav/notification/item_notitication/item_notification.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import '../../../../model/user/User.dart';
-import '../../../../service/service_firebase.dart';
 import '../../../../utils/app_string.dart';
 import '../../../../utils/preference_utils.dart';
 import '../../../navigation/Argument/agrument.dart';
@@ -79,14 +78,13 @@ class _NotifiScreenState extends State<NotifiScreen> {
       appBar: AppBar(
         elevation: 0,
         title: Text(
-          AppString.textNotification,
+          translation(context).notification,
           style: TextStyleCustom.dynamicLightTextStyle(
               textColor: kWhiteColor,
               fontSize: 20.0,
               fontWeight: FontWeight.w500),
         ),
         centerTitle: true,
-        backgroundColor: kAppBar,
       ),
       body: BlocConsumer<NotificationCubit, NotificationState>(
         listener: (context, state) {
@@ -120,25 +118,21 @@ class _NotifiScreenState extends State<NotifiScreen> {
           if (state.state == StateNotifiCation.success) {
             return Column(children: [
               Container(
-                height: 40,
-                decoration: const BoxDecoration(color: kF3F3F3),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
+                  height: 40,
+                  decoration: const BoxDecoration(color: kF3F3F3),
+                  child:
+                      Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                     TextButton(
-                      onPressed: () async {
-                        await cubit.maskReadAllCubit(id: id);
-                      },
-                      child: Text(
-                        AppString.textMarkasread,
-                        style: TextStyleCustom.dynamicBoldTextStyle(
-                            textColor: k03A9F4, fontSize: 14.0),
-                      ),
-                    ),
+                        onPressed: () async {
+                          await cubit.maskReadAllCubit(id: id);
+                        },
+                        child: Text(
+                          translation(context).markAllRead,
+                          style: TextStyleCustom.dynamicBoldTextStyle(
+                              textColor: k03A9F4, fontSize: 14.0),
+                        )),
                     const SizedBox(width: 20.0)
-                  ],
-                ),
-              ),
+                  ])),
               Expanded(flex: 10, child: _buildItem(context, id))
             ]);
           }

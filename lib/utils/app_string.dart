@@ -9,7 +9,7 @@ class AppString {
   static const String textMiPCX = 'MiPCX';
   static const String textMisscall = 'misscall';
   static const String textTicket = 'Ticket';
-  static const String textMessage = 'Messenger';
+  static const String textMessage = 'Messenge';
   static const String textContact = 'Contact';
   static const String textNotification = 'Notification';
   static const String textSetting = 'Settings';
@@ -38,7 +38,7 @@ class AppString {
 
   static const String btnLogin = 'LOGIN';
   static const String btnAddnew = 'Add New';
-  static const String btnChangePassword = 'Change Password';
+  static const String btnChangePassword = ' Change Password ';
   static const String btnReport = 'Report';
   static const String btnAbout = 'About';
   static const String btnLogout = 'Log Out';

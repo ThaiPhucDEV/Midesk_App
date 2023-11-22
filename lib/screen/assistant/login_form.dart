@@ -7,6 +7,7 @@ import 'package:midesk/bloc/login_bloc/login_bloc.dart';
 import 'package:midesk/bloc/login_bloc/login_event.dart';
 import 'package:midesk/bloc/login_bloc/login_state.dart';
 import 'package:midesk/respository/user_repository.dart';
+import 'package:midesk/screen/assistant/camera_qrcode.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -401,33 +402,33 @@ class _LoginFormState extends State<LoginForm> {
                   //     );
                   //   },
                   // ),
-                  // const Padding(
-                  //   padding: EdgeInsets.all(8.0),
-                  //   child: SizedBox(
-                  //     width: double.infinity,
-                  //     child: Center(child: Text(AppString.textQrcode)),
-                  //   ),
-                  // ),
-                  // SizedBox(
-                  //     width: double.infinity,
-                  //     child: Row(
-                  //       mainAxisAlignment: MainAxisAlignment.center,
-                  //       children: [
-                  //         Image.asset(
-                  //           unnamed,
-                  //           width: 30,
-                  //           height: 30,
-                  //         ),
-                  //         TextButton(
-                  //             onPressed: () {
-                  //               Navigator.push(
-                  //                   context,
-                  //                   CupertinoPageRoute(
-                  //                       builder: (context) => CameraQRCode()));
-                  //             },
-                  //             child: const Text(AppString.textLoginbyQR))
-                  //       ],
-                  //     )),
+                  const Padding(
+                    padding: EdgeInsets.all(8.0),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: Center(child: Text(AppString.textQrcode)),
+                    ),
+                  ),
+                  SizedBox(
+                      width: double.infinity,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Image.asset(
+                            unnamed,
+                            width: 30,
+                            height: 30,
+                          ),
+                          TextButton(
+                              onPressed: () {
+                                Navigator.push(
+                                    context,
+                                    CupertinoPageRoute(
+                                        builder: (context) => CameraQRCode()));
+                              },
+                              child: const Text(AppString.textLoginbyQR))
+                        ],
+                      )),
                 ],
               ),
             )),

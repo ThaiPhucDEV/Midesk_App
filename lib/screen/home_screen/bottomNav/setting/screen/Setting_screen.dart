@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -14,11 +15,11 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/setting_bloc/cubit/setting_cubit.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/respository/setting_repository.dart';
 import 'package:midesk/screen/home_screen/bottomNav/setting/screen/ChangePassword.dart';
-import 'package:midesk/screen/home_screen/bottomNav/setting/screen/detail/preference.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/avatar_widget.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/screen/navigation/router.dart';
@@ -28,6 +29,8 @@ import 'package:midesk/utils/aes_cruypto.dart';
 import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+
+import 'advanced_setting/menu_setting.dart';
 
 class SettingScreen extends StatefulWidget {
   const SettingScreen({Key? key}) : super(key: key);
@@ -110,10 +113,9 @@ class _SettingScreenState extends State<SettingScreen> {
         appBar: AppBar(
             elevation: 0,
             centerTitle: true,
-            title: const Text(AppString.textSetting,
-                style:
-                    TextStyle(color: kWhiteColor, fontWeight: FontWeight.w500)),
-            backgroundColor: kAppBar),
+            title: Text(translation(context).settings,
+                style: TextStyle(
+                    color: kWhiteColor, fontWeight: FontWeight.w500))),
         body: _buildBody(context));
   }
 
@@ -282,270 +284,246 @@ class _SettingScreenState extends State<SettingScreen> {
 
     var checkimg = userData.avatar.isNotEmpty ? true : false;
     return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(10.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Column(
+        padding: const EdgeInsets.all(8.0),
+        child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(10.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    checkimg
-                        ? Container(
-                            padding:
-                                const EdgeInsets.only(top: 8.0, bottom: 15.0),
-                            child: CustomizeAvatar(
-                              heigth: 80,
-                              width: 80,
-                              image: userData.avatar,
-                            ))
-                        : Padding(
-                            padding:
-                                const EdgeInsets.only(top: 8.0, bottom: 15.0),
-                            child: CustomizeAvatar(
-                              heigth: 80,
-                              width: 80,
-                              image:
-                                  'https://cdn-icons-png.flaticon.com/512/3607/3607444.png',
-                            ),
-                          ),
-                    info(
-                        value1: AppString.textName,
-                        widget: Text(
-                          userData.fullname,
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        )),
-                    info(
-                        value1: AppString.textDepartment,
-                        widget: Wrap(children: [Text(value)])),
-                    info(value1: AppString.textAccountType, widget: Text(name)),
-                    info(
-                        value1: AppString.textRoles,
-                        widget: Text('${user.roles.nameRoles.name}')),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment
-                              .start, // Đặt crossAxisAlignment thành CrossAxisAlignment.start
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: SizeExtension.sizeBox(260),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                                  const Expanded(
-                                    child: Text(
-                                      "Extension",
-                                      style: TextStyle(
-                                          fontWeight: FontWeight.w500),
-                                    ),
-                                    flex: 2,
-                                  ),
-                                  Expanded(
-                                    child: Text(
-                                      // checkRegister
-                                      //     ? '${userData.extension}'
-                                      //     : "Unkown",
-                                      userExtension!.isEmpty
-                                          ? "Unknown"
-                                          : "$userExtension",
-                                      style: const TextStyle(fontSize: 15),
-                                    ),
-                                    flex: 2,
-                                  )
-                                ],
+                    Column(children: [
+                      checkimg
+                          ? Container(
+                              padding:
+                                  const EdgeInsets.only(top: 8.0, bottom: 15.0),
+                              child: CustomizeAvatar(
+                                heigth: 80,
+                                width: 80,
+                                image: userData.avatar,
+                              ))
+                          : Padding(
+                              padding:
+                                  const EdgeInsets.only(top: 8.0, bottom: 15.0),
+                              child: CustomizeAvatar(
+                                heigth: 80,
+                                width: 80,
+                                image:
+                                    'https://cdn-icons-png.flaticon.com/512/3607/3607444.png',
                               ),
                             ),
-                            const SizedBox(
-                              height: 5,
-                            ),
-                            Text(
-                              checkRegister ? "Online" : "Offline",
-                              style: const TextStyle(
-                                  fontSize: 12, color: Colors.grey),
-                            ),
-                          ],
-                        ),
-                        Column(
+                      info(
+                          value1: translation(context).namest,
+                          widget: Text(
+                            userData.fullname,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          )),
+                      info(
+                          value1: translation(context).departmentst,
+                          widget: Wrap(children: [Text(value)])),
+                      info(
+                          value1: translation(context).accountTypest,
+                          widget: Text(name)),
+                      info(
+                          value1: translation(context).rolesst,
+                          widget: Text('${user.roles.nameRoles.name}')),
+                      Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Switch(
-                              value: checkRegister,
-                              onChanged: (value) {
-                                checkRegister = value;
-                                handleEvent();
+                            Column(
+                                crossAxisAlignment: CrossAxisAlignment
+                                    .start, // Đặt crossAxisAlignment thành CrossAxisAlignment.start
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  SizedBox(
+                                      width: SizeExtension.sizeBox(260),
+                                      child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.start,
+                                          children: [
+                                            Expanded(
+                                                child: Text(
+                                                  translation(context)
+                                                      .extensionst,
+                                                  style: const TextStyle(
+                                                      fontWeight:
+                                                          FontWeight.w500),
+                                                ),
+                                                flex: 2),
+                                            Expanded(
+                                                child: Text(
+                                                    // checkRegister
+                                                    //     ? '${userData.extension}'
+                                                    //     : "Unkown",
+                                                    userExtension!.isEmpty
+                                                        ? "Unknown"
+                                                        : "$userExtension",
+                                                    style: const TextStyle(
+                                                        fontSize: 15)),
+                                                flex: 2)
+                                          ])),
+                                  const SizedBox(height: 5.0),
+                                  Text(
+                                      checkRegister
+                                          ? translation(context).onlinest
+                                          : translation(context).offlinest,
+                                      style: const TextStyle(
+                                          fontSize: 12, color: Colors.grey))
+                                ]),
+                            Column(children: [
+                              Switch(
+                                  value: checkRegister,
+                                  onChanged: (value) {
+                                    checkRegister = value;
+                                    handleEvent();
+                                  },
+                                  inactiveTrackColor: checkRegister
+                                      ? Colors.green
+                                      : Colors.grey,
+                                  activeTrackColor: checkRegister
+                                      ? Colors.green
+                                      : Colors.grey,
+                                  activeColor: checkRegister
+                                      ? Colors.white
+                                      : Colors.white)
+                            ])
+                          ])
+                    ]),
+                    const Divider(thickness: 1.5),
+                    const SizedBox(height: 20.0),
+                    Container(
+                      alignment: Alignment.centerRight,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          InkWell(
+                            borderRadius:
+                                const BorderRadius.all(Radius.circular(5.0)),
+                            child: buildTextPassword(
+                                data: translation(context).changepass),
+                            onTap: () {
+                              Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => BlocProvider(
+                                      create: (context) =>
+                                          SettingCubit(SettingRepo()),
+                                      child: const ChangePasswordScreen(),
+                                    ),
+                                  ));
+                            },
+                          ),
+                          InkWell(
+                            borderRadius:
+                                const BorderRadius.all(Radius.circular(5.0)),
+                            onTap: () => {
+                              Navigator.of(context).push(CupertinoPageRoute(
+                                builder: (_) => const SettingsScreenDetail(),
+                              )),
+                            },
+                            child: buildTextPassword(
+                                data: translation(context).advanced_setting),
+                          ),
+                          ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                shape: const StadiumBorder(),
+                                primary: kGreenColor,
+                              ),
+                              onPressed: () async {
+                                await removeToken();
                               },
-                              inactiveTrackColor:
-                                  checkRegister ? Colors.green : Colors.grey,
-                              activeTrackColor:
-                                  checkRegister ? Colors.green : Colors.grey,
-                              activeColor:
-                                  checkRegister ? Colors.white : Colors.white,
-                            )
-                          ],
-                        ),
-                      ],
+                              child: Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 5),
+                                child: Text(
+                                  translation(context).logout,
+                                  style: const TextStyle(
+                                      color: kWhiteColor,
+                                      fontWeight: FontWeight.w500),
+                                ),
+                              )),
+                        ],
+                      ),
                     ),
                   ],
                 ),
-                const Divider(
-                  thickness: 1.5,
-                ),
-                const SizedBox(
-                  height: 20.0,
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(top: 0, bottom: 10),
-                  child: GestureDetector(
-                      onTap: () => {
-                            Navigator.of(context).push(MaterialPageRoute(
-                              builder: (_) => const SettingsScreenDetail(),
-                            )),
-                          },
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment
-                            .start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Text(
-                            'Advanced ',
-                            style: TextStyle(fontSize: 15),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.only(top: 5),
-                            child: const Text(
-                              'Advanced Settings',
-                              style: TextStyle(fontSize: 12, color:  Colors.grey),
-                            ),
-                          )
-                        ],
-                      )),
-                ),
-                Container(
-                  alignment: Alignment.topRight,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      GestureDetector(
-                        child: buildTextPassword(
-                            data: AppString.btnChangePassword),
-                        onTap: () {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => BlocProvider(
-                                  create: (context) =>
-                                      SettingCubit(SettingRepo()),
-                                  child: const ChangePasswordScreen(),
-                                ),
-                              ));
-                        },
+              ),
+              Expanded(child: Container()),
+              Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Column(children: [
+                    Align(
+                      alignment: Alignment.topLeft,
+                      child: Text(
+                        'MiDesk',
+                        style: TextStyle(
+                            fontSize: textHeader,
+                            color: kGreenColor,
+                            fontWeight: FontWeight.bold),
                       ),
-                      ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            shape: const StadiumBorder(),
-                            primary: kGreenColor,
-                          ),
-                          onPressed: () async {
-                            await removeToken();
-                          },
-                          child: const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 5),
-                            child: Text(
-                              AppString.btnLogout,
-                              style: TextStyle(
-                                  color: kWhiteColor,
-                                  fontWeight: FontWeight.w500),
-                            ),
-                          )),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Expanded(child: Container()),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Column(
-              children: [
-                Align(
-                  alignment: Alignment.topLeft,
-                  child: Text(
-                    'MiDesk',
-                    style: TextStyle(
-                        fontSize: textHeader,
-                        color: kGreenColor,
-                        fontWeight: FontWeight.bold),
-                  ),
-                ),
-                const Align(
-                  alignment: Alignment.topLeft,
-                  child: Text(
-                    AppString.textPowerby,
-                    textAlign: TextAlign.start,
-                    style: TextStyle(color: k9E9E9E),
-                  ),
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    RichText(
-                        text: TextSpan(children: <TextSpan>[
-                      const TextSpan(
-                          text: AppString.textVersion,
-                          style: TextStyle(color: kBlackColor)),
-                      TextSpan(
-                          text: "$version",
-                          style: const TextStyle(color: kBlackColor))
-                    ])),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.only(bottom: 8.0),
+                      alignment: Alignment.topLeft,
+                      child: Text(
+                        translation(context).poweredBy,
+                        textAlign: TextAlign.start,
+                        style: const TextStyle(color: k9E9E9E),
+                      ),
+                    ),
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        TextButton(
-                            onPressed: () {
-                              _handleURLButtonPress(
-                                  context,
-                                  AppString.urlTextPrivacy,
-                                  AppString.textPrivacy);
-                            },
-                            child: const Text(
-                              AppString.textPrivacy,
-                              style: TextStyle(
-                                  fontWeight: FontWeight.normal,
-                                  color: kBlueColor,
-                                  fontSize: 12,
-                                  decoration: TextDecoration.underline),
-                            )),
-                        const Text('|'),
-                        TextButton(
-                            onPressed: () {
-                              _handleURLButtonPress(context,
-                                  AppString.urlTextTerms, AppString.textTerms);
-                            },
-                            child: const Text(
-                              AppString.textTerms,
-                              style: TextStyle(
-                                  fontWeight: FontWeight.normal,
-                                  color: kBlueColor,
-                                  fontSize: 12,
-                                  decoration: TextDecoration.underline),
-                            ))
-                      ],
-                    )
-                  ],
-                )
-              ],
-            ),
-          )
-        ],
-      ),
-    );
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          RichText(
+                              text: TextSpan(children: <TextSpan>[
+                            TextSpan(
+                                text: translation(context).version,
+                                style: TextStyle(color: kBlackColor)),
+                            TextSpan(
+                                text: "$version",
+                                style: const TextStyle(color: kBlackColor))
+                          ])),
+                          Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                GestureDetector(
+                                    onTap: () {
+                                      _handleURLButtonPress(
+                                          context,
+                                          AppString.urlTextPrivacy,
+                                          AppString.textPrivacy);
+                                    },
+                                    child: Text(
+                                      translation(context).privacy,
+                                      style: const TextStyle(
+                                          fontWeight: FontWeight.normal,
+                                          color: kBlueColor,
+                                          fontSize: 12,
+                                          decoration: TextDecoration.underline),
+                                    )),
+                                const Text(' | '),
+                                GestureDetector(
+                                    onTap: () {
+                                      _handleURLButtonPress(
+                                          context,
+                                          AppString.urlTextTerms,
+                                          AppString.textTerms);
+                                    },
+                                    child: SizedBox(
+                                      child: Text(translation(context).terms,
+                                          style: const TextStyle(
+                                              fontWeight: FontWeight.normal,
+                                              color: kBlueColor,
+                                              fontSize: 12,
+                                              decoration:
+                                                  TextDecoration.underline)),
+                                    ))
+                              ])
+                        ])
+                  ]))
+            ]));
   }
 
   void _handleURLButtonPress(BuildContext context, String url, String title) {
@@ -555,7 +533,7 @@ class _SettingScreenState extends State<SettingScreen> {
 
   Widget buildTextPassword({required String data}) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10.0),
+      padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: Text(
         data.toString(),
         style: const TextStyle(

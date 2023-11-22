@@ -21,7 +21,6 @@ class ChangePasswordScreen extends StatelessWidget {
           color: Colors.white,
         ),
         title: const Text("Settings"),
-        backgroundColor: kThemeApp,
         centerTitle: true,
         elevation: 0,
       ),

@@ -25,7 +25,6 @@ class LoadingShimmer {
     return Scaffold(
       appBar: typeScr == typeScreen.fromChat
           ? AppBar(
-              backgroundColor: kThemeApp,
               title: const Text(
                 AppString.textLoading,
                 style: TextStyle(fontSize: 15.0, color: kWhiteColor),
