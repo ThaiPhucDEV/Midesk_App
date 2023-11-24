@@ -25,7 +25,7 @@ class Contact {
   final List<TagsContact> getAllTag;
   final int dateCreate;
   final String createByUpdate;
-
+  static List<String> mapp = ['data1', 'data2', 'data3'];
 //ham rong
   const Contact.empty(
       {this.firstname = '',

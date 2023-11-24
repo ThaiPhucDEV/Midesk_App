@@ -128,8 +128,7 @@ class ChatPageChild extends State<ChatPage> {
       String timeCreate = DateTime.now().millisecondsSinceEpoch.toString();
       if (state.status == Status.loading) {
         return Scaffold(
-            appBar: AppBar(
-              backgroundColor: kThemeApp,
+            appBar: AppBar( 
               title: const Text(
                 AppString.textLoading,
                 style: TextStyle(fontSize: 15.0, color: kWhiteColor),
@@ -425,8 +424,7 @@ class ChatPageChild extends State<ChatPage> {
   AppBar buildAppBar(BuildContext context, ChatsPageState state) {
     print('[CHAT PAGE]  ${widget.chats.toString()}');
     return AppBar(
-      elevation: 0,
-      backgroundColor: kThemeApp,
+      elevation: 0, 
       automaticallyImplyLeading: false,
       leading: IconButton(
         icon: const Icon(

@@ -6,6 +6,7 @@ import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/theme/image.dart';
+import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/date_common.dart';
 
 class ChatCard extends StatelessWidget {
@@ -128,9 +129,8 @@ class ChatCard extends StatelessWidget {
                                                   chats.datecreate))
                                       : Text(
                                           style: const TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 12.0,
-                                          ),
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 12.0),
                                           DateCommon
                                               .getVerboseDateTimeRepresentation(
                                                   chats.datecreate))))),
@@ -144,19 +144,17 @@ class ChatCard extends StatelessWidget {
                                     color: Colors.redAccent,
                                     borderRadius: BorderRadius.all(
                                         Radius.circular(12.0))),
-                                child: Align(
-                                    child: Text(
-                                        chats.countNew
-                                            .toString(), //chats.countNew.toString()
-                                        style: const TextStyle(
+                                child: const Align(
+                                    child: Text(AppString.textNew,
+                                        // chats.countNew
+                                        // .toString(), //chats.countNew.toString()
+                                        style: TextStyle(
                                             color: kWhiteColor,
-                                            fontSize: 8))))),
+                                            fontSize: 8.0)))))
                     ]))
               ]),
               Row(children: [
-                const Expanded(
-                  child: SizedBox(),
-                ),
+                const Expanded(child: SizedBox()),
                 Expanded(
                     flex: 2,
                     child: SizedBox(
@@ -237,11 +235,8 @@ class ChatCard extends StatelessWidget {
 
   Widget _icons(String? channel) {
     if (channel == "facebook") {
-      return const Icon(
-        Icons.facebook,
-        color: Color.fromARGB(255, 4, 73, 129),
-        size: 18.0,
-      );
+      return const Icon(Icons.facebook,
+          color: Color.fromARGB(255, 4, 73, 129), size: 18.0);
     } else if (channel == "zalo") {
       return Image.asset(iconZalo);
     } else if (channel == "chat") {
@@ -249,11 +244,8 @@ class ChatCard extends StatelessWidget {
     } else if (channel == "youtube") {
       return SvgPicture.asset('assets/icon/youtube.svg');
     } else {
-      return const Icon(
-        Icons.forum,
-        color: Color.fromARGB(255, 9, 128, 39),
-        size: 18.0,
-      );
+      return const Icon(Icons.forum,
+          color: Color.fromARGB(255, 9, 128, 39), size: 18.0);
     }
   }
 }
@@ -301,10 +293,9 @@ class PreviewCardImage extends StatelessWidget {
                 borderRadius: BorderRadius.circular(25),
                 color: Colors.white,
                 image: DecorationImage(
-                  image: errorImage ??
-                      const AssetImage('assets/images/userunknow.png'),
-                  fit: BoxFit.fill,
-                ))));
+                    image: errorImage ??
+                        const AssetImage('assets/images/userunknow.png'),
+                    fit: BoxFit.fill))));
   }
 }
 

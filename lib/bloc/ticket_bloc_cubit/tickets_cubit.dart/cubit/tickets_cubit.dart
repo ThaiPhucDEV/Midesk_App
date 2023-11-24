@@ -12,6 +12,7 @@ import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:tiengviet/tiengviet.dart';
 
+import '../../../../lang/l10n/language_constant.dart';
 import '../../../../model/home/ticket/ticket/tags.dart';
 import '../../../../model/user/User.dart';
 import '../../../../network/app_exception.dart';
@@ -152,7 +153,7 @@ class TicketsCubit extends Cubit<TicketsState> {
             .then((value) {
           fetchTicketsDetail('$idTicket');
         });
-        emit(state.copyWith(status: StateStatus.updateFromSocket));
+        emit(state.copyWith(status: StateStatus.notifiSocket));
         // }
       },
     );

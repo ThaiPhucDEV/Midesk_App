@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 
 class DateCommon {
   static String getVerboseDateTimeRepresentation(int timestamp) {

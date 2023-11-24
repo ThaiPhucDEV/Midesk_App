@@ -6,6 +6,7 @@ import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/bloc/chat_bloc/chat_state.dart';
 import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/screen/chat/components/chat_card.dart';
@@ -57,22 +58,19 @@ class _ScreenLiveChatState extends State<ScreenLiveChat> {
         itemBuilder: (context, index) {
           if (index == state.chats.length) {
             return Container(
-              color: Colors.white,
-              child: Align(
-                  alignment: Alignment.center,
-                  child: (state.canLoadmore == true)
-                      ? Container(
-                          margin: const EdgeInsets.symmetric(vertical: 15.0),
-                          child: const CircularProgressIndicator(
-                            color: kThemeApp,
-                          ),
-                        )
-                      : const Text(
-                          'No chat to load!',
-                          style:
-                              TextStyle(fontSize: 14.0, color: Colors.black54),
-                        )),
-            );
+                color: Colors.white,
+                child: Align(
+                    alignment: Alignment.center,
+                    child: (state.canLoadmore == true)
+                        ? Container(
+                            margin: const EdgeInsets.symmetric(vertical: 15.0),
+                            child: const CircularProgressIndicator(
+                              color: kThemeApp,
+                            ),
+                          )
+                        : Text(translation(context).noChatLoad,
+                            style: const TextStyle(
+                                fontSize: 14.0, color: Colors.black54))));
           }
           return Padding(
             padding: const EdgeInsets.only(top: 0.0),

@@ -28,7 +28,6 @@ class _ScreenWebViewState extends State<ScreenWebView> {
               Navigator.pop(context);
             },
           ),
-          backgroundColor: kAppBar,
           centerTitle: true,
           title: Text(
             widget.title,

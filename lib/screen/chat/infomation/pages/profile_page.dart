@@ -35,7 +35,6 @@ class _ProfilePageState extends State<ProfilePage> {
         length: 3,
         child: Scaffold(
           appBar: AppBar(
-              backgroundColor: kAppBar,
               title: const Text('Contact Info'),
               bottom: const TabBar(
                 labelColor: Colors.white,

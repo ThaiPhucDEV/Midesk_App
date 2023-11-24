@@ -58,7 +58,6 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
             title: Text(AppString.textNewcontact,
                 style: TextStyle(
                     fontSize: textMedium, fontWeight: FontWeight.bold)),
-            backgroundColor: kAppBar,
             actions: [
               IconButton(
                   onPressed: () {

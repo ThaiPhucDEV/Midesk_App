@@ -6,6 +6,7 @@ import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/components/text_customize.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
@@ -15,8 +16,10 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dar
 import 'package:midesk/screen/navigation/router.dart';
 import '../../../../bloc/contact_bloc/cubit/contact_cubit.dart';
 import '../../../../libs/debounce.dart';
+import '../../../../main.dart';
 import '../../../../utils/app_string.dart';
 import '../../../../utils/preference_utils.dart';
+import '../../../chat/chat_screen.dart';
 import '../../../navigation/Argument/agrument.dart';
 
 class ContactScreen extends StatefulWidget {
@@ -45,7 +48,8 @@ class _ContactScreenState extends State<ContactScreen> {
 
   var _debounce = Debouncer();
   Icon actionIcon = const Icon(Icons.search, color: Colors.white);
-  Widget appBarTitle = const Text(AppString.textContact);
+  Widget appBarTitle =
+      Text(locateCurrent == 'vi' ? "Liên hệ" : AppString.textContact);
   void onSearch() {
     print('get search from keyword: ${_controller.text}');
     _cubit.searchContactsCubit(data: _controller.text);
@@ -72,11 +76,9 @@ class _ContactScreenState extends State<ContactScreen> {
   @override
   Widget build(BuildContext context) {
     SizeExtension().init(context);
-
     return Scaffold(
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: kAppBar,
         title: appBarTitle,
         centerTitle: true,
         leadingWidth: 54,
@@ -101,7 +103,7 @@ class _ContactScreenState extends State<ContactScreen> {
                           },
                           color: Colors.white,
                         ),
-                        hintText: "Search...",
+                        hintText: translation(context).search,
                         contentPadding: EdgeInsets.fromLTRB(0, 15.0, 0, 0),
                         hintStyle: const TextStyle(color: Colors.white),
                         enabledBorder: const UnderlineInputBorder(
@@ -114,7 +116,7 @@ class _ContactScreenState extends State<ContactScreen> {
                     );
                   } else {
                     actionIcon = const Icon(Icons.search);
-                    appBarTitle = const Text(AppString.textContact);
+                    appBarTitle = Text(translation(context).contact);
                     _controller.text = "";
                     _cubit.fetchContacts();
                     widget.scrollController?.animateTo(0,

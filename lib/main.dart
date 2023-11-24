@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:intl/intl.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/auth_bloc/auth_state.dart';
@@ -16,7 +18,6 @@ import 'package:midesk/bloc/setting_bloc/cubit/setting_cubit.dart';
 import 'package:midesk/bloc/showhide_cubit/showhidebottom_cubit.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/core/observe.dart';
-import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/respository/nofitication_repository.dart';
@@ -45,6 +46,7 @@ import 'bloc/close_chat/close_chat_cubit.dart';
 import 'bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import 'lang/l10n/language_constant.dart';
 import 'libs/dart_sip/src/mifone_helper.dart';
 import 'model/home/contacts/contact.dart';
 import 'network/rest_api.dart';
@@ -56,6 +58,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   print("Handling a background message: $message");
 }
 
+String locateCurrent = '';
 Future main() async {
   debugPaintSizeEnabled = false;
   WidgetsFlutterBinding.ensureInitialized();
@@ -110,7 +113,7 @@ class _MyAppState extends State<MyApp> {
   final socketChat = SocketChat();
   final socketTicket = SocketTicket();
 
-  Locale? _locale;
+  late Locale _locale;
 
   ScrollController scrollController = ScrollController();
   final RouteObserver<PageRoute> routeObserver = RouteObserver<PageRoute>();
@@ -118,12 +121,14 @@ class _MyAppState extends State<MyApp> {
   setLocale(Locale locale) {
     setState(() {
       _locale = locale;
+      locateCurrent = locale.languageCode;
     });
   }
 
   @override
   void didChangeDependencies() {
     getLocale().then((locale) => {setLocale(locale)});
+
     super.didChangeDependencies();
   }
 
@@ -185,6 +190,9 @@ class _MyAppState extends State<MyApp> {
             debugShowCheckedModeBanner: false,
             navigatorKey: locator<NavigationService>().navigatorKey,
             theme: ThemeData(
+              appBarTheme: AppBarTheme(
+                color: kThemeApp, // Màu chủ đề cho AppBar
+              ),
               fontFamily: 'Rubik',
               primarySwatch: Colors.blueGrey,
             ),

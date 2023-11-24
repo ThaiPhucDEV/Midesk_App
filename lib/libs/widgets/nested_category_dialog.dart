@@ -6,6 +6,7 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/close_chat/close_chat_cubit.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/debounce.dart';
 import 'package:midesk/utils/app_string.dart';
 import '../../components/text_customize.dart';
@@ -58,19 +59,16 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (check == true)
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                SizedBox(),
-                Text(
-                  'Suggest',
-                  style: TextStyleCustom.dynamicLightTextStyle(
-                      fontStyle: FontStyle.italic,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w400),
-                ),
-              ],
-            ),
+            Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+              SizedBox(),
+              Text(
+                translation(context).suggest,
+                style: TextStyleCustom.dynamicLightTextStyle(
+                    fontStyle: FontStyle.italic,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w400),
+              )
+            ]),
           Expanded(
             child: ListView.builder(
               itemCount: menuItems.length,
@@ -185,21 +183,17 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
             ),
             child: Column(
               children: [
-                const Padding(
-                  padding: EdgeInsets.all(10.0),
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(0, 10, 0, 0),
-                    child: Text(
-                      AppString.textCategory,
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20.0),
+                    padding: const EdgeInsets.all(10.0),
+                    child: Padding(
+                        padding: EdgeInsets.fromLTRB(0, 10, 0, 0),
+                        child: Text(translation(context).category,
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            )))),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
                   child: TextFormField(
                     onSaved: (data) {},
                     onChanged: (value) {
@@ -214,7 +208,7 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                     },
                     controller: controller,
                     decoration: InputDecoration(
-                        hintText: AppString.textSearch,
+                        hintText: translation(context).search,
                         hintStyle: const TextStyle(color: kCFCFCF),
                         suffixIcon: IconButton(
                           icon: const Icon(Icons.search),
@@ -227,9 +221,9 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                 if (check == true)
                   Container(
                     alignment: Alignment.center,
-                    padding: const EdgeInsets.only(top: 10.0),
+                    padding: EdgeInsets.only(top: 10.0),
                     child: Text(
-                      AppString.textSearchFailNameContact,
+                      translation(context).textSearchFailNameContact,
                       style: TextStyleCustom.dynamicLightTextStyle(
                           fontStyle: FontStyle.italic,
                           fontSize: 13,

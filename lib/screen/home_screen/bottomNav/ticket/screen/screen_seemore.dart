@@ -61,7 +61,6 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
     return Scaffold(
         appBar: AppBar(
           elevation: 0,
-          backgroundColor: kAppBar,
           leading: IconButton(
             icon: const Icon(Icons.keyboard_backspace_rounded,
                 color: kWhiteColor),

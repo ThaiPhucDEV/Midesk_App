@@ -23,54 +23,38 @@ class ItemContact extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-          horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.55),
-      child: Container(
+        padding: const EdgeInsets.symmetric(
+            horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.55),
         child: Column(children: [
-          Row(
-            children: [
-              Expanded(
+          Row(children: [
+            Expanded(
                 flex: 1,
                 child: CircleAvatar(
-                  child: ClipOval(
-                    child: Image.asset(
-                      'assets/images/userunknow.png',
-                    ),
-                  ),
-                ),
-              ),
-              Expanded(
+                    child: ClipOval(
+                        child: Image.asset('assets/images/userunknow.png')))),
+            Expanded(
                 flex: 5,
                 child: Container(
-                  padding: const EdgeInsets.only(left: 10.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        name,
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                        maxLines: 1,
-                      ),
-                      Text(
-                        email,
-                        style: TextStyle(color: Colors.grey, fontSize: 13.0),
-                        maxLines: 1,
-                      ),
-                      Text(
-                        phone,
-                        style: TextStyle(color: Colors.grey, fontSize: 13.0),
-                        maxLines: 1,
-                      )
-                    ],
-                  ),
-                ),
-              ),
-              Text(DateCommon.formatTime(date),
-                  style: const TextStyle(color: Colors.grey)),
-            ],
-          )
-        ]),
-      ),
-    );
+                    padding: const EdgeInsets.only(left: 10.0),
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(name,
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.bold),
+                              maxLines: 1),
+                          Text(email,
+                              style: const TextStyle(
+                                  color: Colors.grey, fontSize: 13.0),
+                              maxLines: 1),
+                          Text(phone,
+                              style: const TextStyle(
+                                  color: Colors.grey, fontSize: 13.0),
+                              maxLines: 1)
+                        ]))),
+            Text(DateCommon.formatTime(date),
+                style: const TextStyle(color: Colors.grey))
+          ])
+        ]));
   }
 }

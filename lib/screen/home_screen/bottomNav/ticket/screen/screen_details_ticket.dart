@@ -153,7 +153,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     return Scaffold(
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: kAppBar,
         leading: IconButton(
           icon: const Icon(Icons.keyboard_backspace_rounded),
           onPressed: () {
@@ -209,7 +208,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   title: const Text("Loading...",
                       style: TextStyle(fontSize: 15.0, color: kWhiteColor)),
                   centerTitle: true,
-                  backgroundColor: kThemeApp,
                 ),
                 body: LoadingShimmer.loadingShimmer(
                     type: TypeLoading.tickdetail));
@@ -282,7 +280,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           Scaffold(
               appBar: AppBar(
                 elevation: 0,
-                backgroundColor: kAppBar,
                 leading: IconButton(
                   icon: const Icon(
                     Icons.keyboard_backspace_rounded,
@@ -423,84 +420,75 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                               style: TextStyle(color: kBlackColor, overflow: TextOverflow.ellipsis, fontSize: textMedium))
                                                                         ]))),
                                                                     GestureDetector(
-                                                                      onTap:checkDelete?
-                                                                          () async {
-                                                                        if (!(MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-                                                                            MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.NONE") ||
-                                                                            MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.UNREGISTERED"))) {
-                                                                          if (state
-                                                                              .ticket
-                                                                              .requesterInfo
-                                                                              .phone
-                                                                              .isEmpty) {
-                                                                            // ignore: use_build_context_synchronously
-                                                                            showDialog(
-                                                                                builder: (context) {
-                                                                                  txtSewPhoneController.text = '';
-                                                                                  return Dialog(
-                                                                                    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(10.0))),
-                                                                                    child: Container(
-                                                                                        padding: const EdgeInsets.fromLTRB(25, 20, 25, 10),
-                                                                                        child: Form(
-                                                                                          key: _formKey2,
-                                                                                          child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                                                                            Text('Add Phone Number', style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 16)),
-                                                                                            const SizedBox(height: 20),
-                                                                                            TextFormField(
-                                                                                              keyboardType: TextInputType.number,
-                                                                                              validator: (value) {
-                                                                                                bool hasNonNumeric = containsNonNumeric(value ?? "");
-                                                                                                if (hasNonNumeric == true) {
-                                                                                                  return 'Phone number cannot contain \ncharacters';
-                                                                                                } else if (value!.length < 8 || value.length > 15) {
-                                                                                                  return 'Phone must be more than 8 characters \nand less than 15 characters';
-                                                                                                }
-                                                                                              },
-                                                                                              controller: txtSewPhoneController,
-                                                                                              decoration: const InputDecoration(
-                                                                                                isDense: true,
-                                                                                                label: Text("Phone"),
-                                                                                                border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(15))),
-                                                                                              ),
-                                                                                            ),
-                                                                                            Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                                                                                              TextButton(
-                                                                                                child: const Text('OK'),
-                                                                                                onPressed: () {
-                                                                                                  if (_formKey2.currentState!.validate()) {
-                                                                                                    _cubit.createPhoneContact(txtSewPhoneController.text, state.ticket.requester).then((value) {
-                                                                                                      // _cubit.changeStatePhone(txtSewPhoneController.text);
-                                                                                                      Navigator.pop(context);
-                                                                                                      // ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Create phone successfully'), behavior: SnackBarBehavior.floating, backgroundColor: Colors.green));
-                                                                                                    });
-                                                                                                    // Navigator.pop(context);
-                                                                                                    // Navigator.pop(context);
-                                                                                                  }
-                                                                                                },
-                                                                                              ),
-                                                                                              TextButton(
-                                                                                                child: const Text('CANCEL'),
-                                                                                                onPressed: () {
-                                                                                                  Navigator.pop(context);
-                                                                                                },
-                                                                                              )
-                                                                                            ])
-                                                                                          ]),
-                                                                                        )),
-                                                                                  );
-                                                                                },
-                                                                                context: context);
-                                                                          } else {
-                                                                            customSnackBar(context,
-                                                                                state.ticket.requesterInfo.phone);
-                                                                          }
-                                                                        } else {
-                                                                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                                                                              content: Text(AppString.checkCallRegisterFailed),
-                                                                              behavior: SnackBarBehavior.floating,
-                                                                              backgroundColor: Colors.red));
-                                                                        }
-                                                                      }:null,
+                                                                      onTap: checkDelete
+                                                                          ? () async {
+                                                                              if (!(MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.REGISTRATION_FAILED") || MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.NONE") || MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.UNREGISTERED"))) {
+                                                                                if (state.ticket.requesterInfo.phone.isEmpty) {
+                                                                                  // ignore: use_build_context_synchronously
+                                                                                  showDialog(
+                                                                                      builder: (context) {
+                                                                                        txtSewPhoneController.text = '';
+                                                                                        return Dialog(
+                                                                                          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(10.0))),
+                                                                                          child: Container(
+                                                                                              padding: const EdgeInsets.fromLTRB(25, 20, 25, 10),
+                                                                                              child: Form(
+                                                                                                key: _formKey2,
+                                                                                                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                                                                                  Text('Add Phone Number', style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 16)),
+                                                                                                  const SizedBox(height: 20),
+                                                                                                  TextFormField(
+                                                                                                    keyboardType: TextInputType.number,
+                                                                                                    validator: (value) {
+                                                                                                      bool hasNonNumeric = containsNonNumeric(value ?? "");
+                                                                                                      if (hasNonNumeric == true) {
+                                                                                                        return 'Phone number cannot contain \ncharacters';
+                                                                                                      } else if (value!.length < 8 || value.length > 15) {
+                                                                                                        return 'Phone must be more than 8 characters \nand less than 15 characters';
+                                                                                                      }
+                                                                                                    },
+                                                                                                    controller: txtSewPhoneController,
+                                                                                                    decoration: const InputDecoration(
+                                                                                                      isDense: true,
+                                                                                                      label: Text("Phone"),
+                                                                                                      border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(15))),
+                                                                                                    ),
+                                                                                                  ),
+                                                                                                  Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                                                                                                    TextButton(
+                                                                                                      child: const Text('OK'),
+                                                                                                      onPressed: () {
+                                                                                                        if (_formKey2.currentState!.validate()) {
+                                                                                                          _cubit.createPhoneContact(txtSewPhoneController.text, state.ticket.requester).then((value) {
+                                                                                                            // _cubit.changeStatePhone(txtSewPhoneController.text);
+                                                                                                            Navigator.pop(context);
+                                                                                                            // ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Create phone successfully'), behavior: SnackBarBehavior.floating, backgroundColor: Colors.green));
+                                                                                                          });
+                                                                                                          // Navigator.pop(context);
+                                                                                                          // Navigator.pop(context);
+                                                                                                        }
+                                                                                                      },
+                                                                                                    ),
+                                                                                                    TextButton(
+                                                                                                      child: const Text('CANCEL'),
+                                                                                                      onPressed: () {
+                                                                                                        Navigator.pop(context);
+                                                                                                      },
+                                                                                                    )
+                                                                                                  ])
+                                                                                                ]),
+                                                                                              )),
+                                                                                        );
+                                                                                      },
+                                                                                      context: context);
+                                                                                } else {
+                                                                                  customSnackBar(context, state.ticket.requesterInfo.phone);
+                                                                                }
+                                                                              } else {
+                                                                                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppString.checkCallRegisterFailed), behavior: SnackBarBehavior.floating, backgroundColor: Colors.red));
+                                                                              }
+                                                                            }
+                                                                          : null,
                                                                       child: state.ticket.requesterInfo.phone.isEmpty &&
                                                                               state.ticket.requesterType ==
                                                                                   'agent'
