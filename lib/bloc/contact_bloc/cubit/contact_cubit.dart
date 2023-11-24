@@ -41,16 +41,17 @@ class ContactsCubit extends Cubit<ContactsState> {
   }
 
   getApiDropdown() {
-    List<FieldZNS> dtt = [];
+    List<FieldZNS> dataInput = [];
     // List<String> values = [];
     // List<FieldZNS> dtt = [];
     // values = List.from(
     //     (drops['data']['data2'] as List).map((item) => item['title']));
-    dtt = (drops['data']['data2'] as List)
+    dataInput = (drops['data']['data2'] as List)
         .map((e) => FieldZNS.fromJson(e))
         .toList();
-    emit(state.copyWith(status: StateStatusContact.success, textFields: dtt));
-    Future.delayed(Duration(seconds: 1), () {
+    emit(state.copyWith(
+        status: StateStatusContact.success, textFields: dataInput));
+    Future.delayed(const Duration(seconds: 1), () {
       emit(state.copyWith(
           status: StateStatusContact.success, textf: state.textFields.first));
     });
@@ -62,27 +63,28 @@ class ContactsCubit extends Cubit<ContactsState> {
         {
           "title": "Đánh giá sau khi hỗ trợ",
           "fields": [
-            {"label": "ABCDE label1", "hint": "hint ABCDE1"},
-          ],
+            {"label": "custome_id", "hint": "custome_id"},
+            {"label": "company_id", "hint": "company_id"}
+          ]
         },
         {
-          "title": "Đánh 2",
+          "title": "Thông báo khóa ",
           "fields": [
-            {"label": "ABCDE label6", "hint": "hint ABCDE6"},
-            {"label": "ABCDE label4", "hint": "hint ABCDE4"},
-            {"label": "ABCDE label5", "hint": "hint ABCDE5"}
-          ],
+            {"label": "onwer_id", "hint": "onwer_id"},
+            {"label": "ABCDE label4", "hint": "order_code"},
+            {"label": "ABCDE label5", "hint": "product_id"}
+          ]
         },
         {
-          "title": "Đánh giá1",
+          "title": "Thông báo mở dịch vụ",
           "fields": [
-            {"label": "ABCDE label11", "hint": "hint ABCDE11"},
-            {"label": "ABCDE label22", "hint": "hint ABCDE22"},
-            {"label": "ABCDE label33", "hint": "hint ABCDE33"},
-            {"label": "ABCDE label2", "hint": "hint ABCDE2"},
-            {"label": "ABCDE label3", "hint": "hint ABCDE3"}
-          ],
-        },
+            {"label": "ABCDE label11", "hint": "date"},
+            {"label": "ABCDE label22", "hint": "late_name"},
+            {"label": "ABCDE label33", "hint": "full_name"},
+            {"label": "ABCDE label2", "hint": "cost"},
+            {"label": "ABCDE label3", "hint": "code"}
+          ]
+        }
       ]
     }
   };
@@ -119,35 +121,6 @@ class ContactsCubit extends Cubit<ContactsState> {
     var data = await contactsRepo.getGroup();
     print('data from group $data');
     emit(state.copyWith(group: data, status: StateStatusContact.success));
-  }
-
-  Map<String, String> mapData = {};
-  // List<FieldZNS> ds = [
-  //   FieldZNS(key: 'date', values: ''),
-  //   FieldZNS(key: 'company_name', values: ''),
-  //   FieldZNS(key: 'last_name', values: '')
-  // ];
-  // List<FieldZNS> ds3 = [
-  //   FieldZNS(key: 'order_code', values: ''),
-  //   FieldZNS(key: 'point', values: ''),
-  //   FieldZNS(key: 'status', values: ''),
-  //   FieldZNS(key: 'cost', values: '')
-  // ];
-  // List<FieldZNS> ds2 = [
-  //   FieldZNS(key: 'order_code', values: ''),
-  //   FieldZNS(key: 'majors', values: ''),
-  //   FieldZNS(key: 'customer_id', values: ''),
-  //   FieldZNS(key: 'customer_name', values: '')
-  // ];
-
-  voids() {
-    var paramss = {'name': 'hoanghan', 'sdt': "031616464"};
-    // for (int i = 0; i < ds.length; i++) {
-    //   // mapData[ds[i].key] = ds[i].controllerText.text;
-    //   state.textFields[i].controllerText.text;
-    //   paramss = {"data": state.textFields[i].controllerText.text};
-    //   print('data change map ${paramss}');
-    // }
   }
 
   getOwners() async {

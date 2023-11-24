@@ -83,8 +83,8 @@ android {
         applicationId "mitek.midesk.omi.build"
         minSdkVersion 24
         targetSdkVersion 32
-        versionCode 190
-        versionName "1.03.45"
+        versionCode flutterVersionCode.toInteger()
+        versionName flutterVersionName
         // PRD 1.0.0
         multiDexEnabled true
 

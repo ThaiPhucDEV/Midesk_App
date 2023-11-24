@@ -173,7 +173,8 @@ class _ItemZNSState extends State<ItemZNS> {
                       ),
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
                         Padding(
-                            padding: const EdgeInsets.all(8.0),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14.0, vertical: 8.0),
                             child: Row(children: [
                               Flexible(
                                   child: Column(
@@ -292,8 +293,8 @@ class _ItemZNSState extends State<ItemZNS> {
                       child: Text(translation(context).cancel.toUpperCase()),
                       onPressed: () {
                         clearText(state);
-                        Navigator.pop(context);
-                        cubit.voids();
+                        // Navigator.pop(context);
+                        cubit.resetTextFields();
                       },
                     ),
                     const SizedBox(width: 10),

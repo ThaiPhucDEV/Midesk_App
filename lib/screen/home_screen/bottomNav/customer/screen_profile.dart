@@ -105,6 +105,13 @@ class _ScreenProfileState extends State<ScreenProfile> {
         id: widget.id, idKey: widget.idKey, type: widget.tContact);
   }
 
+  @override
+  void dispose() {
+    // TODO: implement dispose
+    super.dispose();
+    cubit.resetTextFields();
+  }
+
   void setButtonCallback(ButtonCallback callback) {
     buttonCallback = callback;
   }
