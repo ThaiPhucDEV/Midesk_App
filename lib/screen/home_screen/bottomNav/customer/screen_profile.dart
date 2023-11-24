@@ -31,6 +31,7 @@ import '../../../../utils/app_string.dart';
 import '../../../navigation/router.dart';
 import '../ticket/component/shimmer.dart';
 import 'item_customer/item_sms.dart';
+import 'item_customer/item_zns.dart';
 
 enum typeScreen { fromTicket, fromChat }
 
@@ -95,6 +96,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
     // TODO: implement initState
     super.initState();
     cubit = context.read<ContactsCubit>();
+    cubit.getApiDropdown();
     cubit.getRelationships();
     cubit.getOwners();
     cubit.getTags();
@@ -734,6 +736,10 @@ class _ScreenProfileState extends State<ScreenProfile> {
                                   Navigator.pop(context);
 
                                   showModalBottomSheet(
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(20.0),
+                                    ),
+                                    isDismissible: false,
                                     isScrollControlled: true,
                                     context: context,
                                     builder: (context) {
@@ -763,10 +769,35 @@ class _ScreenProfileState extends State<ScreenProfile> {
                                 child: const Text('ZNS',
                                     style: TextStyle(color: Colors.blue)),
                                 onPressed: () {
-                                  print(number);
-                                  Navigator.pop(context);
+                                  Navigator.of(context).pop();
+                                  // Navigator.pop(context);
+                                  // Navigator.push(
+                                  //     context,
+                                  //     MaterialPageRoute(
+                                  //       builder: (context) => ItemZNS(),
+                                  //     ));
+                                  showModalBottomSheet(
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(20.0),
+                                      ),
+                                      isDismissible: false,
+                                      isScrollControlled: true,
+                                      builder: (context) {
+                                        return Padding(
+                                          padding: EdgeInsets.only(
+                                              bottom: MediaQuery.of(context)
+                                                  .viewInsets
+                                                  .bottom),
+                                          child: BlocProvider.value(
+                                            value: cubit,
+                                            child: ItemZNS(),
+                                          ),
+                                        );
+                                      },
+                                      context: context);
                                 }),
-                            const SizedBox(height: 10.0)
+                            const SizedBox(height: 20.0)
                           ]));
                     });
               },

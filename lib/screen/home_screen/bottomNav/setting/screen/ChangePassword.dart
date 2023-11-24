@@ -9,22 +9,20 @@ class ChangePasswordScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          onPressed: () {
-            FocusManager.instance.primaryFocus?.unfocus();
-            Future.delayed(const Duration(milliseconds: 500), () {
-              Navigator.pop(context);
-            });
-          },
-          icon: Icon(Icons.west),
-          color: Colors.white,
+        appBar: AppBar(
+          leading: IconButton(
+              onPressed: () {
+                FocusManager.instance.primaryFocus?.unfocus();
+                Future.delayed(const Duration(milliseconds: 500), () {
+                  Navigator.pop(context);
+                });
+              },
+              icon: const Icon(Icons.west),
+              color: Colors.white),
+          title: const Text("Settings"),
+          centerTitle: true,
+          elevation: 0,
         ),
-        title: const Text("Settings"),
-        centerTitle: true,
-        elevation: 0,
-      ),
-      body: const BodyChangePassword(),
-    );
+        body: const BodyChangePassword());
   }
 }

@@ -74,5 +74,13 @@
     "group": "Group",
     "owner": "Owner",
     "createdtime": "Createdtime",
-    "createdby": "Created by"
+    "createdby": "Created by",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm password",
+    "changePassword": "Change Password",
+    "welcomeChangePassword": "Enter your new password to reset the old",
+    "congratulations": "Congratulations!",
+    "updatedPass": "Your password has been updated!",
+    "passwords": "password"
 }

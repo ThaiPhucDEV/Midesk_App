@@ -74,5 +74,13 @@
     "group": "Nhóm",
     "owner": "Người phụ trách",
     "createdtime": "Thời gian tạo",
-    "createdby": "Được tạo bởi"
+    "createdby": "Được tạo bởi",
+    "currentPassword": "Mật khẩu hiện tại",
+    "newPassword": "Mật khẩu mới",
+    "confirmPassword": "Xác thực mật khẩu",
+    "changePassword": "Đổi mật khẩu",
+    "welcomeChangePassword": "Nhập mật khẩu mới để đặt lại",
+    "congratulations": "Thành công!",
+    "updatedPass": "Mật khẩu của bạn đã được cập nhật!",
+    "passwords": "mật khẩu"
 }

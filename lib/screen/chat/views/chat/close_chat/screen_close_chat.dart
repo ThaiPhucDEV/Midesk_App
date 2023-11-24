@@ -3,12 +3,14 @@ import 'dart:convert';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/screen/chat/views/chat/close_chat/widget/subject_textFied.dart';
 import 'package:midesk/utils/funtion_common.dart';
 
 import '../../../../../accessories/size/size.dart';
 import '../../../../../bloc/close_chat/close_chat_cubit.dart';
+import '../../../../../bloc/contact_bloc/cubit/contact_cubit.dart';
 import '../../../../../libs/item_loading.dart';
 import '../../../../../libs/widgets/nested_category_dialog.dart';
 import '../../../../../model/home/ticket/ticket/category.dart';
@@ -34,6 +36,21 @@ class ScreenCloseChat extends StatefulWidget {
   State<ScreenCloseChat> createState() => _ScreenCloseChatState();
 }
 
+class FieldZNS {
+  final List<FieldData> key;
+  final String title;
+  FieldZNS({required this.key, required this.title});
+  factory FieldZNS.fromJson(Map<String, dynamic> json) {
+    return FieldZNS(
+      key: (json['fields'] as List).map((e) => FieldData.fromJson(e)).toList(),
+      title: json['title'] ?? "",
+    );
+  }
+
+  @override
+  String toString() => 'FieldZNS(key: $key, values: $title, textfiled:)';
+}
+
 class _ScreenCloseChatState extends State<ScreenCloseChat> {
   late CloseChatCubit cubit;
 
@@ -46,6 +63,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
     3: AppString.textNormal,
     4: AppString.textLow
   };
+
   final colorPri = [
     kUrgentPriority,
     kHighPriority,
@@ -58,6 +76,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
     "pending": AppString.textPending,
     "solved": AppString.textSolved
   };
+
   final colorStatus = [kNewStatus, kOpenStatus, kPendingStatus, kSolvedStatus];
   @override
   void initState() {

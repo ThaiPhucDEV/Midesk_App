@@ -54,7 +54,6 @@ class _ItemDropDownState extends State<ItemDropDown> {
                   iconEnabledColor: kWhiteColor,
                   scrollbarRadius: const Radius.circular(40),
                   scrollbarThickness: 6.0,
-
                   buttonElevation: 2, itemHeight: 45.0,
                   itemPadding:
                       const EdgeInsets.only(left: 14.0, right: 14.0, top: 8.0),
@@ -74,25 +73,23 @@ class _ItemDropDownState extends State<ItemDropDown> {
                     for (int i = 0; i < TicketsFilter.values.length; i++)
                       DropdownMenuItem(
                           value: TicketsFilter.values[i],
-                          child: Row(
-                            children: [
-                              // Text(TicketsFilter.values[i].name,
-                              Text(getFilterName(TicketsFilter.values[i].name),
-                                  maxLines: 3,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                      fontSize: 15.0,
-                                      fontWeight: FontWeight.w500,
-                                      color: kWhiteColor)),
-                              valuess.isEmpty
-                                  ? const Text("\t\t\t\t\t\t")
-                                  : Text("\t" + valuess[i].values.toString(),
-                                      style: const TextStyle(
-                                          fontSize: 15.0,
-                                          fontWeight: FontWeight.w500,
-                                          color: kWhiteColor))
-                            ],
-                          ))
+                          child: Row(children: [
+                            // Text(TicketsFilter.values[i].name,
+                            Text(getFilterName(TicketsFilter.values[i].name),
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    fontSize: 15.0,
+                                    fontWeight: FontWeight.w500,
+                                    color: kWhiteColor)),
+                            valuess.isEmpty
+                                ? const Text("\t\t\t\t\t\t")
+                                : Text("\t" + valuess[i].values.toString(),
+                                    style: const TextStyle(
+                                        fontSize: 15.0,
+                                        fontWeight: FontWeight.w500,
+                                        color: kWhiteColor))
+                          ]))
                   ],
                   onChanged: (value) {
                     if (value != null) {

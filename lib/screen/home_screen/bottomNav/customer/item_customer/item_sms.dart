@@ -28,6 +28,17 @@ class _ItemSMSState extends State<ItemSMS> {
     super.initState();
   }
 
+  clearTextFiled() {
+    phoneNumberController.text = '';
+    personReceiverController.text = '';
+    contentController.clear();
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ContactsCubit, ContactsState>(
@@ -41,7 +52,11 @@ class _ItemSMSState extends State<ItemSMS> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                   Container(
-                      color: kThemeApp,
+                      decoration: const BoxDecoration(
+                          color: kThemeApp,
+                          borderRadius: BorderRadius.only(
+                              topLeft: Radius.circular(20.0),
+                              topRight: Radius.circular(20.0))),
                       height: 50,
                       child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -265,7 +280,10 @@ class _ItemSMSState extends State<ItemSMS> {
                             mainAxisAlignment: MainAxisAlignment.end,
                             children: [
                               ElevatedButton(
-                                onPressed: () {},
+                                onPressed: () {
+                                  clearTextFiled();
+                                  Navigator.of(context).pop();
+                                },
                                 child: const Text('Cancel'),
                               ),
                               const SizedBox(

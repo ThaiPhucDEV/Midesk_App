@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:developer';
 
 import 'package:bloc/bloc.dart';
@@ -9,19 +10,92 @@ import 'package:midesk/service/isar_service/isar_service.dart';
 import '../../../model/chat/MessageDetail.dart';
 import '../../../model/home/contacts/contact.dart';
 import '../../../model/home/ticket/ticket/tags.dart';
+import '../../../screen/chat/views/chat/close_chat/screen_close_chat.dart';
 import '../../../screen/home_screen/bottomNav/customer/screen_profile.dart';
 import '../../../utils/app_string.dart';
 
 part 'contact_state.dart';
 
+class FieldData {
+  String label;
+  String hint;
+  TextEditingController controllerText = TextEditingController();
+  FieldData({required this.label, required this.hint}) {
+    this.controllerText.text = '';
+    // this.controllerText.text = label;
+  }
+  factory FieldData.fromJson(Map<String, dynamic> json) {
+    return FieldData(hint: json['hint'], label: json['label']);
+  }
+}
+
 class ContactsCubit extends Cubit<ContactsState> {
-  ContactsCubit(this.contactsRepo) : super(ContactsState());
+  ContactsCubit(this.contactsRepo)
+      : super(ContactsState(textf: FieldZNS(key: [], title: '')));
   late ContactsRepo contactsRepo;
 //list relationship
   getRelationships() async {
     var data = await contactsRepo.getRelationships();
     emit(state.copyWith(
         relationships: data, status: StateStatusContact.success));
+  }
+
+  getApiDropdown() {
+    List<FieldZNS> dtt = [];
+    // List<String> values = [];
+    // List<FieldZNS> dtt = [];
+    // values = List.from(
+    //     (drops['data']['data2'] as List).map((item) => item['title']));
+    dtt = (drops['data']['data2'] as List)
+        .map((e) => FieldZNS.fromJson(e))
+        .toList();
+    emit(state.copyWith(status: StateStatusContact.success, textFields: dtt));
+    Future.delayed(Duration(seconds: 1), () {
+      emit(state.copyWith(
+          status: StateStatusContact.success, textf: state.textFields.first));
+    });
+  }
+
+  Map<String, dynamic> drops = {
+    "data": {
+      "data2": [
+        {
+          "title": "Đánh giá sau khi hỗ trợ",
+          "fields": [
+            {"label": "ABCDE label1", "hint": "hint ABCDE1"},
+          ],
+        },
+        {
+          "title": "Đánh 2",
+          "fields": [
+            {"label": "ABCDE label6", "hint": "hint ABCDE6"},
+            {"label": "ABCDE label4", "hint": "hint ABCDE4"},
+            {"label": "ABCDE label5", "hint": "hint ABCDE5"}
+          ],
+        },
+        {
+          "title": "Đánh giá1",
+          "fields": [
+            {"label": "ABCDE label11", "hint": "hint ABCDE11"},
+            {"label": "ABCDE label22", "hint": "hint ABCDE22"},
+            {"label": "ABCDE label33", "hint": "hint ABCDE33"},
+            {"label": "ABCDE label2", "hint": "hint ABCDE2"},
+            {"label": "ABCDE label3", "hint": "hint ABCDE3"}
+          ],
+        },
+      ]
+    }
+  };
+  List<String> drops2 = ["Xác nhận đơn hàng"];
+  changeDropdown(FieldZNS data) {
+    emit(state.copyWith(textf: data));
+  }
+
+  void resetTextFields() {
+    emit(state.copyWith(
+        status: StateStatusContact.success,
+        textFields: [],
+        textf: FieldZNS(key: [], title: '')));
   }
 
   changeStateContact(Contact contact) {
@@ -47,9 +121,40 @@ class ContactsCubit extends Cubit<ContactsState> {
     emit(state.copyWith(group: data, status: StateStatusContact.success));
   }
 
+  Map<String, String> mapData = {};
+  // List<FieldZNS> ds = [
+  //   FieldZNS(key: 'date', values: ''),
+  //   FieldZNS(key: 'company_name', values: ''),
+  //   FieldZNS(key: 'last_name', values: '')
+  // ];
+  // List<FieldZNS> ds3 = [
+  //   FieldZNS(key: 'order_code', values: ''),
+  //   FieldZNS(key: 'point', values: ''),
+  //   FieldZNS(key: 'status', values: ''),
+  //   FieldZNS(key: 'cost', values: '')
+  // ];
+  // List<FieldZNS> ds2 = [
+  //   FieldZNS(key: 'order_code', values: ''),
+  //   FieldZNS(key: 'majors', values: ''),
+  //   FieldZNS(key: 'customer_id', values: ''),
+  //   FieldZNS(key: 'customer_name', values: '')
+  // ];
+
+  voids() {
+    var paramss = {'name': 'hoanghan', 'sdt': "031616464"};
+    // for (int i = 0; i < ds.length; i++) {
+    //   // mapData[ds[i].key] = ds[i].controllerText.text;
+    //   state.textFields[i].controllerText.text;
+    //   paramss = {"data": state.textFields[i].controllerText.text};
+    //   print('data change map ${paramss}');
+    // }
+  }
+
   getOwners() async {
     var data = await contactsRepo.getOwners();
+
     emit(state.copyWith(owners: data, status: StateStatusContact.success));
+    // print('rsdata $ds');
   }
 
   getPhoneNumber(String data) {
@@ -59,13 +164,6 @@ class ContactsCubit extends Cubit<ContactsState> {
   //update contact
   assignNewData(Contact contact) {
     emit(state.copyWith(contact: contact, status: StateStatusContact.success));
-  }
-
-  initfor() {
-    List<String> data = Contact.mapp;
-
-    emit(state.copyWith(da: data));
-    print('ss1 $data');
   }
 
   createNewPhone({required int id}) {
