@@ -16,17 +16,21 @@ import '../../../utils/app_string.dart';
 
 part 'contact_state.dart';
 
-class FieldData {
+class FieldData extends Equatable {
   String label;
   String hint;
   TextEditingController controllerText = TextEditingController();
   FieldData({required this.label, required this.hint}) {
-    this.controllerText.text = '';
+    this.controllerText.text = hint;
     // this.controllerText.text = label;
   }
   factory FieldData.fromJson(Map<String, dynamic> json) {
     return FieldData(hint: json['hint'], label: json['label']);
   }
+
+  @override
+  // TODO: implement props
+  List<Object?> get props => [label, hint];
 }
 
 class ContactsCubit extends Cubit<ContactsState> {
@@ -42,10 +46,12 @@ class ContactsCubit extends Cubit<ContactsState> {
 
   getApiDropdown() {
     List<FieldZNS> dataInput = [];
-    // List<String> values = [];
-    // List<FieldZNS> dtt = [];
-    // values = List.from(
-    //     (drops['data']['data2'] as List).map((item) => item['title']));
+
+    Map<String, dynamic> drops = {
+      "data": {
+        "data2": [oa1, oa2]
+      }
+    };
     dataInput = (drops['data']['data2'] as List)
         .map((e) => FieldZNS.fromJson(e))
         .toList();
@@ -57,37 +63,79 @@ class ContactsCubit extends Cubit<ContactsState> {
     });
   }
 
-  Map<String, dynamic> drops = {
-    "data": {
-      "data2": [
-        {
-          "title": "Đánh giá sau khi hỗ trợ",
-          "fields": [
-            {"label": "custome_id", "hint": "custome_id"},
-            {"label": "company_id", "hint": "company_id"}
-          ]
-        },
-        {
-          "title": "Thông báo khóa ",
-          "fields": [
-            {"label": "onwer_id", "hint": "onwer_id"},
-            {"label": "ABCDE label4", "hint": "order_code"},
-            {"label": "ABCDE label5", "hint": "product_id"}
-          ]
-        },
-        {
-          "title": "Thông báo mở dịch vụ",
-          "fields": [
-            {"label": "ABCDE label11", "hint": "date"},
-            {"label": "ABCDE label22", "hint": "late_name"},
-            {"label": "ABCDE label33", "hint": "full_name"},
-            {"label": "ABCDE label2", "hint": "cost"},
-            {"label": "ABCDE label3", "hint": "code"}
-          ]
-        }
-      ]
-    }
+  selectFields(Main data) {
+    emit(state.copyWith(
+      main: data,
+      status: StateStatusContact.success,
+    ));
+  }
+
+  selectFieldsOA(FieldZNS data) {
+    // ignore: sdk_version_since
+    emit(state.copyWith(textf: data, main: data.key.firstOrNull));
+  }
+
+  final oa1 = {
+    "title": "Mitek",
+    "main": [
+      {
+        "title": "Đánh giá sau khi hỗ trợ1",
+        "fields": [
+          {"label": "custome_id", "hint": "custome_id"},
+          {"label": "company_id", "hint": "company_id"}
+        ]
+      },
+      {
+        "title": "Thông báo khóa1",
+        "fields": [
+          {"label": "onwer_id", "hint": "onwer_id"},
+          {"label": "ABCDE label4", "hint": "order_code"},
+          {"label": "ABCDE label5", "hint": "product_id"}
+        ]
+      },
+      {
+        "title": "Thông báo mở dịch vụ1",
+        "fields": [
+          {"label": "ABCDE label11", "hint": "date"},
+          {"label": "ABCDE label22", "hint": "late_name"},
+          {"label": "ABCDE label33", "hint": "full_name"},
+          {"label": "ABCDE label2", "hint": "cost"},
+          {"label": "ABCDE label3", "hint": "code"}
+        ]
+      }
+    ]
   };
+  final oa2 = {
+    "title": "Midesk",
+    "main": [
+      {
+        "title": "Đánh giá sau khi hỗ trợ2",
+        "fields": [
+          {"label": "custome_id", "hint": "custome_id"},
+          {"label": "company_id", "hint": "company_id"}
+        ]
+      },
+      {
+        "title": "Thông báo khóa2",
+        "fields": [
+          {"label": "onwer_id", "hint": "onwer_id"},
+          {"label": "ABCDE label4", "hint": "order_code"},
+          {"label": "ABCDE label5", "hint": "product_id"}
+        ]
+      },
+      {
+        "title": "Thông báo mở dịch vụ2",
+        "fields": [
+          {"label": "ABCDE label11", "hint": "date"},
+          {"label": "ABCDE label22", "hint": "late_name"},
+          {"label": "ABCDE label33", "hint": "full_name"},
+          {"label": "ABCDE label2", "hint": "cost"},
+          {"label": "ABCDE label3", "hint": "code"}
+        ]
+      }
+    ]
+  };
+
   List<String> drops2 = ["Xác nhận đơn hàng"];
   changeDropdown(FieldZNS data) {
     emit(state.copyWith(textf: data));

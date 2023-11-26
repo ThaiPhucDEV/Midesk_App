@@ -89,26 +89,26 @@ class _ItemZNSState extends State<ItemZNS> {
                                     ),
                                   ),
                                   DropdownButtonHideUnderline(
-                                      child: DropdownButton2(
+                                      child: DropdownButton2<FieldZNS>(
                                           buttonDecoration: BoxDecoration(
                                               border: Border.all(width: 0.2),
                                               borderRadius:
                                                   const BorderRadius.all(
                                                       Radius.circular(10.0))),
-                                          value: dropdownValueOA,
+                                          value: state.textf,
                                           icon: const Icon(
                                               Icons.keyboard_arrow_down),
-                                          items: dropsOA.map((String items) {
-                                            return DropdownMenuItem(
+                                          items: state.textFields.map((items) {
+                                            return DropdownMenuItem<FieldZNS>(
                                               value: items,
-                                              child: Text(items),
+                                              child: Text(items.title),
                                             );
                                           }).toList(),
-                                          onChanged: (String? newValue) {
-                                            setState(() {
-                                              dropdownValueOA = newValue!;
-                                            });
-                                            cubit.resetTextFields();
+                                          onChanged: (newValue) {
+                                            // setState(() {
+                                            //   dropdownValueOA = newValue!;
+                                            // });
+                                            cubit.selectFieldsOA(newValue!);
                                           }))
                                 ])),
                             Flexible(
@@ -122,7 +122,7 @@ class _ItemZNSState extends State<ItemZNS> {
                                             style: TextStyle(
                                                 fontWeight: FontWeight.bold))),
                                     DropdownButtonHideUnderline(
-                                        child: DropdownButton2(
+                                        child: DropdownButton2<Main>(
                                       icon:
                                           const Icon(Icons.keyboard_arrow_down),
                                       buttonDecoration: BoxDecoration(
@@ -132,14 +132,16 @@ class _ItemZNSState extends State<ItemZNS> {
 
                                       dropdownMaxHeight: 200,
                                       isExpanded: true,
-                                      items: state.textFields.map((e) {
-                                        return DropdownMenuItem(
+                                      items: state.textf.key.map((e) {
+                                        return DropdownMenuItem<Main>(
                                             value: e, child: Text(e.title));
                                       }).toList(),
                                       hint: const Text('choose'),
-                                      value: state.textf,
+                                      value: state.main,
                                       onChanged: (value) {
-                                        cubit.changeDropdown(value!);
+                                        if (value != null) {
+                                          cubit.selectFields(value);
+                                        }
                                       },
                                       // onChanged: (String? newValue) {
                                       //   setState(() {
@@ -241,18 +243,17 @@ class _ItemZNSState extends State<ItemZNS> {
                                   ]))
                             ])),
                         Wrap(children: [
-                          for (int i = 0; i < state.textf.key.length; i++)
+                          for (var i in state.fields)
                             SizedBox(
                                 width: MediaQuery.of(context).size.width * 0.46,
                                 child: Padding(
                                     padding: const EdgeInsets.all(8.0),
                                     child: TextField(
                                         onChanged: (data) {
-                                          print(
-                                              'controller ${state.textf.key[i].controllerText.text}');
+                                          // print(
+                                          //     'controller ${state.textf.key[i].controllerText.text}');
                                         },
-                                        controller:
-                                            state.textf.key[i].controllerText,
+                                        controller: i.controllerText,
                                         decoration: InputDecoration(
                                             filled: true,
                                             fillColor: Colors.white,
@@ -262,8 +263,7 @@ class _ItemZNSState extends State<ItemZNS> {
                                             border: const OutlineInputBorder(
                                                 borderRadius: BorderRadius.all(
                                                     Radius.circular(15.0))),
-                                            label: Text(
-                                                state.textf.key[i].hint)))))
+                                            label: Text(i.hint)))))
                         ]),
                         const SizedBox(height: 10.0),
                       ])),

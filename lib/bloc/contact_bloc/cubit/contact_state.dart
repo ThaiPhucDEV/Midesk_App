@@ -24,15 +24,17 @@ class ContactsState extends Equatable {
   bool canLoadmore;
   bool isEdit;
   List<Relation> relationships;
-  List<FieldZNS> textFields;
   List<dynamic> owners;
   List<Tags> tags;
   List<GetCustomer> initCompany;
   String phoneNumber;
-  List<String> da;
-  List<String> sums;
   String dropdownvalue;
+
   FieldZNS textf = FieldZNS(key: [], title: '');
+  Main? main;
+  List<FieldData> get fields => main?.fields ?? [];
+  // List<FieldData> fields = const [];
+  List<FieldZNS> textFields;
 
   ContactsState(
       {this.status = StateStatusContact.init,
@@ -45,13 +47,13 @@ class ContactsState extends Equatable {
       this.isEdit = false,
       required this.textf,
       this.page = 1,
+      this.main,
       this.phone = '',
       this.index = -1,
+      // this.fields = const [],
       this.tags = const [],
-      this.da = const [],
       this.group = const [],
       this.owners = const [],
-      this.sums = const [],
       this.relationships = const [],
       this.canLoadmore = true,
       this.contact = const Contact.empty(),
@@ -65,19 +67,20 @@ class ContactsState extends Equatable {
       String? phoneNumber,
       List<GetCustomer>? initCompany,
       List<DataContacts>? contacts,
-      List<String>? da,
-      List<String>? sums,
+      List<FieldData>? fileds,
       bool? canLoadmore,
       List<dynamic>? owners,
       List<FieldZNS>? textFields,
       List<Tags>? tags,
       List<Group>? group,
+      List<FieldData>? fields,
       FieldZNS? textf,
       String? phone,
       int? index,
       int? page,
       List<Relation>? relationships,
       bool? isEdit,
+      Main? main,
       Contact? contact}) {
     return ContactsState(
       status: status ?? this.status,
@@ -85,13 +88,13 @@ class ContactsState extends Equatable {
       email: email ?? this.email,
       phoneNumber: phoneNumber ?? this.phoneNumber,
       index: index ?? this.index,
-      da: da ?? this.da,
       initCompany: initCompany ?? this.initCompany,
       canLoadmore: canLoadmore ?? this.canLoadmore,
-      sums: sums ?? this.sums,
       page: page ?? this.page,
       tags: tags ?? this.tags,
       group: group ?? this.group,
+      // fields: fields ?? this.fields,
+      main: main ?? this.main,
       phone: phone ?? this.phone,
       owners: owners ?? this.owners,
       relationships: relationships ?? this.relationships,
@@ -112,10 +115,11 @@ class ContactsState extends Equatable {
   @override
   List<Object?> get props => [
         status,
+        main,
         email,
+        fields,
         phoneNumber,
         index,
-        sums,
         initCompany,
         page,
         tags,
@@ -123,7 +127,6 @@ class ContactsState extends Equatable {
         group,
         textf,
         phone,
-        da,
         owners,
         relationships,
         textFields,

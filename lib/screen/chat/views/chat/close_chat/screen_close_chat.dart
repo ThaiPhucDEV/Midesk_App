@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -36,19 +37,42 @@ class ScreenCloseChat extends StatefulWidget {
   State<ScreenCloseChat> createState() => _ScreenCloseChatState();
 }
 
-class FieldZNS {
-  final List<FieldData> key;
+class Main extends Equatable {
+  final String title;
+  final List<FieldData> fields;
+
+  const Main({this.title = '', this.fields = const []});
+
+  factory Main.fromJson(Map<String, dynamic> json) {
+    return Main(
+        title: json['title'],
+        fields: (json['fields'] as List)
+            .map((e) => FieldData.fromJson(e))
+            .toList());
+  }
+
+  @override
+  // TODO: implement props
+  List<Object?> get props => [title, fields];
+}
+
+class FieldZNS extends Equatable {
+  final List<Main> key;
   final String title;
   FieldZNS({required this.key, required this.title});
   factory FieldZNS.fromJson(Map<String, dynamic> json) {
     return FieldZNS(
-      key: (json['fields'] as List).map((e) => FieldData.fromJson(e)).toList(),
+      key: (json['main'] as List).map((e) => Main.fromJson(e)).toList(),
       title: json['title'] ?? "",
     );
   }
 
   @override
   String toString() => 'FieldZNS(key: $key, values: $title, textfiled:)';
+
+  @override
+  // TODO: implement props
+  List<Object?> get props => [title, key];
 }
 
 class _ScreenCloseChatState extends State<ScreenCloseChat> {
