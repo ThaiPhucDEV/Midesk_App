@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../../lang/l10n/language_constant.dart';
+
 // ignore: must_be_immutable
 class BuildTextFieldConfirm extends StatefulWidget {
   BuildTextFieldConfirm(
@@ -16,8 +18,12 @@ class BuildTextFieldConfirm extends StatefulWidget {
 
 class _BuildTextFieldState extends State<BuildTextFieldConfirm> {
   bool isHide = true;
+  bool locale = false;
   @override
   Widget build(BuildContext context) {
+    getLocale().then((value) {
+      locale = value.languageCode == "vi" ? true : false;
+    });
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 35),
       child: Column(
@@ -34,12 +40,18 @@ class _BuildTextFieldState extends State<BuildTextFieldConfirm> {
           TextFormField(
             validator: (data) {
               if (data!.isEmpty) {
-                return "Empty, Please enter value!";
+                return locale == false
+                    ? "Empty, Please enter value!"
+                    : "Mật khẩu rỗng,vui lòng nhập dữ liệu";
               }
               if (widget.controller.text != widget.controller2.text) {
-                return "Password don't match !";
+                return locale == false
+                    ? "Password don't match !"
+                    : "Mật khẩu không trùng nhau";
               } else if (data.length < 7) {
-                return "Password must be more than 6 characters";
+                return locale == false
+                    ? "Password must be more than 6 characters"
+                    : "Mật khẩu phải nhiều hơn 6 ký tự";
               }
             },
             obscureText: isHide,

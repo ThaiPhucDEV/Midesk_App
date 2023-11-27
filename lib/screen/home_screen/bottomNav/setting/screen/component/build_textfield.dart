@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 
 // ignore: must_be_immutable
 class BuildTextField extends StatefulWidget {
@@ -18,8 +19,12 @@ class _BuildTextFieldState extends State<BuildTextField> {
     return regExp.hasMatch(value);
   }
 
+  bool locale = false;
   @override
   Widget build(BuildContext context) {
+    getLocale().then((value) {
+      locale = value.languageCode == "vi" ? true : false;
+    });
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 35),
       child: Column(
@@ -36,12 +41,18 @@ class _BuildTextFieldState extends State<BuildTextField> {
           TextFormField(
             validator: (data) {
               if (data!.isEmpty) {
-                return "Empty, Please enter value!";
+                return locale == false
+                    ? "Empty, Please enter value!"
+                    : "Mật khẩu rỗng,vui lòng nhập dữ liệu";
               } else if (widget.title == "New Password" && data.length < 7) {
-                return "Password must be more than 6 characters";
+                return locale == false
+                    ? "Password must be more than 6 characters"
+                    : "Mật khẩu phải nhiều hơn 6 ký tự";
               } else if (widget.title == "New Password" &&
                   _validatePassword(data) == false) {
-                return "Password must contain uppercase and\nspecial characters";
+                return locale == false
+                    ? "Password must contain uppercase and\nspecial characters"
+                    : "Mật khẩu phải chứa chữ hoa và ký tự đặc biệt";
               }
             },
             obscureText: isHide,

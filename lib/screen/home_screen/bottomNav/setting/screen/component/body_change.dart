@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/setting_bloc/cubit/setting_state.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 
 import '../../../../../../bloc/setting_bloc/cubit/setting_cubit.dart';
 import '../../../../../../libs/item_loading.dart';
@@ -190,15 +191,15 @@ class _BodyChangePasswordState extends State<BodyChangePassword> {
       children: [
         Image.asset('assets/images/checksuccess.png'),
         const SizedBox(height: 12.0),
-        const Text(
-          'Congratulations !',
+        Text(
+          translation(context).congratulations,
           style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
         const SizedBox(
           height: 20,
         ),
-        const Text(
-          'Your password has been updated!',
+        Text(
+          translation(context).updatedPass,
           textAlign: TextAlign.center,
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
@@ -214,7 +215,7 @@ class _BodyChangePasswordState extends State<BodyChangePassword> {
                       (route) => route.isFirst,
                     );
                   },
-                  child: const Text('OK')),
+                  child: Text(translation(context).submit)),
               TextButton(
                   onPressed: () {
                     Navigator.pop(context);
@@ -222,7 +223,7 @@ class _BodyChangePasswordState extends State<BodyChangePassword> {
                     newPassCtroller.clear();
                     confirmPassCtroller.clear();
                   },
-                  child: const Text('Cancel'))
+                  child: Text(translation(context).cancel))
             ],
           ),
         )
@@ -294,18 +295,18 @@ class buildBody extends StatelessWidget {
           Image.asset('assets/images/reset_password.png',
               color: kThemeApp, width: 100, height: 100),
           const SizedBox(height: 12.0),
-          const Text(
-            'Change Password',
-            style: TextStyle(
+          Text(
+            translation(context).changePassword,
+            style: const TextStyle(
                 color: Colors.black,
                 fontSize: 18.0,
                 fontWeight: FontWeight.bold),
           ),
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 12.0),
-            child: Text('Enter your new password to reset the old'),
+            child: Text(translation(context).welcomeChangePassword),
           ),
-          const Text('password'),
+          Text(translation(context).passwords),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 24),
             child: Form(
@@ -314,11 +315,13 @@ class buildBody extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   BuildTextField(
-                      title: 'Current Password', controller: oldPassCtroller),
+                      title: translation(context).currentPassword,
+                      controller: oldPassCtroller),
                   BuildTextField(
-                      title: 'New Password', controller: newPassCtroller),
+                      title: translation(context).newPassword,
+                      controller: newPassCtroller),
                   BuildTextFieldConfirm(
-                      title: 'Confirm Password',
+                      title: translation(context).confirmPassword,
                       controller: confirmPassCtroller,
                       controller2: newPassCtroller),
                   // BuildTextField(
@@ -343,7 +346,7 @@ class buildBody extends StatelessWidget {
                                 oldPassCtroller.text, newPassCtroller.text);
                           }
                         },
-                        child: const Text('UPDATE PASSWORD')),
+                        child: Text(translation(context).submit)),
                   )
                 ],
               ),
