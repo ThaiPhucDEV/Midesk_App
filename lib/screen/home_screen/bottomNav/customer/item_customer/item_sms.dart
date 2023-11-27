@@ -13,7 +13,19 @@ class ItemSMS extends StatefulWidget {
   State<ItemSMS> createState() => _ItemSMSState();
 }
 
-var ds = ['Gửi thông báo nợ đến hạng', 'Tin nhắn chúc mừng sinh nhật '];
+class SMS {
+  final String title;
+  final String content;
+
+  SMS({this.title = '', this.content = ''});
+  const SMS.empty({this.title = '', this.content = ''});
+
+  factory SMS.fromJson(Map<String, dynamic> json) {
+    return SMS(title: json['title'], content: json['content']);
+  }
+}
+
+String ss = 'Gửi thông báo nợ đến hạng';
 final personReceiverController = TextEditingController();
 final phoneNumberController = TextEditingController();
 final contentController = TextEditingController();
@@ -26,6 +38,14 @@ class _ItemSMSState extends State<ItemSMS> {
     cubit.initDataTextField(phoneNumberController, personReceiverController);
     // TODO: implement initState
     super.initState();
+    initt();
+  }
+
+  String itembranh = '';
+  String itemkind = '';
+  initt() {
+    itembranh = branchs.first;
+    itemkind = kind.first;
   }
 
   clearTextFiled() {
@@ -39,6 +59,8 @@ class _ItemSMSState extends State<ItemSMS> {
     super.dispose();
   }
 
+  List<String> branchs = ["MiSMS", "Mitek"];
+  List<String> kind = ["CSKH", "QC"];
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ContactsCubit, ContactsState>(
@@ -99,23 +121,29 @@ class _ItemSMSState extends State<ItemSMS> {
                                       width: MediaQuery.of(context).size.width *
                                           0.45,
                                       child: DropdownButtonHideUnderline(
-                                          child: DropdownButton2(
+                                          child: DropdownButton2<String>(
                                               isExpanded: true,
+                                              value: itembranh,
                                               hint: const Text("branch name"),
                                               buttonDecoration: BoxDecoration(
                                                   border:
                                                       Border.all(width: 0.2),
                                                   borderRadius:
-                                                      BorderRadius.all(
+                                                      const BorderRadius.all(
                                                           Radius.circular(
                                                               5.0))),
-                                              items: ds
-                                                  .map((e) => DropdownMenuItem(
-                                                        child: Text(e),
+                                              items: (branchs)
+                                                  .map((e) =>
+                                                      DropdownMenuItem<String>(
                                                         value: e,
+                                                        child: Text(e),
                                                       ))
                                                   .toList(),
-                                              onChanged: (value) {})),
+                                              onChanged: (value) {
+                                                setState(() {
+                                                  itembranh = value!;
+                                                });
+                                              })),
                                     )))
                                   ]),
                               Column(
@@ -134,23 +162,29 @@ class _ItemSMSState extends State<ItemSMS> {
                                       width: MediaQuery.of(context).size.width *
                                           0.45,
                                       child: DropdownButtonHideUnderline(
-                                          child: DropdownButton2(
+                                          child: DropdownButton2<String>(
                                               isExpanded: true,
+                                              value: itemkind,
                                               hint: const Text("CSKH"),
                                               buttonDecoration: BoxDecoration(
                                                   border:
                                                       Border.all(width: 0.2),
                                                   borderRadius:
-                                                      BorderRadius.all(
+                                                      const BorderRadius.all(
                                                           Radius.circular(
                                                               5.0))),
-                                              items: ds
-                                                  .map((e) => DropdownMenuItem(
-                                                        child: Text(e),
+                                              items: (kind)
+                                                  .map((e) =>
+                                                      DropdownMenuItem<String>(
                                                         value: e,
+                                                        child: Text(e),
                                                       ))
                                                   .toList(),
-                                              onChanged: (value) {})),
+                                              onChanged: (value) {
+                                                setState(() {
+                                                  itemkind = value!;
+                                                });
+                                              })),
                                     )
                                   ]),
                             ]),
@@ -178,9 +212,10 @@ class _ItemSMSState extends State<ItemSMS> {
                                       controller: personReceiverController,
                                       decoration: InputDecoration(
                                           contentPadding:
-                                              EdgeInsets.only(left: 6.0),
+                                              const EdgeInsets.only(left: 6.0),
                                           border: OutlineInputBorder(
-                                            borderSide: BorderSide(width: 1.0),
+                                            borderSide:
+                                                const BorderSide(width: 1.0),
                                             borderRadius:
                                                 BorderRadius.circular(10.0),
                                           )),
@@ -208,9 +243,10 @@ class _ItemSMSState extends State<ItemSMS> {
                                       keyboardType: TextInputType.phone,
                                       decoration: InputDecoration(
                                           contentPadding:
-                                              EdgeInsets.only(left: 6.0),
+                                              const EdgeInsets.only(left: 6.0),
                                           border: OutlineInputBorder(
-                                            borderSide: BorderSide(width: 1.0),
+                                            borderSide:
+                                                const BorderSide(width: 1.0),
                                             borderRadius:
                                                 BorderRadius.circular(10.0),
                                           )),
@@ -236,7 +272,7 @@ class _ItemSMSState extends State<ItemSMS> {
                                 decoration: InputDecoration(
                                   hintText: "Nhập nội dung",
                                   border: OutlineInputBorder(
-                                    borderSide: BorderSide(width: 1.0),
+                                    borderSide: const BorderSide(width: 1.0),
                                     borderRadius: BorderRadius.circular(10.0),
                                   ),
                                 ),
@@ -259,19 +295,25 @@ class _ItemSMSState extends State<ItemSMS> {
                                     ),
                                   ),
                                   DropdownButtonHideUnderline(
-                                      child: DropdownButton2(
+                                      child: DropdownButton2<SMS>(
                                           hint: const Text("-Chọn-"),
+                                          value: state.sms,
                                           buttonDecoration: BoxDecoration(
                                               border: Border.all(width: 0.2),
-                                              borderRadius: BorderRadius.all(
-                                                  Radius.circular(5.0))),
-                                          items: ds
+                                              borderRadius:
+                                                  const BorderRadius.all(
+                                                      Radius.circular(5.0))),
+                                          items: (state.datas)
                                               .map((e) => DropdownMenuItem(
-                                                    child: Text(e),
                                                     value: e,
+                                                    child: Text(e.title),
                                                   ))
                                               .toList(),
-                                          onChanged: (value) {}))
+                                          onChanged: (value) {
+                                            cubit.changeDataa(value!);
+                                            contentController.text =
+                                                value.content;
+                                          }))
                                 ]),
                           ],
                         ),

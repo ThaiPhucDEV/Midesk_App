@@ -1,3 +1,5 @@
+import 'package:equatable/equatable.dart';
+import 'package:flutter/material.dart';
 import 'package:isar/isar.dart';
 
 import '../../chat/MessageDetail.dart';
@@ -112,32 +114,6 @@ class Contact {
                 .map((e) => TagsContact.fromJson(e))
                 .toList()
             : []);
-    return data;
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['firstname'] = this.firstname;
-    data['lastname'] = this.lastname;
-    data['fullname'] = this.fullname;
-    data['phone'] = this.phone;
-    data['email'] = this.email;
-    data['address'] = this.address;
-    data['birthday'] = this.birthday;
-    data['facebook_name'] = this.facebookName;
-    data['zalo_name'] = this.zaloName;
-    data['position'] = this.position;
-    data['relation_title'] = this.relationTitle;
-    data['relation_color'] = this.relationColor;
-    data['group_title'] = this.groupTitle;
-    data['group_color'] = this.groupColor;
-    data['get_assgin_agent'] =
-        this.getAssginAgent.map((v) => v.toJson()).toList();
-
-    data['get_customer'] = this.getCustomer.map((v) => v.toJson()).toList();
-
-    data['get_all_tag'] = this.getAllTag.map((v) => v.toJson()).toList();
-
     return data;
   }
 
@@ -260,4 +236,60 @@ class GetAllTag {
     data['color'] = this.color;
     return data;
   }
+}
+
+class FieldsZNS extends Equatable {
+  final String title;
+  final List<FieldData> fields;
+
+  const FieldsZNS({this.title = '', this.fields = const []});
+
+  factory FieldsZNS.fromJson(Map<String, dynamic> json) {
+    return FieldsZNS(
+        title: json['title'],
+        fields: (json['fields'] as List)
+            .map((e) => FieldData.fromJson(e))
+            .toList());
+  }
+
+  @override
+  List<Object?> get props => [title, fields];
+}
+
+class FieldsOA extends Equatable {
+  final List<FieldsZNS> key;
+  final String title;
+  FieldsOA({this.key = const [], this.title = ''});
+
+  const FieldsOA.empty({this.key = const [], this.title = ''});
+  factory FieldsOA.fromJson(Map<String, dynamic> json) {
+    return FieldsOA(
+      key: (json['dataOA'] as List).map((e) => FieldsZNS.fromJson(e)).toList(),
+      title: json['title'] ?? "",
+    );
+  }
+
+  @override
+  String toString() => 'FieldZNS(key: $key, values: $title, textfiled:)';
+
+  @override
+  // TODO: implement props
+  List<Object?> get props => [title, key];
+}
+
+class FieldData extends Equatable {
+  String label;
+  String hint;
+  TextEditingController controllerText = TextEditingController();
+  FieldData({required this.label, required this.hint}) {
+    this.controllerText.text = '';
+    // this.controllerText.text = label;
+  }
+  factory FieldData.fromJson(Map<String, dynamic> json) {
+    return FieldData(hint: json['hint'], label: json['label']);
+  }
+
+  @override
+  // TODO: implement props
+  List<Object?> get props => [label, hint];
 }

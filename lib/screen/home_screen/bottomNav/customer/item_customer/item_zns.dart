@@ -1,5 +1,4 @@
 import 'package:dropdown_button2/dropdown_button2.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
@@ -7,8 +6,7 @@ import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/item_loading.dart';
-
-import '../../../../chat/views/chat/close_chat/screen_close_chat.dart';
+import '../../../../../model/home/contacts/contact.dart';
 
 class ItemZNS extends StatefulWidget {
   const ItemZNS({super.key});
@@ -29,12 +27,6 @@ class _ItemZNSState extends State<ItemZNS> {
     cubit = BlocProvider.of(context);
 
     cubit.initDataTextField(phoneController, nameController);
-  }
-
-  clearText(ContactsState state) {
-    for (var i in state.textFields) {
-      // i.controllerText.text = '';
-    }
   }
 
   List<String> dropsOA = ["-OA-", "MITEK", "Midesk"];
@@ -81,81 +73,63 @@ class _ItemZNSState extends State<ItemZNS> {
                                         CrossAxisAlignment.start,
                                     children: [
                                   const Padding(
-                                    padding: EdgeInsets.only(bottom: 8.0),
-                                    child: Text(
-                                      "OA",
-                                      style: TextStyle(
-                                          fontWeight: FontWeight.bold),
-                                    ),
-                                  ),
+                                      padding: EdgeInsets.only(bottom: 8.0),
+                                      child: Text("OA",
+                                          style: TextStyle(
+                                              fontWeight: FontWeight.bold))),
                                   DropdownButtonHideUnderline(
-                                      child: DropdownButton2<FieldZNS>(
+                                      child: DropdownButton2<FieldsOA>(
                                           buttonDecoration: BoxDecoration(
                                               border: Border.all(width: 0.2),
                                               borderRadius:
                                                   const BorderRadius.all(
                                                       Radius.circular(10.0))),
-                                          value: state.textf,
+                                          value: state.fieldOA,
                                           icon: const Icon(
                                               Icons.keyboard_arrow_down),
-                                          items: state.textFields.map((items) {
-                                            return DropdownMenuItem<FieldZNS>(
-                                              value: items,
-                                              child: Text(items.title),
-                                            );
+                                          items: state.listFieldOA.map((items) {
+                                            return DropdownMenuItem<FieldsOA>(
+                                                value: items,
+                                                child: Text(items.title));
                                           }).toList(),
                                           onChanged: (newValue) {
-                                            // setState(() {
-                                            //   dropdownValueOA = newValue!;
-                                            // });
                                             cubit.selectFieldsOA(newValue!);
                                           }))
                                 ])),
                             Flexible(
-                              child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Padding(
-                                        padding: EdgeInsets.only(bottom: 8.0),
-                                        child: Text("Mẫu tin nhắn",
-                                            style: TextStyle(
-                                                fontWeight: FontWeight.bold))),
-                                    DropdownButtonHideUnderline(
-                                        child: DropdownButton2<Main>(
-                                      icon:
-                                          const Icon(Icons.keyboard_arrow_down),
-                                      buttonDecoration: BoxDecoration(
-                                          border: Border.all(width: 0.2),
-                                          borderRadius: const BorderRadius.all(
-                                              Radius.circular(10.0))),
-
-                                      dropdownMaxHeight: 200,
-                                      isExpanded: true,
-                                      items: state.textf.key.map((e) {
-                                        return DropdownMenuItem<Main>(
-                                            value: e, child: Text(e.title));
-                                      }).toList(),
-                                      hint: const Text('choose'),
-                                      value: state.main,
-                                      onChanged: (value) {
-                                        if (value != null) {
-                                          cubit.selectFields(value);
-                                        }
-                                      },
-                                      // onChanged: (String? newValue) {
-                                      //   setState(() {
-                                      //     //  cubit. changeTypes(Types aa)  ;
-
-                                      //     cubit.resetTextFields();
-                                      //     cubit.changeMess();
-                                      //     cubit.changeDropdown(
-                                      //         newValue!); //change value display dropdown
-                                      //   });
-                                      // }),
-                                    ))
-                                  ]),
-                            )
+                                child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                  const Padding(
+                                      padding: EdgeInsets.only(bottom: 8.0),
+                                      child: Text("Mẫu tin nhắn",
+                                          style: TextStyle(
+                                              fontWeight: FontWeight.bold))),
+                                  DropdownButtonHideUnderline(
+                                      child: DropdownButton2<FieldsZNS>(
+                                          icon: const Icon(
+                                              Icons.keyboard_arrow_down),
+                                          buttonDecoration: BoxDecoration(
+                                              border: Border.all(width: 0.2),
+                                              borderRadius:
+                                                  const BorderRadius.all(
+                                                      Radius.circular(10.0))),
+                                          dropdownMaxHeight: 200,
+                                          isExpanded: true,
+                                          items: state.fieldOA.key.map((e) {
+                                            return DropdownMenuItem<FieldsZNS>(
+                                                value: e, child: Text(e.title));
+                                          }).toList(),
+                                          hint: const Text('Mẫu tin nhắn'),
+                                          value: state.fieldsZNS,
+                                          onChanged: (value) {
+                                            if (value != null) {
+                                              cubit.selectFields(value);
+                                            }
+                                          }))
+                                ]))
                           ])),
                   Container(
                     padding: const EdgeInsets.only(left: 6.0),
@@ -292,9 +266,8 @@ class _ItemZNSState extends State<ItemZNS> {
                     ElevatedButton(
                       child: Text(translation(context).cancel.toUpperCase()),
                       onPressed: () {
-                        clearText(state);
-                        // Navigator.pop(context);
-                        cubit.resetTextFields();
+                        Navigator.pop(context);
+                        // cubit.resetTextFields();
                       },
                     ),
                     const SizedBox(width: 10),

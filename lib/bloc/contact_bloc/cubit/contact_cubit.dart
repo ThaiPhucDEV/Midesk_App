@@ -1,6 +1,3 @@
-import 'dart:convert';
-import 'dart:developer';
-
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
@@ -10,32 +7,15 @@ import 'package:midesk/service/isar_service/isar_service.dart';
 import '../../../model/chat/MessageDetail.dart';
 import '../../../model/home/contacts/contact.dart';
 import '../../../model/home/ticket/ticket/tags.dart';
-import '../../../screen/chat/views/chat/close_chat/screen_close_chat.dart';
+import '../../../screen/home_screen/bottomNav/customer/item_customer/item_sms.dart';
 import '../../../screen/home_screen/bottomNav/customer/screen_profile.dart';
 import '../../../utils/app_string.dart';
 
 part 'contact_state.dart';
 
-class FieldData extends Equatable {
-  String label;
-  String hint;
-  TextEditingController controllerText = TextEditingController();
-  FieldData({required this.label, required this.hint}) {
-    this.controllerText.text = hint;
-    // this.controllerText.text = label;
-  }
-  factory FieldData.fromJson(Map<String, dynamic> json) {
-    return FieldData(hint: json['hint'], label: json['label']);
-  }
-
-  @override
-  // TODO: implement props
-  List<Object?> get props => [label, hint];
-}
-
 class ContactsCubit extends Cubit<ContactsState> {
   ContactsCubit(this.contactsRepo)
-      : super(ContactsState(textf: FieldZNS(key: [], title: '')));
+      : super(ContactsState(fieldOA: FieldsOA(key: [], title: '')));
   late ContactsRepo contactsRepo;
 //list relationship
   getRelationships() async {
@@ -45,39 +25,56 @@ class ContactsCubit extends Cubit<ContactsState> {
   }
 
   getApiDropdown() {
-    List<FieldZNS> dataInput = [];
-
+    List<FieldsOA> dataInput = [];
     Map<String, dynamic> drops = {
       "data": {
-        "data2": [oa1, oa2]
+        "data": [oa1, oa2]
       }
     };
-    dataInput = (drops['data']['data2'] as List)
-        .map((e) => FieldZNS.fromJson(e))
+    List<SMS> sms = (ds['data'] as List).map((e) => SMS.fromJson(e)).toList();
+    dataInput = (drops['data']['data'] as List)
+        .map((e) => FieldsOA.fromJson(e))
         .toList();
     emit(state.copyWith(
-        status: StateStatusContact.success, textFields: dataInput));
+        status: StateStatusContact.success,
+        listFieldZNS: dataInput,
+        // dataa: aa.first,
+        datas: sms));
     Future.delayed(const Duration(seconds: 1), () {
       emit(state.copyWith(
-          status: StateStatusContact.success, textf: state.textFields.first));
+          status: StateStatusContact.success,
+          fieldOA: state.listFieldOA.first));
     });
   }
 
-  selectFields(Main data) {
-    emit(state.copyWith(
-      main: data,
-      status: StateStatusContact.success,
-    ));
+  selectFields(FieldsZNS data) {
+    emit(state.copyWith(fieldsZNS: data, status: StateStatusContact.success));
   }
 
-  selectFieldsOA(FieldZNS data) {
+  selectFieldsOA(FieldsOA data) {
     // ignore: sdk_version_since
-    emit(state.copyWith(textf: data, main: data.key.firstOrNull));
+    emit(state.copyWith(fieldOA: data, fieldsZNS: data.key.firstOrNull));
   }
 
-  final oa1 = {
+  changeDataa(SMS data) {
+    emit(state.copyWith(sms: data));
+  }
+
+  Map<String, dynamic> ds = {
+    "data": [
+      {
+        "title": 'Gửi thông báo nợ đến hạng',
+        "content": "Tin nhắn chúc mừng sinh nhật "
+      },
+      {
+        "title": 'Gửi thông báo nợ đến hạng2',
+        "content": "Tin nhắn chúc mừng sinh nhật22 "
+      }
+    ]
+  };
+  Map<String, dynamic> oa1 = {
     "title": "Mitek",
-    "main": [
+    "dataOA": [
       {
         "title": "Đánh giá sau khi hỗ trợ1",
         "fields": [
@@ -105,47 +102,40 @@ class ContactsCubit extends Cubit<ContactsState> {
       }
     ]
   };
-  final oa2 = {
+  Map<String, dynamic> oa2 = {
     "title": "Midesk",
-    "main": [
+    "dataOA": [
       {
         "title": "Đánh giá sau khi hỗ trợ2",
         "fields": [
-          {"label": "custome_id", "hint": "custome_id"},
-          {"label": "company_id", "hint": "company_id"}
+          {"label": "custome_id", "hint": "custome_id2"},
+          {"label": "company_id", "hint": "company_id2"}
         ]
       },
       {
         "title": "Thông báo khóa2",
         "fields": [
-          {"label": "onwer_id", "hint": "onwer_id"},
-          {"label": "ABCDE label4", "hint": "order_code"},
-          {"label": "ABCDE label5", "hint": "product_id"}
+          {"label": "onwer_id", "hint": "onwer_id2"},
+          {"label": "ABCDE label4", "hint": "order_code2"},
+          {"label": "ABCDE label5", "hint": "product_id2"}
         ]
       },
       {
         "title": "Thông báo mở dịch vụ2",
         "fields": [
-          {"label": "ABCDE label11", "hint": "date"},
-          {"label": "ABCDE label22", "hint": "late_name"},
-          {"label": "ABCDE label33", "hint": "full_name"},
-          {"label": "ABCDE label2", "hint": "cost"},
-          {"label": "ABCDE label3", "hint": "code"}
+          {"label": "ABCDE label33", "hint": "full_name2"},
+          {"label": "ABCDE label2", "hint": "cost2"},
+          {"label": "ABCDE label3", "hint": "code2"}
         ]
       }
     ]
   };
-
   List<String> drops2 = ["Xác nhận đơn hàng"];
-  changeDropdown(FieldZNS data) {
-    emit(state.copyWith(textf: data));
-  }
 
   void resetTextFields() {
     emit(state.copyWith(
         status: StateStatusContact.success,
-        textFields: [],
-        textf: FieldZNS(key: [], title: '')));
+        fieldOA: FieldsOA(key: [], title: '')));
   }
 
   changeStateContact(Contact contact) {
