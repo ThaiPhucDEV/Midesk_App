@@ -1,6 +1,6 @@
 part of 'contact_cubit.dart';
 
-enum StateStatusContact {
+enum StateContact {
   init,
   loading,
   success,
@@ -12,7 +12,7 @@ enum StateStatusContact {
 }
 
 class ContactsState extends Equatable {
-  StateStatusContact status;
+  StateContact status;
   int index;
   String phone;
   String email;
@@ -30,17 +30,17 @@ class ContactsState extends Equatable {
   String phoneNumber;
   String dropdownvalue;
 
-  // List<FieldData> fields = const [];
+  List<FieldData> fields = const [];
   FieldsOA fieldOA = const FieldsOA.empty();
   FieldsZNS? fieldsZNS;
-  List<FieldData> get fields => fieldsZNS?.fields ?? [];
+  // List<FieldData> get fields => fieldsZNS?.fields ?? [];
   List<FieldsOA> listFieldOA;
   //
   SMS? sms;
   List<SMS> datas;
 
   ContactsState(
-      {this.status = StateStatusContact.init,
+      {this.status = StateContact.init,
       this.initCompany = const [],
       this.email = '',
       this.message = '',
@@ -55,7 +55,7 @@ class ContactsState extends Equatable {
       this.sms,
       this.phone = '',
       this.index = -1,
-      // this.fields = const [],
+      this.fields = const [],
       this.tags = const [],
       this.group = const [],
       this.owners = const [],
@@ -65,7 +65,7 @@ class ContactsState extends Equatable {
       this.contacts = const []});
 
   ContactsState copyWith(
-      {StateStatusContact? status,
+      {StateContact? status,
       String? message,
       String? email,
       SMS? sms,
@@ -77,7 +77,7 @@ class ContactsState extends Equatable {
       List<FieldData>? fileds,
       bool? canLoadmore,
       List<dynamic>? owners,
-      List<FieldsOA>? listFieldZNS,
+      List<FieldsOA>? listFieldOA,
       List<Tags>? tags,
       List<Group>? group,
       List<FieldData>? fields,
@@ -91,7 +91,7 @@ class ContactsState extends Equatable {
       Contact? contact}) {
     return ContactsState(
       status: status ?? this.status,
-      listFieldOA: listFieldZNS ?? this.listFieldOA,
+      listFieldOA: listFieldOA ?? this.listFieldOA,
       email: email ?? this.email,
       phoneNumber: phoneNumber ?? this.phoneNumber,
       index: index ?? this.index,
@@ -101,7 +101,7 @@ class ContactsState extends Equatable {
       tags: tags ?? this.tags,
       datas: datas ?? this.datas,
       group: group ?? this.group,
-      // fields: fields ?? this.fields,
+      fields: fields ?? this.fields,
       fieldsZNS: fieldsZNS ?? this.fieldsZNS,
       phone: phone ?? this.phone,
       sms: sms ?? this.sms,

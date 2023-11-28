@@ -16,6 +16,7 @@ import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_c
 import '../../../../../model/user/User.dart';
 import '../../../../../utils/preference_utils.dart';
 import '../../../../navigation/Argument/agrument.dart';
+import '../screen/screen_newTicket.dart';
 
 Color colors = const Color.fromARGB(255, 167, 167, 167);
 
@@ -363,7 +364,7 @@ class _ItemTicketState extends State<ItemTicket>
                                                   child: Text(
                                                       overflow:
                                                           TextOverflow.ellipsis,
-                                                      widget.status
+                                                      ScreenNewTicket.titleStatus(widget.status)
                                                           .toUpperCase(),
                                                       style: const TextStyle(
                                                           color: Colors.white,
@@ -502,13 +503,9 @@ class _ItemTicketState extends State<ItemTicket>
 
   Widget item({required String value, required Color? color}) {
     return Container(
-      child: Text(
-        value.toString(),
-        style: TextStyle(color: color, fontSize: 10.0),
-      ),
-      // color: color,
-      padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
-    );
+        padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
+        child: Text(ScreenNewTicket.titlePriority(value),
+            style: TextStyle(color: color, fontSize: 10.0)));
   }
 
   Widget colorPriotiry() {

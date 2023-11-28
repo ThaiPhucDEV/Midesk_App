@@ -132,13 +132,13 @@ class _ScreenProfileState extends State<ScreenProfile> {
   Widget build(BuildContext context) {
     return BlocConsumer<ContactsCubit, ContactsState>(
       listener: (context, state) {
-        if (state.status == StateStatusContact.actionSuccess) {
+        if (state.status == StateContact.actionSuccess) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
               content: Text(state.message),
               behavior: SnackBarBehavior.floating,
               backgroundColor: Colors.green));
         }
-        if (state.status == StateStatusContact.actionFailure) {
+        if (state.status == StateContact.actionFailure) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
               content: Text(state.message),
               behavior: SnackBarBehavior.floating,
@@ -146,11 +146,11 @@ class _ScreenProfileState extends State<ScreenProfile> {
         }
       },
       builder: (context, state) {
-        if (state.status == StateStatusContact.loading) {
+        if (state.status == StateContact.loading) {
           return LoadingShimmer.loadingShimmer(
               type: TypeLoading.profileContact, typeScr: widget.type);
         }
-        if (state.status == StateStatusContact.failure) {
+        if (state.status == StateContact.failure) {
           return Center(
             child: Text('${state.message},Try again!'),
           );
@@ -645,6 +645,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
     );
   }
 
+  final GlobalKey<ScaffoldState> navigatorKey = GlobalKey<ScaffoldState>();
+
   _buildItemPhone(BuildContext context,
       {required String number,
       required ContactsState state,
@@ -784,25 +786,27 @@ class _ScreenProfileState extends State<ScreenProfile> {
                                   //       builder: (context) => ItemZNS(),
                                   //     ));
                                   showModalBottomSheet(
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(20.0),
-                                      ),
-                                      isDismissible: false,
-                                      isScrollControlled: true,
-                                      builder: (context) {
-                                        return Padding(
-                                          padding: EdgeInsets.only(
-                                              bottom: MediaQuery.of(context)
-                                                  .viewInsets
-                                                  .bottom),
-                                          child: BlocProvider.value(
-                                            value: cubit,
-                                            child: ItemZNS(),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(20.0),
                                           ),
-                                        );
-                                      },
-                                      context: context);
+                                          isDismissible: false,
+                                          isScrollControlled: true,
+                                          builder: (context) {
+                                            return Padding(
+                                                padding: EdgeInsets.only(
+                                                    bottom:
+                                                        MediaQuery.of(context)
+                                                            .viewInsets
+                                                            .bottom),
+                                                child: BlocProvider.value(
+                                                    value: cubit,
+                                                    child: ItemZNS()));
+                                          },
+                                          context: context)
+                                      .then((value) {
+                                    cubit.clearFields();
+                                  });
                                 }),
                             const SizedBox(height: 20.0)
                           ]));

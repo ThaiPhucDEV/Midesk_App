@@ -28,6 +28,7 @@ import '../../../../components/text_customize.dart';
 import '../../../../libs/auths/authorize.dart';
 import '../../../navigation/router.dart';
 import 'component/shimmer.dart';
+import 'screen/screen_newTicket.dart';
 
 class TicketScreen extends StatefulWidget {
   TicketScreen({Key? key, this.scrollController}) : super(key: key);
@@ -831,58 +832,44 @@ class TicketScreenState extends State<TicketScreen> {
                                                             direction) async {
                                                       final confirmed =
                                                           await showDialog<
-                                                              bool>(
-                                                        context: context,
-                                                        builder: (context) {
-                                                          return BlocProvider
-                                                              .value(
-                                                            value: _cubit,
-                                                            child:
-                                                                CupertinoAlertDialog(
-                                                              title: const Text(
-                                                                  'Would you like to pin this ticket to the top?'),
-                                                              actions: [
-                                                                TextButton(
-                                                                    onPressed:
-                                                                        () {
-                                                                      _cubit.addItemToPin(
-                                                                          item);
-                                                                      // hidePin = true;
-                                                                      // widget.scrollController
-                                                                      //     .jumpTo();
-                                                                      Navigator.pop(
-                                                                          context);
-                                                                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                                                                          backgroundColor: kThemeApp,
-                                                                          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(15.0))),
-                                                                          behavior: SnackBarBehavior.floating,
-                                                                          duration: const Duration(milliseconds: 2800),
-                                                                          content: Row(mainAxisSize: MainAxisSize.min, children: [
-                                                                            Icon(
-                                                                              FontAwesomeIcons.circleExclamation,
-                                                                              color: Colors.red.withOpacity(0.8),
-                                                                            ),
-                                                                            const SizedBox(width: 5.0),
-                                                                            Text('You\'ve pinned ticket ${item.ticketId} to the top'),
-                                                                          ])));
-                                                                    },
-                                                                    child: const Text(
-                                                                        AppString
-                                                                            .txtYes)),
-                                                                TextButton(
-                                                                  onPressed: () =>
-                                                                      Navigator.pop(
-                                                                          context,
-                                                                          false),
-                                                                  child: const Text(
-                                                                      AppString
-                                                                          .txtNo),
-                                                                )
-                                                              ],
-                                                            ),
-                                                          );
-                                                        },
-                                                      );
+                                                                  bool>(
+                                                              context: context,
+                                                              builder:
+                                                                  (context) {
+                                                                return BlocProvider
+                                                                    .value(
+                                                                        value:
+                                                                            _cubit,
+                                                                        child: CupertinoAlertDialog(
+                                                                            title:
+                                                                                Text(translation(context).alertPin(item.ticketId)),
+                                                                            content: Text(' '),
+                                                                            actions: [
+                                                                              TextButton(
+                                                                                  onPressed: () {
+                                                                                    _cubit.addItemToPin(item);
+                                                                                    // hidePin = true;
+                                                                                    // widget.scrollController
+                                                                                    //     .jumpTo();
+                                                                                    Navigator.pop(context);
+                                                                                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                                                                                        backgroundColor: kThemeApp,
+                                                                                        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(15.0))),
+                                                                                        behavior: SnackBarBehavior.floating,
+                                                                                        duration: const Duration(milliseconds: 2800),
+                                                                                        content: Row(mainAxisSize: MainAxisSize.min, children: [
+                                                                                          Icon(
+                                                                                            FontAwesomeIcons.circleExclamation,
+                                                                                            color: Colors.red.withOpacity(0.8),
+                                                                                          ),
+                                                                                          const SizedBox(width: 8.0),
+                                                                                          Text(translation(context).alertPined(item.ticketId)),
+                                                                                        ])));
+                                                                                  },
+                                                                                  child: Text(translation(context).submit)),
+                                                                              TextButton(onPressed: () => Navigator.pop(context, false), child: Text(translation(context).cancel))
+                                                                            ]));
+                                                              });
                                                       print(
                                                           'Deletion confirmed: $confirmed');
                                                       return confirmed;
@@ -1080,7 +1067,7 @@ class TicketScreenState extends State<TicketScreen> {
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             Padding(
-                              padding: const EdgeInsets.only(bottom: 25.0),
+                              padding: const EdgeInsets.only(bottom: 5.0),
                               child: Text(translation(context).filter,
                                   style: TextStyle(
                                       fontSize: textLarge,
@@ -1146,7 +1133,9 @@ class TicketScreenState extends State<TicketScreen> {
                                                                         .start,
                                                                 children: [
                                                                   Text(
-                                                                    value,
+                                                                    ScreenNewTicket
+                                                                        .titleStatus(
+                                                                            value),
                                                                     style: const TextStyle(
                                                                         fontSize:
                                                                             12),
@@ -1537,7 +1526,8 @@ class TicketScreenState extends State<TicketScreen> {
                                                       MainAxisAlignment.start,
                                                   children: [
                                                     Text(
-                                                      value,
+                                                      ScreenNewTicket
+                                                          .titlePriority(value),
                                                       style: const TextStyle(
                                                           fontSize: 12),
                                                     ),

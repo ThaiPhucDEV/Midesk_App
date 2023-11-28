@@ -6,12 +6,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/screen/chat/views/chat/close_chat/widget/subject_textFied.dart';
 import 'package:midesk/utils/funtion_common.dart';
 
 import '../../../../../accessories/size/size.dart';
 import '../../../../../bloc/close_chat/close_chat_cubit.dart';
 import '../../../../../bloc/contact_bloc/cubit/contact_cubit.dart';
+import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../../../libs/item_loading.dart';
 import '../../../../../libs/widgets/nested_category_dialog.dart';
 import '../../../../../model/home/ticket/ticket/category.dart';
@@ -20,6 +22,7 @@ import '../../../../../model/user/User.dart';
 import '../../../../../utils/app_string.dart';
 import '../../../../../utils/preference_utils.dart';
 import '../../../../home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
+import '../../../../home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 
 class ScreenCloseChat extends StatefulWidget {
   ScreenCloseChat({
@@ -106,7 +109,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                         // Navigator.popUntil(
                         //     context, ModalRoute.withName('/chat_page'));
                       },
-                      child: Text('OK'))
+                      child: const Text('OK'))
                 ],
               );
             },
@@ -199,73 +202,77 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
     );
   }
 
+  String dataTitle = '';
   Scaffold buildBody(CloseChatState state, BuildContext context) {
+    getLocale().then((value) {
+      if (value.languageCode == 'vi') {
+        dataTitle = 'Phiếu';
+      } else {
+        dataTitle = 'Ticket';
+      }
+    });
     return Scaffold(
         appBar: AppBar(
           title: Text(
             (state.ticket.ticketId == "")
-                ? 'Close Chat'
-                : 'Ticket ${state.ticket.ticketId}',
+                ? translation(context).closeChat
+                : '$dataTitle ${state.ticket.ticketId}',
+            style: TextStyle(fontSize: textMedium, fontWeight: FontWeight.bold),
           ),
           centerTitle: true,
           elevation: 0,
           actions: <Widget>[
-            GestureDetector(
-              onTap: () {
-                //dosomething
-              },
-              child: ButtonBar(
-                children: [
-                  (widget.flag == 1)
-                      ? SizedBox()
-                      : InkResponse(
-                          child: const Text('Create'),
-                          onTap: () {
-                            showDialog(
-                              context: context,
-                              builder: (contextt) {
-                                return CupertinoAlertDialog(
-                                  title: const Text("Create Ticket"),
-                                  content: const Text(
-                                      "Do you want close chat and create ticket?"),
-                                  actions: [
-                                    TextButton(
-                                        onPressed: () async {
-                                          Navigator.pop(contextt);
-                                          await Future.wait([
-                                            cubit.createChat(
-                                                idCate: state.onTapCategoryId,
-                                                title: state.ticket.title,
-                                                category:
-                                                    int.tryParse(state.idCate),
-                                                idRequester:
-                                                    state.ticket.requester,
-                                                idTicket: widget.id,
-                                                priority: state.ticket.priority,
-                                                idAgent:
-                                                    state.ticket.assignAgent,
-                                                status: state.ticket.status),
-                                            cubit.nofitiCloseChat(widget.idkey)
-                                          ]).whenComplete(() {
-                                            Navigator.of(context).popUntil(
-                                                (route) => route.isFirst);
-                                          });
-                                        },
-                                        child: const Text('OK')),
-                                    TextButton(
-                                        onPressed: () {
-                                          Navigator.pop(context);
-                                          cubit.setTitleSubjectFirst();
-                                        },
-                                        child: const Text('CANCEL'))
-                                  ],
-                                );
-                              },
-                            );
-                          },
-                        )
-                ],
-              ),
+            ButtonBar(
+              children: [
+                (widget.flag == 1)
+                    ? const SizedBox()
+                    : InkResponse(
+                        child: Text(translation(context).create),
+                        onTap: () {
+                          showDialog(
+                            context: context,
+                            builder: (contextt) {
+                              return CupertinoAlertDialog(
+                                title:
+                                    Text(translation(context).createdTickets),
+                                content:
+                                    Text(translation(context).alertCloseChat),
+                                actions: [
+                                  TextButton(
+                                      onPressed: () async {
+                                        Navigator.pop(contextt);
+                                        await Future.wait([
+                                          cubit.createChat(
+                                              idCate: state.onTapCategoryId,
+                                              title: state.ticket.title,
+                                              category:
+                                                  int.tryParse(state.idCate),
+                                              idRequester:
+                                                  state.ticket.requester,
+                                              idTicket: widget.id,
+                                              priority: state.ticket.priority,
+                                              idAgent: state.ticket.assignAgent,
+                                              status: state.ticket.status),
+                                          cubit.nofitiCloseChat(widget.idkey)
+                                        ]).whenComplete(() {
+                                          Navigator.of(context).popUntil(
+                                              (route) => route.isFirst);
+                                        });
+                                      },
+                                      child: Text(translation(context).submit)),
+                                  TextButton(
+                                      onPressed: () {
+                                        Navigator.pop(context);
+                                        cubit.setTitleSubjectFirst();
+                                      },
+                                      child: Text(translation(context).cancel))
+                                ],
+                              );
+                            },
+                          );
+                        },
+                      )
+              ],
             )
           ],
         ),
@@ -312,11 +319,11 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                           },
                           controller: controller..text = state.ticket.title)
                       : divider()),
-              itemColumn(context, title: AppString.textRequester, function: () {
+              itemColumn(context, title: "Requester", function: () {
                 buildActionRequest(
                     context: context,
                     textController2: controllerRequester,
-                    title: AppString.textRequester,
+                    title: translation(context).requester,
                     state: state);
               },
                   state: state,
@@ -324,7 +331,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                           state.ticket.requesterInfo.fullname.contains('Unknow')
                       ? divider()
                       : Text(state.ticket.requesterInfo.fullname)),
-              itemColumn(context, title: AppString.textAssign, function: () {
+              itemColumn(context, title: "Assign", function: () {
                 dialogAssigneeCreate(state: state, contextt: context);
               },
                   state: state,
@@ -333,74 +340,76 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                               .contains('Unknow')
                       ? divider()
                       : Text(state.ticket.getTicketAssign.fullname)),
-              itemColumn(context, title: AppString.textPriority, function: () {
+              itemColumn(context, title: "Priority", function: () {
                 showDialog(
-                  context: context,
-                  builder: (context) {
-                    var dataPri = pris.values.toList();
-                    return Dialog(
-                      backgroundColor: kF4F4F4,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20.0)),
-                      child: SizedBox(
-                        height: 290,
-                        width: 300,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              alignment: Alignment.center,
-                              padding: EdgeInsets.only(top: 20.0, bottom: 15.0),
-                              child: const Text('Priority',
-                                  style: TextStyle(
-                                      fontSize: 16.0,
-                                      fontWeight: FontWeight.bold)),
-                            ),
-                            const Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 20.0),
-                              child: Divider(color: Colors.black),
-                            ),
-                            // const Text('Priority'),
-                            Expanded(
-                              child: ListView.builder(
-                                itemBuilder: (context, index) {
-                                  return GestureDetector(
-                                    onTap: () {
-                                      print('${pris.keys.toList()[index]}');
-                                      cubit.namePriority(
-                                          pris.keys.toList()[index]);
-                                      Navigator.of(context).pop();
-                                    },
-                                    child: Container(
-                                      color: Colors.white,
-                                      margin: const EdgeInsets.symmetric(
-                                          horizontal: 20.0, vertical: 5.0),
-                                      padding: const EdgeInsets.all(10.0),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Text(dataPri[index]),
-                                          Container(
-                                            color: colorPri[index],
-                                            height: 20.0,
-                                            width: 20.0,
-                                          )
-                                        ],
-                                      ),
+                    context: context,
+                    builder: (context) {
+                      var dataPri = pris.values.toList();
+                      return Dialog(
+                          backgroundColor: kF4F4F4,
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20.0)),
+                          child: SizedBox(
+                              height: 290,
+                              width: 300,
+                              child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      alignment: Alignment.center,
+                                      padding: const EdgeInsets.only(
+                                          top: 20.0, bottom: 15.0),
+                                      child: Text(translation(context).priority,
+                                          style: const TextStyle(
+                                              fontSize: 16.0,
+                                              fontWeight: FontWeight.bold)),
                                     ),
-                                  );
-                                },
-                                itemCount: pris.length,
-                                shrinkWrap: true,
-                              ),
-                            )
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                );
+                                    const Padding(
+                                      padding: EdgeInsets.symmetric(
+                                          horizontal: 20.0),
+                                      child: Divider(color: Colors.black),
+                                    ),
+                                    // const Text('Priority'),
+                                    Expanded(
+                                        child: ListView.builder(
+                                            itemBuilder: (context, index) {
+                                              return GestureDetector(
+                                                  onTap: () {
+                                                    print(
+                                                        '${pris.keys.toList()[index]}');
+                                                    cubit.namePriority(pris.keys
+                                                        .toList()[index]);
+                                                    Navigator.of(context).pop();
+                                                  },
+                                                  child: Container(
+                                                      color: Colors.white,
+                                                      margin: const EdgeInsets
+                                                              .symmetric(
+                                                          horizontal: 20.0,
+                                                          vertical: 5.0),
+                                                      padding:
+                                                          const EdgeInsets.all(
+                                                              10.0),
+                                                      child: Row(
+                                                          mainAxisAlignment:
+                                                              MainAxisAlignment
+                                                                  .spaceBetween,
+                                                          children: [
+                                                            Text(ScreenNewTicket
+                                                                .titlePriority(
+                                                                    dataPri[
+                                                                        index])),
+                                                            Container(
+                                                                color: colorPri[
+                                                                    index],
+                                                                height: 20.0,
+                                                                width: 20.0)
+                                                          ])));
+                                            },
+                                            itemCount: pris.length,
+                                            shrinkWrap: true))
+                                  ])));
+                    });
               },
                   state: state,
                   widget: state.ticket.priority == -1
@@ -422,8 +431,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                   //     child: Text(namePriority(state.ticket.priority)),
                   //   )
                   ),
-              itemColumn(context, title: AppString.textCategory,
-                  function: () async {
+              itemColumn(context, title: "Category", function: () async {
                 cubit.removeSelectedCategories();
                 // List<NestedCategoryItem> list = await cubit.getCategorysCubit();
                 List<NestedCategoryItem> nestedMenuItems = state.categorys;
@@ -431,17 +439,14 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                 // .toList();
                 // ignore: use_build_context_synchronously
                 showDialog(
-                  context: context,
-                  builder: (BuildContext context) {
-                    return BlocProvider.value(
-                      value: cubit,
-                      child: NestedCategoryPage(
-                        state: state,
-                        menuItems: nestedMenuItems,
-                      ),
-                    );
-                  },
-                );
+                    barrierDismissible: false,
+                    context: context,
+                    builder: (BuildContext context) {
+                      return BlocProvider.value(
+                          value: cubit,
+                          child: NestedCategoryPage(
+                              state: state, menuItems: nestedMenuItems));
+                    });
               },
                   state: state,
                   widget: Text(
@@ -468,73 +473,76 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                       style: TextStyle(
                         fontSize: textSmall,
                       ))),
-              itemColumn(context, title: AppString.textStatus, function: () {
+              itemColumn(context, title: "Status", function: () {
                 showDialog(
-                  context: context,
-                  builder: (context) {
-                    // var dataStatus = status.values.toList();
-                    var dataStatus = status.values.toList();
-                    return Dialog(
-                      backgroundColor: kF4F4F4,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20.0)),
-                      child: Container(
-                        height: 290,
-                        width: 300,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              alignment: Alignment.center,
-                              padding: EdgeInsets.only(top: 20.0, bottom: 15.0),
-                              child: Text('Status',
-                                  style: const TextStyle(
-                                      fontSize: 16.0,
-                                      fontWeight: FontWeight.bold)),
-                            ),
-                            const Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 20.0),
-                              child: Divider(color: Colors.black),
-                            ),
-                            // const Text('Priority'),
-                            Expanded(
-                              child: ListView.builder(
-                                itemBuilder: (context, index) {
-                                  return GestureDetector(
-                                    onTap: () {
-                                      cubit.editNameStatus(dataStatus[index]);
-                                      Navigator.of(context).pop();
-                                    },
-                                    child: Container(
-                                      color: Colors.white,
-                                      margin: const EdgeInsets.symmetric(
-                                          horizontal: 20.0, vertical: 5.0),
-                                      padding: const EdgeInsets.all(10.0),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Text(dataStatus[index]),
-                                          Container(
-                                            color: colorStatus[index],
-                                            height: 20.0,
-                                            width: 20.0,
-                                          )
-                                        ],
-                                      ),
+                    context: context,
+                    builder: (context) {
+                      // var dataStatus = status.values.toList();
+                      var dataStatus = status.values.toList();
+                      return Dialog(
+                          backgroundColor: kF4F4F4,
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20.0)),
+                          child: Container(
+                              height: 290,
+                              width: 300,
+                              child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      alignment: Alignment.center,
+                                      padding: const EdgeInsets.only(
+                                          top: 20.0, bottom: 15.0),
+                                      child: Text(translation(context).status,
+                                          style: const TextStyle(
+                                              fontSize: 16.0,
+                                              fontWeight: FontWeight.bold)),
                                     ),
-                                  );
-                                },
-                                itemCount: dataStatus.length,
-                                shrinkWrap: true,
-                              ),
-                            )
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                );
+                                    const Padding(
+                                      padding: EdgeInsets.symmetric(
+                                          horizontal: 20.0),
+                                      child: Divider(color: Colors.black),
+                                    ),
+                                    // const Text('Priority'),
+                                    Expanded(
+                                        child: ListView.builder(
+                                            itemBuilder: (context, index) {
+                                              return GestureDetector(
+                                                  onTap: () {
+                                                    cubit.editNameStatus(
+                                                        dataStatus[index]);
+                                                    Navigator.of(context).pop();
+                                                  },
+                                                  child: Container(
+                                                      color: Colors.white,
+                                                      margin: const EdgeInsets
+                                                              .symmetric(
+                                                          horizontal: 20.0,
+                                                          vertical: 5.0),
+                                                      padding:
+                                                          const EdgeInsets.all(
+                                                              10.0),
+                                                      child: Row(
+                                                          mainAxisAlignment:
+                                                              MainAxisAlignment
+                                                                  .spaceBetween,
+                                                          children: [
+                                                            Text(ScreenNewTicket
+                                                                .titleStatus(
+                                                                    dataStatus[
+                                                                        index])),
+                                                            Container(
+                                                                color:
+                                                                    colorStatus[
+                                                                        index],
+                                                                height: 20.0,
+                                                                width: 20.0)
+                                                          ])));
+                                            },
+                                            itemCount: dataStatus.length,
+                                            shrinkWrap: true))
+                                  ])));
+                    });
               },
                   state: state,
                   widget: state.ticket.status.isEmpty
@@ -544,25 +552,18 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                               vertical: 2.0, horizontal: 6.0),
                           decoration: BoxDecoration(
                               color: buildColor(context, state.ticket.status),
-                              borderRadius:
-                                  BorderRadius.all(Radius.circular(20.0))),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                state.ticket.status,
-                                style: TextStyle(
-                                    fontSize: 10.0, color: kWhiteColor),
-                              ),
-                              const Icon(
-                                Icons.highlight_remove_sharp,
-                                color: kWhiteColor,
-                                size: 14,
-                              )
-                            ],
-                          ),
-                        )),
-              itemColumn(context, title: AppString.textTag, function: () {
+                              borderRadius: const BorderRadius.all(
+                                  Radius.circular(20.0))),
+                          child: Row(mainAxisSize: MainAxisSize.min, children: [
+                            Text(
+                              ScreenNewTicket.titleStatus(state.ticket.status),
+                              style: const TextStyle(
+                                  fontSize: 10.0, color: kWhiteColor),
+                            ),
+                            const Icon(Icons.highlight_remove_sharp,
+                                color: kWhiteColor, size: 14.0)
+                          ]))),
+              itemColumn(context, title: "Tag", function: () {
                 _buildActionTag(context, state);
               },
                   state: state,
@@ -666,16 +667,13 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Container(
-                                margin: const EdgeInsets.only(bottom: 10.0),
-                                alignment: Alignment.center,
-                                child: const Text(
-                                  AppString.textAssignee,
-                                  style: TextStyle(
-                                      color: Colors.black,
-                                      fontSize: 18.0,
-                                      fontWeight: FontWeight.bold),
-                                ),
-                              ),
+                                  margin: const EdgeInsets.only(bottom: 10.0),
+                                  alignment: Alignment.center,
+                                  child: Text(translation(context).assignee,
+                                      style: const TextStyle(
+                                          color: Colors.black,
+                                          fontSize: 18.0,
+                                          fontWeight: FontWeight.bold))),
                               // Card(
                               //   elevation: 0,
                               //   color: kF4F4F4,
@@ -694,7 +692,8 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                               //     ),
                               //   ),
                               // )
-                              Divider(thickness: 1.0, color: Colors.black38),
+                              const Divider(
+                                  thickness: 1.0, color: Colors.black38),
                               SizedBox(
                                 height: size.height * 0.4,
                                 child: loading == true
@@ -761,9 +760,9 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
 
                                     Navigator.pop(context);
                                   },
-                                  child: const Text(
-                                    AppString.btnTakeme,
-                                    style: TextStyle(color: Colors.blue),
+                                  child: Text(
+                                    translation(context).takeme,
+                                    style: const TextStyle(color: Colors.blue),
                                   ))
                             ],
                           )),
@@ -810,7 +809,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Container(
-                          margin: EdgeInsets.only(bottom: 10.0),
+                          margin: const EdgeInsets.only(bottom: 10.0),
                           alignment: Alignment.center,
                           child: const Text(
                             'Agent',
@@ -820,7 +819,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                                 fontWeight: FontWeight.bold),
                           ),
                         ),
-                        Divider(thickness: 1.0, color: Colors.black26),
+                        const Divider(thickness: 1.0, color: Colors.black26),
                         // Card(
                         //   elevation: 0,
                         //   color: '#F4F4F4'.HextoColor(),
@@ -847,7 +846,8 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                             children: [
                               Expanded(
                                 child: ListView.builder(
-                                  padding: EdgeInsets.symmetric(vertical: 5),
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 5),
                                   itemBuilder: (context, index) {
                                     return Card(
                                       child: ListTile(
@@ -920,172 +920,197 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
               value: cubit,
               child: Center(
                   child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                child: Container(
-                  decoration: const BoxDecoration(
-                      borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                      color: kF4F4F4),
-                  padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
-                  child: DefaultTextStyle(
-                    style: const TextStyle(),
-                    child: BlocBuilder<CloseChatCubit, CloseChatState>(
-                      builder: (context, state) {
-                        return Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              title.toString(),
-                              style: const TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 18.0,
-                                  fontWeight: FontWeight.bold),
-                            ),
-                            Card(
-                              elevation: 0,
-                              color: kF4F4F4,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10.0),
-                                // padding: const EdgeInsets.all(10.0),
-                                child: TextFormField(
-                                  controller: textController2,
-                                  onChanged: (_) {
-                                    // _onSearchChange(textController);
-                                  },
-                                  // controller: txtQuery,
-                                  decoration: InputDecoration(
-                                      hintText: AppString.textSearch,
-                                      hintStyle:
-                                          const TextStyle(color: kCFCFCF),
-                                      suffixIcon: IconButton(
-                                        icon: const Icon(Icons.search),
-                                        onPressed: () {
-                                          // cubit.setLoading(true);
-                                          // cubit
-                                          //     .searchContactsCubit(
-                                          //         data: textController2.text)
-                                          //     .then((value) =>
-                                          //         cubitDetails.setLoading(false));
-                                        },
-                                      )),
-                                ),
-                              ),
-                            ),
-                            BlocBuilder<CloseChatCubit, CloseChatState>(
-                              builder: (context, state) {
-                                // if (state.ticketstatus == StatusDetail.success) {
-                                return loading == false
-                                    ? SizedBox(
-                                        height: 400,
-                                        child: Center(
-                                            child: ItemLoading(
-                                          title: '',
-                                        )),
-                                      )
-                                    : SizedBox(
-                                        height: 400,
-                                        child: ListView.builder(
-                                          padding: EdgeInsets.zero,
-                                          itemBuilder: (context, index) {
-                                            return Card(
-                                              child: ListTile(
-                                                onTap: () {
-                                                  cubit.changNameRequester(
-                                                      state.request.data[index]
-                                                          .fullname,
-                                                      id: state.request
-                                                          .data[index].id);
-                                                  // cubit
-                                                  //     .changeRequest(
-                                                  //         ticket: state.ticket,
-                                                  //         name: state.contacts
-                                                  //             .data[index].fullname,
-                                                  //         idAgent: state.contacts
-                                                  //             .data[index].id)
-                                                  //     .whenComplete((t(
-                                                  //         ticket: state.ticket,
-                                                  //         name: state.contacts
-                                                  //             .data[index].fullname,
-                                                  //         idAgent: state.contacts
-                                                  //             .data[index].id)
-                                                  //     .whenComplete(() {
-                                                  //   // cubit.changeIdRequester(
-                                                  //   //     idRequest: state
-                                                  //   //         .contacts.data[index].id);
-                                                  // });
-                                                  Navigator.pop(context);
-                                                },
-                                                title: Text(
-                                                  state.request.data[index]
-                                                      .fullname,
-                                                  style: const TextStyle(
-                                                    color: kAppBar,
-                                                    fontSize: 16.0,
-                                                  ),
-                                                  maxLines: 2,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                ),
-                                                leading: CircleAvatar(
-                                                  backgroundColor: Colors.blue,
-                                                  child: (state
-                                                              .request
-                                                              .data[index]
-                                                              .fullname !=
-                                                          null)
-                                                      ? Text(state
-                                                          .request
-                                                          .data[index]
-                                                          .fullname[0]
-                                                          .toString())
-                                                      : const Text('1'),
-                                                ),
-                                                subtitle: Text(
-                                                  state.request.data[index]
-                                                      .email,
-                                                  maxLines: 2,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                ),
-                                              ),
-                                            );
-                                          },
-                                          itemCount: state.request.data.length,
-                                          shrinkWrap: true,
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      child: Container(
+                          decoration: const BoxDecoration(
+                              borderRadius:
+                                  BorderRadius.all(Radius.circular(15.0)),
+                              color: kF4F4F4),
+                          padding:
+                              const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
+                          child: DefaultTextStyle(
+                              style: const TextStyle(),
+                              child:
+                                  BlocBuilder<CloseChatCubit, CloseChatState>(
+                                      builder: (context, state) {
+                                return Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        title.toString(),
+                                        style: const TextStyle(
+                                            color: Colors.black,
+                                            fontSize: 18.0,
+                                            fontWeight: FontWeight.bold),
+                                      ),
+                                      Card(
+                                        elevation: 0,
+                                        color: kF4F4F4,
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 10.0),
+                                          // padding: const EdgeInsets.all(10.0),
+                                          child: TextFormField(
+                                            controller: textController2,
+                                            onChanged: (_) {
+                                              // _onSearchChange(textController);
+                                            },
+                                            // controller: txtQuery,
+                                            decoration: InputDecoration(
+                                                hintText:
+                                                    translation(context).search,
+                                                hintStyle: const TextStyle(
+                                                    color: kCFCFCF),
+                                                suffixIcon: IconButton(
+                                                  icon:
+                                                      const Icon(Icons.search),
+                                                  onPressed: () {
+                                                    // cubit.setLoading(true);
+                                                    BlocProvider.of<
+                                                                TicketDetailCubit>(
+                                                            context)
+                                                        .searchContactsCubit(
+                                                            data:
+                                                                textController2
+                                                                    .text);
+                                                    //     .then((value) =>
+                                                    //         cubitDetails.setLoading(false));
+                                                  },
+                                                )),
+                                          ),
                                         ),
-                                      );
-                              },
-                            ),
-                            Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(vertical: 8.0),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  const Text(''),
-                                  TextButton(
-                                      onPressed: () async {
-                                        cubit.changeIdRequester(data: id);
-                                        cubit.changNameRequester(
-                                            user.data_user.fullname,
-                                            id: id);
-                                        Navigator.pop(context);
-                                      },
-                                      child: const Text(
-                                        AppString.btnTakeme,
-                                        style: TextStyle(color: Colors.blue),
-                                      ))
-                                ],
-                              ),
-                            )
-                          ],
-                        );
-                      },
-                    ),
-                  ),
-                ),
-              )));
+                                      ),
+                                      BlocBuilder<CloseChatCubit,
+                                          CloseChatState>(
+                                        builder: (context, state) {
+                                          // if (state.ticketstatus == StatusDetail.success) {
+                                          return loading == false
+                                              ? SizedBox(
+                                                  height: 400,
+                                                  child: Center(
+                                                      child: ItemLoading(
+                                                    title: '',
+                                                  )),
+                                                )
+                                              : SizedBox(
+                                                  height: 400,
+                                                  child: ListView.builder(
+                                                    padding: EdgeInsets.zero,
+                                                    itemBuilder:
+                                                        (context, index) {
+                                                      return Card(
+                                                        child: ListTile(
+                                                          onTap: () {
+                                                            cubit.changNameRequester(
+                                                                state
+                                                                    .request
+                                                                    .data[index]
+                                                                    .fullname,
+                                                                id: state
+                                                                    .request
+                                                                    .data[index]
+                                                                    .id);
+                                                            // cubit
+                                                            //     .changeRequest(
+                                                            //         ticket: state.ticket,
+                                                            //         name: state.contacts
+                                                            //             .data[index].fullname,
+                                                            //         idAgent: state.contacts
+                                                            //             .data[index].id)
+                                                            //     .whenComplete((t(
+                                                            //         ticket: state.ticket,
+                                                            //         name: state.contacts
+                                                            //             .data[index].fullname,
+                                                            //         idAgent: state.contacts
+                                                            //             .data[index].id)
+                                                            //     .whenComplete(() {
+                                                            //   // cubit.changeIdRequester(
+                                                            //   //     idRequest: state
+                                                            //   //         .contacts.data[index].id);
+                                                            // });
+                                                            Navigator.pop(
+                                                                context);
+                                                          },
+                                                          title: Text(
+                                                            state
+                                                                .request
+                                                                .data[index]
+                                                                .fullname,
+                                                            style:
+                                                                const TextStyle(
+                                                              color: kAppBar,
+                                                              fontSize: 16.0,
+                                                            ),
+                                                            maxLines: 2,
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                          ),
+                                                          leading: CircleAvatar(
+                                                            backgroundColor:
+                                                                Colors.blue,
+                                                            child: (state
+                                                                        .request
+                                                                        .data[
+                                                                            index]
+                                                                        .fullname !=
+                                                                    null)
+                                                                ? Text(state
+                                                                    .request
+                                                                    .data[index]
+                                                                    .fullname[0]
+                                                                    .toString())
+                                                                : const Text(
+                                                                    '1'),
+                                                          ),
+                                                          subtitle: Text(
+                                                            state
+                                                                .request
+                                                                .data[index]
+                                                                .email,
+                                                            maxLines: 2,
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                          ),
+                                                        ),
+                                                      );
+                                                    },
+                                                    itemCount: state
+                                                        .request.data.length,
+                                                    shrinkWrap: true,
+                                                  ),
+                                                );
+                                        },
+                                      ),
+                                      Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 8.0),
+                                          child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
+                                              children: [
+                                                const Text(''),
+                                                TextButton(
+                                                    onPressed: () async {
+                                                      cubit.changeIdRequester(
+                                                          data: id);
+                                                      cubit.changNameRequester(
+                                                          user.data_user
+                                                              .fullname,
+                                                          id: id);
+                                                      Navigator.pop(context);
+                                                    },
+                                                    child: Text(
+                                                        translation(context)
+                                                            .takeme,
+                                                        style: const TextStyle(
+                                                            color:
+                                                                Colors.blue)))
+                                              ]))
+                                    ]);
+                              }))))));
         });
   }
 
@@ -1100,67 +1125,62 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
         pageBuilder: (BuildContext buildContext, Animation animation,
             Animation secondaryAnimation) {
           return Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: Container(
-                  decoration: const BoxDecoration(
-                    borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                    color: kF4F4F4,
-                  ),
-                  child: DefaultTextStyle(
-                      style: const TextStyle(color: Colors.black),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            alignment: Alignment.center,
-                            padding:
-                                const EdgeInsets.only(top: 20.0, bottom: 0.0),
-                            child: const Text(AppString.textTag,
-                                style: TextStyle(
-                                    fontSize: 16.0,
-                                    fontWeight: FontWeight.bold)),
-                          ),
-                          Padding(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 20.0),
-                            child: Card(
-                              elevation: 0,
-                              color: kF4F4F4,
-                              child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10.0),
-                                  child: Divider(
-                                    thickness: 1.5,
-                                    color: Colors.black26,
-                                  )
-                                  // child: TextFormField(
-                                  //   controller: edittingSearch,
-                                  //   decoration: InputDecoration(
-                                  //       hintText: AppString.textSearch,
-                                  //       hintStyle: TextStyle(color: kCFCFCF),
-                                  //       suffixIcon: IconButton(
-                                  //         icon: Icon(Icons.search),
-                                  //         onPressed: () {},
-                                  //       )),
-                                  // ),
-                                  ),
+              child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                  child: Container(
+                      decoration: const BoxDecoration(
+                        borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                        color: kF4F4F4,
+                      ),
+                      child: DefaultTextStyle(
+                          style: const TextStyle(color: Colors.black),
+                          child:
+                              Column(mainAxisSize: MainAxisSize.min, children: [
+                            Container(
+                              alignment: Alignment.center,
+                              padding:
+                                  const EdgeInsets.only(top: 20.0, bottom: 0.0),
+                              child: const Text("Tag",
+                                  style: TextStyle(
+                                      fontSize: 16.0,
+                                      fontWeight: FontWeight.bold)),
                             ),
-                          ),
-                          SizedBox(
-                            height: MediaQuery.of(context).size.height * 0.267,
-                            child: Padding(
-                              padding: const EdgeInsets.only(bottom: 15.0),
-                              child: BlocProvider.value(
-                                value: cubit,
-                                child: _buildItemTag(context, state),
+                            Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 20.0),
+                              child: Card(
+                                elevation: 0,
+                                color: kF4F4F4,
+                                child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10.0),
+                                    child: const Divider(
+                                      thickness: 1.5,
+                                      color: Colors.black26,
+                                    )
+                                    // child: TextFormField(
+                                    //   controller: edittingSearch,
+                                    //   decoration: InputDecoration(
+                                    //       hintText: AppString.textSearch,
+                                    //       hintStyle: TextStyle(color: kCFCFCF),
+                                    //       suffixIcon: IconButton(
+                                    //         icon: Icon(Icons.search),
+                                    //         onPressed: () {},
+                                    //       )),
+                                    // ),
+                                    ),
                               ),
                             ),
-                          )
-                        ],
-                      ))),
-            ),
-          );
+                            SizedBox(
+                                height:
+                                    MediaQuery.of(context).size.height * 0.267,
+                                child: Padding(
+                                    padding:
+                                        const EdgeInsets.only(bottom: 15.0),
+                                    child: BlocProvider.value(
+                                        value: cubit,
+                                        child: _buildItemTag(context, state))))
+                          ])))));
         });
   }
 
@@ -1214,6 +1234,25 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
     return 'No';
   }
 
+  String titleItem(String title) {
+    switch (title) {
+      case "Subject":
+        return translation(context).subject;
+      case "Requester":
+        return translation(context).requester;
+      case "Assign":
+        return translation(context).assignee;
+      case "Priority":
+        return translation(context).priority;
+      case "Category":
+        return translation(context).category;
+      case "Status":
+        return translation(context).status;
+      default:
+        return title;
+    }
+  }
+
   Widget itemColumn(BuildContext context,
       {required String title,
       TextEditingController? controller,
@@ -1231,7 +1270,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
               Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                 Padding(
                     padding: const EdgeInsets.only(bottom: 8.0, top: 3.0),
-                    child: Text(title,
+                    child: Text(titleItem(title),
                         style: const TextStyle(
                             fontWeight: FontWeight.bold, color: k9E9E9E))),
                 IconPlus()

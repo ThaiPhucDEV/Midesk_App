@@ -4,6 +4,7 @@ import 'package:isar/isar.dart';
 
 import '../../chat/MessageDetail.dart';
 import '../ticket/ticket/tags.dart';
+
 part 'contact.g.dart';
 
 class Contact {
@@ -254,6 +255,9 @@ class FieldsZNS extends Equatable {
 
   @override
   List<Object?> get props => [title, fields];
+
+  @override
+  String toString() => 'FieldsZNS(title: $title, fields: $fields)';
 }
 
 class FieldsOA extends Equatable {
@@ -292,4 +296,8 @@ class FieldData extends Equatable {
   @override
   // TODO: implement props
   List<Object?> get props => [label, hint];
+
+  @override
+  String toString() =>
+      'FieldData(label: $label, hint: $hint , controller ${controllerText.text})';
 }

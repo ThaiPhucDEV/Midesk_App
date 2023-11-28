@@ -27,6 +27,7 @@ import '../../../../../libs/widgets/nested_category_dialog.dart';
 import '../../../../../model/home/contacts/contact.dart';
 import '../../../../../model/home/ticket/ticket/category.dart';
 import '../../../../../model/user/User.dart';
+import '../../../../../service/service_location.dart';
 import '../../../../../utils/app_string.dart';
 import '../../../../../utils/preference_utils.dart';
 import '../../setting/screen/Setting_screen.dart';
@@ -46,6 +47,51 @@ class ScreenNewTicket extends StatefulWidget {
   NewScreen newScreen;
   @override
   State<ScreenNewTicket> createState() => _ScreenNewTicketState();
+  static String titlePriority(String title) {
+    switch (title) {
+      case 'Urgent':
+        return translation(
+                locator<NavigationService>().navigatorKey.currentContext!)
+            .urgent;
+      case 'High':
+        return translation(
+                locator<NavigationService>().navigatorKey.currentContext!)
+            .high;
+      case 'Normal':
+        return translation(
+                locator<NavigationService>().navigatorKey.currentContext!)
+            .normal;
+      case 'Low':
+        return translation(
+                locator<NavigationService>().navigatorKey.currentContext!)
+            .low;
+      default:
+        return "-";
+    }
+  }
+
+  static String titleStatus(String title) {
+    switch (title) {
+      case 'New':
+        return translation(
+                locator<NavigationService>().navigatorKey.currentContext!)
+            .news;
+      case 'Open':
+        return translation(
+                locator<NavigationService>().navigatorKey.currentContext!)
+            .open;
+      case 'Pending':
+        return translation(
+                locator<NavigationService>().navigatorKey.currentContext!)
+            .pending;
+      case 'Solved':
+        return translation(
+                locator<NavigationService>().navigatorKey.currentContext!)
+            .solved;
+      default:
+        return "-";
+    }
+  }
 }
 
 class _ScreenNewTicketState extends State<ScreenNewTicket> {
@@ -90,6 +136,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     kNormalPriority,
     kLowPriority
   ];
+
   // var dataAssignee = Ticket.fakeDataAssignee
   Timer? _debounceTimer;
   bool visibility = true;
@@ -546,7 +593,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                         title: _buildStyleTitle(
                                             translation(context).priority),
                                         widget: Text(
-                                            state.dbPriority.toString(),
+                                            ScreenNewTicket.titlePriority(
+                                                state.dbPriority),
+                                            // state.dbPriority.toString(),
                                             textAlign: TextAlign.center,
                                             style: TextStyle(
                                                 fontSize: textSmall,
@@ -1968,37 +2017,36 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
       BuildContext context, List<dynamic> status, dynamic color) {
     return BlocBuilder<TicketNewCubit, TicketNewState>(
       builder: (context, state) {
-        return Container(
-            child: ListView.builder(
-                padding: EdgeInsets.zero,
-                itemBuilder: (context, index) {
-                  return GestureDetector(
-                    onTap: () {
-                      cubit.changePriority(status[index].toString());
-                      cubit.changeIdPriority(index);
-                      print(state.idPriority.toString());
-                      Navigator.pop(context);
-                    },
-                    child: Container(
-                        color: Colors.white,
-                        margin: const EdgeInsets.symmetric(
-                            horizontal: 20.0, vertical: 5.0),
-                        padding: const EdgeInsets.all(10.0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(status[index].toString()),
-                            Container(
-                              color: color[index],
-                              height: 20.0,
-                              width: 20.0,
-                            )
-                          ],
-                        )),
-                  );
+        return ListView.builder(
+            padding: EdgeInsets.zero,
+            itemBuilder: (context, index) {
+              return GestureDetector(
+                onTap: () {
+                  cubit.changePriority(status[index].toString());
+                  cubit.changeIdPriority(index);
+                  print(state.idPriority.toString());
+                  Navigator.pop(context);
                 },
-                itemCount: status.length,
-                shrinkWrap: true));
+                child: Container(
+                    color: Colors.white,
+                    margin: const EdgeInsets.symmetric(
+                        horizontal: 20.0, vertical: 5.0),
+                    padding: const EdgeInsets.all(10.0),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(ScreenNewTicket.titlePriority(status[index])),
+                        Container(
+                          color: color[index],
+                          height: 20.0,
+                          width: 20.0,
+                        )
+                      ],
+                    )),
+              );
+            },
+            itemCount: status.length,
+            shrinkWrap: true);
       },
     );
   }

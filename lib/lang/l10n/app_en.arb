@@ -60,7 +60,7 @@
     "emptyData": "Empty Data!",
     "noChatLoad": "No chat to load!",
     "language": "Language",
-    "filter": "Advanced filtering",
+    "filter": "Advanced Filters",
     "markAllRead": "Mark all as read",
     "status": "Status",
     "cancel": "Cancel",
@@ -82,5 +82,36 @@
     "welcomeChangePassword": "Enter your new password to reset the old",
     "congratulations": "Congratulations!",
     "updatedPass": "Your password has been updated!",
-    "passwords": "password"
+    "passwords": "password",
+    "contactProfile": "Contact Profile",
+    "closeChat": "Close Chat",
+    "ticketHistory": "Ticket History",
+    "create": "Create",
+    "alertCloseChat": "Do you want close chat and create ticket?",
+    "subject": "Subject",
+    "urgent": "Urgent",
+    "low": "Low",
+    "high": "High",
+    "normal": "Normal",
+    "news": "New",
+    "open": "Open",
+    "profile": "Profile",
+    "alertPin": "Would you like to pin {data} ticket to the top?",
+    "@alertPin": {
+        "description": "A message with a single parameter",
+        "placeholders": {
+            "data": {
+                "type": "String"
+            }
+        }
+    },
+    "alertPined": "You've pinned ticket {data} to the top",
+    "@alertPined": {
+        "description": "A message with a single parameter",
+        "placeholders": {
+            "data": {
+                "type": "String"
+            }
+        }
+    }
 }

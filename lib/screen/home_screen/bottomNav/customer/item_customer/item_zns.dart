@@ -1,6 +1,7 @@
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/components/text_customize.dart';
@@ -30,10 +31,11 @@ class _ItemZNSState extends State<ItemZNS> {
   }
 
   List<String> dropsOA = ["-OA-", "MITEK", "Midesk"];
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ContactsCubit, ContactsState>(builder: (context, state) {
-      if (state.status == StateStatusContact.success) {
+      if (state.status == StateContact.success) {
         return SingleChildScrollView(
             child: Container(
                 padding: const EdgeInsets.all(0.0),
@@ -58,6 +60,7 @@ class _ItemZNSState extends State<ItemZNS> {
                                     child: Icon(Icons.highlight_remove_rounded,
                                         color: Colors.red)),
                                 onTap: () {
+                                  cubit.clearFields();
                                   Navigator.pop(context);
                                 })
                           ])),
@@ -93,7 +96,8 @@ class _ItemZNSState extends State<ItemZNS> {
                                                 child: Text(items.title));
                                           }).toList(),
                                           onChanged: (newValue) {
-                                            cubit.selectFieldsOA(newValue!);
+                                            cubit.selectFieldOA(newValue!);
+                                            cubit.clearFields();
                                           }))
                                 ])),
                             Flexible(
@@ -264,19 +268,22 @@ class _ItemZNSState extends State<ItemZNS> {
                   ),
                   Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                     ElevatedButton(
-                      child: Text(translation(context).cancel.toUpperCase()),
-                      onPressed: () {
-                        Navigator.pop(context);
-                        // cubit.resetTextFields();
-                      },
-                    ),
+                        child: Text(translation(context).cancel.toUpperCase()),
+                        onPressed: () {
+                          cubit.clearFields();
+                          Navigator.pop(context);
+                        }),
                     const SizedBox(width: 10),
                     ElevatedButton(
                       style: ButtonStyle(
                           backgroundColor:
                               MaterialStateProperty.all(kThemeApp)),
                       child: Text(translation(context).submit.toUpperCase()),
-                      onPressed: () {},
+                      onPressed: () {
+                        for (var i in state.fields) {
+                          print('controller $i');
+                        }
+                      },
                     ),
                     const SizedBox(width: 10.0)
                   ]),

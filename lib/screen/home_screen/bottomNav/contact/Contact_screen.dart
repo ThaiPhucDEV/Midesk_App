@@ -206,7 +206,7 @@ class _ContactScreenState extends State<ContactScreen> {
               Expanded(
                 child: BlocBuilder<ContactsCubit, ContactsState>(
                   builder: (context, state) {
-                    if (state.status == StateStatusContact.failure) {
+                    if (state.status == StateContact.failure) {
                       return Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8.0),
                         child: Center(
@@ -220,15 +220,15 @@ class _ContactScreenState extends State<ContactScreen> {
                         ),
                       );
                     }
-                    if (state.status == StateStatusContact.loading) {
+                    if (state.status == StateContact.loading) {
                       // return ItemLoading();
                       return LoadingShimmer.loadingShimmer(
                           type: TypeLoading.contact);
                     }
-                    if (state.status == StateStatusContact.loadingSearch) {
+                    if (state.status == StateContact.loadingSearch) {
                       return ItemLoading();
                     }
-                    if (state.status == StateStatusContact.success) {
+                    if (state.status == StateContact.success) {
                       print('SUCCESSS ');
                       return itemLoaded();
                     }

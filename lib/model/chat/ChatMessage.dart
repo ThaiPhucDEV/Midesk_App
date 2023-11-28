@@ -132,8 +132,7 @@ class ChatMessage {
   }
 
   static String encode(List<ChatMessage> musics) => json.encode(
-        musics.map<Map<String, dynamic>>((e) => ChatMessage.toMap(e)).toList(),
-      );
+      musics.map<Map<String, dynamic>>((e) => ChatMessage.toMap(e)).toList());
 
   static List<ChatMessage> decode(String data) =>
       (json.decode(data) as List<dynamic>)

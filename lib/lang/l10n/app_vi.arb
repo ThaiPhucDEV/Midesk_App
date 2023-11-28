@@ -82,5 +82,36 @@
     "welcomeChangePassword": "Nhập mật khẩu mới để đặt lại",
     "congratulations": "Thành công!",
     "updatedPass": "Mật khẩu của bạn đã được cập nhật!",
-    "passwords": "mật khẩu"
+    "passwords": "mật khẩu",
+    "contactProfile": "Thông tin liên hệ",
+    "closeChat": "Đóng cuộc trò chuyện",
+    "ticketHistory": "Lịch sử phiếu",
+    "create": "Tạo mới",
+    "alertCloseChat": "Bạn có muốn đóng phiếu và tạo mới phiếu này không?",
+    "subject": "Tiêu đề",
+    "urgent": "Khẩn cấp",
+    "low": "Thấp",
+    "high": "Cao",
+    "normal": "Bình thường",
+    "news": "Mới",
+    "open": "Mở",
+    "profile": "Thông tin",
+    "alertPin": "Bạn có muốn ghim phiếu {data} lên đầu không?",
+    "@alertPin": {
+        "description": "A message with a single parameter",
+        "placeholders": {
+            "data": {
+                "type": "String"
+            }
+        }
+    },
+    "alertPined": "Bạn đã ghim phiếu {data} lên đầu",
+    "@alertPined": {
+        "description": "A message with a single parameter",
+        "placeholders": {
+            "data": {
+                "type": "String"
+            }
+        }
+    }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 
 import '../../../../../../accessories/style/HexColor.dart';
 import '../../../../../../bloc/close_chat/close_chat_cubit.dart';
@@ -25,43 +26,39 @@ class _dialogSubjectState extends State<dialogSubject> {
   Widget build(BuildContext context) {
     TextEditingController controller = TextEditingController(text: widget.data);
     return AlertDialog(
-      backgroundColor: kF4F4F4,
-      contentPadding: const EdgeInsets.only(top: 10, left: 20, right: 20),
-      shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(25.0))),
-      title: const Text(
-        'Enter Subject',
-        style: TextStyle(fontSize: 20.0),
-      ),
-      actions: [
-        TextButton(
-            onPressed: () {
-              // cubit.changeDatSubject(controller.text);
-              Navigator.of(context).pop();
-            },
-            child: const Text(AppString.textOk)),
-        TextButton(
-            onPressed: () {
-              cubit.setTitleSubjectFirst();
-              Navigator.of(context).pop();
-            },
-            child: const Text(AppString.textCancel))
-      ],
-      content: TextFormField(
-        controller: controller,
-        onChanged: (value) {
-          cubit.changeDatSubject(value);
-        },
-        maxLines: 3,
-        decoration: const InputDecoration(
-          hintText: AppString.textWriteSubject,
-          hintStyle: TextStyle(fontStyle: FontStyle.italic),
-          border: InputBorder.none,
-          fillColor: kWhiteColor,
-          filled: true,
+        backgroundColor: kF4F4F4,
+        contentPadding: const EdgeInsets.only(top: 10, left: 20, right: 20),
+        shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(25.0))),
+        title: Text(
+          translation(context).textWriteSubject,
+          style: TextStyle(fontSize: 20.0),
         ),
-      ),
-    );
-    ;
+        actions: [
+          TextButton(
+              onPressed: () {
+                // cubit.changeDatSubject(controller.text);
+                Navigator.of(context).pop();
+              },
+              child: Text(translation(context).submit)),
+          TextButton(
+              onPressed: () {
+                cubit.setTitleSubjectFirst();
+                Navigator.of(context).pop();
+              },
+              child: Text(translation(context).cancel))
+        ],
+        content: TextFormField(
+            controller: controller,
+            onChanged: (value) {
+              cubit.changeDatSubject(value);
+            },
+            maxLines: 3,
+            decoration: const InputDecoration(
+                hintText: AppString.textWriteSubject,
+                hintStyle: TextStyle(fontStyle: FontStyle.italic),
+                border: InputBorder.none,
+                fillColor: kWhiteColor,
+                filled: true)));
   }
 }

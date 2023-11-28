@@ -7,6 +7,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../components/text_customize.dart';
@@ -49,6 +50,13 @@ class _ScreenInformationState extends State<ScreenInformation> {
     AppString.textTicket,
     // AppString.textActivity
   ];
+  String getTitleTab(String data) {
+    if (data == AppString.textProfile) {
+      return translation(context).profile;
+    } else {
+      return translation(context).ticket;
+    }
+  }
 
   final _dbTab2 = [AppString.textProfile, AppString.textTicket];
   @override
@@ -99,7 +107,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                   tabs: _dbTab1
                       .map((e) => Tab(
                           // height: 10.0,
-                          text: e))
+                          text: getTitleTab(e)))
                       .toList(),
                 )
               : TabBar(

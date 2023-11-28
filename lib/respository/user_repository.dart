@@ -36,7 +36,7 @@ class UserRepository {
   }
 
   Future<String> login(String username, String password) async {
-    print(loginUrl);
+    print('loginUrl $loginUrl $username $password');
     Response response = await _dio.post(loginUrl, data: {
       "email": username,
       "password": password,

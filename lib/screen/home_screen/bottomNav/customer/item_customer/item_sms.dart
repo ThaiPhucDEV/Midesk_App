@@ -310,7 +310,7 @@ class _ItemSMSState extends State<ItemSMS> {
                                                   ))
                                               .toList(),
                                           onChanged: (value) {
-                                            cubit.changeDataa(value!);
+                                            cubit.changeSms(value!);
                                             contentController.text =
                                                 value.content;
                                           }))

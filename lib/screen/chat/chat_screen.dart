@@ -229,66 +229,57 @@ class _ChatsScreenState extends State<ChatsScreen>
   Widget _buildBody(BuildContext ctt) {
     return BlocBuilder<ChatCubit, ChatState>(builder: (context, state) {
       print('STATE ${state.status}');
-      bool isLoading = false;
       if (state.status == StateStatus.loading) {
         return LoadingShimmer.loadingShimmer(type: TypeLoading.chat);
       }
-      isLoading = true;
 
       if (state.status == StateStatus.loadingShadow) {
-        return Stack(
-          children: [
-            // posts = state.chats;
-            AbsorbPointer(
+        return Stack(children: [
+          // posts = state.chats;
+          AbsorbPointer(
               absorbing: true,
               child: Container(
-                color: Colors.white,
-                child: Column(
-                  children: [
+                  color: Colors.white,
+                  child: Column(children: [
                     Material(
-                      color: Colors.grey[200],
-                      child: SizedBox(
-                        height: 30,
-                        child: TabBar(
-                          indicatorColor: kThemeApp,
-                          labelColor: Colors.black,
-                          tabs: <Widget>[
-                            Tab(text: translation(context).inbox),
-                            Tab(text: translation(context).comment),
-                            const Tab(text: "Live Chat"),
-                            Tab(text: translation(context).solvedInbox),
-                          ],
-                          controller: _tabbarController,
-                        ),
-                      ),
-                    ),
+                        color: Colors.grey[200],
+                        child: SizedBox(
+                            height: 30,
+                            child: TabBar(
+                                indicatorColor: kThemeApp,
+                                labelColor: Colors.black,
+                                tabs: <Widget>[
+                                  Tab(text: translation(context).inbox),
+                                  Tab(text: translation(context).comment),
+                                  const Tab(text: "Live Chat"),
+                                  Tab(text: translation(context).solvedInbox),
+                                ],
+                                controller: _tabbarController))),
                     Expanded(
-                      child: (state.chats.isEmpty)
-                          ? EmptyDataWidget()
-                          : TabBarView(
-                              physics: const NeverScrollableScrollPhysics(),
-                              controller: _tabbarController,
-                              children: [
-                                ScreenInbox(
-                                    newChats: state.chatsNew,
-                                    countNewChat: state.countNewChat,
-                                    scrollController: widget.scrollController!),
-                                ScreenComment(
-                                    scrollController: widget.scrollController!),
-                                ScreenLiveChat(
-                                    scrollController: widget.scrollController!),
-                                ScreenSolved(
-                                    scrollController: widget.scrollController!),
-                              ],
-                            ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            loadingWidget(title: 'Loading...')
-          ],
-        );
+                        child: (state.chats.isEmpty)
+                            ? EmptyDataWidget()
+                            : TabBarView(
+                                physics: const NeverScrollableScrollPhysics(),
+                                controller: _tabbarController,
+                                children: [
+                                    ScreenInbox(
+                                        newChats: state.chatsNew,
+                                        countNewChat: state.countNewChat,
+                                        scrollController:
+                                            widget.scrollController!),
+                                    ScreenComment(
+                                        scrollController:
+                                            widget.scrollController!),
+                                    ScreenLiveChat(
+                                        scrollController:
+                                            widget.scrollController!),
+                                    ScreenSolved(
+                                        scrollController:
+                                            widget.scrollController!)
+                                  ]))
+                  ]))),
+          loadingWidget(title: 'Loading...')
+        ]);
       }
 
       if (state.status == StateStatus.loaded) {
