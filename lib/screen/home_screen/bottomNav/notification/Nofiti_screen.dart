@@ -205,7 +205,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
                         );
                       },
                       itemCount: state.notifications.length + 1)
-                  : EmptyDataWidget(),
+                  : EmptyData(),
             ),
           ),
         ]);

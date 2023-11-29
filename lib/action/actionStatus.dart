@@ -6,12 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
-import 'package:midesk/components/text_customize.dart';
-
+import 'package:midesk/components/text_customize.dart'; 
+import 'package:midesk/lang/l10n/language_constant.dart';
 import '../libs/debounce.dart';
-import '../libs/item_loading.dart';
-import '../model/home/ticket/ticket/tags.dart';
-import '../model/home/ticket/ticket/ticket_model.dart';
+import '../libs/item_loading.dart';  
 import '../utils/app_string.dart';
 
 class actionChangeStatus {
@@ -204,7 +202,7 @@ class actionChangeStatus {
                                         borderSide:
                                             BorderSide(color: kBlackColor),
                                       ),
-                                      hintText: AppString.textSearch,
+                                      hintText: translation(context).search,
                                       hintStyle:
                                           const TextStyle(color: kCFCFCF),
                                       suffixIcon: IconButton(

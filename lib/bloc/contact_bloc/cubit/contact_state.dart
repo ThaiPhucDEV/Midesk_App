@@ -35,6 +35,7 @@ class ContactsState extends Equatable {
   FieldsZNS? fieldsZNS;
   // List<FieldData> get fields => fieldsZNS?.fields ?? [];
   List<FieldsOA> listFieldOA;
+  String content;
   //
   SMS? sms;
   List<SMS> datas;
@@ -43,6 +44,7 @@ class ContactsState extends Equatable {
       {this.status = StateContact.init,
       this.initCompany = const [],
       this.email = '',
+      this.content = '',
       this.message = '',
       this.listFieldOA = const [],
       this.datas = const [],
@@ -67,6 +69,7 @@ class ContactsState extends Equatable {
   ContactsState copyWith(
       {StateContact? status,
       String? message,
+      String? content,
       String? email,
       SMS? sms,
       String? dropdownvalue,
@@ -101,6 +104,7 @@ class ContactsState extends Equatable {
       tags: tags ?? this.tags,
       datas: datas ?? this.datas,
       group: group ?? this.group,
+      content: content ?? this.content,
       fields: fields ?? this.fields,
       fieldsZNS: fieldsZNS ?? this.fieldsZNS,
       phone: phone ?? this.phone,
@@ -125,6 +129,7 @@ class ContactsState extends Equatable {
   List<Object?> get props => [
         status,
         fieldsZNS,
+        content,
         sms,
         email,
         fields,
@@ -136,6 +141,7 @@ class ContactsState extends Equatable {
         tags,
         dropdownvalue,
         group,
+        canLoadmore,
         fieldOA,
         phone,
         owners,

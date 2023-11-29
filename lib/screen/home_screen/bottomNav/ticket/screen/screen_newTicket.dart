@@ -47,6 +47,21 @@ class ScreenNewTicket extends StatefulWidget {
   NewScreen newScreen;
   @override
   State<ScreenNewTicket> createState() => _ScreenNewTicketState();
+  static String getInternal(String name) {
+    switch (name) {
+      case 'Internal Note':
+        return translation(
+                locator<NavigationService>().navigatorKey.currentContext!)
+            .internal;
+      case 'Public Reply':
+        return translation(
+                locator<NavigationService>().navigatorKey.currentContext!)
+            .public;
+      default:
+        return "";
+    }
+  }
+
   static String titlePriority(String title) {
     switch (title) {
       case 'Urgent':
@@ -264,6 +279,13 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     super.dispose();
   }
 
+  String getMessAlert(String value) {
+    if (value == "New creation failed, please try again!") {
+      return translation(context).alertCreateTicketFail;
+    }
+    return '';
+  }
+
   bool requestAPI = false;
   @override
   Widget build(BuildContext context) {
@@ -290,14 +312,14 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               context: context,
               builder: (context) {
                 return CupertinoAlertDialog(
-                  title: const Text('Failed'),
-                  content: Text(state.message),
+                  title: Text(translation(context).fail),
+                  content: Text(getMessAlert(state.message)),
                   actions: <Widget>[
                     TextButton(
                         onPressed: () {
                           Navigator.of(context).pop();
                         },
-                        child: const Text('OK')),
+                        child: Text(translation(context).submit)),
                   ],
                 );
               });
@@ -313,7 +335,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
           return Stack(children: [
             buildBody(context, state),
             Scaffold(
-                body: loadingWidget(title: AppString.textUpdating),
+                body: loadingWidget(title: translation(context).loading),
                 backgroundColor: Colors.transparent)
           ]);
         }
@@ -1034,8 +1056,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                 ),
                 onTap: () async {
                   if (edittingAnswer.text.isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text(AppString.textErrorNull)));
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                        content: Text(translation(context).alertDataInvalid)));
                   } else {
                     String content = '';
                     if (state.isAnswerText == true) {
@@ -1346,13 +1368,24 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                           .fullname[0]
                                                           .toString()),
                                                     ),
-                                                    subtitle: Text(
-                                                      state.contacts.data[index]
-                                                          .email,
-                                                      maxLines: 2,
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                    ),
+                                                    subtitle: state
+                                                                .contacts
+                                                                .data[index]
+                                                                .email ==
+                                                            ""
+                                                        ? Text(
+                                                            translation(context)
+                                                                .noEmail)
+                                                        : Text(
+                                                            state
+                                                                .contacts
+                                                                .data[index]
+                                                                .email,
+                                                            maxLines: 2,
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                          ),
                                                   ),
                                                 );
                                               },
@@ -2064,7 +2097,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
             items: items
                 .map((item) => DropdownMenuItem<String>(
                     value: item,
-                    child: Text(getInternal(item),
+                    child: Text(ScreenNewTicket.getInternal(item),
                         style: const TextStyle(
                             fontSize: 12.0, color: Colors.blue))))
                 .toList(),
@@ -2117,17 +2150,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               });
             })
       ]));
-
-  String getInternal(String name) {
-    switch (name) {
-      case 'Internal Note':
-        return translation(context).internal;
-      case 'Public Reply':
-        return translation(context).public;
-      default:
-        return "";
-    }
-  }
 
   final HtmlEditorController controller = HtmlEditorController();
   _buildBottom(BuildContext context, TicketNewState state) {
@@ -2613,9 +2635,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                         var user = User.fromJson(userMap);
                         String idAgent = user.data_user.agent_id.toString();
                         if (edittingAnswer.text.isEmpty) {
-                          ScaffoldMessenger.of(context)
-                              .showSnackBar(const SnackBar(
-                            content: Text('The data is invalid!'),
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                            content:
+                                Text(translation(context).alertDataInvalid),
                             behavior: SnackBarBehavior.floating,
                             backgroundColor: kRedColor,
                           ));

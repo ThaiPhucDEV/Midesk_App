@@ -18,7 +18,11 @@ class ItemLoading extends StatelessWidget {
     return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
       // Lottie.asset('assets/lottie/lottie_loading.json'),
-      const CupertinoActivityIndicator(radius: 15.0),
+      // const CupertinoActivityIndicator(radius: 15.0),
+
+      const CircularProgressIndicator(
+        color: kThemeApp,
+      ),
       Padding(
           padding: const EdgeInsets.symmetric(vertical: 10.0),
           child: Text(title ?? AppString.textLoadingWait,

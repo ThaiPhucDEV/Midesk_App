@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/accessories/size/scale_size.dart' as sizer;
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/theme/image.dart';
 import 'package:midesk/utils/app_string.dart';
@@ -202,8 +203,9 @@ class ChatCard extends StatelessWidget {
                                             DefaultTextStyle.of(context).style,
                                         children: <TextSpan>[
                                           if (chats.assign_name != '')
-                                            const TextSpan(
-                                                text: 'Assigee to: ',
+                                            TextSpan(
+                                                text:
+                                                    '${translation(context).assignTo}: ',
                                                 style:
                                                     TextStyle(fontSize: 11.0)),
                                           chats.seen

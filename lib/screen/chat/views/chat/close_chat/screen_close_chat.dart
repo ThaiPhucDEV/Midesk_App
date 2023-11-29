@@ -1063,16 +1063,26 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                                                                 : const Text(
                                                                     '1'),
                                                           ),
-                                                          subtitle: Text(
-                                                            state
-                                                                .request
-                                                                .data[index]
-                                                                .email,
-                                                            maxLines: 2,
-                                                            overflow:
-                                                                TextOverflow
-                                                                    .ellipsis,
-                                                          ),
+                                                          subtitle: state
+                                                                      .request
+                                                                      .data[
+                                                                          index]
+                                                                      .email ==
+                                                                  ""
+                                                              ? Text(translation(
+                                                                      context)
+                                                                  .noEmail)
+                                                              : Text(
+                                                                  state
+                                                                      .request
+                                                                      .data[
+                                                                          index]
+                                                                      .email,
+                                                                  maxLines: 2,
+                                                                  overflow:
+                                                                      TextOverflow
+                                                                          .ellipsis,
+                                                                ),
                                                         ),
                                                       );
                                                     },

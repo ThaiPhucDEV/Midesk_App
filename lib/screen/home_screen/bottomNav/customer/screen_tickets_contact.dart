@@ -129,9 +129,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                       shrinkWrap: true,
                     ),
                   )
-                : EmptyDataWidget(
-                    title: 'Ticket Not Found!',
-                  );
+                : EmptyData();
           } else {
             return ItemLoading();
           }

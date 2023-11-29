@@ -27,7 +27,7 @@ class ContactsCubit extends Cubit<ContactsState> {
     List<FieldsOA> dataInput = [];
     Map<String, dynamic> drops = {
       "data": {
-        "data": [oa1, oa2]
+        "data": [oa1, oa2, oa3]
       }
     };
     List<SMS> sms = (ds['data'] as List).map((e) => SMS.fromJson(e)).toList();
@@ -47,13 +47,17 @@ class ContactsCubit extends Cubit<ContactsState> {
 
   selectFields(FieldsZNS data) {
     emit(state.copyWith(
-        fieldsZNS: data, status: StateContact.success, fields: data.fields));
+        fieldsZNS: data,
+        status: StateContact.success,
+        fields: data.fields,
+        content: data.content));
   }
 
   selectFieldOA(FieldsOA data) {
     // ignore: sdk_version_since
     emit(state.copyWith(
         fieldOA: data,
+        content: "",
         fieldsZNS: data.key.firstOrNull,
         status: StateContact.success));
   }
@@ -75,6 +79,14 @@ class ContactsCubit extends Cubit<ContactsState> {
       {
         "title": 'Gửi thông báo nợ đến hạng2',
         "content": "Tin nhắn chúc mừng sinh nhật22 "
+      },
+      {
+        "title": 'Gửi thông báo nợ đến hạng3Gửi thông báo nợ đến hạng3',
+        "content": "Tin nhắn chúc mừng sinh nhật22 "
+      },
+      {
+        "title": 'Gửi thông báo nợ đến hạng4',
+        "content": "Tin nhắn chúc mừng sinh nhật22 "
       }
     ]
   };
@@ -82,7 +94,9 @@ class ContactsCubit extends Cubit<ContactsState> {
     "title": "Mitek",
     "dataOA": [
       {
-        "title": "Đánh giá sau khi hỗ trợ1",
+        "title": "Xác nhận tiếp nhận yêu cầu cần hỗ trợ 2424 23224",
+        "content":
+            "xác nhận tiếp nhận yêu cầu hỗ trợ 11xác nhận tiếp nhận yêu cầu hỗ trợ 11",
         "fields": [
           {"label": "custome_id", "hint": "custome_id"},
           {"label": "company_id", "hint": "company_id"}
@@ -90,6 +104,7 @@ class ContactsCubit extends Cubit<ContactsState> {
       },
       {
         "title": "Thông báo khóa1",
+        "content": "xác nhận tiếp nhận yêu cầu hỗ trợ11.",
         "fields": [
           {"label": "onwer_id", "hint": "onwer_id"},
           {"label": "ABCDE label4", "hint": "order_code"},
@@ -98,6 +113,7 @@ class ContactsCubit extends Cubit<ContactsState> {
       },
       {
         "title": "Thông báo mở dịch vụ1",
+        "content": "xác nhận tiếp nhận yêu cầu hỗ trợ 11",
         "fields": [
           {"label": "ABCDE label11", "hint": "date"},
           {"label": "ABCDE label22", "hint": "late_name"},
@@ -108,11 +124,44 @@ class ContactsCubit extends Cubit<ContactsState> {
       }
     ]
   };
+  Map<String, dynamic> oa3 = {
+    "title": "Midesk 2",
+    "dataOA": [
+      {
+        "title": "Đánh giá sau khi hỗ trợ3",
+        "content": "xác nhận tiếp nhận yêu cầu hỗ trợ 2",
+        "fields": [
+          {"label": "custome_id", "hint": "custome_id2"},
+          {"label": "company_id", "hint": "company_id2"}
+        ]
+      },
+      {
+        "title": "Thông báo khóa 3",
+        "content": "xác nhận tiếp nhận yêu cầu hỗ trợ 22",
+        "fields": [
+          {"label": "onwer_id", "hint": "onwer_id2"},
+          {"label": "ABCDE label4", "hint": "order_code2"},
+          {"label": "ABCDE label5", "hint": "product_id2"}
+        ]
+      },
+      {
+        "title": "Thông báo mở dịch vụ 3",
+        "content": "xác nhận tiếp nhận yêu cầu hỗ trợ 22",
+        "fields": [
+          {"label": "ABCDE label33", "hint": "full_name2"},
+          {"label": "ABCDE label2", "hint": "cost2"},
+          {"label": "ABCDE label3", "hint": "code2"}
+        ]
+      }
+    ]
+  };
+
   Map<String, dynamic> oa2 = {
     "title": "Midesk",
     "dataOA": [
       {
         "title": "Đánh giá sau khi hỗ trợ2",
+        "content": "xác nhận tiếp nhận yêu cầu hỗ  33",
         "fields": [
           {"label": "custome_id", "hint": "custome_id2"},
           {"label": "company_id", "hint": "company_id2"}
@@ -120,6 +169,7 @@ class ContactsCubit extends Cubit<ContactsState> {
       },
       {
         "title": "Thông báo khóa2",
+        "content": "xác nhận tiếp nhận yêu  33",
         "fields": [
           {"label": "onwer_id", "hint": "onwer_id2"},
           {"label": "ABCDE label4", "hint": "order_code2"},
@@ -128,6 +178,7 @@ class ContactsCubit extends Cubit<ContactsState> {
       },
       {
         "title": "Thông báo mở dịch vụ2",
+        "content": "xác nhận tiếp nhận yêu cầu hỗ trợ 33",
         "fields": [
           {"label": "ABCDE label33", "hint": "full_name2"},
           {"label": "ABCDE label2", "hint": "cost2"},
@@ -215,7 +266,7 @@ class ContactsCubit extends Cubit<ContactsState> {
       fetchDetailContacts(
           id: state.contact.id, refresh: false, type: typeContact.fromMain);
       emit(state.copyWith(
-          status: StateContact.actionSuccess, message: "Delete Successfully"));
+          status: StateContact.actionSuccess, message: "Successfully"));
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateContact.actionFailure, message: error));
     });
@@ -226,7 +277,7 @@ class ContactsCubit extends Cubit<ContactsState> {
       fetchDetailContacts(
           id: state.contact.id, refresh: false, type: typeContact.fromMain);
       emit(state.copyWith(
-          status: StateContact.actionSuccess, message: "Delete Successfully"));
+          status: StateContact.actionSuccess, message: "Successfully"));
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateContact.actionFailure, message: error));
     });
@@ -414,7 +465,7 @@ class ContactsCubit extends Cubit<ContactsState> {
     await contactsRepo.deleteContactRepo(id).then((value) {
       emit(state.copyWith(
         status: StateContact.actionSuccess,
-        message: 'Delete Successfully!',
+        message: 'Successfully!',
       ));
     }).onError((String error, stackTrace) {
       emit(state.copyWith(
@@ -472,7 +523,7 @@ class ContactsCubit extends Cubit<ContactsState> {
         emit(state.copyWith(status: StateContact.success, contact: rs));
       });
     } else {
-      emit(state.copyWith(status: StateContact.loading));
+      // emit(state.copyWith(status: StateContact.loading));
       if (refresh == true) {
         emit(state.copyWith(status: StateContact.loading));
       }
@@ -569,7 +620,7 @@ class ContactsCubit extends Cubit<ContactsState> {
             id, deleteAdd, deletePos, deleteGroup, deleteRela, facebook, zalo)
         .then((value) {
       emit(state.copyWith(
-          status: StateContact.actionSuccess, message: "Delete Successfully"));
+          status: StateContact.actionSuccess, message: "Successfully"));
       return fetchDetailContacts(
           id: id, refresh: false, type: typeContact.fromMain);
     }).onError((String error, stackTrace) {
@@ -588,10 +639,21 @@ class ContactsCubit extends Cubit<ContactsState> {
     await contactsRepo
         .addRelationship(idRelation, idContact, idGroup)
         .then((value) {
-      emit(state.copyWith(
-          status: StateContact.actionSuccess, message: "Successfully"));
+      // emit(state.copyWith(
+      //     contact: data,
+      //     status: StateContact.actionSuccess,
+      //     message: AppString.textSuccessfully));
+      // emit(state.copyWith(
+      //     status: StateContact.actionSuccess, message: "Successfully"));
       fetchDetailContacts(
-          id: idContact, refresh: false, type: typeContact.fromMain);
+              id: idContact, refresh: false, type: typeContact.fromMain)
+          .then((data) {
+        emit(state.copyWith(
+            contact: data,
+            status: StateContact.actionSuccess,
+            message: "Successfully"));
+        emit(state.copyWith(status: StateContact.success));
+      });
     }).onError((String error, stackTrace) {
       emit(state.copyWith(
           status: StateContact.actionFailure, message: "Create Failed"));
@@ -602,7 +664,7 @@ class ContactsCubit extends Cubit<ContactsState> {
     await contactsRepo.removeTag(id, idTag, idAgent).then((value) {
       fetchDetailContacts(id: id, refresh: false, type: typeContact.fromMain);
       emit(state.copyWith(
-          status: StateContact.actionSuccess, message: "Delete Successfully"));
+          status: StateContact.actionSuccess, message: "Successfully"));
     }).onError((error, stackTrace) {
       emit(state.copyWith(
           status: StateContact.actionFailure, message: "Failed"));

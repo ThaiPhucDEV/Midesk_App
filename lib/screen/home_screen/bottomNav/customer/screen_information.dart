@@ -209,17 +209,13 @@ class _ScreenInformationState extends State<ScreenInformation> {
               child:
                   Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
                 Expanded(
-                  flex: 7,
-                  child: Center(
-                    child: Text(
-                      state.contact.fullname,
-                      style: const TextStyle(
-                          fontSize: 16.0,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white),
-                    ),
-                  ),
-                ),
+                    flex: 7,
+                    child: Center(
+                        child: Text(state.contact.fullname,
+                            style: const TextStyle(
+                                fontSize: 16.0,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white)))),
                 if (DefaultTabController.of(context).index == 1)
                   IconButton(
                     icon: const Icon(Icons.filter_alt, color: kWhiteColor),
@@ -237,27 +233,28 @@ class _ScreenInformationState extends State<ScreenInformation> {
                             icon: const Text(''),
                             itemBuilder: (context) {
                               return [];
-                            },
-                          )
+                            })
                         : PopupMenuButton<int>(
+                            padding: EdgeInsets.zero,
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12.0)),
                             itemBuilder: (context) => [
                               if (authorize.IsEdit('contact'))
                                 PopupMenuItem(
                                     value: 1,
                                     child: Text(
-                                        state.isEdit ? "Unedit" : "Edit",
+                                        state.isEdit
+                                            ? translation(context).unEdit
+                                            : translation(context).edit,
                                         style: const TextStyle(
                                             color: Colors.black,
                                             fontWeight: FontWeight.w500))),
-                              const PopupMenuItem(
-                                value: 2,
-                                child: Text(
-                                  'Delete',
-                                  style: TextStyle(
-                                      color: Colors.black,
-                                      fontWeight: FontWeight.w500),
-                                ),
-                              ),
+                              PopupMenuItem(
+                                  value: 2,
+                                  child: Text(translation(context).delete,
+                                      style: const TextStyle(
+                                          color: Colors.black,
+                                          fontWeight: FontWeight.w500)))
                             ],
                             onSelected: (int menu) {
                               if (menu == 1) {
@@ -271,26 +268,27 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                           shape: const RoundedRectangleBorder(
                                               borderRadius: BorderRadius.all(
                                                   Radius.circular(12))),
-                                          content: const Text(
-                                              'Do you want to delete this Contact?'),
-                                          title: const Text("Delete Contact!"),
+                                          content: Text(translation(context)
+                                              .alertDeleteContentContact),
+                                          title: Text(translation(context)
+                                              .alertDeleteTitleContact),
                                           actions: [
                                             TextButton(
-                                                onPressed: () {
-                                                  _cubit
-                                                      .deleteContact(widget.id)
-                                                      .then((value) {
-                                                    Navigator.of(context)
-                                                        .popUntil((route) =>
-                                                            route.isFirst);
-                                                  });
-                                                },
-                                                child: const Text('OK')),
+                                                onPressed: () => _cubit
+                                                        .deleteContact(
+                                                            widget.id)
+                                                        .then((value) {
+                                                      Navigator.of(context)
+                                                          .popUntil((route) =>
+                                                              route.isFirst);
+                                                    }),
+                                                child: Text(translation(context)
+                                                    .submit)),
                                             TextButton(
-                                                onPressed: () {
-                                                  Navigator.of(context).pop();
-                                                },
-                                                child: const Text('CANCEL'))
+                                                onPressed: () =>
+                                                    Navigator.of(context).pop(),
+                                                child: Text(translation(context)
+                                                    .cancel))
                                           ]);
                                     });
                               }

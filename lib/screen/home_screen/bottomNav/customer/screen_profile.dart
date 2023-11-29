@@ -1,29 +1,18 @@
-// ignore_for_file: camel_case_types
-
-import 'dart:async';
-
+// ignore_for_file: camel_case_typ
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:dropdown_button2/dropdown_button2.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
-import 'package:midesk/bloc/call/bloc_call.dart';
-import 'package:midesk/bloc/call/bloc_call_event.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/libs/src_action_sheets/bottom_sheet_action.dart';
 import 'package:midesk/libs/src_action_sheets/cancel_action.dart';
-import 'package:midesk/main.dart';
-import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/service/mifone_service.dart';
 import 'package:midesk/utils/date_common.dart';
-import 'package:midesk/utils/preference_utils.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../lang/l10n/language_constant.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
@@ -128,19 +117,31 @@ class _ScreenProfileState extends State<ScreenProfile> {
     return !_numberOnlyRegex.hasMatch(text);
   }
 
+  String getAlert(String data) {
+    switch (data) {
+      case "Successfully":
+        return translation(context).success;
+      case "Create Failed":
+        return translation(context).fail;
+      case "Failed":
+        return translation(context).fail;
+    }
+    return '';
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<ContactsCubit, ContactsState>(
       listener: (context, state) {
         if (state.status == StateContact.actionSuccess) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text(state.message),
+              content: Text(getAlert(state.message)),
               behavior: SnackBarBehavior.floating,
               backgroundColor: Colors.green));
         }
         if (state.status == StateContact.actionFailure) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text(state.message),
+              content: Text(getAlert(state.message)),
               behavior: SnackBarBehavior.floating,
               backgroundColor: Colors.red));
         }
@@ -152,7 +153,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
         }
         if (state.status == StateContact.failure) {
           return Center(
-            child: Text('${state.message},Try again!'),
+            child: Text('${getAlert(state.message)},Try again!'),
           );
         }
         companyController.text =
@@ -611,38 +612,30 @@ class _ScreenProfileState extends State<ScreenProfile> {
       );
   _buildItemGroup(dynamic title, var color, ContactsState state) {
     return IntrinsicWidth(
-      child: Container(
-        decoration: BoxDecoration(
-            color: color,
-            borderRadius: const BorderRadius.all(Radius.circular(12.0))),
-        padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 10.0),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                title.toString(),
-                textAlign: TextAlign.center,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: kWhiteColor),
-              ),
-            ),
-            state.isEdit == false
-                ? const SizedBox()
-                : GestureDetector(
-                    onTap: () async {
-                      await cubit.removeAddPosGroupRela(
-                          id: state.contact.id, deleteGroup: 1);
-                    },
-                    child: const Padding(
-                      padding: EdgeInsets.only(left: 4.0),
-                      child: Icon(Icons.highlight_remove_sharp,
-                          size: 15, color: kWhiteColor),
-                    ),
-                  )
-          ],
-        ),
-      ),
-    );
+        child: Container(
+            decoration: BoxDecoration(
+                color: color,
+                borderRadius: const BorderRadius.all(Radius.circular(12.0))),
+            padding:
+                const EdgeInsets.symmetric(vertical: 2.0, horizontal: 10.0),
+            child: Row(children: [
+              Expanded(
+                  child: Text(title,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: kWhiteColor))),
+              state.isEdit == false
+                  ? const SizedBox()
+                  : GestureDetector(
+                      onTap: () async {
+                        await cubit.removeAddPosGroupRela(
+                            id: state.contact.id, deleteGroup: 1);
+                      },
+                      child: const Padding(
+                          padding: EdgeInsets.only(left: 4.0),
+                          child: Icon(Icons.highlight_remove_sharp,
+                              size: 15, color: kWhiteColor)))
+            ])));
   }
 
   final GlobalKey<ScaffoldState> navigatorKey = GlobalKey<ScaffoldState>();
@@ -657,13 +650,10 @@ class _ScreenProfileState extends State<ScreenProfile> {
       // crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
-          width: 100,
-          child: SelectableText(
-            number,
-            style:
-                const TextStyle(fontSize: 13, overflow: TextOverflow.ellipsis),
-          ),
-        ),
+            width: 100.0,
+            child: SelectableText(number,
+                style: const TextStyle(
+                    fontSize: 13, overflow: TextOverflow.ellipsis))),
         GestureDetector(
             onTap: () {
               if (!isValidPhoneNumber(number)) {
@@ -671,14 +661,18 @@ class _ScreenProfileState extends State<ScreenProfile> {
                     context: context,
                     builder: (BuildContext context) {
                       return AlertDialog(
-                          title: const Text('Error'),
-                          content: const Text('Incorrect phone number'),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12.0)),
+                          title: Text(translation(context).error),
+                          content: Text(translation(context).incorrectNumber),
                           actions: [
                             TextButton(
-                                onPressed: () {
-                                  Navigator.of(context).pop();
-                                },
-                                child: const Text('OK'))
+                                onPressed: () => Navigator.of(context).pop(),
+                                style: ButtonStyle(
+                                    backgroundColor: MaterialStateProperty.all(
+                                        Colors.green)),
+                                child: Text(translation(context).submit,
+                                    style: const TextStyle(color: kWhiteColor)))
                           ]);
                     });
               } else {
@@ -725,8 +719,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
                                             color: Colors.red,
                                           )))
                                 ]),
-                            const Text("Please select an option",
-                                style: TextStyle(
+                            Text(translation(context).pleaseSelectAnOption,
+                                style: const TextStyle(
                                     fontSize: 18.0,
                                     fontWeight: FontWeight.bold)),
                             const SizedBox(height: 10.0),
@@ -745,9 +739,10 @@ class _ScreenProfileState extends State<ScreenProfile> {
                                   Navigator.pop(context);
 
                                   showModalBottomSheet(
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(20.0),
-                                    ),
+                                    shape: const RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.only(
+                                            topLeft: Radius.circular(20.0),
+                                            topRight: Radius.circular(20.0))),
                                     isDismissible: false,
                                     isScrollControlled: true,
                                     context: context,
@@ -786,10 +781,12 @@ class _ScreenProfileState extends State<ScreenProfile> {
                                   //       builder: (context) => ItemZNS(),
                                   //     ));
                                   showModalBottomSheet(
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(20.0),
-                                          ),
+                                          shape: const RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.only(
+                                                  topLeft:
+                                                      Radius.circular(20.0),
+                                                  topRight:
+                                                      Radius.circular(20.0))),
                                           isDismissible: false,
                                           isScrollControlled: true,
                                           builder: (context) {
@@ -801,7 +798,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                                                             .bottom),
                                                 child: BlocProvider.value(
                                                     value: cubit,
-                                                    child: ItemZNS()));
+                                                    child: const ItemZNS()));
                                           },
                                           context: context)
                                       .then((value) {
@@ -1715,17 +1712,15 @@ class _ScreenProfileState extends State<ScreenProfile> {
       showAdaptiveActionSheet(
         context: context,
         title: Text(
-          'Would you like to call the ($phone)',
+          translation(context).alertCall(phone),
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 16.0, color: Colors.black),
         ),
         androidBorderRadius: 30,
         actions: <BottomSheetAction>[
           BottomSheetAction(
-              title: const Text(
-                'Call by phone',
-                style: TextStyle(color: Colors.blue, fontSize: 18),
-              ),
+              title: Text(translation(context).callByPhone,
+                  style: TextStyle(color: Colors.blue, fontSize: 18)),
               onPressed: (context) async {
                 final url = 'tel:$phone';
                 if (await canLaunch(url)) {
@@ -1735,21 +1730,21 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 }
               }),
         ],
-        cancelAction: CancelAction(title: const Text('Cancel')),
+        cancelAction: CancelAction(title: Text(translation(context).cancel)),
       );
     } else {
       showAdaptiveActionSheet(
         context: context,
         title: Text(
-          'Would you like to call the ($phone)',
+          translation(context).alertCall(phone),
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 16.0, color: Colors.black),
         ),
         androidBorderRadius: 30,
         actions: <BottomSheetAction>[
           BottomSheetAction(
-              title: const Text(
-                'Call by phone',
+              title: Text(
+                translation(context).callByPhone,
                 style: TextStyle(color: Colors.blue, fontSize: 18),
               ),
               onPressed: (context) async {
@@ -1761,8 +1756,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 }
               }),
           BottomSheetAction(
-              title: const Text(
-                'Call by MiDesk',
+              title: Text(
+                translation(context).callByMidesk,
                 style: TextStyle(color: Colors.blue, fontSize: 18),
               ),
               onPressed: (context) {
@@ -1770,7 +1765,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 _handleCall(phone);
               }),
         ],
-        cancelAction: CancelAction(title: const Text('Cancel')),
+        cancelAction: CancelAction(title: Text(translation(context).cancel)),
       );
     }
   }

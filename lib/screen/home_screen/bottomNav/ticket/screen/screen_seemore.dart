@@ -8,6 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/constants.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/debounce.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/libs/auths/authorize.dart';
@@ -194,7 +195,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
             Row(
               children: [
                 Expanded(
-                    child: _ItemRow(
+                    child: itemRow(
                         text: AppString.textTag,
                         widget: state.ticket.tags.isNotEmpty
                             ? SizedBox(
@@ -242,7 +243,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
             ),
             Row(children: [
               Expanded(
-                  child: _ItemRow(
+                  child: itemRow(
                       text: AppString.textLabel,
                       widget: state.ticket.getTicketLabel.name.isNotEmpty
                           ? GestureDetector(
@@ -484,14 +485,23 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
     );
   }
 
-  _ItemRow({required String text, required Widget widget}) {
+  String getTitle(String data) {
+    switch (data) {
+      case "Label":
+        return translation(context).label;
+      default:
+        return 'Tag';
+    }
+  }
+
+  itemRow({required String text, required Widget widget}) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 0.0, vertical: 0.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            text,
+            getTitle(text),
             style: const TextStyle(fontWeight: FontWeight.w500),
           ),
           Padding(
@@ -511,13 +521,14 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
           width: MediaQuery.of(context).size.width,
           height: MediaQuery.of(context).size.height * 0.07,
           child: Row(
-            children: const [
+            children: [
               Expanded(
                 flex: 5,
                 child: Align(
                   alignment: Alignment.center,
                   child: Text(
-                    'Properties',
+                    translation(context).seemore,
+                    // 'Properties',
                     style: TextStyle(
                         fontSize: 16.0,
                         fontWeight: FontWeight.w500,

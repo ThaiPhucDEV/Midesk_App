@@ -480,217 +480,215 @@ class TicketScreenState extends State<TicketScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Flexible(
-                              child: Container(
-                                width: 150,
-                                height: 30,
-                                margin: const EdgeInsets.only(left: 12),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.start,
-                                  children: [
-                                    const Padding(
-                                      padding:
-                                          EdgeInsets.symmetric(horizontal: 8.0),
-                                      child: Icon(Icons.calendar_month,
-                                          color: Colors.grey, size: 20),
-                                    ),
-                                    DropdownButtonHideUnderline(
-                                      child: DropdownButton2(
-                                        itemPadding: EdgeInsets.zero,
-                                        hint: Text(
-                                          translation(context).time,
-                                          style: const TextStyle(
-                                              fontSize: 12, color: Colors.grey),
-                                        ),
-                                        dropdownDecoration: BoxDecoration(
-                                          borderRadius:
-                                              BorderRadius.circular(5),
-                                        ),
-                                        onChanged: (newValue) {
-                                          setState(() {
-                                            _valueTime = newValue.toString();
-                                            _cubit.time = _valueTime;
-                                            var data = User.fromJson(userMap);
-                                            var id = data.data_user.agent_id;
-                                            _cubit.fetchTickets(
-                                                refresh: true,
-                                                id: id,
-                                                assigneeId: idAssigneeSelected,
-                                                departmentId: (_valueDepartmentSelected !=
-                                                        null)
-                                                    ? _valueDepartmentSelected[
-                                                            'team_id']
-                                                        .toString()
-                                                    : null,
-                                                filter: TicketsCubit
-                                                    .valueFilterSelected,
-                                                priority: _valuepriority,
-                                                requesterId:
-                                                    idRequesterSelected,
-                                                status: _valuestatus,
-                                                time: _valueTime);
-                                          });
-                                        },
-                                        value: _valueTime,
-                                        items: listTimePicker
-                                            .map<DropdownMenuItem<String>>(
-                                                (value) {
-                                          return DropdownMenuItem(
-                                            value: value,
-                                            child: Row(children: [
-                                              const SizedBox(width: 8.0),
-                                              Text(getStringListPicker(value),
-                                                  style: const TextStyle(
-                                                      fontSize: 12)),
-                                            ]),
-                                          );
-                                        }).toList(),
-                                      ),
-                                    ),
-                                    const Padding(
-                                        padding: EdgeInsets.only(right: 8)),
-                                    Visibility(
-                                      visible: _valueTime != null,
-                                      child: GestureDetector(
-                                        onTap: () {
-                                          setState(() {
-                                            _valueTime = null;
-                                            _cubit.changeTicketFilter(
-                                                assigneeId: idAssigneeSelected,
-                                                departmentId:
-                                                    (_valueDepartmentSelected !=
-                                                            null)
-                                                        ? _valueDepartmentSelected[
-                                                                'team_id']
-                                                            .toString()
-                                                        : null,
-                                                priority: _valuepriority,
-                                                refresh: true,
-                                                requesterId:
-                                                    idRequesterSelected,
-                                                status: _valuestatus,
-                                                time: _valueTime,
-                                                filters: TicketsCubit
-                                                    .valueFilterSelected,
-                                                id: id);
-                                          });
-                                        },
-                                        child: const Icon(
-                                            Icons.highlight_remove_outlined,
-                                            color: Colors.grey,
-                                            size: 22.0),
-                                      ),
-                                    )
-                                  ],
-                                ),
-                              ),
-                            ),
+                                child: Container(
+                                    width: 150,
+                                    height: 30,
+                                    margin: const EdgeInsets.only(left: 12),
+                                    child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.start,
+                                        children: [
+                                          const Padding(
+                                            padding: EdgeInsets.symmetric(
+                                                horizontal: 8.0),
+                                            child: Icon(Icons.calendar_month,
+                                                color: Colors.grey, size: 20),
+                                          ),
+                                          DropdownButtonHideUnderline(
+                                            child: DropdownButton2(
+                                              itemPadding: EdgeInsets.zero,
+                                              hint: Text(
+                                                translation(context).time,
+                                                style: const TextStyle(
+                                                    fontSize: 12,
+                                                    color: Colors.grey),
+                                              ),
+                                              dropdownDecoration: BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(5),
+                                              ),
+                                              onChanged: (newValue) {
+                                                setState(() {
+                                                  _valueTime =
+                                                      newValue.toString();
+                                                  _cubit.time = _valueTime;
+                                                  var data =
+                                                      User.fromJson(userMap);
+                                                  var id =
+                                                      data.data_user.agent_id;
+                                                  _cubit.fetchTickets(
+                                                      refresh: true,
+                                                      id: id,
+                                                      assigneeId:
+                                                          idAssigneeSelected,
+                                                      departmentId:
+                                                          (_valueDepartmentSelected !=
+                                                                  null)
+                                                              ? _valueDepartmentSelected[
+                                                                      'team_id']
+                                                                  .toString()
+                                                              : null,
+                                                      filter: TicketsCubit
+                                                          .valueFilterSelected,
+                                                      priority: _valuepriority,
+                                                      requesterId:
+                                                          idRequesterSelected,
+                                                      status: _valuestatus,
+                                                      time: _valueTime);
+                                                });
+                                              },
+                                              value: _valueTime,
+                                              items: listTimePicker.map<
+                                                      DropdownMenuItem<String>>(
+                                                  (value) {
+                                                return DropdownMenuItem(
+                                                  value: value,
+                                                  child: Row(children: [
+                                                    const SizedBox(width: 8.0),
+                                                    Text(
+                                                        getStringListPicker(
+                                                            value),
+                                                        style: const TextStyle(
+                                                            fontSize: 12)),
+                                                  ]),
+                                                );
+                                              }).toList(),
+                                            ),
+                                          ),
+                                          const Padding(
+                                              padding:
+                                                  EdgeInsets.only(right: 8)),
+                                          Visibility(
+                                              visible: _valueTime != null,
+                                              child: GestureDetector(
+                                                  onTap: () {
+                                                    setState(() {
+                                                      _valueTime = null;
+                                                      _cubit.changeTicketFilter(
+                                                          assigneeId:
+                                                              idAssigneeSelected,
+                                                          departmentId:
+                                                              (_valueDepartmentSelected !=
+                                                                      null)
+                                                                  ? _valueDepartmentSelected[
+                                                                          'team_id']
+                                                                      .toString()
+                                                                  : null,
+                                                          priority:
+                                                              _valuepriority,
+                                                          refresh: true,
+                                                          requesterId:
+                                                              idRequesterSelected,
+                                                          status: _valuestatus,
+                                                          time: _valueTime,
+                                                          filters: TicketsCubit
+                                                              .valueFilterSelected,
+                                                          id: id);
+                                                    });
+                                                  },
+                                                  child: const Icon(
+                                                      Icons
+                                                          .highlight_remove_outlined,
+                                                      color: Colors.grey,
+                                                      size: 22.0)))
+                                        ]))),
                             (state.showPin == true || showPin == true)
                                 ?
                                 // state.isPinTicket.ticketId == ''
                                 //     ? Text('')
                                 //     :
                                 Flexible(
-                                    child: Padding(
-                                      padding: const EdgeInsets.only(left: 8.0),
-                                      child: Row(
-                                        children: [
-                                          GestureDetector(
-                                            onTap: () {
-                                              if (state.isPinTicket.ticketId !=
-                                                  '') {
-                                                Navigator.pushNamed(
-                                                    context,
-                                                    RoutePaths
-                                                        .screen_ticketDetail,
-                                                    arguments: ArgDetailTicket(
-                                                        // index: widget.indexx,
-                                                        id: state
-                                                            .isPinTicket.id,
-                                                        isDeleted: state
-                                                            .isPinTicket
-                                                            .isDeleted));
-                                              } else if (state
-                                                  .isPinTicket.ticketId
-                                                  .contains('')) {
-                                                print('doing PreferenceUtils');
-                                                int id = PreferenceUtils.getInt(
-                                                        'idTicketPin') ??
-                                                    -1;
-                                                String payload = id.toString();
-                                                String newId =
-                                                    payload.replaceAll('#', "");
-                                                Navigator.pushNamed(
-                                                    context,
-                                                    RoutePaths
-                                                        .screen_ticketDetail,
-                                                    arguments: ArgDetailTicket(
-                                                        // index: widget.indexx,
-                                                        id: int.parse(newId),
-                                                        isDeleted:
-                                                            deleteTicketPrefe));
-                                              }
-                                            },
-                                            child: Row(
-                                              children: [
-                                                const RotationTransition(
-                                                  turns: AlwaysStoppedAnimation(
-                                                      45 / 360),
-                                                  child: Icon(Icons.push_pin,
-                                                      color: Colors.red,
-                                                      size: 22.0),
-                                                ),
-                                                const SizedBox(width: 2.0),
-                                                Container(
-                                                    width: 150,
-                                                    child: state.isPinTicket
-                                                                .ticketId ==
-                                                            ''
-                                                        ? Text(
-                                                            "[$ticketIdPrefe] $titleTicketPrefe",
-                                                            maxLines: 1,
-                                                            overflow:
-                                                                TextOverflow
-                                                                    .ellipsis,
-                                                            style: TextStyle(
-                                                                fontSize:
-                                                                    textSmall,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .bold))
-                                                        : Text(
-                                                            '[${state.isPinTicket.ticketId}] ${state.isPinTicket.title}',
-                                                            maxLines: 1,
-                                                            overflow:
-                                                                TextOverflow
-                                                                    .ellipsis,
-                                                            style: TextStyle(
-                                                                fontSize:
-                                                                    textSmall,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .bold))),
-                                              ],
-                                            ),
+                                    child: Row(
+                                      children: [
+                                        GestureDetector(
+                                          onTap: () {
+                                            if (state.isPinTicket.ticketId !=
+                                                '') {
+                                              Navigator.pushNamed(
+                                                  context,
+                                                  RoutePaths
+                                                      .screen_ticketDetail,
+                                                  arguments: ArgDetailTicket(
+                                                      // index: widget.indexx,
+                                                      id: state.isPinTicket.id,
+                                                      isDeleted: state
+                                                          .isPinTicket
+                                                          .isDeleted));
+                                            } else if (state
+                                                .isPinTicket.ticketId
+                                                .contains('')) {
+                                              print('doing PreferenceUtils');
+                                              int id = PreferenceUtils.getInt(
+                                                      'idTicketPin') ??
+                                                  -1;
+                                              String payload = id.toString();
+                                              String newId =
+                                                  payload.replaceAll('#', "");
+                                              Navigator.pushNamed(
+                                                  context,
+                                                  RoutePaths
+                                                      .screen_ticketDetail,
+                                                  arguments: ArgDetailTicket(
+                                                      // index: widget.indexx,
+                                                      id: int.parse(newId),
+                                                      isDeleted:
+                                                          deleteTicketPrefe));
+                                            }
+                                          },
+                                          child: Row(
+                                            children: [
+                                              const RotationTransition(
+                                                turns: AlwaysStoppedAnimation(
+                                                    45 / 360),
+                                                child: Icon(Icons.push_pin,
+                                                    color: Colors.red,
+                                                    size: 22.0),
+                                              ),
+                                              const SizedBox(width: 2.0),
+                                              Container(
+                                                  width: 150,
+                                                  child: state.isPinTicket
+                                                              .ticketId ==
+                                                          ''
+                                                      ? Text(
+                                                          "[$ticketIdPrefe] $titleTicketPrefe",
+                                                          maxLines: 1,
+                                                          overflow: TextOverflow
+                                                              .ellipsis,
+                                                          style:
+                                                              TextStyle(
+                                                                  fontSize:
+                                                                      textSmall,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .bold))
+                                                      : Text(
+                                                          '[${state.isPinTicket.ticketId}] ${state.isPinTicket.title}',
+                                                          maxLines: 1,
+                                                          overflow: TextOverflow
+                                                              .ellipsis,
+                                                          style: TextStyle(
+                                                              fontSize:
+                                                                  textSmall,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold))),
+                                            ],
                                           ),
-                                          Padding(
-                                            padding: const EdgeInsets.only(
-                                                left: 6.0),
-                                            child: GestureDetector(
-                                                onTap: () {
-                                                  _cubit.resetPin();
-                                                  setState(() {});
-                                                  // setState(() {
-                                                  //   // hidePin = false;
-                                                  // });
-                                                },
-                                                child: const Icon(
-                                                    Icons
-                                                        .highlight_remove_outlined,
-                                                    color: Colors.grey,
-                                                    size: 22.0)),
-                                          )
-                                        ],
-                                      ),
+                                        ),
+                                        GestureDetector(
+                                            onTap: () {
+                                              _cubit.resetPin();
+                                              setState(() {});
+                                              // setState(() {
+                                              //   // hidePin = false;
+                                              // });
+                                            },
+                                            child: const Icon(
+                                                Icons.highlight_remove_outlined,
+                                                color: Colors.grey,
+                                                size: 22.0))
+                                      ],
                                     ),
                                   )
                                 : Flexible(
@@ -939,8 +937,7 @@ class TicketScreenState extends State<TicketScreen> {
                                               itemCount:
                                                   state.tickets.length + 1,
                                             )
-                                          : EmptyDataWidget(
-                                              title: 'Empty list!'))
+                                          : EmptyData())
                                 ]));
                           }
                           return const Center(

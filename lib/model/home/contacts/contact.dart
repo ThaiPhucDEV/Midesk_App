@@ -242,11 +242,13 @@ class GetAllTag {
 class FieldsZNS extends Equatable {
   final String title;
   final List<FieldData> fields;
+  final String content;
 
-  const FieldsZNS({this.title = '', this.fields = const []});
+  const FieldsZNS({this.title = '', this.fields = const [], this.content = ''});
 
   factory FieldsZNS.fromJson(Map<String, dynamic> json) {
     return FieldsZNS(
+        content: json['content'] ?? "",
         title: json['title'],
         fields: (json['fields'] as List)
             .map((e) => FieldData.fromJson(e))

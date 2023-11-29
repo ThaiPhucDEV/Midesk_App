@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 
 import 'component/body_change.dart';
 
@@ -19,7 +19,7 @@ class ChangePasswordScreen extends StatelessWidget {
               },
               icon: const Icon(Icons.west),
               color: Colors.white),
-          title: const Text("Settings"),
+          title: Text(translation(context).changePassword),
           centerTitle: true,
           elevation: 0,
         ),

@@ -1,7 +1,6 @@
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/components/text_customize.dart';
@@ -30,40 +29,47 @@ class _ItemZNSState extends State<ItemZNS> {
     cubit.initDataTextField(phoneController, nameController);
   }
 
-  List<String> dropsOA = ["-OA-", "MITEK", "Midesk"];
-
+  double size = 0.0;
   @override
   Widget build(BuildContext context) {
+    MediaQuery.of(context).size.width > 380 == true ? size = 0.43 : 0.35;
+    print('size ${MediaQuery.of(context).size.width}'
+        'devicePixelRatio '
+        '${MediaQuery.of(context).devicePixelRatio}');
     return BlocBuilder<ContactsCubit, ContactsState>(builder: (context, state) {
       if (state.status == StateContact.success) {
         return SingleChildScrollView(
-            child: Container(
-                padding: const EdgeInsets.all(0.0),
+            child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+                padding: const EdgeInsets.only(left: 8.0),
+                decoration: const BoxDecoration(
+                    color: kThemeApp,
+                    borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(20.0),
+                        topRight: Radius.circular(20.0))),
+                height: 50,
+                child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        '${translation(context).send} ZNS',
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      GestureDetector(
+                          child: const Padding(
+                              padding: EdgeInsets.only(right: 8.0),
+                              child: Icon(Icons.highlight_remove_rounded,
+                                  color: Colors.red)),
+                          onTap: () {
+                            cubit.clearFields();
+                            Navigator.pop(context);
+                          })
+                    ])),
+            Container(
+                padding: const EdgeInsets.all(10.0),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Container(
-                      decoration: const BoxDecoration(
-                          color: kThemeApp,
-                          borderRadius: BorderRadius.only(
-                              topLeft: Radius.circular(20.0),
-                              topRight: Radius.circular(20.0))),
-                      height: 50,
-                      child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text(
-                              '\t\t\tGửi ZNS',
-                              style: TextStyle(fontWeight: FontWeight.bold),
-                            ),
-                            GestureDetector(
-                                child: const Padding(
-                                    padding: EdgeInsets.only(right: 8.0),
-                                    child: Icon(Icons.highlight_remove_rounded,
-                                        color: Colors.red)),
-                                onTap: () {
-                                  cubit.clearFields();
-                                  Navigator.pop(context);
-                                })
-                          ])),
                   Padding(
                       padding: const EdgeInsets.all(8.0),
                       child: Row(
@@ -82,12 +88,19 @@ class _ItemZNSState extends State<ItemZNS> {
                                               fontWeight: FontWeight.bold))),
                                   DropdownButtonHideUnderline(
                                       child: DropdownButton2<FieldsOA>(
+                                          dropdownDecoration:
+                                              const BoxDecoration(
+                                                  borderRadius:
+                                                      BorderRadius.all(
+                                                          Radius.circular(
+                                                              10.0))),
                                           buttonDecoration: BoxDecoration(
                                               border: Border.all(width: 0.2),
                                               borderRadius:
                                                   const BorderRadius.all(
                                                       Radius.circular(10.0))),
                                           value: state.fieldOA,
+                                          itemHeight: 60.0,
                                           icon: const Icon(
                                               Icons.keyboard_arrow_down),
                                           items: state.listFieldOA.map((items) {
@@ -106,27 +119,38 @@ class _ItemZNSState extends State<ItemZNS> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                  const Padding(
-                                      padding: EdgeInsets.only(bottom: 8.0),
-                                      child: Text("Mẫu tin nhắn",
-                                          style: TextStyle(
+                                  Padding(
+                                      padding:
+                                          const EdgeInsets.only(bottom: 8.0),
+                                      child: Text(
+                                          translation(context).templateMess,
+                                          style: const TextStyle(
                                               fontWeight: FontWeight.bold))),
                                   DropdownButtonHideUnderline(
                                       child: DropdownButton2<FieldsZNS>(
                                           icon: const Icon(
                                               Icons.keyboard_arrow_down),
+                                          dropdownDecoration:
+                                              const BoxDecoration(
+                                                  borderRadius:
+                                                      BorderRadius.all(
+                                                          Radius.circular(
+                                                              10.0))),
                                           buttonDecoration: BoxDecoration(
                                               border: Border.all(width: 0.2),
                                               borderRadius:
                                                   const BorderRadius.all(
                                                       Radius.circular(10.0))),
                                           dropdownMaxHeight: 200,
+                                          // itemPadding: EdgeInsets.all(18.0),
+                                          itemHeight: 60.0,
                                           isExpanded: true,
                                           items: state.fieldOA.key.map((e) {
                                             return DropdownMenuItem<FieldsZNS>(
                                                 value: e, child: Text(e.title));
                                           }).toList(),
-                                          hint: const Text('Mẫu tin nhắn'),
+                                          hint: Text(translation(context)
+                                              .templateMess),
                                           value: state.fieldsZNS,
                                           onChanged: (value) {
                                             if (value != null) {
@@ -139,7 +163,7 @@ class _ItemZNSState extends State<ItemZNS> {
                     padding: const EdgeInsets.only(left: 6.0),
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      'Danh sách params',
+                      translation(context).params,
                       style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 14),
                     ),
                   ),
@@ -162,18 +186,15 @@ class _ItemZNSState extends State<ItemZNS> {
                                           CrossAxisAlignment.start,
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                    const Text(
-                                      'Người nhận',
-                                      style: TextStyle(
+                                    Text(
+                                      translation(context).receiver,
+                                      style: const TextStyle(
                                           fontWeight: FontWeight.bold),
                                     ),
                                     const SizedBox(
                                       height: 5.0,
                                     ),
                                     SizedBox(
-                                        width:
-                                            MediaQuery.of(context).size.width *
-                                                0.46,
                                         child: TextFormField(
                                             decoration: const InputDecoration(
                                                 filled: true,
@@ -194,18 +215,15 @@ class _ItemZNSState extends State<ItemZNS> {
                                           CrossAxisAlignment.start,
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                    const Text(
-                                      "Số điện thoại",
-                                      style: TextStyle(
+                                    Text(
+                                      translation(context).phone,
+                                      style: const TextStyle(
                                           fontWeight: FontWeight.bold),
                                     ),
                                     const SizedBox(
                                       height: 5.0,
                                     ),
                                     SizedBox(
-                                        width:
-                                            MediaQuery.of(context).size.width *
-                                                0.46,
                                         child: TextField(
                                             decoration: const InputDecoration(
                                                 filled: true,
@@ -223,7 +241,7 @@ class _ItemZNSState extends State<ItemZNS> {
                         Wrap(children: [
                           for (var i in state.fields)
                             SizedBox(
-                                width: MediaQuery.of(context).size.width * 0.46,
+                                width: MediaQuery.of(context).size.width * size,
                                 child: Padding(
                                     padding: const EdgeInsets.all(8.0),
                                     child: TextField(
@@ -250,25 +268,32 @@ class _ItemZNSState extends State<ItemZNS> {
                     padding: const EdgeInsets.only(left: 6.0),
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      'Nội dung mẫu',
+                      translation(context).sampleContentZNS,
                       style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 14),
                     ),
                   ),
                   Container(
-                    margin: const EdgeInsets.all(8.0),
-                    padding: const EdgeInsets.all(8.0),
-                    alignment: Alignment.centerLeft,
-                    decoration: BoxDecoration(
-                        color: "#F3F3F3".HexToColor(),
-                        borderRadius: const BorderRadius.all(
-                          Radius.circular(10.0),
-                        ),
-                        border: Border.all(width: 0.2)),
-                    child: const Text("Chọn mẫu tin nhắn"),
-                  ),
+                      margin: const EdgeInsets.all(8.0),
+                      padding: const EdgeInsets.all(8.0),
+                      alignment: Alignment.centerLeft,
+                      decoration: BoxDecoration(
+                          color: "#F3F3F3".HexToColor(),
+                          borderRadius: const BorderRadius.all(
+                            Radius.circular(10.0),
+                          ),
+                          border: Border.all(width: 0.2)),
+                      child: Text(
+                          state.content == ""
+                              ? translation(context).pleaseSelectMessage
+                              : state.content,
+                          style: TextStyle(
+                              fontStyle: state.content == ""
+                                  ? FontStyle.italic
+                                  : FontStyle.normal))),
+                  const SizedBox(height: 8.0),
                   Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                     ElevatedButton(
-                        child: Text(translation(context).cancel.toUpperCase()),
+                        child: Text(translation(context).cancel),
                         onPressed: () {
                           cubit.clearFields();
                           Navigator.pop(context);
@@ -278,7 +303,7 @@ class _ItemZNSState extends State<ItemZNS> {
                       style: ButtonStyle(
                           backgroundColor:
                               MaterialStateProperty.all(kThemeApp)),
-                      child: Text(translation(context).submit.toUpperCase()),
+                      child: Text(translation(context).submit),
                       onPressed: () {
                         for (var i in state.fields) {
                           print('controller $i');
@@ -288,7 +313,9 @@ class _ItemZNSState extends State<ItemZNS> {
                     const SizedBox(width: 10.0)
                   ]),
                   const SizedBox(height: 10.0)
-                ])));
+                ])),
+          ],
+        ));
       }
       return loadingWidget(title: 'Loading...');
     });

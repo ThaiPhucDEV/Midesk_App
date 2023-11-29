@@ -12,17 +12,13 @@ import 'package:midesk/screen/chat/views/widget/component/screenComment.dart';
 import 'package:midesk/screen/chat/views/widget/component/screenInbox.dart';
 import 'package:midesk/screen/chat/views/widget/component/screenLiveChat.dart';
 import 'package:midesk/screen/chat/views/widget/component/screenSolved.dart';
-import 'package:midesk/service/isar_service/isar_service.dart';
-import 'package:midesk/service/service_location.dart';
 import 'package:midesk/theme/image.dart';
 import 'package:midesk/utils/preference_utils.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../../components/text_customize.dart';
-import '../../libs/widgets/empty_data_widget.dart';
+import '../../libs/widgets/widget_emptydata.dart';
 import '../../main.dart';
 import '../../utils/app_string.dart';
 import '../home_screen/bottomNav/ticket/component/shimmer.dart';
-import 'package:midesk/lang/l10n/language_constant.dart';
 
 class ChatsScreen extends StatefulWidget {
   ScrollController? scrollController;
@@ -257,7 +253,7 @@ class _ChatsScreenState extends State<ChatsScreen>
                                 controller: _tabbarController))),
                     Expanded(
                         child: (state.chats.isEmpty)
-                            ? EmptyDataWidget()
+                            ? EmptyData()
                             : TabBarView(
                                 physics: const NeverScrollableScrollPhysics(),
                                 controller: _tabbarController,
@@ -316,7 +312,7 @@ class _ChatsScreenState extends State<ChatsScreen>
                           controller: _tabbarController))),
               Expanded(
                 child: (state.chats.isEmpty)
-                    ? EmptyDataWidget()
+                    ? EmptyData()
                     : TabBarView(
                         physics: const NeverScrollableScrollPhysics(),
                         controller: _tabbarController,

@@ -8,7 +8,6 @@ import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/debounce.dart';
-import 'package:midesk/utils/app_string.dart';
 import '../../components/text_customize.dart';
 import '../../model/home/ticket/ticket/category.dart';
 import 'advanced_search.dart';
@@ -59,13 +58,11 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
           if (check == true)
             Row(mainAxisAlignment: MainAxisAlignment.end, children: [
               SizedBox(),
-              Text(
-                translation(context).suggest,
-                style: TextStyleCustom.dynamicLightTextStyle(
-                    fontStyle: FontStyle.italic,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w400),
-              )
+              Text(translation(context).suggest,
+                  style: TextStyleCustom.dynamicLightTextStyle(
+                      fontStyle: FontStyle.italic,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w400))
             ]),
           Expanded(
               child: ListView.builder(

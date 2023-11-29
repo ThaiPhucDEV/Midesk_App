@@ -314,7 +314,7 @@ class _ContactScreenState extends State<ContactScreen> {
                     },
                     itemCount: state.contacts.length + 1,
                   )
-                : EmptyDataWidget(),
+                : EmptyData(),
           ),
           // if (state.status == StateStatusContact.loading)
           //   LoadingWidget(title: AppString.textLoadingWait)
