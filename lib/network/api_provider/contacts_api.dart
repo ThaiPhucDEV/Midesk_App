@@ -199,6 +199,18 @@ class ContactAPI {
     }
   }
 
+  getOaZNS() async {
+    try {
+      var rs = await _apiDioHttpProvider //{{url}}api/v2/marketting/SMS-Template
+          .dioGetRequest('v2/marketting/OA-List');
+      print('getBranchZNS' + rs.toString());
+      return rs;
+    } catch (e) {
+      print(e.toString());
+      return Future.error(e);
+    }
+  }
+
   updateNewEmail(String data, int id) async {
     try {
       Map<String, dynamic> body = {

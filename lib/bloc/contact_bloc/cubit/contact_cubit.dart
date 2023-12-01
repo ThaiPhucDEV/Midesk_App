@@ -31,28 +31,28 @@ class ContactsCubit extends Cubit<ContactsState> {
       }
     };
     await contactsRepo.getBranchSMS().then((value) {
-      emit(state.copyWith(mainSms: value, sms: value.sms.first));
-      print("getBranchSMS2 ${state.mainSms}");
-      Future.delayed(
-          Duration.zero,
-          () => emit(state.copyWith(
-              branchSMS: state.mainSms.branchs,
-              branch: state.mainSms.branchs.first)));
+      emit(state.copyWith(mainSms: value));
+      emit(state.copyWith(
+          mainSms: value,
+          branchSMS: state.mainSms.branchs,
+          branch: state.mainSms.branchs.first,
+          datas: state.mainSms.sms,
+          sms: state.mainSms.sms.first));
     });
     // List<SMS> sms =
     //     (ds['template'] as List).map((e) => SMS.fromJson(e)).toList();
-    // dataInput = (drops['data']['data'] as List)
-    //     .map((e) => FieldsOA.fromJson(e))
-    //     .toList();
-    // emit(state.copyWith(
-    //     status: StateContact.success,
-    //     listFieldOA: dataInput,
-    //     // dataa: aa.first,
-    //     datas: state.mainSms.sms));
-    // Future.delayed(const Duration(seconds: 1), () {
-    //   emit(state.copyWith(
-    //       status: StateContact.success, fieldOA: state.listFieldOA.first));
-    // });
+    dataInput = (drops['data']['data'] as List)
+        .map((e) => FieldsOA.fromJson(e))
+        .toList();
+    emit(state.copyWith(
+        status: StateContact.success,
+        listFieldOA: dataInput,
+        // dataa: aa.first,
+        datas: state.mainSms.sms));
+    Future.delayed(const Duration(seconds: 1), () {
+      emit(state.copyWith(
+          status: StateContact.success, fieldOA: state.listFieldOA.first));
+    });
   }
 
   selectBranch(BranchSMS data) {

@@ -197,7 +197,7 @@ class _ItemSMSState extends State<ItemSMS> {
                                                                         10.0))),
                                                     isExpanded: true,
                                                     value: itemKind,
-                                                    hint: Text("CSKH"),
+                                                    hint: const Text("CSKH"),
                                                     buttonDecoration: BoxDecoration(
                                                         border: Border.all(
                                                             width: 0.2),
@@ -356,12 +356,12 @@ class _ItemSMSState extends State<ItemSMS> {
                                                                 BorderRadius.all(
                                                                     Radius.circular(
                                                                         10.0))),
-                                                    offset: Offset(0.0, 150),
+                                                    offset: const Offset(0.0, 150),
                                                     dropdownMaxHeight: 200,
                                                     itemHeight: 60.0,
                                                     scrollbarAlwaysShow: true,
                                                     buttonPadding:
-                                                        EdgeInsets.only(
+                                                        const EdgeInsets.only(
                                                             left: 8.0),
                                                     isExpanded: true,
                                                     dropdownWidth: 200.0,
@@ -377,10 +377,10 @@ class _ItemSMSState extends State<ItemSMS> {
                                                                 Radius.circular(
                                                                     5.0))),
                                                     items: (state.datas)
-                                                        .map((e) => DropdownMenuItem(
+                                                        .map((e) => DropdownMenuItem<SMS>(
                                                               value: e,
                                                               child:
-                                                                  Text(e.title),
+                                                                  Text(e.title)
                                                             ))
                                                         .toList(),
                                                     onChanged: (value) {
@@ -388,7 +388,7 @@ class _ItemSMSState extends State<ItemSMS> {
                                                       contentController.text =
                                                           value.content;
                                                     }))
-                                          ]),
+                                          ])
                                     )
                                   ]),
                               const SizedBox(height: 10.0),

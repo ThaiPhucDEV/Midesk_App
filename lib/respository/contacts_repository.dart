@@ -201,17 +201,16 @@ class ContactsRepo {
       return main;
     } on TimeOutException {
       return Future.error(AppString.textInternetFail);
-    } on BadRequestException {
-      return Future.error('Data already exists!');
-    } on ManyRequestException {
-      return Future.error('Many requester to server');
-    } on ExistsException {
-      return Future.error(AppString.existsData('Phone'));
-    } on SyntaxRequestException {
-      return Future.error(
-          'Character length error! Characters must be more than 6');
-    } on PageNotFoundException {
-      return Future.error('Please check again');
+    }
+  }
+
+  Future<MainSMS> getOaZNS() async {
+    try {
+      var data = await api.getOaZNS();
+      var main = MainSMS.fromJson(data['data']);
+      return main;
+    } on TimeOutException {
+      return Future.error(AppString.textInternetFail);
     }
   }
 
