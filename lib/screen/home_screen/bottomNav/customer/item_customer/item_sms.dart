@@ -45,10 +45,8 @@ class _ItemSMSState extends State<ItemSMS> {
     initValue();
   }
 
-  String itemBranch = '';
   String itemKind = '';
   initValue() {
-    itemBranch = branchs.first;
     itemKind = kind.first;
   }
 
@@ -63,7 +61,6 @@ class _ItemSMSState extends State<ItemSMS> {
     super.dispose();
   }
 
-  List<String> branchs = ["MiSMS", "Mitek"];
   List<String> kind = ["CSKH", "QC"];
   @override
   Widget build(BuildContext context) {
@@ -99,6 +96,7 @@ class _ItemSMSState extends State<ItemSMS> {
                                   child: Icon(Icons.highlight_remove_rounded,
                                       color: Colors.red)),
                               onTap: () {
+                                contentController.text = '';
                                 Navigator.pop(context);
                               })
                         ])),
@@ -332,64 +330,57 @@ class _ItemSMSState extends State<ItemSMS> {
                                       MainAxisAlignment.spaceBetween,
                                   children: [
                                     SizedBox(
-                                      width: 200.0,
-                                      child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Container(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                        vertical: 10.0),
-                                                child: Text(
-                                                    translation(context)
-                                                        .sampleMess,
-                                                    style: const TextStyle(
-                                                        fontWeight:
-                                                            FontWeight.bold))),
-                                            DropdownButtonHideUnderline(
-                                                child: DropdownButton2<SMS>(
-                                                    dropdownDecoration:
-                                                        const BoxDecoration(
-                                                            borderRadius:
-                                                                BorderRadius.all(
-                                                                    Radius.circular(
-                                                                        10.0))),
-                                                    offset: const Offset(0.0, 150),
-                                                    dropdownMaxHeight: 200,
-                                                    itemHeight: 60.0,
-                                                    scrollbarAlwaysShow: true,
-                                                    buttonPadding:
-                                                        const EdgeInsets.only(
-                                                            left: 8.0),
-                                                    isExpanded: true,
-                                                    dropdownWidth: 200.0,
-                                                    hint: Text(
-                                                        translation(context)
-                                                            .choose),
-                                                    value: state.sms,
-                                                    buttonDecoration: BoxDecoration(
-                                                        border: Border.all(
-                                                            width: 0.2),
-                                                        borderRadius:
-                                                            const BorderRadius.all(
-                                                                Radius.circular(
-                                                                    5.0))),
-                                                    items: (state.datas)
-                                                        .map((e) => DropdownMenuItem<SMS>(
-                                                              value: e,
-                                                              child:
-                                                                  Text(e.title)
-                                                            ))
-                                                        .toList(),
-                                                    onChanged: (value) {
-                                                      cubit.changeSms(value!);
-                                                      contentController.text =
-                                                          value.content;
-                                                    }))
-                                          ])
-                                    )
+                                        width: 200.0,
+                                        child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Container(
+                                                  padding: const EdgeInsets
+                                                          .symmetric(
+                                                      vertical: 10.0),
+                                                  child: Text(
+                                                      translation(context)
+                                                          .sampleMess,
+                                                      style: const TextStyle(
+                                                          fontWeight: FontWeight
+                                                              .bold))),
+                                              DropdownButtonHideUnderline(
+                                                  child: DropdownButton2<SMS>(
+                                                      dropdownDecoration:
+                                                          const BoxDecoration(
+                                                              borderRadius:
+                                                                  BorderRadius.all(
+                                                                      Radius.circular(
+                                                                          10.0))),
+                                                      offset: const Offset(
+                                                          0.0, 150),
+                                                      dropdownMaxHeight: 200,
+                                                      itemHeight: 60.0,
+                                                      scrollbarAlwaysShow: true,
+                                                      buttonPadding:
+                                                          const EdgeInsets.only(
+                                                              left: 8.0),
+                                                      isExpanded: true,
+                                                      dropdownWidth: 200.0,
+                                                      hint: Text(
+                                                          translation(context)
+                                                              .choose),
+                                                      value: state.sms,
+                                                      buttonDecoration: BoxDecoration(
+                                                          border: Border.all(
+                                                              width: 0.2),
+                                                          borderRadius:
+                                                              const BorderRadius.all(
+                                                                  Radius.circular(5.0))),
+                                                      items: (state.datas).map((e) => DropdownMenuItem<SMS>(value: e, child: Text(e.title))).toList(),
+                                                      onChanged: (value) {
+                                                        cubit.changeSms(value!);
+                                                        contentController.text =
+                                                            value.content;
+                                                      }))
+                                            ]))
                                   ]),
                               const SizedBox(height: 10.0),
                               Row(
