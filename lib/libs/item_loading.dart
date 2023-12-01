@@ -6,7 +6,8 @@ import 'package:flutter/src/widgets/framework.dart';
 import 'dart:ui';
 
 import 'package:midesk/accessories/style/HexColor.dart';
-import 'package:midesk/utils/app_string.dart';
+
+import '../lang/l10n/language_constant.dart';
 
 // ignore: must_be_immutable
 class ItemLoading extends StatelessWidget {
@@ -24,8 +25,8 @@ class ItemLoading extends StatelessWidget {
         color: kThemeApp,
       ),
       Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10.0),
-          child: Text(title ?? AppString.textLoadingWait,
+          padding: EdgeInsets.symmetric(vertical: 10.0),
+          child: Text(title ?? translation(context).searching,
               style: const TextStyle(fontSize: 12.0)))
     ]));
   }

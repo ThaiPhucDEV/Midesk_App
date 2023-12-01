@@ -1,5 +1,4 @@
 import 'package:intl/intl.dart';
-import 'package:midesk/lang/l10n/language_constant.dart';
 
 class DateCommon {
   static String getVerboseDateTimeRepresentation(int timestamp) {
@@ -119,7 +118,7 @@ class DateCommon {
     return time;
   }
 
-  static formatTime(int time) {
+  static String formatTime(int time) {
     var dateString = DateTime.fromMillisecondsSinceEpoch(time * 1000);
     return DateFormat.yMMMd().format(dateString);
   }

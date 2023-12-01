@@ -45,6 +45,9 @@
     "public": "Public Reply",
     "macros": "Choose macro",
     "from": "From",
+    "to": "To",
+    "timeCall": "Call time",
+    "attachments": "Attachments",
     "textEnteradescription": "Enter a description",
     "search": "Search",
     "suggest": "Suggest",
@@ -108,6 +111,7 @@
     "alertDeleteTitleContact": "Delete Contact?",
     "fail": "Failed",
     "loading": "Updating...",
+    "searching": "Searching...",
     "success": "Successfully",
     "pleaseSelectAnOption": "Please select an option",
     "send": "Send",
@@ -133,12 +137,23 @@
     "incorrectNumber": "Incorrect phone number",
     "addPhoneNumber": "Add Phone Number",
     "alertEmpty": "Please enter value",
+    "alertEmailContain": "Email must contain @",
+    "alertEmailFormat": "Email format is wrong, please check again !",
     "alertContainCharacter": "Phone number cannot contain \ncharacters",
     "alertlengthPhone": "Phone must be more than 8 characters \nand less than 15 characters",
     "checkCallRegisterFailed": "Please check the connection to the server when registering",
     "noEmail": "No email",
+    "noPhone": "No phone",
     "updateTicket": "Update Ticket!",
     "collapse": "Collapse",
+    "hello": "Hello",
+    "welcome": "Welcome to MiDesk",
+    "userName": "Username",
+    "password": "Password",
+    "remember": "Remember",
+    "iHaveAccount": "I have an account via QR code",
+    "loginByQR": "Login by QR Code",
+    "login": "LOGIN",
     "jan": "Jan",
     "feb": "Feb",
     "mar": "Mar",
@@ -158,11 +173,40 @@
     "fri": "Friday",
     "sat": "Saturday",
     "sun": "Sunday",
+    "justnow": "Just now",
     "assignTo": "Assign to",
     "hours": "hours",
     "yesterday": "Yesterday",
     "minsago": "mins ago",
+    "updateTicketFromServer": "Updating tickets from server",
     "alertTitleUpdateTicket": "This ticket has been changed\nDo you want to update?",
+    "unknow": "Unknow",
+    "newContact": "New Contact",
+    "fullname": "Full Name",
+    "pageNotFound": "Page not found",
+    "duplicates": "Duplicates",
+    "manyRequest": "Many requester to server",
+    "notifiLanguage": "You are using {language}, please select again!",
+    "emptyUsername": "Please enter your username!",
+    "emptyPassword": "Please enter your password! ",
+    "markSuccess": "Mark Success",
+    "@notifiLanguage": {
+        "description": "A message with a single parameter",
+        "placeholders": {
+            "language": {
+                "type": "String"
+            }
+        }
+    },
+    "notifiChangeLanguage": "Change to language {language} successfully!",
+    "@notifiChangeLanguage": {
+        "description": "A message with a single parameter",
+        "placeholders": {
+            "language": {
+                "type": "String"
+            }
+        }
+    },
     "@alertCall": {
         "description": "A message with a single parameter",
         "placeholders": {

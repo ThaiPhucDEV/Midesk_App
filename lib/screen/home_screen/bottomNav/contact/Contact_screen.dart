@@ -19,7 +19,7 @@ import '../../../../libs/debounce.dart';
 import '../../../../main.dart';
 import '../../../../utils/app_string.dart';
 import '../../../../utils/preference_utils.dart';
-import '../../../chat/chat_screen.dart';
+import '../../../../utils/translateError.dart';
 import '../../../navigation/Argument/agrument.dart';
 
 class ContactScreen extends StatefulWidget {
@@ -77,218 +77,203 @@ class _ContactScreenState extends State<ContactScreen> {
   Widget build(BuildContext context) {
     SizeExtension().init(context);
     return Scaffold(
-      appBar: AppBar(
-        elevation: 0,
-        title: appBarTitle,
-        centerTitle: true,
-        leadingWidth: 54,
-        actions: <Widget>[
-          IconButton(
-              icon: actionIcon,
-              onPressed: () {
-                setState(() {
-                  if (this.actionIcon.icon == Icons.search) {
-                    this.actionIcon = const Icon(Icons.close);
-                    this.appBarTitle = TextField(
-                      onSubmitted: (value) {
-                        onSearch();
-                      },
-                      controller: _controller,
-                      style: const TextStyle(color: Colors.white),
-                      decoration: InputDecoration(
-                        prefixIcon: IconButton(
-                          icon: const Icon(Icons.search),
-                          onPressed: () {
-                            onSearch();
-                          },
-                          color: Colors.white,
-                        ),
-                        hintText: translation(context).search,
-                        contentPadding: EdgeInsets.fromLTRB(0, 15.0, 0, 0),
-                        hintStyle: const TextStyle(color: Colors.white),
-                        enabledBorder: const UnderlineInputBorder(
-                          borderSide: BorderSide(color: Colors.white),
-                        ),
-                        focusedBorder: const UnderlineInputBorder(
-                          borderSide: BorderSide(color: Colors.white),
-                        ),
-                      ),
-                    );
-                  } else {
-                    actionIcon = const Icon(Icons.search);
-                    appBarTitle = Text(translation(context).contact);
-                    _controller.text = "";
-                    _cubit.fetchContacts();
-                    widget.scrollController?.animateTo(0,
-                        duration: const Duration(milliseconds: 1000),
-                        curve: Curves.easeInOut);
-                  }
-                });
-              })
-        ],
-      ),
-      floatingActionButton: authorize.IsAdd('contact')
-          ? FloatingActionButton(
-              backgroundColor: Colors.green,
-              onPressed: () {
-                Navigator.of(context)
-                    .pushNamed(RoutePaths.screen_NewContact)
-                    .whenComplete(() => _cubit.fetchContacts());
-              },
-              child: const Icon(Icons.add),
-            )
-          : null,
-      body: BlocBuilder<ContactsCubit, ContactsState>(
-        builder: (context, state) {
+        appBar: AppBar(
+            elevation: 0,
+            title: appBarTitle,
+            centerTitle: true,
+            leadingWidth: 54,
+            actions: <Widget>[
+              IconButton(
+                  icon: actionIcon,
+                  onPressed: () {
+                    setState(() {
+                      if (this.actionIcon.icon == Icons.search) {
+                        this.actionIcon = const Icon(Icons.close);
+                        this.appBarTitle = TextField(
+                            onSubmitted: (value) {
+                              onSearch();
+                            },
+                            controller: _controller,
+                            style: const TextStyle(color: Colors.white),
+                            decoration: InputDecoration(
+                                prefixIcon: IconButton(
+                                  icon: const Icon(Icons.search),
+                                  onPressed: () {
+                                    onSearch();
+                                  },
+                                  color: Colors.white,
+                                ),
+                                hintText: translation(context).search,
+                                contentPadding:
+                                    EdgeInsets.fromLTRB(0, 15.0, 0, 0),
+                                hintStyle: const TextStyle(color: Colors.white),
+                                enabledBorder: const UnderlineInputBorder(
+                                  borderSide: BorderSide(color: Colors.white),
+                                ),
+                                focusedBorder: const UnderlineInputBorder(
+                                    borderSide:
+                                        BorderSide(color: Colors.white))));
+                      } else {
+                        actionIcon = const Icon(Icons.search);
+                        appBarTitle = Text(translation(context).contact);
+                        _controller.text = "";
+                        _cubit.fetchContacts();
+                        widget.scrollController?.animateTo(0,
+                            duration: const Duration(milliseconds: 1000),
+                            curve: Curves.easeInOut);
+                      }
+                    });
+                  })
+            ]),
+        floatingActionButton: authorize.IsAdd('contact')
+            ? FloatingActionButton(
+                backgroundColor: Colors.green,
+                onPressed: () {
+                  Navigator.of(context)
+                      .pushNamed(RoutePaths.screen_NewContact)
+                      .whenComplete(() => _cubit.fetchContacts());
+                },
+                child: const Icon(Icons.add))
+            : null,
+        body: BlocBuilder<ContactsCubit, ContactsState>(
+            builder: (context, state) {
           return SafeArea(
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              // Container(
-              //   padding: const EdgeInsets.only(bottom: 5.0),
-              //   color: kAppBar,
-              //   child: Column(
-              //     children: [
-              //       Padding(
-              //         padding: const EdgeInsets.only(bottom: 8.0),
-              //         child: Container(
-              //           height: SizeExtension.safeBlockHorizontal! * 10,
-              //           padding: const EdgeInsets.symmetric(
-              //               horizontal: 20.0, vertical: 2.0),
-              //           child: TextFormField(
-              //             onChanged: (value) {
-              //               if (value.isEmpty) {
-              //                 onSearch();
-              //               }
-              //             },
-              //             controller: _controller,
-              //             cursorColor: Colors.black,
-              //             decoration: InputDecoration(
-              //               hintText: AppString.textSearch,
-              //               hintStyle: const TextStyle(color: kCFCFCF),
-              //               contentPadding:
-              //                   const EdgeInsets.fromLTRB(20.0, 0, 0, 12.0),
-              //               focusedBorder: OutlineInputBorder(
-              //                 borderRadius: BorderRadius.circular(16.0),
-              //                 borderSide: const BorderSide(
-              //                   color: kF6F6F6,
-              //                   width: 2.0,
-              //                 ),
-              //               ),
-              //               suffixIcon: IconButton(
-              //                 onPressed: () {
-              //                   if (_controller.text.isNotEmpty) {
-              //                     onSearch();
-              //                   }
-              //                   return;
-              //                 },
-              //                 icon: const Icon(Icons.search),
-              //                 color: Colors.black,
-              //               ),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                // Container(
+                //   padding: const EdgeInsets.only(bottom: 5.0),
+                //   color: kAppBar,
+                //   child: Column(
+                //     children: [
+                //       Padding(
+                //         padding: const EdgeInsets.only(bottom: 8.0),
+                //         child: Container(
+                //           height: SizeExtension.safeBlockHorizontal! * 10,
+                //           padding: const EdgeInsets.symmetric(
+                //               horizontal: 20.0, vertical: 2.0),
+                //           child: TextFormField(
+                //             onChanged: (value) {
+                //               if (value.isEmpty) {
+                //                 onSearch();
+                //               }
+                //             },
+                //             controller: _controller,
+                //             cursorColor: Colors.black,
+                //             decoration: InputDecoration(
+                //               hintText: AppString.textSearch,
+                //               hintStyle: const TextStyle(color: kCFCFCF),
+                //               contentPadding:
+                //                   const EdgeInsets.fromLTRB(20.0, 0, 0, 12.0),
+                //               focusedBorder: OutlineInputBorder(
+                //                 borderRadius: BorderRadius.circular(16.0),
+                //                 borderSide: const BorderSide(
+                //                   color: kF6F6F6,
+                //                   width: 2.0,
+                //                 ),
+                //               ),
+                //               suffixIcon: IconButton(
+                //                 onPressed: () {
+                //                   if (_controller.text.isNotEmpty) {
+                //                     onSearch();
+                //                   }
+                //                   return;
+                //                 },
+                //                 icon: const Icon(Icons.search),
+                //                 color: Colors.black,
+                //               ),
 
-              //               enabledBorder: OutlineInputBorder(
-              //                 borderRadius: BorderRadius.circular(16.0),
-              //                 borderSide: const BorderSide(
-              //                   color: kF6F6F6,
-              //                   width: 10.0,
-              //                 ),
-              //               ),
-              //               fillColor: kF6F6F6,
-              //               filled: true,
-              //               // border: OutlineInputBorder(
-              //               //     borderRadius: BorderRadius.circular(15.0)),
-              //             ),
-              //           ),
-              //         ),
-              //       ),
-              //     ],
-              //   ),
-              // ),
-              Expanded(
-                child: BlocBuilder<ContactsCubit, ContactsState>(
-                  builder: (context, state) {
-                    if (state.status == StateContact.failure) {
-                      return Padding(
+                //               enabledBorder: OutlineInputBorder(
+                //                 borderRadius: BorderRadius.circular(16.0),
+                //                 borderSide: const BorderSide(
+                //                   color: kF6F6F6,
+                //                   width: 10.0,
+                //                 ),
+                //               ),
+                //               fillColor: kF6F6F6,
+                //               filled: true,
+                //               // border: OutlineInputBorder(
+                //               //     borderRadius: BorderRadius.circular(15.0)),
+                //             ),
+                //           ),
+                //         ),
+                //       ),
+                //     ],
+                //   ),
+                // ),
+                Expanded(child: BlocBuilder<ContactsCubit, ContactsState>(
+                    builder: (context, state) {
+                  if (state.status == StateContact.failure) {
+                    return Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8.0),
                         child: Center(
-                          child: Text(
-                            state.message,
-                            style: TextStyleCustom.dynamicLightTextStyle(
-                                fontStyle: FontStyle.italic,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w300),
-                          ),
-                        ),
-                      );
-                    }
-                    if (state.status == StateContact.loading) {
-                      // return ItemLoading();
-                      return LoadingShimmer.loadingShimmer(
-                          type: TypeLoading.contact);
-                    }
-                    if (state.status == StateContact.loadingSearch) {
-                      return ItemLoading();
-                    }
-                    if (state.status == StateContact.success) {
-                      print('SUCCESSS ');
-                      return itemLoaded();
-                    }
+                            child: Text(
+                                TranslateError.changeLanguageError(
+                                    state.message),
+                                style: TextStyleCustom.dynamicLightTextStyle(
+                                    fontStyle: FontStyle.italic,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w300))));
+                  }
+                  if (state.status == StateContact.loading) {
+                    // return ItemLoading();
                     return LoadingShimmer.loadingShimmer(
                         type: TypeLoading.contact);
+                  }
+                  if (state.status == StateContact.loadingSearch) {
+                    return ItemLoading();
+                  }
+                  if (state.status == StateContact.success) {
+                    print('SUCCESSS ');
+                    return itemLoaded();
+                  }
+                  return LoadingShimmer.loadingShimmer(
+                      type: TypeLoading.contact);
 
-                    // return Column(
-                    //   children: [
-                    //     Expanded(
-                    //         child: LoadingShimmer.loadingShimmer(
-                    //             type: TypeLoading.contact)),
-                    //     Expanded(child: itemLoaded())
-                    //   ],
-                    // );
-                  },
-                ),
-              )
-            ]),
-          );
-        },
-      ),
-    );
+                  // return Column(
+                  //   children: [
+                  //     Expanded(
+                  //         child: LoadingShimmer.loadingShimmer(
+                  //             type: TypeLoading.contact)),
+                  //     Expanded(child: itemLoaded())
+                  //   ],
+                  // );
+                }))
+              ]));
+        }));
   }
 
   itemLoaded() {
-    return BlocBuilder<ContactsCubit, ContactsState>(
-      builder: (context, state) {
-        return Stack(children: [
-          RefreshIndicator(
-            onRefresh: () async {
-              _cubit.fetchContacts(refresh: true);
-            },
-            child: (state.contacts.isNotEmpty)
-                ? ListView.builder(
-                    controller: widget.scrollController,
-                    padding: const EdgeInsets.only(top: 10.0),
-                    shrinkWrap: true,
-                    itemBuilder: (context, index) {
-                      if (index == state.contacts.length) {
-                        if (state.canLoadmore) {
-                          return const Padding(
+    return BlocBuilder<ContactsCubit, ContactsState>(builder: (context, state) {
+      return Stack(children: [
+        RefreshIndicator(
+          onRefresh: () async {
+            _cubit.fetchContacts(refresh: true);
+          },
+          child: (state.contacts.isNotEmpty)
+              ? ListView.builder(
+                  controller: widget.scrollController,
+                  padding: const EdgeInsets.only(top: 10.0),
+                  shrinkWrap: true,
+                  itemBuilder: (context, index) {
+                    if (index == state.contacts.length) {
+                      if (state.canLoadmore) {
+                        return const Padding(
                             padding: EdgeInsets.symmetric(vertical: 8.0),
                             child: Align(
                                 alignment: Alignment.center,
                                 child: CircularProgressIndicator(
-                                  color: kThemeApp,
-                                )),
-                          );
-                        } else {
-                          return Container(
-                              padding: const EdgeInsets.all(10.0),
-                              alignment: Alignment.center,
-                              child: const Text(
-                                'No more contact to load!',
+                                    color: kThemeApp)));
+                      } else {
+                        return Container(
+                            padding: const EdgeInsets.all(10.0),
+                            alignment: Alignment.center,
+                            child: const Text('No more contact to load!',
                                 style: TextStyle(
-                                    fontSize: 14.0, color: Colors.black54),
-                              ));
-                        }
+                                    fontSize: 14.0, color: Colors.black54)));
                       }
-                      return InkWell(
+                    }
+                    return InkWell(
                         onTap: () {
                           Navigator.pushNamed(
                                   context, RoutePaths.screen_inforContact,
@@ -301,25 +286,19 @@ class _ContactScreenState extends State<ContactScreen> {
                               .changeIdcontact(state.contacts[index].id);
                         },
                         child: ItemContact(
-                          name: state.contacts[index].fullname,
-                          phone: state.contacts[index].phone.isEmpty
-                              ? "No phone"
-                              : state.contacts[index].phone,
-                          email: state.contacts[index].email == ""
-                              ? "No email"
-                              : state.contacts[index].email.toString(),
-                          date: state.contacts[index].dateupdate,
-                        ),
-                      );
-                    },
-                    itemCount: state.contacts.length + 1,
-                  )
-                : EmptyData(),
-          ),
-          // if (state.status == StateStatusContact.loading)
-          //   LoadingWidget(title: AppString.textLoadingWait)
-        ]);
-      },
-    );
+                            name: state.contacts[index].fullname,
+                            phone: state.contacts[index].phone.isEmpty
+                                ? "No phone"
+                                : state.contacts[index].phone,
+                            email: state.contacts[index].email.toString(),
+                            date: state.contacts[index].dateupdate));
+                  },
+                  itemCount: state.contacts.length + 1)
+              : EmptyData(),
+        )
+        // if (state.status == StateStatusContact.loading)
+        //   LoadingWidget(title: AppString.textLoadingWait)
+      ]);
+    });
   }
 }

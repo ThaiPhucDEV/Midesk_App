@@ -154,7 +154,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
         children: [
           buidSuccess(state, context),
           if (state.ticketstatus == StatusDetail.loadingImage)
-            loadingWidget(title: AppString.textUpdating),
+            loadingWidget(title: translation(context).loading),
           if (state.ticketstatus == StatusDetail.loadingData)
             Scaffold(
               backgroundColor: Color.fromARGB(179, 17, 16, 16),

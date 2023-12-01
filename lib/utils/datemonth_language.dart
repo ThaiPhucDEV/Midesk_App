@@ -2,60 +2,94 @@ import 'package:flutter/material.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 
 import '../service/service_location.dart';
+import 'date_common.dart';
 
 // ignore: camel_case_types
-class getDateMonthLanguage {
+class DateMonthLanguage {
   static getTitle(String data) {
     BuildContext context =
         locator<NavigationService>().navigatorKey.currentContext!;
     var trans = translation(context);
     switch (data) {
       case "Jan":
-        return translation(context).jan;
+        return trans.jan;
       case "Feb":
-        return translation(context).feb;
+        return trans.feb;
       case "Mar":
-        return translation(context).mar;
+        return trans.mar;
       case "Apr":
-        return translation(context).apr;
+        return trans.apr;
       case "May":
-        return translation(context).may;
+        return trans.may;
       case "Jun":
-        return translation(context).jun;
+        return trans.jun;
       case "Jul":
-        return translation(context).jul;
+        return trans.jul;
       case "Aug":
-        return translation(context).aug;
+        return trans.aug;
       case "Sep":
-        return translation(context).sep;
+        return trans.sep;
       case "Oct":
-        return translation(context).oct;
+        return trans.oct;
       case "Nov":
-        return translation(context).nov;
+        return trans.nov;
       case "Dec":
-        return translation(context).dec;
+        return trans.dec;
       case "Yesterday":
-        return translation(context).yesterday;
+        return trans.yesterday;
       case "hours":
-        return translation(context).hours;
+        return trans.hours;
       case "mins ago":
-        return translation(context).minsago;
+        return trans.minsago;
       case "Monday":
-        return translation(context).mon;
+        return trans.mon;
       case "Tuesday":
-        return translation(context).tue;
+        return trans.tue;
       case "Wednesday":
-        return translation(context).wed;
+        return trans.wed;
       case "Thursday":
-        return translation(context).thu;
+        return trans.thu;
       case "Friday":
-        return translation(context).fri;
+        return trans.fri;
       case "Saturday":
-        return translation(context).sat;
+        return trans.sat;
       case "Sunday":
-        return translation(context).sun;
+        return trans.sun;
+      case "now":
+        return trans.justnow;
       default:
         return data;
     }
+  }
+}
+
+///convert and parse language,min hours
+class TranslateMinHours {
+  static String numberMinHours = '';
+  static String displayMinHours(int date) {
+    List<String> min = [];
+    String minTotal = '';
+    var input = DateCommon.getVerboseDateTimeRepresentation(date);
+    final splitted = input.split(' ');
+    if (int.tryParse(splitted.first) is int) {
+      numberMinHours = splitted.first;
+    } else {
+      numberMinHours = '';
+    }
+    splitted.removeAt(0);
+    min = splitted;
+    if (min.isNotEmpty) {
+      minTotal = min.join(' ');
+      return minTotal;
+    } else {
+      return input;
+    }
+  }
+
+//example : Nov => thang m.mot
+  static String outPut = '';
+  static String getMonth(String data) {
+    outPut = data.substring(0, 3);
+    return outPut;
   }
 }

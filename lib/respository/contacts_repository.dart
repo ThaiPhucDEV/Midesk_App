@@ -165,6 +165,8 @@ class ContactsRepo {
       return Future.error(AppString.textInternetFail);
     } on BadRequestException {
       return Future.error('Data already exists!');
+    } on PageNotFoundException {
+      return Future.error('Data already exists!');
     } on ManyRequestException {
       return Future.error('Many requester to server');
     } on SyntaxRequestException {
@@ -176,6 +178,27 @@ class ContactsRepo {
   Future createNewPhone(String phone, int id) async {
     try {
       return await api.updateNewPhone(phone, id);
+    } on TimeOutException {
+      return Future.error(AppString.textInternetFail);
+    } on BadRequestException {
+      return Future.error('Data already exists!');
+    } on ManyRequestException {
+      return Future.error('Many requester to server');
+    } on ExistsException {
+      return Future.error(AppString.existsData('Phone'));
+    } on SyntaxRequestException {
+      return Future.error(
+          'Character length error! Characters must be more than 6');
+    } on PageNotFoundException {
+      return Future.error('Please check again');
+    }
+  }
+
+  Future<MainSMS> getBranchSMS() async {
+    try {
+      var data = await api.getBranchSMS();
+      var main = MainSMS.fromJson(data['data']);
+      return main;
     } on TimeOutException {
       return Future.error(AppString.textInternetFail);
     } on BadRequestException {
@@ -219,7 +242,7 @@ class ContactsRepo {
     } on ManyRequestException {
       return Future.error('Many requester to server');
     } on PageNotFoundException {
-      return Future.error(AppString.textSearchFailNameContact);
+      return Future.error("Failed");
     } on SyntaxRequestException {
       return Future.error(
           'Character length error! Characters must be more than 6');

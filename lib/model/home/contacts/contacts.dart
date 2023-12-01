@@ -63,7 +63,7 @@ class DataContacts {
     this.phone = ' ',
     this.fullname = 'Requester',
     this.avatar = ' ',
-    this.email = ' ',
+    this.email = '',
     this.address = ' ',
   });
   DataContacts(

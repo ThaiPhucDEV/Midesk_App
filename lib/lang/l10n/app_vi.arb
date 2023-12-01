@@ -45,6 +45,9 @@
     "public": "Công khai",
     "macros": "--Chọn mẫu nhanh--",
     "from": "Từ",
+    "to": "Đến",
+    "attachments": "Tệp đính kèm",
+    "timeCall": "Thời gian gọi",
     "textEnteradescription": "Nhập nội dung",
     "search": "Tìm kiếm",
     "suggest": "Đề xuất",
@@ -108,6 +111,7 @@
     "alertDeleteTitleContact": "Xóa liên hệ?",
     "fail": "Thất bại",
     "loading": "Đang cập nhật",
+    "searching": "Đang tìm kiếm",
     "success": "Thành công",
     "pleaseSelectAnOption": "Vui lòng chọn một tính năng",
     "send": "Gửi",
@@ -133,12 +137,23 @@
     "checkCallRegisterFailed": "Vui lòng kiểm tra kết nối đến máy chủ khi đăng ký",
     "addPhoneNumber": "Thêm số điện thoại",
     "alertEmpty": "Vui lòng nhập dữ liệu",
+    "alertEmailContain": "Email phải chứa @",
+    "alertEmailFormat": "Định dạng email sai , vui lòng thử lại !",
     "alertContainCharacter": "Số điện thoại không được chứa chữ",
     "alertlengthPhone": "Số điện thoại phải nhiều hơn 8 và ít hơn 15 \nkí tự",
     "noEmail": "Không có email",
+    "noPhone": "Không có số điện thoại",
     "updateTicket": "Cập nhật phiếu!",
     "alertTitleUpdateTicket": "Phiếu này đã được thay đổi dữ liệu \nBạn có muốn cập nhật không?",
     "collapse": "Thu gọn",
+    "hello": "Xin chào",
+    "welcome": "Chào mừng đến với MiDesk",
+    "userName": "Tài khoản",
+    "password": "Mật khẩu",
+    "remember": "Ghi nhớ tài khoản",
+    "iHaveAccount": "Tôi có tài khoản QR",
+    "loginByQR": "Đăng nhập bằng mã QR",
+    "login": "Đăng nhập",
     "jan": "Th.Một",
     "feb": "Th.Hai",
     "mar": "Th.Ba",
@@ -158,10 +173,39 @@
     "fri": "Thứ Sáu",
     "sat": "Thứ Bảy",
     "sun": "Chủ nhật",
+    "justnow": "Ngay bây giờ",
     "assignTo": "Chỉ định xử lý",
     "hours": "giờ",
     "yesterday": "Hôm qua",
     "minsago": "phút trước",
+    "newContact": "Tạo mới liên hệ",
+    "fullname": "Họ và tên",
+    "updateTicketFromServer": "Đang cập nhật phiếu từ máy chủ",
+    "unknow": "Không xác định",
+    "pageNotFound": "Không tìm thấy trang",
+    "duplicates": "Dữ liệu đã tồn tại",
+    "manyRequest": "Máy chủ bị quá tải",
+    "emptyUsername": "Vui lòng nhập tài khoản!",
+    "emptyPassword": "Vui lòng nhập mật khẩu",
+    "markSuccess": "Đánh dấu thành công",
+    "notifiLanguage": "Bạn đang dùng ngôn ngữ {language}, vui lòng chọn lại!",
+    "@notifiLanguage": {
+        "description": "A message with a single parameter",
+        "placeholders": {
+            "language": {
+                "type": "String"
+            }
+        }
+    },
+    "notifiChangeLanguage": "Đổi sang ngôn ngữ {language} thành công !",
+    "@notifiChangeLanguage": {
+        "description": "A message with a single parameter",
+        "placeholders": {
+            "language": {
+                "type": "String"
+            }
+        }
+    },
     "alertCall": "Bạn có muốn gọi {data}",
     "@alertCall": {
         "description": "A message with a single parameter",

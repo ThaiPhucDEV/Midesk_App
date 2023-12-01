@@ -1131,107 +1131,108 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         pageBuilder: (BuildContext buildContext, Animation animation,
             Animation secondaryAnimation) {
           return Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: const BorderRadius.all(Radius.circular(15.0)),
-                  color: '#F4F4F4'.HexToColor(),
-                ),
+              child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                  child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius:
+                            const BorderRadius.all(Radius.circular(15.0)),
+                        color: '#F4F4F4'.HexToColor(),
+                      ),
 
-                //  padding: EdgeInsets.all(15.0),   padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
-                padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
-
-                child: DefaultTextStyle(
-                    style: const TextStyle(),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Container(
-                          margin: const EdgeInsets.only(bottom: 10.0),
-                          alignment: Alignment.center,
-                          child: Text(
-                            translation(context).assignee,
-                            style: const TextStyle(
-                                color: Colors.black,
-                                fontSize: 18.0,
-                                fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                        const Divider(thickness: 1.0, color: Colors.black26),
-                        // Card(
-                        //   elevation: 0,
-                        //   color: '#F4F4F4'.HextoColor(),
-                        //   child: Container(
-                        //     padding: EdgeInsets.symmetric(horizontal: 10.0),
-
-                        //     //    padding: const EdgeInsets.all(10.0),
-                        //     child: TextFormField(
-                        //       decoration: InputDecoration(
-                        //           hintText: 'Search',
-                        //           hintStyle:
-                        //               TextStyle(color: '#CFCFCF'.HextoColor()),
-                        //           suffixIcon: IconButton(
-                        //             color: Colors.green,
-                        //             icon: const Icon(Icons.search),
-                        //             onPressed: () {},
-                        //           )),
-                        //     ),
-                        //   ),
-                        // ),
-                        SizedBox(
-                          height: MediaQuery.of(context).size.height * 0.4,
+                      //  padding: EdgeInsets.all(15.0),   padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
+                      padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
+                      child: DefaultTextStyle(
+                          style: const TextStyle(),
                           child: Column(
-                            children: [
-                              Expanded(
-                                child: ListView.builder(
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 5),
-                                  itemBuilder: (context, index) {
-                                    return Card(
-                                      child: ListTile(
-                                        onTap: () {
-                                          cubit.changeAssign(
-                                              data: data[index]['fullname'],
-                                              id: data[index]['id']);
-                                          Navigator.pop(context);
-                                        },
-                                        title: Text(
-                                          data[index]['fullname'] ??
-                                              "null name",
-                                          style: TextStyle(
-                                            color: '#69BC86'.HexToColor(),
-                                            fontSize: 16.0,
-                                          ),
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                        leading: CircleAvatar(
-                                            backgroundColor: Colors.red,
-                                            child: Text(data[index]['fullname']
-                                                .toString()[0])),
-                                        subtitle: Text(
-                                          data[index]['email'] ?? "null email",
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Container(
+                                  margin: const EdgeInsets.only(bottom: 10.0),
+                                  alignment: Alignment.center,
+                                  child: Text(
+                                    translation(context).assignee,
+                                    style: const TextStyle(
+                                        color: Colors.black,
+                                        fontSize: 18.0,
+                                        fontWeight: FontWeight.bold),
+                                  ),
+                                ),
+                                const Divider(
+                                    thickness: 1.0, color: Colors.black26),
+                                // Card(
+                                //   elevation: 0,
+                                //   color: '#F4F4F4'.HextoColor(),
+                                //   child: Container(
+                                //     padding: EdgeInsets.symmetric(horizontal: 10.0),
+
+                                //     //    padding: const EdgeInsets.all(10.0),
+                                //     child: TextFormField(
+                                //       decoration: InputDecoration(
+                                //           hintText: 'Search',
+                                //           hintStyle:
+                                //               TextStyle(color: '#CFCFCF'.HextoColor()),
+                                //           suffixIcon: IconButton(
+                                //             color: Colors.green,
+                                //             icon: const Icon(Icons.search),
+                                //             onPressed: () {},
+                                //           )),
+                                //     ),
+                                //   ),
+                                // ),
+                                SizedBox(
+                                    height: MediaQuery.of(context).size.height *
+                                        0.4,
+                                    child: Column(children: [
+                                      Expanded(
+                                        child: ListView.builder(
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 5),
+                                          itemBuilder: (context, index) {
+                                            return Card(
+                                              child: ListTile(
+                                                onTap: () {
+                                                  cubit.changeAssign(
+                                                      data: data[index]
+                                                          ['fullname'],
+                                                      id: data[index]['id']);
+                                                  Navigator.pop(context);
+                                                },
+                                                title: Text(
+                                                  data[index]['fullname'] ??
+                                                      "null name",
+                                                  style: TextStyle(
+                                                    color:
+                                                        '#69BC86'.HexToColor(),
+                                                    fontSize: 16.0,
+                                                  ),
+                                                  maxLines: 2,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                ),
+                                                leading: CircleAvatar(
+                                                    backgroundColor: Colors.red,
+                                                    child: Text(data[index]
+                                                            ['fullname']
+                                                        .toString()[0])),
+                                                subtitle: Text(
+                                                  data[index]['email'] ??
+                                                      "null email",
+                                                  maxLines: 2,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                          itemCount: data.length,
+                                          shrinkWrap: true,
                                         ),
                                       ),
-                                    );
-                                  },
-                                  itemCount: data.length,
-                                  shrinkWrap: true,
-                                ),
-                              ),
-                              const SizedBox(height: 16.0)
-                            ],
-                          ),
-                        ),
-                      ],
-                    )),
-              ),
-            ),
-          );
+                                      const SizedBox(height: 16.0)
+                                    ]))
+                              ])))));
         });
   }
 
@@ -1499,32 +1500,30 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         barrierColor: Colors.black45,
         builder: (context) {
           return BlocBuilder<TicketNewCubit, TicketNewState>(
-            builder: (context, state) {
-              return Dialog(
-                  shape: const RoundedRectangleBorder(
-                      borderRadius: BorderRadius.all(Radius.circular(20.0))),
-                  backgroundColor: kF4F4F4,
-                  child: Padding(
+              builder: (context, state) {
+            return Dialog(
+                shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(20.0))),
+                backgroundColor: kF4F4F4,
+                child: Padding(
                     padding: const EdgeInsets.all(15),
                     child: DefaultTextStyle(
                         style: const TextStyle(),
                         child: Form(
-                          key: _formKey,
-                          child: SingleChildScrollView(
-                            child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
+                            key: _formKey,
+                            child: SingleChildScrollView(
+                                child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
                                   Container(
-                                    alignment: Alignment.center,
-                                    child: const Text(
-                                      AppString.textNewRequester,
-                                      style: TextStyle(
-                                          color: kBlackColor,
-                                          fontSize: 18.0,
-                                          fontWeight: FontWeight.bold),
-                                    ),
-                                  ),
+                                      alignment: Alignment.center,
+                                      child: Text(translation(context).create,
+                                          style: const TextStyle(
+                                              color: kBlackColor,
+                                              fontSize: 18.0,
+                                              fontWeight: FontWeight.bold))),
                                   const Padding(
                                     padding: EdgeInsets.only(bottom: 12.0),
                                     child: Divider(
@@ -1534,121 +1533,148 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                   ),
                                   Row(
                                     children: [
-                                      _buildStyleTitle(AppString.textFullName),
+                                      _buildStyleTitle(
+                                          translation(context).fullname),
                                       const Text('*',
                                           style: TextStyle(color: kRedColor))
                                     ],
                                   ),
-                                  _TextFieldConditionRequester(
+                                  textFieldRequester(
                                       controller: txtRequesterName),
                                   Row(
                                     children: [
-                                      _buildStyleTitle(AppString.textPhone),
+                                      _buildStyleTitle(
+                                          translation(context).phone),
                                       const Text('*',
                                           style: TextStyle(color: kRedColor))
                                     ],
                                   ),
-                                  _TextFieldConditionRequester(
+                                  textFieldRequester(
                                       type: TextInputType.number,
                                       controller: txtRequesterPhone),
                                   _buildStyleTitle(AppString.textEmail),
-                                  _TextFieldNoCondition(
-                                      controller: txtRequesterEmail),
-                                  _buildStyleTitle(AppString.textAddress),
-                                  _TextFieldNoCondition(
+                                  textFieldNoCondition(
+                                      controller: txtRequesterEmail,
+                                      isEmail: true),
+                                  _buildStyleTitle(
+                                      translation(context).address),
+                                  textFieldNoCondition(
                                       controller: txtRequesterAddress),
                                   Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Container(),
-                                      TextButton(
-                                          onPressed: () {
-                                            if (_formKey.currentState!
-                                                .validate()) {
-                                              NewContact data = NewContact(
-                                                  fullname:
-                                                      txtRequesterName.text,
-                                                  phone: txtRequesterPhone.text,
-                                                  email: txtRequesterEmail.text,
-                                                  address:
-                                                      txtRequesterAddress.text);
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Container(),
+                                        TextButton(
+                                            onPressed: () {
+                                              if (_formKey.currentState!
+                                                  .validate()) {
+                                                NewContact data = NewContact(
+                                                    fullname:
+                                                        txtRequesterName.text,
+                                                    phone:
+                                                        txtRequesterPhone.text,
+                                                    email:
+                                                        txtRequesterEmail.text,
+                                                    address: txtRequesterAddress
+                                                        .text);
 
-                                              cubit
-                                                  .createRequester(data)
-                                                  .then((value) {
-                                                // cubit.changeRequest(
-                                                //     data: data.fullname);
+                                                cubit
+                                                    .createRequester(data)
+                                                    .then((value) {
+                                                  // cubit.changeRequest(
+                                                  //     data: data.fullname);
 
-                                                txtRequesterName.clear();
-                                                txtRequesterPhone.clear();
-                                                txtRequesterEmail.clear();
-                                                txtRequesterAddress.clear();
-                                                Navigator.pop(context);
-                                              });
-                                            }
-                                          },
-                                          child: const Text(
-                                            AppString.textSubmit,
-                                            style:
-                                                TextStyle(color: Colors.blue),
-                                          )),
-                                    ],
-                                  )
-                                ]),
-                          ),
-                        )),
-                  ));
-            },
-          );
+                                                  txtRequesterName.clear();
+                                                  txtRequesterPhone.clear();
+                                                  txtRequesterEmail.clear();
+                                                  txtRequesterAddress.clear();
+                                                  Navigator.pop(context);
+                                                });
+                                              }
+                                            },
+                                            child: Text(
+                                                translation(context).submit,
+                                                style: const TextStyle(
+                                                    color: Colors.blue)))
+                                      ])
+                                ]))))));
+          });
         });
   }
 
-  _TextFieldConditionRequester(
-      {required TextEditingController controller, TextInputType? type}) {
-    return SizedBox(
-      child: Card(
-        elevation: 0,
-        color: kF4F4F4,
-        child: TextFormField(
-            keyboardType: type,
-            validator: (value) {
-              if (value == null || value.isEmpty) {
-                return 'Please enter value';
-              }
-              return null;
-            },
-            textInputAction: TextInputAction.next,
-            controller: controller,
-            style: const TextStyle(fontWeight: FontWeight.bold),
-            onChanged: (_) {},
-            decoration: InputDecoration(
-                suffixIcon: IconButton(
-                    onPressed: () {
-                      controller.clear();
-                    },
-                    icon: const Icon(Icons.highlight_remove_sharp)),
-                isDense: true,
-                focusedBorder: UnderlineInputBorder(
-                    borderSide: BorderSide(color: Colors.grey[350]!)),
-                enabledBorder: UnderlineInputBorder(
-                    borderSide: BorderSide(color: Colors.grey[350]!)))),
-      ),
-    );
+  final _numberOnlyRegex = RegExp(r'^[0-9]+$');
+  bool containsNonNumeric(String text) {
+    return !_numberOnlyRegex.hasMatch(text);
   }
 
-  _TextFieldNoCondition(
+  bool isValidEmail(String email) {
+    String emailPattern = r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$';
+    RegExp regExp = RegExp(emailPattern);
+    return regExp.hasMatch(email);
+  }
+
+  Widget textFieldRequester(
       {required TextEditingController controller, TextInputType? type}) {
+    return SizedBox(
+        child: Card(
+            elevation: 0,
+            color: kF4F4F4,
+            child: TextFormField(
+                keyboardType: type,
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return translation(context).emptyData;
+                  }
+                  // return null;
+                  if (type == TextInputType.number) {
+                    bool hasNonNumeric = containsNonNumeric(value);
+                    if (hasNonNumeric == true) {
+                      return translation(context).alertContainCharacter;
+                    }
+                    if (value.length < 8 || value.length > 15) {
+                      return translation(context).alertlengthPhone;
+                    }
+                  }
+                },
+                textInputAction: TextInputAction.next,
+                controller: controller,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+                onChanged: (_) {},
+                decoration: InputDecoration(
+                    suffixIcon: IconButton(
+                        onPressed: () => controller.clear(),
+                        icon: const Icon(Icons.highlight_remove_sharp)),
+                    isDense: true,
+                    focusedBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(color: Colors.grey[350]!)),
+                    enabledBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(color: Colors.grey[350]!))))));
+  }
+
+  textFieldNoCondition(
+      {required TextEditingController controller,
+      TextInputType? type,
+      bool? isEmail = false}) {
     return SizedBox(
       child: Card(
         elevation: 0,
         color: kF4F4F4,
         child: TextFormField(
-            keyboardType: type,
             textInputAction: TextInputAction.next,
             controller: controller,
             style: const TextStyle(fontWeight: FontWeight.bold),
             onChanged: (_) {},
+            validator: (value) {
+              if (isEmail! && value != null) {
+                if (!value.contains("@") && value.isNotEmpty) {
+                  return translation(context).alertEmailContain;
+                }
+                if (isValidEmail(value) == false && value.isNotEmpty) {
+                  return translation(context).alertEmailFormat;
+                }
+              }
+            },
             decoration: InputDecoration(
                 suffixIcon: IconButton(
                     onPressed: () {

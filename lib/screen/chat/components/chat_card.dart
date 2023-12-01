@@ -9,6 +9,7 @@ import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/theme/image.dart';
 import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/date_common.dart';
+import '../../../../../utils/datemonth_language.dart';
 
 class ChatCard extends StatelessWidget {
   ChatCard({
@@ -19,8 +20,11 @@ class ChatCard extends StatelessWidget {
 
   final ChatMessage chats;
   final VoidCallback press;
+
   @override
   Widget build(BuildContext context) {
+    // displayMinHours();
+    TranslateMinHours.displayMinHours(chats.datecreate);
     sizer.SizeExtension().init(context);
     // final f = DateFormat('hh:mm a');
     var url = chats.avatar;
@@ -121,20 +125,19 @@ class ChatCard extends StatelessWidget {
                                   opacity: 1,
                                   child: chats.seen
                                       ? Text(
+                                          '${TranslateMinHours.numberMinHours} ${DateMonthLanguage.getTitle(TranslateMinHours.displayMinHours(chats.datecreate))}',
                                           style: const TextStyle(
                                               fontWeight: FontWeight.w400,
                                               fontSize: 12.0,
                                               color: Colors.grey),
-                                          DateCommon
-                                              .getVerboseDateTimeRepresentation(
-                                                  chats.datecreate))
+                                        )
+                                      // getDateMonthLanguage.getTitle(data))
                                       : Text(
+                                          '${TranslateMinHours.numberMinHours} ${DateMonthLanguage.getTitle(TranslateMinHours.displayMinHours(chats.datecreate))}',
                                           style: const TextStyle(
                                               fontWeight: FontWeight.bold,
                                               fontSize: 12.0),
-                                          DateCommon
-                                              .getVerboseDateTimeRepresentation(
-                                                  chats.datecreate))))),
+                                        )))),
                       if (chats.countNew != 0)
                         Padding(
                             padding: const EdgeInsets.only(top: 12.0),
@@ -145,11 +148,11 @@ class ChatCard extends StatelessWidget {
                                     color: Colors.redAccent,
                                     borderRadius: BorderRadius.all(
                                         Radius.circular(12.0))),
-                                child: const Align(
-                                    child: Text(AppString.textNew,
+                                child: Align(
+                                    child: Text(translation(context).news,
                                         // chats.countNew
                                         // .toString(), //chats.countNew.toString()
-                                        style: TextStyle(
+                                        style: const TextStyle(
                                             color: kWhiteColor,
                                             fontSize: 8.0)))))
                     ]))

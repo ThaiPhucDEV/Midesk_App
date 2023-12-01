@@ -64,7 +64,7 @@ class AppString {
   static const String textSuccessfully = 'Successfully!';
 
   static const String textSearchFailNameContact =
-      '\t\t Data don\'t exists, please check again!!';
+      'Data dont exists, please check again!!';
   static const String textWriteAnswer = 'Write the answer...';
   static const String textInternetFail =
       'Please check the connection Internet/Wifi/3G!';

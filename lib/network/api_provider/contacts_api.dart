@@ -41,7 +41,7 @@ class ContactAPI {
       await _apiDioHttpProvider.dioPostRequest(ConstantBase.getAllContact,
           body: body);
     } on AppException catch (e) {
-      print(e.toString());
+      print('bugg ' + e.toString());
       return Future.error(e);
     }
   }
@@ -187,6 +187,18 @@ class ContactAPI {
     }
   }
 
+  getBranchSMS() async {
+    try {
+      var rs = await _apiDioHttpProvider //{{url}}api/v2/marketting/SMS-Template
+          .dioGetRequest('v2/marketting/SMS-Template');
+      print('getBranchSMS' + rs.toString());
+      return rs;
+    } catch (e) {
+      print(e.toString());
+      return Future.error(e);
+    }
+  }
+
   updateNewEmail(String data, int id) async {
     try {
       Map<String, dynamic> body = {
@@ -210,7 +222,7 @@ class ContactAPI {
       var rs = await _apiDioHttpProvider
           .dioPutRequest('v2/contact/special-update/$id', params: body);
       return rs;
-    } catch (e) {
+    } on AppException catch (e) {
       return Future.error(e);
     }
   }

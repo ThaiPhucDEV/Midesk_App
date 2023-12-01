@@ -39,15 +39,23 @@ class ContactsState extends Equatable {
   //
   SMS? sms;
   List<SMS> datas;
+  //
+  BranchSMS branch;
+  List<BranchSMS> branchSMS = const [];
+  //
+  MainSMS mainSms;
 
   ContactsState(
       {this.status = StateContact.init,
       this.initCompany = const [],
       this.email = '',
+      this.mainSms = const MainSMS.empty(),
       this.content = '',
       this.message = '',
+      this.branch = const BranchSMS.empty(),
       this.listFieldOA = const [],
       this.datas = const [],
+      this.branchSMS = const [],
       this.dropdownvalue = '',
       this.phoneNumber = '',
       this.isEdit = false,
@@ -72,9 +80,12 @@ class ContactsState extends Equatable {
       String? content,
       String? email,
       SMS? sms,
+      MainSMS? mainSms,
       String? dropdownvalue,
       String? phoneNumber,
+      BranchSMS? branch,
       List<SMS>? datas,
+      List<BranchSMS>? branchSMS,
       List<GetCustomer>? initCompany,
       List<DataContacts>? contacts,
       List<FieldData>? fileds,
@@ -95,16 +106,19 @@ class ContactsState extends Equatable {
     return ContactsState(
       status: status ?? this.status,
       listFieldOA: listFieldOA ?? this.listFieldOA,
+      branchSMS: branchSMS ?? this.branchSMS,
       email: email ?? this.email,
       phoneNumber: phoneNumber ?? this.phoneNumber,
       index: index ?? this.index,
       initCompany: initCompany ?? this.initCompany,
       canLoadmore: canLoadmore ?? this.canLoadmore,
       page: page ?? this.page,
+      mainSms: mainSms ?? this.mainSms,
       tags: tags ?? this.tags,
       datas: datas ?? this.datas,
       group: group ?? this.group,
       content: content ?? this.content,
+      branch: branch ?? this.branch,
       fields: fields ?? this.fields,
       fieldsZNS: fieldsZNS ?? this.fieldsZNS,
       phone: phone ?? this.phone,
@@ -129,8 +143,11 @@ class ContactsState extends Equatable {
   List<Object?> get props => [
         status,
         fieldsZNS,
+        branch,
+        mainSms,
         content,
         sms,
+        branchSMS,
         email,
         fields,
         phoneNumber,

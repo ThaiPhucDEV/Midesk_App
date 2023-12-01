@@ -1,12 +1,11 @@
 import 'package:dropdown_button2/dropdown_button2.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../accessories/style/HexColor.dart';
 import '../../../../../bloc/contact_bloc/cubit/contact_cubit.dart';
 import '../../../../../lang/l10n/language_constant.dart';
-import '../../../../../utils/datemonth_language.dart';
+import '../../../../../model/home/contacts/contact.dart';
 
 class ItemSMS extends StatefulWidget {
   ItemSMS({super.key});
@@ -25,6 +24,9 @@ class SMS {
   factory SMS.fromJson(Map<String, dynamic> json) {
     return SMS(title: json['title'], content: json['content']);
   }
+
+  @override
+  String toString() => 'SMS(title: $title, content: $content)';
 }
 
 String ss = 'Gửi thông báo nợ đến hạng';
@@ -135,7 +137,8 @@ class _ItemSMSState extends State<ItemSMS> {
                                                     .width *
                                                 0.45,
                                             child: DropdownButtonHideUnderline(
-                                                child: DropdownButton2<String>(
+                                                child: DropdownButton2<
+                                                        BranchSMS>(
                                                     dropdownDecoration:
                                                         const BoxDecoration(
                                                             borderRadius:
@@ -143,10 +146,9 @@ class _ItemSMSState extends State<ItemSMS> {
                                                                     Radius.circular(
                                                                         10.0))),
                                                     isExpanded: true,
-                                                    value: itemBranch,
-                                                    hint: Text(
-                                                        translation(context)
-                                                            .branchName),
+                                                    value: state.branch,
+                                                    hint: Text(translation(context)
+                                                        .branchName),
                                                     buttonDecoration: BoxDecoration(
                                                         border: Border.all(
                                                             width: 0.2),
@@ -154,17 +156,16 @@ class _ItemSMSState extends State<ItemSMS> {
                                                             const BorderRadius.all(
                                                                 Radius.circular(
                                                                     5.0))),
-                                                    items: (branchs)
-                                                        .map((e) =>
-                                                            DropdownMenuItem<String>(
+                                                    items: (state.branchSMS)
+                                                        .map((e) => DropdownMenuItem<BranchSMS>(
                                                               value: e,
-                                                              child: Text(e),
+                                                              child: Text(
+                                                                  e.branchName),
                                                             ))
                                                         .toList(),
                                                     onChanged: (value) {
-                                                      setState(() {
-                                                        itemBranch = value!;
-                                                      });
+                                                      cubit
+                                                          .selectBranch(value!);
                                                     })),
                                           )))
                                         ]),
@@ -196,7 +197,7 @@ class _ItemSMSState extends State<ItemSMS> {
                                                                         10.0))),
                                                     isExpanded: true,
                                                     value: itemKind,
-                                                    hint: const Text("CSKH"),
+                                                    hint: Text("CSKH"),
                                                     buttonDecoration: BoxDecoration(
                                                         border: Border.all(
                                                             width: 0.2),

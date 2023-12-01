@@ -176,7 +176,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     String newData = '';
     String aa = data.substring(0, 3);
     String ab = '';
-    ab = getDateMonthLanguage.getTitle(aa);
+    ab = DateMonthLanguage.getTitle(aa);
     newData = data.replaceAll(aa, ab);
     print('ssa' + newData.toString());
     // newData  ;
@@ -219,7 +219,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             return Scaffold(
                 appBar: AppBar(
                   elevation: 0,
-                  title: const Text("Loading...",
+                  title: Text('${translation(context).loading}...',
                       style: TextStyle(fontSize: 15.0, color: kWhiteColor)),
                   centerTitle: true,
                 ),
@@ -253,7 +253,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   borderRadius: BorderRadius.circular(25)),
                               child: Padding(
                                   padding: const EdgeInsets.only(top: 22.0),
-                                  child: ItemLoading(title: 'Loading...'))))))
+                                  child: ItemLoading(
+                                      title: translation(context).loading))))))
             ]);
           }
           return buildSuccess(context);
@@ -639,7 +640,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                                   if (checkPerEdit()) {
                                                                                     action.showDialogStatusPriority(
                                                                                         context,
-                                                                                        AppString.textStatus,
+                                                                                        translation(context).status,
                                                                                         ActionPriorityChange(
                                                                                           ticket: state.ticket,
                                                                                           status: status,
@@ -673,11 +674,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                               ? () {
                                                                                   if (checkPerEdit()) {
                                                                                     action.showDialogStatusPriority(
-                                                                                        context,
-                                                                                        AppString.textPriority,
+                                                                                        context,translation(context).priority,
                                                                                         ActionPriorityChange(
                                                                                           ticket: state.ticket,
-                                                                                          color: colorPriority,
+                                                                                          color: colorPriority
                                                                                         ));
                                                                                   }
                                                                                 }
@@ -1727,7 +1727,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 borderRadius: BorderRadius.all(Radius.circular(20))),
             insetPadding:
                 const EdgeInsets.only(top: 10, bottom: 10, left: 10, right: 10),
-            title: const Text(AppString.textSubject),
+            title:   Text(translation(context).subject),
             content: TextFormField(
               onChanged: (value) {
                 if (value.isEmpty) {
@@ -1759,14 +1759,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     _cubit.changeTitle(state.ticket.title);
                     Navigator.pop(context);
                   },
-                  child: Text(
-                    AppString.textCancel,
+                  child: Text(translation(context).cancel,
                     style: TextStyle(
                         color: kBlueColor,
                         fontWeight: FontWeight.bold,
-                        fontSize: textSmall),
-                  ),
-                ),
+                        fontSize: textSmall)
+                  )
+                )
               ),
               Padding(
                 padding: const EdgeInsets.only(right: 25, bottom: 15),
@@ -1777,16 +1776,15 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     //     data: edittitleController.text, id: state.ticket.id);
                     Navigator.pop(context);
                   },
-                  child: Text(
-                    'OK',
+                  child: Text(translation(context).submit,
                     style: TextStyle(
                         color: kBlueColor,
                         fontWeight: FontWeight.bold,
-                        fontSize: textSmall),
-                  ),
-                ),
+                        fontSize: textSmall)
+                  )
+                )
               )
-            ],
+            ]
           );
         });
   }

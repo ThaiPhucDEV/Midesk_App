@@ -183,15 +183,17 @@ class TicketScreenState extends State<TicketScreen> {
                   shape: const RoundedRectangleBorder(
                       borderRadius: BorderRadius.all(Radius.circular(20.0))),
                   backgroundColor: kThemeApp.withOpacity(0.8),
-                  content: const Align(
+                  content:   Align(
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    SizedBox(
+                    const SizedBox(
                         width: 22.0,
                         height: 22.0,
                         child: CircularProgressIndicator(color: Colors.blue)),
-                    SizedBox(width: 8.0),
-                    Text('Updating tickets from server',
-                        style: TextStyle(color: kWhiteColor))
+                    const SizedBox(width: 8.0), Flexible(
+                      child: Text(translation(context).updateTicketFromServer,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: kWhiteColor)),
+                    )
                   ])),
                   behavior: SnackBarBehavior.floating));
             }
@@ -841,7 +843,7 @@ class TicketScreenState extends State<TicketScreen> {
                                                                         child: CupertinoAlertDialog(
                                                                             title:
                                                                                 Text(translation(context).alertPin(item.ticketId)),
-                                                                            content: Text(' '),
+                                                                            content: const Text(' '),
                                                                             actions: [
                                                                               TextButton(
                                                                                   onPressed: () {

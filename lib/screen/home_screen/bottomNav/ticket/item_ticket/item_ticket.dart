@@ -12,6 +12,7 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/utils/date_common.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
+import 'package:midesk/utils/datemonth_language.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../../model/user/User.dart';
 import '../../../../../utils/preference_utils.dart';
@@ -80,8 +81,12 @@ class _ItemTicketState extends State<ItemTicket>
     return parsedString;
   }
 
+  String date = '';
   @override
   Widget build(BuildContext context) {
+    date = (DateCommon.readTimestamp(widget.datecreate.toInt())).substring(3);
+
+    // print('aaw ${aa.substring(3)}');
     // var data = User.fromJson(userMap);
     // var id = data.data_user.agent_id;
     _cubit = context.read<TicketsCubit>();
@@ -199,11 +204,18 @@ class _ItemTicketState extends State<ItemTicket>
                                               padding: const EdgeInsets.only(
                                                   left: 3.0),
                                               child: Text(
-                                                DateCommon.readTimestamp(
-                                                    widget.datecreate.toInt()),
+                                                DateMonthLanguage.getTitle(
+                                                        TranslateMinHours
+                                                            .getMonth((DateCommon
+                                                                .readTimestamp(widget
+                                                                    .datecreate
+                                                                    .toInt())))) +
+                                                    date,
+                                                // DateCommon.readTimestamp(
+                                                //     widget.datecreate.toInt()),
                                                 style: TextStyle(
                                                     color: colors,
-                                                    fontSize: textTime),
+                                                    fontSize: 11.0),
                                               ),
                                             ),
                                           ],

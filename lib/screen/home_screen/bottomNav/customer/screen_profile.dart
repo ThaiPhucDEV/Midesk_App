@@ -3,6 +3,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:lottie/lottie.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
@@ -119,7 +120,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
 
   String getAlert(String data) {
     switch (data) {
-      case "Successfully":
+      case "Successfully" || "Successfully!":
         return translation(context).success;
       case "Create Failed":
         return translation(context).fail;
@@ -135,12 +136,25 @@ class _ScreenProfileState extends State<ScreenProfile> {
       listener: (context, state) {
         if (state.status == StateContact.actionSuccess) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text(getAlert(state.message)),
+              padding: EdgeInsets.all(4.0),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12.0)),
+              content: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Lottie.asset('assets/lottie/checked.json',
+                      animate: true, height: 45.0, width: 45.0),
+                  Text(getAlert(state.message))
+                ],
+              ),
               behavior: SnackBarBehavior.floating,
-              backgroundColor: Colors.green));
+              backgroundColor: kThemeApp));
         }
         if (state.status == StateContact.actionFailure) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12.0)),
+              padding: EdgeInsets.all(4.0),
               content: Text(getAlert(state.message)),
               behavior: SnackBarBehavior.floating,
               backgroundColor: Colors.red));
@@ -1017,25 +1031,25 @@ class _ScreenProfileState extends State<ScreenProfile> {
         validator: (value) {
           if (value!.isEmpty && title == "Name" ||
               value.isEmpty && title == "Phone") {
-            return 'Please enter $title';
+            return translation(context).alertEmpty;
           }
           if (title == "Phone" && value.length < 8 ||
               title == "Phone" && value.length > 15) {
-            return 'Phone length must be at least 8 characters \nand less than 15 characters';
+            return translation(context).alertlengthPhone;
           }
           if (title == "Phone") {
             bool hasNonNumeric = containsNonNumeric(value);
             if (hasNonNumeric == true) {
-              return 'Phone number cannot contain characters';
+              return translation(context).alertContainCharacter;
             }
           }
           if (title == "Email" && !value.contains("@") && value.isNotEmpty) {
-            return "Email must contain @";
+            return translation(context).alertEmailContain;
           }
           if (title == "Email" &&
               isValidEmail(value) == false &&
               value.isNotEmpty) {
-            return "Email format is wrong, please check again";
+            return translation(context).alertEmailFormat;
           }
         },
         onChanged: (_) {},
@@ -1304,7 +1318,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                     onTap: () async {
                       switch (title) {
                         case AppString.textCompany:
-                          cubit.GetInitCompany();
+                          cubit.getInitCompany();
                           break;
                         case AppString.textPhone:
                           break;

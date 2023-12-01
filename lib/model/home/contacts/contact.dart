@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:isar/isar.dart';
 
+import '../../../screen/home_screen/bottomNav/customer/item_customer/item_sms.dart';
 import '../../chat/MessageDetail.dart';
 import '../ticket/ticket/tags.dart';
 
@@ -237,6 +238,36 @@ class GetAllTag {
     data['color'] = this.color;
     return data;
   }
+}
+
+class MainSMS {
+  final List<BranchSMS> branchs;
+  final List<SMS> sms;
+  MainSMS({this.branchs = const [], this.sms = const []});
+  const MainSMS.empty({this.branchs = const [], this.sms = const []});
+  factory MainSMS.fromJson(Map<String, dynamic> json) {
+    return MainSMS(
+        branchs:
+            (json['brand'] as List).map((e) => BranchSMS.fromJson(e)).toList(),
+        sms: (json['template'] as List).map((e) => SMS.fromJson(e)).toList());
+  }
+
+  @override
+  String toString() => 'MainSMS(branchs: $branchs, sms: $sms)';
+}
+
+class BranchSMS {
+  final String branchName;
+  final String branchType;
+  const BranchSMS.empty({this.branchName = '', this.branchType = ''});
+  BranchSMS({this.branchName = '', this.branchType = ''});
+  factory BranchSMS.fromJson(Map<String, dynamic> json) {
+    return BranchSMS(branchName: json['brandname'], branchType: json['type']);
+  }
+
+  @override
+  String toString() =>
+      'BranchSMS(branchName: $branchName, branchType: $branchType)';
 }
 
 class FieldsZNS extends Equatable {
