@@ -55,7 +55,7 @@ class AuthenticationBloc
   void loggedOut(
       AuthenticationLoggedOut event, Emitter<AuthenticationState> emit) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    SharedPreferences prefsMode = await PreferenceUtils.init();
+    // SharedPreferences prefsMode = await PreferenceUtils.init();
 
     if (!(MifoneService.instance
             .getStateRegistered()
@@ -92,6 +92,7 @@ class AuthenticationBloc
     pref.remove('page1');
     pref.remove('page2');
     pref.remove('page3');
+    pref.remove('customDomain');
   }
 
   void saveToken(

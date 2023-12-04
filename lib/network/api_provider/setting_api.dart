@@ -1,9 +1,10 @@
+import '../../service/service_location.dart';
 import '../app_exception.dart';
 import '../constants_base.dart';
 import '../rest_api.dart';
 
 class SettingAPI {
-  final _apiDioHttpProvider = DioHttpProvider();
+  final _apiDioHttpProvider = locator<DioHttpProvider>();
   Future updatePasswordAPI({String passOld = '', String passNew = ''}) async {
     var param = {'old_password': passOld, 'new_password': passNew};
     try {

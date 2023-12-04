@@ -2,7 +2,6 @@
 
 import 'dart:convert';
 import 'dart:developer';
-
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
@@ -11,14 +10,14 @@ import 'package:midesk/model/home/ticket/ticket/tags.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/network/constants_base.dart';
 import 'package:midesk/network/rest_api.dart';
-
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../model/home/ticket/ticket/ticket_model.dart';
 import '../../model/user/User.dart';
+import '../../service/service_location.dart';
 import '../../utils/preference_utils.dart';
 
 class TicketAPI {
-  final _apiDioHttpProvider = DioHttpProvider();
+  final _apiDioHttpProvider = locator<DioHttpProvider>();
   String url = '';
 
   Future<dynamic> filterTicketsContactApi(
@@ -54,6 +53,7 @@ class TicketAPI {
   Future<dynamic> filterTickets(Map<String, dynamic> params) async {
     try {
       var params2 = {"sub_field": "field:contact,field:creator,field:assign"};
+
       params.addAll(params2);
       dynamic res = (await _apiDioHttpProvider
           .dioGetRequest(ConstantBase.filterTicketAPI, params: params))['data'];

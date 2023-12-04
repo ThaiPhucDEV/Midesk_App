@@ -26,6 +26,7 @@ import '../../../../accessories/size/scale_size.dart';
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../components/text_customize.dart';
 import '../../../../libs/auths/authorize.dart';
+import '../../../../utils/app_env.dart';
 import '../../../navigation/router.dart';
 import 'component/shimmer.dart';
 import 'screen/screen_newTicket.dart';
@@ -71,6 +72,7 @@ class TicketScreenState extends State<TicketScreen> {
     _cubit.initData(id);
     _cubit.hideTime(false);
     _cubit.initSocket();
+
     titleTicketPrefe = PreferenceUtils.getString('titleTicketPin') ?? "";
     ticketIdPrefe = PreferenceUtils.getString('ticketId') ?? "";
     deleteTicketPrefe = PreferenceUtils.getInt('deleteTicket') ?? -1;
@@ -183,13 +185,14 @@ class TicketScreenState extends State<TicketScreen> {
                   shape: const RoundedRectangleBorder(
                       borderRadius: BorderRadius.all(Radius.circular(20.0))),
                   backgroundColor: kThemeApp.withOpacity(0.8),
-                  content:   Align(
+                  content: Align(
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                     const SizedBox(
                         width: 22.0,
                         height: 22.0,
                         child: CircularProgressIndicator(color: Colors.blue)),
-                    const SizedBox(width: 8.0), Flexible(
+                    const SizedBox(width: 8.0),
+                    Flexible(
                       child: Text(translation(context).updateTicketFromServer,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(color: kWhiteColor)),

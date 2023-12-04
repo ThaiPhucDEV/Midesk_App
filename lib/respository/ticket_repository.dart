@@ -16,11 +16,13 @@ import '../model/home/contacts/contacts.dart';
 import '../model/home/ticket/ticket/category.dart';
 import '../model/home/ticket/ticket/tags.dart';
 import '../network/rest_api.dart';
+import '../service/service_location.dart';
 
 class TicketRepository {
   TicketAPI api = TicketAPI();
 
-  final _apiDioHttpProvider = DioHttpProvider();
+  final _apiDioHttpProvider = locator<DioHttpProvider>();
+
   Future getTotalTicketRepo() async {
     try {
       return await api.getTotalTicket();

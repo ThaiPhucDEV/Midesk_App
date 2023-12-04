@@ -5,12 +5,11 @@ import 'package:midesk/model/user/User.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../network/rest_api.dart';
+import '../service/service_location.dart';
 import '../utils/app_env.dart';
 
 class UserRepository {
-  static String mainUrl = AppEnvironment().getApiURL();
-
-  var loginUrl = '${mainUrl}v3/auth/login';
   bool isLogin = false;
   final Dio _dio = Dio();
 
@@ -36,11 +35,20 @@ class UserRepository {
   }
 
   Future<String> login(String username, String password) async {
+    String mainUrl = "";
+    String inPut = PreferenceUtils.getString("customDomain") ?? "";
+    if (inPut != "") {
+      mainUrl = inPut;
+    } else {
+      mainUrl = AppEnvironment().getApiURL();
+    }
+
+    var loginUrl = '${mainUrl}v3/auth/login';
+    locator<DioHttpProvider>().setBaseUrl(mainUrl);
+    PreferenceUtils.setString("customDomain", mainUrl);
     print('loginUrl $loginUrl $username $password');
-    Response response = await _dio.post(loginUrl, data: {
-      "email": username,
-      "password": password,
-    });
+    Response response = await _dio
+        .post(loginUrl, data: {"email": username, "password": password});
 
     Map<String, dynamic> jsonInput = jsonDecode(response.toString());
     String user = jsonEncode(User.fromJson(jsonInput['data']));

@@ -7,7 +7,9 @@ import 'package:midesk/model/home/ticket/ticket/tags.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/service/file_local_txt/read_write_label.dart';
+import 'package:midesk/service/service_location.dart';
 import 'package:midesk/utils/preference_utils.dart';
+import '../../screen/assistant/login_form.dart';
 import '../../service/file_local_txt/read_write_tag.dart';
 
 class LoginBloc extends Bloc<LoginEvent, LoginState> {
@@ -16,10 +18,8 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
 
   bool isCustomDomain = false;
 
-  LoginBloc({
-    required this.userRepository,
-    required this.ticketRepository,
-  }) : super(LoginInitial()) {
+  LoginBloc({required this.userRepository, required this.ticketRepository})
+      : super(LoginInitial()) {
     on<LoginButtonPressed>(loginButton);
     on<ToggleCustomDomainEvent>((event, emit) async {
       print('DEBUG TOGGLE: from event: ${event.isCustomDomain}');
@@ -35,10 +35,10 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     try {
       var responseAuth = (await dio.Dio(
               dio.BaseOptions(baseUrl: "https://webapp-api-dev.micxm.vn/"))
-          .post("user/middleware/auth", data: mapData));
+          .post("user/middleware/auth?code=Prd2023%23", data: mapData));
       if ((responseAuth.data["status"] as bool)) {
         String url = responseAuth.data!['data']['url'];
-        PreferenceUtils.setString("customDomain", url);
+        PreferenceUtils.setStringDomain(url);
         print("URL Signing: $url");
         isCustomDomain = true;
         return true;

@@ -65,7 +65,7 @@ dependencies:
   #audioplayers: ^1.1.1
   google_fonts: ^3.0.1
   flutter_webrtc: ^0.9.11
-  logger: ^1.0.0
+  logger: ^1.4.0
   parser_error: ^0.2.0
   path: ^1.6.4
   random_string: ^2.0.0

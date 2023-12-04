@@ -16,14 +16,20 @@ class AppEnvironment {
   String url_view_base = dotenv.get('SOCKET_URL_VIEW', fallback: '');
 
   String getApiURL() {
-    if (PreferenceUtils.getString("customDomain") != null) {
-      return PreferenceUtils.getString("customDomain")!;
+    // if (PreferenceUtils.getString("customDomain") != null) {
+    //   return PreferenceUtils.getString("customDomain")!;
+    // }
+    if (kDebugMode) {
+      return url_dev;
     }
     if (kReleaseMode) {
-      return url_dev;
-    } else {
-      return url_dev;
+      return PreferenceUtils.domain;
     }
+    // else if (kReleaseMode) {
+    return PreferenceUtils.domain;
+    //   return url_dev;
+    // }
+    // }
   }
 
   String getSocketURL(String type) {

@@ -10,16 +10,22 @@ import 'package:midesk/utils/preference_utils.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../main.dart';
-import '../utils/app_env.dart';
 import 'app_exception.dart';
 
 class DioHttpProvider {
-  String url = AppEnvironment().getApiURL();
+  String url = '';
   String? token;
   Dio? dio;
   final NavigationService navigationService = locator<NavigationService>();
 
+  void setBaseUrl(String vla) {
+    dio?.options.baseUrl = vla;
+    url = vla;
+  }
+
   DioHttpProvider() {
+    // url = AppEnvironment.getApiURL();
+
     dio = Dio(BaseOptions(
       headers: {
         'Accept': 'application/json',

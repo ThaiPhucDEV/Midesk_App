@@ -23,12 +23,12 @@ class LoginForm extends StatefulWidget {
 
   @override
   // ignore: no_logic_in_create_state
-  State<LoginForm> createState() => _LoginFormState();
+  State<LoginForm> createState() => LoginFormState();
 }
 
-class _LoginFormState extends State<LoginForm> {
+class LoginFormState extends State<LoginForm> {
   // final UserRepository userRepository;
-  _LoginFormState(//this.userRepository
+  LoginFormState(//this.userRepository
       );
 
   bool isCustomDomain = false;

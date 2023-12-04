@@ -8,11 +8,12 @@ import 'package:midesk/network/rest_api.dart';
 import '../model/home/contacts/contact.dart';
 import '../model/home/contacts/contacts.dart';
 import '../model/home/ticket/ticket/tags.dart';
+import '../service/service_location.dart';
 import '../utils/app_string.dart';
 
 class ContactsRepo {
   ContactAPI api = ContactAPI();
-  final DioHttpProvider _apiDioHttpProvider = DioHttpProvider();
+  final DioHttpProvider _apiDioHttpProvider = locator<DioHttpProvider>();
 
 // list contacts
   Future fetchContacts({int page = 1, String search = ''}) async {

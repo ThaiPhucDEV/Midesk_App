@@ -3,10 +3,11 @@ import 'package:midesk/model/home/contacts/contacts.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/network/constants_base.dart';
 
+import '../../service/service_location.dart';
 import '../rest_api.dart';
 
 class ContactAPI {
-  final _apiDioHttpProvider = DioHttpProvider();
+  final _apiDioHttpProvider = locator<DioHttpProvider>();
   Future<Map<dynamic, dynamic>> getRawFetchcontacts(
       {int page = 1, String search = ''}) async {
     try {

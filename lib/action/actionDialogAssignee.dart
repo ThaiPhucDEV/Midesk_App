@@ -590,8 +590,8 @@ class DialogAssignee {
                         children: [
                           Container(
                             alignment: Alignment.center,
-                            child: const Text(
-                              AppString.textAssignee,
+                            child: Text(
+                              translation(context).assignee,
                               style: TextStyle(
                                   color: Colors.black,
                                   fontSize: 18.0,
@@ -662,13 +662,13 @@ class DialogAssignee {
                                               state.departments[index]
                                                       ['countAgent'] ==
                                                   0
-                                          ? const Text(
-                                              "0\tMembers",
+                                          ? Text(
+                                              "0\t${translation(context).members}",
                                               maxLines: 2,
                                               overflow: TextOverflow.ellipsis,
                                             )
                                           : Text(
-                                              "${state.departments[index]['countAgent']}\tMembers",
+                                              "${state.departments[index]['countAgent']}\t${translation(context).members}",
                                               maxLines: 2,
                                               overflow: TextOverflow.ellipsis,
                                             ),
@@ -697,8 +697,8 @@ class DialogAssignee {
                                 // );
                                 Navigator.pop(context);
                               },
-                              child: const Text(
-                                AppString.btnTakeme,
+                              child: Text(
+                                translation(context).takeme,
                                 style: TextStyle(color: Colors.blue),
                               ))
                         ],
