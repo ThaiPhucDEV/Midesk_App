@@ -1,6 +1,6 @@
 part of 'contact_cubit.dart';
 
-enum StateStatusContact {
+enum StateContact {
   init,
   loading,
   success,
@@ -12,7 +12,7 @@ enum StateStatusContact {
 }
 
 class ContactsState extends Equatable {
-  StateStatusContact status;
+  StateContact status;
   int index;
   String phone;
   String email;
@@ -24,82 +24,112 @@ class ContactsState extends Equatable {
   bool canLoadmore;
   bool isEdit;
   List<Relation> relationships;
-  List<FieldZNS> textFields;
   List<dynamic> owners;
   List<Tags> tags;
   List<GetCustomer> initCompany;
   String phoneNumber;
-  List<String> da;
-  List<String> sums;
   String dropdownvalue;
-  FieldZNS textf = FieldZNS(key: [], title: '');
+
+  List<FieldData> fields = const [];
+  FieldsOA fieldOA = const FieldsOA.empty();
+  FieldsZNS? fieldsZNS;
+  // List<FieldData> get fields => fieldsZNS?.fields ?? [];
+  List<FieldsOA> listFieldOA;
+  String content;
+  //
+  SMS? sms;
+  List<SMS> datas;
+  //
+  BranchSMS branch;
+  List<BranchSMS> branchSMS = const [];
+  //
+  MainSMS mainSms;
 
   ContactsState(
-      {this.status = StateStatusContact.init,
+      {this.status = StateContact.init,
       this.initCompany = const [],
       this.email = '',
+      this.mainSms = const MainSMS.empty(),
+      this.content = '',
       this.message = '',
-      this.textFields = const [],
+      this.branch = const BranchSMS.empty(),
+      this.listFieldOA = const [],
+      this.datas = const [],
+      this.branchSMS = const [],
       this.dropdownvalue = '',
       this.phoneNumber = '',
       this.isEdit = false,
-      required this.textf,
+      required this.fieldOA,
       this.page = 1,
+      this.fieldsZNS,
+      this.sms,
       this.phone = '',
       this.index = -1,
+      this.fields = const [],
       this.tags = const [],
-      this.da = const [],
       this.group = const [],
       this.owners = const [],
-      this.sums = const [],
       this.relationships = const [],
       this.canLoadmore = true,
       this.contact = const Contact.empty(),
       this.contacts = const []});
 
   ContactsState copyWith(
-      {StateStatusContact? status,
+      {StateContact? status,
       String? message,
+      String? content,
       String? email,
+      SMS? sms,
+      MainSMS? mainSms,
       String? dropdownvalue,
       String? phoneNumber,
+      BranchSMS? branch,
+      List<SMS>? datas,
+      List<BranchSMS>? branchSMS,
       List<GetCustomer>? initCompany,
       List<DataContacts>? contacts,
-      List<String>? da,
-      List<String>? sums,
+      List<FieldData>? fileds,
       bool? canLoadmore,
       List<dynamic>? owners,
-      List<FieldZNS>? textFields,
+      List<FieldsOA>? listFieldOA,
       List<Tags>? tags,
       List<Group>? group,
-      FieldZNS? textf,
+      List<FieldData>? fields,
+      FieldsOA? fieldOA,
       String? phone,
       int? index,
       int? page,
       List<Relation>? relationships,
       bool? isEdit,
+      FieldsZNS? fieldsZNS,
       Contact? contact}) {
     return ContactsState(
       status: status ?? this.status,
-      textFields: textFields ?? this.textFields,
+      listFieldOA: listFieldOA ?? this.listFieldOA,
+      branchSMS: branchSMS ?? this.branchSMS,
       email: email ?? this.email,
       phoneNumber: phoneNumber ?? this.phoneNumber,
       index: index ?? this.index,
-      da: da ?? this.da,
       initCompany: initCompany ?? this.initCompany,
       canLoadmore: canLoadmore ?? this.canLoadmore,
-      sums: sums ?? this.sums,
       page: page ?? this.page,
+      mainSms: mainSms ?? this.mainSms,
       tags: tags ?? this.tags,
+      datas: datas ?? this.datas,
       group: group ?? this.group,
+      content: content ?? this.content,
+      branch: branch ?? this.branch,
+      fields: fields ?? this.fields,
+      fieldsZNS: fieldsZNS ?? this.fieldsZNS,
       phone: phone ?? this.phone,
+      sms: sms ?? this.sms,
       owners: owners ?? this.owners,
       relationships: relationships ?? this.relationships,
       isEdit: isEdit ?? this.isEdit,
       dropdownvalue: dropdownvalue ?? this.dropdownvalue,
       message: message ?? this.message,
       contact: contact ?? this.contact,
-      textf: textf ?? this.textf,
+      fieldOA: fieldOA ?? this.fieldOA,
       contacts: contacts ?? this.contacts,
     );
   }
@@ -112,21 +142,28 @@ class ContactsState extends Equatable {
   @override
   List<Object?> get props => [
         status,
+        fieldsZNS,
+        branch,
+        mainSms,
+        content,
+        sms,
+        branchSMS,
         email,
+        fields,
         phoneNumber,
         index,
-        sums,
         initCompany,
         page,
+        datas,
         tags,
         dropdownvalue,
         group,
-        textf,
+        canLoadmore,
+        fieldOA,
         phone,
-        da,
         owners,
         relationships,
-        textFields,
+        listFieldOA,
         isEdit,
         message,
         contact,

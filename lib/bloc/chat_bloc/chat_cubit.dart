@@ -11,6 +11,8 @@ import 'chat_state.dart';
 
 class ChatCubit extends Cubit<ChatState> {
   final SocketChat socket;
+  int? result;
+  static List<ChatMessage> outPuts = [];
   ChatCubit(this.socket) : super(ChatState()) {
     socket.connect();
     socket.listenCloseTab((data) {
@@ -86,8 +88,6 @@ class ChatCubit extends Cubit<ChatState> {
     //   });
     // });
   }
-  int? result;
-  static List<ChatMessage> outPuts = [];
 
   int numPage = 0;
   void loadMoreChats() async {

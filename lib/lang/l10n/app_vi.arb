@@ -15,6 +15,8 @@
     "createdTickets": "Phiếu tạo bởi bạn",
     "closedTickets": "Phiếu đã đóng",
     "deletedTickets": "Phiếu đã xóa",
+    "alertDeleteTicket": "Xóa phiếu?",
+    "alertTitleDeleteTicket": "Bạn có thật sự muốn xóa phiếu này không?",
     "unSolved": "Phiếu của bạn",
     "unSolvedTeam": "Phiếu của bộ phận",
     "unassigned": "Chưa phân công",
@@ -29,8 +31,8 @@
     "extensionst": "Máy nhánh",
     "changepass": "Đổi mật khẩu",
     "logout": "Đăng xuất",
-    "privacy": "Chính sách bảo mật",
-    "terms": "Điều khoản sử dụng",
+    "privacy": "Chính sách",
+    "terms": "Điều khoản",
     "poweredBy": "Được cung cấp bởi MITEK",
     "version": "Phiên bản ",
     "textWriteSubject": "Nhập tiêu đề...",
@@ -43,6 +45,9 @@
     "public": "Công khai",
     "macros": "--Chọn mẫu nhanh--",
     "from": "Từ",
+    "to": "Đến",
+    "attachments": "Tệp đính kèm",
+    "timeCall": "Thời gian gọi",
     "textEnteradescription": "Nhập nội dung",
     "search": "Tìm kiếm",
     "suggest": "Đề xuất",
@@ -82,5 +87,150 @@
     "welcomeChangePassword": "Nhập mật khẩu mới để đặt lại",
     "congratulations": "Thành công!",
     "updatedPass": "Mật khẩu của bạn đã được cập nhật!",
-    "passwords": "mật khẩu"
+    "passwords": "mật khẩu",
+    "contactProfile": "Thông tin liên hệ",
+    "closeChat": "Đóng cuộc trò chuyện",
+    "ticketHistory": "Lịch sử phiếu",
+    "create": "Tạo mới",
+    "alertCloseChat": "Bạn có muốn đóng phiếu và tạo mới phiếu này không?",
+    "subject": "Tiêu đề",
+    "urgent": "Khẩn cấp",
+    "low": "Thấp",
+    "high": "Cao",
+    "normal": "Bình thường",
+    "news": "Mới",
+    "open": "Mở",
+    "profile": "Thông tin",
+    "delete": "Xóa",
+    "edit": "Chỉnh sửa",
+    "unEdit": "Hủy chỉnh sửa",
+    "alertCreateTicketFail": "Tạo mới thất bại, vui lòng thử lại!",
+    "alertUpdatePassFail": "Vui lòng kiểm tra lại mật khẩu cũ và mới",
+    "alertDataInvalid": "Dữ liệu không hợp lệ!",
+    "alertDeleteContentContact": "Bạn có muốn xóa liên hệ này không?",
+    "alertDeleteTitleContact": "Xóa liên hệ?",
+    "fail": "Thất bại",
+    "loading": "Đang cập nhật",
+    "searching": "Đang tìm kiếm",
+    "success": "Thành công",
+    "pleaseSelectAnOption": "Vui lòng chọn một tính năng",
+    "send": "Gửi",
+    "templateMess": "Mẫu tin nhắn",
+    "params": "Danh sách thông số",
+    "receiver": "Receiver",
+    "sampleContentZNS": "Nội dung mẫu",
+    "branchName": "Tên nhánh",
+    "content": "Nội dung",
+    "sampleMess": "Tin nhắn mẫu",
+    "choose": "Chọn",
+    "pleaseSelectMessage": "Vui lòng chọn mẫu tin nhắn",
+    "callByPhone": "Gọi từ điện thoại",
+    "callByMidesk": "Gọi từ Midesk",
+    "by": "Từ",
+    "channel": "Kênh",
+    "seemore": "Xem thêm",
+    "writeReply": "Viết phản hồi...",
+    "restoreTicket": "Khôi phục phiếu?",
+    "titleRestoreTicket": "Bạn có muốn khôi phục phiếu này không?",
+    "error": "Lỗi",
+    "incorrectNumber": "Sai định dạng số điện thoại",
+    "checkCallRegisterFailed": "Vui lòng kiểm tra kết nối đến máy chủ khi đăng ký",
+    "addPhoneNumber": "Thêm số điện thoại",
+    "alertEmpty": "Vui lòng nhập dữ liệu",
+    "alertEmailContain": "Email phải chứa @",
+    "alertEmailFormat": "Định dạng email sai , vui lòng thử lại !",
+    "alertContainCharacter": "Số điện thoại không được chứa chữ",
+    "alertlengthPhone": "Số điện thoại phải nhiều hơn 8 và ít hơn 15 \nkí tự",
+    "noEmail": "Không có email",
+    "noPhone": "Không có số điện thoại",
+    "updateTicket": "Cập nhật phiếu!",
+    "alertTitleUpdateTicket": "Phiếu này đã được thay đổi dữ liệu \nBạn có muốn cập nhật không?",
+    "collapse": "Thu gọn",
+    "hello": "Xin chào",
+    "welcome": "Chào mừng đến với MiDesk",
+    "userName": "Tài khoản",
+    "password": "Mật khẩu",
+    "remember": "Ghi nhớ tài khoản",
+    "iHaveAccount": "Tôi có tài khoản QR",
+    "loginByQR": "Đăng nhập bằng mã QR",
+    "login": "Đăng nhập",
+    "jan": "Th.Một",
+    "feb": "Th.Hai",
+    "mar": "Th.Ba",
+    "apr": "Th.Bốn",
+    "may": "Th.Năm",
+    "jun": "Th.Sáu",
+    "jul": "Th.Bảy",
+    "aug": "Th.Tám",
+    "sep": "Th.Chín",
+    "oct": "Th.Mười",
+    "nov": "Th.Mười Một",
+    "dec": "Th.Mười Hai",
+    "mon": "Thứ hai",
+    "tue": "Thứ Ba",
+    "wed": "Thứ Tư",
+    "thu": "Thứ Năm",
+    "fri": "Thứ Sáu",
+    "sat": "Thứ Bảy",
+    "sun": "Chủ nhật",
+    "justnow": "Ngay bây giờ",
+    "assignTo": "Chỉ định xử lý",
+    "hours": "giờ",
+    "yesterday": "Hôm qua",
+    "minsago": "phút trước",
+    "newContact": "Tạo mới liên hệ",
+    "fullname": "Họ và tên",
+    "updateTicketFromServer": "Đang cập nhật phiếu từ máy chủ",
+    "unknow": "Không xác định",
+    "pageNotFound": "Không tìm thấy trang",
+    "duplicates": "Dữ liệu đã tồn tại",
+    "manyRequest": "Máy chủ bị quá tải",
+    "emptyUsername": "Vui lòng nhập tài khoản!",
+    "emptyPassword": "Vui lòng nhập mật khẩu",
+    "markSuccess": "Đánh dấu thành công",
+    "notifiLanguage": "Bạn đang dùng ngôn ngữ {language}, vui lòng chọn lại!",
+    "@notifiLanguage": {
+        "description": "A message with a single parameter",
+        "placeholders": {
+            "language": {
+                "type": "String"
+            }
+        }
+    },
+    "notifiChangeLanguage": "Đổi sang ngôn ngữ {language} thành công !",
+    "@notifiChangeLanguage": {
+        "description": "A message with a single parameter",
+        "placeholders": {
+            "language": {
+                "type": "String"
+            }
+        }
+    },
+    "alertCall": "Bạn có muốn gọi {data}",
+    "@alertCall": {
+        "description": "A message with a single parameter",
+        "placeholders": {
+            "data": {
+                "type": "String"
+            }
+        }
+    },
+    "alertPin": "Bạn có muốn ghim phiếu {data} lên đầu không?",
+    "@alertPin": {
+        "description": "A message with a single parameter",
+        "placeholders": {
+            "data": {
+                "type": "String"
+            }
+        }
+    },
+    "alertPined": "Bạn đã ghim phiếu {data} lên đầu",
+    "@alertPined": {
+        "description": "A message with a single parameter",
+        "placeholders": {
+            "data": {
+                "type": "String"
+            }
+        }
+    }
 }

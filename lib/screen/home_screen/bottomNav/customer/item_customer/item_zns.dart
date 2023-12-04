@@ -1,5 +1,4 @@
 import 'package:dropdown_button2/dropdown_button2.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
@@ -7,8 +6,7 @@ import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/item_loading.dart';
-
-import '../../../../chat/views/chat/close_chat/screen_close_chat.dart';
+import '../../../../../model/home/contacts/contact.dart';
 
 class ItemZNS extends StatefulWidget {
   const ItemZNS({super.key});
@@ -31,44 +29,47 @@ class _ItemZNSState extends State<ItemZNS> {
     cubit.initDataTextField(phoneController, nameController);
   }
 
-  clearText(ContactsState state) {
-    for (var i in state.textFields) {
-      // i.controllerText.text = '';
-    }
-  }
-
-  List<String> dropsOA = ["-OA-", "MITEK", "Midesk"];
+  double size = 0.0;
   @override
   Widget build(BuildContext context) {
+    MediaQuery.of(context).size.width > 380 == true ? size = 0.43 : 0.35;
+    print('size ${MediaQuery.of(context).size.width}'
+        'devicePixelRatio '
+        '${MediaQuery.of(context).devicePixelRatio}');
     return BlocBuilder<ContactsCubit, ContactsState>(builder: (context, state) {
-      if (state.status == StateStatusContact.success) {
+      if (state.status == StateContact.success) {
         return SingleChildScrollView(
-            child: Container(
-                padding: const EdgeInsets.all(0.0),
+            child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+                padding: const EdgeInsets.only(left: 8.0),
+                decoration: const BoxDecoration(
+                    color: kThemeApp,
+                    borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(20.0),
+                        topRight: Radius.circular(20.0))),
+                height: 50,
+                child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        '${translation(context).send} ZNS',
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      GestureDetector(
+                          child: const Padding(
+                              padding: EdgeInsets.only(right: 8.0),
+                              child: Icon(Icons.highlight_remove_rounded,
+                                  color: Colors.red)),
+                          onTap: () {
+                            cubit.clearFields();
+                            Navigator.pop(context);
+                          })
+                    ])),
+            Container(
+                padding: const EdgeInsets.all(10.0),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Container(
-                      decoration: const BoxDecoration(
-                          color: kThemeApp,
-                          borderRadius: BorderRadius.only(
-                              topLeft: Radius.circular(20.0),
-                              topRight: Radius.circular(20.0))),
-                      height: 50,
-                      child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text(
-                              '\t\t\tGửi ZNS',
-                              style: TextStyle(fontWeight: FontWeight.bold),
-                            ),
-                            GestureDetector(
-                                child: const Padding(
-                                    padding: EdgeInsets.only(right: 8.0),
-                                    child: Icon(Icons.highlight_remove_rounded,
-                                        color: Colors.red)),
-                                onTap: () {
-                                  Navigator.pop(context);
-                                })
-                          ])),
                   Padding(
                       padding: const EdgeInsets.all(8.0),
                       child: Row(
@@ -81,85 +82,88 @@ class _ItemZNSState extends State<ItemZNS> {
                                         CrossAxisAlignment.start,
                                     children: [
                                   const Padding(
-                                    padding: EdgeInsets.only(bottom: 8.0),
-                                    child: Text(
-                                      "OA",
-                                      style: TextStyle(
-                                          fontWeight: FontWeight.bold),
-                                    ),
-                                  ),
+                                      padding: EdgeInsets.only(bottom: 8.0),
+                                      child: Text("OA",
+                                          style: TextStyle(
+                                              fontWeight: FontWeight.bold))),
                                   DropdownButtonHideUnderline(
-                                      child: DropdownButton2(
+                                      child: DropdownButton2<FieldsOA>(
+                                          dropdownDecoration:
+                                              const BoxDecoration(
+                                                  borderRadius:
+                                                      BorderRadius.all(
+                                                          Radius.circular(
+                                                              10.0))),
                                           buttonDecoration: BoxDecoration(
                                               border: Border.all(width: 0.2),
                                               borderRadius:
                                                   const BorderRadius.all(
                                                       Radius.circular(10.0))),
-                                          value: dropdownValueOA,
+                                          value: state.fieldOA,
+                                          itemHeight: 60.0,
                                           icon: const Icon(
                                               Icons.keyboard_arrow_down),
-                                          items: dropsOA.map((String items) {
-                                            return DropdownMenuItem(
-                                              value: items,
-                                              child: Text(items),
-                                            );
+                                          items: state.listFieldOA.map((items) {
+                                            return DropdownMenuItem<FieldsOA>(
+                                                value: items,
+                                                child: Text(items.title));
                                           }).toList(),
-                                          onChanged: (String? newValue) {
-                                            setState(() {
-                                              dropdownValueOA = newValue!;
-                                            });
-                                            cubit.resetTextFields();
+                                          onChanged: (newValue) {
+                                            cubit.selectFieldOA(newValue!);
+                                            cubit.clearFields();
                                           }))
                                 ])),
                             Flexible(
-                              child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Padding(
-                                        padding: EdgeInsets.only(bottom: 8.0),
-                                        child: Text("Mẫu tin nhắn",
-                                            style: TextStyle(
-                                                fontWeight: FontWeight.bold))),
-                                    DropdownButtonHideUnderline(
-                                        child: DropdownButton2(
-                                      icon:
-                                          const Icon(Icons.keyboard_arrow_down),
-                                      buttonDecoration: BoxDecoration(
-                                          border: Border.all(width: 0.2),
-                                          borderRadius: const BorderRadius.all(
-                                              Radius.circular(10.0))),
-
-                                      dropdownMaxHeight: 200,
-                                      isExpanded: true,
-                                      items: state.textFields.map((e) {
-                                        return DropdownMenuItem(
-                                            value: e, child: Text(e.title));
-                                      }).toList(),
-                                      hint: const Text('choose'),
-                                      value: state.textf,
-                                      onChanged: (value) {
-                                        cubit.changeDropdown(value!);
-                                      },
-                                      // onChanged: (String? newValue) {
-                                      //   setState(() {
-                                      //     //  cubit. changeTypes(Types aa)  ;
-
-                                      //     cubit.resetTextFields();
-                                      //     cubit.changeMess();
-                                      //     cubit.changeDropdown(
-                                      //         newValue!); //change value display dropdown
-                                      //   });
-                                      // }),
-                                    ))
-                                  ]),
-                            )
+                                child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                  Padding(
+                                      padding:
+                                          const EdgeInsets.only(bottom: 8.0),
+                                      child: Text(
+                                          translation(context).templateMess,
+                                          style: const TextStyle(
+                                              fontWeight: FontWeight.bold))),
+                                  DropdownButtonHideUnderline(
+                                      child: DropdownButton2<FieldsZNS>(
+                                          icon: const Icon(
+                                              Icons.keyboard_arrow_down),
+                                          dropdownDecoration:
+                                              const BoxDecoration(
+                                                  borderRadius:
+                                                      BorderRadius.all(
+                                                          Radius.circular(
+                                                              10.0))),
+                                          buttonDecoration: BoxDecoration(
+                                              border: Border.all(width: 0.2),
+                                              borderRadius:
+                                                  const BorderRadius.all(
+                                                      Radius.circular(10.0))),
+                                          dropdownMaxHeight: 200,
+                                          // itemPadding: EdgeInsets.all(18.0),
+                                          itemHeight: 60.0,
+                                          isExpanded: true,
+                                          items: state.fieldOA.key.map((e) {
+                                            return DropdownMenuItem<FieldsZNS>(
+                                                value: e, child: Text(e.title));
+                                          }).toList(),
+                                          hint: Text(translation(context)
+                                              .templateMess),
+                                          value: state.fieldsZNS,
+                                          onChanged: (value) {
+                                            if (value != null) {
+                                              cubit.selectFields(value);
+                                            }
+                                          }))
+                                ]))
                           ])),
                   Container(
                     padding: const EdgeInsets.only(left: 6.0),
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      'Danh sách params',
+                      translation(context).params,
                       style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 14),
                     ),
                   ),
@@ -173,7 +177,8 @@ class _ItemZNSState extends State<ItemZNS> {
                       ),
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
                         Padding(
-                            padding: const EdgeInsets.all(8.0),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14.0, vertical: 8.0),
                             child: Row(children: [
                               Flexible(
                                   child: Column(
@@ -181,18 +186,15 @@ class _ItemZNSState extends State<ItemZNS> {
                                           CrossAxisAlignment.start,
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                    const Text(
-                                      'Người nhận',
-                                      style: TextStyle(
+                                    Text(
+                                      translation(context).receiver,
+                                      style: const TextStyle(
                                           fontWeight: FontWeight.bold),
                                     ),
                                     const SizedBox(
                                       height: 5.0,
                                     ),
                                     SizedBox(
-                                        width:
-                                            MediaQuery.of(context).size.width *
-                                                0.46,
                                         child: TextFormField(
                                             decoration: const InputDecoration(
                                                 filled: true,
@@ -213,18 +215,15 @@ class _ItemZNSState extends State<ItemZNS> {
                                           CrossAxisAlignment.start,
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                    const Text(
-                                      "Số điện thoại",
-                                      style: TextStyle(
+                                    Text(
+                                      translation(context).phone,
+                                      style: const TextStyle(
                                           fontWeight: FontWeight.bold),
                                     ),
                                     const SizedBox(
                                       height: 5.0,
                                     ),
                                     SizedBox(
-                                        width:
-                                            MediaQuery.of(context).size.width *
-                                                0.46,
                                         child: TextField(
                                             decoration: const InputDecoration(
                                                 filled: true,
@@ -240,18 +239,17 @@ class _ItemZNSState extends State<ItemZNS> {
                                   ]))
                             ])),
                         Wrap(children: [
-                          for (int i = 0; i < state.textf.key.length; i++)
+                          for (var i in state.fields)
                             SizedBox(
-                                width: MediaQuery.of(context).size.width * 0.46,
+                                width: MediaQuery.of(context).size.width * size,
                                 child: Padding(
                                     padding: const EdgeInsets.all(8.0),
                                     child: TextField(
                                         onChanged: (data) {
-                                          print(
-                                              'controller ${state.textf.key[i].controllerText.text}');
+                                          // print(
+                                          //     'controller ${state.textf.key[i].controllerText.text}');
                                         },
-                                        controller:
-                                            state.textf.key[i].controllerText,
+                                        controller: i.controllerText,
                                         decoration: InputDecoration(
                                             filled: true,
                                             fillColor: Colors.white,
@@ -261,8 +259,7 @@ class _ItemZNSState extends State<ItemZNS> {
                                             border: const OutlineInputBorder(
                                                 borderRadius: BorderRadius.all(
                                                     Radius.circular(15.0))),
-                                            label: Text(
-                                                state.textf.key[i].hint)))))
+                                            label: Text(i.hint)))))
                         ]),
                         const SizedBox(height: 10.0),
                       ])),
@@ -271,43 +268,54 @@ class _ItemZNSState extends State<ItemZNS> {
                     padding: const EdgeInsets.only(left: 6.0),
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      'Nội dung mẫu',
+                      translation(context).sampleContentZNS,
                       style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 14),
                     ),
                   ),
                   Container(
-                    margin: const EdgeInsets.all(8.0),
-                    padding: const EdgeInsets.all(8.0),
-                    alignment: Alignment.centerLeft,
-                    decoration: BoxDecoration(
-                        color: "#F3F3F3".HexToColor(),
-                        borderRadius: const BorderRadius.all(
-                          Radius.circular(10.0),
-                        ),
-                        border: Border.all(width: 0.2)),
-                    child: const Text("Chọn mẫu tin nhắn"),
-                  ),
+                      margin: const EdgeInsets.all(8.0),
+                      padding: const EdgeInsets.all(8.0),
+                      alignment: Alignment.centerLeft,
+                      decoration: BoxDecoration(
+                          color: "#F3F3F3".HexToColor(),
+                          borderRadius: const BorderRadius.all(
+                            Radius.circular(10.0),
+                          ),
+                          border: Border.all(width: 0.2)),
+                      child: Text(
+                          state.content == ""
+                              ? translation(context).pleaseSelectMessage
+                              : state.content,
+                          style: TextStyle(
+                              fontStyle: state.content == ""
+                                  ? FontStyle.italic
+                                  : FontStyle.normal))),
+                  const SizedBox(height: 8.0),
                   Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                     ElevatedButton(
-                      child: Text(translation(context).cancel.toUpperCase()),
-                      onPressed: () {
-                        clearText(state);
-                        Navigator.pop(context);
-                        cubit.voids();
-                      },
-                    ),
+                        child: Text(translation(context).cancel),
+                        onPressed: () {
+                          cubit.clearFields();
+                          Navigator.pop(context);
+                        }),
                     const SizedBox(width: 10),
                     ElevatedButton(
                       style: ButtonStyle(
                           backgroundColor:
                               MaterialStateProperty.all(kThemeApp)),
-                      child: Text(translation(context).submit.toUpperCase()),
-                      onPressed: () {},
+                      child: Text(translation(context).submit),
+                      onPressed: () {
+                        for (var i in state.fields) {
+                          print('controller $i');
+                        }
+                      },
                     ),
                     const SizedBox(width: 10.0)
                   ]),
                   const SizedBox(height: 10.0)
-                ])));
+                ])),
+          ],
+        ));
       }
       return loadingWidget(title: 'Loading...');
     });

@@ -12,17 +12,13 @@ import 'package:midesk/screen/chat/views/widget/component/screenComment.dart';
 import 'package:midesk/screen/chat/views/widget/component/screenInbox.dart';
 import 'package:midesk/screen/chat/views/widget/component/screenLiveChat.dart';
 import 'package:midesk/screen/chat/views/widget/component/screenSolved.dart';
-import 'package:midesk/service/isar_service/isar_service.dart';
-import 'package:midesk/service/service_location.dart';
 import 'package:midesk/theme/image.dart';
 import 'package:midesk/utils/preference_utils.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../../components/text_customize.dart';
-import '../../libs/widgets/empty_data_widget.dart';
+import '../../libs/widgets/widget_emptydata.dart';
 import '../../main.dart';
 import '../../utils/app_string.dart';
 import '../home_screen/bottomNav/ticket/component/shimmer.dart';
-import 'package:midesk/lang/l10n/language_constant.dart';
 
 class ChatsScreen extends StatefulWidget {
   ScrollController? scrollController;
@@ -229,66 +225,57 @@ class _ChatsScreenState extends State<ChatsScreen>
   Widget _buildBody(BuildContext ctt) {
     return BlocBuilder<ChatCubit, ChatState>(builder: (context, state) {
       print('STATE ${state.status}');
-      bool isLoading = false;
       if (state.status == StateStatus.loading) {
         return LoadingShimmer.loadingShimmer(type: TypeLoading.chat);
       }
-      isLoading = true;
 
       if (state.status == StateStatus.loadingShadow) {
-        return Stack(
-          children: [
-            // posts = state.chats;
-            AbsorbPointer(
+        return Stack(children: [
+          // posts = state.chats;
+          AbsorbPointer(
               absorbing: true,
               child: Container(
-                color: Colors.white,
-                child: Column(
-                  children: [
+                  color: Colors.white,
+                  child: Column(children: [
                     Material(
-                      color: Colors.grey[200],
-                      child: SizedBox(
-                        height: 30,
-                        child: TabBar(
-                          indicatorColor: kThemeApp,
-                          labelColor: Colors.black,
-                          tabs: <Widget>[
-                            Tab(text: translation(context).inbox),
-                            Tab(text: translation(context).comment),
-                            const Tab(text: "Live Chat"),
-                            Tab(text: translation(context).solvedInbox),
-                          ],
-                          controller: _tabbarController,
-                        ),
-                      ),
-                    ),
+                        color: Colors.grey[200],
+                        child: SizedBox(
+                            height: 30,
+                            child: TabBar(
+                                indicatorColor: kThemeApp,
+                                labelColor: Colors.black,
+                                tabs: <Widget>[
+                                  Tab(text: translation(context).inbox),
+                                  Tab(text: translation(context).comment),
+                                  const Tab(text: "Live Chat"),
+                                  Tab(text: translation(context).solvedInbox),
+                                ],
+                                controller: _tabbarController))),
                     Expanded(
-                      child: (state.chats.isEmpty)
-                          ? EmptyDataWidget()
-                          : TabBarView(
-                              physics: const NeverScrollableScrollPhysics(),
-                              controller: _tabbarController,
-                              children: [
-                                ScreenInbox(
-                                    newChats: state.chatsNew,
-                                    countNewChat: state.countNewChat,
-                                    scrollController: widget.scrollController!),
-                                ScreenComment(
-                                    scrollController: widget.scrollController!),
-                                ScreenLiveChat(
-                                    scrollController: widget.scrollController!),
-                                ScreenSolved(
-                                    scrollController: widget.scrollController!),
-                              ],
-                            ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            loadingWidget(title: 'Loading...')
-          ],
-        );
+                        child: (state.chats.isEmpty)
+                            ? EmptyData()
+                            : TabBarView(
+                                physics: const NeverScrollableScrollPhysics(),
+                                controller: _tabbarController,
+                                children: [
+                                    ScreenInbox(
+                                        newChats: state.chatsNew,
+                                        countNewChat: state.countNewChat,
+                                        scrollController:
+                                            widget.scrollController!),
+                                    ScreenComment(
+                                        scrollController:
+                                            widget.scrollController!),
+                                    ScreenLiveChat(
+                                        scrollController:
+                                            widget.scrollController!),
+                                    ScreenSolved(
+                                        scrollController:
+                                            widget.scrollController!)
+                                  ]))
+                  ]))),
+          loadingWidget(title: 'Loading...')
+        ]);
       }
 
       if (state.status == StateStatus.loaded) {
@@ -325,7 +312,7 @@ class _ChatsScreenState extends State<ChatsScreen>
                           controller: _tabbarController))),
               Expanded(
                 child: (state.chats.isEmpty)
-                    ? EmptyDataWidget()
+                    ? EmptyData()
                     : TabBarView(
                         physics: const NeverScrollableScrollPhysics(),
                         controller: _tabbarController,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/size/size.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 
 class ItemStatusDetail extends StatefulWidget {
   ItemStatusDetail({Key? key, required this.selectedRadioStatus})
@@ -47,7 +48,7 @@ class _ItemStatusDetailState extends State<ItemStatusDetail> {
           color: color,
           borderRadius: const BorderRadius.all(Radius.circular(15.0))),
       child: Text(
-        value,
+        ScreenNewTicket.titleStatus(value),
         textAlign: TextAlign.center,
         style: TextStyle(color: Colors.white, fontSize: textMiniSmall),
       ),

@@ -11,6 +11,7 @@ import '../bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import '../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../components/text_customize.dart';
+import '../lang/l10n/language_constant.dart';
 import '../utils/app_string.dart';
 import '../utils/preference_utils.dart';
 import 'actionStatus.dart';
@@ -378,7 +379,7 @@ class DialogAssignee {
                                 },
                                 // controller: txtQuery,
                                 decoration: InputDecoration(
-                                    hintText: AppString.textSearch,
+                                    hintText: translation(context).search,
                                     hintStyle: const TextStyle(color: kCFCFCF),
                                     suffixIcon: IconButton(
                                       icon: const Icon(Icons.search),
@@ -450,11 +451,18 @@ class DialogAssignee {
                                                     .toString())
                                                 : const Text('1'),
                                           ),
-                                          subtitle: Text(
-                                            state.contacts.data[index].email,
-                                            maxLines: 2,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
+                                          subtitle: state.contacts.data[index]
+                                                      .email ==
+                                                  ""
+                                              ? Text(
+                                                  translation(context).noEmail)
+                                              : Text(
+                                                  state.contacts.data[index]
+                                                      .email,
+                                                  maxLines: 2,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                ),
                                         ),
                                       );
                                     },
@@ -524,8 +532,8 @@ class DialogAssignee {
                                       //  _cubit.changeIdRequester(idRequest: id);
                                       Navigator.pop(context);
                                     },
-                                    child: const Text(
-                                      AppString.btnTakeme,
+                                    child: Text(
+                                      translation(context).takeme,
                                       style: TextStyle(color: Colors.blue),
                                     ))
                               ],

@@ -15,6 +15,8 @@
     "createdTickets": "My created tickets",
     "closedTickets": "Closed tickets",
     "deletedTickets": "Deleted tickets",
+    "alertDeleteTicket": "Delete ticket?",
+    "alertTitleDeleteTicket": "Do you want to delete this Ticket?",
     "unSolved": "Your unsolved",
     "unSolvedTeam": "Unsolved team",
     "unassigned": "Unassigned",
@@ -43,6 +45,9 @@
     "public": "Public Reply",
     "macros": "Choose macro",
     "from": "From",
+    "to": "To",
+    "timeCall": "Call time",
+    "attachments": "Attachments",
     "textEnteradescription": "Enter a description",
     "search": "Search",
     "suggest": "Suggest",
@@ -60,7 +65,7 @@
     "emptyData": "Empty Data!",
     "noChatLoad": "No chat to load!",
     "language": "Language",
-    "filter": "Advanced filtering",
+    "filter": "Advanced Filters",
     "markAllRead": "Mark all as read",
     "status": "Status",
     "cancel": "Cancel",
@@ -82,5 +87,150 @@
     "welcomeChangePassword": "Enter your new password to reset the old",
     "congratulations": "Congratulations!",
     "updatedPass": "Your password has been updated!",
-    "passwords": "password"
+    "passwords": "password",
+    "contactProfile": "Contact Profile",
+    "closeChat": "Close Chat",
+    "ticketHistory": "Ticket History",
+    "create": "Create",
+    "alertCloseChat": "Do you want close chat and create ticket?",
+    "subject": "Subject",
+    "urgent": "Urgent",
+    "low": "Low",
+    "high": "High",
+    "normal": "Normal",
+    "news": "New",
+    "open": "Open",
+    "profile": "Profile",
+    "delete": "Delete",
+    "edit": "Edit",
+    "unEdit": "Unedit",
+    "alertCreateTicketFail": "New creation failed, please try again!",
+    "alertUpdatePassFail": "Please check old password and new password",
+    "alertDataInvalid": "The data is invalid!",
+    "alertDeleteContentContact": "Do you want to delete this Contact?",
+    "alertDeleteTitleContact": "Delete Contact?",
+    "fail": "Failed",
+    "loading": "Updating...",
+    "searching": "Searching...",
+    "success": "Successfully",
+    "pleaseSelectAnOption": "Please select an option",
+    "send": "Send",
+    "templateMess": "Message template",
+    "params": "List of parameters",
+    "receiver": "Receiver",
+    "sampleContentZNS": "Sample content",
+    "branchName": "Branch Name",
+    "content": "Content",
+    "sampleMess": "Sample Message",
+    "choose": "Choose",
+    "pleaseSelectMessage": "Please select a message template",
+    "callByPhone": "Call by phone",
+    "callByMidesk": "Call by Midesk",
+    "alertCall": "Would you like to call the {data}",
+    "by": "By",
+    "channel": "Channel",
+    "seemore": "See more",
+    "writeReply": "Write a reply...",
+    "restoreTicket": "Restore Ticket?",
+    "titleRestoreTicket": "Do you want to restore this ticket?",
+    "error": "Error",
+    "incorrectNumber": "Incorrect phone number",
+    "addPhoneNumber": "Add Phone Number",
+    "alertEmpty": "Please enter value",
+    "alertEmailContain": "Email must contain @",
+    "alertEmailFormat": "Email format is wrong, please check again !",
+    "alertContainCharacter": "Phone number cannot contain \ncharacters",
+    "alertlengthPhone": "Phone must be more than 8 characters \nand less than 15 characters",
+    "checkCallRegisterFailed": "Please check the connection to the server when registering",
+    "noEmail": "No email",
+    "noPhone": "No phone",
+    "updateTicket": "Update Ticket!",
+    "collapse": "Collapse",
+    "hello": "Hello",
+    "welcome": "Welcome to MiDesk",
+    "userName": "Username",
+    "password": "Password",
+    "remember": "Remember",
+    "iHaveAccount": "I have an account via QR code",
+    "loginByQR": "Login by QR Code",
+    "login": "LOGIN",
+    "jan": "Jan",
+    "feb": "Feb",
+    "mar": "Mar",
+    "apr": "Apr",
+    "may": "May",
+    "jun": "Jun",
+    "jul": "Jul",
+    "aug": "Aug",
+    "sep": "Sep",
+    "oct": "Oct",
+    "nov": "Nov",
+    "dec": "Dec",
+    "mon": "Monday",
+    "tue": "Tuesday",
+    "wed": "Wednesday",
+    "thu": "Thursday",
+    "fri": "Friday",
+    "sat": "Saturday",
+    "sun": "Sunday",
+    "justnow": "Just now",
+    "assignTo": "Assign to",
+    "hours": "hours",
+    "yesterday": "Yesterday",
+    "minsago": "mins ago",
+    "updateTicketFromServer": "Updating tickets from server",
+    "alertTitleUpdateTicket": "This ticket has been changed\nDo you want to update?",
+    "unknow": "Unknow",
+    "newContact": "New Contact",
+    "fullname": "Full Name",
+    "pageNotFound": "Page not found",
+    "duplicates": "Duplicates",
+    "manyRequest": "Many requester to server",
+    "notifiLanguage": "You are using {language}, please select again!",
+    "emptyUsername": "Please enter your username!",
+    "emptyPassword": "Please enter your password! ",
+    "markSuccess": "Mark Success",
+    "@notifiLanguage": {
+        "description": "A message with a single parameter",
+        "placeholders": {
+            "language": {
+                "type": "String"
+            }
+        }
+    },
+    "notifiChangeLanguage": "Change to language {language} successfully!",
+    "@notifiChangeLanguage": {
+        "description": "A message with a single parameter",
+        "placeholders": {
+            "language": {
+                "type": "String"
+            }
+        }
+    },
+    "@alertCall": {
+        "description": "A message with a single parameter",
+        "placeholders": {
+            "data": {
+                "type": "String"
+            }
+        }
+    },
+    "alertPin": "Would you like to pin {data} ticket to the top?",
+    "@alertPin": {
+        "description": "A message with a single parameter",
+        "placeholders": {
+            "data": {
+                "type": "String"
+            }
+        }
+    },
+    "alertPined": "You've pinned ticket {data} to the top",
+    "@alertPined": {
+        "description": "A message with a single parameter",
+        "placeholders": {
+            "data": {
+                "type": "String"
+            }
+        }
+    }
 }

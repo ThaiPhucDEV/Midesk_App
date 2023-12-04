@@ -40,7 +40,7 @@ class SettingScreen extends StatefulWidget {
 }
 
 class _SettingScreenState extends State<SettingScreen> {
-  late String version;
+  String version = '';
   var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
   String? valueSip = '';
   String? userExtension = '';
@@ -65,7 +65,6 @@ class _SettingScreenState extends State<SettingScreen> {
   }
 
   Future<void> _initPackageInfo() async {
-    version = "";
     PackageInfo.fromPlatform().then((packageInfo) {
       print('[DEVICE INFO] appName: ' + packageInfo.appName);
       print('[DEVICE INFO] packageName: ' + packageInfo.packageName);
@@ -477,14 +476,15 @@ class _SettingScreenState extends State<SettingScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           RichText(
+                              overflow: TextOverflow.clip,
                               text: TextSpan(children: <TextSpan>[
-                            TextSpan(
-                                text: translation(context).version,
-                                style: TextStyle(color: kBlackColor)),
-                            TextSpan(
-                                text: "$version",
-                                style: const TextStyle(color: kBlackColor))
-                          ])),
+                                TextSpan(
+                                    text: translation(context).version,
+                                    style: TextStyle(color: kBlackColor)),
+                                TextSpan(
+                                    text: "$version",
+                                    style: const TextStyle(color: kBlackColor))
+                              ])),
                           Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -497,6 +497,7 @@ class _SettingScreenState extends State<SettingScreen> {
                                     },
                                     child: Text(
                                       translation(context).privacy,
+                                      overflow: TextOverflow.visible,
                                       style: const TextStyle(
                                           fontWeight: FontWeight.normal,
                                           color: kBlueColor,
@@ -513,6 +514,7 @@ class _SettingScreenState extends State<SettingScreen> {
                                     },
                                     child: SizedBox(
                                       child: Text(translation(context).terms,
+                                          overflow: TextOverflow.visible,
                                           style: const TextStyle(
                                               fontWeight: FontWeight.normal,
                                               color: kBlueColor,
@@ -533,13 +535,10 @@ class _SettingScreenState extends State<SettingScreen> {
 
   Widget buildTextPassword({required String data}) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
-      child: Text(
-        data.toString(),
-        style: const TextStyle(
-            color: Color.fromARGB(255, 93, 153, 95),
-            fontWeight: FontWeight.w600),
-      ),
-    );
+        padding: const EdgeInsets.symmetric(vertical: 8.0),
+        child: Text(data,
+            style: const TextStyle(
+                color: Color.fromARGB(255, 93, 153, 95),
+                fontWeight: FontWeight.w600)));
   }
 }

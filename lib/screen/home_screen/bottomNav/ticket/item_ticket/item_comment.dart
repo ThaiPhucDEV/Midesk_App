@@ -15,6 +15,7 @@ import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_imagemore.dart';
 import 'package:midesk/utils/date_common.dart';
 import 'package:midesk/utils/funtion_common.dart';
@@ -22,6 +23,7 @@ import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter/cupertino.dart';
 import '../../../../../model/home/ticket/ticket/ticket_model.dart';
+import '../../../../../utils/datemonth_language.dart';
 import '../component/avatar_widget.dart';
 import '../screen/screen_Webview.dart';
 import 'package:http/http.dart' as http;
@@ -185,20 +187,8 @@ class _ItemCommentState extends State<ItemComment> {
             Padding(
                 padding: const EdgeInsets.only(left: 5, bottom: 10),
                 child: Text(
-                  content1 != null ? "Từ: ${parseTextSymbols(content2!)}" : '',
-                  style: const TextStyle(fontSize: 13),
-                )),
-            Padding(
-                padding: const EdgeInsets.only(left: 5, bottom: 10),
-                child: Text(
-                  content1 != null ? "Đến: ${parseTextSymbols(content4!)}" : '',
-                  style: const TextStyle(fontSize: 13),
-                )),
-            Padding(
-                padding: const EdgeInsets.only(left: 5, bottom: 10),
-                child: Text(
                   content1 != null
-                      ? "Thời gian gọi: ${parseTextSymbols(content5!)}"
+                      ? "${translation(context).from}: ${parseTextSymbols(content2!)}"
                       : '',
                   style: const TextStyle(fontSize: 13),
                 )),
@@ -206,7 +196,23 @@ class _ItemCommentState extends State<ItemComment> {
                 padding: const EdgeInsets.only(left: 5, bottom: 10),
                 child: Text(
                   content1 != null
-                      ? "Trạng thái: ${parseTextSymbols(content6!)}"
+                      ? "${translation(context).to}: ${parseTextSymbols(content4!)}"
+                      : '',
+                  style: const TextStyle(fontSize: 13),
+                )),
+            Padding(
+                padding: const EdgeInsets.only(left: 5, bottom: 10),
+                child: Text(
+                  content1 != null
+                      ? "${translation(context).timeCall}: ${parseTextSymbols(content5!)}"
+                      : '',
+                  style: const TextStyle(fontSize: 13),
+                )),
+            Padding(
+                padding: const EdgeInsets.only(left: 5, bottom: 10),
+                child: Text(
+                  content1 != null
+                      ? "${translation(context).status}: ${parseTextSymbols(content6!)}"
                       : '',
                   style: const TextStyle(fontSize: 13),
                 )),
@@ -327,6 +333,11 @@ class _ItemCommentState extends State<ItemComment> {
   Widget build(BuildContext context) {
     // print("[DEBUG TICKET DETAIL]  ${widget.audio}");
     // print("[DEBUG TICKET DETAILS]  ${widget.tag_content}");
+
+    String datee = DateCommon.formatTime(widget.date).substring(3);
+    // DateMonthLanguage.getTitle(TranslateMinHours.getMonth(
+    //         DateCommon.formatTime(date))) +
+    //     datee,
     return InkWell(
         onTap: () {
           // cubit.changeVisible(payload: true);
@@ -342,48 +353,41 @@ class _ItemCommentState extends State<ItemComment> {
             padding: const EdgeInsets.all(10.0),
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(
-                children: [
-                  widget.image == ""
-                      ? ClipOval(
-                          child: CircleAvatar(
-                              child:
-                                  Image.asset('assets/images/userunknow.png')),
-                        )
-                      : SizedBox(
-                          child: CustomizeAvatar(
-                            heigth: 40,
-                            image: widget.image,
-                            width: 40,
-                          ),
-                          height: 40,
-                          width: 40,
-                        ),
-                  Container(
-                    padding: const EdgeInsets.only(
-                      left: 13.0,
-                    ),
+              Row(children: [
+                widget.image == ""
+                    ? ClipOval(
+                        child: CircleAvatar(
+                            child: Image.asset('assets/images/userunknow.png')),
+                      )
+                    : SizedBox(
+                        child: CustomizeAvatar(
+                            heigth: 40.0, image: widget.image, width: 40.0),
+                        height: 40.0,
+                        width: 40.0),
+                Container(
+                    padding: const EdgeInsets.only(left: 13.0),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: MediaQuery.of(context).size.width * 0.5,
-                          padding: const EdgeInsets.only(bottom: 5.0),
-                          child: Text(widget.name.toString(),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: textMedium,
-                              )),
-                        ),
-                        Text(DateCommon.formatTime(widget.date),
-                            style: const TextStyle(
-                                fontSize: 13.0, color: kDateTime)),
-                      ],
-                    ),
-                  )
-                ],
-              ),
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                              width: MediaQuery.of(context).size.width * 0.5,
+                              padding: const EdgeInsets.only(bottom: 5.0),
+                              child: Text(
+                                  widget.name.toString() == "Unknow"
+                                      ? translation(context).unknow
+                                      : widget.name.toString(),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(fontSize: textMedium))),
+                          Text(
+                              DateMonthLanguage.getTitle(
+                                      TranslateMinHours.getMonth(
+                                          DateCommon.formatTime(widget.date))) +
+                                  datee,
+                              style: const TextStyle(
+                                  fontSize: 13.0, color: kDateTime))
+                        ]))
+              ]),
               Padding(
                   padding: const EdgeInsets.only(top: 10.0, bottom: 5.0),
                   child: Builder(builder: (context) {
@@ -401,10 +405,10 @@ class _ItemCommentState extends State<ItemComment> {
                           });
                   })),
               widget.file?.length != 0
-                  ? const Padding(
-                      padding: EdgeInsets.only(bottom: 5.0),
-                      child: Text("File đính kèm",
-                          style: TextStyle(
+                  ? Padding(
+                      padding: const EdgeInsets.only(bottom: 5.0),
+                      child: Text(translation(context).attachments,
+                          style: const TextStyle(
                               fontSize: 12.0, fontWeight: FontWeight.w300)))
                   : const SizedBox(),
               widget.file?.length != 0

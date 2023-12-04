@@ -5,6 +5,8 @@ import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import '../../../../../lang/l10n/language_constant.dart';
+
 class ScreenWebView extends StatefulWidget {
   ScreenWebView({Key? key, required this.url, required this.title})
       : super(key: key);
@@ -17,6 +19,18 @@ class ScreenWebView extends StatefulWidget {
 class _ScreenWebViewState extends State<ScreenWebView> {
   final Completer<WebViewController> _controllerWebView =
       Completer<WebViewController>();
+
+  String getTitle(String data) {
+    switch (data) {
+      case "Privacy Policy":
+        return translation(context).privacy;
+      case "Terms of Use":
+        return translation(context).terms;
+      default:
+        return '';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     print("[WEB_VIEW]");
@@ -29,9 +43,7 @@ class _ScreenWebViewState extends State<ScreenWebView> {
             },
           ),
           centerTitle: true,
-          title: Text(
-            widget.title,
-          )),
+          title: Text(getTitle(widget.title))),
       body: WebView(
         initialUrl: widget.url,
         javascriptMode: JavascriptMode.unrestricted,

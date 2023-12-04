@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_settings_ui/flutter_settings_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:lottie/lottie.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/model/user/User.dart';
@@ -292,9 +293,43 @@ class _SettingsScreenDetailState extends State<SettingsScreenDetail> {
   }
 
   void changeLanguages(int index, String selectedCountry) {
-    setState(() {
-      languageIndex = index;
-    });
-    changeLanguage(context, selectedCountry);
+    String language = '';
+    if (index == 1) {
+      language = "Việt Nam".toUpperCase();
+    } else {
+      language = "English".toUpperCase();
+    }
+    if (index != languageIndex) {
+      setState(() {
+        languageIndex = index;
+        showSnackBar(
+            translation(context).notifiChangeLanguage(language), kThemeApp);
+      });
+      changeLanguage(context, selectedCountry);
+    } else {
+      showSnackBar(
+          translation(context).notifiLanguage(language), Colors.redAccent);
+    }
+  }
+
+  showSnackBar(String data, Color color) {
+    return ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        backgroundColor: color,
+        // padding: EdgeInsets.all(4.0),
+        behavior: SnackBarBehavior.floating,
+        shape:
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+        content: color == kThemeApp
+            ? Row(children: [
+                LottieBuilder.asset(
+                  'assets/lottie/checked.json',
+                  animate: true,
+                  width: 40.0,
+                  height: 40.0,
+                ),
+                Text(data)
+              ])
+            : Container(
+                height: 40.0, alignment: Alignment.center, child: Text(data))));
   }
 }

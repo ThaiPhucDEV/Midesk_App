@@ -8,11 +8,14 @@ import 'package:flutter_svg/svg.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/contact_new/contact_new_cubit.dart';
 import 'package:midesk/bloc/contact_bloc/contact_new/contact_new_state.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/home/contacts/contacts.dart';
+import 'package:midesk/service/service_location.dart';
 import 'package:midesk/utils/app_string.dart';
 
 import '../../../../accessories/size/size.dart';
+import '../../../../utils/translateError.dart';
 
 class ScreenNewContact extends StatefulWidget {
   const ScreenNewContact({Key? key}) : super(key: key);
@@ -55,7 +58,7 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
                 ),
                 onPressed: () => Navigator.of(context).pop()),
             centerTitle: true,
-            title: Text(AppString.textNewcontact,
+            title: Text(translation(context).newContact,
                 style: TextStyle(
                     fontSize: textMedium, fontWeight: FontWeight.bold)),
             actions: [
@@ -87,7 +90,7 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
       margin: const EdgeInsets.only(top: 50.0, bottom: 20.0),
       child: Stack(children: [
         ClipOval(
-          child: Image.asset('assets/images/kh1.png'),
+          child: Image.asset('assets/images/userunknow.png'),
           // maxRadius: 70.0,
         ),
         // Positioned(
@@ -116,76 +119,71 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
 
   _buildContent(BuildContext context) {
     return BlocConsumer<ContactNewCubit, ContactNewState>(
-      listener: (context, state) {
-        if (state.status == StateNewContact.failure) {
-          Navigator.pop(context);
-          showDialog(
-              context: context,
-              builder: (context) {
-                return CupertinoAlertDialog(
-                    title: const Text('Duplicates!'),
-                    content: Text(state.message),
-                    actions: <Widget>[
-                      TextButton(
-                          onPressed: () {
-                            Navigator.of(context).pop();
-                          },
-                          child: const Text('OK'))
-                    ]);
-              });
-        }
-        if (state.status == StateNewContact.submited) {
-          Navigator.popUntil(context, (route) => route.isFirst);
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-              content: Text(AppString.textSuccessfully),
-              behavior: SnackBarBehavior.floating,
-              backgroundColor: Colors.green));
-        }
-        if (state.status == StateNewContact.loading) {
-          showDialog(
-              context: context,
-              builder: (context) {
-                return loadingWidget(title: 'Creating...');
-              });
-        }
-      },
-      builder: (context, state) {
-        return Padding(
+        listener: (context, state) {
+      if (state.status == StateNewContact.failure) {
+        Navigator.pop(context);
+        showDialog(
+            context: context,
+            builder: (context) {
+              return CupertinoAlertDialog(
+                  title: Text(translation(context).fail),
+                  content:
+                      Text(TranslateError.changeLanguageError(state.message)),
+                  actions: <Widget>[
+                    TextButton(
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                        },
+                        child: const Text('OK'))
+                  ]);
+            });
+      }
+      if (state.status == StateNewContact.submited) {
+        Navigator.popUntil(context, (route) => route.isFirst);
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text(AppString.textSuccessfully),
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: Colors.green));
+      }
+      if (state.status == StateNewContact.loading) {
+        showDialog(
+            context: context,
+            builder: (context) {
+              return loadingWidget(title: translation(context).create);
+            });
+      }
+    }, builder: (context, state) {
+      return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
           child: SingleChildScrollView(
-            child: Form(
-              key: _formkey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(children: [
-                    _buildStyleTitle(AppString.textFullName),
-                    const Text('*', style: TextStyle(color: kRedColor))
-                  ]),
-                  _buildTextFormField(
-                    type: TextInputType.name,
-                    controller: editName,
-                  ),
-                  Row(children: [
-                    _buildStyleTitle(AppString.textPhone),
-                    const Text('*', style: TextStyle(color: kRedColor))
-                  ]),
-                  _buildTextFormFieldPhone(
-                      controller: editPhone, type: TextInputType.phone),
-                  // _buildTextFormField(
-                  //     controller: editPhone, type: TextInputType.phone),
-                  _buildStyleTitle(AppString.textEmail),
-                  _buildTextFormField(
-                      type: TextInputType.text, controller: editEmail),
-                  _buildStyleTitle(AppString.textAddress),
-                  _buildTextFormNoCondition(controller: editAddress),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
+              child: Form(
+                  key: _formkey,
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(children: [
+                          _buildStyleTitle(translation(context).fullname),
+                          const Text('*', style: TextStyle(color: kRedColor))
+                        ]),
+                        _buildTextFormField(
+                          type: TextInputType.name,
+                          controller: editName,
+                        ),
+                        Row(children: [
+                          _buildStyleTitle(translation(context).phone),
+                          const Text('*', style: TextStyle(color: kRedColor))
+                        ]),
+                        _buildTextFormFieldPhone(
+                            controller: editPhone, type: TextInputType.phone),
+                        // _buildTextFormField(
+                        //     controller: editPhone, type: TextInputType.phone),
+                        _buildStyleTitle(AppString.textEmail),
+                        _buildTextFormField(
+                            type: TextInputType.text, controller: editEmail),
+                        _buildStyleTitle(translation(context).address),
+                        _buildTextFormNoCondition(controller: editAddress)
+                      ]))));
+    });
   }
 
   _buildStyleTitle(String title) => Text(title,
@@ -206,14 +204,14 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
           style: const TextStyle(fontWeight: FontWeight.bold),
           validator: (value) {
             if (value == null || value.isEmpty && type == TextInputType.name) {
-              return 'Please enter value';
+              return translation(context).alertEmpty;
             } else if (value.length < 10 && type == TextInputType.phone) {
-              return 'Phone must be more than 9 characters';
+              return translation(context).alertlengthPhone;
             }
             if (type == TextInputType.text &&
                 isValidEmail(value) == false &&
                 value.isNotEmpty) {
-              return "Email format is wrong, Please check again !";
+              return translation(context).alertEmailFormat;
             }
           },
           onChanged: (_) {},
@@ -225,54 +223,64 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
                   borderSide: BorderSide(color: Colors.grey[350]!)))),
     );
   }
-}
 
-_buildTextFormFieldPhone({required controller, required TextInputType type}) {
-  return Padding(
-    padding: const EdgeInsets.only(bottom: 15),
-    child: TextFormField(
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        inputFormatters: [
-          FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
-        ],
-        textInputAction: TextInputAction.next,
-        controller: controller,
-        style: const TextStyle(fontWeight: FontWeight.bold),
-        validator: (value) {
-          if (value == null || value.isEmpty) {
-            return 'Please enter value';
-          } else if (value.length < 10 || value.length > 15) {
-            return 'Phone must be more than 10 characters and less than 15';
-          }
-          if (type == TextInputType.text &&
-              !value.contains("@") &&
-              value.isNotEmpty) {
-            return "Email must contain @";
-          }
-        },
-        onChanged: (_) {},
-        decoration: InputDecoration(
-            isDense: true,
-            focusedBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: Colors.grey[350]!)),
-            enabledBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: Colors.grey[350]!)))),
-  );
-}
+  final _numberOnlyRegex = RegExp(r'^[0-9]+$');
 
-_buildTextFormNoCondition({required controller}) {
-  return Padding(
-    padding: const EdgeInsets.only(bottom: 15),
-    child: TextFormField(
-        textInputAction: TextInputAction.next,
-        controller: controller,
-        style: const TextStyle(fontWeight: FontWeight.bold),
-        onChanged: (_) {},
-        decoration: InputDecoration(
-            isDense: true,
-            focusedBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: Colors.grey[350]!)),
-            enabledBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: Colors.grey[350]!)))),
-  );
+  bool containsNonNumeric(String text) {
+    return !_numberOnlyRegex.hasMatch(text);
+  }
+
+  _buildTextFormFieldPhone({required controller, required TextInputType type}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 15),
+      child: TextFormField(
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
+          ],
+          textInputAction: TextInputAction.next,
+          controller: controller,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+          validator: (value) {
+            if (value == null || value.isEmpty) {
+              return translation(context).alertEmpty;
+            } else if (value.length < 10 || value.length > 15) {
+              return translation(context).alertlengthPhone;
+            }
+            bool hasNonNumeric = containsNonNumeric(value);
+            if (hasNonNumeric == true) {
+              return translation(context).alertContainCharacter;
+            }
+            if (type == TextInputType.text &&
+                !value.contains("@") &&
+                value.isNotEmpty) {
+              return translation(context).alertEmailContain;
+            }
+          },
+          onChanged: (_) {},
+          decoration: InputDecoration(
+              isDense: true,
+              focusedBorder: UnderlineInputBorder(
+                  borderSide: BorderSide(color: Colors.grey[350]!)),
+              enabledBorder: UnderlineInputBorder(
+                  borderSide: BorderSide(color: Colors.grey[350]!)))),
+    );
+  }
+
+  _buildTextFormNoCondition({required controller}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 15),
+      child: TextFormField(
+          textInputAction: TextInputAction.next,
+          controller: controller,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+          onChanged: (_) {},
+          decoration: InputDecoration(
+              isDense: true,
+              focusedBorder: UnderlineInputBorder(
+                  borderSide: BorderSide(color: Colors.grey[350]!)),
+              enabledBorder: UnderlineInputBorder(
+                  borderSide: BorderSide(color: Colors.grey[350]!)))),
+    );
+  }
 }

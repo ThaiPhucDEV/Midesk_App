@@ -12,10 +12,12 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/utils/date_common.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
+import 'package:midesk/utils/datemonth_language.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../../model/user/User.dart';
 import '../../../../../utils/preference_utils.dart';
 import '../../../../navigation/Argument/agrument.dart';
+import '../screen/screen_newTicket.dart';
 
 Color colors = const Color.fromARGB(255, 167, 167, 167);
 
@@ -79,8 +81,12 @@ class _ItemTicketState extends State<ItemTicket>
     return parsedString;
   }
 
+  String date = '';
   @override
   Widget build(BuildContext context) {
+    date = (DateCommon.readTimestamp(widget.datecreate.toInt())).substring(3);
+
+    // print('aaw ${aa.substring(3)}');
     // var data = User.fromJson(userMap);
     // var id = data.data_user.agent_id;
     _cubit = context.read<TicketsCubit>();
@@ -198,11 +204,18 @@ class _ItemTicketState extends State<ItemTicket>
                                               padding: const EdgeInsets.only(
                                                   left: 3.0),
                                               child: Text(
-                                                DateCommon.readTimestamp(
-                                                    widget.datecreate.toInt()),
+                                                DateMonthLanguage.getTitle(
+                                                        TranslateMinHours
+                                                            .getMonth((DateCommon
+                                                                .readTimestamp(widget
+                                                                    .datecreate
+                                                                    .toInt())))) +
+                                                    date,
+                                                // DateCommon.readTimestamp(
+                                                //     widget.datecreate.toInt()),
                                                 style: TextStyle(
                                                     color: colors,
-                                                    fontSize: textTime),
+                                                    fontSize: 11.0),
                                               ),
                                             ),
                                           ],
@@ -363,7 +376,7 @@ class _ItemTicketState extends State<ItemTicket>
                                                   child: Text(
                                                       overflow:
                                                           TextOverflow.ellipsis,
-                                                      widget.status
+                                                      ScreenNewTicket.titleStatus(widget.status)
                                                           .toUpperCase(),
                                                       style: const TextStyle(
                                                           color: Colors.white,
@@ -502,13 +515,9 @@ class _ItemTicketState extends State<ItemTicket>
 
   Widget item({required String value, required Color? color}) {
     return Container(
-      child: Text(
-        value.toString(),
-        style: TextStyle(color: color, fontSize: 10.0),
-      ),
-      // color: color,
-      padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
-    );
+        padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
+        child: Text(ScreenNewTicket.titlePriority(value),
+            style: TextStyle(color: color, fontSize: 10.0)));
   }
 
   Widget colorPriotiry() {

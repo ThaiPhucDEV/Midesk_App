@@ -70,27 +70,27 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     _socket.dispose();
   }
 
-  changeContent(String data) {
+  void changeContent(String data) {
     emit(state.copyWith(content: data));
   }
 
-  resetContent() {
+  void resetContent() {
     emit(state.copyWith(content: ''));
   }
 
-  changeStateNewMess(bool data) {
+  void changeStateNewMess(bool data) {
     emit(state.copyWith(newMess: data));
   }
 
-  changeIdKey(String id) {
+  void changeIdKey(String id) {
     emit(state.copyWith(idKey: id));
   }
 
-  changeisVisible(bool data) {
+  void changeisVisible(bool data) {
     emit(state.copyWith(isVisible: data));
   }
 
-  loadingFile(List<XFile> image) {
+  void loadingFile(List<XFile> image) {
     var data = state.imageList.toList();
     data.addAll(image);
     emit(state.copyWith(imageList: data));
@@ -264,7 +264,8 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     });
   }
 
-  initNewChat(List<ChatMessage> inputChat, String idkey, int countNewChat) {
+  void initNewChat(
+      List<ChatMessage> inputChat, String idkey, int countNewChat) {
     for (var i in inputChat) {
       if (i.id_key == idkey) {
         emit(state.copyWith(countNewMess: countNewChat));
@@ -272,7 +273,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     }
   }
 
-  addNewChat(String idkey) {
+  void addNewChat(String idkey) {
     emit(state.copyWith(chatData: [], countNewMess: 0, newListen: []));
     IsarService().getDetailChatAddNew(idkey).then((value) {
       var result = value.map((e) {

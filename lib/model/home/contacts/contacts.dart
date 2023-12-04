@@ -63,7 +63,7 @@ class DataContacts {
     this.phone = ' ',
     this.fullname = 'Requester',
     this.avatar = ' ',
-    this.email = ' ',
+    this.email = '',
     this.address = ' ',
   });
   DataContacts(
@@ -84,9 +84,8 @@ class DataContacts {
   factory DataContacts.fromJson(Map<String, dynamic> json) {
     return DataContacts(
         id: json['id'] ?? -1,
-        email: (json['email'] == null || json['email'] == "")
-            ? "No email"
-            : json['email'],
+        email:
+            (json['email'] == null || json['email'] == "") ? "" : json['email'],
         groupid: json['groupid'] ?? -1,
         contactId: json['contact_id'] ?? "",
         honor: json['honor'] ?? "",

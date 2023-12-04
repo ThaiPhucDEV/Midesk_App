@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import '../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../utils/app_string.dart';
 
@@ -74,7 +75,8 @@ class _ActionPriorityChangeState extends State<ActionPriorityChange> {
                       child: Row(
                         children: [
                           widget.status.isNotEmpty
-                              ? Text('${widget.status[index]}')
+                              ? Text(
+                                  '${ScreenNewTicket.titleStatus(widget.status[index])}')
                               : convert('${widget.priority[index]}'),
                           Container(
                             color: widget.color[index],
@@ -116,11 +118,11 @@ class _ActionPriorityChangeState extends State<ActionPriorityChange> {
 
   Widget item({required String value}) {
     return Container(
-      child: Text(
-        value.toString(),
-        style: TextStyle(color: Colors.black),
-      ),
       padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 3.0),
+      child: Text(
+        ScreenNewTicket.titlePriority(value),
+        style: const TextStyle(color: Colors.black),
+      ),
     );
   }
 }
