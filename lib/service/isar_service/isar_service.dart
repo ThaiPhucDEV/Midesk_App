@@ -1,20 +1,12 @@
 import 'dart:developer';
-
 import 'package:flutter/foundation.dart';
 import 'package:isar/isar.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/home/ticket/ticket/tickets.dart';
-import 'package:midesk/model/user/User.dart';
-// import 'package:midesk/model/home/ticket/ticket/tags.dart';
 import 'package:path_provider/path_provider.dart';
-
 import '../../model/chat/MessageDetail.dart';
-import '../../model/home/contacts/contact.dart';
 import '../../model/home/ticket/ticket/tags.dart';
 import '../../model/home/ticket/ticket/ticket_model.dart';
-import '../../utils/app_string.dart';
-
-// import '../../model/home/ticket/ticket/category.dart';
 
 class IsarService<T> {
   // case1
@@ -247,7 +239,7 @@ class IsarService<T> {
   Future saveAllChatMessage2({required ChatMessage data}) async {
     await openDB().then((value) async {
       value.writeTxnSync(() => value.chatMessages.putSync(data));
-      IsarService().checkTime();
+      // IsarService().checkTime();
       print('DATA DUOC SAVE ==>' + data.toString());
     });
   }

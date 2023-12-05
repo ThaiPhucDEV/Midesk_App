@@ -121,6 +121,7 @@ class TicketScreenState extends State<TicketScreen> {
       return curr.status == StateStatus.success;
     }, builder: (context, state) {
       return Scaffold(
+      backgroundColor: kWhiteColor,
         appBar: AppBar(
           elevation: 0,
           centerTitle: true,
@@ -677,9 +678,9 @@ class TicketScreenState extends State<TicketScreen> {
                                                                   textSmall,
                                                               fontWeight:
                                                                   FontWeight
-                                                                      .bold))),
-                                            ],
-                                          ),
+                                                                      .bold))) 
+                                            ] 
+                                          ) 
                                         ),
                                         GestureDetector(
                                             onTap: () {
@@ -693,8 +694,8 @@ class TicketScreenState extends State<TicketScreen> {
                                                 Icons.highlight_remove_outlined,
                                                 color: Colors.grey,
                                                 size: 22.0))
-                                      ],
-                                    ),
+                                      ] 
+                                    ) 
                                   )
                                 : Flexible(
                                     child: Visibility(
@@ -705,14 +706,14 @@ class TicketScreenState extends State<TicketScreen> {
                                             child: SizedBox(),
                                           ),
                                           Expanded(child: SizedBox())
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                          ],
-                        ),
-                      ],
-                    ),
+                                        ]
+                                      )
+                                    )
+                                  )
+                          ]
+                        )
+                      ]
+                    )
                   ),
                   Expanded(
                     child: RefreshIndicator(

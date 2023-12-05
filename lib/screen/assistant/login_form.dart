@@ -157,8 +157,10 @@ class LoginFormState extends State<LoginForm> {
       print('DEBUG TOGGLE: from listener: ${state.runtimeType}');
       if (state is LoginFailure) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(AppString.textLoginFailed),
+          SnackBar(
+            content: Text(
+                "${translation(context).login} ${translation(context).fail}"
+                    .toUpperCase()),
             backgroundColor: Colors.red,
           ),
         );
@@ -366,7 +368,7 @@ class LoginFormState extends State<LoginForm> {
                           }
                         },
                       ),
-                      const Text("Use custom domain"),
+                      Text(translation(context).customDomain),
                     ],
                   )
                   // BlocBuilder<LoginBloc, LoginState>(

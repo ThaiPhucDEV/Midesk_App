@@ -31,13 +31,10 @@ class _ScreenInboxState extends State<ScreenInbox> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: BlocBuilder<ChatCubit, ChatState>(
-        builder: (context, state) {
+        backgroundColor: Colors.white,
+        body: BlocBuilder<ChatCubit, ChatState>(builder: (context, state) {
           return Container(child: buildSuccess(state, index: 0));
-        },
-      ),
-    );
+        }));
   }
 
   @override
@@ -52,7 +49,7 @@ class _ScreenInboxState extends State<ScreenInbox> {
     // _cubit.fetchChats(index: 0, first: false);
   }
 
-  buildSuccess(ChatState state, {int? index = -1}) {
+  Widget buildSuccess(ChatState state, {int? index = -1}) {
     return RefreshIndicator(
       onRefresh: () async {
         _cubit.fetchChats(index: 0, first: true);
@@ -76,8 +73,8 @@ class _ScreenInboxState extends State<ScreenInbox> {
                         )
                       : Text(
                           translation(context).noChatLoad,
-                          style:
-                              TextStyle(fontSize: 14.0, color: Colors.black54),
+                          style: const TextStyle(
+                              fontSize: 14.0, color: Colors.black54),
                         )),
             );
           }

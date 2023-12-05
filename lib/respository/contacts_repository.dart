@@ -195,6 +195,15 @@ class ContactsRepo {
     }
   }
 
+  Future sendSMS(BranchSMS branch, TypeSend typeSend, String name,
+      String number, String content, String idContact) async {
+    try {
+      await api.sendSMS(branch, typeSend, name, number, content, idContact);
+    } on TimeOutException {
+      return Future.error("Failed");
+    }
+  }
+
   Future<MainSMS> getBranchSMS() async {
     try {
       var data = await api.getBranchSMS();
@@ -205,10 +214,11 @@ class ContactsRepo {
     }
   }
 
-  Future<MainSMS> getOaZNS() async {
+  Future<List<FieldsOA>> getOaZNS() async {
     try {
       var data = await api.getOaZNS();
-      var main = MainSMS.fromJson(data['data']);
+      var main =
+          (data['data'] as List).map((e) => FieldsOA.fromJson(e)).toList();
       return main;
     } on TimeOutException {
       return Future.error(AppString.textInternetFail);

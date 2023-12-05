@@ -55,8 +55,8 @@ class AuthenticationBloc
   void loggedOut(
       AuthenticationLoggedOut event, Emitter<AuthenticationState> emit) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    // SharedPreferences prefsMode = await PreferenceUtils.init();
 
+    await removeKeys();
     if (!(MifoneService.instance
             .getStateRegistered()
             .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
@@ -75,24 +75,25 @@ class AuthenticationBloc
       prefs.remove("profile");
       prefs.remove("key-sip");
     }
-    removeKeys();
     emit(state.copyWith(page: AuthenticationPage.login));
   }
 
-  void removeKeys() async {
-    SharedPreferences pref = await SharedPreferences.getInstance();
-    pref.remove('RegisterFailed');
-    pref.remove('isTurnOn');
-    pref.remove('titleTicketPin');
-    pref.remove('idTicketPin');
-    pref.remove('ticketId');
-    pref.remove('showPin');
-    pref.remove('deleteTicket');
-    pref.remove('page0');
-    pref.remove('page1');
-    pref.remove('page2');
-    pref.remove('page3');
-    pref.remove('customDomain');
+  Future<void> removeKeys() async {
+    await SharedPreferences.getInstance().then((prefs) {
+      prefs.remove('customDomain');
+      prefs.remove("profile");
+      prefs.remove('RegisterFailed');
+      prefs.remove('isTurnOn');
+      prefs.remove('titleTicketPin');
+      prefs.remove('idTicketPin');
+      prefs.remove('ticketId');
+      prefs.remove('showPin');
+      prefs.remove('deleteTicket');
+      prefs.remove('page0');
+      prefs.remove('page1');
+      prefs.remove('page2');
+      prefs.remove('page3');
+    });
   }
 
   void saveToken(

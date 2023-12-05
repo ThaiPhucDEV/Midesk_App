@@ -42,7 +42,6 @@ class UserRepository {
     } else {
       mainUrl = AppEnvironment().getApiURL();
     }
-
     var loginUrl = '${mainUrl}v3/auth/login';
     locator<DioHttpProvider>().setBaseUrl(mainUrl);
     PreferenceUtils.setString("customDomain", mainUrl);

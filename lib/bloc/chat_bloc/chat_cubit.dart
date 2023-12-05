@@ -180,7 +180,9 @@ class ChatCubit extends Cubit<ChatState> {
     emit(state.copyWith(page: 1));
     if (index == 0) {
       if (state.firstInbox == false) {
-        ChatRepository().fetchChat(page: page, index: 0).then((response) async {
+        await ChatRepository()
+            .fetchChat(page: page, index: 0)
+            .then((response) async {
           response['data']['data'] != null
               ? (response['data']['data'] as List)
                   .map((e) => ChatMessage.fromRawJson(e))
@@ -374,7 +376,7 @@ class ChatCubit extends Cubit<ChatState> {
   void getChatsSolved(int page, int index) async {
     if (state.firstSolved == false) {
       emit(state.copyWith(status: StateStatus.loadingShadow));
-      ChatRepository()
+      await ChatRepository()
           .fetchChat(page: page, index: index)
           .then((response) async {
         response['data']['data'] != null
@@ -394,10 +396,10 @@ class ChatCubit extends Cubit<ChatState> {
         }
         emit(state.copyWith(
             status: StateStatus.loaded, canLoadmore: false, firstSolved: true));
-      });
-      await Future.delayed(Duration.zero, () {
-        IsarService().checkTime();
-        handleLogicSovled2(page, index);
+        await Future.delayed(Duration.zero, () {
+          IsarService().checkTime();
+          handleLogicSovled2(page, index);
+        });
       });
     } else if (state.firstSolved == true) {
       IsarService().checkTime();

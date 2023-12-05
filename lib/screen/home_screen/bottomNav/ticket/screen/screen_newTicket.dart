@@ -96,13 +96,9 @@ class ScreenNewTicket extends StatefulWidget {
                 locator<NavigationService>().navigatorKey.currentContext!)
             .open;
       case 'Pending':
-        return translation(
-                locator<NavigationService>().navigatorKey.currentContext!)
-            .pending;
+        return "Pending";
       case 'Solved':
-        return translation(
-                locator<NavigationService>().navigatorKey.currentContext!)
-            .solved;
+        return "Solved";
       default:
         return "-";
     }

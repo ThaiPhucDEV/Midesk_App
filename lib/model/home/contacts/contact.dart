@@ -240,20 +240,41 @@ class GetAllTag {
   }
 }
 
+class TypeSend {
+  final String name;
+  final String id;
+  TypeSend({this.name = '', this.id = ''});
+  const TypeSend.empty({this.name = '', this.id = ''});
+  factory TypeSend.fromJson(Map<String, dynamic> json) {
+    return TypeSend(id: json['id'] ?? "", name: json['name'] ?? "");
+  }
+}
+
 class MainSMS {
   final List<BranchSMS> branchs;
   final List<SMS> sms;
-  MainSMS({this.branchs = const [], this.sms = const []});
-  const MainSMS.empty({this.branchs = const [], this.sms = const []});
+  final List<TypeSend> typeSends;
+  MainSMS(
+      {this.branchs = const [],
+      this.sms = const [],
+      this.typeSends = const []});
+  const MainSMS.empty(
+      {this.branchs = const [],
+      this.sms = const [],
+      this.typeSends = const []});
   factory MainSMS.fromJson(Map<String, dynamic> json) {
     return MainSMS(
+        typeSends: (json['type_send'] as List)
+            .map((e) => TypeSend.fromJson(e))
+            .toList(),
         branchs:
             (json['brand'] as List).map((e) => BranchSMS.fromJson(e)).toList(),
         sms: (json['template'] as List).map((e) => SMS.fromJson(e)).toList());
   }
 
   @override
-  String toString() => 'MainSMS(branchs: $branchs, sms: $sms)';
+  String toString() =>
+      'MainSMS(branchs: $branchs, sms: $sms ,typeSend $typeSends)';
 }
 
 class BranchSMS {
@@ -272,25 +293,26 @@ class BranchSMS {
 
 class FieldsZNS extends Equatable {
   final String title;
-  final List<FieldData> fields;
+  final List<FieldData> listParams;
   final String content;
 
-  const FieldsZNS({this.title = '', this.fields = const [], this.content = ''});
+  const FieldsZNS(
+      {this.title = '', this.listParams = const [], this.content = ''});
 
   factory FieldsZNS.fromJson(Map<String, dynamic> json) {
     return FieldsZNS(
         content: json['content'] ?? "",
-        title: json['title'],
-        fields: (json['fields'] as List)
+        title: json['template_name'] ?? "",
+        listParams: (json['list_params'] as List)
             .map((e) => FieldData.fromJson(e))
             .toList());
   }
 
   @override
-  List<Object?> get props => [title, fields];
+  List<Object?> get props => [title, listParams];
 
   @override
-  String toString() => 'FieldsZNS(title: $title, fields: $fields)';
+  String toString() => 'FieldsZNS(title: $title, fields: $listParams)';
 }
 
 class FieldsOA extends Equatable {
@@ -301,8 +323,8 @@ class FieldsOA extends Equatable {
   const FieldsOA.empty({this.key = const [], this.title = ''});
   factory FieldsOA.fromJson(Map<String, dynamic> json) {
     return FieldsOA(
-      key: (json['dataOA'] as List).map((e) => FieldsZNS.fromJson(e)).toList(),
-      title: json['title'] ?? "",
+      key: (json['detail'] as List).map((e) => FieldsZNS.fromJson(e)).toList(),
+      title: json['oa_name'] ?? "",
     );
   }
 
@@ -315,22 +337,21 @@ class FieldsOA extends Equatable {
 }
 
 class FieldData extends Equatable {
-  String label;
   String hint;
   TextEditingController controllerText = TextEditingController();
-  FieldData({required this.label, required this.hint}) {
+  FieldData({required this.hint}) {
     this.controllerText.text = '';
     // this.controllerText.text = label;
   }
   factory FieldData.fromJson(Map<String, dynamic> json) {
-    return FieldData(hint: json['hint'], label: json['label']);
+    return FieldData(hint: json['name'] ?? "");
   }
 
   @override
   // TODO: implement props
-  List<Object?> get props => [label, hint];
+  List<Object?> get props => [hint];
 
   @override
   String toString() =>
-      'FieldData(label: $label, hint: $hint , controller ${controllerText.text})';
+      'FieldData(  hint: $hint , controller ${controllerText.text})';
 }

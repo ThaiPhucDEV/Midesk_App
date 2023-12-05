@@ -23,35 +23,62 @@ class ContactsCubit extends Cubit<ContactsState> {
     emit(state.copyWith(relationships: data, status: StateContact.success));
   }
 
+  void selectTypeSend(TypeSend data) {
+    emit(state.copyWith(typeSend: data, status: StateContact.success));
+  }
+
+/*
+  BranchSMS branch,
+  TypeSend typeSend,
+  String name,
+  dynamic number,
+  dynamic content,
+  dynamic idContact,
+*/
+  void sendSMS(String content) async {
+    await contactsRepo
+        .sendSMS(state.branch, state.typeSend, state.phoneNumber,
+            state.contact.fullname, content, state.contact.id.toString())
+        .then((value) {
+      emit(state.copyWith(
+          status: StateContact.actionSuccess, message: 'Successfully'));
+    }).onError((error, stackTrace) {
+      emit(state.copyWith(
+          status: StateContact.actionFailure, message: 'Failed'));
+    });
+  }
+
   void getApiDropdown() async {
-    List<FieldsOA> dataInput = [];
-    Map<String, dynamic> drops = {
-      "data": {
-        "data": [oa1, oa2, oa3]
-      }
-    };
+    emit(state.copyWith(
+      status: StateContact.loading,
+    ));
     await contactsRepo.getBranchSMS().then((value) {
       emit(state.copyWith(mainSms: value));
       emit(state.copyWith(
-          mainSms: value,
-          branchSMS: state.mainSms.branchs,
-          branch: state.mainSms.branchs.first,
-          datas: state.mainSms.sms,
-          sms: state.mainSms.sms.first));
+        mainSms: value,
+        branchSMS: state.mainSms.branchs,
+        branch: state.mainSms.branchs.first,
+        datas: state.mainSms.sms,
+        typeSend: state.mainSms.typeSends.firstOrNull,
+        status: StateContact.success,
+        // sms: state.mainSms.sms.first
+      ));
     });
     // List<SMS> sms =
     //     (ds['template'] as List).map((e) => SMS.fromJson(e)).toList();
-    dataInput = (drops['data']['data'] as List)
-        .map((e) => FieldsOA.fromJson(e))
-        .toList();
-    emit(state.copyWith(
-        status: StateContact.success,
-        listFieldOA: dataInput,
-        // dataa: aa.first,
-        datas: state.mainSms.sms));
-    Future.delayed(const Duration(seconds: 1), () {
+    // dataInput = (drops['data']['data'] as List)
+    //     .map((e) => FieldsOA.fromJson(e))
+    //     .toList();
+    await contactsRepo.getOaZNS().then((value) {
       emit(state.copyWith(
-          status: StateContact.success, fieldOA: state.listFieldOA.first));
+          status: StateContact.success,
+          listFieldOA: value,
+          // dataa: aa.first,
+          datas: state.mainSms.sms));
+      Future.delayed(const Duration(seconds: 1), () {
+        emit(state.copyWith(
+            status: StateContact.success, fieldOA: state.listFieldOA.first));
+      });
     });
   }
 
@@ -63,7 +90,7 @@ class ContactsCubit extends Cubit<ContactsState> {
     emit(state.copyWith(
         fieldsZNS: data,
         status: StateContact.success,
-        fields: data.fields,
+        fields: data.listParams,
         content: data.content));
   }
 
@@ -576,7 +603,8 @@ class ContactsCubit extends Cubit<ContactsState> {
         initCompany: state.contact.getCustomer, status: StateContact.success));
   }
 
-  initDataTextField(TextEditingController data1, TextEditingController data2) {
+  void initDataTextField(
+      TextEditingController data1, TextEditingController data2) {
     data1.text = state.phoneNumber;
     data2.text = state.contact.fullname;
   }

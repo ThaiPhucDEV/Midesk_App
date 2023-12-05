@@ -13,7 +13,7 @@ class PreferenceUtils {
     domain = getString('customDomain') ?? "";
     locator<DioHttpProvider>().setBaseUrl(domain);
 
-    print("fuck you $domain ");
+    print("Your $domain ");
   }
 
   static String domain = '';

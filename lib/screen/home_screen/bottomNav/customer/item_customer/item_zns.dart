@@ -128,6 +128,7 @@ class _ItemZNSState extends State<ItemZNS> {
                                               fontWeight: FontWeight.bold))),
                                   DropdownButtonHideUnderline(
                                       child: DropdownButton2<FieldsZNS>(
+                                          scrollbarAlwaysShow: true,
                                           icon: const Icon(
                                               Icons.keyboard_arrow_down),
                                           dropdownDecoration:
