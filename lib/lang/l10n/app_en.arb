@@ -157,6 +157,7 @@
     "login": "LOGIN",
     "members": "members",
     "customDomain": "Use custom domain",
+    "existsPhone": "This phone already exists, Please try again! ",
     "jan": "Jan",
     "feb": "Feb",
     "mar": "Mar",

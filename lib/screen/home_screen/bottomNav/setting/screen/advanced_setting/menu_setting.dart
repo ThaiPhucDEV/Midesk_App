@@ -324,12 +324,12 @@ class _SettingsScreenDetailState extends State<SettingsScreenDetail> {
                 LottieBuilder.asset(
                   'assets/lottie/checked.json',
                   animate: true,
-                  width: 40.0,
-                  height: 40.0,
+                  width: 30.0,
+                  height: 30.0,
                 ),
                 Text(data)
               ])
             : Container(
-                height: 40.0, alignment: Alignment.center, child: Text(data))));
+                height: 30.0, alignment: Alignment.center, child: Text(data))));
   }
 }

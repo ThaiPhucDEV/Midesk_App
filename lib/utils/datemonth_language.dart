@@ -6,7 +6,7 @@ import 'date_common.dart';
 
 // ignore: camel_case_types
 class DateMonthLanguage {
-  static getTitle(String data) {
+  static String getTitle(String data) {
     BuildContext context =
         locator<NavigationService>().navigatorKey.currentContext!;
     var trans = translation(context);

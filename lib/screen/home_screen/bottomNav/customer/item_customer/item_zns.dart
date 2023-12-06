@@ -106,7 +106,11 @@ class _ItemZNSState extends State<ItemZNS> {
                                           items: state.listFieldOA.map((items) {
                                             return DropdownMenuItem<FieldsOA>(
                                                 value: items,
-                                                child: Text(items.title));
+                                                child: Text(
+                                                  items.title,
+                                                  style:
+                                                      TextStyle(fontSize: 12),
+                                                ));
                                           }).toList(),
                                           onChanged: (newValue) {
                                             cubit.selectFieldOA(newValue!);
@@ -148,7 +152,13 @@ class _ItemZNSState extends State<ItemZNS> {
                                           isExpanded: true,
                                           items: state.fieldOA.key.map((e) {
                                             return DropdownMenuItem<FieldsZNS>(
-                                                value: e, child: Text(e.title));
+                                                value: e,
+                                                child: Text(
+                                                  e.title,
+                                                  overflow: TextOverflow.clip,
+                                                  style:
+                                                      TextStyle(fontSize: 12),
+                                                ));
                                           }).toList(),
                                           hint: Text(translation(context)
                                               .templateMess),

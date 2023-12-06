@@ -169,6 +169,7 @@ class ContactAPI {
       print('this is data from updatePhoneEmail ' + rs.toString());
       return rs;
     } catch (e) {
+      print("this is BUG" + e.toString());
       print(e.toString());
       return Future.error(e);
     }

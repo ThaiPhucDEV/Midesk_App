@@ -157,6 +157,7 @@
     "login": "Đăng nhập",
     "members": "Thành viên",
     "customDomain": "Tùy chỉnh tên miền",
+    "existsPhone": "Số điện thoại này đã tồn tại,Vui lòng thử lại! ",
     "jan": "Th.Một",
     "feb": "Th.Hai",
     "mar": "Th.Ba",
@@ -191,7 +192,7 @@
     "emptyUsername": "Vui lòng nhập tài khoản!",
     "emptyPassword": "Vui lòng nhập mật khẩu",
     "markSuccess": "Đánh dấu thành công",
-    "notifiLanguage": "Bạn đang dùng ngôn ngữ {language}, vui lòng chọn lại!",
+    "notifiLanguage": "Bạn đang dùng ngôn ngữ {language},vui lòng chọn lại!",
     "@notifiLanguage": {
         "description": "A message with a single parameter",
         "placeholders": {
