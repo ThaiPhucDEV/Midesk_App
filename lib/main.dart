@@ -45,7 +45,6 @@ import 'bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'lang/l10n/language_constant.dart';
 import 'libs/dart_sip/src/mifone_helper.dart';
 import 'model/home/contacts/contact.dart';
-import 'network/rest_api.dart';
 import 'screen/chat/chat_screen.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
@@ -58,7 +57,8 @@ String locateCurrent = '';
 Future main() async {
   debugPaintSizeEnabled = false;
   WidgetsFlutterBinding.ensureInitialized();
-  NavigationService().setupLocator();
+  // await SingletonService().
+  await SingletonService().setupLocator();
   await PreferenceUtils.init();
   await dotenv.load(fileName: ".env");
   Bloc.observer = MyBlocObserver();

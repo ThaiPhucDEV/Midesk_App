@@ -26,6 +26,8 @@ import '../../../../accessories/size/scale_size.dart';
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../components/text_customize.dart';
 import '../../../../libs/auths/authorize.dart';
+import '../../../../network/api_provider/dart_test.dart';
+import '../../../../service/service_location.dart';
 import '../../../../utils/app_env.dart';
 import '../../../navigation/router.dart';
 import 'component/shimmer.dart';
@@ -41,7 +43,7 @@ class TicketScreen extends StatefulWidget {
 class TicketScreenState extends State<TicketScreen> {
   final authorize = Authorize();
   late TicketsCubit _cubit;
-  var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
+  // var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   var authPermission = Authorize();
   List<String> listTimePicker = ["Today", "1 week", "1 month"];
   String titleTicketPrefe = '';
@@ -64,12 +66,13 @@ class TicketScreenState extends State<TicketScreen> {
   @override
   void initState() {
     super.initState();
-    var data = User.fromJson(userMap);
+    var data = locator.get<UserLocator>().getUser();
     var id = data.data_user.agent_id;
-    authPermission.init(userMap);
+    authPermission.init(locator.get<UserLocator>().getUserMap());
     _cubit = BlocProvider.of<TicketsCubit>(context);
-    authorize.init(userMap);
+    authorize.init(locator.get<UserLocator>().getUserMap());
     _cubit.initData(id);
+    print('data2 ${locator.get<UserLocator>().getUser()}');
     _cubit.hideTime(false);
     _cubit.initSocket();
 
@@ -98,8 +101,7 @@ class TicketScreenState extends State<TicketScreen> {
     if (mounted) {
       if (widget.scrollController!.position.pixels ==
           widget.scrollController!.position.maxScrollExtent) {
-        var data = User.fromJson(userMap);
-        var id = data.data_user.agent_id;
+        var data = locator.get<UserLocator>().getUser();
         _cubit.loadmoreTicket(
             assignAgents: idAssigneeSelected,
             time: _valueTime,
@@ -115,7 +117,7 @@ class TicketScreenState extends State<TicketScreen> {
   @override
   Widget build(BuildContext context) {
     showPin = PreferenceUtils.getBool('showPin') ?? false;
-    var data = User.fromJson(userMap);
+    var data = locator.get<UserLocator>().getUser();
     var id = data.data_user.agent_id;
     return BlocBuilder<TicketsCubit, TicketsState>(buildWhen: (prev, curr) {
       return curr.status == StateStatus.success;
@@ -158,6 +160,7 @@ class TicketScreenState extends State<TicketScreen> {
                     _cubit.changeTicketFilter(
                         filters: TicketsCubit.valueFilterSelected,
                         id: id,
+                        userMap: locator.get<UserLocator>().getUser(),
                         time: _valueTime,
                         status: _valuestatus,
                         assigneeId: idAssigneeSelected,
@@ -261,15 +264,14 @@ class TicketScreenState extends State<TicketScreen> {
       return ItemDropDown(
         value: state.filter,
         value2: state.dataTotal,
-        onChangeCallback: () {
-          var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
-          var user = User.fromJson(userMap);
-          var id = user.data_user.agent_id;
+        onChangeCallback: () { 
+         
           clearFilterTime();
           resetFilter();
           BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
               filters: TicketsCubit.valueFilterSelected,
-              id: id,
+              id: locator.get<UserLocator>().getId(),
+              userMap: locator.get<UserLocator>().getUser(),
               time: _valueTime,
               refresh: true,
               status: _valuestatus,
@@ -286,16 +288,15 @@ class TicketScreenState extends State<TicketScreen> {
       return ItemDropDown(
           value: state.filter,
           value2: state.dataTotal,
-          onChangeCallback: () {
-            var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
-            var user = User.fromJson(userMap);
-            var id = user.data_user.agent_id;
+          onChangeCallback: () { 
+            
             clearFilterTime();
             resetFilter();
             BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
                 filters: TicketsCubit.valueFilterSelected,
-                id: id,
+                id: locator.get<UserLocator>().getId(),
                 time: _valueTime,
+                userMap: locator.get<UserLocator>().getUser(),
                 status: _valuestatus,
                 assigneeId: idAssigneeSelected,
                 departmentId: (_valueDepartmentSelected != null)
@@ -329,10 +330,7 @@ class TicketScreenState extends State<TicketScreen> {
   Widget buildCountAction(String nameCount, String? pathSvg, int count,
       int index, bool isSelected) {
     return GestureDetector(
-        onTap: () {
-          var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
-          var user = User.fromJson(userMap);
-          var id = user.data_user.agent_id;
+        onTap: () { 
           TicketsFilter filters;
           switch (index) {
             case 1:
@@ -358,8 +356,9 @@ class TicketScreenState extends State<TicketScreen> {
               refresh: true,
               filters: filters,
               time: _valueTime,
+              userMap: locator.get<UserLocator>().getUser(),
               status: _valuestatus,
-              id: id,
+              id: locator.get<UserLocator>().getId(),
               assigneeId: idAssigneeSelected,
               departmentId: (_valueDepartmentSelected != null)
                   ? _valueDepartmentSelected['team_id'].toString()
@@ -413,9 +412,7 @@ class TicketScreenState extends State<TicketScreen> {
             ]));
   }
 
-  buildBody() {
-    var data = User.fromJson(userMap);
-    var id = data.data_user.agent_id;
+  buildBody() { 
     return Column(
       children: [
         Expanded(
@@ -528,14 +525,10 @@ class TicketScreenState extends State<TicketScreen> {
                                                             newValue.toString();
                                                         _cubit.time =
                                                             _valueTime;
-                                                        var data =
-                                                            User.fromJson(
-                                                                userMap);
-                                                        var id = data
-                                                            .data_user.agent_id;
+
                                                         _cubit.fetchTickets(
                                                             refresh: true,
-                                                            id: id,
+                                                            id: locator.get<UserLocator>().getId(),
                                                             assigneeId:
                                                                 idAssigneeSelected,
                                                             departmentId: (_valueDepartmentSelected !=
@@ -588,6 +581,10 @@ class TicketScreenState extends State<TicketScreen> {
                                                             _cubit.changeTicketFilter(
                                                                 assigneeId:
                                                                     idAssigneeSelected,
+                                                                userMap: locator
+                                                                    .get<
+                                                                        UserLocator>()
+                                                                    .getUser(),
                                                                 departmentId:
                                                                     (_valueDepartmentSelected !=
                                                                             null)
@@ -606,7 +603,7 @@ class TicketScreenState extends State<TicketScreen> {
                                                                 filters:
                                                                     TicketsCubit
                                                                         .valueFilterSelected,
-                                                                id: id);
+                                                                id: locator.get<UserLocator>().getId());
                                                           });
                                                         },
                                                         child: const Icon(
@@ -730,16 +727,14 @@ class TicketScreenState extends State<TicketScreen> {
                   Expanded(
                     child: RefreshIndicator(
                       onRefresh: () async {
-                        var userMap =
-                            jsonDecode(PreferenceUtils.getString('profile')!);
-                        var user = User.fromJson(userMap);
-                        var id = user.data_user.agent_id;
+                    
                         clearFilterTime();
                         _cubit
                             .changeTicketFilter(
                                 refresh: true,
                                 filters: TicketsCubit.valueFilterSelected,
-                                id: id,
+                                userMap: locator.get<UserLocator>().getUser(),
+                                id: locator.get<UserLocator>().getId(),
                                 time: _valueTime,
                                 status: _valuestatus,
                                 assigneeId: idAssigneeSelected,
@@ -1597,11 +1592,14 @@ class TicketScreenState extends State<TicketScreen> {
                                     child: _button(
                                         text: translation(context).cancel,
                                         onpressed: () {
-                                          var data = User.fromJson(userMap);
-                                          var id = data.data_user.agent_id;
                                           _cubit.changeTicketFilter(
                                               refresh: false,
-                                              id: id,
+                                              userMap: locator
+                                                  .get<UserLocator>()
+                                                  .getUser(),
+                                              id: locator
+                                                  .get<UserLocator>()
+                                                  .getId(),
                                               time: _valueTime,
                                               filters:
                                                   TicketsFilter.yourUnresolved);

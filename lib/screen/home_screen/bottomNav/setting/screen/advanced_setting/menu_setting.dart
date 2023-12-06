@@ -128,12 +128,12 @@ class _SettingsScreenDetailState extends State<SettingsScreenDetail> {
     return SettingsList(sections: [
       SettingsSection(
           title: translation(context).settings,
-          titlePadding: EdgeInsets.only(top: 10, left: 10),
+          titlePadding: const EdgeInsets.only(top: 10, left: 10),
           tiles: [
             SettingsTile(
                 title: translation(context).language,
                 subtitle: language,
-                leading: Icon(FontAwesomeIcons.language),
+                leading: const Icon(FontAwesomeIcons.language),
                 onPressed: (context) {
                   // Navigator.push(
                   //   context,
@@ -279,11 +279,9 @@ class _SettingsScreenDetailState extends State<SettingsScreenDetail> {
       required int trailing}) {
     return InkWell(
         onTap: () => onTap(),
-        child: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: ListTile(
-                trailing: trailingWidget(trailing),
-                title: Row(children: [Text(country)]))));
+        child: ListTile(
+            trailing: trailingWidget(trailing),
+            title: Row(children: [Text(country)])));
   }
 
   Widget trailingWidget(int index) {
@@ -302,17 +300,18 @@ class _SettingsScreenDetailState extends State<SettingsScreenDetail> {
     if (index != languageIndex) {
       setState(() {
         languageIndex = index;
-        showSnackBar(
-            translation(context).notifiChangeLanguage(language), kThemeApp);
+        snackBarWidget(
+            data: translation(context).notifiChangeLanguage(language),
+            color: kThemeApp);
       });
       changeLanguage(context, selectedCountry);
     } else {
-      showSnackBar(
-          translation(context).notifiLanguage(language), Colors.redAccent);
+      snackBarWidget(data: translation(context).notifiLanguage(language));
     }
   }
 
-  showSnackBar(String data, Color color) {
+  ScaffoldFeatureController<SnackBar, SnackBarClosedReason> snackBarWidget(
+      {required String data, Color color = Colors.redAccent}) {
     return ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         backgroundColor: color,
         // padding: EdgeInsets.all(4.0),
@@ -327,9 +326,11 @@ class _SettingsScreenDetailState extends State<SettingsScreenDetail> {
                   width: 30.0,
                   height: 30.0,
                 ),
-                Text(data)
+                Flexible(
+                    child: Text(data, style: const TextStyle(fontSize: 12.0)))
               ])
             : Container(
-                height: 30.0, alignment: Alignment.center, child: Text(data))));
+                alignment: Alignment.center,
+                child: Text(data, style: const TextStyle(fontSize: 12.0)))));
   }
 }

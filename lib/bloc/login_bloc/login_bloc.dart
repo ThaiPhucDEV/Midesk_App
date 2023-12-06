@@ -56,7 +56,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     try {
       String? key = event.key;
       if (key != null) {
-        print('DEBUGAUTHENKEY: $key');
+        print('DEBUGAUTHENKEY1: $key');
         bool isAuthenticateSuccess = await authenticateCustomDomain(key);
         print('DEBUGAUTHENKEY: isSuccess: $isAuthenticateSuccess');
         if (!isAuthenticateSuccess) {
@@ -69,6 +69,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
           .login(event.username, event.password)
           .then((value) async {
         emit(LoginSuccess(token: value));
+        print('DEBUGAUTHENKEY12: $key');
 
         await LabelSerivce().deleteFile();
         await TagService().deleteFile();

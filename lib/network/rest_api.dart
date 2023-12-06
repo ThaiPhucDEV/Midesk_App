@@ -16,7 +16,6 @@ class DioHttpProvider {
   String url = '';
   String? token;
   Dio? dio;
-  final NavigationService navigationService = locator<NavigationService>();
 
   void setBaseUrl(String vla) {
     dio?.options.baseUrl = vla;

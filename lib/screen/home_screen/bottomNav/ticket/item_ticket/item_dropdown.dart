@@ -6,14 +6,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
-import '../../../../../main.dart';
-import '../../../../../model/user/User.dart';
 import '../../../../../utils/preference_utils.dart';
 
 // GlobalKey ticketDropdownKey = GlobalKey();
 
 class ItemDropDown extends StatefulWidget {
-  ItemDropDown(
+  const ItemDropDown(
       {Key? key,
       required this.value,
       required this.value2,
@@ -29,6 +27,7 @@ class ItemDropDown extends StatefulWidget {
 
 class _ItemDropDownState extends State<ItemDropDown> {
   var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
+  bool size = false;
   late TicketsCubit cubit;
   @override
   void initState() {
@@ -37,12 +36,9 @@ class _ItemDropDownState extends State<ItemDropDown> {
     super.initState();
   }
 
-  bool? size;
   @override
   Widget build(BuildContext context) {
     size = MediaQuery.of(context).size.width <= 385 ? true : false;
-    var user = User.fromJson(userMap);
-    var id = user.data_user.agent_id;
     var valuess = widget.value2.map((e) => e).toList();
 
     return BlocBuilder<TicketsCubit, TicketsState>(
@@ -84,7 +80,7 @@ class _ItemDropDownState extends State<ItemDropDown> {
                                     getFilterName(TicketsFilter.values[i].name),
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
-                                        fontSize: size ?? false ? 12.0 : 16.0,
+                                        fontSize: size ? 12.0 : 16.0,
                                         fontWeight: FontWeight.w500,
                                         color: kWhiteColor)),
                                 valuess.isEmpty
@@ -92,8 +88,7 @@ class _ItemDropDownState extends State<ItemDropDown> {
                                     //number ticket
                                     : Text("\t${valuess[i].values}",
                                         style: TextStyle(
-                                            fontSize:
-                                                size ?? false ? 10.0 : 12.0,
+                                            fontSize: size ? 10.0 : 12.0,
                                             fontWeight: FontWeight.w500,
                                             color: kWhiteColor)),
                               ]))

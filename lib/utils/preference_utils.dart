@@ -33,7 +33,7 @@ class PreferenceUtils {
 
   static setStringDomain(String value) async {
     if (value != "https://api-dev2021.midesk.vn/api/") {
-      domain = value + "/" + "api/";
+      domain = "$value/api/";
       locator<DioHttpProvider>().setBaseUrl(domain);
       await _preps!.setString('customDomain', domain);
     } else if (value == "https://api-dev2021.midesk.vn/api/") {

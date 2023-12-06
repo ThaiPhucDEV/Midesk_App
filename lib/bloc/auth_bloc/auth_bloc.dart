@@ -9,7 +9,9 @@ import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/auth_bloc/auth_state.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/service/mifone_service.dart';
+import 'package:midesk/service/service_location.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../network/rest_api.dart';
 import '../../utils/preference_utils.dart';
 
 class AuthenticationBloc
@@ -56,6 +58,7 @@ class AuthenticationBloc
       AuthenticationLoggedOut event, Emitter<AuthenticationState> emit) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
 
+    locator<DioHttpProvider>().setBaseUrl("");
     await removeKeys();
     if (!(MifoneService.instance
             .getStateRegistered()

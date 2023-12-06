@@ -11,12 +11,12 @@ import 'package:midesk/model/home/ticket/ticket/tickets.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:tiengviet/tiengviet.dart';
-
-import '../../../../lang/l10n/language_constant.dart';
 import '../../../../model/home/ticket/ticket/tags.dart';
 import '../../../../model/user/User.dart';
+import '../../../../network/api_provider/dart_test.dart';
 import '../../../../network/app_exception.dart';
 import '../../../../service/file_local_txt/read_write_tag.dart';
+import '../../../../service/service_location.dart';
 import '../../../../service/socket/socket_service_chat.dart';
 import '../../../../utils/preference_utils.dart';
 
@@ -27,8 +27,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   final TicketRepository repository;
   String? time;
   static TicketsFilter valueFilterSelected = TicketsFilter.yourUnresolved;
-  TicketsCubit(this.repository, this.socket) : super(TicketsState());
-  var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
+  TicketsCubit(this.repository, this.socket) : super(TicketsState()) {}
   int? idSelectedDepartment;
   int? idSelectedAgent;
   Future initLabelTag() async {
@@ -86,11 +85,9 @@ class TicketsCubit extends Cubit<TicketsState> {
     emit(state.copyWith(status: StateStatus.onRemoveAgent));
   }
 
+  var userMaps = jsonDecode(PreferenceUtils.getString('profile')!);
   bool socketEvent = false;
   initSocket() {
-    bool a = false;
-    var data = User.fromJson(userMap);
-    var idUser = data.data_user.agent_id;
     socket.connect();
     socket.listenMessages((p0) {});
     socket.listenMessageTicket(
@@ -142,6 +139,7 @@ class TicketsCubit extends Cubit<TicketsState> {
 
         await changeTicketFilter(
                 refresh: false,
+                userMap: locator.get<UserLocator>().getUser(),
                 filters: valueFilterSelected,
                 assigneeId: assigneeId,
                 departmentId: departmentId,
@@ -304,21 +302,6 @@ class TicketsCubit extends Cubit<TicketsState> {
     }
   }
 
-  getTicket() {
-    var data = User.fromJson(userMap);
-    var idUser = data.data_user.agent_id;
-    if (state.department != null) {
-      // khong chon department
-      final id = state.selectedDepartment;
-      getTicketByDepartmentCubit(id: id!);
-    } else {
-      // da chon department
-      final id = idUser;
-      final filter = state.filter;
-      fetchTickets(id: id, refresh: false, filter: filter);
-    }
-  }
-
   int unsolvedCount = 0;
   int solvedCount = 0;
   int unsolvedDepartment = 0;
@@ -382,7 +365,9 @@ class TicketsCubit extends Cubit<TicketsState> {
   Future initData(int id) async {
     // await getDataFromLocal();
     await changeTicketFilter(
-        assigneeId: id.toString(), filters: TicketsFilter.yourUnresolved);
+        userMap: locator.get<UserLocator>().getUser(),
+        assigneeId: id.toString(),
+        filters: TicketsFilter.yourUnresolved);
     await getTotalTicketcubit();
     await fetchDepartmentsCubit();
     await fetchIdFollow();
@@ -423,6 +408,7 @@ class TicketsCubit extends Cubit<TicketsState> {
       int? id,
       String? time,
       String? status,
+      required User userMap,
       String? requesterId,
       String? assigneeId,
       String? departmentId,
@@ -441,7 +427,7 @@ class TicketsCubit extends Cubit<TicketsState> {
       fetchTickets(
           refresh: refresh ?? false,
           filter: filters,
-          id: id,
+          id: locator.get<UserLocator>().getId(),
           time: time,
           status: status,
           assigneeId: assigneeId,
@@ -450,7 +436,7 @@ class TicketsCubit extends Cubit<TicketsState> {
           requesterId: requesterId);
       socketEvent = false;
     }
-    var data = User.fromJson(userMap);
+    var data = locator.get<UserLocator>().getUser();
     var idUser = data.data_user.agent_id;
     List<int> idAssignTeam = [];
     for (var i in data.departments) {
@@ -750,7 +736,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   }
 
   Future fetchIdFollow() async {
-    var data = User.fromJson(userMap);
+    var data = locator.get<UserLocator>().getUser();
     var idUser = data.data_user.agent_id;
     var result = await repository.fetchIdFollow(idUser);
     idFollows.clear();
