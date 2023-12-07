@@ -73,10 +73,11 @@ class _ActionPriorityChangeState extends State<ActionPriorityChange> {
                           horizontal: 20.0, vertical: 5.0),
                       padding: const EdgeInsets.all(10.0),
                       child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           widget.status.isNotEmpty
-                              ? Text(
-                                  '${ScreenNewTicket.titleStatus(widget.status[index])}')
+                              ? Text(ScreenNewTicket.titleStatus(
+                                  widget.status[index]))
                               : convert('${widget.priority[index]}'),
                           Container(
                             color: widget.color[index],
@@ -84,7 +85,6 @@ class _ActionPriorityChangeState extends State<ActionPriorityChange> {
                             width: 20.0,
                           )
                         ],
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       )),
                 );
               },

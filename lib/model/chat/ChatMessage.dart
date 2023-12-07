@@ -223,26 +223,6 @@ class ChatMessage {
     // IsarService().saveAllTags(tags);
     return chatMessage;
   }
-  Map<String, dynamic> toJson() {
-    return {
-      "id": id,
-      "groupid": groupid,
-      "name": name,
-      "message": message,
-      "datecreate": datecreate,
-      "phone": phone,
-      "seen": seen,
-      "tag": tags,
-      "type": type,
-      "email": email,
-      "channel": channel,
-      "id_channel": id_channel,
-      "id_page": id_page,
-      "id_key": id_key,
-      "avatar": avatar,
-      "assign_name": assign_name
-    };
-  }
 
   @override
   String toString() {

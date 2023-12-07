@@ -1,22 +1,16 @@
 import 'package:flutter/material.dart';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:midesk/accessories/size/scale_size.dart';
-import 'package:flutter/material.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/bloc/chat_bloc/chat_state.dart';
 import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
-import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/screen/chat/components/chat_card.dart';
 import 'package:midesk/screen/chat/views/chat/chat_page.dart';
-import 'package:midesk/screen/chat/views/widget/component/screenComment.dart';
-import 'package:midesk/service/service_location.dart';
-import 'package:midesk/theme/image.dart';
 
 import '../../../../../service/socket/socket_service_chat.dart';
 
@@ -32,13 +26,10 @@ class _ScreenCommentState extends State<ScreenComment> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: BlocBuilder<ChatCubit, ChatState>(
-        builder: (context, state) {
+        backgroundColor: Colors.white,
+        body: BlocBuilder<ChatCubit, ChatState>(builder: (context, state) {
           return Container(child: buildSuccess(state, index: 1));
-        },
-      ),
-    );
+        }));
   }
 
   @override
@@ -48,48 +39,47 @@ class _ScreenCommentState extends State<ScreenComment> {
     // _cubit.fetchChats(index: 1);
   }
 
-  buildSuccess(ChatState state, {int? index = -1}) {
+  Widget buildSuccess(ChatState state, {int? index = -1}) {
     return RefreshIndicator(
-      onRefresh: () async {
-        _cubit.fetchChats(index: 0);
-      },
-      child: ListView.builder(
-        padding: const EdgeInsets.only(top: 16.0),
-        shrinkWrap: true,
-        controller: widget.scrollController,
-        itemBuilder: (context, index) {
-          if (index == state.chats.length) {
-            return Container(
-              color: Colors.white,
-              child: Align(
-                  alignment: Alignment.center,
-                  child: (state.canLoadmore == true)
-                      ? Container(
-                          margin: const EdgeInsets.symmetric(vertical: 15.0),
-                          child: const CircularProgressIndicator(
-                            color: kThemeApp,
-                          ),
-                        )
-                      : Text(
-                          translation(context).noChatLoad,
-                          style:
-                              TextStyle(fontSize: 14.0, color: Colors.black54),
-                        )),
-            );
-          }
-          return Padding(
-            padding: const EdgeInsets.only(top: 0.0),
-            child: ChatCard(
-                chats: state.chats[index],
-                press: () {
-                  onTap(context, state, index);
-                  // onTap(state.chats[index]);
-                }),
-          );
+        onRefresh: () async {
+          _cubit.fetchChats(index: 1);
         },
-        itemCount: state.chats.length + 1,
-      ),
-    );
+        child: ListView.builder(
+          padding: const EdgeInsets.only(top: 16.0),
+          shrinkWrap: true,
+          controller: widget.scrollController,
+          itemBuilder: (context, index) {
+            if (index == state.chats.length) {
+              return Container(
+                color: Colors.white,
+                child: Align(
+                    alignment: Alignment.center,
+                    child: (state.canLoadmore == true)
+                        ? Container(
+                            margin: const EdgeInsets.symmetric(vertical: 15.0),
+                            child: const CircularProgressIndicator(
+                              color: kThemeApp,
+                            ),
+                          )
+                        : Text(
+                            translation(context).noChatLoad,
+                            style: TextStyle(
+                                fontSize: 14.0, color: Colors.black54),
+                          )),
+              );
+            }
+            return Padding(
+              padding: const EdgeInsets.only(top: 0.0),
+              child: ChatCard(
+                  chats: state.chats[index],
+                  press: () {
+                    onTap(context, state, index);
+                    // onTap(state.chats[index]);
+                  }),
+            );
+          },
+          itemCount: state.chats.length + 1,
+        ));
   }
 
   void onTap(BuildContext context, ChatState state, int index) {

@@ -6,6 +6,7 @@ import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/login_bloc/login_bloc.dart';
 import 'package:midesk/bloc/login_bloc/login_event.dart';
 import 'package:midesk/bloc/login_bloc/login_state.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/assistant/camera_qrcode.dart';
 import 'package:midesk/utils/preference_utils.dart';
@@ -22,12 +23,12 @@ class LoginForm extends StatefulWidget {
 
   @override
   // ignore: no_logic_in_create_state
-  State<LoginForm> createState() => _LoginFormState();
+  State<LoginForm> createState() => LoginFormState();
 }
 
-class _LoginFormState extends State<LoginForm> {
+class LoginFormState extends State<LoginForm> {
   // final UserRepository userRepository;
-  _LoginFormState(//this.userRepository
+  LoginFormState(//this.userRepository
       );
 
   bool isCustomDomain = false;
@@ -40,15 +41,13 @@ class _LoginFormState extends State<LoginForm> {
   final Passkeys = TextEditingController();
   final customDomainController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
-  final _userError = "Please enter your username!";
-  final _passError = "Please enter your password!";
   late bool? _isUserError = false;
   late bool? _isPassError = false;
 
   @override
   void initState() {
     super.initState();
-    customDomainController.text = "1000.def6ad9243ea3d2720fbbf076b492f2d";
+    customDomainController.text = "1000.def6ad9243ea7d2720fbbf076b492f25";
     _loadUserEmailPassword();
   }
 
@@ -158,8 +157,10 @@ class _LoginFormState extends State<LoginForm> {
       print('DEBUG TOGGLE: from listener: ${state.runtimeType}');
       if (state is LoginFailure) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(AppString.textLoginFailed),
+          SnackBar(
+            content: Text(
+                "${translation(context).login} ${translation(context).fail}"
+                    .toUpperCase()),
             backgroundColor: Colors.red,
           ),
         );
@@ -196,18 +197,18 @@ class _LoginFormState extends State<LoginForm> {
                       width: MediaQuery.of(context).size.width / 5,
                     ),
                   ),
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.fromLTRB(8.0, 20.0, 0, 0),
                     child: Text(
-                      AppString.textHello,
+                      translation(context).hello,
                       style:
                           TextStyle(fontSize: 40, fontWeight: FontWeight.bold),
                     ),
                   ),
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.fromLTRB(10.0, 10.0, 0, 20.0),
                     child: Text(
-                      AppString.textWelcomeMidesk,
+                      translation(context).welcome,
                       style: TextStyle(
                           fontSize: 30, fontWeight: FontWeight.normal),
                     ),
@@ -220,8 +221,10 @@ class _LoginFormState extends State<LoginForm> {
                       },
                       controller: Urtext,
                       decoration: InputDecoration(
-                        errorText: _isUserError! ? _userError : null,
-                        labelText: AppString.textUsername,
+                        errorText: _isUserError!
+                            ? translation(context).alertEmpty
+                            : null,
+                        labelText: translation(context).userName,
                       ),
                     ),
                   ),
@@ -244,8 +247,10 @@ class _LoginFormState extends State<LoginForm> {
                           controller: Passkeys,
                           obscureText: showpassword,
                           decoration: InputDecoration(
-                            errorText: _isPassError! ? _passError : null,
-                            labelText: AppString.textPassword,
+                            errorText: _isPassError!
+                                ? translation(context).alertEmpty
+                                : null,
+                            labelText: translation(context).password,
                           ),
                         ),
                         TextButton(
@@ -266,25 +271,25 @@ class _LoginFormState extends State<LoginForm> {
                   ),
 
                   /////////////AUTHEN FIELD
-                  // Visibility(
-                  //   visible: isCustomDomain,
-                  //   child: Padding(
-                  //     padding: const EdgeInsets.fromLTRB(10.0, 10.0, 10.0, 0),
-                  //     child: Stack(
-                  //       alignment: AlignmentDirectional.centerEnd,
-                  //       children: <Widget>[
-                  //         TextField(
-                  //           controller: customDomainController,
-                  //           decoration: const InputDecoration(
-                  //             labelText: "Key",
-                  //             hintText: "Key",
-                  //             // suffixIcon: Icon(Icons.key)
-                  //           ),
-                  //         ),
-                  //       ],
-                  //     ),
-                  //   ),
-                  // ),
+                  Visibility(
+                    visible: isCustomDomain,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(10.0, 10.0, 10.0, 0),
+                      child: Stack(
+                        alignment: AlignmentDirectional.centerEnd,
+                        children: <Widget>[
+                          TextField(
+                            controller: customDomainController,
+                            decoration: const InputDecoration(
+                              labelText: "Key",
+                              hintText: "Key",
+                              // suffixIcon: Icon(Icons.key)
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
 
                   Padding(
                     padding: const EdgeInsets.fromLTRB(10.0, 40.0, 10.0, 10.0),
@@ -316,7 +321,10 @@ class _LoginFormState extends State<LoginForm> {
                                 : ElevatedButton(
                                     style: raisedButtonStyle,
                                     onPressed: _onLoginButtonPressed,
-                                    child: const Text(AppString.btnLogin,
+                                    child: Text(
+                                        translation(context)
+                                            .login
+                                            .toUpperCase(),
                                         style: TextStyle(
                                             fontSize: 12.0,
                                             fontWeight: FontWeight.bold,
@@ -338,27 +346,31 @@ class _LoginFormState extends State<LoginForm> {
                               _handleRemeberme(value!);
                             },
                           ),
-                          const Text(AppString.checkboxRename)
+                          Text(translation(context).remember)
                         ],
                       ),
                     ],
                   ),
-                  // Row(
-                  //   crossAxisAlignment: CrossAxisAlignment.center,
-                  //   children: [
-                  //     Checkbox(
-                  //       checkColor: Colors.white,
-                  //       value: isCustomDomain,
-                  //       shape: const CircleBorder(),
-                  //       onChanged: (value) {
-                  //         setState(() {
-                  //           isCustomDomain = value!;
-                  //         });
-                  //       },
-                  //     ),
-                  //     const Text("Use custom domain"),
-                  //   ],
-                  // )
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Checkbox(
+                        checkColor: Colors.white,
+                        value: isCustomDomain,
+                        shape: const CircleBorder(),
+                        onChanged: (value) {
+                          if (value != null) {
+                            setState(() {
+                              isCustomDomain = value;
+                            });
+                            BlocProvider.of<LoginBloc>(context)
+                                .add(ToggleCustomDomainEvent(value));
+                          }
+                        },
+                      ),
+                      Text(translation(context).customDomain),
+                    ],
+                  )
                   // BlocBuilder<LoginBloc, LoginState>(
                   //   buildWhen: (prev, curr) {
                   //     return curr is ToggleCustomDomainState;
@@ -374,66 +386,60 @@ class _LoginFormState extends State<LoginForm> {
                   //         children: [
                   //           Checkbox(
                   //             checkColor: Colors.white,
-                  //             value: state.isCustomDomain,
+                  //             value: isCustomDomain,
                   //             shape: const CircleBorder(),
                   //             onChanged: (value) {
-                  //               BlocProvider.of<LoginBloc>(context)
-                  //                   .add(ToggleCustomDomainEvent(value!));
+                  //               setState(() {
+                  //                 isCustomDomain = !value;
+                  //               });
                   //             },
                   //           ),
                   //           const Text("Use custom domain"),
                   //         ],
                   //       );
                   //     }
-                  //     return Row(
-                  //       crossAxisAlignment: CrossAxisAlignment.center,
-                  //       children: [
-                  //         Checkbox(
-                  //           checkColor: Colors.white,
-                  //           value: false,
-                  //           shape: const CircleBorder(),
-                  //           onChanged: (value) {
-                  //             BlocProvider.of<LoginBloc>(context)
-                  //                 .add(ToggleCustomDomainEvent(value!));
-                  //           },
-                  //         ),
-                  //         const Text("Use custom domain"),
-                  //       ],
-                  //     );
+                  //     return Text('ss');
                   //   },
                   // ),
-                  const Padding(
-                    padding: EdgeInsets.all(8.0),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: Center(child: Text(AppString.textQrcode)),
-                    ),
-                  ),
-                  SizedBox(
-                      width: double.infinity,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Image.asset(
-                            unnamed,
-                            width: 30,
-                            height: 30,
-                          ),
-                          TextButton(
-                              onPressed: () {
-                                Navigator.push(
-                                    context,
-                                    CupertinoPageRoute(
-                                        builder: (context) => CameraQRCode()));
-                              },
-                              child: const Text(AppString.textLoginbyQR))
-                        ],
-                      )),
+                  // Padding(
+                  //   padding: EdgeInsets.all(8.0),
+                  //   child: SizedBox(
+                  //     width: double.infinity,
+                  //     child: Center(
+                  //         child: Text(
+                  //       translation(context).iHaveAccount,
+                  //     )),
+                  //   ),
+                  // ),
+                  // SizedBox(
+                  //     width: double.infinity,
+                  //     child: Row(
+                  //       mainAxisAlignment: MainAxisAlignment.center,
+                  //       children: [
+                  //         Image.asset(
+                  //           unnamed,
+                  //           width: 30,
+                  //           height: 30,
+                  //         ),
+                  //         TextButton(
+                  //             onPressed: () {
+                  //               Navigator.push(
+                  //                   context,
+                  //                   CupertinoPageRoute(
+                  //                       builder: (context) => CameraQRCode()));
+                  //             },
+                  //             child: Text(translation(context).loginByQR))
+                  //       ],
+                  //     )),
                 ],
               ),
             )),
-        bottomNavigationBar: const SizedBox(
-            height: 50, child: Center(child: Text(AppString.textPowerby))),
+        bottomNavigationBar: SizedBox(
+            height: 50,
+            child: Center(
+                child: Text(
+              translation(context).poweredBy,
+            ))),
       );
     }));
   }

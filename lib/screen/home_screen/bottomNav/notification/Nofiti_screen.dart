@@ -146,15 +146,15 @@ class _NotifiScreenState extends State<NotifiScreen> {
   _buildItem(BuildContext contextt, int data) {
     return BlocBuilder<NotificationCubit, NotificationState>(
       builder: (context, state) {
-        return Stack(children: [
-          RefreshIndicator(
-            onRefresh: () async {
-              cubit.fetchNotifications(id: data, refresh: true);
-            },
-            child: Container(
-              color: kWhiteColor,
-              child: state.notifications.isNotEmpty
-                  ? ListView.builder(
+        return RefreshIndicator(
+          onRefresh: () async {
+            cubit.fetchNotifications(id: data, refresh: true);
+          },
+          child: state.notifications.isNotEmpty
+              ? Container(
+                  color: kWhiteColor,
+                  child: ListView.builder(
+                      shrinkWrap: true,
                       controller: widget.controllerScroll,
                       padding: EdgeInsets.only(top: 5.0),
                       itemBuilder: (context, index) {
@@ -205,11 +205,10 @@ class _NotifiScreenState extends State<NotifiScreen> {
                                   "Unknown"),
                         );
                       },
-                      itemCount: state.notifications.length + 1)
-                  : EmptyData(),
-            ),
-          ),
-        ]);
+                      itemCount: state.notifications.length + 1),
+                )
+              : EmptyData(),
+        );
       },
     );
   }

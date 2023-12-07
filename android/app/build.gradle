@@ -105,7 +105,10 @@ android {
 
     applicationVariants.all { variant ->
         variant.outputs.all {
-            outputFileName = "midesk-android-${variant.buildType.name}-1.03.46.apk"
+            def version = flutterVersionName
+            def versionCode = flutterVersionCode
+
+            outputFileName = "midesk-android-${variant.buildType.name}-${version}.apk"
         }
     }
         /* if (variant.buildType.name == "release") {

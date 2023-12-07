@@ -274,7 +274,7 @@ class _ChatsScreenState extends State<ChatsScreen>
                                             widget.scrollController!)
                                   ]))
                   ]))),
-          loadingWidget(title: 'Loading...')
+          loadingWidget(title: translation(context).loading)
         ]);
       }
 

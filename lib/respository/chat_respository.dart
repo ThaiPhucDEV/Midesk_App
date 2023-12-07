@@ -5,12 +5,14 @@ import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/network/constants_base.dart';
 import 'package:midesk/network/rest_api.dart';
 
+import '../service/service_location.dart';
 import '../utils/app_string.dart';
 
 class ChatRepository {
+  final apiDioHttpProvider = locator<DioHttpProvider>();
+
   Future fetchChat({int page = 1, String? value = "", int index = 0}) async {
     try {
-      final apiDioHttpProvider = DioHttpProvider();
       Map<String, dynamic>? paramss = {};
 
       bool isUrl = true;
@@ -69,8 +71,6 @@ class ChatRepository {
   }
 
   Future fetchingMessage(int page, String? id) async {
-    final apiDioHttpProvider = DioHttpProvider();
-
     try {
       Map<String, dynamic>? params = {
         "page": '$page',
@@ -97,8 +97,6 @@ class ChatRepository {
   }
 
   Future fetchingMessage2(String? id, int date) async {
-    final apiDioHttpProvider = DioHttpProvider();
-
     try {
       Map<String, dynamic>? params = {
         // "page": '$page',
@@ -125,8 +123,6 @@ class ChatRepository {
   }
 
   Future<QuickChat>? fetchQuickChat(int? page, int? limit) async {
-    final _apiDioHttpProvider = DioHttpProvider();
-
     var url = 'v3/quickchat?';
     Map<String, dynamic>? params = {
       "page": '1',
@@ -136,7 +132,7 @@ class ChatRepository {
 
     try {
       var response =
-          await _apiDioHttpProvider.dioGetRequest(url, params: params);
+          await apiDioHttpProvider.dioGetRequest(url, params: params);
       return QuickChat.fromRawJson(response['data']);
     } catch (e) {
       return Future.error(e);
@@ -145,7 +141,6 @@ class ChatRepository {
 
   Future fetchChatUnRead() async {
     try {
-      final apiDioHttpProvider = DioHttpProvider();
       final response = await apiDioHttpProvider
           .dioGetRequest('v3/chat', params: {
         "page": 1,

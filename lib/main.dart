@@ -1,13 +1,9 @@
-import 'dart:developer';
-
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
@@ -63,6 +59,7 @@ Future main() async {
   debugPaintSizeEnabled = false;
   WidgetsFlutterBinding.ensureInitialized();
   NavigationService().setupLocator();
+  await PreferenceUtils.init();
   await dotenv.load(fileName: ".env");
   Bloc.observer = MyBlocObserver();
   await Firebase.initializeApp();
@@ -103,7 +100,7 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  DioHttpProvider api = DioHttpProvider();
+  // DioHttpProvider api = DioHttpProvider();
   final _firebase = ServiceFireBase();
   final userRepository = UserRepository();
   final ticketRepo = TicketRepository();
@@ -136,7 +133,6 @@ class _MyAppState extends State<MyApp> {
   void initState() {
     _firebase.init();
     super.initState();
-    PreferenceUtils.init();
   }
 
   @override

@@ -1,14 +1,22 @@
 import 'dart:async' show Future;
+import 'package:midesk/network/rest_api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../service/service_location.dart';
 
 class PreferenceUtils {
   static SharedPreferences? _preps;
 
   // call this method from iniState() function of mainApp().
-  static Future<SharedPreferences> init() async {
+  static Future<void> init() async {
     _preps = await SharedPreferences.getInstance();
-    return _preps!;
+    domain = getString('customDomain') ?? "";
+    locator<DioHttpProvider>().setBaseUrl(domain);
+
+    print("Your $domain ");
   }
+
+  static String domain = '';
 
   //sets
   static Future<bool> setBool(String key, bool value) async =>
@@ -22,6 +30,17 @@ class PreferenceUtils {
 
   static Future<bool> setString(String key, String value) async =>
       await _preps!.setString(key, value);
+
+  static setStringDomain(String value) async {
+    if (value != "https://api-dev2021.midesk.vn/api/") {
+      domain = value + "/" + "api/";
+      locator<DioHttpProvider>().setBaseUrl(domain);
+      await _preps!.setString('customDomain', domain);
+    } else if (value == "https://api-dev2021.midesk.vn/api/") {
+      locator<DioHttpProvider>().setBaseUrl(value);
+      await _preps!.setString('customDomain', value);
+    }
+  }
 
   static Future<bool> setStringList(String key, List<String> value) async =>
       await _preps!.setStringList(key, value);

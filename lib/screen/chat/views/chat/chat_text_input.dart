@@ -9,6 +9,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/network/rest_api.dart';
+import 'package:midesk/service/service_location.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'package:flutter/cupertino.dart';
@@ -95,7 +96,7 @@ class _InputMessage extends State<ChatTextInput> {
         MapEntry("file[]", await MultipartFile.fromFile(file)),
       ]);
     }
-    final res = await DioHttpProvider()
+    final res = await locator<DioHttpProvider>()
         .dioPostRequestUploadServer('upload', body: formData);
     print('==**** OBJECT **** ==');
     print(res['data']);

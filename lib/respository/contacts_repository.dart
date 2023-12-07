@@ -8,11 +8,12 @@ import 'package:midesk/network/rest_api.dart';
 import '../model/home/contacts/contact.dart';
 import '../model/home/contacts/contacts.dart';
 import '../model/home/ticket/ticket/tags.dart';
+import '../service/service_location.dart';
 import '../utils/app_string.dart';
 
 class ContactsRepo {
   ContactAPI api = ContactAPI();
-  final DioHttpProvider _apiDioHttpProvider = DioHttpProvider();
+  final DioHttpProvider _apiDioHttpProvider = locator<DioHttpProvider>();
 
 // list contacts
   Future fetchContacts({int page = 1, String search = ''}) async {
@@ -194,6 +195,15 @@ class ContactsRepo {
     }
   }
 
+  Future sendSMS(BranchSMS branch, TypeSend typeSend, String name,
+      String number, String content, String idContact) async {
+    try {
+      await api.sendSMS(branch, typeSend, name, number, content, idContact);
+    } on TimeOutException {
+      return Future.error("Failed");
+    }
+  }
+
   Future<MainSMS> getBranchSMS() async {
     try {
       var data = await api.getBranchSMS();
@@ -204,10 +214,11 @@ class ContactsRepo {
     }
   }
 
-  Future<MainSMS> getOaZNS() async {
+  Future<List<FieldsOA>> getOaZNS() async {
     try {
       var data = await api.getOaZNS();
-      var main = MainSMS.fromJson(data['data']);
+      var main =
+          (data['data'] as List).map((e) => FieldsOA.fromJson(e)).toList();
       return main;
     } on TimeOutException {
       return Future.error(AppString.textInternetFail);

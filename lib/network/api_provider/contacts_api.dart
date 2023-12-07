@@ -3,10 +3,12 @@ import 'package:midesk/model/home/contacts/contacts.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/network/constants_base.dart';
 
+import '../../model/home/contacts/contact.dart';
+import '../../service/service_location.dart';
 import '../rest_api.dart';
 
 class ContactAPI {
-  final _apiDioHttpProvider = DioHttpProvider();
+  final _apiDioHttpProvider = locator<DioHttpProvider>();
   Future<Map<dynamic, dynamic>> getRawFetchcontacts(
       {int page = 1, String search = ''}) async {
     try {
@@ -187,7 +189,7 @@ class ContactAPI {
     }
   }
 
-  getBranchSMS() async {
+  Future getBranchSMS() async {
     try {
       var rs = await _apiDioHttpProvider //{{url}}api/v2/marketting/SMS-Template
           .dioGetRequest('v2/marketting/SMS-Template');
@@ -199,11 +201,32 @@ class ContactAPI {
     }
   }
 
-  getOaZNS() async {
+  Future sendSMS(BranchSMS branch, TypeSend typeSend, String number,
+      String name, String content, String idContact) async {
+    //{{url}}api/v2/marketting/Send-SMS
+    try {
+      Map<String, dynamic> params = {
+        "brandname": branch.branchName,
+        "type_send": typeSend.name,
+        "id": idContact,
+        "fullname": name,
+        "recipient": number,
+        "message": content
+      };
+      var rs = await _apiDioHttpProvider
+          .dioPostRequest('v2/marketting/Send-SMS', params: params);
+      print('sendSMS$rs');
+    } catch (e) {
+      print(e.toString());
+      return Future.error(e);
+    }
+  }
+
+  Future getOaZNS() async {
     try {
       var rs = await _apiDioHttpProvider //{{url}}api/v2/marketting/SMS-Template
           .dioGetRequest('v2/marketting/OA-List');
-      print('getBranchZNS' + rs.toString());
+      print('getOaZNS' + rs.toString());
       return rs;
     } catch (e) {
       print(e.toString());

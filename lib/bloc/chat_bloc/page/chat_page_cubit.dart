@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:developer';
 
 import 'package:bloc/bloc.dart';
+import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:isar/isar.dart';
@@ -109,7 +110,9 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   Future fetchTicketClose({required String id}) async {
     await ticketRepo.fetchTicketDetailCloseChat(id).then((value) {
       emit(state.copyWith(
-          ticket: value, status: Status.success, idTicket: true));
+          ticket: value,
+          idTicket: state.idTicket = true,
+          status: Status.success));
     }).onError((String error, stackTrace) {
       emit(state.copyWith(idTicket: false, status: Status.success));
     });

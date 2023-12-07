@@ -1,10 +1,12 @@
 import 'package:midesk/network/constants_base.dart';
 import '../network/rest_api.dart';
+import '../service/service_location.dart';
 
 class FirebaseTokenRepository {
+  final apiDioHttpProvider = locator<DioHttpProvider>();
+
   Future insertToken(String token, String platform, String deviceId,
       String deviceName, int? userId, String? extension) async {
-    final apiDioHttpProvider = DioHttpProvider();
     Map<String, dynamic>? params = {
       "deviceId": deviceId,
       "userId": userId,
@@ -21,7 +23,6 @@ class FirebaseTokenRepository {
   }
 
   Future deleteToken(String deviceId, int? userId) async {
-    final apiDioHttpProvider = DioHttpProvider();
     Map<String, dynamic>? params = {
       "deviceId": deviceId,
       "userId": userId,
@@ -34,7 +35,6 @@ class FirebaseTokenRepository {
   // get user config
   Future fetchUserConfig() async {
     try {
-      final apiDioHttpProvider = DioHttpProvider();
       final response =
           await apiDioHttpProvider.dioGetRequest(ConstantBase.getUserConfigSIP);
       print("[DEBUG SIP CONFIG] ${response.toString()}");
