@@ -46,14 +46,11 @@ class _ItemChannelDetailState extends State<ItemChannelDetail> {
 
   Widget item({required String value, required Color color}) {
     return Container(
-      decoration: BoxDecoration(
-          color: color,
-          borderRadius: const BorderRadius.all(Radius.circular(15.0))),
-      child: Text(
-        value.toString(),
-        style: TextStyle(color: Colors.white, fontSize: textMiniSmall),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 0),
-    );
+        decoration: BoxDecoration(
+            color: color,
+            borderRadius: const BorderRadius.all(Radius.circular(15.0))),
+        padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 0),
+        child: Text(value.toString(),
+            style: TextStyle(color: Colors.white, fontSize: textMiniSmall)));
   }
 }

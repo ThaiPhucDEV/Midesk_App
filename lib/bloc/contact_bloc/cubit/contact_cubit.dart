@@ -57,7 +57,7 @@ class ContactsCubit extends Cubit<ContactsState> {
       emit(state.copyWith(
         mainSms: value,
         branchSMS: state.mainSms.branchs,
-        branch: state.mainSms.branchs.first,
+        branch: state.mainSms.branchs.firstOrNull,
         datas: state.mainSms.sms,
         typeSend: state.mainSms.typeSends.firstOrNull,
         status: StateContact.success,
@@ -283,7 +283,8 @@ class ContactsCubit extends Cubit<ContactsState> {
       });
     }).onError((String error, stackTrace) {
       emit(state.copyWith(
-          status: StateContact.actionFailure, message: "Failed"));
+          status: StateContact.actionFailure,
+          message: "This phone already exists, Please try again! "));
     });
   }
 

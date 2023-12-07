@@ -126,12 +126,15 @@ class _ScreenProfileState extends State<ScreenProfile> {
         return translation(context).fail;
       case "Failed":
         return translation(context).fail;
+      case "This phone already exists, Please try again! ":
+        return translation(context).existsPhone;
     }
     return '';
   }
 
   @override
   Widget build(BuildContext context) {
+    print("size ${MediaQuery.of(context).size.width}");
     return BlocConsumer<ContactsCubit, ContactsState>(
       listener: (context, state) {
         if (state.status == StateContact.actionSuccess) {
@@ -1231,8 +1234,6 @@ class _ScreenProfileState extends State<ScreenProfile> {
       required Function submit,
       int? index,
       Icon? icon}) {
-    print(title + "ss");
-    // cubit.resetEmail();
     return GestureDetector(
       onTap: () => showDialog(
           context: context,

@@ -9,6 +9,7 @@ import 'package:html/parser.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/utils/date_common.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
@@ -233,13 +234,13 @@ class _ItemTicketState extends State<ItemTicket>
                                                                   context)
                                                               .style,
                                                       children: <TextSpan>[
-                                                        const TextSpan(
-                                                            text: 'by ',
-                                                            style: TextStyle(
+                                                        TextSpan(
+                                                            text:
+                                                                "${translation(context).from} ",
+                                                            style: const TextStyle(
                                                                 // fontWeight:
                                                                 //     FontWeight.bold,
-                                                                fontSize:
-                                                                    12.0)),
+                                                                fontSize: 12.0)),
                                                         TextSpan(
                                                             text:
                                                                 '${widget.fullnameContact}',
@@ -249,11 +250,13 @@ class _ItemTicketState extends State<ItemTicket>
                                                                         .bold,
                                                                 fontSize:
                                                                     12.0)),
-                                                        const TextSpan(
-                                                            text: ' assign to ',
-                                                            style: TextStyle(
-                                                                fontSize:
-                                                                    11.0)),
+                                                        TextSpan(
+                                                            text: " ${translation(context).assignTo} "
+                                                                .toLowerCase(),
+                                                            style:
+                                                                const TextStyle(
+                                                                    fontSize:
+                                                                        11.0)),
                                                         TextSpan(
                                                             text:
                                                                 ' ${widget.fullnameAssign}',
@@ -275,13 +278,13 @@ class _ItemTicketState extends State<ItemTicket>
                                                                   context)
                                                               .style,
                                                       children: <TextSpan>[
-                                                        const TextSpan(
-                                                            text: 'by ',
-                                                            style: TextStyle(
+                                                        TextSpan(
+                                                            text:
+                                                                "${translation(context).from} ",
+                                                            style: const TextStyle(
                                                                 // fontWeight:
                                                                 //     FontWeight.bold,
-                                                                fontSize:
-                                                                    12.0)),
+                                                                fontSize: 12.0)),
                                                         TextSpan(
                                                             text:
                                                                 '${widget.fullnameContact}',
@@ -293,11 +296,13 @@ class _ItemTicketState extends State<ItemTicket>
                                                                         .bold,
                                                                 fontSize:
                                                                     12.0)),
-                                                        const TextSpan(
-                                                            text: ' assign to ',
-                                                            style: TextStyle(
-                                                                fontSize:
-                                                                    11.0)),
+                                                        TextSpan(
+                                                            text: " ${translation(context).assignTo} "
+                                                                .toLowerCase(),
+                                                            style:
+                                                                const TextStyle(
+                                                                    fontSize:
+                                                                        11.0)),
                                                         TextSpan(
                                                             text:
                                                                 '${widget.fullnameAssign}',
