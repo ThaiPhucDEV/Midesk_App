@@ -1,6 +1,4 @@
 import 'package:bloc/bloc.dart';
-import 'package:flutter/widgets.dart';
-
 import '../../../model/home/contacts/contacts.dart';
 import '../../../respository/contacts_repository.dart';
 import 'contact_new_state.dart';

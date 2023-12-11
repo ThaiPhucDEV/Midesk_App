@@ -156,6 +156,8 @@ const kRedColor = Color(0xFFEE2A2A);
 
 const kErrorColor = Color(0xFFDA5F4F);
 
+const kredAccent = Color(0xFFFF5252);
+
 const kCaseManagementColor = Color(0xFFC7DEEC);
 
 const kAppleBlackColor = Color(0xFF1C1C1C);

@@ -1,5 +1,6 @@
 import 'package:isar/isar.dart';
 
+import '../../contacts/ticket_contact.dart';
 import 'tags.dart';
 import 'tickets.dart';
 
@@ -54,6 +55,7 @@ class Ticketdetail {
   final GetTicketAssign getTicketAssign;
   final GetTicketCategory getTicketCategory;
   final Tags getTicketLabel;
+
   // List<Null>? getTicketsEvent;
 
   Ticketdetail(
@@ -80,6 +82,7 @@ class Ticketdetail {
       this.getTicketAssign = const GetTicketAssign.empty(),
       this.getTicketCategory = const GetTicketCategory.empty(),
       this.getTicketLabel = const Tags.empty()});
+
   const Ticketdetail.empty(
       {this.id = -1,
       this.ticketId = '',
@@ -104,6 +107,7 @@ class Ticketdetail {
       this.getTicketAssign = const GetTicketAssign.empty(),
       this.getTicketCategory = const GetTicketCategory.empty(),
       this.getTicketLabel = const Tags.empty()});
+
   factory Ticketdetail.fromJson(Map<String, dynamic> json) {
     return Ticketdetail(
         id: json['id'] ?? -1,
@@ -185,6 +189,17 @@ class Ticketdetail {
     return data;
   }
 
+  static Datas2 convertToTicketDetail(Ticketdetail data) {
+    return Datas2(
+      assignAgent: data.assignAgent,
+      channel: data.channel,
+      datecreate: data.datecreate,
+      dateupdate: data.dateupdate,
+      id: data.id,
+      ticketId: int.parse(data.ticketId),
+    );
+  }
+
   Ticketdetail copyWith({
     int? id,
     String? ticketId,
@@ -248,10 +263,12 @@ class GetTicketCategory {
   final ChildrenLevel childrenLevel1;
   final ChildrenLevel childrenLevel2;
   final ChildrenLevel childrenLevel3;
+
   const GetTicketCategory.empty(
       {this.childrenLevel1 = const ChildrenLevel.empty(),
       this.childrenLevel2 = const ChildrenLevel.empty(),
       this.childrenLevel3 = const ChildrenLevel.empty()});
+
   GetTicketCategory(
       {this.childrenLevel1 = const ChildrenLevel.empty(),
       this.childrenLevel2 = const ChildrenLevel.empty(),
@@ -304,7 +321,9 @@ class ChildrenLevel {
   final int parent;
 
   ChildrenLevel({this.id = -1, this.name = '', this.parent = -1});
+
   const ChildrenLevel.empty({this.id = -1, this.name = '', this.parent = -1});
+
   factory ChildrenLevel.fromJson(Map<String, dynamic> json) {
     return ChildrenLevel(
         id: json['id'] ?? 0,
@@ -339,14 +358,17 @@ class GetTicketsDetail {
   final String content;
   final String type;
   final int dateCreate;
+
   //
   final String audio;
   @ignore
   final List<dynamic> tag_content;
+
   //
   final List<Attaments> attaments;
   final int private;
   final GetTicketsCreator getTicketCreator;
+
   const GetTicketsDetail.empty(
       {this.id = -1,
       this.content = "",
@@ -357,6 +379,7 @@ class GetTicketsDetail {
       this.attaments = const [],
       this.private = -1,
       this.getTicketCreator = const GetTicketsCreator.empty()});
+
   GetTicketsDetail(
       {this.id = -1,
       this.content = "",
@@ -425,12 +448,14 @@ class Attaments {
       this.fileName = '',
       this.fileOriginal = '',
       this.link = ''});
+
   const Attaments.empty(
       {this.fileSize = '',
       this.fileExtension = '',
       this.fileName = '',
       this.fileOriginal = '',
       this.link = ''});
+
   factory Attaments.fromJson(Map<String, dynamic> json) {
     return Attaments(
         fileSize: json['file_size'],
@@ -465,8 +490,10 @@ class GetTicketsCreator {
 
   GetTicketsCreator(
       {this.id = 0, this.fullname = 'Unknow', this.path = '', this.level = ''});
+
   const GetTicketsCreator.empty(
       {this.id = 0, this.fullname = 'Unknow', this.path = '', this.level = ''});
+
   factory GetTicketsCreator.fromJson(Map<String, dynamic> json) {
     return GetTicketsCreator(
         id: json['id'] ?? 0,
@@ -489,7 +516,9 @@ class GetTicketsCreator {
 class GetTicketAssign {
   final int id;
   final String fullname;
+
   const GetTicketAssign.empty({this.id = -1, this.fullname = 'Unknow'});
+
   GetTicketAssign({this.id = -1, this.fullname = ''});
 
   factory GetTicketAssign.fromJson(Map<String, dynamic> json) {

@@ -399,4 +399,24 @@ class ContactsRepo {
           'Character length error! Characters must be more than 6');
     }
   }
+
+  sendZNS(
+      {required String idContact,
+      required String name,
+      required String phone,
+      required List<String> fields,
+      required String oaId,
+      required String templateId}) async {
+    try {
+      await api.sendZNS(
+          fields: fields,
+          idContact: idContact,
+          name: name,
+          oaId: oaId,
+          phone: phone,
+          templateId: templateId);
+    } on TimeOutException {
+      return Future.error("Failed");
+    }
+  }
 }

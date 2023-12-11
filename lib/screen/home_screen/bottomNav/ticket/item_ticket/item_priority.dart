@@ -24,11 +24,11 @@ class _ItemPriorityState extends State<ItemPriority> {
   Widget build(BuildContext context) {
     if (widget.selectedRadioPriority == '0') {
       return const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
-        child: Text(
-          '-',
-        ),
-      );
+          padding: EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
+          child: Text(
+            '-',
+            textAlign: TextAlign.center,
+          ));
     } else if (widget.selectedRadioPriority == '4') {
       return item(value: 'Low', color: kLowPriority);
     } else if (widget.selectedRadioPriority == '3') {
@@ -39,7 +39,7 @@ class _ItemPriorityState extends State<ItemPriority> {
       return item(value: 'Urgent', color: kUrgentPriority);
     } else {
       return item(
-          value: widget.selectedRadioPriority ?? '0', color: Colors.pink);
+          value: widget.selectedRadioPriority ?? '0', color: Colors.green);
     }
   }
 

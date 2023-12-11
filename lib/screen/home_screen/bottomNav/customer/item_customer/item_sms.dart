@@ -85,11 +85,11 @@ class _ItemSMSState extends State<ItemSMS> {
                         '${translation(context).send} SMS',
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      GestureDetector(
+                      InkResponse(
                           child: const Padding(
                               padding: EdgeInsets.only(right: 8.0),
                               child: Icon(Icons.highlight_remove_rounded,
-                                  color: Colors.red)),
+                                  color: Colors.black45)),
                           onTap: () {
                             contentController.text = '';
                             Navigator.pop(context);
@@ -357,7 +357,7 @@ class _ItemSMSState extends State<ItemSMS> {
                                                                     Radius.circular(
                                                                         10.0))),
                                                     offset:
-                                                        const Offset(0.0, 150),
+                                                        const Offset(0.0, 80),
                                                     dropdownMaxHeight: 200,
                                                     itemHeight: 60.0,
                                                     scrollbarAlwaysShow: true,
@@ -410,7 +410,7 @@ class _ItemSMSState extends State<ItemSMS> {
                                           backgroundColor:
                                               MaterialStateProperty.all(
                                                   kThemeApp)),
-                                      child: Text(translation(context).submit))
+                                      child: Text(translation(context).send))
                                 ])
                           ]))
                     ]))

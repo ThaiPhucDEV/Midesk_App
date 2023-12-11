@@ -1,12 +1,9 @@
-import 'dart:convert';
-
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
-import '../../../../../utils/preference_utils.dart';
 
 // GlobalKey ticketDropdownKey = GlobalKey();
 
@@ -26,7 +23,6 @@ class ItemDropDown extends StatefulWidget {
 }
 
 class _ItemDropDownState extends State<ItemDropDown> {
-  var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
   bool size = false;
   late TicketsCubit cubit;
   @override
@@ -80,7 +76,7 @@ class _ItemDropDownState extends State<ItemDropDown> {
                                     getFilterName(TicketsFilter.values[i].name),
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
-                                        fontSize: size ? 12.0 : 16.0,
+                                        fontSize: size ? 12.0 : 14.0,
                                         fontWeight: FontWeight.w500,
                                         color: kWhiteColor)),
                                 valuess.isEmpty

@@ -13,6 +13,8 @@ import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubi
 import '../../../../components/text_customize.dart';
 import '../../../../libs/auths/authorize.dart';
 import '../../../../model/user/User.dart';
+import '../../../../model/user/user_locator.dart';
+import '../../../../service/service_location.dart';
 import '../../../../utils/app_string.dart';
 import '../../../../utils/preference_utils.dart';
 import 'screen_profile.dart';
@@ -65,9 +67,8 @@ class _ScreenInformationState extends State<ScreenInformation> {
     _ticketsCubit = context.read<TicketsCubit>();
     _cubit.fetchDetailContacts(
         id: widget.id, idKey: widget.idKey, type: widget.tContact);
-    super.initState();
-    var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
-    authorize.init(userMap);
+    super.initState(); 
+    authorize.init(locator.get<UserLocator>().getUserMap());
   }
 
   @override

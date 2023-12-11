@@ -38,7 +38,7 @@ enum StatusDetail {
   internal;
 }
 
-class TicketDetailState {
+class TicketDetailState extends Equatable {
   bool checkLoad;
   bool isRegistrantionSuccess;
   bool isSend;
@@ -82,12 +82,22 @@ class TicketDetailState {
   int tabLevel = 1;
   final List<String> selectedCategories;
   final List<dynamic> searchedCategories;
+  Datas1 tickets;
+  List<int> listIdTicket;
+  bool isSelect;
+  int selectId;
+  bool alertSelectMerge;
 
   TicketDetailState(
       {this.ticketstatus = StatusDetail.init,
       this.mess = ' ',
+      this.tickets = const Datas1.empty(),
       this.idLabel = 0,
+      this.selectId = 0,
+      this.listIdTicket = const [],
       this.isRegistrantionSuccess = true,
+      this.isSelect = false,
+      this.alertSelectMerge = false,
       this.checkLoad = false,
       this.tabLevelLabel = 1,
       this.dataIsView = const [],
@@ -135,8 +145,12 @@ class TicketDetailState {
       List<dynamic>? selectedLabels,
       List<dynamic>? searchedCategories,
       bool? checkLoad,
+      bool? isSelect,
+      Datas1? tickets,
+      int? selectId,
       String? mess,
       bool? isVisible,
+      bool? alertSelectMerge,
       bool? isRegistrantionSuccess,
       bool? isComment,
       bool? isSendRequester,
@@ -145,6 +159,7 @@ class TicketDetailState {
       List<String>? dataIsView,
       bool? isUpdateTitle,
       bool? loadingCategory,
+      List<int>? listIdTicket,
       ClassifyComment? classify,
       List<XFile>? images,
       bool? isSend,
@@ -176,20 +191,25 @@ class TicketDetailState {
       String? label}) {
     return TicketDetailState(
         ticket: ticket ?? this.ticket,
+        selectId: selectId ?? this.selectId,
+        tickets: tickets ?? this.tickets,
         loading: loading ?? this.loading,
         idParentCategory: idParentCategory ?? this.idParentCategory,
         checkLoad: checkLoad ?? this.checkLoad,
         isRegistrantionSuccess:
             isRegistrantionSuccess ?? this.isRegistrantionSuccess,
+        alertSelectMerge: alertSelectMerge ?? this.alertSelectMerge,
         idAgent: idAgent ?? this.idAgent,
         isShowOption: isShowOption ?? this.isShowOption,
         tabLevel: tabLevel ?? this.tabLevel,
         tabLevelLabel: tabLevelLabel ?? this.tabLevelLabel,
         dataIsView: dataIsView ?? this.dataIsView,
+        isSelect: isSelect ?? this.isSelect,
         contacts: contacts ?? this.contacts,
         selectedLabels: selectedLabels ?? this.selectedLabels,
         isAssigne: isAssigne ?? this.isAssigne,
         isVisible: isVisible ?? this.isVisible,
+        listIdTicket: listIdTicket ?? this.listIdTicket,
         loadingCategory: loadingCategory ?? this.loadingCategory,
         selectedCategories: selectedCategories ?? this.selectedCategories,
         mess: mess ?? this.mess,
@@ -225,4 +245,57 @@ class TicketDetailState {
   String toString() {
     return 'TicketDetailState(ticket: $ticket  + $ticketstatus  )';
   }
+
+  @override
+  // TODO: implement props
+  List<Object?> get props => [
+        ticket,
+        selectId,
+        tickets,
+        loading,
+        idParentCategory,
+        alertSelectMerge,
+        checkLoad,
+        isRegistrantionSuccess,
+        idAgent,
+        isShowOption,
+        tabLevel,
+        tabLevelLabel,
+        dataIsView,
+        isSelect,
+        contacts,
+        selectedLabels,
+        isAssigne,
+        isVisible,
+        listIdTicket,
+        loadingCategory,
+        selectedCategories,
+        mess,
+        idLabel,
+        searchedCategories,
+        isStatus,
+        idCategory,
+        dataStatus,
+        dataPriority,
+        isPriority,
+        isSendRequester,
+        isSend,
+        images,
+        isView,
+        files,
+        classify,
+        labels,
+        categorys,
+        category,
+        tags,
+        isComment,
+        isSendFile,
+        isUpdateTitle,
+        department,
+        agent,
+        idRequester,
+        departments,
+        agents,
+        ticketstatus
+      ];
 }

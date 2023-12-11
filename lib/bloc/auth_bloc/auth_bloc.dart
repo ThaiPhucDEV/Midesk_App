@@ -17,6 +17,7 @@ import '../../utils/preference_utils.dart';
 class AuthenticationBloc
     extends Bloc<AuthenticationEvent, AuthenticationState> {
   final UserRepository userRepository;
+
   AuthenticationBloc({required this.userRepository})
       : super(AuthenticationState()) {
     on<AuthenticationInited>(initial);

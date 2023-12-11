@@ -19,6 +19,8 @@ import '../../../../../libs/widgets/nested_category_dialog.dart';
 import '../../../../../model/home/ticket/ticket/category.dart';
 import '../../../../../model/home/ticket/ticket/ticket_model.dart';
 import '../../../../../model/user/User.dart';
+import '../../../../../model/user/user_locator.dart';
+import '../../../../../service/service_location.dart';
 import '../../../../../utils/app_string.dart';
 import '../../../../../utils/preference_utils.dart';
 import '../../../../home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
@@ -634,8 +636,6 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
       required CloseChatState state,
       TextEditingController? editingController}) {
     var size = MediaQuery.of(context).size;
-    var user = User.fromJson(userMap);
-    int idAgent = user.data_user.agent_id;
     bool loading = false;
     cubit.fetchDepartmentsCubit().then((value) => loading = true);
     return showGeneralDialog(
@@ -753,8 +753,10 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                               TextButton(
                                   onPressed: () {
                                     cubit.changeAssign(
-                                        id: idAgent,
-                                        data: User.fromJson(userMap)
+                                        id: locator.get<UserLocator>().getId(),
+                                        data: locator
+                                            .get<UserLocator>()
+                                            .getUser()
                                             .data_user
                                             .fullname); //assign dung agent_id
 
@@ -895,14 +897,11 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
         });
   }
 
-  var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   buildActionRequest(
       {required BuildContext context,
       required String title,
       required CloseChatState state,
       required TextEditingController textController2}) {
-    var user = User.fromJson(userMap!);
-    var id = user.data_user.agent_id;
     cubit = BlocProvider.of<CloseChatCubit>(context);
     bool loading = false;
     cubit.fetchRequester().then((value) => loading = true);
@@ -1105,11 +1104,21 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                                                 TextButton(
                                                     onPressed: () async {
                                                       cubit.changeIdRequester(
-                                                          data: id);
+                                                          data: locator
+                                                              .get<
+                                                                  UserLocator>()
+                                                              .getId());
                                                       cubit.changNameRequester(
-                                                          user.data_user
+                                                          locator
+                                                              .get<
+                                                                  UserLocator>()
+                                                              .getUser()
+                                                              .data_user
                                                               .fullname,
-                                                          id: id);
+                                                          id: locator
+                                                              .get<
+                                                                  UserLocator>()
+                                                              .getId());
                                                       Navigator.pop(context);
                                                     },
                                                     child: Text(

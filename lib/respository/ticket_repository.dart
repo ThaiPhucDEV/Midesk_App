@@ -304,6 +304,22 @@ class TicketRepository {
     }
   }
 
+  Future<Datas1> getTicketContact(int id) async {
+    try {
+      var rs = await api.getTicketContact(id);
+      var tickets = Datas1.fromJson(rs['data']);
+      return tickets;
+    } on TimeOutException catch (e) {
+      return Future.error(e.message);
+    } on PageNotFoundException {
+      return Future.error('Page not found');
+    } on ManyRequestException {
+      return Future.error('Many requester to Server');
+    } on BadRequestException {
+      return Future.error("Bad Request");
+    }
+  }
+
   Future<Ticketdetail> fetchTicketDetail(String id) async {
     try {
       var rs = await api.getTicketDetail(id);
@@ -743,6 +759,25 @@ class TicketRepository {
       return Future.error('Please check again');
     } on NoPermissionException {
       return Future.error('You don\'t have this permission');
+    }
+  }
+
+  Future linkTicket(List<int> listId, int idTicket) async {
+    try {
+      var res = await api.linkTicket(listId, idTicket);
+      return res;
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
+  }
+
+  Future mergeTicket(
+      List<int> listId, String content, String eventId, int idTicket) async {
+    try {
+      var res = await api.mergeTicket(listId, content, eventId, idTicket);
+      return res;
+    } on AppException catch (e) {
+      Future.error(e.toString());
     }
   }
 }

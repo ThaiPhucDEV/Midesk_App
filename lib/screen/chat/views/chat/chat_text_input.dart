@@ -8,6 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
@@ -254,8 +255,8 @@ class _InputMessage extends State<ChatTextInput> {
                                 },
                                 maxLines: 6,
                                 minLines: 1,
-                                decoration: const InputDecoration(
-                                  hintText: 'Send a message..',
+                                decoration: InputDecoration(
+                                  hintText: translation(context).sendAMessage,
                                   border: InputBorder.none,
                                   // prefixIcon: InkWell(
                                   //   child: Image.asset(

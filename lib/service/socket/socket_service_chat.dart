@@ -11,6 +11,7 @@ import 'package:midesk/service/service_location.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 
+import '../../model/user/user_locator.dart';
 import '../../network/rest_api.dart';
 import '../../utils/app_env.dart';
 import '../../utils/app_string.dart';
@@ -32,15 +33,11 @@ class SocketChat {
 
   connect() async {
     try {
-      Map<String, dynamic> userMap =
-          jsonDecode(PreferenceUtils.getString("profile") ?? "");
-      var user = User.fromJson(userMap);
-      String fullname = user.data_user.fullname;
       _socket.connect();
       _socket.on('connect', (data) {
         _socket.emit('room', {
           'room': "room_2",
-          'fullname': fullname,
+          'fullname': locator.get<UserLocator>().getUser().data_user.fullname,
           'level': "amin",
           'accountid': 1999,
           'array_agent': "",
@@ -145,10 +142,6 @@ class SocketChat {
   void sendMessage(
       ChatMessage chats, String? message, List<XFile> files) async {
     try {
-      Map<String, dynamic>? userMap =
-          jsonDecode(PreferenceUtils.getString("profile")!);
-      var user = User.fromJson(userMap!);
-
       List data = [];
       for (var filePath in files) {
         var file = await MultipartFile.fromFile(filePath.path,
@@ -156,7 +149,8 @@ class SocketChat {
         data.add(file);
       }
       _socket.connect();
-      String? fullname = user.data_user.fullname;
+      String? fullname =
+          locator.get<UserLocator>().getUser().data_user.fullname;
       var formData = {
         'channel': chats.channel,
         'group_id': chats.groupid,
@@ -170,7 +164,7 @@ class SocketChat {
         //   }
         // ],
         'key_id': chats.id_key,
-        'user_id': user.data_user.agent_id,
+        'user_id': locator.get<UserLocator>().getUser().data_user.agent_id,
         'created_by': fullname
       };
 
@@ -210,10 +204,7 @@ class SocketChat {
   }
 
   void connectAndListen(ChatMessage chats, String url) {
-    Map<String, dynamic>? userMap =
-        jsonDecode(PreferenceUtils.getString("profile")!);
-    var user = User.fromJson(userMap!);
-    String? fullname = user.data_user.fullname;
+    String? fullname = locator.get<UserLocator>().getUser().data_user.fullname;
     _socket = io.io(url, <String, dynamic>{
       "transports": ['websocket'],
       'autoConnect': false

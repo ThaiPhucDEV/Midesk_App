@@ -12,7 +12,7 @@ class ContactAPI {
   Future<Map<dynamic, dynamic>> getRawFetchcontacts(
       {int page = 1, String search = ''}) async {
     try {
-      var params = {
+      var body = {
         'order_by': 'id:asc,contact_id:desc',
         'page': page,
         'limit': 15,
@@ -21,8 +21,7 @@ class ContactAPI {
       // var res = await _apiDioHttpProvider.dioGetRequestWithV2('contact',
       //     params: params);
       var res = await _apiDioHttpProvider
-          .dioGetRequest(ConstantBase.getContacts, params: params);
-
+          .dioGetRequest(ConstantBase.getContacts, params: body);
       return res;
     } on AppException catch (e) {
       return Future.error(e);
@@ -196,6 +195,33 @@ class ContactAPI {
           .dioGetRequest('v2/marketting/SMS-Template');
       print('getBranchSMS' + rs.toString());
       return rs;
+    } catch (e) {
+      print(e.toString());
+      return Future.error(e);
+    }
+  }
+
+  Future sendZNS(
+      {required String idContact,
+      required String name,
+      required String phone,
+      required List<String> fields,
+      required String oaId,
+      required String templateId}) async {
+    //{{url}}api/v2/marketting/Send-SMS
+    try {
+      print("field $fields");
+      Map<String, dynamic> params = {
+        "id": idContact,
+        "fullname": name,
+        "phone": phone,
+        "field": fields,
+        "oa_id": oaId,
+        "template_id": templateId
+      };
+      var rs = await _apiDioHttpProvider
+          .dioPostRequest('v2/marketting/Send-ZNS', body: params);
+      print('sendZNS $rs');
     } catch (e) {
       print(e.toString());
       return Future.error(e);

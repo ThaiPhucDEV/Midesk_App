@@ -17,6 +17,8 @@ import 'package:midesk/screen/navigation/router.dart';
 import '../../../../bloc/contact_bloc/cubit/contact_cubit.dart';
 import '../../../../libs/debounce.dart';
 import '../../../../main.dart';
+import '../../../../model/user/user_locator.dart';
+import '../../../../service/service_location.dart';
 import '../../../../utils/app_string.dart';
 import '../../../../utils/preference_utils.dart';
 import '../../../../utils/translateError.dart';
@@ -37,12 +39,11 @@ class _ContactScreenState extends State<ContactScreen> {
   TextEditingController _controller = TextEditingController();
   @override
   void initState() {
+    authorize.init(locator.get<UserLocator>().getUserMap());
     _controller = TextEditingController();
     _cubit = BlocProvider.of<ContactsCubit>(context);
     _cubit.fetchContacts();
     super.initState();
-    var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
-    authorize.init(userMap);
     widget.scrollController?.addListener(_scrollListener);
   }
 

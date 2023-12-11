@@ -26,7 +26,7 @@ import '../../../../accessories/size/scale_size.dart';
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../components/text_customize.dart';
 import '../../../../libs/auths/authorize.dart';
-import '../../../../network/api_provider/dart_test.dart';
+import '../../../../model/user/user_locator.dart';
 import '../../../../service/service_location.dart';
 import '../../../../utils/app_env.dart';
 import '../../../navigation/router.dart';
@@ -260,12 +260,12 @@ class TicketScreenState extends State<TicketScreen> {
         style: TextStyle(fontSize: 15.0, color: kWhiteColor),
       );
     }
+
     if (state.status == StateStatus.success) {
       return ItemDropDown(
         value: state.filter,
         value2: state.dataTotal,
-        onChangeCallback: () { 
-         
+        onChangeCallback: () {
           clearFilterTime();
           resetFilter();
           BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
@@ -288,8 +288,7 @@ class TicketScreenState extends State<TicketScreen> {
       return ItemDropDown(
           value: state.filter,
           value2: state.dataTotal,
-          onChangeCallback: () { 
-            
+          onChangeCallback: () {
             clearFilterTime();
             resetFilter();
             BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
@@ -330,7 +329,7 @@ class TicketScreenState extends State<TicketScreen> {
   Widget buildCountAction(String nameCount, String? pathSvg, int count,
       int index, bool isSelected) {
     return GestureDetector(
-        onTap: () { 
+        onTap: () {
           TicketsFilter filters;
           switch (index) {
             case 1:
@@ -412,7 +411,7 @@ class TicketScreenState extends State<TicketScreen> {
             ]));
   }
 
-  buildBody() { 
+  buildBody() {
     return Column(
       children: [
         Expanded(
@@ -528,7 +527,10 @@ class TicketScreenState extends State<TicketScreen> {
 
                                                         _cubit.fetchTickets(
                                                             refresh: true,
-                                                            id: locator.get<UserLocator>().getId(),
+                                                            id: locator
+                                                                .get<
+                                                                    UserLocator>()
+                                                                .getId(),
                                                             assigneeId:
                                                                 idAssigneeSelected,
                                                             departmentId: (_valueDepartmentSelected !=
@@ -603,7 +605,10 @@ class TicketScreenState extends State<TicketScreen> {
                                                                 filters:
                                                                     TicketsCubit
                                                                         .valueFilterSelected,
-                                                                id: locator.get<UserLocator>().getId());
+                                                                id: locator
+                                                                    .get<
+                                                                        UserLocator>()
+                                                                    .getId());
                                                           });
                                                         },
                                                         child: const Icon(
@@ -727,7 +732,6 @@ class TicketScreenState extends State<TicketScreen> {
                   Expanded(
                     child: RefreshIndicator(
                       onRefresh: () async {
-                    
                         clearFilterTime();
                         _cubit
                             .changeTicketFilter(

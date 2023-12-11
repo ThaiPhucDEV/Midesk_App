@@ -33,6 +33,7 @@ class ContactsState extends Equatable {
   List<FieldData> fields = const [];
   FieldsOA fieldOA = const FieldsOA.empty();
   FieldsZNS? fieldsZNS;
+  String templateId;
   // List<FieldData> get fields => fieldsZNS?.fields ?? [];
   List<FieldsOA> listFieldOA;
   String content;
@@ -59,6 +60,7 @@ class ContactsState extends Equatable {
       this.datas = const [],
       this.branchSMS = const [],
       this.dropdownvalue = '',
+      this.templateId = '',
       this.phoneNumber = '',
       this.isEdit = false,
       required this.fieldOA,
@@ -84,6 +86,7 @@ class ContactsState extends Equatable {
       SMS? sms,
       MainSMS? mainSms,
       String? dropdownvalue,
+      String? templateId,
       String? phoneNumber,
       TypeSend? typeSend,
       BranchSMS? branch,
@@ -123,6 +126,7 @@ class ContactsState extends Equatable {
       group: group ?? this.group,
       content: content ?? this.content,
       branch: branch ?? this.branch,
+      templateId: templateId ?? this.templateId,
       fields: fields ?? this.fields,
       fieldsZNS: fieldsZNS ?? this.fieldsZNS,
       phone: phone ?? this.phone,
@@ -146,32 +150,33 @@ class ContactsState extends Equatable {
   @override
   List<Object?> get props => [
         status,
-        fieldsZNS,
-        branch,
-        mainSms,
-        typeSend,
-        content,
-        sms,
+        listFieldOA,
         branchSMS,
         email,
-        fields,
+        templateId,
         phoneNumber,
         index,
         initCompany,
-        page,
-        datas,
-        tags,
-        dropdownvalue,
-        group,
         canLoadmore,
-        fieldOA,
+        typeSend,
+        page,
+        mainSms,
+        tags,
+        datas,
+        group,
+        content,
+        branch,
+        fields,
+        fieldsZNS,
         phone,
+        sms,
         owners,
         relationships,
-        listFieldOA,
         isEdit,
+        dropdownvalue,
         message,
         contact,
+        fieldOA,
         contacts
       ];
 }

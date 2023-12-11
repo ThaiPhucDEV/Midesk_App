@@ -81,22 +81,22 @@ class Datas2 {
   final GetTicketCreator getTicketCreator;
 
   Datas2(
-      {required this.id,
-      required this.getTicketAssigncontact,
-      required this.getTicketCreator,
-      required this.getTicketsDetail,
-      required this.ticketId,
-      required this.title,
-      required this.isDeleted,
-      required this.priority,
-      required this.requesterInfo,
-      required this.status,
-      required this.assignAgent,
-      required this.channel,
-      required this.type,
-      required this.datecreate,
-      required this.dateupdate,
-      required this.requester});
+      {this.id = 0,
+      this.getTicketsDetail = const [],
+      this.getTicketAssigncontact = const GetTicketAssignContact.empty(),
+      this.requesterInfo = const RequesterInfo.empty(),
+      this.getTicketCreator = const GetTicketCreator.empty(),
+      this.ticketId = 0,
+      this.isDeleted = 0,
+      this.title = "",
+      this.priority = -1,
+      this.status = "",
+      this.assignAgent = -1,
+      this.channel = "",
+      this.type = "",
+      this.datecreate = -1,
+      this.dateupdate = -1,
+      this.requester = -1});
 
   const Datas2.empty(
       {this.id = 0,

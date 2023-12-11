@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/model/home/contacts/contacts.dart';
 import 'package:midesk/model/home/ticket/ticket/tags.dart';
+import 'package:midesk/model/user/user_locator.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/network/constants_base.dart';
 import 'package:midesk/network/rest_api.dart';
@@ -122,6 +123,7 @@ class TicketAPI {
   }
 
   var subfield = {"sub_field": "field:contact,field:creator,field:assign"};
+
   Future filterTicket(
       {TicketsFilter? filter,
       bool isLoadMore = false,
@@ -162,9 +164,8 @@ class TicketAPI {
       isFilterAdvance = true;
       params['search'] += 'assign_agent<=>$assigneeId,';
     } else {
-      var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
-      var data = User.fromJson(userMap);
-      assigneeId = data.data_user.agent_id.toString();
+      assigneeId =
+          locator.get<UserLocator>().getUser().data_user.agent_id.toString();
     }
     if (priority != null) {
       isFilterAdvance = true;
@@ -491,9 +492,7 @@ class TicketAPI {
       required int idRequester,
       required int idAgent,
       required int idTicket}) async {
-    var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
-    var user = User.fromJson(userMap);
-    var id = user.data_user.agent_id;
+    var id = locator.get<UserLocator>().getUser().data_user.agent_id;
     try {
       String data = '';
       if (id == idRequester) {
@@ -1001,6 +1000,65 @@ class TicketAPI {
       return rs;
     } catch (e) {
       print('bug createPhoneContact ' + e.toString());
+      return Future.error(e);
+    }
+  }
+
+  Future getTicketContact(int id) async {
+    try {
+      var param = {
+        // 'page': 1,
+        'order_by': "id:desc",
+        // 'datetime': filterTimeFilter.time,
+        // 'search': 'status<like>${filterTicketStatus.status}'
+      };
+      var res = await _apiDioHttpProvider.dioGetRequest(
+          '${ConstantBase.filterTicketsContactApi}$id',
+          params: param);
+      if (res != null) {
+        print("RESULT $res");
+        return res;
+      }
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
+
+  Future mergeTicket(
+      List<int> listId, String content, String eventId, int idTicket) async {
+    try {
+      // List<String> ids = [];
+      // listId.removeAt(0);
+      // listId.map((e) => ids.add(e.toString())).toList();
+      // print(ids.runtimeType);
+      var param = {"subId": listId, "eventId": eventId, "content": content};
+      var res = await _apiDioHttpProvider
+          .dioPostRequest('v3/ticket/ticketMerge/$idTicket', body: param);
+      if (res != null) {
+        print("RESULT $res");
+        return res;
+      }
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
+
+//{{url}}api/v3/link/ticket/4574
+  //    "TicketIds":[4598,4500]
+  Future linkTicket(List<int> listId, int idTicket) async {
+    try {
+      // List<String> ids = [];
+      // listId.removeAt(0);
+      // listId.map((e) => ids.add(e.toString())).toList();
+      // print(ids.runtimeType);
+      var param = {"TicketIds": listId};
+      var res = await _apiDioHttpProvider
+          .dioPostRequest('v3/link/ticket/$idTicket', body: param);
+      if (res != null) {
+        print("RESULT linkTicket $res");
+        return res;
+      }
+    } on AppException catch (e) {
       return Future.error(e);
     }
   }

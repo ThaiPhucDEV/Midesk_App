@@ -199,6 +199,10 @@
     "emptyUsername": "Please enter your username!",
     "emptyPassword": "Please enter your password! ",
     "markSuccess": "Mark Success",
+    "emailPhoneEmpty": "Email and Phone is empty, please choose another contact!",
+    "sendAMessage": "Send a message",
+    "updatePass": "Update password",
+    "sending": "Sending...",
     "@notifiLanguage": {
         "description": "A message with a single parameter",
         "placeholders": {

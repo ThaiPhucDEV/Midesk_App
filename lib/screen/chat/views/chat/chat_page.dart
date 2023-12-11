@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:animated_text_kit/animated_text_kit.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -6,13 +5,11 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
-import 'package:midesk/bloc/chat_bloc/chat_state.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/home/contacts/contact.dart';
-import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/screen/home_screen/home_screen.dart';
@@ -28,8 +25,8 @@ import '../../../../libs/src_action_sheets/bottom_sheet_action.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
 import '../../../../libs/src_action_sheets/cancel_action.dart';
 import '../../../../model/chat/Typing.dart';
-import '../../../../model/user/User.dart';
-import '../../../../utils/preference_utils.dart';
+import '../../../../model/user/user_locator.dart';
+import '../../../../service/service_location.dart';
 import '../../../home_screen/bottomNav/customer/screen_profile.dart';
 import '../../../home_screen/bottomNav/ticket/component/shimmer.dart';
 import 'close_chat/screen_close_chat.dart';
@@ -65,7 +62,6 @@ class ChatPageChild extends State<ChatPage> {
   List<DataQuick> dataQuickChat = [];
   bool typing = false;
   bool onScrollController = false;
-  var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
 
   @override
   void initState() {
@@ -125,7 +121,6 @@ class ChatPageChild extends State<ChatPage> {
   }
 
   _buildBody(BuildContext ctt) {
-    var dataUser = User.fromJson(userMap);
     return BlocBuilder<ChatPageCubit, ChatsPageState>(
         builder: (context, state) {
       String timeCreate = DateTime.now().millisecondsSinceEpoch.toString();
@@ -281,8 +276,11 @@ class ChatPageChild extends State<ChatPage> {
                                           chat: BaseMessenger().copyWith(
                                               message: state.content,
                                               reply: 1,
-                                              name:
-                                                  dataUser.data_user.fullname),
+                                              name: locator
+                                                  .get<UserLocator>()
+                                                  .getUser()
+                                                  .data_user
+                                                  .fullname),
                                           datetime: timeCreate,
                                           idKey: widget.idKey,
                                           id: state.chatContact.id),
@@ -315,7 +313,9 @@ class ChatPageChild extends State<ChatPage> {
                                                             child: AnimatedTextKit(
                                                                 animatedTexts: [
                                                                   TyperAnimatedText(
-                                                                      'Sending...',
+                                                                      translation(
+                                                                              context)
+                                                                          .sending,
                                                                       textStyle:
                                                                           const TextStyle(
                                                                               fontSize: 9.0))
@@ -371,7 +371,11 @@ class ChatPageChild extends State<ChatPage> {
                         if (state.newMess == true &&
                             state.newListen.isNotEmpty &&
                             (state.newListen.first.replyby !=
-                                dataUser.data_user.agent_id))
+                                locator
+                                    .get<UserLocator>()
+                                    .getUser()
+                                    .data_user
+                                    .agent_id))
                           Align(
                               alignment: Alignment.bottomCenter,
                               child: Container(

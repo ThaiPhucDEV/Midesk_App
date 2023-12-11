@@ -16,6 +16,8 @@ import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
 import '../../../../../accessories/size/scale_size.dart';
 import '../../../../../action/actionStatus.dart';
+import '../../../../../model/user/user_locator.dart';
+import '../../../../../service/service_location.dart';
 import '../../../../../utils/app_string.dart';
 import '../../../../../utils/preference_utils.dart';
 import '../item_ticket/item_tag.dart';
@@ -39,11 +41,10 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   final auth = Authorize();
   Debouncer timer = Debouncer();
 
-  var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   @override
   void initState() {
     super.initState();
-    auth.init(userMap);
+    auth.init(locator.get<UserLocator>().getUserMap());
     cubit = BlocProvider.of<TicketDetailCubit>(context);
     cubit.initSeemore(widget.id.toString()); // or cái ở dưới
     // cubit.fetchTicket(id: widget.id.toString()).then((value) =>
