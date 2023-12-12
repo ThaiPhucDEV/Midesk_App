@@ -4,7 +4,9 @@ import 'package:midesk/model/user/User.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 
+import '../../model/user/user_locator.dart';
 import '../../utils/app_env.dart';
+import '../service_location.dart';
 
 class SocketTicket {
   late io.Socket _socket;
@@ -23,10 +25,6 @@ class SocketTicket {
 
   connect() async {
     try {
-      Map<String, dynamic>? userMap =
-          jsonDecode(PreferenceUtils.getString("profile")!);
-      var user = User.fromJson(userMap!);
-      String? fullname = user.data_user.fullname;
       // _socket = io.io(serverUrlChat, {
       //   "transports": ['websocket'],
       //   "autoConnect": false
@@ -35,7 +33,7 @@ class SocketTicket {
       _socket.on('connect', (data) {
         _socket.emit('room', {
           'room': "room_2",
-          'fullname': fullname,
+          'fullname': locator.get<UserLocator>().getUser().data_user.fullname,
           'level': "amin",
           'accountid': 1999,
           'array_agent': "",

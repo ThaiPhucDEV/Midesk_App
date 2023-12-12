@@ -126,6 +126,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
         return translation(context).fail;
       case "Failed":
         return translation(context).fail;
+      case "Data already exists!":
+        return translation(context).duplicates;
       case "This phone already exists, Please try again! ":
         return translation(context).existsPhone;
     }
@@ -375,12 +377,12 @@ class _ScreenProfileState extends State<ScreenProfile> {
           onTap: () {
             if (state.contact.email.isEmpty && state.contact.phone.isEmpty ||
                 state.contact.phone.isEmpty) {
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                   behavior: SnackBarBehavior.floating,
-                  shape: RoundedRectangleBorder(
+                  backgroundColor: Colors.redAccent,
+                  shape: const RoundedRectangleBorder(
                       borderRadius: BorderRadius.all(Radius.circular(20.0))),
-                  content: Text(
-                      'Email and Phone is empty, please choose another contact!')));
+                  content: Text(translation(context).emailPhoneEmpty)));
             } else {
               ArgNewTicket data = ArgNewTicket(
                   newContact: state.contact,
@@ -1463,6 +1465,11 @@ class _ScreenProfileState extends State<ScreenProfile> {
             GestureDetector(
               onTap: () {
                 print('tagss+$item');
+                // for(var i in state.contact.getAllTag){
+                //   if(i.name==item.name){
+
+                //   }
+                // }
                 cubit.updatePhoneEmail(id: state.contact.id, idTag: item.idTag);
                 // cubit.changeTag(
                 //     data: item.name,
@@ -1500,8 +1507,13 @@ class _ScreenProfileState extends State<ScreenProfile> {
           for (var item in state.group)
             GestureDetector(
               onTap: () {
-                cubit.addRelationship(
-                    idContact: state.contact.id, idGroup: item.id);
+                if (item.group_name == state.contact.groupTitle) {
+                  cubit.eventFail();
+                } else {
+                  cubit.addRelationship(
+                      idContact: state.contact.id, idGroup: item.id);
+                }
+
                 // cubit.changeTag(
                 //     data: item.name,
                 //     idTag: item.idTag.toString(),

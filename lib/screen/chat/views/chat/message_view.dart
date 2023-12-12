@@ -319,37 +319,34 @@ class TextMessage extends StatelessWidget {
       );
     } else {
       return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          GestureDetector(
-            onTap: sender == false
-                ? () {
-                    ArgInforContact data = ArgInforContact(
-                        id: id, tContact: typeContact.fromChat, idKey: idKey);
-                    Navigator.pushNamed(context, RoutePaths.screen_inforContact,
-                        arguments: data);
-                  }
-                : () {},
-            child: Text(
-              (name),
-              style: TextStyle(
-                  fontSize: 11.0,
-                  fontWeight: FontWeight.w400,
-                  color: sender ? k03A9F4 : Colors.red[400]),
-            ),
-          ),
-          const SizedBox(
-            height: 5.0,
-          ),
-          message!.message.isEmpty
-              ? const Text('Sorry, invalid data')
-              : SelectableText(content ?? 'Invalid data'),
-          const SizedBox(height: 8.0),
-          Text(DateCommon.convertTimeStampToDMHM(int.parse(datetime)),
-              style: const TextStyle(fontSize: 10))
-        ],
-      );
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            GestureDetector(
+                onTap: sender == false
+                    ? () {
+                        ArgInforContact data = ArgInforContact(
+                            id: id,
+                            tContact: typeContact.fromChat,
+                            idKey: idKey);
+                        Navigator.pushNamed(
+                            context, RoutePaths.screen_inforContact,
+                            arguments: data);
+                      }
+                    : () {},
+                child: Text((name),
+                    style: TextStyle(
+                        fontSize: 11.0,
+                        fontWeight: FontWeight.w400,
+                        color: sender ? k03A9F4 : Colors.red[400]))),
+            const SizedBox(height: 5.0),
+            message!.message.isEmpty
+                ? const Text('Sorry, invalid data')
+                : SelectableText(content ?? 'Invalid data'),
+            const SizedBox(height: 8.0),
+            Text(DateCommon.convertTimeStampToDMHM(int.parse(datetime)),
+                style: const TextStyle(fontSize: 8, color: Colors.grey))
+          ]);
     }
   }
 }

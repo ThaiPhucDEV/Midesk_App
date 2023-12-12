@@ -11,6 +11,7 @@ import '../../model/home/ticket/ticket/ticket_model.dart';
 class IsarService<T> {
   // case1
   late Future<Isar> db;
+
   IsarService() {
     db = openDB();
   }
@@ -229,6 +230,18 @@ class IsarService<T> {
       value.writeTxn(() => value.chatMessages.put(data));
       IsarService().checkTime();
       print('DATA DUOC SAVE ==>' + data.toString());
+    });
+  }
+
+  Future deleteTicketDetail(int data) async {
+    await openDB().then((value) async {
+      value.writeTxn(() async {
+        await value.ticketdetails.delete(data);
+        print('DATA deleteTicketDetail ==>$data');
+        await value.tickets.delete(data);
+        print('DATA tickets ==>$data');
+      });
+      // IsarService().checkTime();
     });
   }
 

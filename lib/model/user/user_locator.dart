@@ -17,8 +17,6 @@ class UserLocator {
 
   User getUser() {
     var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
-    // var data = User.fromJson(userMap!);
-
     return User.fromJson(userMap);
   }
 }

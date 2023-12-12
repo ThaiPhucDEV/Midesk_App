@@ -13,7 +13,7 @@ import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:tiengviet/tiengviet.dart';
 import '../../../../model/home/ticket/ticket/tags.dart';
 import '../../../../model/user/User.dart';
-import '../../../../network/api_provider/dart_test.dart';
+import '../../../../model/user/user_locator.dart';
 import '../../../../network/app_exception.dart';
 import '../../../../service/file_local_txt/read_write_tag.dart';
 import '../../../../service/service_location.dart';
@@ -84,8 +84,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   Future<void> removeAgent() async {
     emit(state.copyWith(status: StateStatus.onRemoveAgent));
   }
-
-  var userMaps = jsonDecode(PreferenceUtils.getString('profile')!);
+ 
   bool socketEvent = false;
   initSocket() {
     socket.connect();

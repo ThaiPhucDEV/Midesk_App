@@ -204,14 +204,10 @@ class _ItemTicketState extends State<ItemTicket>
                                             Padding(
                                               padding: const EdgeInsets.only(
                                                   left: 3.0),
-                                              child: Text(
-                                                DateMonthLanguage.getTitle(
-                                                        TranslateMinHours
-                                                            .getMonth((DateCommon
+                                              child: Text((DateCommon
                                                                 .readTimestamp(widget
                                                                     .datecreate
-                                                                    .toInt())))) +
-                                                    date,
+                                                                    .toInt())),
                                                 // DateCommon.readTimestamp(
                                                 //     widget.datecreate.toInt()),
                                                 style: TextStyle(

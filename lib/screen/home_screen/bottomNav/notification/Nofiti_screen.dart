@@ -11,6 +11,8 @@ import 'package:midesk/screen/home_screen/bottomNav/notification/item_notiticati
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import '../../../../model/user/User.dart';
+import '../../../../model/user/user_locator.dart';
+import '../../../../service/service_location.dart';
 import '../../../../utils/app_string.dart';
 import '../../../../utils/preference_utils.dart';
 import '../../../navigation/Argument/agrument.dart';
@@ -28,7 +30,6 @@ class _NotifiScreenState extends State<NotifiScreen> {
   late NotificationCubit cubit;
 
   //final _firebase = ServiceFireBase();
-  var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   int id = 0;
 
   @override
@@ -46,7 +47,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
   }
 
   int initUser() {
-    var data = User.fromJson(userMap);
+    var data = User.fromJson(locator.get<UserLocator>().getUserMap());
     return id = data.data_user.agent_id;
   }
 

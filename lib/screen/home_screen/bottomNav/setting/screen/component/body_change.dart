@@ -18,6 +18,7 @@ class BodyChangePassword extends StatefulWidget {
 class _BodyChangePasswordState extends State<BodyChangePassword> {
   bool isHide = true;
   late SettingCubit cubit;
+
   @override
   void initState() {
     super.initState();
@@ -38,34 +39,28 @@ class _BodyChangePasswordState extends State<BodyChangePassword> {
                 listener: (context, state) {
           if (state.status == StatusSetting.successUpdate) {
             showDialog(
-              barrierDismissible: false,
-              context: context,
-              builder: (context) {
-                return Dialog(
-                  shape: const RoundedRectangleBorder(
-                      borderRadius: BorderRadius.all(Radius.circular(20))),
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 20.0),
-                    child: buildDialogSuccess(context),
-                  ),
-                );
-              },
-            );
+                barrierDismissible: false,
+                context: context,
+                builder: (context) {
+                  return Dialog(
+                      shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(20))),
+                      child: Padding(
+                          padding: const EdgeInsets.only(top: 20.0),
+                          child: buildDialogSuccess(context)));
+                });
           } else if (state.status == StatusSetting.updateFailed) {
             showDialog(
-              barrierDismissible: false,
-              context: context,
-              builder: (context) {
-                return Dialog(
-                  shape: const RoundedRectangleBorder(
-                      borderRadius: BorderRadius.all(Radius.circular(20))),
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 20.0),
-                    child: buildDialogFailed(context, state.messager),
-                  ),
-                );
-              },
-            );
+                barrierDismissible: false,
+                context: context,
+                builder: (context) {
+                  return Dialog(
+                      shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(20))),
+                      child: Padding(
+                          padding: const EdgeInsets.only(top: 20.0),
+                          child: buildDialogFailed(context, state.messager)));
+                });
           }
         }, builder: (context, state) {
           return Stack(children: [
@@ -183,7 +178,7 @@ class _BodyChangePasswordState extends State<BodyChangePassword> {
           const SizedBox(height: 12.0),
           Text(
             translation(context).congratulations,
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
           const SizedBox(
             height: 20,
@@ -191,17 +186,14 @@ class _BodyChangePasswordState extends State<BodyChangePassword> {
           Text(
             translation(context).updatedPass,
             textAlign: TextAlign.center,
-            style: TextStyle(fontWeight: FontWeight.bold),
+            style: const TextStyle(fontWeight: FontWeight.bold),
           ),
           Padding(
               padding: const EdgeInsets.only(right: 8.0),
               child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                 TextButton(
                     onPressed: () {
-                      Navigator.popUntil(
-                        context,
-                        (route) => route.isFirst,
-                      );
+                      Navigator.popUntil(context, (route) => route.isFirst);
                     },
                     child: Text(translation(context).submit)),
                 TextButton(
@@ -232,7 +224,7 @@ class _BodyChangePasswordState extends State<BodyChangePassword> {
           const SizedBox(height: 12.0),
           Text(
             translation(context).fail,
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 20),
           Padding(
@@ -290,7 +282,7 @@ class buildBody extends StatelessWidget {
                 fontWeight: FontWeight.bold),
           ),
           Padding(
-            padding: EdgeInsets.only(top: 12.0),
+            padding: const EdgeInsets.only(top: 12.0),
             child: Text(translation(context).welcomeChangePassword),
           ),
           Text(translation(context).passwords),
@@ -324,7 +316,7 @@ class buildBody extends StatelessWidget {
                                 MaterialStateProperty.all(kThemeApp),
                             shape: MaterialStateProperty.all<
                                 RoundedRectangleBorder>(RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(18.0),
+                              borderRadius: BorderRadius.circular(15.0),
                             ))),
                         onPressed: () async {
                           if (formkey.currentState!.validate()) {
@@ -333,7 +325,8 @@ class buildBody extends StatelessWidget {
                                 oldPassCtroller.text, newPassCtroller.text);
                           }
                         },
-                        child: Text(translation(context).submit)),
+                        child: Text(
+                            translation(context).updatePass.toUpperCase())),
                   )
                 ],
               ),

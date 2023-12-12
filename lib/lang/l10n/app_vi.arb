@@ -197,7 +197,11 @@
     "emptyUsername": "Vui lòng nhập tài khoản!",
     "emptyPassword": "Vui lòng nhập mật khẩu",
     "markSuccess": "Đánh dấu thành công",
+    "emailPhoneEmpty": "Email và số điện thoại trống, vui lòng chọn liên hệ khác !",
     "notifiLanguage": "Bạn đang dùng ngôn ngữ {language},vui lòng chọn lại!",
+    "sendAMessage": "Gửi tin nhắn ",
+    "updatePass": "Cập nhật mật khẩu",
+    "sending": "Đang gửi",
     "@notifiLanguage": {
         "description": "A message with a single parameter",
         "placeholders": {

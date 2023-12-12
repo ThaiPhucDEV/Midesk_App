@@ -12,6 +12,8 @@ import 'package:midesk/utils/common.dart';
 import 'package:midesk/utils/preference_utils.dart';
 
 import '../../../../../../components/text_customize.dart';
+import '../../../../../../model/user/user_locator.dart';
+import '../../../../../../service/service_location.dart';
 
 class SettingsScreenDetail extends StatefulWidget {
   const SettingsScreenDetail({Key? key}) : super(key: key);
@@ -23,7 +25,6 @@ class _SettingsScreenDetailState extends State<SettingsScreenDetail> {
   bool lockInBackground = true;
   bool notificationsEnabled = true;
 
-  var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   String? deviceToken = PreferenceUtils.getString('key-tokenFirebase');
 
   String language = "English";
@@ -73,7 +74,7 @@ class _SettingsScreenDetailState extends State<SettingsScreenDetail> {
   }
 
   void _handleNotificationEnable() async {
-    var data = User.fromJson(userMap);
+    var data = User.fromJson(locator.get<UserLocator>().getUserMap());
     String platformDevice = await Common().getPlatform();
     String? deviceId = await Common().getId();
     String? deviceName = await Common().getDeviceName();
@@ -177,7 +178,8 @@ class _SettingsScreenDetailState extends State<SettingsScreenDetail> {
                                           },
                                           country: '🇬🇧   English',
                                           trailing: 0),
-                                      const Divider(),
+                                      Container(
+                                          height: 1.0, color: Colors.grey[350]),
                                       buildFlagItem(
                                           context: context,
                                           onTap: () {

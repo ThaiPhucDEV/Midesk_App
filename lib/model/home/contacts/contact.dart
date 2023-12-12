@@ -295,13 +295,18 @@ class FieldsZNS extends Equatable {
   final String title;
   final List<FieldData> listParams;
   final String content;
+  final String templateId;
 
   const FieldsZNS(
-      {this.title = '', this.listParams = const [], this.content = ''});
+      {this.title = '',
+      this.listParams = const [],
+      this.content = '',
+      this.templateId = ''});
 
   factory FieldsZNS.fromJson(Map<String, dynamic> json) {
     return FieldsZNS(
         content: json['content'] ?? "",
+        templateId: json['template_id'] ?? "",
         title: json['template_name'] ?? "",
         listParams: (json['list_params'] as List)
             .map((e) => FieldData.fromJson(e))
@@ -309,7 +314,7 @@ class FieldsZNS extends Equatable {
   }
 
   @override
-  List<Object?> get props => [title, listParams];
+  List<Object?> get props => [title, listParams, content, templateId];
 
   @override
   String toString() => 'FieldsZNS(title: $title, fields: $listParams)';
@@ -318,22 +323,24 @@ class FieldsZNS extends Equatable {
 class FieldsOA extends Equatable {
   final List<FieldsZNS> key;
   final String title;
-  FieldsOA({this.key = const [], this.title = ''});
+  final String oaId;
+  FieldsOA({this.key = const [], this.title = '', this.oaId = ''});
 
-  const FieldsOA.empty({this.key = const [], this.title = ''});
+  const FieldsOA.empty({this.key = const [], this.title = '', this.oaId = ''});
   factory FieldsOA.fromJson(Map<String, dynamic> json) {
     return FieldsOA(
+      oaId: json['oa_id'] ?? "",
       key: (json['detail'] as List).map((e) => FieldsZNS.fromJson(e)).toList(),
       title: json['oa_name'] ?? "",
     );
   }
 
   @override
-  String toString() => 'FieldZNS(key: $key, values: $title, textfiled:)';
+  String toString() => 'FieldZNS(key: $key, values: $title, oaID $oaId)';
 
   @override
   // TODO: implement props
-  List<Object?> get props => [title, key];
+  List<Object?> get props => [title, key, oaId];
 }
 
 class FieldData extends Equatable {

@@ -36,13 +36,14 @@ class ContactsCubit extends Cubit<ContactsState> {
   dynamic idContact,
 */
   void sendSMS(String content) async {
+    Future.delayed(Duration(milliseconds: 500), () {
+      emit(state.copyWith(
+          status: StateContact.actionSuccess, message: 'Successfully'));
+    });
     await contactsRepo
         .sendSMS(state.branch, state.typeSend, state.phoneNumber,
             state.contact.fullname, content, state.contact.id.toString())
-        .then((value) {
-      emit(state.copyWith(
-          status: StateContact.actionSuccess, message: 'Successfully'));
-    }).onError((error, stackTrace) {
+        .onError((error, stackTrace) {
       emit(state.copyWith(
           status: StateContact.actionFailure, message: 'Failed'));
     });
@@ -91,6 +92,7 @@ class ContactsCubit extends Cubit<ContactsState> {
         fieldsZNS: data,
         status: StateContact.success,
         fields: data.listParams,
+        templateId: data.templateId,
         content: data.content));
   }
 
@@ -111,124 +113,28 @@ class ContactsCubit extends Cubit<ContactsState> {
     emit(state.copyWith(sms: data));
   }
 
-  Map<String, dynamic> ds = {
-    "data": [
-      {
-        "title": 'Gửi thông báo nợ đến hạng',
-        "content": "Tin nhắn chúc mừng sinh nhật "
-      },
-      {
-        "title": 'Gửi thông báo nợ đến hạng2',
-        "content": "Tin nhắn chúc mừng sinh nhật22 "
-      },
-      {
-        "title": 'Gửi thông báo nợ đến hạng3Gửi thông báo nợ đến hạng3',
-        "content": "Tin nhắn chúc mừng sinh nhật22 "
-      },
-      {
-        "title": 'Gửi thông báo nợ đến hạng4',
-        "content": "Tin nhắn chúc mừng sinh nhật22 "
-      }
-    ]
-  };
-  Map<String, dynamic> oa1 = {
-    "title": "Mitek",
-    "dataOA": [
-      {
-        "title": "Xác nhận tiếp nhận yêu cầu cần hỗ trợ 2424 23224",
-        "content":
-            "xác nhận tiếp nhận yêu cầu hỗ trợ 11xác nhận tiếp nhận yêu cầu hỗ trợ 11",
-        "fields": [
-          {"label": "custome_id", "hint": "custome_id"},
-          {"label": "company_id", "hint": "company_id"}
-        ]
-      },
-      {
-        "title": "Thông báo khóa1",
-        "content": "xác nhận tiếp nhận yêu cầu hỗ trợ11.",
-        "fields": [
-          {"label": "onwer_id", "hint": "onwer_id"},
-          {"label": "ABCDE label4", "hint": "order_code"},
-          {"label": "ABCDE label5", "hint": "product_id"}
-        ]
-      },
-      {
-        "title": "Thông báo mở dịch vụ1",
-        "content": "xác nhận tiếp nhận yêu cầu hỗ trợ 11",
-        "fields": [
-          {"label": "ABCDE label11", "hint": "date"},
-          {"label": "ABCDE label22", "hint": "late_name"},
-          {"label": "ABCDE label33", "hint": "full_name"},
-          {"label": "ABCDE label2", "hint": "cost"},
-          {"label": "ABCDE label3", "hint": "code"}
-        ]
-      }
-    ]
-  };
-  Map<String, dynamic> oa3 = {
-    "title": "Midesk 2",
-    "dataOA": [
-      {
-        "title": "Đánh giá sau khi hỗ trợ3",
-        "content": "xác nhận tiếp nhận yêu cầu hỗ trợ 2",
-        "fields": [
-          {"label": "custome_id", "hint": "custome_id2"},
-          {"label": "company_id", "hint": "company_id2"}
-        ]
-      },
-      {
-        "title": "Thông báo khóa 3",
-        "content": "xác nhận tiếp nhận yêu cầu hỗ trợ 22",
-        "fields": [
-          {"label": "onwer_id", "hint": "onwer_id2"},
-          {"label": "ABCDE label4", "hint": "order_code2"},
-          {"label": "ABCDE label5", "hint": "product_id2"}
-        ]
-      },
-      {
-        "title": "Thông báo mở dịch vụ 3",
-        "content": "xác nhận tiếp nhận yêu cầu hỗ trợ 22",
-        "fields": [
-          {"label": "ABCDE label33", "hint": "full_name2"},
-          {"label": "ABCDE label2", "hint": "cost2"},
-          {"label": "ABCDE label3", "hint": "code2"}
-        ]
-      }
-    ]
-  };
+  sendZNS(
+      {required String idContact,
+      required String name,
+      required String phone,
+      required List<String> fields,
+      required String oaId,
+      required String templateId}) async {
+    emit(state.copyWith(
+        status: StateContact.actionSuccess, message: 'Successfully'));
+    await contactsRepo.sendZNS(
+        fields: fields,
+        idContact: idContact,
+        name: name,
+        oaId: oaId,
+        phone: phone,
+        templateId: templateId);
+    emit(state.copyWith(status: StateContact.success));
+  }
 
-  Map<String, dynamic> oa2 = {
-    "title": "Midesk",
-    "dataOA": [
-      {
-        "title": "Đánh giá sau khi hỗ trợ2",
-        "content": "xác nhận tiếp nhận yêu cầu hỗ  33",
-        "fields": [
-          {"label": "custome_id", "hint": "custome_id2"},
-          {"label": "company_id", "hint": "company_id2"}
-        ]
-      },
-      {
-        "title": "Thông báo khóa2",
-        "content": "xác nhận tiếp nhận yêu  33",
-        "fields": [
-          {"label": "onwer_id", "hint": "onwer_id2"},
-          {"label": "ABCDE label4", "hint": "order_code2"},
-          {"label": "ABCDE label5", "hint": "product_id2"}
-        ]
-      },
-      {
-        "title": "Thông báo mở dịch vụ2",
-        "content": "xác nhận tiếp nhận yêu cầu hỗ trợ 33",
-        "fields": [
-          {"label": "ABCDE label33", "hint": "full_name2"},
-          {"label": "ABCDE label2", "hint": "cost2"},
-          {"label": "ABCDE label3", "hint": "code2"}
-        ]
-      }
-    ]
-  };
-  List<String> drops2 = ["Xác nhận đơn hàng"];
+  selectTemplateId(String data) {
+    emit(state.copyWith(templateId: data, status: StateContact.success));
+  }
 
   void resetTextFields() {
     emit(state.copyWith(
@@ -679,17 +585,17 @@ class ContactsCubit extends Cubit<ContactsState> {
             .copyWith(relationColor: color, relationTitle: title)));
   }
 
+  void eventFail() {
+    emit(state.copyWith(
+        status: StateContact.actionFailure, message: "Data already exists!"));
+    emit(state.copyWith(status: StateContact.success));
+  }
+
   Future addRelationship(
       {int? idRelation, required int idContact, int? idGroup}) async {
     await contactsRepo
         .addRelationship(idRelation, idContact, idGroup)
         .then((value) {
-      // emit(state.copyWith(
-      //     contact: data,
-      //     status: StateContact.actionSuccess,
-      //     message: AppString.textSuccessfully));
-      // emit(state.copyWith(
-      //     status: StateContact.actionSuccess, message: "Successfully"));
       fetchDetailContacts(
               id: idContact, refresh: false, type: typeContact.fromMain)
           .then((data) {

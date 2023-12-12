@@ -26,6 +26,8 @@ import 'package:midesk/utils/app_env.dart';
 import 'package:midesk/utils/common.dart';
 import '../../bloc/call/bloc_call.dart';
 import '../../model/user/User.dart';
+import '../../model/user/user_locator.dart';
+import '../../service/service_location.dart';
 import '../../utils/app_string.dart';
 import '../../utils/preference_utils.dart';
 import '../chat/chat_screen.dart';
@@ -49,8 +51,7 @@ class HomeScreenState extends State<HomeScreen>
   ScrollController homecontroller = ScrollController();
   var auth = Authorize();
   late TicketNewCubit cubit;
-  late TicketDetailCubit cubitDetail;
-  var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
+  late TicketDetailCubit cubitDetail; 
   String deviceTokenVOIP = "";
   int count = 1;
   final RouteObserver<PageRoute> routeObserver = RouteObserver<PageRoute>();
@@ -87,8 +88,7 @@ class HomeScreenState extends State<HomeScreen>
     }
   }
 
-  init() async {
-    var data = User.fromJson(userMap);
+  init() async { 
     String deviceToken = await getDeviceToken();
     print("TOKEN PUSH NOTIFICATION  [$deviceToken]");
     PreferenceUtils.setString("key-tokenFirebase", deviceToken);
@@ -98,7 +98,7 @@ class HomeScreenState extends State<HomeScreen>
 
     await FirebaseTokenRepository()
         .insertToken(deviceToken, platformDevice, deviceId!, deviceName!,
-            data.data_user.agent_id, data.data_user.extension)
+            locator.get<UserLocator>().getUser().data_user.agent_id, locator.get<UserLocator>().getUser().data_user.extension)
         .then((value) => {
               print("[PUSH TOKEN TO SERVER]  ${value.toString()}"),
               PreferenceUtils.setBool("key-PushNotification", true),
@@ -126,7 +126,7 @@ class HomeScreenState extends State<HomeScreen>
 
   @override
   Widget build(BuildContext context) {
-    auth.init(userMap);
+    auth.init(locator.get<UserLocator>().getUserMap());
     SizeExtension().init(context);
 
     return BlocProvider(

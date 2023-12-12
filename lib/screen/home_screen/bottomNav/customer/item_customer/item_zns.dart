@@ -21,6 +21,7 @@ class _ItemZNSState extends State<ItemZNS> {
   String dropdownValueOA = '-OA-';
   TextEditingController nameController = TextEditingController();
   TextEditingController phoneController = TextEditingController();
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   @override
   void initState() {
     super.initState();
@@ -57,11 +58,11 @@ class _ItemZNSState extends State<ItemZNS> {
                         '${translation(context).send} ZNS',
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      GestureDetector(
+                      InkWell(
                           child: const Padding(
                               padding: EdgeInsets.only(right: 8.0),
                               child: Icon(Icons.highlight_remove_rounded,
-                                  color: Colors.red)),
+                                  color: Colors.black45)),
                           onTap: () {
                             cubit.clearFields();
                             Navigator.pop(context);
@@ -249,29 +250,41 @@ class _ItemZNSState extends State<ItemZNS> {
                                             controller: phoneController))
                                   ]))
                             ])),
-                        Wrap(children: [
-                          for (var i in state.fields)
-                            SizedBox(
-                                width: MediaQuery.of(context).size.width * size,
-                                child: Padding(
-                                    padding: const EdgeInsets.all(8.0),
-                                    child: TextField(
-                                        onChanged: (data) {
-                                          // print(
-                                          //     'controller ${state.textf.key[i].controllerText.text}');
-                                        },
-                                        controller: i.controllerText,
-                                        decoration: InputDecoration(
-                                            filled: true,
-                                            fillColor: Colors.white,
-                                            contentPadding:
-                                                const EdgeInsets.only(
-                                                    left: 5.0),
-                                            border: const OutlineInputBorder(
-                                                borderRadius: BorderRadius.all(
-                                                    Radius.circular(15.0))),
-                                            label: Text(i.hint)))))
-                        ]),
+                        Form(
+                          key: _formKey,
+                          child: Wrap(children: [
+                            for (var i in state.fields)
+                              SizedBox(
+                                  width:
+                                      MediaQuery.of(context).size.width * size,
+                                  child: Padding(
+                                      padding: const EdgeInsets.all(8.0),
+                                      child: TextFormField(
+                                          validator: (value) {
+                                            if (value!.isEmpty) {
+                                              return 'Hãy nhập dữ liệu,\nhoặc nhập "-" để bỏ qua';
+                                            }
+                                            return null;
+                                          },
+                                          onChanged: (data) {
+                                            // print(
+                                            //     'controller ${state.textf.key[i].controllerText.text}');
+                                          },
+                                          controller: i.controllerText,
+                                          decoration: InputDecoration(
+                                              filled: true,
+                                              fillColor: Colors.white,
+                                              contentPadding:
+                                                  const EdgeInsets.only(
+                                                      left: 5.0),
+                                              border: const OutlineInputBorder(
+                                                  borderRadius:
+                                                      BorderRadius.all(
+                                                          Radius.circular(
+                                                              15.0))),
+                                              label: Text(i.hint)))))
+                          ]),
+                        ),
                         const SizedBox(height: 10.0),
                       ])),
                   const SizedBox(height: 20.0),
@@ -314,10 +327,21 @@ class _ItemZNSState extends State<ItemZNS> {
                       style: ButtonStyle(
                           backgroundColor:
                               MaterialStateProperty.all(kThemeApp)),
-                      child: Text(translation(context).submit),
+                      child: Text(translation(context).send),
                       onPressed: () {
-                        for (var i in state.fields) {
-                          print('controller $i');
+                        if (_formKey.currentState!.validate()) {
+                          List<String> data = [];
+                          for (var i in state.fields) {
+                            data.add(i.controllerText.text);
+                          }
+                          cubit.sendZNS(
+                              fields: data,
+                              idContact: state.contact.id.toString(),
+                              name: nameController.text,
+                              oaId: state.fieldOA.oaId,
+                              phone: phoneController.text,
+                              templateId: state.templateId);
+                          Navigator.pop(context);
                         }
                       },
                     ),

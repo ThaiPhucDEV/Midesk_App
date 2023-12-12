@@ -20,9 +20,10 @@ class ItemContact extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String date2 = DateCommon.formatTime(date).substring(3);
-    String dataDate = DateMonthLanguage.getTitle(
-        TranslateMinHours.getMonth(DateCommon.formatTime(date)));
+    String date1 = DateCommon.formatTime(date);
+    // String date2 = DateCommon.formatTime(date).substring(3);
+    // String dataDate = DateMonthLanguage.getTitle(
+    // TranslateMinHours.getMonth(DateCommon.formatTime(date)));
     return Container(
         padding: const EdgeInsets.symmetric(
             horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.55),
@@ -58,11 +59,9 @@ class ItemContact extends StatelessWidget {
                                   color: Colors.grey, fontSize: 13.0),
                               maxLines: 1)
                         ]))),
-            Expanded(
-                flex: dataDate.length + date2.length > 16 ? 2 : 0,
-                child: Text(dataDate + date2,
-                    textAlign: TextAlign.end,
-                    style: const TextStyle(color: Colors.grey)))
+            Text(date1,
+                textAlign: TextAlign.end,
+                style: const TextStyle(color: Colors.grey))
           ])
         ]));
   }

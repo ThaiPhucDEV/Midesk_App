@@ -12,6 +12,8 @@ import '../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../components/text_customize.dart';
 import '../lang/l10n/language_constant.dart';
+import '../model/user/user_locator.dart';
+import '../service/service_location.dart';
 import '../utils/app_string.dart';
 import '../utils/preference_utils.dart';
 import 'actionStatus.dart';
@@ -21,8 +23,6 @@ class DialogAssignee {
   late TicketDetailCubit cubitDetails;
   late TicketNewCubit cubitNew;
   var action = actionChangeStatus();
-
-  var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   actionDialogAssignee(
       {required TicketsState state,
       required BuildContext context,
@@ -326,7 +326,7 @@ class DialogAssignee {
       required String title,
       required TicketDetailState state,
       required TextEditingController textController2}) {
-    var user = User.fromJson(userMap!);
+    var user = locator.get<UserLocator>().getUser();
     var id = user.data_user.agent_id;
     cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
     // state.loading = true;
@@ -558,10 +558,6 @@ class DialogAssignee {
     bool loading = true;
     cubitDetails.fetchDepartmentsCubit().then((value) => loading = false);
 
-    var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
-    var user = User.fromJson(userMap!);
-    var id = user.data_user.agent_id;
-
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -685,9 +681,13 @@ class DialogAssignee {
                               onPressed: () {
                                 cubitDetails.changeName(
                                     ticket: state.ticket,
-                                    name: user.data_user.fullname);
+                                    name: locator
+                                        .get<UserLocator>()
+                                        .getUser()
+                                        .data_user
+                                        .fullname);
                                 cubitDetails.changeIdAgent(
-                                  idAgent: id,
+                                  idAgent: locator.get<UserLocator>().getId(),
                                 );
                                 cubitDetails.isSend(valueNew: true);
                                 //     .then((value) {
