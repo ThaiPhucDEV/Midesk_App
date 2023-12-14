@@ -203,6 +203,17 @@
     "sendAMessage": "Send a message",
     "updatePass": "Update password",
     "sending": "Sending...",
+    "update":"Update",
+    "errorMergeChild":"The main ticket can not be child type !",
+    "alertMergeTicket":"Would you want to merge these tickets ?",
+    "alertLinkTicket":"Would you like to link these tickets ?",
+    "alertSelectMainTicket":"Please select main ticket",
+    "alertSelectTicket":"Please select ticket",
+    "alertSelectMainTicketInList":"Please select the ticket below as the main ticket",
+    "getAllContentOfTicket":"Get all content of tickets",
+    "getAllEventOfTicket":"Get all events of tickets",
+    "parentTicket":"Parent","childTicket":"Child",
+
     "@notifiLanguage": {
         "description": "A message with a single parameter",
         "placeholders": {

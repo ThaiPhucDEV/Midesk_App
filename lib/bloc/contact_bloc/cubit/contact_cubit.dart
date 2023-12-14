@@ -35,6 +35,7 @@ class ContactsCubit extends Cubit<ContactsState> {
   dynamic content,
   dynamic idContact,
 */
+
   void sendSMS(String content) async {
     Future.delayed(Duration(milliseconds: 500), () {
       emit(state.copyWith(
@@ -106,7 +107,11 @@ class ContactsCubit extends Cubit<ContactsState> {
   }
 
   void clearFields() {
-    emit(state.copyWith(fields: [], status: StateContact.success));
+    emit(state.copyWith(
+      fields: [],
+      status: StateContact.success,
+      content: '',
+    ));
   }
 
   changeSms(SMS data) {

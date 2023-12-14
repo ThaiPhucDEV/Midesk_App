@@ -10,10 +10,12 @@ import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/libs/src_action_sheets/bottom_sheet_action.dart';
 import 'package:midesk/libs/src_action_sheets/cancel_action.dart';
+import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/service/mifone_service.dart';
 import 'package:midesk/utils/date_common.dart';
+import 'package:midesk/utils/funtion_common.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../lang/l10n/language_constant.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
@@ -118,22 +120,6 @@ class _ScreenProfileState extends State<ScreenProfile> {
     return !_numberOnlyRegex.hasMatch(text);
   }
 
-  String getAlert(String data) {
-    switch (data) {
-      case "Successfully" || "Successfully!":
-        return translation(context).success;
-      case "Create Failed":
-        return translation(context).fail;
-      case "Failed":
-        return translation(context).fail;
-      case "Data already exists!":
-        return translation(context).duplicates;
-      case "This phone already exists, Please try again! ":
-        return translation(context).existsPhone;
-    }
-    return '';
-  }
-
   @override
   Widget build(BuildContext context) {
     print("size ${MediaQuery.of(context).size.width}");
@@ -149,7 +135,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 children: [
                   Lottie.asset('assets/lottie/checked.json',
                       animate: true, height: 45.0, width: 45.0),
-                  Text(getAlert(state.message))
+                  Text(functionCommon.getAlert(state.message))
                 ],
               ),
               behavior: SnackBarBehavior.floating,
@@ -163,7 +149,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
               content: Row(
                 children: [
                   const SizedBox(width: 8.0),
-                  Text(getAlert(state.message)),
+                  Text(functionCommon.getAlert((state.message))),
                   const SizedBox(height: 40.0)
                 ],
               ),
@@ -178,7 +164,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
         }
         if (state.status == StateContact.failure) {
           return Center(
-            child: Text('${getAlert(state.message)},Try again!'),
+            child:
+                Text('${functionCommon.getAlert((state.message))},Try again!'),
           );
         }
         companyController.text =
@@ -430,18 +417,16 @@ class _ScreenProfileState extends State<ScreenProfile> {
         //         submit: () {}),
         // state),
         buildItemPhone(
-          AppString.textPhone + ':',
+          '${translation(context).phone}:',
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [...itemPhone],
           ),
-          itemPhone.isEmpty
-              ? dialogEditItems(context,
-                  title: AppString.textPhone,
-                  content: phoneController.text, submit: () {
-                  cubit.createNewPhone(id: widget.id);
-                }, icon: iconAdd())
-              : const SizedBox(),
+          dialogEditItems(context,
+              title: translation(context).phone,
+              content: phoneController.text = '', submit: () {
+            cubit.createNewPhone(id: widget.id);
+          }, icon: iconAdd()),
           state,
         ),
         _buildItemCompanyEmail(
@@ -731,25 +716,23 @@ class _ScreenProfileState extends State<ScreenProfile> {
                   dialogEditItems(context,
                       index: index,
                       content: number,
-                      title: AppString.textPhone, submit: () {
+                      title: translation(context).phone, submit: () {
                     // print('NUMBBER $number');
                     cubit.updatePhoneEmail(
                         id: state.contact.id, indexPhone: index);
                   }),
-                  const SizedBox(
-                    width: 5.0,
-                  ),
-                  InkWell(
+                  const SizedBox(width: 5.0),
+                  GestureDetector(
                     child: const Icon(Icons.highlight_remove_rounded,
                         color: Colors.grey, size: 20),
                     onTap: () {
                       cubit.deletePhone(index);
                     },
                   ),
-                  dialogEditItems(context,
-                      title: AppString.textPhone, content: "", submit: () {
-                    cubit.createNewPhone(id: widget.id);
-                  }, icon: iconAdd())
+                  // dialogEditItems(context,
+                  //     title: AppString.textPhone, content: "", submit: () {
+                  //   cubit.createNewPhone(id: widget.id);
+                  // }, icon: Icon(null))
                 ],
               )
             : const SizedBox()
@@ -829,6 +812,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
                                               .viewInsets
                                               .bottom),
                                       child: BlocProvider.value(
+                                          // create: (context) =>
+                                          //     ContactsCubit(ContactsRepo()),
                                           value: cubit,
                                           child: const ItemZNS()));
                                 },
@@ -958,10 +943,10 @@ class _ScreenProfileState extends State<ScreenProfile> {
                                     ),
                                   ),
                                   textFieldCreateCompany(
-                                      title: "Name",
+                                      title: translation(context).namest,
                                       controller: nameCompanyCtroller),
                                   textFieldCreateCompany(
-                                      title: "Phone",
+                                      title: translation(context).phone,
                                       type: TextInputType.number,
                                       controller: phoneCompanyCtroller),
                                   textFieldCreateCompany(
@@ -1025,15 +1010,15 @@ class _ScreenProfileState extends State<ScreenProfile> {
       child: TextFormField(
         keyboardType: type ?? TextInputType.text,
         validator: (value) {
-          if (value!.isEmpty && title == "Name" ||
-              value.isEmpty && title == "Phone") {
+          if (value!.isEmpty && title == translation(context).namest ||
+              value.isEmpty && title == translation(context).phone) {
             return translation(context).alertEmpty;
           }
-          if (title == "Phone" && value.length < 8 ||
-              title == "Phone" && value.length > 15) {
+          if (title == translation(context).phone && value.length < 8 ||
+              title == translation(context).phone && value.length > 15) {
             return translation(context).alertlengthPhone;
           }
-          if (title == "Phone") {
+          if (title == translation(context).phone) {
             bool hasNonNumeric = containsNonNumeric(value);
             if (hasNonNumeric == true) {
               return translation(context).alertContainCharacter;
@@ -1051,7 +1036,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
         onChanged: (_) {},
         controller: controller,
         decoration: InputDecoration(
-            label: (title == "Name" || title == "Phone")
+            label: (title == translation(context).namest ||
+                    title == translation(context).phone)
                 ? Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -1167,7 +1153,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 content: TextFormField(
                   validator: (value) {
                     if (value!.isEmpty || value == '') {
-                      return "Please enter value!";
+                      return translation(context).alertEmpty;
                     }
                     return null;
                   },
@@ -1230,6 +1216,26 @@ class _ScreenProfileState extends State<ScreenProfile> {
     );
   }
 
+  String getTitle(String data) {
+    String dd = '';
+    getLocale().then((value) {
+      if (value.languageCode == "vi") {
+        if (data == translation(context).phone) {
+          dd = "Điện thoại";
+        } else if (data == translation(context).namest) {
+          dd = "Họ tên";
+        }
+      } else {
+        if (data == translation(context).phone) {
+          dd = "Phone";
+        } else if (data == translation(context).namest) {
+          dd = "Name";
+        }
+      }
+    });
+    return dd;
+  }
+
   dialogEditItems(BuildContext context,
       {required String title,
       required String content,
@@ -1251,7 +1257,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
               content: Form(
                 key: _formkey,
                 child: TextFormField(
-                  keyboardType: title == "Phone"
+                  keyboardType: title == translation(context).phone
                       ? TextInputType.number
                       : TextInputType.text,
                   validator: (value) {
@@ -1259,11 +1265,13 @@ class _ScreenProfileState extends State<ScreenProfile> {
                       return translation(context).alertEmpty;
                     } else if (title == "Email" && !value.contains("@")) {
                       return translation(context).alertEmailContain;
-                    } else if (title == "Phone" && value.length < 8 ||
-                        title == "Phone" && value.length > 15) {
+                    } else if (title == translation(context).phone &&
+                            value.length < 8 ||
+                        title == translation(context).phone &&
+                            value.length > 15) {
                       return translation(context).alertlengthPhone;
                     }
-                    if (title == "Phone") {
+                    if (title == translation(context).phone) {
                       bool hasNonNumeric = containsNonNumeric(value);
                       if (hasNonNumeric == true) {
                         return translation(context).alertContainCharacter;
@@ -1279,7 +1287,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                       case AppString.textCompany:
                         cubit.changeValueContact(company: value, index: index);
                         break;
-                      case AppString.textPhone:
+                      case AppString.textPhone || "Điện thoại":
                         if (content.isNotEmpty) {
                           cubit.changeValueContact(phone: value, index: index);
                         } else {

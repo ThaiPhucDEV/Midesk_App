@@ -32,6 +32,7 @@ import '../../../service/socket/socket_service_viewticket.dart';
 import '../../../utils/aes_cruypto.dart';
 import '../../../utils/app_string.dart';
 import '../../../utils/preference_utils.dart';
+import '../../ticketNew_bloc/ticket_new_cubit.dart';
 
 part 'ticket_detail_state.dart';
 
@@ -46,6 +47,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       this.ticketRepo, this.seemoreRepo, this.socketTicket, this.socketChat)
       : super(TicketDetailState());
   int idTickett = 0;
+
   initSocketChat() {
     socketChat.connect();
     socketChat.handleUpdate(
@@ -249,6 +251,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   changeIdLabel({int id = 0}) {
     emit(state.copyWith(idLabel: id));
   }
+
   /*
   _cubit
     //     .fetchTicket(id: widget.id.toString())
@@ -395,6 +398,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         });
       }
     });
+    getMacros();
+    initDropdown();
   }
 
   addIdTicket(int id) {
@@ -405,6 +410,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   bool? checkRemove;
+
   removeIdTicket(int id) {
     if (state.listIdTicket.remove(id) == true) {
       checkRemove = true;
@@ -502,9 +508,27 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     });
   }
 
+  changeEdittingAnswer(String data, String dataType) {
+    if (dataType.contains('public_reply_template')) {
+      emit(state.copyWith(
+          ticketStatus: StatusDetail.success, isAnswerText: false));
+    } else {
+      emit(state.copyWith(
+          ticketStatus: StatusDetail.success, isAnswerText: true));
+    }
+    print('isAnswerText ${state.isAnswerText}');
+    for (var i in state.macros) {
+      if (i.action.value == data) {
+        return i.answer;
+      }
+      emit(state.copyWith(ticketStatus: StatusDetail.success, isSend: true));
+    }
+  }
+
   Future changeTitle(String title) async {
     emit(
       state.copyWith(
+        ticketStatus: StatusDetail.success,
         ticket: state.ticket.copyWith(title: title),
       ),
     );
@@ -540,6 +564,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   updateStatusPriority({String? dataStatus, int? dataPriority}) {
     emit(state.copyWith(
+        ticketStatus: StatusDetail.success,
         dataStatus: dataStatus ?? state.dataStatus,
         dataPriority: dataPriority ?? state.dataPriority));
   }
@@ -778,21 +803,21 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         alertSelectMerge: data, ticketStatus: StatusDetail.success));
   }
 
-  onMergeTicket(List<Datas2> listId, bool contentt, bool eventIdd,
+  Future onMergeTicket(List<Datas2> listId, bool contentt, bool eventIdd,
       Datas2 selected) async {
     //handle value
     String content, event = '';
     contentt == true ? content = "1" : content = "0";
     contentt == true ? event = "1" : event = "0";
-    List<int> list1 = [];
+    List<int> values = [];
     for (var i in listId) {
-      if (i.id != state.ticket.id) {
-        list1.add(i.id);
+      if (i.id != selected.id) {
+        values.add(i.id);
       }
     }
     //call api
     await ticketRepo
-        .mergeTicket(list1, content, event, selected.id)
+        .mergeTicket(values, content, event, selected.id)
         .then((value) {
       if (value["status"] == true) {
         for (var i in value['data']['sub']['id_sub']) {
@@ -801,6 +826,11 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         }
       }
       emit(state.copyWith(ticketStatus: StatusDetail.success));
+    }).onError((String error, stackTrace) {
+      print('this is bug mergeticket cubit $error');
+      emit(state.copyWith(
+          ticketStatus: StatusDetail.createPhoneFailed, mess: "$error"));
+      return Future.error(error);
     });
   }
 
@@ -823,6 +853,52 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       // }
       emit(state.copyWith(ticketStatus: StatusDetail.success));
     });
+  }
+
+  Future getMacros() async {
+    // emit(state.copyWith(ticketStatus: StatusDetail.loading));
+    var data = await ticketRepo.getMacros();
+    // print('==log===' + pr1.toString());
+    var macrosValue = (data['data']['data'] as List)
+        .map((e) => Datas.fromJson(e["data"]))
+        .toList();
+    // macrosValue.removeWhere((e) {
+    //   return e.action.value.contains('che anh') || e.action.value.isEmpty;
+    // }); //remove html
+    emit(state.copyWith(
+        macros: macrosValue,
+        // ticketStatus: StatusDetail.success,
+        titleFirst: state.ticket.title));
+  }
+
+  initDropdown() {
+    // emit(state.copyWith(ticketStatus: StatusDetail.loading));
+    Datas data = Datas(action: Action(type: 'public_reply', value: "Báo giá"));
+    emit(state.copyWith(dataMic: data));
+  }
+
+  changeDataMacro(Datas data) async {
+    emit(state.copyWith(isSend: true));
+    // emit(state.copyWith(state: StateStatus.success, categorys: readData));
+    // return readData;
+    // for (var i in state.macros) {
+    if (state.macros.contains(data)) {
+      var dataCate = data.category.titleCate.reversed.toList();
+      print('CATEGORY $dataCate');
+      emit(state.copyWith(
+          ticket: state.ticket
+              .copyWith(priority: data.priority.id, title: data.title)));
+      emit(state.copyWith(
+        selectedCategories: dataCate,
+        dataMic: data,
+        department: data.assignee.agent.nameAgent,
+        idAgent: data.assignee.agent.id,
+        idCategory: int.parse(data.category.id),
+        ticketStatus: StatusDetail.success,
+      ));
+      log('change ${state.ticket}');
+    }
+    // }
   }
 
 // update label

@@ -63,6 +63,8 @@ class TicketDetailState extends Equatable {
   final String department;
   final String agent;
   List<XFile> images;
+
+  bool isAnswerText;
   final List<XFile> files;
   final StatusDetail ticketstatus;
   final List<dynamic> departments;
@@ -87,6 +89,9 @@ class TicketDetailState extends Equatable {
   bool isSelect;
   int selectId;
   bool alertSelectMerge;
+  List<Datas> macros = [];
+  Datas dataMic;
+  String titleFirst;
 
   TicketDetailState(
       {this.ticketstatus = StatusDetail.init,
@@ -94,15 +99,19 @@ class TicketDetailState extends Equatable {
       this.tickets = const Datas1.empty(),
       this.idLabel = 0,
       this.selectId = 0,
+      this.macros = const [],
       this.listIdTicket = const [],
       this.isRegistrantionSuccess = true,
       this.isSelect = false,
+      this.isAnswerText = true,
       this.alertSelectMerge = false,
       this.checkLoad = false,
+      this.titleFirst = '',
       this.tabLevelLabel = 1,
       this.dataIsView = const [],
       this.selectedLabels = const [],
       this.isView = false,
+      this.dataMic = const Datas.empty(),
       this.loading = true,
       this.dataStatus = '',
       this.dataPriority,
@@ -146,9 +155,14 @@ class TicketDetailState extends Equatable {
       List<dynamic>? searchedCategories,
       bool? checkLoad,
       bool? isSelect,
+      TicketLink? ticketLinks,
+      bool? isAnswerText,
       Datas1? tickets,
       int? selectId,
       String? mess,
+      String? titleFirst,
+      Datas? dataMic,
+      List<Datas>? macros,
       bool? isVisible,
       bool? alertSelectMerge,
       bool? isRegistrantionSuccess,
@@ -191,11 +205,15 @@ class TicketDetailState extends Equatable {
       String? label}) {
     return TicketDetailState(
         ticket: ticket ?? this.ticket,
+        titleFirst: titleFirst ?? this.titleFirst,
         selectId: selectId ?? this.selectId,
+        isAnswerText: isAnswerText ?? this.isAnswerText,
+        macros: macros ?? this.macros,
         tickets: tickets ?? this.tickets,
         loading: loading ?? this.loading,
         idParentCategory: idParentCategory ?? this.idParentCategory,
         checkLoad: checkLoad ?? this.checkLoad,
+        dataMic: dataMic ?? this.dataMic,
         isRegistrantionSuccess:
             isRegistrantionSuccess ?? this.isRegistrantionSuccess,
         alertSelectMerge: alertSelectMerge ?? this.alertSelectMerge,
@@ -250,10 +268,14 @@ class TicketDetailState extends Equatable {
   // TODO: implement props
   List<Object?> get props => [
         ticket,
+        macros,
         selectId,
         tickets,
+        titleFirst,
+        isAnswerText,
         loading,
         idParentCategory,
+        dataMic,
         alertSelectMerge,
         checkLoad,
         isRegistrantionSuccess,

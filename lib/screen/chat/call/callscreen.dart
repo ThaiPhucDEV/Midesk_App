@@ -338,18 +338,18 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
           ),
           actions: <Widget>[
             TextButton(
-              child: const Text('Ok'),
-              onPressed: () {
-                call!.refer(_transferTarget);
-                Navigator.of(context).pop();
-              },
-            ),
-            TextButton(
               child: const Text('Cancel'),
               onPressed: () {
                 Navigator.of(context).pop();
               },
             ),
+            TextButton(
+              child: const Text('Ok'),
+              onPressed: () {
+                call!.refer(_transferTarget);
+                Navigator.of(context).pop();
+              },
+            )
           ],
         );
       },

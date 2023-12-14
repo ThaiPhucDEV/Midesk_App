@@ -225,7 +225,7 @@ Tickets _ticketsDeserialize(
     assignTeam: reader.readLongOrNull(offsets[1]) ?? -1,
     channel: reader.readStringOrNull(offsets[2]) ?? '',
     createby: reader.readStringOrNull(offsets[3]) ?? '',
-    datecreate: reader.readLongOrNull(offsets[4]) ?? -1,
+    datecreate: reader.readLongOrNull(offsets[4]) ?? 0,
     dateupdate: reader.readLongOrNull(offsets[5]) ?? -1,
     firstNotify: reader.readObjectOrNull<FirstNotify>(
           offsets[6],
@@ -285,7 +285,7 @@ P _ticketsDeserializeProp<P>(
     case 3:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 4:
-      return (reader.readLongOrNull(offset) ?? -1) as P;
+      return (reader.readLongOrNull(offset) ?? 0) as P;
     case 5:
       return (reader.readLongOrNull(offset) ?? -1) as P;
     case 6:

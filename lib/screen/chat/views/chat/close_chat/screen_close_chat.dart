@@ -100,7 +100,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
           showDialog(
             context: context,
             builder: (context) {
-              return CupertinoAlertDialog(
+              return AlertDialog(
                 title: const Text('Create ticket failure'),
                 content: Text(state.messenger),
                 actions: [
@@ -234,7 +234,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                           showDialog(
                             context: context,
                             builder: (contextt) {
-                              return CupertinoAlertDialog(
+                              return AlertDialog(
                                 title:
                                     Text(translation(context).createdTickets),
                                 content:

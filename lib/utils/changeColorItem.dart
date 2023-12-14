@@ -14,13 +14,15 @@ changeColorStatus(String status) {
   }
 }
 
-Color changeColorPriority(String priority) {
-  if (priority == "4") {
+Color changeColorPriority(String priority, {String name = ''}) {
+  if (priority == "4" || name == 'Low') {
     return kLowPriority;
-  } else if (priority == "3") {
+  } else if (priority == "3" || name == 'Medium') {
     return kNormalPriority;
-  } else if (priority == "2") {
+  } else if (priority == "2" || name == 'High') {
     return kHighPriority;
+  } else if (priority == "1") {
+    return kUrgentPriority;
   } else {
     return kUrgentPriority;
   }

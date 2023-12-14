@@ -67,7 +67,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
     _ticketsCubit = context.read<TicketsCubit>();
     _cubit.fetchDetailContacts(
         id: widget.id, idKey: widget.idKey, type: widget.tContact);
-    super.initState(); 
+    super.initState();
     authorize.init(locator.get<UserLocator>().getUserMap());
   }
 
@@ -284,7 +284,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                                               route.isFirst);
                                                     }),
                                                 child: Text(translation(context)
-                                                    .submit)),
+                                                    .delete)),
                                             TextButton(
                                                 onPressed: () =>
                                                     Navigator.of(context).pop(),

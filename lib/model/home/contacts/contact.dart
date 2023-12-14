@@ -297,6 +297,11 @@ class FieldsZNS extends Equatable {
   final String content;
   final String templateId;
 
+  const FieldsZNS.empty(
+      {this.title = '',
+      this.listParams = const [],
+      this.content = '',
+      this.templateId = ''});
   const FieldsZNS(
       {this.title = '',
       this.listParams = const [],

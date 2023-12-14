@@ -23,7 +23,7 @@ class AppEnvironment {
       return url_dev;
     }
     if (kReleaseMode) {
-      return url;
+      return url_dev;
     }
     // else if (kReleaseMode) {
     return PreferenceUtils.domain;

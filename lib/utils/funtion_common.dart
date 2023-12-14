@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/service/service_location.dart';
+
+import '../lang/l10n/language_constant.dart';
 
 class functionCommon {
   //text
@@ -17,6 +20,36 @@ class functionCommon {
       data,
       style: TextStyle(color: kBlackColor),
     );
+  }
+
+  static String getAlert(String data) {
+    switch (data) {
+      case "Successfully" || "Successfully!":
+        return translation(
+                locator<NavigationService>().navigatorKey.currentContext!)
+            .success;
+      case "Create Failed":
+        return translation(
+                locator<NavigationService>().navigatorKey.currentContext!)
+            .fail;
+      case "Failed":
+        return translation(
+                locator<NavigationService>().navigatorKey.currentContext!)
+            .fail;
+      case "Page not found":
+        return translation(
+                locator<NavigationService>().navigatorKey.currentContext!)
+            .errorMergeChild;
+      case "Data already exists!":
+        return translation(
+                locator<NavigationService>().navigatorKey.currentContext!)
+            .duplicates;
+      case "This phone already exists, Please try again! ":
+        return translation(
+                locator<NavigationService>().navigatorKey.currentContext!)
+            .existsPhone;
+    }
+    return '';
   }
 
 //icon file
