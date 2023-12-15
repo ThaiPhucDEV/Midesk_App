@@ -125,7 +125,7 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
         showDialog(
             context: context,
             builder: (context) {
-              return CupertinoAlertDialog(
+              return AlertDialog(
                   title: Text(translation(context).fail),
                   content:
                       Text(TranslateError.changeLanguageError(state.message)),

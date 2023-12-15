@@ -61,10 +61,10 @@ class _SettingScreenState extends State<SettingScreen> {
         languageIndex = 0;
       }
     });
-    setState(() {});
-    setState(() {
-      notificationsEnabled = PreferenceUtils.getBool("key-PushNotification")!;
-    });
+    // setState(() {});
+    // setState(() {
+    //   notificationsEnabled = PreferenceUtils.getBool("key-PushNotification")!;
+    // });
     _checkLanguageDefauls();
     super.initState();
     // TODO: implement initState
@@ -74,7 +74,7 @@ class _SettingScreenState extends State<SettingScreen> {
     print('HOME SCREEN STATE:  ${MifoneService.instance.getStateRegistered()}');
   }
 
-  bool notificationsEnabled = true;
+  // bool notificationsEnabled = true;
   String language = "English";
 
   void _changeSettings(String name) {

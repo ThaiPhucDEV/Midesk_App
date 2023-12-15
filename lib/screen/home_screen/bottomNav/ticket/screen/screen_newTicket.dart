@@ -303,7 +303,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
           showDialog(
               context: context,
               builder: (context) {
-                return CupertinoAlertDialog(
+                return AlertDialog(
                   title: Text(translation(context).fail),
                   content: Text(getMessAlert(state.message)),
                   actions: <Widget>[
@@ -2113,6 +2113,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         DropdownButton2(
             itemPadding: const EdgeInsets.only(left: 10),
             iconEnabledColor: Colors.blue,
+            dropdownDecoration: const BoxDecoration(
+                borderRadius: BorderRadius.all(Radius.circular(10.0))),
             hint: Text(translation(context).internal,
                 style: const TextStyle(fontSize: 12, color: Colors.blue)),
             items: items
@@ -2130,9 +2132,12 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                 cubit.changePrivate(data: data);
               });
             },
+            offset: const Offset(0.0, 80.0),
             buttonHeight: 30,
             itemHeight: 30),
         DropdownButton2(
+            dropdownDecoration: const BoxDecoration(
+                borderRadius: BorderRadius.all(Radius.circular(10.0))),
             offset: const Offset(0.0, 12.0),
             dropdownMaxHeight: 100,
             alignment: AlignmentDirectional.center,
@@ -2146,6 +2151,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                     style: const TextStyle(fontSize: 14, color: Colors.grey),
                     overflow: TextOverflow.ellipsis),
             value: isSelected,
+            scrollbarAlwaysShow: true,
             items: <DropdownMenuItem>[
               for (var i in state.macros)
                 DropdownMenuItem<String>(
@@ -2159,7 +2165,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                       controller.insertHtml(i.answer);
                     },
                     child: SizedBox(
-                        width: 100,
+                        width: 120,
                         child: Padding(
                             padding: const EdgeInsets.only(left: 8.0),
                             child: Text(i.action.value,

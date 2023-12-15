@@ -76,21 +76,21 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   changeDataMacro(Datas data) async {
     // emit(state.copyWith(state: StateStatus.success, categorys: readData));
     // return readData;
-    for (var i in state.macros) {
-      if (i.title == data.title) {
-        var dataCate = i.category.titleCate.reversed.toList();
-        print('CATEGORY $dataCate');
-        emit(state.copyWith(
-            state: StateStatus.success,
-            title: i.action.value,
-            dbPriority: i.priority.nameEn,
-            onTapCategory: dataCate,
-            dataMic: data,
-            department: i.assignee.agent.nameAgent,
-            idAgent: i.assignee.agent.id,
-            idCategory: i.category.id));
-      }
+    // for (var i in ) {
+    if (state.macros.contains(data)) {
+      var dataCate = data.category.titleCate.reversed.toList();
+      print('CATEGORY $dataCate');
+      emit(state.copyWith(
+          state: StateStatus.success,
+          title: data.action.value,
+          dbPriority: data.priority.nameEn,
+          onTapCategory: dataCate,
+          dataMic: data,
+          department: data.assignee.agent.nameAgent,
+          idAgent: data.assignee.agent.id,
+          idCategory: data.category.id));
     }
+    // }
   }
 
   initDropdown() {

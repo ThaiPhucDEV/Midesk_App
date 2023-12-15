@@ -204,10 +204,9 @@ class _ItemTicketState extends State<ItemTicket>
                                             Padding(
                                               padding: const EdgeInsets.only(
                                                   left: 3.0),
-                                              child: Text((DateCommon
-                                                                .readTimestamp(widget
-                                                                    .datecreate
-                                                                    .toInt())),
+                                              child: Text(
+                                                (DateCommon.readTimestamp(
+                                                    widget.datecreate.toInt())),
                                                 // DateCommon.readTimestamp(
                                                 //     widget.datecreate.toInt()),
                                                 style: TextStyle(
@@ -444,14 +443,15 @@ class _ItemTicketState extends State<ItemTicket>
     });
   }
 
-  _buildItemChaCon(String type) {
+  String _buildItemChaCon(String type) {
     if (type == "parent") {
-      return "CHA";
+      return translation(context).parentTicket;
     } else if (type == "child") {
-      return "CON";
+      return translation(context).childTicket;
     } else if (type == "link") {
       return "LINK";
     }
+    return "LINK";
   }
 
   _buildItemLink() {
@@ -485,7 +485,7 @@ class _ItemTicketState extends State<ItemTicket>
 
   _buildItem(String type) {
     return Container(
-      width: 45.0,
+      // width: 45.0,
       padding: const EdgeInsets.only(left: 5.0),
       child: Container(
         decoration: BoxDecoration(
@@ -503,7 +503,7 @@ class _ItemTicketState extends State<ItemTicket>
             Padding(
               padding: const EdgeInsets.only(left: 2.0),
               child: Text(
-                _buildItemChaCon(type),
+                _buildItemChaCon(type).toUpperCase(),
                 style: const TextStyle(
                     fontSize: 10.0, fontWeight: FontWeight.bold),
               ),

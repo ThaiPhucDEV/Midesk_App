@@ -30,6 +30,7 @@ class ContactsState extends Equatable {
   String phoneNumber;
   String dropdownvalue;
 
+  bool isSend;
   List<FieldData> fields = const [];
   FieldsOA fieldOA = const FieldsOA.empty();
   FieldsZNS? fieldsZNS;
@@ -63,6 +64,7 @@ class ContactsState extends Equatable {
       this.templateId = '',
       this.phoneNumber = '',
       this.isEdit = false,
+      this.isSend = false,
       required this.fieldOA,
       this.page = 1,
       this.fieldsZNS,
@@ -96,6 +98,7 @@ class ContactsState extends Equatable {
       List<DataContacts>? contacts,
       List<FieldData>? fileds,
       bool? canLoadmore,
+      bool? isSend,
       List<dynamic>? owners,
       List<FieldsOA>? listFieldOA,
       List<Tags>? tags,
@@ -119,6 +122,7 @@ class ContactsState extends Equatable {
       initCompany: initCompany ?? this.initCompany,
       canLoadmore: canLoadmore ?? this.canLoadmore,
       typeSend: typeSend ?? this.typeSend,
+      isSend: isSend ?? this.isSend,
       page: page ?? this.page,
       mainSms: mainSms ?? this.mainSms,
       tags: tags ?? this.tags,
@@ -154,6 +158,7 @@ class ContactsState extends Equatable {
         branchSMS,
         email,
         templateId,
+        isSend,
         phoneNumber,
         index,
         initCompany,

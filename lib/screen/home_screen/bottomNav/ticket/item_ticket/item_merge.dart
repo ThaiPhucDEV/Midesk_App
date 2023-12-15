@@ -6,6 +6,8 @@ import '../../../../../model/home/contacts/ticket_contact.dart';
 import '../../../../../utils/date_common.dart';
 import '../screen/screen_newTicket.dart';
 
+enum MergeLink { link, merge }
+
 class ItemMerge extends StatefulWidget {
   ItemMerge(
       {Key? key,
@@ -53,20 +55,16 @@ class _ItemMergeState extends State<ItemMerge>
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 200,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 5.0, vertical: 3.0),
-                      // color: kBackGroundItemMerge,
-                      child: Text(
-                          "[#${widget.data.ticketId}] ${widget.data.title}",
-                          style: const TextStyle(fontSize: 14.0)),
-                    ),
-                  ],
+                Container(
+                  width: MediaQuery.of(context).size.width * 0.45,
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 5.0, vertical: 3.0),
+                  // color: kBackGroundItemMerge,
+                  child: Text("[#${widget.data.ticketId}] ${widget.data.title}",
+                      style: const TextStyle(fontSize: 14.0)),
                 ),
-                SizedBox(
+                Container(
+                  padding: EdgeInsets.only(top: 5),
                   width: 40,
                   child: Text(
                       style: TextStyle(color: Colors.grey, fontSize: 11.0),
@@ -75,30 +73,31 @@ class _ItemMergeState extends State<ItemMerge>
                       (DateCommon.readTimestamp(
                           widget.data.datecreate.toInt()))),
                 ),
-                const SizedBox(width: 14.0),
-                GestureDetector(
-                  onTap: () {
-                    widget.onTap();
-                  },
-                  child: widget.selected == false
-                      ? const Icon(Icons.add_circle, color: Colors.grey)
-                      : const Icon(Icons.check_circle, color: Colors.green),
+                // const SizedBox(width: 14.0),
+                Padding(
+                  padding: const EdgeInsets.only(left: 10.0),
+                  child: GestureDetector(
+                    onTap: () {
+                      widget.onTap();
+                    },
+                    child: widget.selected == false
+                        ? const Icon(Icons.add_circle, color: Colors.grey)
+                        : const Icon(Icons.check_circle, color: Colors.green),
+                  ),
                 ),
               ],
             ),
             Container(
               width: 250,
-              padding: EdgeInsets.only(top: 8.0, bottom: 8.0),
-              child: Text(
-                  widget.data.getTicketsDetail.last.content == ""
-                      ? widget.data.getTicketsDetail.last.contentSystem
-                      : widget.data.getTicketsDetail.last.content,
-                  maxLines: 1,
-                  style: TextStyle(color: Colors.grey, fontSize: textMini)
-                  // style: TextStyle(
-                  //     color: Colors.green, fontWeight: FontWeight.w500)
-
-                  ),
+              padding: const EdgeInsets.only(top: 8.0, bottom: 8.0),
+              child: widget.data.getTicketsDetail.isEmpty
+                  ? const SizedBox()
+                  : Text(
+                      widget.data.getTicketsDetail.last.content == ""
+                          ? widget.data.getTicketsDetail.last.contentSystem
+                          : widget.data.getTicketsDetail.last.content,
+                      maxLines: 1,
+                      style: TextStyle(color: Colors.grey, fontSize: textMini)),
             ),
             Row(
               mainAxisSize: MainAxisSize.min,

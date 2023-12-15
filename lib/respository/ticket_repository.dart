@@ -776,8 +776,16 @@ class TicketRepository {
     try {
       var res = await api.mergeTicket(listId, content, eventId, idTicket);
       return res;
-    } on AppException catch (e) {
-      Future.error(e.toString());
+    } on TimeOutException {
+      return Future.error(AppString.textInternetFail);
+    } on BadRequestException {
+      return Future.error('Data already exists!');
+    } on ManyRequestException {
+      return Future.error('Many requester to server');
+    } on PageNotFoundException {
+      return Future.error("Page not found");
+    } on SyntaxRequestException {
+      return Future.error('Phone number can\'t contain characters! ');
     }
   }
 }

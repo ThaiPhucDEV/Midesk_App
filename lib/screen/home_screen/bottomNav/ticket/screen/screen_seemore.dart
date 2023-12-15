@@ -14,11 +14,16 @@ import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import '../../../../../accessories/size/scale_size.dart';
+import '../../../../../accessories/size/size.dart';
 import '../../../../../action/actionStatus.dart';
+import '../../../../../model/home/contacts/ticket_contact.dart';
 import '../../../../../model/user/user_locator.dart';
 import '../../../../../service/service_location.dart';
 import '../../../../../utils/app_string.dart';
+import '../../../../../utils/date_common.dart';
 import '../../../../../utils/preference_utils.dart';
 import '../item_ticket/item_tag.dart';
 
@@ -110,7 +115,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
           showDialog(
               context: context,
               builder: (contextt) {
-                return CupertinoAlertDialog(
+                return AlertDialog(
                     actions: [
                       TextButton(
                           onPressed: () {
@@ -277,7 +282,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                                   : null,
                               child: InputChip(
                                   padding: EdgeInsets.zero,
-                                  backgroundColor: kGreenColor,
+                                  backgroundColor: Colors.green,
                                   deleteIconColor: kWhiteColor,
                                   onDeleted: state.ticket.isDeleted == 0
                                       ? () async {
@@ -327,58 +332,231 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                       ))
                   : Container()
             ]),
-            // _ItemRow(
-            //     text: AppString.textEvents,
-            //     widget: Column(
-            //       crossAxisAlignment: CrossAxisAlignment.start,
+            // Text('Link ticket'),
+            // Container(
+            //   height: 350,
+            //   child: Scrollbar(
+            //     isAlwaysShown: true,
+            //     child: ListView(
             //       children: [
-            //         Text('Tư vấn(Meeting)',
-            //             style: TextStyleCustom.dynamicRegularTextStyle(
-            //               fontSize: 14.0,
-            //             )),
-            //         Text('2022-07-23 00:00 (2 days)',
-            //             style: TextStyleCustom.dynamicRegularTextStyle(
-            //                 fontSize: 14.0, textColor: k9E9E9E)),
-            //         Text('Địa điểm: 271/10 An Dương Vương P3, Q5',
-            //             style: TextStyleCustom.dynamicRegularTextStyle(
-            //                 fontSize: 14.0, textColor: k9E9E9E)),
-            //         Text('Ghi chú: Tư vẫn khách hàng',
-            //             style: TextStyleCustom.dynamicRegularTextStyle(
-            //                 fontSize: 14.0, textColor: k9E9E9E))
+            //         for (var i in state.ticket.ticketLink.getListTicketLink)
+            //           Container(
+            //               padding: EdgeInsets.all(8.0),
+            //               child: Container(
+            //                 margin: const EdgeInsets.symmetric(vertical: 5.0),
+            //                 padding: const EdgeInsets.all(10.0),
+            //                 decoration: BoxDecoration(
+            //                     border: Border.all(width: 0.5),
+            //                     borderRadius: const BorderRadius.all(
+            //                         Radius.circular(8.0))),
+            //                 child: Row(
+            //                   crossAxisAlignment: CrossAxisAlignment.start,
+            //                   children: [
+            //                     Padding(
+            //                         padding: const EdgeInsets.only(right: 8.0),
+            //                         child: CircleAvatar(
+            //                             maxRadius: 16,
+            //                             backgroundColor: Colors.blue,
+            //                             child: Text('H',
+            //                                 // i.requesterInfo.fullname[0]
+            //                                 //     .toUpperCase(),
+            //                                 style: const TextStyle(
+            //                                     color: kWhiteColor)))),
+            //                     Column(
+            //                         crossAxisAlignment:
+            //                             CrossAxisAlignment.start,
+            //                         children: [
+            //                           Row(
+            //                             crossAxisAlignment:
+            //                                 CrossAxisAlignment.start,
+            //                             mainAxisAlignment:
+            //                                 MainAxisAlignment.spaceBetween,
+            //                             children: [
+            //                               Container(
+            //                                 width: MediaQuery.of(context)
+            //                                         .size
+            //                                         .width *
+            //                                     0.45,
+            //                                 padding: const EdgeInsets.symmetric(
+            //                                     horizontal: 5.0, vertical: 3.0),
+            //                                 // color: kBackGroundItemMerge,
+            //                                 child: Text(
+            //                                     "[#${i.ticketId}] ${i.title}",
+            //                                     style: const TextStyle(
+            //                                         fontSize: 14.0)),
+            //                               ),
+            //                               Container(
+            //                                 padding: EdgeInsets.only(top: 5),
+            //                                 width: 40,
+            //                                 child: Text(
+            //                                     style: TextStyle(
+            //                                         color: Colors.grey,
+            //                                         fontSize: 11.0),
+            //                                     maxLines: 2,
+            //                                     textAlign: TextAlign.end,
+            //                                     (DateCommon.readTimestamp(
+            //                                         i.datecreate.toInt()))),
+            //                               ),
+            //                               // const SizedBox(width: 14.0),
+            //                               // Padding(
+            //                               //   padding: const EdgeInsets.only(
+            //                               //       left: 10.0),
+            //                               //   child: GestureDetector(
+            //                               //     onTap: () {
+            //                               //       // widget.onTap();
+            //                               //     },
+            //                               //     child: const Icon(
+            //                               //         Icons.check_circle,
+            //                               //         color: Colors.green),
+            //                               //   ),
+            //                               // ),
+            //                             ],
+            //                           ),
+            //                           Container(
+            //                               width: 250,
+            //                               padding: const EdgeInsets.only(
+            //                                   top: 8.0, bottom: 8.0),
+            //                               child: Text('getTicketsDetail')
+            //                               // i.getTicketsDetail.isEmpty
+            //                               //
+            //                               //     ? const SizedBox()
+            //                               //     : Text(
+            //                               //         i.getTicketsDetail.last
+            //                               //                     .content ==
+            //                               //                 ""
+            //                               //             ? i.getTicketsDetail.last
+            //                               //                 .contentSystem
+            //                               //             : i.getTicketsDetail.last
+            //                               //                 .content,
+            //                               //         maxLines: 1,
+            //                               //         style: TextStyle(
+            //                               //             color: Colors.grey,
+            //                               //             fontSize: textMini)),
+            //                               ),
+            //                           Row(
+            //                             mainAxisSize: MainAxisSize.min,
+            //                             children: [
+            //                               Container(
+            //                                   decoration: BoxDecoration(
+            //                                       color: buildColor(i.status),
+            //                                       border: Border.all(
+            //                                           width: 0.5,
+            //                                           color: Colors.black26),
+            //                                       borderRadius:
+            //                                           const BorderRadius.all(
+            //                                               Radius.circular(
+            //                                                   8.0))),
+            //                                   padding:
+            //                                       const EdgeInsets.symmetric(
+            //                                           vertical: 3.0,
+            //                                           horizontal: 6.0),
+            //                                   child: Text(
+            //                                       overflow:
+            //                                           TextOverflow.ellipsis,
+            //                                       ScreenNewTicket.titleStatus(
+            //                                               i.status)
+            //                                           .toUpperCase(),
+            //                                       style: const TextStyle(
+            //                                           color: Colors.white,
+            //                                           fontSize: 10.0))),
+            //                               Padding(
+            //                                 padding: const EdgeInsets.only(
+            //                                     right: 5.0, left: 5.0),
+            //                                 child: Container(
+            //                                     decoration: BoxDecoration(
+            //                                         border: Border.all(
+            //                                             color: Colors.black26),
+            //                                         borderRadius:
+            //                                             const BorderRadius.all(
+            //                                                 Radius.circular(
+            //                                                     8.0))),
+            //                                     padding:
+            //                                         const EdgeInsets.symmetric(
+            //                                             vertical: 0.0,
+            //                                             horizontal: 1.0),
+            //                                     child: colorPriotiry(4)),
+            //                               ),
+            //                               Container(
+            //                                   decoration: BoxDecoration(
+            //                                       borderRadius:
+            //                                           const BorderRadius.all(
+            //                                               Radius.circular(8.0)),
+            //                                       border: Border.all(
+            //                                           color: Colors.black26,
+            //                                           width: 1.0)),
+            //                                   padding:
+            //                                       const EdgeInsets.symmetric(
+            //                                           vertical: 3.0,
+            //                                           horizontal: 6.0),
+            //                                   child: Text(
+            //                                       overflow:
+            //                                           TextOverflow.ellipsis,
+            //                                       "-",
+            //                                       // "${i.channel}",
+            //                                       style: const TextStyle(
+            //                                           color: Colors.black26,
+            //                                           fontSize: 10.0))),
+            //                             ],
+            //                           ),
+            //
+            //                           // const Text("Từ: Thảo - 23/06/2022 11:30pm",
+            //                           //     style: TextStyle(fontSize: 12.0, fontStyle: FontStyle.italic))
+            //                         ]),
+            //                   ],
+            //                 ),
+            //               ))
             //       ],
-            //     )),
-            // const SizedBox(
-            //   height: 10,
-            // ),
-            // _ItemRow(
-            //     text: AppString.textLinkticket,
-            //     widget: Column(
-            //       children: [
-            //         _buildLinkTicket(
-            //             'New',
-            //             '#1941',
-            //             '39 minutes ago',
-            //             'Gọi điện hỗ trợ khách hàng ',
-            //             'Chỉ định xử lí:',
-            //             'Mặc định/Chế Anh',
-            //             kNewStatus),
-            //         Padding(
-            //           padding: const EdgeInsets.only(top: 10.0),
-            //           child: _buildLinkTicket(
-            //               'Open',
-            //               '#1992',
-            //               '11 minutes ago',
-            //               'Tư vấn chăm sóc khách hàng',
-            //               'Chỉ định xử lí:',
-            //               'Mặc định/Ngọc Thùy',
-            //               kOpenStatus),
-            //         ),
-            //       ],
-            //     ))
+            //     ),
+            //   ),
+            // )
           ],
         ),
       ),
     );
+  }
+
+  Color buildColor(String data) {
+    Color color;
+    var input = data.toString();
+    if (input == 'Open') {
+      color = kOpenStatus;
+    } else if (input == 'Closed') {
+      color = kSolvedStatus;
+    } else if (input == 'New') {
+      color = kNewStatus;
+    } else if (input == 'Pending') {
+      color = kPendingStatus;
+    } else {
+      color = kSolvedStatus;
+    }
+    return color;
+  }
+
+  Widget colorPriotiry(int data) {
+    return Column(
+      children: [
+        // if (widget.priority == 0)
+        //   item(value: 'asds', color: '#fff000'.ConvertHextoColor())
+        // else
+        if (data == 4)
+          item(value: 'Low', color: kLowPriority)
+        else if (data == 3)
+          item(value: 'Normal', color: kNormalPriority)
+        else if (data == 2)
+          item(value: 'High', color: kHighPriority)
+        else if (data == 1)
+          item(value: 'Urgent', color: kUrgentPriority)
+        else if (data == null)
+          item(value: '-', color: kGreyText)
+      ],
+    );
+  }
+
+  Widget item({required String value, required Color? color}) {
+    return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
+        child: Text(ScreenNewTicket.titlePriority(value),
+            style: TextStyle(color: color, fontSize: 10.0)));
   }
 
   bool checkCall = false;

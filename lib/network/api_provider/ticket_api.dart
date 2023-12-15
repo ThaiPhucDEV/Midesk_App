@@ -1039,6 +1039,7 @@ class TicketAPI {
         return res;
       }
     } on AppException catch (e) {
+      print('this is bug mergeticketAPI $e');
       return Future.error(e);
     }
   }

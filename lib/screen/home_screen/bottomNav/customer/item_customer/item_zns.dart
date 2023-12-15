@@ -6,6 +6,7 @@ import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/item_loading.dart';
+import 'package:midesk/screen/home_screen/bottomNav/customer/item_customer/item_sms.dart';
 import '../../../../../model/home/contacts/contact.dart';
 
 class ItemZNS extends StatefulWidget {
@@ -25,7 +26,7 @@ class _ItemZNSState extends State<ItemZNS> {
   @override
   void initState() {
     super.initState();
-    cubit = BlocProvider.of(context);
+    cubit = BlocProvider.of<ContactsCubit>(context);
 
     cubit.initDataTextField(phoneController, nameController);
   }
@@ -65,6 +66,7 @@ class _ItemZNSState extends State<ItemZNS> {
                                   color: Colors.black45)),
                           onTap: () {
                             cubit.clearFields();
+
                             Navigator.pop(context);
                           })
                     ])),
@@ -82,11 +84,22 @@ class _ItemZNSState extends State<ItemZNS> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                  const Padding(
+                                  Padding(
                                       padding: EdgeInsets.only(bottom: 8.0),
-                                      child: Text("OA",
-                                          style: TextStyle(
-                                              fontWeight: FontWeight.bold))),
+                                      child: RichText(
+                                        text: const TextSpan(children: [
+                                          TextSpan(
+                                              text: "OA",
+                                              style: TextStyle(
+                                                  color: kBlackColor,
+                                                  fontWeight: FontWeight.bold)),
+                                          TextSpan(
+                                              text: "*",
+                                              style: TextStyle(
+                                                  color: kRedColor,
+                                                  fontWeight: FontWeight.bold))
+                                        ]),
+                                      )),
                                   DropdownButtonHideUnderline(
                                       child: DropdownButton2<FieldsOA>(
                                           dropdownDecoration:
@@ -127,10 +140,21 @@ class _ItemZNSState extends State<ItemZNS> {
                                   Padding(
                                       padding:
                                           const EdgeInsets.only(bottom: 8.0),
-                                      child: Text(
-                                          translation(context).templateMess,
-                                          style: const TextStyle(
-                                              fontWeight: FontWeight.bold))),
+                                      child: RichText(
+                                        text: TextSpan(children: [
+                                          TextSpan(
+                                              text: translation(context)
+                                                  .templateMess,
+                                              style: const TextStyle(
+                                                  color: kBlackColor,
+                                                  fontWeight: FontWeight.bold)),
+                                          const TextSpan(
+                                              text: "*",
+                                              style: TextStyle(
+                                                  color: kRedColor,
+                                                  fontWeight: FontWeight.bold))
+                                        ]),
+                                      )),
                                   DropdownButtonHideUnderline(
                                       child: DropdownButton2<FieldsZNS>(
                                           scrollbarAlwaysShow: true,
@@ -251,41 +275,40 @@ class _ItemZNSState extends State<ItemZNS> {
                                   ]))
                             ])),
                         Form(
-                          key: _formKey,
-                          child: Wrap(children: [
-                            for (var i in state.fields)
-                              SizedBox(
-                                  width:
-                                      MediaQuery.of(context).size.width * size,
-                                  child: Padding(
-                                      padding: const EdgeInsets.all(8.0),
-                                      child: TextFormField(
-                                          validator: (value) {
-                                            if (value!.isEmpty) {
-                                              return 'Hãy nhập dữ liệu,\nhoặc nhập "-" để bỏ qua';
-                                            }
-                                            return null;
-                                          },
-                                          onChanged: (data) {
-                                            // print(
-                                            //     'controller ${state.textf.key[i].controllerText.text}');
-                                          },
-                                          controller: i.controllerText,
-                                          decoration: InputDecoration(
-                                              filled: true,
-                                              fillColor: Colors.white,
-                                              contentPadding:
-                                                  const EdgeInsets.only(
-                                                      left: 5.0),
-                                              border: const OutlineInputBorder(
-                                                  borderRadius:
-                                                      BorderRadius.all(
-                                                          Radius.circular(
-                                                              15.0))),
-                                              label: Text(i.hint)))))
-                          ]),
-                        ),
-                        const SizedBox(height: 10.0),
+                            key: _formKey,
+                            child: Wrap(children: [
+                              for (var i in state.fields)
+                                SizedBox(
+                                    width: MediaQuery.of(context).size.width *
+                                        size,
+                                    child: Padding(
+                                        padding: const EdgeInsets.all(8.0),
+                                        child: TextFormField(
+                                            validator: (value) {
+                                              if (value!.isEmpty) {
+                                                return 'Hãy nhập dữ liệu,\nhoặc nhập "-" để bỏ qua';
+                                              }
+                                            },
+                                            onChanged: (data) {
+                                              // print(
+                                              //     'controller ${state.textf.key[i].controllerText.text}');
+                                            },
+                                            controller: i.controllerText,
+                                            decoration: InputDecoration(
+                                                filled: true,
+                                                fillColor: Colors.white,
+                                                contentPadding:
+                                                    const EdgeInsets.only(
+                                                        left: 5.0),
+                                                border:
+                                                    const OutlineInputBorder(
+                                                        borderRadius:
+                                                            BorderRadius.all(
+                                                                Radius.circular(
+                                                                    15.0))),
+                                                label: Text(i.hint)))))
+                            ])),
+                        const SizedBox(height: 10.0)
                       ])),
                   const SizedBox(height: 20.0),
                   Container(
@@ -329,7 +352,10 @@ class _ItemZNSState extends State<ItemZNS> {
                               MaterialStateProperty.all(kThemeApp)),
                       child: Text(translation(context).send),
                       onPressed: () {
-                        if (_formKey.currentState!.validate()) {
+                        if (_formKey.currentState!.validate()
+                            // &&
+                            // state.isSend == true
+                            ) {
                           List<String> data = [];
                           for (var i in state.fields) {
                             data.add(i.controllerText.text);
