@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/size/size.dart';
 
+import '../../../../../utils/funtion_common.dart';
 import '../screen/screen_newTicket.dart';
 
 class ItemPriority extends StatefulWidget {
@@ -39,7 +40,7 @@ class _ItemPriorityState extends State<ItemPriority> {
       return item(value: 'Urgent', color: kUrgentPriority);
     } else {
       return item(
-          value: widget.selectedRadioPriority ?? '0', color: Colors.green);
+          value: widget.selectedRadioPriority ?? '0', color: kUrgentPriority);
     }
   }
 
@@ -53,7 +54,7 @@ class _ItemPriorityState extends State<ItemPriority> {
             padding: const EdgeInsets.symmetric(horizontal: 8.0),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Text(
-                ScreenNewTicket.titlePriority(value),
+                FunctionCommon.titlePriority(value),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.white, fontSize: textMiniSmall),
               ),

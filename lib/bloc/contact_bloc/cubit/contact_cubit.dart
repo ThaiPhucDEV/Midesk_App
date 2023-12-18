@@ -1,6 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
+import 'package:midesk/model/home/contacts/activities.dart';
 import 'package:midesk/model/home/contacts/contacts.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
@@ -25,6 +26,17 @@ class ContactsCubit extends Cubit<ContactsState> {
 
   void selectTypeSend(TypeSend data) {
     emit(state.copyWith(typeSend: data, status: StateContact.success));
+  }
+
+  void getActivityContact(int id) async {
+    emit(state.copyWith(status: StateContact.loading));
+    await contactsRepo.getActivityRepo(id).then((value) {
+      Activities data = Activities.fromJson(value['data']);
+      emit(state.copyWith(activities: data, status: StateContact.success));
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(
+          status: StateContact.actionFailure, message: 'Failed'));
+    });
   }
 
 /*

@@ -27,9 +27,11 @@ class TicketsCubit extends Cubit<TicketsState> {
   final TicketRepository repository;
   String? time;
   static TicketsFilter valueFilterSelected = TicketsFilter.yourUnresolved;
+
   TicketsCubit(this.repository, this.socket) : super(TicketsState()) {}
   int? idSelectedDepartment;
   int? idSelectedAgent;
+
   Future initLabelTag() async {
     await TagService().deleteFile();
     await repository.getTagsRepo().then((value) async {
@@ -84,8 +86,9 @@ class TicketsCubit extends Cubit<TicketsState> {
   Future<void> removeAgent() async {
     emit(state.copyWith(status: StateStatus.onRemoveAgent));
   }
- 
+
   bool socketEvent = false;
+
   initSocket() {
     socket.connect();
     socket.listenMessages((p0) {});
@@ -163,6 +166,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   }
 
   List dataTotal = [];
+
   void hideTime(bool data) {
     emit(state.copyWith(hideTime: data));
   }
@@ -340,6 +344,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   }
 
   int indexx = 0;
+
   addItemToPin(Tickets ticket) {
     var data = state.tickets.toList();
     data.remove(ticket);
@@ -402,6 +407,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   String? departmentId;
   String? priority;
   int selectIndex = 0;
+
   Future<void> changeTicketFilter(
       {TicketsFilter? filters,
       int? id,
@@ -942,5 +948,32 @@ class TicketsCubit extends Cubit<TicketsState> {
       emit(state.copyWith(status: StateStatus.failure, message: error));
     });
     // print('data from servec' + repository.filerPhysic().toString());
+  }
+
+  checkConditionMerge({bool close = false}) {
+    if (state.ticketMerges.length <= 1) {
+      emit(state.copyWith(status: StateStatus.success, ticketMerges2: false));
+    } else if (state.ticketMerges.length >= 2) {
+      emit(state.copyWith(status: StateStatus.success, ticketMerges2: true));
+    }
+    if (close) {
+      emit(state.copyWith(status: StateStatus.success, ticketMerges2: true));
+    }
+  }
+
+  void addTicketMergesClear(
+      {Tickets item = const Tickets.empty(), bool? isClearMerges}) {
+    List<Tickets> newData = [];
+    if (state.ticketMerges.contains(item)) {
+      newData = state.ticketMerges.toList();
+      newData.remove(item);
+    } else {
+      newData = state.ticketMerges.toList();
+      newData.add(item);
+    }
+    emit(state.copyWith(status: StateStatus.success, ticketMerges: newData));
+    if (isClearMerges ?? false) {
+      emit(state.copyWith(status: StateStatus.success, ticketMerges: []));
+    }
   }
 }

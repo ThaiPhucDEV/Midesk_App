@@ -16,6 +16,7 @@ import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:midesk/utils/datemonth_language.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../../model/user/User.dart';
+import '../../../../../utils/funtion_common.dart';
 import '../../../../../utils/preference_utils.dart';
 import '../../../../navigation/Argument/agrument.dart';
 import '../screen/screen_newTicket.dart';
@@ -41,7 +42,9 @@ class ItemTicket extends StatefulWidget {
       required this.ticketId,
       required this.content,
       required this.datecreate,
-      this.longPress})
+      this.longPress,
+      this.onTap,
+      this.isSelectedData})
       : super(key: key);
   String ticket;
   String fullnameContact, title, content, contentSystem, type;
@@ -52,6 +55,8 @@ class ItemTicket extends StatefulWidget {
   int? idcontact;
   bool hasView;
   VoidCallback? longPress;
+  VoidCallback? onTap;
+  bool? isSelectedData;
   var ticketId;
   int indexx;
   @override
@@ -82,6 +87,27 @@ class _ItemTicketState extends State<ItemTicket>
     return parsedString;
   }
 
+  Widget _mainUI(bool isSelected, String name) {
+    if (widget.isSelectedData!) {
+      return CircleAvatar(
+        radius: 18.0,
+        // isSelected ? Icons.check_box : Icons.check_box_outline_blank,
+
+        backgroundColor: isSelected ? Colors.green : Colors.grey,
+        child: const Icon(Icons.check),
+      );
+    } else {
+      return CircleAvatar(
+          radius: 18.0,
+          backgroundColor: Colors.blue,
+          child: Text(
+            splitString(name),
+            style: const TextStyle(
+                fontWeight: FontWeight.bold, color: Colors.white),
+          ));
+    }
+  }
+
   String date = '';
   @override
   Widget build(BuildContext context) {
@@ -92,20 +118,21 @@ class _ItemTicketState extends State<ItemTicket>
     // var id = data.data_user.agent_id;
     _cubit = context.read<TicketsCubit>();
     return InkWell(
-        onTap: () {
-          Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                  arguments: ArgDetailTicket(
-                      index: widget.indexx,
-                      id: widget.id,
-                      isDeleted: widget.isDeleted))
-              .then((e) {
-            // setState(() {
-            //   widget.hasview = isCount + 1;
-            //   // _cubit.loadTicketBack(id: id);
-            // });
-            // _cubit.getTotalTicketcubit();
-          });
-        },
+        onTap: widget.onTap,
+        // onTap: () {
+        //   Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
+        //           arguments: ArgDetailTicket(
+        //               index: widget.indexx,
+        //               id: widget.id,
+        //               isDeleted: widget.isDeleted))
+        //       .then((e) {
+        //     // setState(() {
+        //     //   widget.hasview = isCount + 1;
+        //     //   // _cubit.loadTicketBack(id: id);
+        //     // });
+        //     // _cubit.getTotalTicketcubit();
+        //   });
+        // },
         onLongPress: widget.longPress,
         child: _buildBody(context));
   }
@@ -145,16 +172,9 @@ class _ItemTicketState extends State<ItemTicket>
                             Expanded(
                               flex: 1,
                               child: Padding(
-                                padding: const EdgeInsets.only(top: 8.0),
-                                child: CircleAvatar(
-                                    radius: 18.0,
-                                    backgroundColor: Colors.blue,
-                                    child: Text(
-                                      splitString(widget.fullnameContact),
-                                      style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          color: Colors.white),
-                                    )),
+                                padding: EdgeInsets.only(top: 8.0),
+                                child: _mainUI(widget.isSelectedData!,
+                                    widget.fullnameContact),
                               ),
                             ),
                             Expanded(
@@ -376,7 +396,7 @@ class _ItemTicketState extends State<ItemTicket>
                                                   child: Text(
                                                       overflow:
                                                           TextOverflow.ellipsis,
-                                                      ScreenNewTicket.titleStatus(widget.status)
+                                                      FunctionCommon.titleStatus(widget.status)
                                                           .toUpperCase(),
                                                       style: const TextStyle(
                                                           color: Colors.white,
@@ -424,7 +444,7 @@ class _ItemTicketState extends State<ItemTicket>
                                           ]),
                                           widget.type == ""
                                               ? const SizedBox()
-                                              : _buildItem(
+                                              : FunctionCommon().buildItem(
                                                   widget.type.toString()),
                                         ],
                                       ),
@@ -441,17 +461,6 @@ class _ItemTicketState extends State<ItemTicket>
             ],
           ));
     });
-  }
-
-  String _buildItemChaCon(String type) {
-    if (type == "parent") {
-      return translation(context).parentTicket;
-    } else if (type == "child") {
-      return translation(context).childTicket;
-    } else if (type == "link") {
-      return "LINK";
-    }
-    return "LINK";
   }
 
   _buildItemLink() {
@@ -483,41 +492,10 @@ class _ItemTicketState extends State<ItemTicket>
     );
   }
 
-  _buildItem(String type) {
-    return Container(
-      // width: 45.0,
-      padding: const EdgeInsets.only(left: 5.0),
-      child: Container(
-        decoration: BoxDecoration(
-            border: Border.all(width: 0.5),
-            color: kBackGroundItemLink,
-            borderRadius: const BorderRadius.all(Radius.circular(4.0))),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2.0, vertical: 1.0),
-          child: Row(children: [
-            SvgPicture.asset(
-              'assets/icon/share-icon.svg',
-              height: 10.0,
-              width: 10.0,
-            ),
-            Padding(
-              padding: const EdgeInsets.only(left: 2.0),
-              child: Text(
-                _buildItemChaCon(type).toUpperCase(),
-                style: const TextStyle(
-                    fontSize: 10.0, fontWeight: FontWeight.bold),
-              ),
-            )
-          ]),
-        ),
-      ),
-    );
-  }
-
   Widget item({required String value, required Color? color}) {
     return Container(
         padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
-        child: Text(ScreenNewTicket.titlePriority(value),
+        child: Text(FunctionCommon.titlePriority(value),
             style: TextStyle(color: color, fontSize: 10.0)));
   }
 

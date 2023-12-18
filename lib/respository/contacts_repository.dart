@@ -419,4 +419,21 @@ class ContactsRepo {
       return Future.error("Failed");
     }
   }
+
+  Future getActivityRepo(int id) async {
+    try {
+      return await api.getActivityAPI(id);
+    } on TimeOutException {
+      return Future.error(AppString.textInternetFail);
+    } on BadRequestException {
+      return Future.error('Data already exists!');
+    } on ManyRequestException {
+      return Future.error('Many requester to server');
+    } on PageNotFoundException {
+      return Future.error(AppString.textSearchFailNameContact);
+    } on SyntaxRequestException {
+      return Future.error(
+          'Character length error! Characters must be more than 6');
+    }
+  }
 }

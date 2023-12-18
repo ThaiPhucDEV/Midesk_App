@@ -4,6 +4,7 @@ import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import '../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../utils/app_string.dart';
+import '../utils/funtion_common.dart';
 
 class ActionPriorityChange extends StatefulWidget {
   ActionPriorityChange({
@@ -76,7 +77,7 @@ class _ActionPriorityChangeState extends State<ActionPriorityChange> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           widget.status.isNotEmpty
-                              ? Text(ScreenNewTicket.titleStatus(
+                              ? Text(FunctionCommon.titleStatus(
                                   widget.status[index]))
                               : convert('${widget.priority[index]}'),
                           Container(
@@ -120,7 +121,7 @@ class _ActionPriorityChangeState extends State<ActionPriorityChange> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 3.0),
       child: Text(
-        ScreenNewTicket.titlePriority(value),
+        FunctionCommon.titlePriority(value),
         style: const TextStyle(color: Colors.black),
       ),
     );

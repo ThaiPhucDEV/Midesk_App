@@ -45,12 +45,14 @@ class ContactsState extends Equatable {
   //
   BranchSMS branch;
   List<BranchSMS> branchSMS = const [];
-  //
   MainSMS mainSms;
+  //activities
+  Activities activities;
 
   ContactsState(
       {this.status = StateContact.init,
       this.initCompany = const [],
+      this.activities = const Activities.empty(),
       this.email = '',
       this.typeSend = const TypeSend.empty(),
       this.mainSms = const MainSMS.empty(),
@@ -93,6 +95,7 @@ class ContactsState extends Equatable {
       TypeSend? typeSend,
       BranchSMS? branch,
       List<SMS>? datas,
+      Activities? activities,
       List<BranchSMS>? branchSMS,
       List<GetCustomer>? initCompany,
       List<DataContacts>? contacts,
@@ -117,6 +120,7 @@ class ContactsState extends Equatable {
       listFieldOA: listFieldOA ?? this.listFieldOA,
       branchSMS: branchSMS ?? this.branchSMS,
       email: email ?? this.email,
+      activities: activities ?? this.activities,
       phoneNumber: phoneNumber ?? this.phoneNumber,
       index: index ?? this.index,
       initCompany: initCompany ?? this.initCompany,
@@ -158,6 +162,7 @@ class ContactsState extends Equatable {
         branchSMS,
         email,
         templateId,
+        activities,
         isSend,
         phoneNumber,
         index,

@@ -177,4 +177,9 @@ class DateCommon {
     var dateToTimeStamp = DateTime.fromMillisecondsSinceEpoch(timeStamp * 1000);
     return DateFormat('yyyy').format(dateToTimeStamp);
   }
+
+  static String convertTimeToDMY(int timeStamp) {
+    var dateToTimeStamp = DateTime.fromMillisecondsSinceEpoch(timeStamp * 1000);
+    return DateFormat('dd MMM yyyy').format(dateToTimeStamp);
+  }
 }

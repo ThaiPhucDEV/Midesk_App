@@ -93,6 +93,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
     cubit.getOwners();
     cubit.getTags();
     cubit.getGroup();
+    cubit.getActivityContact(widget.id);
     cubit.fetchDetailContacts(
         id: widget.id, idKey: widget.idKey, type: widget.tContact);
   }
@@ -135,7 +136,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 children: [
                   Lottie.asset('assets/lottie/checked.json',
                       animate: true, height: 45.0, width: 45.0),
-                  Text(functionCommon.getAlert(state.message))
+                  Text(FunctionCommon.getAlert(state.message))
                 ],
               ),
               behavior: SnackBarBehavior.floating,
@@ -149,7 +150,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
               content: Row(
                 children: [
                   const SizedBox(width: 8.0),
-                  Text(functionCommon.getAlert((state.message))),
+                  Text(FunctionCommon.getAlert((state.message))),
                   const SizedBox(height: 40.0)
                 ],
               ),
@@ -165,7 +166,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
         if (state.status == StateContact.failure) {
           return Center(
             child:
-                Text('${functionCommon.getAlert((state.message))},Try again!'),
+                Text('${FunctionCommon.getAlert((state.message))},Try again!'),
           );
         }
         companyController.text =

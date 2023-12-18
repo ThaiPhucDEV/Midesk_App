@@ -1,7 +1,6 @@
 // ignore_for_file: unnecessary_null_comparison, sort_child_properties_last, unused_catch_clause, unnecessary_string_interpolations
 
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 import 'dart:ui';
 import 'package:dropdown_button2/dropdown_button2.dart';
@@ -64,12 +63,10 @@ class DetailTicketScreen extends StatefulWidget {
     Key? key,
     // this.indexx,
     required this.id,
-    required this.isDeleted,
   }) : super(key: key);
 
   // int? indexx;
   int id;
-  int isDeleted;
 
   @override
   State<DetailTicketScreen> createState() => _DetailTicketScreenState();
@@ -152,6 +149,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         _cubit.changeStateIsShowOption(false);
       }
     });
+
     _cubit.initSocketTicket(widget.id);
     _cubit.initSocketChat();
     // _cubit.initSIPUser();
@@ -248,6 +246,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             return buildSuccess(context);
           }
           if (state.ticketstatus == StatusDetail.success) {
+            checkDelete = state.ticket.isDeleted == 0;
+
             return buildSuccess(context);
           }
           if (state.ticketstatus == StatusDetail.loadingDataCategory) {
@@ -278,12 +278,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     return !_numberOnlyRegex.hasMatch(text);
   }
 
+  bool checkDelete = false;
   Widget buildSuccess(BuildContext context) {
     return BlocConsumer<TicketDetailCubit, TicketDetailState>(
         listener: (context, state) {
       if (state.ticketstatus == StatusDetail.createPhoneFailed) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(functionCommon.getAlert(state.mess)),
+            content: Text(FunctionCommon.getAlert(state.mess)),
             behavior: SnackBarBehavior.floating,
             backgroundColor: Colors.red));
       }
@@ -651,7 +652,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                         Expanded(
                                                             flex: 8,
                                                             child: Text(
-                                                                functionCommon
+                                                                FunctionCommon
                                                                     .textCategory([
                                                                   if (state
                                                                       .selectedCategories
@@ -703,10 +704,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                           .name
                                                                   ]
                                                                 ]),
-                                                                style:
-                                                                    const TextStyle(
-                                                                        fontSize:
-                                                                            14.0),
+                                                                style: const TextStyle(
+                                                                    fontSize:
+                                                                        14.0),
                                                                 overflow:
                                                                     TextOverflow
                                                                         .ellipsis,
@@ -888,18 +888,24 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                         }))
                                                           ])
                                                         ]),
-                                                    GestureDetector(
-                                                        child: Text(
-                                                            translation(context)
-                                                                .seemore,
-                                                            style: TextStyle(
-                                                                color:
-                                                                    Colors.blue,
-                                                                fontSize:
-                                                                    textSeemore,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w500)),
+                                                    InkResponse(
+                                                        child: Padding(
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .all(4.0),
+                                                          child: Text(
+                                                              translation(
+                                                                      context)
+                                                                  .seemore,
+                                                              style: TextStyle(
+                                                                  color: Colors
+                                                                      .blue,
+                                                                  fontSize:
+                                                                      textSeemore,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w500)),
+                                                        ),
                                                         onTap: () {
                                                           ArgSeemore argument = ArgSeemore(
                                                               id: widget.id
@@ -1234,10 +1240,16 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           ),
           Expanded(
             flex: 6,
-            child: Text(
-              '${states.ticketId}',
-              style:
-                  TextStyle(fontWeight: FontWeight.bold, fontSize: textMedium),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '${states.ticketId}',
+                  style: TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: textMedium),
+                ),
+                FunctionCommon().buildItem(state.ticket.type)
+              ],
             ),
           ),
           if (state.isView == true)
@@ -1318,7 +1330,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             ),
           ),
           if (checkPerDelete())
-            Expanded(flex: 2, child: _popupMenu(context, states, state)),
+            Expanded(
+                flex: 2,
+                child: BlocProvider.value(
+                    value: _cubit, child: _popupMenu(context, states, state))),
         ],
       ),
     );
@@ -1482,7 +1497,14 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   final ValueNotifier<Datas2> selected =
       ValueNotifier<Datas2>(const Datas2.empty());
 
-  Widget buildMerge(BuildContext context) {
+  Widget buildMerge(BuildContext context, TicketDetailState state) {
+    for (var item in state.tickets.data.toList()) {
+      if (item.id == widget.id) {
+        selected.value = item;
+        merges.value.add(item);
+      }
+      _cubit.alertSelectMerge(true);
+    }
     return BlocBuilder<TicketDetailCubit, TicketDetailState>(
         builder: (context, state) {
       return StatefulBuilder(builder: (context, setState) {
@@ -1519,7 +1541,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                   Navigator.pop(context);
                                                 }),
                                             Text(
-                                                "Merge Ticket ${state.ticket.ticketId}",
+                                                "${translation(context).mergeTicket} ${state.ticket.ticketId}",
                                                 textAlign: TextAlign.center,
                                                 style: TextStyle(
                                                     fontWeight: FontWeight.w500,
@@ -1535,19 +1557,30 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                     _cubit.alertSelectMerge(
                                                         false);
                                                   } else {
-                                                    showDialog(
-                                                      context: context,
-                                                      barrierDismissible: false,
-                                                      builder: (context) {
-                                                        return buildDialogMerge(
-                                                            value,
-                                                            context,
-                                                            state);
-                                                      },
-                                                    ).then((value) {
-                                                      // Navigator.of(context)
-                                                      //     .pop();
-                                                    });
+                                                    if (merges.value.length >=
+                                                        2) {
+                                                      _cubit
+                                                          .changeSizeTicketMerge(
+                                                              true);
+                                                      showDialog(
+                                                        context: context,
+                                                        barrierDismissible:
+                                                            false,
+                                                        builder: (context) {
+                                                          return buildDialogMerge(
+                                                              value,
+                                                              context,
+                                                              state);
+                                                        },
+                                                      ).then((value) {
+                                                        // Navigator.of(context)
+                                                        //     .pop();
+                                                      });
+                                                    } else {
+                                                      _cubit
+                                                          .changeSizeTicketMerge(
+                                                              false);
+                                                    }
                                                   }
                                                 })
                                           ],
@@ -1749,34 +1782,38 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                     // onDeleted: () {},
                                                     // onPressed: () {},
                                                     // label:
-                                                    Padding(
-                                                        padding:
-                                                            const EdgeInsets
-                                                                    .symmetric(
-                                                                vertical: 8.0),
-                                                        child: RichText(
-                                                            text: TextSpan(
-                                                                text: '* ',
-                                                                style: const TextStyle(
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .bold,
-                                                                    color:
-                                                                        kRedColor),
-                                                                children: <TextSpan>[
-                                                              TextSpan(
-                                                                  text: translation(
-                                                                          context)
-                                                                      .alertSelectMainTicket,
-                                                                  style: TextStyle(
+                                                    if (state
+                                                            .alertSelectMerge ==
+                                                        false)
+                                                      Padding(
+                                                          padding:
+                                                              const EdgeInsets
+                                                                      .symmetric(
+                                                                  vertical:
+                                                                      8.0),
+                                                          child: RichText(
+                                                              text: TextSpan(
+                                                                  text: '* ',
+                                                                  style: const TextStyle(
                                                                       fontWeight:
                                                                           FontWeight
                                                                               .bold,
-                                                                      color: state.alertSelectMerge ==
-                                                                              true
-                                                                          ? kBlackColor
-                                                                          : kRedColor))
-                                                            ]))),
+                                                                      color:
+                                                                          kredAccent),
+                                                                  children: <TextSpan>[
+                                                                TextSpan(
+                                                                    text: translation(
+                                                                            context)
+                                                                        .alertSelectMainTicket,
+                                                                    style: TextStyle(
+                                                                        fontWeight:
+                                                                            FontWeight
+                                                                                .bold,
+                                                                        color: state.alertSelectMerge ==
+                                                                                true
+                                                                            ? kBlackColor
+                                                                            : kRedColor))
+                                                              ]))),
                                                     // if (state
                                                     //         .alertSelectMerge ==
                                                     //     false)
@@ -1809,6 +1846,14 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                     // backgroundColor: Colors.green[100],
                                                     // )
                                                     // ,
+                                                    state.sizeTicketMerge ==
+                                                            true
+                                                        ? const SizedBox()
+                                                        : Text(
+                                                            '\t\t${translation(context).selectOneTicket}',
+                                                            style: const TextStyle(
+                                                                color:
+                                                                    kredAccent)),
                                                     ValueListenableBuilder(
                                                         valueListenable:
                                                             selected,
@@ -1825,7 +1870,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                               8.0),
                                                                       child: InputChip(
                                                                           selectedColor: kThemeApp,
-                                                                          label: Text(i.ticketId.toString()),
+                                                                          label: Text('${i.ticketId}'),
                                                                           onPressed: () {
                                                                             selected.value =
                                                                                 i;
@@ -1862,11 +1907,19 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                               value.contains(
                                                                   indexes),
                                                           onTap: () {
-                                                            handleAction(
+                                                            handleActionMerge(
                                                                 merges,
                                                                 indexes,
                                                                 value,
                                                                 state);
+                                                            merges.value.length >=
+                                                                    2
+                                                                ? _cubit
+                                                                    .changeSizeTicketMerge(
+                                                                        true)
+                                                                : _cubit
+                                                                    .changeSizeTicketMerge(
+                                                                        false);
                                                           });
                                                     },
                                                     itemCount: state
@@ -1888,7 +1941,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       List<Datas2> value, BuildContext context, TicketDetailState state) {
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-      title: const Text("Merge Ticket"),
+      title: Text(translation(context).mergeTicket),
       content: Text(translation(context).alertMergeTicket),
       actions: [
         TextButton(
@@ -1920,7 +1973,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     );
   }
 
-  handleAction(ValueNotifier<List<Datas2>> dataInt, Datas2 indexs,
+  handleActionMerge(ValueNotifier<List<Datas2>> dataInt, Datas2 indexs,
       List<Datas2> value, TicketDetailState state) {
     var list = dataInt.value.toList();
     String idTicket = state.ticket.ticketId.replaceAll("#", "");
@@ -1930,7 +1983,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       list.remove(indexs);
       if (selected.value == indexs) {
         selected.value = const Datas2.empty();
-        _cubit.alertSelectMerge(false);
+        // _cubit.alertSelectMerge(false);
       }
       print('ID select remove ${indexs}');
     } else {
@@ -1961,7 +2014,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     dataInt.value = list;
   }
 
-  handleAction2(ValueNotifier<List<Datas2>> dataInt, Datas2 indexs,
+  handleActionLink(ValueNotifier<List<Datas2>> dataInt, Datas2 indexs,
       List<Datas2> value, TicketDetailState state) {
     var list = dataInt.value.toList();
 
@@ -2205,34 +2258,52 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 ],
               )),
         PopupMenuItem(
-          onTap: () {
-            Future(
-              () {
-                return showGeneralDialog<List<int>>(
-                    context: context,
-                    barrierDismissible: true,
-                    barrierLabel: MaterialLocalizations.of(context)
-                        .modalBarrierDismissLabel,
-                    barrierColor: Colors.black45,
-                    transitionDuration: const Duration(milliseconds: 200),
-                    pageBuilder: (BuildContext buildContext,
-                        Animation animation, Animation secondaryAnimation) {
-                      return BlocProvider.value(
-                          value: _cubit, child: buildMerge(context));
-                    }).then((value) {
-                  onResetDialog();
+          onTap: state.tickets.data.isNotEmpty
+              ? () {
+                  Future(
+                    () {
+                      return showGeneralDialog<List<int>>(
+                          context: context,
+                          barrierDismissible: true,
+                          barrierLabel: MaterialLocalizations.of(context)
+                              .modalBarrierDismissLabel,
+                          barrierColor: Colors.black45,
+                          transitionDuration: const Duration(milliseconds: 200),
+                          pageBuilder: (BuildContext buildContext,
+                              Animation animation,
+                              Animation secondaryAnimation) {
+                            return BlocProvider.value(
+                                value: _cubit,
+                                child: buildMerge(context, state));
+                          }).then((value) {
+                        onResetDialog();
 
-                  // Future.delayed(Duration(seconds: 2), () {
-                  //   _cubit.fetchTicket(refresh: false, id: widget.id
-                  //       .toString());
-                  //   print("reload");
+                        // Future.delayed(Duration(seconds: 2), () {
+                        //   _cubit.fetchTicket(refresh: false, id: widget.id
+                        //       .toString());
+                        //   print("reload");
+                        // });
+                      });
+                      // BlocProvider.value(
+                      //     value: _cubit, child: _buildActionMerge(context));
+                    },
+                  );
+                }
+              : () {
+                  // Future(() {
+                  //   showDialog(
+                  //     context: context,
+                  //     builder: (context) {
+                  //       return loadingWidget(
+                  //         title: 'loading',
+                  //       );
+                  //     },
+                  //   );
+                  //   Future.delayed(const Duration(milliseconds: 500), () {
+                  //     Navigator.of(context).pop();
+                  //   });
                   // });
-                });
-                // BlocProvider.value(
-                //     value: _cubit, child: _buildActionMerge(context));
-              },
-            );
-          },
+                },
           value: 2,
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -2379,6 +2450,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
   void onResetDialog() {
     _cubit.alertSelectMerge(false);
+    _cubit.changeSizeTicketMerge(true);
     merges.value = [];
     selected.value = const Datas2.empty();
   }
@@ -2408,7 +2480,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               mainAxisAlignment: MainAxisAlignment.spaceAround,
                               children: [
                                 const Icon(Icons.arrow_back),
-                                Text("Link Ticket ${state.ticket.ticketId}",
+                                Text(
+                                    "${translation(context).linkTicket} ${state.ticket.ticketId}",
                                     style: TextStyle(
                                         fontWeight: FontWeight.w500,
                                         fontSize: textMedium)),
@@ -2424,7 +2497,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                   borderRadius:
                                                       BorderRadius.circular(
                                                           12.0)),
-                                              title: const Text("Link Ticket"),
+                                              title: Text(translation(context)
+                                                  .linkTicket),
                                               content: Text(translation(context)
                                                   .alertLinkTicket),
                                               actions: [
@@ -2452,12 +2526,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                       // if (merges.value
                                                       //     .contains(
                                                       //     selected.value)) {
-                                                      //   _cubit
-                                                      //       .fetchTicket(
-                                                      //       refresh: false,
-                                                      //       id: widget.id
-                                                      //           .toString());
-                                                      //   Navigator.of(context).pop();
+                                                      _cubit.fetchTicket(
+                                                          refresh: false,
+                                                          id: widget.id
+                                                              .toString());
+                                                      // Navigator.of(context)
+                                                      //     .pop();
                                                       // }
                                                       // else {
                                                       Navigator.of(context)
@@ -2589,19 +2663,18 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         padding: EdgeInsets.zero,
                                         shrinkWrap: true,
                                         itemBuilder: (context, index) {
-                                          var indexs =
-                                              state.tickets.data[index];
+                                          var item = state.tickets.data[index];
                                           return Container(
                                               margin:
                                                   const EdgeInsets.symmetric(
                                                       horizontal: 16.0),
                                               child: ItemMerge(
-                                                  data: indexs,
+                                                  data: item,
                                                   selected:
-                                                      value.contains(indexs),
+                                                      value.contains(item),
                                                   onTap: () {
-                                                    handleAction2(merges,
-                                                        indexs, value, state);
+                                                    handleActionLink(merges,
+                                                        item, value, state);
                                                   }));
                                         },
                                         itemCount: state.tickets.data.length,
@@ -2696,8 +2769,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     _cubit.dispose();
     super.dispose();
   }
-
-  bool get checkDelete => widget.isDeleted == 0;
 
   iconDangerous() {
     return const Icon(

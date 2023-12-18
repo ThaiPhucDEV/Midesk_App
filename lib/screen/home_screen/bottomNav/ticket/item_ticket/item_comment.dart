@@ -435,7 +435,7 @@ class _ItemCommentState extends State<ItemComment> {
                                       fileName: widget.file![index].fileName);
                                 },
                                 child: Column(children: [
-                                  functionCommon().iconFile(
+                                  FunctionCommon().iconFile(
                                       widget.file?[index].fileExtension),
                                   Padding(
                                       padding: const EdgeInsets.symmetric(

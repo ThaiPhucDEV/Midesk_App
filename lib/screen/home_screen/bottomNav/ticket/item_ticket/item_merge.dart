@@ -4,6 +4,7 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import '../../../../../accessories/size/size.dart';
 import '../../../../../model/home/contacts/ticket_contact.dart';
 import '../../../../../utils/date_common.dart';
+import '../../../../../utils/funtion_common.dart';
 import '../screen/screen_newTicket.dart';
 
 enum MergeLink { link, merge }
@@ -112,7 +113,7 @@ class _ItemMergeState extends State<ItemMerge>
                         vertical: 3.0, horizontal: 6.0),
                     child: Text(
                         overflow: TextOverflow.ellipsis,
-                        ScreenNewTicket.titleStatus(widget.data.status)
+                        FunctionCommon.titleStatus(widget.data.status)
                             .toUpperCase(),
                         style: const TextStyle(
                             color: Colors.white, fontSize: 10.0))),
@@ -153,7 +154,7 @@ class _ItemMergeState extends State<ItemMerge>
   Widget item({required String value, required Color? color}) {
     return Container(
         padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
-        child: Text(ScreenNewTicket.titlePriority(value),
+        child: Text(FunctionCommon.titlePriority(value),
             style: TextStyle(color: color, fontSize: 10.0)));
   }
 

@@ -62,48 +62,6 @@ class ScreenNewTicket extends StatefulWidget {
         return "";
     }
   }
-
-  static String titlePriority(String title) {
-    switch (title) {
-      case 'Urgent':
-        return translation(
-                locator<NavigationService>().navigatorKey.currentContext!)
-            .urgent;
-      case 'High':
-        return translation(
-                locator<NavigationService>().navigatorKey.currentContext!)
-            .high;
-      case 'Normal':
-        return translation(
-                locator<NavigationService>().navigatorKey.currentContext!)
-            .normal;
-      case 'Low':
-        return translation(
-                locator<NavigationService>().navigatorKey.currentContext!)
-            .low;
-      default:
-        return "-";
-    }
-  }
-
-  static String titleStatus(String title) {
-    switch (title) {
-      case 'New':
-        return translation(
-                locator<NavigationService>().navigatorKey.currentContext!)
-            .news;
-      case 'Open':
-        return translation(
-                locator<NavigationService>().navigatorKey.currentContext!)
-            .open;
-      case 'Pending':
-        return "Pending";
-      case 'Solved':
-        return "Solved";
-      default:
-        return "-";
-    }
-  }
 }
 
 class _ScreenNewTicketState extends State<ScreenNewTicket> {
@@ -607,7 +565,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                         title: _buildStyleTitle(
                                             translation(context).priority),
                                         widget: Text(
-                                            ScreenNewTicket.titlePriority(
+                                            FunctionCommon.titlePriority(
                                                 state.dbPriority),
                                             // state.dbPriority.toString(),
                                             textAlign: TextAlign.center,
@@ -632,7 +590,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                         title: _buildStyleTitle(
                                             translation(context).category),
                                         widget: Text(
-                                            functionCommon.textCategory([
+                                            FunctionCommon.textCategory([
                                               if (state
                                                   .onTapCategory.isNotEmpty)
                                                 for (var item
@@ -2089,7 +2047,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(ScreenNewTicket.titlePriority(status[index])),
+                        Text(FunctionCommon.titlePriority(status[index])),
                         Container(
                           color: color[index],
                           height: 20.0,

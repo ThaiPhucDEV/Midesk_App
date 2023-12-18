@@ -3,6 +3,8 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 
+import '../../../../../utils/funtion_common.dart';
+
 class ItemStatusDetail extends StatefulWidget {
   ItemStatusDetail({Key? key, required this.selectedRadioStatus})
       : super(key: key);
@@ -47,12 +49,12 @@ class _ItemStatusDetailState extends State<ItemStatusDetail> {
       decoration: BoxDecoration(
           color: color,
           borderRadius: const BorderRadius.all(Radius.circular(15.0))),
+      padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 0),
       child: Text(
-        ScreenNewTicket.titleStatus(value),
+        FunctionCommon.titleStatus(value),
         textAlign: TextAlign.center,
         style: TextStyle(color: Colors.white, fontSize: textMiniSmall),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 0),
     );
   }
 }

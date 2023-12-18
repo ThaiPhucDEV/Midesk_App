@@ -266,10 +266,16 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   */
 
   initSeemore(String id) async {
-    await Future.wait([
-      fetchTicket(id: id, refresh: true),
-    ]).then((value) {
-      emit(state.copyWith(ticketStatus: StatusDetail.success));
+    IsarService().getTicketDetail(int.parse(id)).then((valueIsar) async {
+      if (valueIsar != const Ticketdetail.empty()) {
+        emit(state.copyWith(
+            ticketStatus: StatusDetail.success, ticket: valueIsar));
+        // await getTicketContact(state.ticket.requester);
+      } else {
+        await fetchTicket(id: id, refresh: true).then((value) {
+          emit(state.copyWith(ticketStatus: StatusDetail.success));
+        });
+      }
     });
   }
 
@@ -829,9 +835,14 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     }).onError((String error, stackTrace) {
       print('this is bug mergeticket cubit $error');
       emit(state.copyWith(
-          ticketStatus: StatusDetail.createPhoneFailed, mess: "$error"));
+          ticketStatus: StatusDetail.createPhoneFailed, mess: error));
       return Future.error(error);
     });
+  }
+
+  changeSizeTicketMerge(bool data) {
+    emit(state.copyWith(
+        sizeTicketMerge: data, ticketStatus: StatusDetail.success));
   }
 
   Future onLinkTicket(List<Datas2> listId, int selected) async {

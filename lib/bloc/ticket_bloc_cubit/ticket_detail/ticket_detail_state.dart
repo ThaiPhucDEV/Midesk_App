@@ -84,7 +84,8 @@ class TicketDetailState extends Equatable {
   int tabLevel = 1;
   final List<String> selectedCategories;
   final List<dynamic> searchedCategories;
-  Datas1 tickets;
+  Datas1 tickets; //ticket of list merge
+
   List<int> listIdTicket;
   bool isSelect;
   int selectId;
@@ -92,7 +93,7 @@ class TicketDetailState extends Equatable {
   List<Datas> macros = [];
   Datas dataMic;
   String titleFirst;
-
+  bool sizeTicketMerge;
   TicketDetailState(
       {this.ticketstatus = StatusDetail.init,
       this.mess = ' ',
@@ -104,6 +105,7 @@ class TicketDetailState extends Equatable {
       this.isRegistrantionSuccess = true,
       this.isSelect = false,
       this.isAnswerText = true,
+      this.sizeTicketMerge = true,
       this.alertSelectMerge = false,
       this.checkLoad = false,
       this.titleFirst = '',
@@ -164,6 +166,7 @@ class TicketDetailState extends Equatable {
       Datas? dataMic,
       List<Datas>? macros,
       bool? isVisible,
+      bool? sizeTicketMerge,
       bool? alertSelectMerge,
       bool? isRegistrantionSuccess,
       bool? isComment,
@@ -208,6 +211,7 @@ class TicketDetailState extends Equatable {
         titleFirst: titleFirst ?? this.titleFirst,
         selectId: selectId ?? this.selectId,
         isAnswerText: isAnswerText ?? this.isAnswerText,
+        sizeTicketMerge: sizeTicketMerge ?? this.sizeTicketMerge,
         macros: macros ?? this.macros,
         tickets: tickets ?? this.tickets,
         loading: loading ?? this.loading,
@@ -268,6 +272,7 @@ class TicketDetailState extends Equatable {
   // TODO: implement props
   List<Object?> get props => [
         ticket,
+        sizeTicketMerge,
         macros,
         selectId,
         tickets,

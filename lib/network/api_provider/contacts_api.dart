@@ -402,4 +402,16 @@ class ContactAPI {
       return Future.error(e);
     }
   }
+
+  Future getActivityAPI(int id) async {
+    var param = {"order_by": "id:desc"};
+    try {
+      var rs = await _apiDioHttpProvider
+          .dioGetRequest('v2/contact/activities/$id', params: param);
+      return rs;
+    } catch (e) {
+      print("getActivityAPI RESPONSE $e");
+      return Future.error(e);
+    }
+  }
 }

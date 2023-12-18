@@ -34,6 +34,7 @@ class TicketDetails {
 @collection
 class Ticketdetail {
   final Id id;
+  final String type;
   final String ticketId;
   final String title;
   final int eventId;
@@ -67,6 +68,7 @@ class Ticketdetail {
       this.isDeleted = 0,
       this.eventId = -1,
       this.priority = -1,
+      this.type = '',
       this.status = '',
       this.assignAgent = 0,
       this.assignTeam = -1,
@@ -89,6 +91,7 @@ class Ticketdetail {
   const Ticketdetail.empty(
       {this.id = -1,
       this.ticketId = '',
+      this.type = '',
       this.title = '',
       this.isDeleted = 0,
       this.eventId = -1,
@@ -115,6 +118,7 @@ class Ticketdetail {
   factory Ticketdetail.fromJson(Map<String, dynamic> json) {
     return Ticketdetail(
         id: json['id'] ?? -1,
+        type: json['type'] ?? "",
         isDeleted: json['is_delete'] ?? -1,
         ticketId: json['ticket_id'] ?? "",
         title: json['title'] ?? "",
@@ -212,6 +216,7 @@ class Ticketdetail {
     int? eventId,
     int? priority,
     String? status,
+    String? type,
     int? assignAgent,
     int? assignTeam,
     int? category,
@@ -234,6 +239,7 @@ class Ticketdetail {
     return Ticketdetail(
       id: id ?? this.id,
       isDeleted: isDeleted ?? this.isDeleted,
+      type: type ?? this.type,
       ticketId: ticketId ?? this.ticketId,
       title: title ?? this.title,
       eventId: eventId ?? this.eventId,
