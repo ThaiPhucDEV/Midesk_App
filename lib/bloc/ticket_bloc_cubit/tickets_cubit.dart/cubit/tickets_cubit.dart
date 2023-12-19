@@ -950,14 +950,35 @@ class TicketsCubit extends Cubit<TicketsState> {
     // print('data from servec' + repository.filerPhysic().toString());
   }
 
-  checkConditionMerge({bool close = false}) {
+  changeItemMerge({Datas2 data = const Datas2.empty(), bool close = false}) {
+    List<Datas2> list = [];
+    list.add(data);
+    emit(state.copyWith(
+        status: StateStatus.success, itemSelected: data, mergesSelected: list));
+    if (close) {
+      emit(state.copyWith(
+          status: StateStatus.success, itemSelected: const Datas2.empty()));
+    }
+  }
+
+  Future<void> onActionMerge({bool close = false}) async {
+    List<Datas2> list = [];
     if (state.ticketMerges.length <= 1) {
-      emit(state.copyWith(status: StateStatus.success, ticketMerges2: false));
+      emit(state.copyWith(status: StateStatus.success, lengthMerge: false));
     } else if (state.ticketMerges.length >= 2) {
-      emit(state.copyWith(status: StateStatus.success, ticketMerges2: true));
+      emit(state.copyWith(status: StateStatus.success, lengthMerge: true));
+      for (var i in state.ticketMerges) {
+        var data = Datas2.convertToTicket(i);
+        if (list.contains(data)) {
+        } else {
+          list.add(data);
+          emit(state.copyWith(status: StateStatus.success, listMerges: list));
+        }
+        print('datas2 ${list.length}');
+      }
     }
     if (close) {
-      emit(state.copyWith(status: StateStatus.success, ticketMerges2: true));
+      emit(state.copyWith(status: StateStatus.success, lengthMerge: false));
     }
   }
 
@@ -972,6 +993,7 @@ class TicketsCubit extends Cubit<TicketsState> {
       newData.add(item);
     }
     emit(state.copyWith(status: StateStatus.success, ticketMerges: newData));
+    //clear
     if (isClearMerges ?? false) {
       emit(state.copyWith(status: StateStatus.success, ticketMerges: []));
     }

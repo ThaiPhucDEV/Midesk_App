@@ -5,9 +5,11 @@ class Datas1 {
   final List<Datas2> data;
   final int total;
   final int to;
+
   Datas1({required this.data, this.to = 0, this.total = 0});
 
   const Datas1.empty({this.data = const [], this.to = 0, this.total = 0});
+
   factory Datas1.fromJson(Map<String, dynamic> json) {
     return Datas1(
         data: json['data'] != null
@@ -16,6 +18,7 @@ class Datas1 {
         to: json['to'] ?? json['total'],
         total: json['total']);
   }
+
   @override
   String toString() => 'Datas1(data: $data, total: $total, to: $to)';
 }
@@ -25,10 +28,12 @@ class GetTicketCreator {
   final String fullname;
 
   GetTicketCreator({required this.id, required this.fullname});
+
   const GetTicketCreator.empty({
     this.id = -1,
     this.fullname = "Unknow",
   });
+
   factory GetTicketCreator.fromJson(Map<String, dynamic> json) {
     return GetTicketCreator(
       id: json['id'] ?? 0,
@@ -47,7 +52,9 @@ class GetTicketCreator {
 class GetTicketAssignContact {
   final int id;
   final String fullname;
+
   const GetTicketAssignContact.empty({this.id = -1, this.fullname = ''});
+
   GetTicketAssignContact({required this.id, required this.fullname});
 
   factory GetTicketAssignContact.fromJson(Map<String, dynamic> json) {
@@ -176,6 +183,22 @@ class Datas2 {
   String toString() {
     return 'Data(id: $id, ticketId: $ticketId, title: $title, priority: $priority, status: $status, assignAgent: $assignAgent, channel: $channel, type: $type, datecreate: $datecreate, dateupdate: $dateupdate, requester: $requester, getTicketsDetail: $getTicketsDetail)';
   }
+
+  static Datas2 convertToTicket(Tickets ticket) {
+    String id = ticket.ticketId.toString().replaceAll('#', '');
+    Datas2 data = Datas2(
+        title: ticket.title,
+        priority: ticket.priority,
+        dateupdate: ticket.dateupdate,
+        datecreate: ticket.datecreate,
+        channel: ticket.channel,
+        assignAgent: ticket.assignAgent,
+        id: ticket.id,
+        requesterInfo: ticket.requesterInfo,
+        ticketId: int.parse(id),
+        status: ticket.status);
+    return data;
+  }
 }
 
 class GetTicketsContent {
@@ -206,6 +229,7 @@ class GetTicketsDetail {
   String type;
   int datecreate;
   String createby;
+
   GetTicketsDetail(
       {required this.id,
       required this.ticketId,
@@ -225,6 +249,7 @@ class GetTicketsDetail {
       this.type = "",
       this.datecreate = 0,
       this.createby = ""});
+
   factory GetTicketsDetail.fromJson(Map<String, dynamic> json) {
     return GetTicketsDetail(
         id: json['id'] ?? -1,
@@ -248,6 +273,28 @@ class GetTicketsDetail {
     data['datecreate'] = this.datecreate;
     data['createby'] = this.createby;
     return data;
+  }
+
+  GetTicketsDetail copyWith({
+    int? id,
+    int? ticketId,
+    String? title,
+    String? content,
+    String? contentSystem,
+    String? type,
+    int? datecreate,
+    String? createby,
+  }) {
+    return GetTicketsDetail(
+      id: id ?? this.id,
+      ticketId: ticketId ?? this.ticketId,
+      title: title ?? this.title,
+      content: content ?? this.content,
+      contentSystem: contentSystem ?? this.contentSystem,
+      type: type ?? this.type,
+      datecreate: datecreate ?? this.datecreate,
+      createby: createby ?? this.createby,
+    );
   }
 }
 

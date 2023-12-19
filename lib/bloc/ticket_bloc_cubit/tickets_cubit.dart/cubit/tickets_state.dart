@@ -193,12 +193,18 @@ class TicketsState extends Equatable {
   bool firstUnassignTeam = false;
   //merge list
   List<Tickets> ticketMerges;
-  bool ticketMerges2;
+  bool lengthMerge;
+  List<Datas2> listMerges;
+  List<Datas2> mergesSelected;
+  Datas2 itemSelected;
   TicketsState(
       {this.status = StateStatus.init,
       this.dataTotal = const [],
+      this.listMerges = const [],
+      this.mergesSelected = const [],
       this.ticketMerges = const [],
-      this.ticketMerges2 = true,
+      this.lengthMerge = false,
+      this.itemSelected = const Datas2.empty(),
       this.searchedAgents = const [],
       this.department,
       this.canLoadmore = false,
@@ -239,8 +245,11 @@ class TicketsState extends Equatable {
         firstUnassignTeam,
         filterTimeTicketContact,
         filter,
-        ticketMerges2,
+        lengthMerge,
         ticketMerges,
+        listMerges,
+        mergesSelected,
+        itemSelected,
         contacts,
         filterTicketStatus,
         idcontact,
@@ -277,9 +286,10 @@ class TicketsState extends Equatable {
       String? department,
       List<dynamic>? departments,
       List<Tickets>? ticketMerges,
-      bool? ticketMerges2,
+      bool? lengthMerge,
       String? agent,
       int? idAgent,
+      Datas2? itemSelected,
       bool? hideTime,
       bool? firstFl,
       bool? isHideBottom,
@@ -303,15 +313,20 @@ class TicketsState extends Equatable {
       int? isCount,
       FilterTimeTicketContact? filterTimeTicketContact,
       List<Tickets>? tickets,
+      List<Datas2>? listMerges,
+      List<Datas2>? mergesSelected,
       Datas1? contacts,
       FilterTicketStatus? filterTicketStatus}) {
     return TicketsState(
       filterTimeTicketContact:
           filterTimeTicketContact ?? this.filterTimeTicketContact,
       firstFl: firstFl ?? this.firstFl,
+      itemSelected: itemSelected ?? this.itemSelected,
+      listMerges: listMerges ?? this.listMerges,
+      mergesSelected: mergesSelected ?? this.mergesSelected,
       firstUnassignTeam: firstUnassignTeam ?? this.firstUnassignTeam,
       status: status ?? this.status,
-      ticketMerges2: ticketMerges2 ?? this.ticketMerges2,
+      lengthMerge: lengthMerge ?? this.lengthMerge,
       firstSolved: firstSolved ?? this.firstSolved,
       firstDeleted: firstDeleted ?? this.firstDeleted,
       firstClosed: firstClosed ?? this.firstClosed,
