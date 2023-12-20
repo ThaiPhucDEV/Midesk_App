@@ -171,12 +171,9 @@ class LoginFormState extends State<LoginForm> {
       }
       if (state is AuthenticateKeyCustomState) {
         if (!state.isSuccess) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(AppString.textAuthenticateKeyFailed),
-              backgroundColor: Colors.red,
-            ),
-          );
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text(translation(context).notFoundDomain),
+              backgroundColor: Colors.red));
         }
       }
     }, child: BlocBuilder<LoginBloc, LoginState>(builder: (context, state) {

@@ -60,3 +60,8 @@ class ExistsException extends AppException {
   ExistsException({int errorCode = 409, String message = ''})
       : super(errorCode, message, 'Duplicate data');
 }
+
+class ErrorServer extends AppException {
+  ErrorServer({int errorCode = 500, String message = ''})
+      : super(errorCode, message, 'Duplicate data');
+}

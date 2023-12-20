@@ -16,6 +16,7 @@ import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
+import 'package:midesk/screen/navigation/router.dart';
 import '../../../../../accessories/size/scale_size.dart';
 import '../../../../../accessories/size/size.dart';
 import '../../../../../action/actionStatus.dart';
@@ -24,7 +25,9 @@ import '../../../../../model/user/user_locator.dart';
 import '../../../../../service/service_location.dart';
 import '../../../../../utils/app_string.dart';
 import '../../../../../utils/date_common.dart';
+import '../../../../../utils/funtion_common.dart';
 import '../../../../../utils/preference_utils.dart';
+import '../../../../navigation/Argument/agrument.dart';
 import '../item_ticket/item_tag.dart';
 
 class SeemoreScreen extends StatefulWidget {
@@ -45,6 +48,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   var action = actionChangeStatus();
   final auth = Authorize();
   Debouncer timer = Debouncer();
+  ScrollController scrollBar = ScrollController();
 
   @override
   void initState() {
@@ -75,7 +79,11 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
               Navigator.pop(context);
             },
           ),
-          title: _buildAppBar(context),
+          title: BlocBuilder<TicketDetailCubit, TicketDetailState>(
+            builder: (context, state) {
+              return _buildAppBar(context, state);
+            },
+          ),
         ),
         body: buildBody(context));
   }
@@ -332,183 +340,248 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                       ))
                   : Container()
             ]),
-            // Text('Link ticket'),
-            // Container(
-            //   height: 350,
-            //   child: Scrollbar(
-            //     isAlwaysShown: true,
-            //     child: ListView(
-            //       children: [
-            //         for (var i in state.ticket.ticketLink.getListTicketLink)
-            //           Container(
-            //               padding: EdgeInsets.all(8.0),
-            //               child: Container(
-            //                 margin: const EdgeInsets.symmetric(vertical: 5.0),
-            //                 padding: const EdgeInsets.all(10.0),
-            //                 decoration: BoxDecoration(
-            //                     border: Border.all(width: 0.5),
-            //                     borderRadius: const BorderRadius.all(
-            //                         Radius.circular(8.0))),
-            //                 child: Row(
-            //                   crossAxisAlignment: CrossAxisAlignment.start,
-            //                   children: [
-            //                     Padding(
-            //                         padding: const EdgeInsets.only(right: 8.0),
-            //                         child: CircleAvatar(
-            //                             maxRadius: 16,
-            //                             backgroundColor: Colors.blue,
-            //                             child: Text('H',
-            //                                 // i.requesterInfo.fullname[0]
-            //                                 //     .toUpperCase(),
-            //                                 style: const TextStyle(
-            //                                     color: kWhiteColor)))),
-            //                     Column(
-            //                         crossAxisAlignment:
-            //                             CrossAxisAlignment.start,
-            //                         children: [
-            //                           Row(
-            //                             crossAxisAlignment:
-            //                                 CrossAxisAlignment.start,
-            //                             mainAxisAlignment:
-            //                                 MainAxisAlignment.spaceBetween,
-            //                             children: [
-            //                               Container(
-            //                                 width: MediaQuery.of(context)
-            //                                         .size
-            //                                         .width *
-            //                                     0.45,
-            //                                 padding: const EdgeInsets.symmetric(
-            //                                     horizontal: 5.0, vertical: 3.0),
-            //                                 // color: kBackGroundItemMerge,
-            //                                 child: Text(
-            //                                     "[#${i.ticketId}] ${i.title}",
-            //                                     style: const TextStyle(
-            //                                         fontSize: 14.0)),
-            //                               ),
-            //                               Container(
-            //                                 padding: EdgeInsets.only(top: 5),
-            //                                 width: 40,
-            //                                 child: Text(
-            //                                     style: TextStyle(
-            //                                         color: Colors.grey,
-            //                                         fontSize: 11.0),
-            //                                     maxLines: 2,
-            //                                     textAlign: TextAlign.end,
-            //                                     (DateCommon.readTimestamp(
-            //                                         i.datecreate.toInt()))),
-            //                               ),
-            //                               // const SizedBox(width: 14.0),
-            //                               // Padding(
-            //                               //   padding: const EdgeInsets.only(
-            //                               //       left: 10.0),
-            //                               //   child: GestureDetector(
-            //                               //     onTap: () {
-            //                               //       // widget.onTap();
-            //                               //     },
-            //                               //     child: const Icon(
-            //                               //         Icons.check_circle,
-            //                               //         color: Colors.green),
-            //                               //   ),
-            //                               // ),
-            //                             ],
-            //                           ),
-            //                           Container(
-            //                               width: 250,
-            //                               padding: const EdgeInsets.only(
-            //                                   top: 8.0, bottom: 8.0),
-            //                               child: Text('getTicketsDetail')
-            //                               // i.getTicketsDetail.isEmpty
-            //                               //
-            //                               //     ? const SizedBox()
-            //                               //     : Text(
-            //                               //         i.getTicketsDetail.last
-            //                               //                     .content ==
-            //                               //                 ""
-            //                               //             ? i.getTicketsDetail.last
-            //                               //                 .contentSystem
-            //                               //             : i.getTicketsDetail.last
-            //                               //                 .content,
-            //                               //         maxLines: 1,
-            //                               //         style: TextStyle(
-            //                               //             color: Colors.grey,
-            //                               //             fontSize: textMini)),
-            //                               ),
-            //                           Row(
-            //                             mainAxisSize: MainAxisSize.min,
-            //                             children: [
-            //                               Container(
-            //                                   decoration: BoxDecoration(
-            //                                       color: buildColor(i.status),
-            //                                       border: Border.all(
-            //                                           width: 0.5,
-            //                                           color: Colors.black26),
-            //                                       borderRadius:
-            //                                           const BorderRadius.all(
-            //                                               Radius.circular(
-            //                                                   8.0))),
-            //                                   padding:
-            //                                       const EdgeInsets.symmetric(
-            //                                           vertical: 3.0,
-            //                                           horizontal: 6.0),
-            //                                   child: Text(
-            //                                       overflow:
-            //                                           TextOverflow.ellipsis,
-            //                                       ScreenNewTicket.titleStatus(
-            //                                               i.status)
-            //                                           .toUpperCase(),
-            //                                       style: const TextStyle(
-            //                                           color: Colors.white,
-            //                                           fontSize: 10.0))),
-            //                               Padding(
-            //                                 padding: const EdgeInsets.only(
-            //                                     right: 5.0, left: 5.0),
-            //                                 child: Container(
-            //                                     decoration: BoxDecoration(
-            //                                         border: Border.all(
-            //                                             color: Colors.black26),
-            //                                         borderRadius:
-            //                                             const BorderRadius.all(
-            //                                                 Radius.circular(
-            //                                                     8.0))),
-            //                                     padding:
-            //                                         const EdgeInsets.symmetric(
-            //                                             vertical: 0.0,
-            //                                             horizontal: 1.0),
-            //                                     child: colorPriotiry(4)),
-            //                               ),
-            //                               Container(
-            //                                   decoration: BoxDecoration(
-            //                                       borderRadius:
-            //                                           const BorderRadius.all(
-            //                                               Radius.circular(8.0)),
-            //                                       border: Border.all(
-            //                                           color: Colors.black26,
-            //                                           width: 1.0)),
-            //                                   padding:
-            //                                       const EdgeInsets.symmetric(
-            //                                           vertical: 3.0,
-            //                                           horizontal: 6.0),
-            //                                   child: Text(
-            //                                       overflow:
-            //                                           TextOverflow.ellipsis,
-            //                                       "-",
-            //                                       // "${i.channel}",
-            //                                       style: const TextStyle(
-            //                                           color: Colors.black26,
-            //                                           fontSize: 10.0))),
-            //                             ],
-            //                           ),
-            //
-            //                           // const Text("Từ: Thảo - 23/06/2022 11:30pm",
-            //                           //     style: TextStyle(fontSize: 12.0, fontStyle: FontStyle.italic))
-            //                         ]),
-            //                   ],
-            //                 ),
-            //               ))
-            //       ],
-            //     ),
-            //   ),
-            // )
+            Text(translation(context).linkTicket,
+                style: TextStyle(
+                    fontSize: textSmall, fontWeight: FontWeight.bold)),
+            state.ticket.ticketLink.getListTicketLink.isEmpty
+                ? Padding(
+                    padding: const EdgeInsets.only(top: 5.0),
+                    child: Text('-\t${translation(context).linkTicketEmpty}'),
+                  )
+                : Container(
+                    padding: EdgeInsets.only(top: 10.0),
+                    height: MediaQuery.of(context).size.width * 0.8,
+                    width: MediaQuery.of(context).size.width - 20,
+                    child: Scrollbar(
+                      controller: scrollBar,
+                      isAlwaysShown: true,
+                      child: ListView(
+                        padding: EdgeInsets.only(top: 10.0),
+                        controller: scrollBar,
+                        // padding: EdgeInsets.zero,
+                        children: [
+                          for (var i
+                              in state.ticket.ticketLink.getListTicketLink)
+                            GestureDetector(
+                              onTap: () {
+                                Navigator.pushNamed(
+                                    context, RoutePaths.screen_ticketDetail,
+                                    arguments: ArgDetailTicket(id: i.id));
+                                // cubit.fetchTicket(id: i.id.toString(), refresh: true);
+                              },
+                              child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: 8.0, vertical: 4.0),
+                                  child: Container(
+                                    margin: const EdgeInsets.symmetric(
+                                        vertical: 5.0),
+                                    padding: const EdgeInsets.all(10.0),
+                                    decoration: BoxDecoration(
+                                        border: Border.all(
+                                            width: 0.5, color: Colors.grey),
+                                        borderRadius: const BorderRadius.all(
+                                            Radius.circular(8.0))),
+                                    child: Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Padding(
+                                            padding: const EdgeInsets.only(
+                                                right: 0.0),
+                                            child: CircleAvatar(
+                                                maxRadius: 16,
+                                                backgroundColor: Colors.blue,
+                                                child: Text(
+                                                    i.title[0] == '['
+                                                        ? i.title[1]
+                                                        : i.title[0],
+                                                    // i.requesterInfo.fullname[0]
+                                                    //     .toUpperCase(),
+                                                    style: const TextStyle(
+                                                        color: kWhiteColor)))),
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                              right: 00.0),
+                                          child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Row(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  children: [
+                                                    Container(
+                                                      width:
+                                                          MediaQuery.of(context)
+                                                                  .size
+                                                                  .width *
+                                                              0.45,
+                                                      padding: const EdgeInsets
+                                                              .symmetric(
+                                                          horizontal: 5.0,
+                                                          vertical: 3.0),
+                                                      // color: kBackGroundItemMerge,
+                                                      child: Text(
+                                                        "[${i.ticketId}] ${i.title}",
+                                                        style: TextStyle(
+                                                          fontSize: textSmall,
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                        ),
+                                                      ),
+                                                    ),
+
+                                                    // const SizedBox(width: 14.0),
+                                                    // Padding(
+                                                    //   padding: const EdgeInsets.only(
+                                                    //       left: 10.0),
+                                                    //   child: GestureDetector(
+                                                    //     onTap: () {
+                                                    //       // widget.onTap();
+                                                    //     },
+                                                    //     child: const Icon(
+                                                    //         Icons.check_circle,
+                                                    //         color: Colors.green),
+                                                    //   ),
+                                                    // ),
+                                                  ],
+                                                ),
+                                                Container(
+                                                    // width: 250,
+                                                    padding:
+                                                        const EdgeInsets.only(
+                                                            top: 4.0,
+                                                            bottom: 4.0),
+                                                    child: Text(
+                                                      '\t\t${translation(context).clickSeeDetails}',
+                                                      style: TextStyle(
+                                                          fontSize: 12.0,
+                                                          color:
+                                                              Colors.grey[400]),
+                                                    )
+                                                    // i.getTicketsDetail.isEmpty
+                                                    //
+                                                    //     ? const SizedBox()
+                                                    //     : Text(
+                                                    //         i.getTicketsDetail.last
+                                                    //                     .content ==
+                                                    //                 ""
+                                                    //             ? i.getTicketsDetail.last
+                                                    //                 .contentSystem
+                                                    //             : i.getTicketsDetail.last
+                                                    //                 .content,
+                                                    //         maxLines: 1,
+                                                    //         style: TextStyle(
+                                                    //             color: Colors.grey,
+                                                    //             fontSize: textMini)),
+                                                    ),
+                                                Row(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  children: [
+                                                    Container(
+                                                        decoration: BoxDecoration(
+                                                            color: buildColor(
+                                                                i.status),
+                                                            border: Border.all(
+                                                                width: 0.5,
+                                                                color: Colors
+                                                                    .black26),
+                                                            borderRadius:
+                                                                const BorderRadius.all(
+                                                                    Radius.circular(
+                                                                        8.0))),
+                                                        padding: const EdgeInsets.symmetric(
+                                                            vertical: 3.0,
+                                                            horizontal: 6.0),
+                                                        child: Text(
+                                                            overflow: TextOverflow
+                                                                .ellipsis,
+                                                            FunctionCommon.titleStatus(i.status)
+                                                                .toUpperCase(),
+                                                            style: const TextStyle(
+                                                                color: Colors.white,
+                                                                fontSize: 10.0))),
+                                                    Padding(
+                                                      padding:
+                                                          const EdgeInsets.only(
+                                                              right: 5.0,
+                                                              left: 5.0),
+                                                      child: Container(
+                                                          decoration: BoxDecoration(
+                                                              border: Border.all(
+                                                                  color: Colors
+                                                                      .black26),
+                                                              borderRadius:
+                                                                  const BorderRadius.all(
+                                                                      Radius.circular(
+                                                                          8.0))),
+                                                          padding:
+                                                              const EdgeInsets
+                                                                      .symmetric(
+                                                                  vertical: 0.0,
+                                                                  horizontal:
+                                                                      1.0),
+                                                          child: colorPriotiry(
+                                                              null)),
+                                                    ),
+                                                    Container(
+                                                        decoration: BoxDecoration(
+                                                            borderRadius:
+                                                                const BorderRadius.all(
+                                                                    Radius.circular(
+                                                                        8.0)),
+                                                            border: Border.all(
+                                                                color: Colors
+                                                                    .black26,
+                                                                width: 1.0)),
+                                                        padding: const EdgeInsets
+                                                                .symmetric(
+                                                            vertical: 3.0,
+                                                            horizontal: 6.0),
+                                                        child: Text(
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                            "-",
+                                                            // "${i.channel}",
+                                                            style: const TextStyle(
+                                                                color: Colors
+                                                                    .black26,
+                                                                fontSize: 10.0))),
+                                                  ],
+                                                ),
+
+                                                // const Text("Từ: Thảo - 23/06/2022 11:30pm",
+                                                //     style: TextStyle(fontSize: 12.0, fontStyle: FontStyle.italic))
+                                              ]),
+                                        ),
+                                        SizedBox(width: 30),
+                                        Container(
+                                          padding: EdgeInsets.only(top: 5),
+                                          width: 40,
+                                          child: Text(
+                                              style: TextStyle(
+                                                  color: Colors.grey,
+                                                  fontSize: 11.0),
+                                              maxLines: 2,
+                                              textAlign: TextAlign.end,
+                                              (DateCommon.readTimestamp(
+                                                  i.datecreate.toInt()))),
+                                        ),
+                                      ],
+                                    ),
+                                  )),
+                            )
+                        ],
+                      ),
+                    ),
+                  )
           ],
         ),
       ),
@@ -518,13 +591,13 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   Color buildColor(String data) {
     Color color;
     var input = data.toString();
-    if (input == 'Open') {
+    if (input == 'Open' || input == 'open') {
       color = kOpenStatus;
-    } else if (input == 'Closed') {
+    } else if (input == 'Closed' || input == 'closed') {
       color = kSolvedStatus;
-    } else if (input == 'New') {
+    } else if (input == 'New' || input == 'new') {
       color = kNewStatus;
-    } else if (input == 'Pending') {
+    } else if (input == 'Pending' || input == 'pending') {
       color = kPendingStatus;
     } else {
       color = kSolvedStatus;
@@ -532,7 +605,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
     return color;
   }
 
-  Widget colorPriotiry(int data) {
+  Widget colorPriotiry(int? data) {
     return Column(
       children: [
         // if (widget.priority == 0)
@@ -546,8 +619,10 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
           item(value: 'High', color: kHighPriority)
         else if (data == 1)
           item(value: 'Urgent', color: kUrgentPriority)
-        else if (data == null)
+        else if (data == -1)
           item(value: '-', color: kGreyText)
+        else
+          item(value: '', color: kGreyText)
       ],
     );
   }
@@ -555,7 +630,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   Widget item({required String value, required Color? color}) {
     return Container(
         padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
-        child: Text(ScreenNewTicket.titlePriority(value),
+        child: Text(FunctionCommon.titlePriority(value),
             style: TextStyle(color: color, fontSize: 10.0)));
   }
 
@@ -692,7 +767,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
     );
   }
 
-  _buildAppBar(BuildContext context) {
+  _buildAppBar(BuildContext context, TicketDetailState state) {
     return Column(
       children: [
         Container(
@@ -706,7 +781,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                 child: Align(
                   alignment: Alignment.center,
                   child: Text(
-                    translation(context).seemore,
+                    translation(context).seemore + "\t${state.ticket.ticketId}",
                     // 'Properties',
                     style: TextStyle(
                         fontSize: 16.0,

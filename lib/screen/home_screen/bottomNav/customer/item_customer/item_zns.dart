@@ -346,31 +346,29 @@ class _ItemZNSState extends State<ItemZNS> {
                           Navigator.pop(context);
                         }),
                     const SizedBox(width: 10),
-                    ElevatedButton(
-                      style: ButtonStyle(
-                          backgroundColor:
-                              MaterialStateProperty.all(kThemeApp)),
-                      child: Text(translation(context).send),
-                      onPressed: () {
-                        if (_formKey.currentState!.validate()
-                            // &&
-                            // state.isSend == true
-                            ) {
+                    if (state.fields.isNotEmpty)
+                      ElevatedButton(
+                        style: ButtonStyle(
+                            backgroundColor:
+                                MaterialStateProperty.all(kThemeApp)),
+                        child: Text(translation(context).send),
+                        onPressed: () {
                           List<String> data = [];
-                          for (var i in state.fields) {
-                            data.add(i.controllerText.text);
+                          if (_formKey.currentState!.validate()) {
+                            for (var i in state.fields) {
+                              data.add(i.controllerText.text);
+                            }
+                            cubit.sendZNS(
+                                fields: data,
+                                idContact: state.contact.id.toString(),
+                                name: nameController.text,
+                                oaId: state.fieldOA.oaId,
+                                phone: phoneController.text,
+                                templateId: state.templateId);
+                            Navigator.pop(context);
                           }
-                          cubit.sendZNS(
-                              fields: data,
-                              idContact: state.contact.id.toString(),
-                              name: nameController.text,
-                              oaId: state.fieldOA.oaId,
-                              phone: phoneController.text,
-                              templateId: state.templateId);
-                          Navigator.pop(context);
-                        }
-                      },
-                    ),
+                        },
+                      ),
                     const SizedBox(width: 10.0)
                   ]),
                   const SizedBox(height: 10.0)

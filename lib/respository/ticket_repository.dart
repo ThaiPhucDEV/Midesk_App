@@ -786,6 +786,8 @@ class TicketRepository {
       return Future.error("Page not found");
     } on SyntaxRequestException {
       return Future.error('Phone number can\'t contain characters! ');
+    } on ErrorServer {
+      return Future.error('You can not merge the child type ticket');
     }
   }
 }

@@ -191,9 +191,14 @@ class TicketsState extends Equatable {
   bool firstClosed = false;
   bool firstDeleted = false;
   bool firstUnassignTeam = false;
+  //merge list
+  List<Tickets> ticketMerges;
+  bool ticketMerges2;
   TicketsState(
       {this.status = StateStatus.init,
       this.dataTotal = const [],
+      this.ticketMerges = const [],
+      this.ticketMerges2 = true,
       this.searchedAgents = const [],
       this.department,
       this.canLoadmore = false,
@@ -234,6 +239,8 @@ class TicketsState extends Equatable {
         firstUnassignTeam,
         filterTimeTicketContact,
         filter,
+        ticketMerges2,
+        ticketMerges,
         contacts,
         filterTicketStatus,
         idcontact,
@@ -269,6 +276,8 @@ class TicketsState extends Equatable {
       List<dynamic>? dataTotal,
       String? department,
       List<dynamic>? departments,
+      List<Tickets>? ticketMerges,
+      bool? ticketMerges2,
       String? agent,
       int? idAgent,
       bool? hideTime,
@@ -302,12 +311,14 @@ class TicketsState extends Equatable {
       firstFl: firstFl ?? this.firstFl,
       firstUnassignTeam: firstUnassignTeam ?? this.firstUnassignTeam,
       status: status ?? this.status,
+      ticketMerges2: ticketMerges2 ?? this.ticketMerges2,
       firstSolved: firstSolved ?? this.firstSolved,
       firstDeleted: firstDeleted ?? this.firstDeleted,
       firstClosed: firstClosed ?? this.firstClosed,
       isHideBottom: isHideBottom ?? this.isHideBottom,
       hideTime: hideTime ?? this.hideTime,
       idcontact: idcontact ?? this.idcontact,
+      ticketMerges: ticketMerges ?? this.ticketMerges,
       firstCreated: firstCreated ?? this.firstCreated,
       firstUnSTeam: firstUnSTeam ?? this.firstUnSTeam,
       page: page ?? this.page,

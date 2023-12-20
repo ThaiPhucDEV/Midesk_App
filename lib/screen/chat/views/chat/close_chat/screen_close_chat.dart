@@ -397,7 +397,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                                                               MainAxisAlignment
                                                                   .spaceBetween,
                                                           children: [
-                                                            Text(ScreenNewTicket
+                                                            Text(FunctionCommon
                                                                 .titlePriority(
                                                                     dataPri[
                                                                         index])),
@@ -452,7 +452,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
               },
                   state: state,
                   widget: Text(
-                      functionCommon.textCategory([
+                      FunctionCommon.textCategory([
                         if (state.onTapCategory.isNotEmpty)
                           for (var category in state.onTapCategory) category
                         else ...[
@@ -529,7 +529,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                                                               MainAxisAlignment
                                                                   .spaceBetween,
                                                           children: [
-                                                            Text(ScreenNewTicket
+                                                            Text(FunctionCommon
                                                                 .titleStatus(
                                                                     dataStatus[
                                                                         index])),
@@ -558,7 +558,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                                   Radius.circular(20.0))),
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
                             Text(
-                              ScreenNewTicket.titleStatus(state.ticket.status),
+                              FunctionCommon.titleStatus(state.ticket.status),
                               style: const TextStyle(
                                   fontSize: 10.0, color: kWhiteColor),
                             ),

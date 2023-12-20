@@ -17,6 +17,7 @@ import '../../../../model/user/user_locator.dart';
 import '../../../../service/service_location.dart';
 import '../../../../utils/app_string.dart';
 import '../../../../utils/preference_utils.dart';
+import 'screen_activity.dart';
 import 'screen_profile.dart';
 import 'screen_tickets_contact.dart';
 
@@ -50,17 +51,23 @@ class _ScreenInformationState extends State<ScreenInformation> {
   final _dbTab1 = [
     AppString.textProfile,
     AppString.textTicket,
-    // AppString.textActivity
+    AppString.textActivity
   ];
   String getTitleTab(String data) {
     if (data == AppString.textProfile) {
       return translation(context).profile;
-    } else {
+    } else if (data == AppString.textTicket) {
       return translation(context).ticket;
+    } else {
+      return translation(context).activity;
     }
   }
 
-  final _dbTab2 = [AppString.textProfile, AppString.textTicket];
+  final _dbTab2 = [
+    AppString.textProfile,
+    AppString.textTicket,
+    AppString.textActivity
+  ];
   @override
   void initState() {
     _cubit = context.read<ContactsCubit>();
@@ -76,7 +83,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
     return DefaultTabController(
       initialIndex: widget.type == typeScreen.fromChat ? 1 : 0,
       // length: (auth.IsView('social')) ? 3 : 2,
-      length: 2,
+      length: 3,
       child: Scaffold(
         appBar: AppBar(
           elevation: 0,
@@ -170,11 +177,10 @@ class _ScreenInformationState extends State<ScreenInformation> {
                       id: widget.id,
                       contact: state.contact,
                       filterTicketStatus: FilterTicketStatus.statusDefault,
-                      filterTimeTicketContact: FilterTimeTicketContact.home)
-                  // if ((authorize.IsView('social')))
-                  //   ScreenActivity(
-                  //     ticket: state.contact,
-                  //   )
+                      filterTimeTicketContact: FilterTimeTicketContact.home),
+                  // if ((authorize.IsView('social'))
+                  ScreenActivity(contact: state.contact)
+                  // )
                 ],
               ),
             );
@@ -300,14 +306,19 @@ class _ScreenInformationState extends State<ScreenInformation> {
                             ),
                             offset: const Offset(40.0, 50.0),
                           ),
-                if (widget.contactType == 'agent')
-                  if (DefaultTabController.of(context).index == 0)
-                    PopupMenuButton(
-                        enabled: false,
-                        icon: const Text(''),
-                        itemBuilder: (context) {
-                          return [];
-                        })
+                if (DefaultTabController.of(context).index == 2)
+                  IconButton(
+                    icon: const Icon(null),
+                    onPressed: () {},
+                  ),
+                // if (widget.contactType == 'agent')
+                //   if (DefaultTabController.of(context).index == 2)
+                //     PopupMenuButton(
+                //         enabled: false,
+                //         icon: const Text(''),
+                //         itemBuilder: (context) {
+                //           return [];
+                //         })
               ])));
     });
   }
