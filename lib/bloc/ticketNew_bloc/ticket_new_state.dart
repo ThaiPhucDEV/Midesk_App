@@ -50,7 +50,7 @@ class TicketNewState {
   List<String> onTapCategory;
   int tabLevel = 1;
   List<dynamic> searchedCategories;
-  Datas dataMic;
+  Macros dataMic;
 
   // List<String> micros = [
   //   "Báo giá",
@@ -59,7 +59,7 @@ class TicketNewState {
   //   "Thông báo",
   // ];
 
-  List<Datas> macros = [];
+  List<Macros> macros = [];
   TicketNewState(
       {this.state = StateStatus.init,
       this.searchedCategories = const [],
@@ -80,7 +80,7 @@ class TicketNewState {
       this.email = "",
       this.macros = const [],
       this.title = "1",
-      this.dataMic = const Datas.empty(),
+      this.dataMic = const Macros.empty(),
       this.colorTag = "",
       this.request = "Requester",
       this.dbPriority = "",
@@ -111,7 +111,7 @@ class TicketNewState {
       bool? checkKindSend,
       bool? loadingCategory,
       Contacts? contacts,
-      Datas? dataMic,
+      Macros? dataMic,
       String? message,
       String? dbPriority,
       int? dbPriorityNumber,
@@ -119,7 +119,7 @@ class TicketNewState {
       String? title,
       String? label,
       List<NestedMenuItem>? labels,
-      List<Datas>? macros,
+      List<Macros>? macros,
       String? tag,
       String? colorTag,
       int? idAgent,
