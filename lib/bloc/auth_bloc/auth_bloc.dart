@@ -12,14 +12,11 @@ import 'package:midesk/service/mifone_service.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../network/rest_api.dart';
-import '../../utils/preference_utils.dart';
 
-class AuthenticationBloc
-    extends Bloc<AuthenticationEvent, AuthenticationState> {
+class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> {
   final UserRepository userRepository;
 
-  AuthenticationBloc({required this.userRepository})
-      : super(AuthenticationState()) {
+  AuthenticationBloc({required this.userRepository}) : super(AuthenticationState()) {
     on<AuthenticationInited>(initial);
     on<AuthenticationLoggedOut>(loggedOut);
     on<AuthenticationTokenSaved>(saveToken);
@@ -27,8 +24,7 @@ class AuthenticationBloc
 
   bool isCustomDomain = false;
 
-  Future initial(
-      AuthenticationInited event, Emitter<AuthenticationState> emit) async {
+  Future initial(AuthenticationInited event, Emitter<AuthenticationState> emit) async {
     SharedPreferences shref = await SharedPreferences.getInstance();
     var keyFirstLogin = shref.getBool('keyIsFirstLaunch');
     var token = shref.getString('token');
@@ -55,8 +51,7 @@ class AuthenticationBloc
     return null;
   }
 
-  void loggedOut(
-      AuthenticationLoggedOut event, Emitter<AuthenticationState> emit) async {
+  void loggedOut(AuthenticationLoggedOut event, Emitter<AuthenticationState> emit) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
 
     locator<DioHttpProvider>().setBaseUrl("");
@@ -64,9 +59,7 @@ class AuthenticationBloc
     if (!(MifoneService.instance
             .getStateRegistered()
             .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-        MifoneService.instance
-            .getStateRegistered()
-            .contains("RegistrationStateEnum.NONE") ||
+        MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.NONE") ||
         MifoneService.instance
             .getStateRegistered()
             .contains("RegistrationStateEnum.UNREGISTERED"))) {
@@ -100,8 +93,7 @@ class AuthenticationBloc
     });
   }
 
-  void saveToken(
-      AuthenticationTokenSaved event, Emitter<AuthenticationState> emit) async {
+  void saveToken(AuthenticationTokenSaved event, Emitter<AuthenticationState> emit) async {
     SharedPreferences _shared = await SharedPreferences.getInstance();
     _shared.setString('token', event.token);
     emit(state.copyWith(page: AuthenticationPage.main));

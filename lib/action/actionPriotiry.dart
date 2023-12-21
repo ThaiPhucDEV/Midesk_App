@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import '../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../utils/app_string.dart';
 import '../utils/funtion_common.dart';
@@ -46,8 +45,7 @@ class _ActionPriorityChangeState extends State<ActionPriorityChange> {
                 return GestureDetector(
                   onTap: () {
                     if (widget.status.isNotEmpty) {
-                      cubit.updateStatusPriority(
-                          dataStatus: widget.status[index].toString());
+                      cubit.updateStatusPriority(dataStatus: widget.status[index].toString());
 
                       cubit.changeStatus();
                       cubit.isSend(
@@ -60,8 +58,7 @@ class _ActionPriorityChangeState extends State<ActionPriorityChange> {
                       //         id: id)
                       //     .whenComplete(() => cubit.isSend(valueNew: true));
                     } else if (widget.status.isEmpty) {
-                      cubit.updateStatusPriority(
-                          dataPriority: widget.priority[index]);
+                      cubit.updateStatusPriority(dataPriority: widget.priority[index]);
                       cubit.changePriority();
                       cubit.isSend(valueNew: true);
                     }
@@ -70,15 +67,13 @@ class _ActionPriorityChangeState extends State<ActionPriorityChange> {
                   },
                   child: Container(
                       color: Colors.white,
-                      margin: const EdgeInsets.symmetric(
-                          horizontal: 20.0, vertical: 5.0),
+                      margin: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
                       padding: const EdgeInsets.all(10.0),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           widget.status.isNotEmpty
-                              ? Text(FunctionCommon.titleStatus(
-                                  widget.status[index]))
+                              ? Text(FunctionCommon.titleStatus(widget.status[index]))
                               : convert('${widget.priority[index]}'),
                           Container(
                             color: widget.color[index],
@@ -89,9 +84,7 @@ class _ActionPriorityChangeState extends State<ActionPriorityChange> {
                       )),
                 );
               },
-              itemCount: widget.status.isNotEmpty
-                  ? widget.status.length
-                  : widget.priority.length,
+              itemCount: widget.status.isNotEmpty ? widget.status.length : widget.priority.length,
               shrinkWrap: true),
         );
       },
@@ -102,8 +95,7 @@ class _ActionPriorityChangeState extends State<ActionPriorityChange> {
     return Column(children: [
       if (value == '0')
         const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
-            child: Text('-'))
+            padding: EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0), child: Text('-'))
       else if (value == '4')
         item(value: AppString.textLow)
       else if (value == '3')

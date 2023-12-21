@@ -12,6 +12,8 @@ import 'package:midesk/screen/assistant/camera_qrcode.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../network/rest_api.dart';
+import '../../service/service_location.dart';
 import '../../theme/image.dart';
 import '../../utils/app_string.dart';
 
@@ -49,6 +51,11 @@ class LoginFormState extends State<LoginForm> {
     super.initState();
     customDomainController.text = "1000.def6ad9243ea7d2720fbbf076b492f25";
     _loadUserEmailPassword();
+  }
+
+  initDomain() async {
+    locator<DioHttpProvider>().setBaseUrl("https://api-dev2021.midesk.vn/api/");
+    await PreferenceUtils.setString('customDomain', "https://api-dev2021.midesk.vn/api/");
   }
 
   void _handleRemeberme(bool value) {
@@ -150,17 +157,14 @@ class LoginFormState extends State<LoginForm> {
     var _isLoading = false;
 
     return BlocListener<LoginBloc, LoginState>(listenWhen: (prev, curr) {
-      return curr is LoginFailure ||
-          curr is LoginSuccess ||
-          curr is AuthenticateKeyCustomState;
+      return curr is LoginFailure || curr is LoginSuccess || curr is AuthenticateKeyCustomState;
     }, listener: (context, state) {
       print('DEBUG TOGGLE: from listener: ${state.runtimeType}');
       if (state is LoginFailure) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-                "${translation(context).login} ${translation(context).fail}"
-                    .toUpperCase()),
+            content:
+                Text("${translation(context).login} ${translation(context).fail}".toUpperCase()),
             backgroundColor: Colors.red,
           ),
         );
@@ -172,8 +176,7 @@ class LoginFormState extends State<LoginForm> {
       if (state is AuthenticateKeyCustomState) {
         if (!state.isSuccess) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text(translation(context).notFoundDomain),
-              backgroundColor: Colors.red));
+              content: Text(translation(context).notFoundDomain), backgroundColor: Colors.red));
         }
       }
     }, child: BlocBuilder<LoginBloc, LoginState>(builder: (context, state) {
@@ -198,16 +201,14 @@ class LoginFormState extends State<LoginForm> {
                     padding: EdgeInsets.fromLTRB(8.0, 20.0, 0, 0),
                     child: Text(
                       translation(context).hello,
-                      style:
-                          TextStyle(fontSize: 40, fontWeight: FontWeight.bold),
+                      style: TextStyle(fontSize: 40, fontWeight: FontWeight.bold),
                     ),
                   ),
                   Padding(
                     padding: EdgeInsets.fromLTRB(10.0, 10.0, 0, 20.0),
                     child: Text(
                       translation(context).welcome,
-                      style: TextStyle(
-                          fontSize: 30, fontWeight: FontWeight.normal),
+                      style: TextStyle(fontSize: 30, fontWeight: FontWeight.normal),
                     ),
                   ),
                   Padding(
@@ -218,9 +219,7 @@ class LoginFormState extends State<LoginForm> {
                       },
                       controller: Urtext,
                       decoration: InputDecoration(
-                        errorText: _isUserError!
-                            ? translation(context).alertEmpty
-                            : null,
+                        errorText: _isUserError! ? translation(context).alertEmpty : null,
                         labelText: translation(context).userName,
                       ),
                     ),
@@ -244,9 +243,7 @@ class LoginFormState extends State<LoginForm> {
                           controller: Passkeys,
                           obscureText: showpassword,
                           decoration: InputDecoration(
-                            errorText: _isPassError!
-                                ? translation(context).alertEmpty
-                                : null,
+                            errorText: _isPassError! ? translation(context).alertEmpty : null,
                             labelText: translation(context).password,
                           ),
                         ),
@@ -257,9 +254,7 @@ class LoginFormState extends State<LoginForm> {
                               });
                             },
                             child: Icon(
-                              showpassword
-                                  ? Icons.visibility
-                                  : Icons.visibility_off,
+                              showpassword ? Icons.visibility : Icons.visibility_off,
                               color: const Color.fromARGB(255, 11, 147, 115),
                               size: 25,
                             )),
@@ -297,14 +292,12 @@ class LoginFormState extends State<LoginForm> {
                             height: 45,
                             child: state is LoginLoading
                                 ? const Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
+                                    crossAxisAlignment: CrossAxisAlignment.center,
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: <Widget>[
                                       Center(
                                           child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
+                                        mainAxisAlignment: MainAxisAlignment.center,
                                         children: [
                                           SizedBox(
                                             height: 25.0,
@@ -318,10 +311,7 @@ class LoginFormState extends State<LoginForm> {
                                 : ElevatedButton(
                                     style: raisedButtonStyle,
                                     onPressed: _onLoginButtonPressed,
-                                    child: Text(
-                                        translation(context)
-                                            .login
-                                            .toUpperCase(),
+                                    child: Text(translation(context).login.toUpperCase(),
                                         style: TextStyle(
                                             fontSize: 12.0,
                                             fontWeight: FontWeight.bold,
@@ -359,9 +349,9 @@ class LoginFormState extends State<LoginForm> {
                           if (value != null) {
                             setState(() {
                               isCustomDomain = value;
+                              initDomain();
                             });
-                            BlocProvider.of<LoginBloc>(context)
-                                .add(ToggleCustomDomainEvent(value));
+                            BlocProvider.of<LoginBloc>(context).add(ToggleCustomDomainEvent(value));
                           }
                         },
                       ),

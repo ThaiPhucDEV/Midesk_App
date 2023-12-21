@@ -76,8 +76,7 @@ Future main() async {
       ],
       child: BlocProvider<AuthenticationBloc>(
           create: (context) {
-            return AuthenticationBloc(
-                userRepository: context.read<UserRepository>())
+            return AuthenticationBloc(userRepository: context.read<UserRepository>())
               ..add(AuthenticationInited());
           },
           child: MyApp())));
@@ -143,18 +142,15 @@ class _MyAppState extends State<MyApp> {
               create: (context) => ShowhidebottomCubit(),
               child: TicketScreen(scrollController: scrollController)),
           BlocProvider<TicketDetailCubit>(
-              create: (context) => TicketDetailCubit(
-                  ticketRepo, seemoreRepo, socketTicket, socketChat),
+              create: (context) =>
+                  TicketDetailCubit(ticketRepo, seemoreRepo, socketTicket, socketChat),
               child: TicketScreen(scrollController: scrollController)),
           BlocProvider<ChatCubit>(
-              create: (context) => ChatCubit(SocketChat()),
-              child: ChatsScreen()),
+              create: (context) => ChatCubit(SocketChat()), child: ChatsScreen()),
           BlocProvider<ContactsCubit>(
-              create: (context) => ContactsCubit(customersRepo),
-              child: ContactScreen()),
+              create: (context) => ContactsCubit(customersRepo), child: ContactScreen()),
           BlocProvider<SettingCubit>(
-              create: (context) => SettingCubit(SettingRepo()),
-              child: ContactScreen()),
+              create: (context) => SettingCubit(SettingRepo()), child: ContactScreen()),
           BlocProvider<NotificationCubit>(
               create: (context) => NotificationCubit(notifiRepo, socketChat)),
           BlocProvider<TicketNewCubit>(
@@ -165,14 +161,11 @@ class _MyAppState extends State<MyApp> {
               create: (context) => TicketNewCubit(ticketRepo: ticketRepo),
               child: const HomeScreen()),
           BlocProvider<ChatCubit>(
-              create: (context) => ChatCubit(SocketChat()),
-              child: TicketScreen()),
+              create: (context) => ChatCubit(SocketChat()), child: TicketScreen()),
           BlocProvider<CloseChatCubit>(
-              create: (context) => CloseChatCubit(TicketRepository()),
-              child: ScreenCloseChat()),
+              create: (context) => CloseChatCubit(TicketRepository()), child: ScreenCloseChat()),
           BlocProvider<ContactNewCubit>(
-              create: (context) => ContactNewCubit(customersRepo),
-              child: const ScreenNewContact()),
+              create: (context) => ContactNewCubit(customersRepo), child: const ScreenNewContact()),
           BlocProvider<NotificationCubit>(
               create: (context) => NotificationCubit(notifiRepo, socketChat),
               child: const HomeScreen())
@@ -195,8 +188,7 @@ class _MyAppState extends State<MyApp> {
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             locale: _locale,
-            home: BlocBuilder<AuthenticationBloc, AuthenticationState>(
-                builder: (context, state) {
+            home: BlocBuilder<AuthenticationBloc, AuthenticationState>(builder: (context, state) {
               switch (state.page) {
                 case AuthenticationPage.intro:
                   return IntroPage(
@@ -221,14 +213,12 @@ void showMyDialog({String message = ''}) {
         barrierDismissible: true,
         builder: (context) {
           Future.delayed(const Duration(seconds: 3), () {
-            BlocProvider.of<AuthenticationBloc>(context)
-                .add(AuthenticationLoggedOut());
+            BlocProvider.of<AuthenticationBloc>(context).add(AuthenticationLoggedOut());
             PreferenceUtils.remove("profile");
             Navigator.pushAndRemoveUntil(
               context,
               MaterialPageRoute(
-                builder: (context) =>
-                    LoginScreen(userRepository: userRepository),
+                builder: (context) => LoginScreen(userRepository: userRepository),
               ),
               ModalRoute.withName(RoutePaths.screen_signIn),
             );
@@ -241,13 +231,9 @@ void showMyDialog({String message = ''}) {
   }
 }
 
-void routerCallScreen(
-    {required MiFoneHelper helper, required Call currentCall}) {
+void routerCallScreen({required MiFoneHelper helper, required Call currentCall}) {
   if (locator<NavigationService>().navigatorKey.currentContext != null) {
-    Navigator.push(
-        locator<NavigationService>().navigatorKey.currentContext!,
-        MaterialPageRoute(
-            builder: (context) =>
-                CallScreenWidget(helper, currentCall, "INCOMING")));
+    Navigator.push(locator<NavigationService>().navigatorKey.currentContext!,
+        MaterialPageRoute(builder: (context) => CallScreenWidget(helper, currentCall, "INCOMING")));
   }
 }

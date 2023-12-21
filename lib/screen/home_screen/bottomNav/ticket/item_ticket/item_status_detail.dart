@@ -6,8 +6,7 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTick
 import '../../../../../utils/funtion_common.dart';
 
 class ItemStatusDetail extends StatefulWidget {
-  ItemStatusDetail({Key? key, required this.selectedRadioStatus})
-      : super(key: key);
+  ItemStatusDetail({Key? key, required this.selectedRadioStatus}) : super(key: key);
   dynamic selectedRadioStatus;
   @override
   State<ItemStatusDetail> createState() => _ItemStatusDetailState();
@@ -23,32 +22,31 @@ class _ItemStatusDetailState extends State<ItemStatusDetail> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.selectedRadioStatus == '-') {
+    String input = widget.selectedRadioStatus;
+    if (input == '-') {
       return const Padding(
         padding: EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
         child: Text(
           '-',
         ),
       );
-    } else if (widget.selectedRadioStatus == 'New') {
+    } else if (input == 'New' || input == 'new') {
       return item(value: 'New', color: kNewStatus);
-    } else if (widget.selectedRadioStatus == 'Open') {
+    } else if (input == 'Open' || input == 'open') {
       return item(value: 'Open', color: kOpenStatus);
-    } else if (widget.selectedRadioStatus == 'Pending') {
+    } else if (input == 'Pending' || input == 'pending') {
       return item(value: 'Pending', color: kPendingStatus);
-    } else if (widget.selectedRadioStatus == 'Closed') {
+    } else if (input == 'Closed' || input == 'closed' || input == 'solved' || input == "Solved") {
       return item(value: 'Solved', color: kSolvedStatus);
     } else {
-      return item(
-          value: widget.selectedRadioStatus.toString(), color: kSolvedStatus);
+      return item(value: input, color: kSolvedStatus);
     }
   }
 
   Widget item({required String value, required Color color}) {
     return Container(
-      decoration: BoxDecoration(
-          color: color,
-          borderRadius: const BorderRadius.all(Radius.circular(15.0))),
+      decoration:
+          BoxDecoration(color: color, borderRadius: const BorderRadius.all(Radius.circular(15.0))),
       padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 0),
       child: Text(
         FunctionCommon.titleStatus(value),

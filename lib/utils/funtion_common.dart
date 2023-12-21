@@ -22,16 +22,23 @@ class FunctionCommon {
     );
   }
 
+  static String getInternal(String name) {
+    switch (name) {
+      case 'Internal Note':
+        return translation(locator<NavigationService>().navigatorKey.currentContext!).internal;
+      case 'Public Reply':
+        return translation(locator<NavigationService>().navigatorKey.currentContext!).public;
+      default:
+        return "";
+    }
+  }
+
   static String titleStatus(String title) {
     switch (title) {
       case 'New' || "new":
-        return translation(
-                locator<NavigationService>().navigatorKey.currentContext!)
-            .news;
+        return translation(locator<NavigationService>().navigatorKey.currentContext!).news;
       case 'Open' || "open":
-        return translation(
-                locator<NavigationService>().navigatorKey.currentContext!)
-            .open;
+        return translation(locator<NavigationService>().navigatorKey.currentContext!).open;
       case 'Pending' || 'pending':
         return "Pending";
       case 'Solved' || "solved":
@@ -44,33 +51,20 @@ class FunctionCommon {
   static String getAlert(String data) {
     switch (data) {
       case "Successfully" || "Successfully!":
-        return translation(
-                locator<NavigationService>().navigatorKey.currentContext!)
-            .success;
+        return translation(locator<NavigationService>().navigatorKey.currentContext!).success;
       case "Create Failed":
-        return translation(
-                locator<NavigationService>().navigatorKey.currentContext!)
-            .fail;
+        return translation(locator<NavigationService>().navigatorKey.currentContext!).fail;
       case "You can not merge the child type ticket":
-        return translation(
-                locator<NavigationService>().navigatorKey.currentContext!)
-            .fail;
+        return translation(locator<NavigationService>().navigatorKey.currentContext!).fail;
       case "Failed":
-        return translation(
-                locator<NavigationService>().navigatorKey.currentContext!)
-            .fail;
+        return translation(locator<NavigationService>().navigatorKey.currentContext!).fail;
       case "Page not found":
-        return translation(
-                locator<NavigationService>().navigatorKey.currentContext!)
+        return translation(locator<NavigationService>().navigatorKey.currentContext!)
             .errorMergeChild;
       case "Data already exists!":
-        return translation(
-                locator<NavigationService>().navigatorKey.currentContext!)
-            .duplicates;
+        return translation(locator<NavigationService>().navigatorKey.currentContext!).duplicates;
       case "This phone already exists, Please try again! ":
-        return translation(
-                locator<NavigationService>().navigatorKey.currentContext!)
-            .existsPhone;
+        return translation(locator<NavigationService>().navigatorKey.currentContext!).existsPhone;
     }
     return '';
   }
@@ -78,21 +72,13 @@ class FunctionCommon {
   static String titlePriority(String title) {
     switch (title) {
       case 'Urgent':
-        return translation(
-                locator<NavigationService>().navigatorKey.currentContext!)
-            .urgent;
+        return translation(locator<NavigationService>().navigatorKey.currentContext!).urgent;
       case 'High':
-        return translation(
-                locator<NavigationService>().navigatorKey.currentContext!)
-            .high;
+        return translation(locator<NavigationService>().navigatorKey.currentContext!).high;
       case 'Normal':
-        return translation(
-                locator<NavigationService>().navigatorKey.currentContext!)
-            .normal;
+        return translation(locator<NavigationService>().navigatorKey.currentContext!).normal;
       case 'Low':
-        return translation(
-                locator<NavigationService>().navigatorKey.currentContext!)
-            .low;
+        return translation(locator<NavigationService>().navigatorKey.currentContext!).low;
       default:
         return "-";
     }
@@ -137,13 +123,9 @@ class FunctionCommon {
 
   String buildItemChaCon(String type) {
     if (type == "parent") {
-      return translation(
-              locator<NavigationService>().navigatorKey.currentContext!)
-          .parentTicket;
+      return translation(locator<NavigationService>().navigatorKey.currentContext!).parentTicket;
     } else if (type == "child") {
-      return translation(
-              locator<NavigationService>().navigatorKey.currentContext!)
-          .childTicket;
+      return translation(locator<NavigationService>().navigatorKey.currentContext!).childTicket;
     } else if (type == "link") {
       return "LINK";
     }
@@ -161,8 +143,7 @@ class FunctionCommon {
                   color: kBackGroundItemLink,
                   borderRadius: const BorderRadius.all(Radius.circular(4.0))),
               child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 2.0, vertical: 1.0),
+                padding: const EdgeInsets.symmetric(horizontal: 2.0, vertical: 1.0),
                 child: Row(children: [
                   SvgPicture.asset(
                     'assets/icon/share-icon.svg',
@@ -174,9 +155,7 @@ class FunctionCommon {
                     child: Text(
                       buildItemChaCon(type).toUpperCase(),
                       style: const TextStyle(
-                          fontSize: 10.0,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black),
+                          fontSize: 10.0, fontWeight: FontWeight.bold, color: Colors.black),
                     ),
                   )
                 ]),

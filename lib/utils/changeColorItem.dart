@@ -2,13 +2,15 @@ import 'dart:ui';
 
 import '../accessories/style/HexColor.dart';
 
-changeColorStatus(String status) {
-  if (status == "New") {
+Color changeColorStatus(String status) {
+  if (status == "New" || status == 'new') {
     return kNewStatus;
-  } else if (status == "Open") {
+  } else if (status == "Open" || status == 'open') {
     return kOpenStatus;
-  } else if (status == "Pending") {
+  } else if (status == "Pending" || status == 'pending') {
     return kPendingStatus;
+  } else if (status == "Solved" || status == 'Solved') {
+    return kSolvedStatus;
   } else {
     return kSolvedStatus;
   }

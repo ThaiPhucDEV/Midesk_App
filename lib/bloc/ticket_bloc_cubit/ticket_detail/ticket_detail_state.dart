@@ -90,8 +90,8 @@ class TicketDetailState extends Equatable {
   bool isSelect;
   int selectId;
   bool alertSelectMerge;
-  List<Datas> macros = [];
-  Datas dataMic;
+  List<Macros> macros = [];
+  Macros dataMic;
   String titleFirst;
   bool sizeTicketMerge;
   TicketDetailState(
@@ -113,7 +113,7 @@ class TicketDetailState extends Equatable {
       this.dataIsView = const [],
       this.selectedLabels = const [],
       this.isView = false,
-      this.dataMic = const Datas.empty(),
+      this.dataMic = const Macros.empty(),
       this.loading = true,
       this.dataStatus = '',
       this.dataPriority,
@@ -163,8 +163,8 @@ class TicketDetailState extends Equatable {
       int? selectId,
       String? mess,
       String? titleFirst,
-      Datas? dataMic,
-      List<Datas>? macros,
+      Macros? dataMic,
+      List<Macros>? macros,
       bool? isVisible,
       bool? sizeTicketMerge,
       bool? alertSelectMerge,
