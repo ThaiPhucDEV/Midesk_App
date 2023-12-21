@@ -11,6 +11,8 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_tick
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../libs/widgets/widget_emptydata.dart';
 import '../../../../model/home/contacts/contact.dart';
+import '../../../navigation/Argument/agrument.dart';
+import '../../../navigation/router.dart';
 
 class ScreenTicketsContact extends StatefulWidget {
   ScreenTicketsContact({
@@ -46,8 +48,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
 
   void _scrollListener() {
     print(scrollController.position.extentAfter);
-    if (scrollController.position.pixels ==
-        scrollController.position.maxScrollExtent) {
+    if (scrollController.position.pixels == scrollController.position.maxScrollExtent) {
       cubit.loadMoreTicketsContact(id: widget.id);
     }
   }
@@ -67,10 +68,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
             return Center(
                 child: Text(
               state.message,
-              style: TextStyleCustom.dynamicLightTextStyle(
-                  fontStyle: FontStyle.italic,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w300),
+              style: TextStyleCustom.dynamicLightTextStyle(fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
             ));
           }
           if (state.status == StateStatus.success) {
@@ -98,8 +96,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                                 alignment: Alignment.center,
                                 child: const Text(
                                   'No more ticket to load!',
-                                  style: TextStyle(
-                                      fontSize: 14.0, color: Colors.black54),
+                                  style: TextStyle(fontSize: 14.0, color: Colors.black54),
                                 ));
                           }
                         }
@@ -109,10 +106,8 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                             isDeleted: item.isDeleted,
                             indexx: index,
                             hasView: false,
-                            fullnameAssign:
-                                item.getTicketAssigncontact.fullname,
-                            contentSystem:
-                                item.getTicketsDetail.last.contentSystem,
+                            fullnameAssign: item.getTicketAssigncontact.fullname,
+                            contentSystem: item.getTicketsDetail.last.contentSystem,
                             channel: item.channel,
                             status: item.status,
                             fullnameContact: item.requesterInfo.fullname,
@@ -123,6 +118,10 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                             id: item.id,
                             ticketId: item.ticketId,
                             content: item.getTicketsDetail.last.content,
+                            onTap: () {
+                              Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
+                                  arguments: ArgDetailTicket(index: index, id: item.id, isDeleted: item.isDeleted));
+                            },
                             datecreate: item.datecreate);
                       },
                       itemCount: state.contacts.data.length + 1,

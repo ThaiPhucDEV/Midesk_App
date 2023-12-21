@@ -10,12 +10,7 @@ import '../screen/screen_newTicket.dart';
 enum MergeLink { link, merge }
 
 class ItemMerge extends StatefulWidget {
-  ItemMerge(
-      {Key? key,
-      required this.data,
-      required this.onTap,
-      required this.selected})
-      : super(key: key);
+  ItemMerge({Key? key, required this.data, required this.onTap, required this.selected}) : super(key: key);
   Datas2 data;
   Function onTap;
   bool selected;
@@ -24,8 +19,7 @@ class ItemMerge extends StatefulWidget {
   State<ItemMerge> createState() => _ItemMergeState();
 }
 
-class _ItemMergeState extends State<ItemMerge>
-    with AutomaticKeepAliveClientMixin {
+class _ItemMergeState extends State<ItemMerge> with AutomaticKeepAliveClientMixin {
   @override
   void dispose() {
     // TODO: implement dispose
@@ -37,9 +31,7 @@ class _ItemMergeState extends State<ItemMerge>
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 5.0),
       padding: const EdgeInsets.all(10.0),
-      decoration: BoxDecoration(
-          border: Border.all(width: 0.5),
-          borderRadius: const BorderRadius.all(Radius.circular(8.0))),
+      decoration: BoxDecoration(border: Border.all(width: 0.5), borderRadius: const BorderRadius.all(Radius.circular(8.0))),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -48,9 +40,7 @@ class _ItemMergeState extends State<ItemMerge>
               child: CircleAvatar(
                   maxRadius: 16,
                   backgroundColor: Colors.blue,
-                  child: Text(
-                      widget.data.requesterInfo.fullname[0].toUpperCase(),
-                      style: const TextStyle(color: kWhiteColor)))),
+                  child: Text(widget.data.requesterInfo.fullname[0].toUpperCase(), style: const TextStyle(color: kWhiteColor)))),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -58,21 +48,18 @@ class _ItemMergeState extends State<ItemMerge>
               children: [
                 Container(
                   width: MediaQuery.of(context).size.width * 0.45,
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 5.0, vertical: 3.0),
+                  padding: const EdgeInsets.symmetric(horizontal: 5.0, vertical: 3.0),
                   // color: kBackGroundItemMerge,
-                  child: Text("[#${widget.data.ticketId}] ${widget.data.title}",
-                      style: const TextStyle(fontSize: 14.0)),
+                  child: Text("[#${widget.data.ticketId}] ${widget.data.title}", style: const TextStyle(fontSize: 14.0)),
                 ),
                 Container(
                   padding: EdgeInsets.only(top: 5),
                   width: 40,
                   child: Text(
-                      style: TextStyle(color: Colors.grey, fontSize: 11.0),
+                      style: const TextStyle(color: Colors.grey, fontSize: 11.0),
                       maxLines: 2,
                       textAlign: TextAlign.end,
-                      (DateCommon.readTimestamp(
-                          widget.data.datecreate.toInt()))),
+                      (DateCommon.readTimestamp(widget.data.datecreate.toInt()))),
                 ),
                 // const SizedBox(width: 14.0),
                 Padding(
@@ -107,39 +94,26 @@ class _ItemMergeState extends State<ItemMerge>
                     decoration: BoxDecoration(
                         color: buildColor(),
                         border: Border.all(width: 0.5, color: Colors.black26),
-                        borderRadius:
-                            const BorderRadius.all(Radius.circular(8.0))),
-                    padding: const EdgeInsets.symmetric(
-                        vertical: 3.0, horizontal: 6.0),
+                        borderRadius: const BorderRadius.all(Radius.circular(8.0))),
+                    padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 6.0),
                     child: Text(
                         overflow: TextOverflow.ellipsis,
-                        FunctionCommon.titleStatus(widget.data.status)
-                            .toUpperCase(),
-                        style: const TextStyle(
-                            color: Colors.white, fontSize: 10.0))),
+                        FunctionCommon.titleStatus(widget.data.status).toUpperCase(),
+                        style: const TextStyle(color: Colors.white, fontSize: 10.0))),
                 Padding(
                   padding: const EdgeInsets.only(right: 5.0, left: 5.0),
                   child: Container(
-                      decoration: BoxDecoration(
-                          border: Border.all(color: Colors.black26),
-                          borderRadius:
-                              const BorderRadius.all(Radius.circular(8.0))),
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 0.0, horizontal: 1.0),
+                      decoration:
+                          BoxDecoration(border: Border.all(color: Colors.black26), borderRadius: const BorderRadius.all(Radius.circular(8.0))),
+                      padding: const EdgeInsets.symmetric(vertical: 0.0, horizontal: 1.0),
                       child: colorPriotiry()),
                 ),
                 Container(
                     decoration: BoxDecoration(
-                        borderRadius:
-                            const BorderRadius.all(Radius.circular(8.0)),
-                        border: Border.all(color: Colors.black26, width: 1.0)),
-                    padding: const EdgeInsets.symmetric(
-                        vertical: 3.0, horizontal: 6.0),
+                        borderRadius: const BorderRadius.all(Radius.circular(8.0)), border: Border.all(color: Colors.black26, width: 1.0)),
+                    padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 6.0),
                     child: Text(
-                        overflow: TextOverflow.ellipsis,
-                        "${widget.data.channel}",
-                        style: const TextStyle(
-                            color: Colors.black26, fontSize: 10.0))),
+                        overflow: TextOverflow.ellipsis, "${widget.data.channel}", style: const TextStyle(color: Colors.black26, fontSize: 10.0))),
               ],
             ),
 
@@ -154,8 +128,7 @@ class _ItemMergeState extends State<ItemMerge>
   Widget item({required String value, required Color? color}) {
     return Container(
         padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
-        child: Text(FunctionCommon.titlePriority(value),
-            style: TextStyle(color: color, fontSize: 10.0)));
+        child: Text(FunctionCommon.titlePriority(value), style: TextStyle(color: color, fontSize: 10.0)));
   }
 
   Widget colorPriotiry() {

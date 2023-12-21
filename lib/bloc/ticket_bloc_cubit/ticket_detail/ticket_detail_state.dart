@@ -39,6 +39,7 @@ enum StatusDetail {
 }
 
 class TicketDetailState extends Equatable {
+  bool checkItemMergeFirst;
   bool checkLoad;
   bool isRegistrantionSuccess;
   bool isSend;
@@ -103,6 +104,7 @@ class TicketDetailState extends Equatable {
       this.macros = const [],
       this.listIdTicket = const [],
       this.isRegistrantionSuccess = true,
+      this.checkItemMergeFirst = false,
       this.isSelect = false,
       this.isAnswerText = true,
       this.sizeTicketMerge = true,
@@ -159,6 +161,7 @@ class TicketDetailState extends Equatable {
       bool? isSelect,
       TicketLink? ticketLinks,
       bool? isAnswerText,
+      bool? checkItemMergeFirst,
       Datas1? tickets,
       int? selectId,
       String? mess,
@@ -213,13 +216,13 @@ class TicketDetailState extends Equatable {
         isAnswerText: isAnswerText ?? this.isAnswerText,
         sizeTicketMerge: sizeTicketMerge ?? this.sizeTicketMerge,
         macros: macros ?? this.macros,
+        checkItemMergeFirst: checkItemMergeFirst ?? this.checkItemMergeFirst,
         tickets: tickets ?? this.tickets,
         loading: loading ?? this.loading,
         idParentCategory: idParentCategory ?? this.idParentCategory,
         checkLoad: checkLoad ?? this.checkLoad,
         dataMic: dataMic ?? this.dataMic,
-        isRegistrantionSuccess:
-            isRegistrantionSuccess ?? this.isRegistrantionSuccess,
+        isRegistrantionSuccess: isRegistrantionSuccess ?? this.isRegistrantionSuccess,
         alertSelectMerge: alertSelectMerge ?? this.alertSelectMerge,
         idAgent: idAgent ?? this.idAgent,
         isShowOption: isShowOption ?? this.isShowOption,
@@ -276,6 +279,7 @@ class TicketDetailState extends Equatable {
         macros,
         selectId,
         tickets,
+        checkItemMergeFirst,
         titleFirst,
         isAnswerText,
         loading,
