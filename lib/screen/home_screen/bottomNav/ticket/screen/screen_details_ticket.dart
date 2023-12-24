@@ -176,6 +176,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   }
 
   bool isMerge = false;
+
   @override
   Widget build(BuildContext context) {
     // print('===mifone===' +
@@ -275,6 +276,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   }
 
   bool checkDelete = false;
+
   Widget buildSuccess(BuildContext context) {
     return BlocConsumer<TicketDetailCubit, TicketDetailState>(
         bloc: _cubit,
@@ -1178,7 +1180,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                             _cubit.changeSizeTicketMerge(false);
                                                           }
                                                         }
-                                                      }),
+                                                      }).animate(
+                                                    effects: [
+                                                      FadeEffect(duration: 1.0.seconds),
+                                                      // ScaleEffect(begin: Offset.zero,end:Offset(1,1),),
+                                                    ],
+                                                  ),
                                                 ),
                                               )
                                             : Expanded(child: SizedBox())
@@ -1422,16 +1429,17 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                         Padding(
                                                             padding: const EdgeInsets.only(right: 8.0),
                                                             child: InputChip(
-                                                                selectedColor: kThemeApp,
-                                                                label: Text('${i.ticketId}'),
-                                                                onPressed: () {
-                                                                  selected.value = i;
-                                                                  _cubit.alertSelectMerge(true);
-                                                                },
-                                                                selected: values == i))
+                                                                    selectedColor: kThemeApp,
+                                                                    label: Text('${i.ticketId}'),
+                                                                    onPressed: () {
+                                                                      selected.value = i;
+                                                                      _cubit.alertSelectMerge(true);
+                                                                    },
+                                                                    selected: values == i)
+                                                                .animate(effects: [FadeEffect(duration: 300.ms)]))
                                                     ]);
                                                   }),
-                                            )
+                                            ),
                                           ])
                                         : Padding(
                                             padding: const EdgeInsets.symmetric(vertical: 8.0),
@@ -1543,7 +1551,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       list.remove(indexs);
       if (selectedLink.value == indexs) {
         selectedLink.value = const Datas2.empty();
-        _cubit.alertSelectMerge(false);
+        // _cubit.alertSelectMerge(false);
       }
       print('ID select remove ${indexs}');
     } else {
@@ -1988,7 +1996,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     alignment: Alignment.centerRight,
                                     child: TextButton(
                                         onPressed: () {
-                                          if (state.alertSelectMerge == true) {
+                                          if (links.value.isNotEmpty) {
                                             showDialog(
                                               context: context,
                                               barrierDismissible: false,
@@ -2006,32 +2014,27 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                     TextButton(
                                                         child: Text(translation(context).submit),
                                                         onPressed: () async {
-                                                          if (merges.value.isNotEmpty) {
+                                                          if (links.value.isNotEmpty) {
                                                             _cubit.onLinkTicket(value, state.ticket.id);
                                                             Navigator.of(context).pop();
                                                           }
-                                                          // if (merges.value
-                                                          //     .contains(
-                                                          //     selected.value)) {
                                                           _cubit.fetchTicket(refresh: false, id: widget.id.toString());
-                                                          // Navigator.of(context)
-                                                          //     .pop();
-                                                          // }
-                                                          // else {
                                                           Navigator.of(context).pop();
-                                                          // }
                                                         }),
                                                   ],
                                                 );
                                               },
                                             ).then((value) {
+                                              // _cubit.alertSelectMerge(false);
                                               // Navigator.of(context)
                                               //     .pop();
                                             });
                                           }
                                         },
-                                        child: const Text("Link",
-                                            style: TextStyle(fontSize: 16.0, decoration: TextDecoration.underline, color: kBlueColor))),
+                                        child: links.value.isNotEmpty
+                                            ? Text("Link", style: TextStyle(fontSize: 16.0, decoration: TextDecoration.underline, color: kBlueColor))
+                                                .animate(effects: [FadeEffect(duration: 1.0.seconds)])
+                                            : Text('')),
                                   ),
                                 ),
                               ],
@@ -2089,7 +2092,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     return Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        (state.alertSelectMerge == false)
+                                        (links.value.isEmpty)
                                             ? Row(
                                                 mainAxisSize: MainAxisSize.min,
                                                 children: [

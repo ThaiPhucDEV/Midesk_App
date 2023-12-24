@@ -46,7 +46,7 @@ class _PulseAvatarState extends State<PulseAvatar> {
               ),
               child: const CircleAvatar(
                 radius: 40,
-                backgroundImage: AssetImage("assets/images/user_5.png"),
+                backgroundImage: AssetImage("assets/images/user_2.png"),
               ),
             ),
           ),
@@ -183,8 +183,7 @@ class _CircleIconButtonState extends State<CircleIconButton> {
                 duration: const Duration(milliseconds: 200),
                 padding: EdgeInsets.all(_isDragging ? 16.0 : 8.0),
                 decoration: ShapeDecoration(
-                  color:
-                      _isPressed ? widget.color.withOpacity(0.8) : widget.color,
+                  color: _isPressed ? widget.color.withOpacity(0.8) : widget.color,
                   shape: const CircleBorder(),
                 ),
                 child: IconButton(

@@ -35,6 +35,7 @@ import '../../../../utils/funtion_common.dart';
 import '../../../navigation/router.dart';
 import 'component/shimmer.dart';
 import 'screen/screen_newTicket.dart';
+import 'screen/screenwifi.dart';
 
 class TicketScreen extends StatefulWidget {
   TicketScreen({Key? key, this.scrollController}) : super(key: key);
@@ -160,6 +161,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
             ? FloatingActionButton(
                 backgroundColor: Colors.green,
                 onPressed: () {
+                  // Navigator.push(context, MaterialPageRoute(builder: (context) => Wifi()));
                   ArgNewTicket data = ArgNewTicket();
                   Navigator.pushNamed<String>(context, RoutePaths.screen_createTicket, arguments: data).whenComplete(() {
                     // return _cubit.loadTicketBack(id: id);
@@ -817,9 +819,9 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                             width: 14.0,
                                                             height: 14.0,
                                                           ),
-                                                          const Padding(
+                                                          Padding(
                                                               padding: EdgeInsets.only(left: 14.0),
-                                                              child: Text('Hãy chọn ticket!', style: TextStyle(color: Colors.black)))
+                                                              child: Text(translation(context).chooseTicket, style: TextStyle(color: Colors.black)))
                                                         ])));
                                                   }
                                                   setState(() {
@@ -944,8 +946,10 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                                           onPressed: () async {
                                                                             await _cubit.onMergeTicket();
                                                                             _cubit.addTicketMergesAndReset(isClearMerges: true);
-                                                                            Navigator.of(context).pop();
-                                                                            Navigator.of(context).pop();
+                                                                            if (context.mounted) {
+                                                                              Navigator.of(context).pop();
+                                                                              Navigator.of(context).pop();
+                                                                            }
                                                                             await _cubit.changeTicketFilter(
                                                                                 refresh: false,
                                                                                 userMap: locator.get<UserLocator>().getUser(),
@@ -953,6 +957,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                                                 time: _valueTime,
                                                                                 filters: state.filter);
                                                                             selectedItem = {};
+                                                                            isSelectItem = false;
                                                                           },
                                                                           child: Text(translation(context).submit),
                                                                         ),
@@ -1028,18 +1033,18 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
               }
             },
           ),
-          TextButton(
-            style: ButtonStyle(
-                shape: MaterialStateProperty.all<RoundedRectangleBorder>(
-                    RoundedRectangleBorder(borderRadius: BorderRadius.circular(6.0), side: const BorderSide(color: k9E9E9E)))),
-            child: const Text('Delete'),
-            onPressed: () {},
-          ),
+          // TextButton(
+          //   style: ButtonStyle(
+          //       shape: MaterialStateProperty.all<RoundedRectangleBorder>(
+          //           RoundedRectangleBorder(borderRadius: BorderRadius.circular(6.0), side: const BorderSide(color: k9E9E9E)))),
+          //   child: const Text('Delete'),
+          //   onPressed: () {},
+          // ),
           ((state.lengthMerge == false))
               ? Container(
-                  padding: EdgeInsets.only(top: 10.0),
+                  padding: const EdgeInsets.only(top: 10.0),
                   alignment: Alignment.bottomLeft,
-                  child: Text('\t\t\t*Để merge cần phải 2 ticket trở lên',
+                  child: Text('\t\t\t${translation(context).requiredTwoMerge}',
                       style: TextStyleCustom.dynamicBoldTextStyle(fontWeight: FontWeight.w500, textColor: kredAccent)),
                 )
               : const SizedBox(),
@@ -1977,13 +1982,6 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   final List _email = ['mitek@mail.com', 'mitek@mail.com', 'mitek@mail.com', 'mitek@mail.com', 'mitek@mail.com'];
 
   List<String> listStatus = ["New", "Open", "Pending", "Solved"];
-  List<Map> listnguoiyeucau = [
-    {'id': '1', 'name': 'agent1', 'image': 'assets/images/user.png', 'email': 'agent1@gmail.com'},
-    {'id': '2', 'name': 'agent2', 'image': 'assets/images/user_2.png', 'email': 'agent2@gmail.com'},
-    {'id': '3', 'name': 'agent3', 'image': 'assets/images/user_3.png', 'email': 'agent3@gmail.com'},
-    {'id': '4', 'name': 'agent4', 'image': 'assets/images/user_4.png', 'email': 'agent4@gmail.com'},
-    {'id': '5', 'name': 'agent5', 'image': 'assets/images/user_5.png', 'email': 'agent5@gmail.com'},
-  ];
   List<String> listdouutien = ['Urgent', 'High', 'Normal', 'Low'];
   List<String> listchude = [
     'Giao dịch chuyển tiền (CITAD, SWIFT)',

@@ -217,10 +217,12 @@
     "activity":"Activity",
     "linkTicket":"Link ticket",
     "mergeTicket":"Merge ticket",
-    "linkTicketEmpty":"Link ticket empty",
+    "linkTicketEmpty":"Empty",
     "clickSeeDetails":"Click to see details",
     "selectOneTicket":"Please select at least one ticket",
     "notFoundDomain":"Not found your domain",
+    "chooseTicket":"Please select ticket!",
+    "requiredTwoMerge":"To merge, 2 or more tickets are required",
     "@notifiLanguage": {
         "description": "A message with a single parameter",
         "placeholders": {

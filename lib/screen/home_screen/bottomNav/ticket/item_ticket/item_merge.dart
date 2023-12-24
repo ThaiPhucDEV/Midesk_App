@@ -30,13 +30,13 @@ class _ItemMergeState extends State<ItemMerge> with AutomaticKeepAliveClientMixi
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 5.0),
-      padding: const EdgeInsets.all(10.0),
+      padding: const EdgeInsets.all(8.0),
       decoration: BoxDecoration(border: Border.all(width: 0.5), borderRadius: const BorderRadius.all(Radius.circular(8.0))),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-              padding: const EdgeInsets.only(right: 8.0),
+              padding: const EdgeInsets.only(right: 0.0),
               child: CircleAvatar(
                   maxRadius: 16,
                   backgroundColor: Colors.blue,
