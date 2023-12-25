@@ -899,6 +899,7 @@ class TicketAPI {
         return res;
       }
     } on AppException catch (e) {
+      print("RESULT error $e");
       return Future.error(e);
     }
   }

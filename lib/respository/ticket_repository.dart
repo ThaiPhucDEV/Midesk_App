@@ -286,9 +286,14 @@ class TicketRepository {
 
   Future<Datas1> getTicketContact(int id) async {
     try {
+
       var rs = await api.getTicketContact(id);
-      var tickets = Datas1.fromJson(rs['data']);
-      return tickets;
+      if(rs['data']['data']==[]){
+        return const Datas1.empty();
+      }else{
+        var tickets = Datas1.fromJson(rs['data']);
+        return tickets;
+      }
     } on TimeOutException catch (e) {
       return Future.error(e.message);
     } on PageNotFoundException {

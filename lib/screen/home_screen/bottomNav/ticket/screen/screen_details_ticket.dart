@@ -133,7 +133,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         _cubit.changeStateIsShowOption(false);
       }
     });
-
     _cubit.initSocketTicket(widget.id);
     _cubit.initSocketChat();
     // _cubit.initSIPUser();
@@ -1153,8 +1152,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                 child: Align(
                                                   alignment: Alignment.centerRight,
                                                   child: TextButton(
-                                                      child: const Text("Merge",
-                                                          style: TextStyle(
+                                                      child: Text(translation(context).merge,
+                                                          style: const TextStyle(
                                                             fontSize: 16.0,
                                                             decoration: TextDecoration.underline,
                                                             color: kBlueColor,
@@ -1447,7 +1446,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                 style: const TextStyle(fontWeight: FontWeight.w500)),
                                           ),
                                     Flexible(
-                                        child: (state.tickets.data.isNotEmpty)
+                                        child: (state.tickets!=const Datas1.empty())
                                             ? ListView.builder(
                                                 padding: EdgeInsets.zero,
                                                 itemBuilder: (context, index) {
@@ -1466,7 +1465,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                 itemCount: state.tickets.data.length,
                                                 shrinkWrap: true,
                                               )
-                                            : const Center(child: CircularProgressIndicator(color: Colors.blue)))
+                                            : const Center(child: Text("Empty, please search for new tickets")))
                                   ]))))));
             });
       });
@@ -1824,8 +1823,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 children: [
                   Image.asset('assets/images/merge.png', width: 14.0, height: 14.0),
                   const SizedBox(width: 8.0),
-                  const Text(
-                    AppString.textMerge,
+                  Text(
+                    translation(context).merge,
                     style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
                   ),
                 ],
@@ -1854,13 +1853,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   },
                 );
               },
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(FontAwesomeIcons.link, size: 14, color: kBlackColor),
                   SizedBox(width: 8.0),
                   Text(
-                    AppString.textLink,
+                    translation(context).link,
                     style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
                   ),
                 ],
@@ -2104,9 +2103,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                   )
                                                 ],
                                               )
-                                            : const Padding(
-                                                padding: EdgeInsets.symmetric(vertical: 8.0),
-                                                child: Text("\tDanh sách phiếu :", style: TextStyle(fontWeight: FontWeight.bold)),
+                                            : Padding(
+                                                padding: const EdgeInsets.symmetric(vertical: 8.0),
+                                                child: Text("\t${translation(context).ticketsMerge} :",
+                                                    style: const TextStyle(fontWeight: FontWeight.bold)),
                                               ),
                                         Wrap(children: [
                                           for (var i in value)
@@ -2127,7 +2127,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   }),
                             ),
                             Flexible(
-                                child: (state.tickets.data.isNotEmpty)
+                                child: (state.tickets!=Datas1.empty())
                                     ? ListView.builder(
                                         padding: EdgeInsets.zero,
                                         shrinkWrap: true,
@@ -2144,7 +2144,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         },
                                         itemCount: state.tickets.data.length,
                                       )
-                                    : const Center(child: CircularProgressIndicator(color: kBlueColor)))
+                                    : const Center(child: Text("Data is empty, please search for new tickets")))
                           ]));
                     })),
             style: const TextStyle()),

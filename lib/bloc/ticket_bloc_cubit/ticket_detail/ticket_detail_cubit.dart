@@ -341,7 +341,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   Future getTicketContact(int id) async {
     await ticketRepo.getTicketContact(id).then((value) {
-      emit(state.copyWith(ticketStatus: StatusDetail.success, tickets: value));
+      if (value != Datas1.empty()) {
+        emit(state.copyWith(ticketStatus: StatusDetail.success, tickets: value));
+      }else{emit(state.copyWith(ticketStatus: StatusDetail.success, tickets: Datas1.empty()));}
     }).onError((String error, stackTrace) {
       print("EERORR $error");
       emit(state.copyWith(ticketStatus: StatusDetail.failure, mess: error));

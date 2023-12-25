@@ -7,6 +7,7 @@ import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -875,16 +876,16 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
       builder: (context, state) {
         _cubit.changeItemMerge(data: state.listMerges.first);
         return Column(mainAxisSize: MainAxisSize.min, children: [
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 20.0),
-            child: Text('Please select an option', style: TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold)),
+            child: Text(translation(context).pleaseSelectAnOption, style: const TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold)),
           ),
           const SizedBox(height: 10.0),
           TextButton(
             style: ButtonStyle(
                 shape: MaterialStateProperty.all<RoundedRectangleBorder>(
                     RoundedRectangleBorder(borderRadius: BorderRadius.circular(6.0), side: const BorderSide(color: k9E9E9E)))),
-            child: const Text('Merge'),
+            child: Text(translation(context).mergeTicket),
             onPressed: () {
               // _cubit.onActionMerge().then((value) {
               //
@@ -925,8 +926,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                     ),
                                                   ),
                                                   Expanded(
-                                                    child: Text('List Merge',
-                                                        style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 20.0), textAlign: TextAlign.center),
+                                                    child: Text(translation(context).mergeTicket,
+                                                        style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 18.0), textAlign: TextAlign.center),
                                                   ),
                                                   Expanded(
                                                     child: Container(
@@ -976,7 +977,12 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                                 },
                                                               );
                                                             },
-                                                            child: const Text("MERGE"))),
+                                                            child: Text(translation(context).merge,
+                                                                style: const TextStyle(
+                                                                  fontSize: 16.0,
+                                                                  decoration: TextDecoration.underline,
+                                                                  color: kBlueColor,
+                                                                )).animate(effects: [FadeEffect(duration: 500.milliseconds)]))),
                                                   )
                                                 ],
                                               ),
@@ -984,11 +990,12 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                             Align(
                                               alignment: Alignment.centerLeft,
                                               child: state.itemSelected == const Datas2.empty()
-                                                  ? const Padding(
-                                                      padding: EdgeInsets.symmetric(vertical: 4.0),
-                                                      child: Text('\t\t*Chọn phiếu chính', style: TextStyle(color: kredAccent)),
+                                                  ? Padding(
+                                                      padding: const EdgeInsets.symmetric(vertical: 4.0),
+                                                      child: Text('\t\t*${translation(context).alertSelectMainTicket}',
+                                                          style: TextStyle(color: kredAccent)),
                                                     )
-                                                  : const Text("Phiếu chính :", style: TextStyle(fontWeight: FontWeight.w500)),
+                                                  : Text("${translation(context).mainTicket} :", style: TextStyle(fontWeight: FontWeight.w500)),
                                             ),
                                             if (state.itemSelected != const Datas2.empty())
                                               Container(

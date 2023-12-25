@@ -160,13 +160,13 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
                     Container(
                       decoration: BoxDecoration(
                           color: state.isPin && widget.indexx == 0 ? Colors.grey[350] : Colors.white,
-                          borderRadius: BorderRadius.all(Radius.circular(10))),
+                          borderRadius: const BorderRadius.all(Radius.circular(10))),
                       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Expanded(
                           flex: 1,
                           child: Padding(
-                            padding: EdgeInsets.only(top: 8.0),
-                            child: _mainUI(widget.isSelectedData!, widget.fullnameContact),
+                            padding: const EdgeInsets.only(top: 8.0),
+                            child: _mainUI(widget.isSelectedData, widget.fullnameContact),
                           ),
                         ),
                         Expanded(
@@ -248,13 +248,13 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
                                                             //     FontWeight.bold,
                                                             fontSize: 12.0)),
                                                     TextSpan(
-                                                        text: '${widget.fullnameContact}',
+                                                        text: widget.fullnameContact,
                                                         style: const TextStyle(color: Colors.grey, fontWeight: FontWeight.bold, fontSize: 12.0)),
                                                     TextSpan(
                                                         text: " ${translation(context).assignTo} ".toLowerCase(),
                                                         style: const TextStyle(fontSize: 11.0)),
                                                     TextSpan(
-                                                        text: '${widget.fullnameAssign}',
+                                                        text: widget.fullnameAssign,
                                                         style: const TextStyle(color: Colors.grey, fontWeight: FontWeight.bold, fontSize: 12.0)),
                                                   ],
                                                 ),

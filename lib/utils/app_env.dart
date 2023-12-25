@@ -23,7 +23,7 @@ class AppEnvironment {
       return url_dev;
     }
     if (kReleaseMode) {
-      return url_dev;
+      return url;
     }
     // else if (kReleaseMode) {
     return PreferenceUtils.domain;
@@ -48,8 +48,7 @@ class AppEnvironment {
     }
   }
 
-  Future<Map<String, String>> parseStringToMap(
-      {String assetsFileName = '.env'}) async {
+  Future<Map<String, String>> parseStringToMap({String assetsFileName = '.env'}) async {
     final lines = await rootBundle.loadString(assetsFileName);
     Map<String, String> environment = {};
     for (String line in lines.split('\n')) {

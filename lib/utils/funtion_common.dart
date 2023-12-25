@@ -18,7 +18,7 @@ class FunctionCommon {
   textSub(String data) {
     return Text(
       data,
-      style: TextStyle(color: kBlackColor),
+      style:const  TextStyle(color: kBlackColor)
     );
   }
 
@@ -51,10 +51,13 @@ class FunctionCommon {
   static String getAlert(String data) {
     switch (data) {
       case "Successfully" || "Successfully!":
-        return translation(locator<NavigationService>().navigatorKey.currentContext!).success;
+        return translation(locator<NavigationService>().navigatorKey.currentContext !).success;
       case "Create Failed":
         return translation(locator<NavigationService>().navigatorKey.currentContext!).fail;
+      case "duplicate":
+        return translation(locator<NavigationService>().navigatorKey.currentContext!).existsData;
       case "You can not merge the child type ticket":
+
         return translation(locator<NavigationService>().navigatorKey.currentContext!).fail;
       case "Failed":
         return translation(locator<NavigationService>().navigatorKey.currentContext!).fail;
@@ -62,11 +65,11 @@ class FunctionCommon {
         return translation(locator<NavigationService>().navigatorKey.currentContext!)
             .errorMergeChild;
       case "Data already exists!":
-        return translation(locator<NavigationService>().navigatorKey.currentContext!).duplicates;
+        return translation(locator<NavigationService>().navigatorKey.currentContext!).existsData;
       case "This phone already exists, Please try again! ":
         return translation(locator<NavigationService>().navigatorKey.currentContext!).existsPhone;
     }
-    return '';
+    return 'nulls';
   }
 
   static String titlePriority(String title) {

@@ -203,6 +203,9 @@
     "updatePass": "Cập nhật mật khẩu",
     "sending": "Đang gửi",
     "update":"Cập nhật",
+    "mainTicket":"Phiếu chính",
+    "merge":"Gộp",
+    "link":"Liên kết",
     "errorMergeChild":"Phiếu con không được làm phiếu chính !",
     "alertMergeTicket":"Bạn có muốn gộp các phiếu này không ?",
     "alertLinkTicket":"Bạn có muốn liên kết những phiếu này không ?",
@@ -222,6 +225,8 @@
     "notFoundDomain":"Không tìm thấy tên miền của bạn",
     "chooseTicket":"Hãy chọn phiếu!",
     "requiredTwoMerge":"Để gộp, cần phải có 2 phiếu trở lên",
+    "ticketsMerge":"Danh sách phiếu",
+    "existsData": "Dữ liệu đã tồn tại, vui lòng thử lại ! ",
     "@notifiLanguage": {
         "description": "A message with a single parameter",
         "placeholders": {

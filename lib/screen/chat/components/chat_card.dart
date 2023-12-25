@@ -162,7 +162,7 @@ class ChatCard extends StatelessWidget {
                 Expanded(
                     flex: 2,
                     child: SizedBox(
-                        height: MediaQuery.of(context).size.height * 0.025,
+                        height: MediaQuery.of(context).size.height * 0.016,
                         child: chats.tags.isNotEmpty
                             ? ListView(
                                 physics: const BouncingScrollPhysics(),
