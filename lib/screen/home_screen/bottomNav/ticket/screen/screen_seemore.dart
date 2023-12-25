@@ -73,8 +73,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
         appBar: AppBar(
           elevation: 0,
           leading: IconButton(
-            icon: const Icon(Icons.keyboard_backspace_rounded,
-                color: kWhiteColor),
+            icon: const Icon(Icons.keyboard_backspace_rounded, color: kWhiteColor),
             onPressed: () {
               Navigator.pop(context);
             },
@@ -96,17 +95,14 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
         width: 200,
       ),
       AlertDialog(
-        shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(8.0))),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(8.0))),
         backgroundColor: Colors.black87,
         content: SizedBox(
           width: 200,
           height: 200,
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            const CircularProgressIndicator(),
-            const SizedBox(height: 10.0),
-            Text(text, style: const TextStyle(color: Colors.white))
-          ]),
+          child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [const CircularProgressIndicator(), const SizedBox(height: 10.0), Text(text, style: const TextStyle(color: Colors.white))]),
         ),
       )
     ]);
@@ -114,8 +110,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
 
   buildBody(BuildContext context) {
     SizeExtension().init(context);
-    return BlocConsumer<TicketDetailCubit, TicketDetailState>(
-        listenWhen: (previous, current) {
+    return BlocConsumer<TicketDetailCubit, TicketDetailState>(listenWhen: (previous, current) {
       return current.ticketstatus == StatusDetail.exitsTagLabel;
     }, listener: (context, state) {
       if (state.ticketstatus == StatusDetail.exitsTagLabel) {
@@ -167,8 +162,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
       return Stack(
         children: [
           buidSuccess(state, context),
-          if (state.ticketstatus == StatusDetail.loadingImage)
-            loadingWidget(title: translation(context).loading),
+          if (state.ticketstatus == StatusDetail.loadingImage) loadingWidget(title: translation(context).loading),
           if (state.ticketstatus == StatusDetail.loadingData)
             Scaffold(
               backgroundColor: Color.fromARGB(179, 17, 16, 16),
@@ -177,8 +171,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                   height: 200,
                   width: 300,
                   child: Dialog(
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(25)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
                     child: Padding(
                       padding: const EdgeInsets.only(top: 22.0),
                       child: ItemLoading(title: ''),
@@ -220,18 +213,15 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                                   physics: const BouncingScrollPhysics(),
                                   itemBuilder: (context, index) {
                                     return Padding(
-                                        padding:
-                                            const EdgeInsets.only(right: 5.0),
+                                        padding: const EdgeInsets.only(right: 5.0),
                                         child: ItemTag(
                                             isDeleted: state.ticket.isDeleted,
                                             checkPer: auth.IsEdit('timeline'),
                                             id: widget.id.toString(),
                                             state: state,
                                             tagg: state.ticket.tags[index],
-                                            idTag:
-                                                state.ticket.tags[index].idTag,
-                                            itemtag:
-                                                state.ticket.tags[index].name));
+                                            idTag: state.ticket.tags[index].idTag,
+                                            itemtag: state.ticket.tags[index].name));
                                   },
                                   itemCount: state.ticket.tags.length,
                                   shrinkWrap: true,
@@ -243,8 +233,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                         ? () {
                             if (widget.checkPer!) {
                               //blocprovider.value
-                              action.actionshowDialogTag(
-                                  context, AppString.textTag);
+                              action.actionshowDialogTag(context, AppString.textTag);
                             }
                           }
                         : null,
@@ -271,10 +260,8 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                                         // ignore: use_build_context_synchronously
                                         // action.actionshowDialogLabel(context,
                                         //     AppString.textLabel, data, state);
-                                        List<NestedMenuItem> data =
-                                            await cubit.getLabelsCubit();
-                                        List<NestedMenuItem> nestedMenuItems =
-                                            data;
+                                        List<NestedMenuItem> data = await cubit.getLabelsCubit();
+                                        List<NestedMenuItem> nestedMenuItems = data;
 
                                         showDialog(
                                           context: context,
@@ -295,14 +282,11 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                                   onDeleted: state.ticket.isDeleted == 0
                                       ? () async {
                                           if (widget.checkPer!) {
-                                            if (state
-                                                .selectedLabels.isNotEmpty) {
+                                            if (state.selectedLabels.isNotEmpty) {
                                               cubit.removeLabels();
                                             }
-                                            List<NestedMenuItem> data =
-                                                await cubit.getLabelsCubit();
-                                            List<NestedMenuItem>
-                                                nestedMenuItems = data;
+                                            List<NestedMenuItem> data = await cubit.getLabelsCubit();
+                                            List<NestedMenuItem> nestedMenuItems = data;
                                             // ignore: use_build_context_synchronously
                                             showDialog(
                                               context: context,
@@ -316,9 +300,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                                           }
                                         }
                                       : () => null,
-                                  label: Text(state.ticket.getTicketLabel.name,
-                                      style:
-                                          const TextStyle(color: kWhiteColor))),
+                                  label: Text(state.ticket.getTicketLabel.name, style: const TextStyle(color: kWhiteColor))),
                             )
                           : const Text('-'))),
               state.ticket.getTicketLabel.name.isEmpty
@@ -340,248 +322,166 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                       ))
                   : Container()
             ]),
-            Text(translation(context).linkTicket,
-                style: TextStyle(
-                    fontSize: textSmall, fontWeight: FontWeight.bold)),
-            state.ticket.ticketLink.getListTicketLink.isEmpty
-                ? Padding(
-                    padding: const EdgeInsets.only(top: 5.0),
-                    child: Text('-\t${translation(context).linkTicketEmpty}'),
-                  )
-                : Container(
+            Row(
+              children: [
+                Text(translation(context).linkTicket, style: TextStyle(fontSize: textSmall, fontWeight: FontWeight.bold)),
+                if (state.ticket.ticketLink.getListTicketLink.isEmpty) Text('\t(${translation(context).linkTicketEmpty})')
+              ],
+            ),
+            if (state.ticket.ticketLink.getListTicketLink.isNotEmpty)
+              Container(
+                padding: EdgeInsets.only(top: 10.0),
+                height: MediaQuery.of(context).size.width * 0.8,
+                width: MediaQuery.of(context).size.width - 20,
+                child: Scrollbar(
+                  controller: scrollBar,
+                  isAlwaysShown: true,
+                  child: ListView(
                     padding: EdgeInsets.only(top: 10.0),
-                    height: MediaQuery.of(context).size.width * 0.8,
-                    width: MediaQuery.of(context).size.width - 20,
-                    child: Scrollbar(
-                      controller: scrollBar,
-                      isAlwaysShown: true,
-                      child: ListView(
-                        padding: EdgeInsets.only(top: 10.0),
-                        controller: scrollBar,
-                        // padding: EdgeInsets.zero,
-                        children: [
-                          for (var i
-                              in state.ticket.ticketLink.getListTicketLink)
-                            GestureDetector(
-                              onTap: () {
-                                Navigator.pushNamed(
-                                    context, RoutePaths.screen_ticketDetail,
-                                    arguments: ArgDetailTicket(id: i.id));
-                                // cubit.fetchTicket(id: i.id.toString(), refresh: true);
-                              },
+                    controller: scrollBar,
+                    // padding: EdgeInsets.zero,
+                    children: [
+                      for (var i in state.ticket.ticketLink.getListTicketLink)
+                        GestureDetector(
+                          onTap: () {
+                            Navigator.pushNamed(context, RoutePaths.screen_ticketDetail, arguments: ArgDetailTicket(id: i.id));
+                            // cubit.fetchTicket(id: i.id.toString(), refresh: true);
+                          },
+                          child: Container(
+                              padding: EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
                               child: Container(
-                                  padding: EdgeInsets.symmetric(
-                                      horizontal: 8.0, vertical: 4.0),
-                                  child: Container(
-                                    margin: const EdgeInsets.symmetric(
-                                        vertical: 5.0),
-                                    padding: const EdgeInsets.all(10.0),
-                                    decoration: BoxDecoration(
-                                        border: Border.all(
-                                            width: 0.5, color: Colors.grey),
-                                        borderRadius: const BorderRadius.all(
-                                            Radius.circular(8.0))),
-                                    child: Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Padding(
-                                            padding: const EdgeInsets.only(
-                                                right: 0.0),
-                                            child: CircleAvatar(
-                                                maxRadius: 16,
-                                                backgroundColor: Colors.blue,
-                                                child: Text(
-                                                    i.title[0] == '['
-                                                        ? i.title[1]
-                                                        : i.title[0],
-                                                    // i.requesterInfo.fullname[0]
-                                                    //     .toUpperCase(),
-                                                    style: const TextStyle(
-                                                        color: kWhiteColor)))),
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                              right: 00.0),
-                                          child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Row(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment
-                                                          .spaceBetween,
-                                                  children: [
-                                                    Container(
-                                                      width:
-                                                          MediaQuery.of(context)
-                                                                  .size
-                                                                  .width *
-                                                              0.45,
-                                                      padding: const EdgeInsets
-                                                              .symmetric(
-                                                          horizontal: 5.0,
-                                                          vertical: 3.0),
-                                                      // color: kBackGroundItemMerge,
-                                                      child: Text(
-                                                        "[${i.ticketId}] ${i.title}",
-                                                        style: TextStyle(
-                                                          fontSize: textSmall,
-                                                          fontWeight:
-                                                              FontWeight.bold,
-                                                        ),
-                                                      ),
-                                                    ),
-
-                                                    // const SizedBox(width: 14.0),
-                                                    // Padding(
-                                                    //   padding: const EdgeInsets.only(
-                                                    //       left: 10.0),
-                                                    //   child: GestureDetector(
-                                                    //     onTap: () {
-                                                    //       // widget.onTap();
-                                                    //     },
-                                                    //     child: const Icon(
-                                                    //         Icons.check_circle,
-                                                    //         color: Colors.green),
-                                                    //   ),
-                                                    // ),
-                                                  ],
+                                margin: const EdgeInsets.symmetric(vertical: 5.0),
+                                padding: const EdgeInsets.all(10.0),
+                                decoration: BoxDecoration(
+                                    border: Border.all(width: 0.5, color: Colors.grey), borderRadius: const BorderRadius.all(Radius.circular(8.0))),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Padding(
+                                        padding: const EdgeInsets.only(right: 0.0),
+                                        child: CircleAvatar(
+                                            maxRadius: 16,
+                                            backgroundColor: Colors.blue,
+                                            child: Text(i.title[0] == '[' ? i.title[1] : i.title[0],
+                                                // i.requesterInfo.fullname[0]
+                                                //     .toUpperCase(),
+                                                style: const TextStyle(color: kWhiteColor)))),
+                                    Padding(
+                                      padding: const EdgeInsets.only(right: 00.0),
+                                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                        Row(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Container(
+                                              width: MediaQuery.of(context).size.width * 0.45,
+                                              padding: const EdgeInsets.symmetric(horizontal: 5.0, vertical: 3.0),
+                                              // color: kBackGroundItemMerge,
+                                              child: Text(
+                                                "[${i.ticketId}] ${i.title}",
+                                                style: TextStyle(
+                                                  fontSize: textSmall,
+                                                  fontWeight: FontWeight.bold,
                                                 ),
-                                                Container(
-                                                    // width: 250,
-                                                    padding:
-                                                        const EdgeInsets.only(
-                                                            top: 4.0,
-                                                            bottom: 4.0),
-                                                    child: Text(
-                                                      '\t\t${translation(context).clickSeeDetails}',
-                                                      style: TextStyle(
-                                                          fontSize: 12.0,
-                                                          color:
-                                                              Colors.grey[400]),
-                                                    )
-                                                    // i.getTicketsDetail.isEmpty
-                                                    //
-                                                    //     ? const SizedBox()
-                                                    //     : Text(
-                                                    //         i.getTicketsDetail.last
-                                                    //                     .content ==
-                                                    //                 ""
-                                                    //             ? i.getTicketsDetail.last
-                                                    //                 .contentSystem
-                                                    //             : i.getTicketsDetail.last
-                                                    //                 .content,
-                                                    //         maxLines: 1,
-                                                    //         style: TextStyle(
-                                                    //             color: Colors.grey,
-                                                    //             fontSize: textMini)),
-                                                    ),
-                                                Row(
-                                                  mainAxisSize:
-                                                      MainAxisSize.min,
-                                                  children: [
-                                                    Container(
-                                                        decoration: BoxDecoration(
-                                                            color: buildColor(
-                                                                i.status),
-                                                            border: Border.all(
-                                                                width: 0.5,
-                                                                color: Colors
-                                                                    .black26),
-                                                            borderRadius:
-                                                                const BorderRadius.all(
-                                                                    Radius.circular(
-                                                                        8.0))),
-                                                        padding: const EdgeInsets.symmetric(
-                                                            vertical: 3.0,
-                                                            horizontal: 6.0),
-                                                        child: Text(
-                                                            overflow: TextOverflow
-                                                                .ellipsis,
-                                                            FunctionCommon.titleStatus(i.status)
-                                                                .toUpperCase(),
-                                                            style: const TextStyle(
-                                                                color: Colors.white,
-                                                                fontSize: 10.0))),
-                                                    Padding(
-                                                      padding:
-                                                          const EdgeInsets.only(
-                                                              right: 5.0,
-                                                              left: 5.0),
-                                                      child: Container(
-                                                          decoration: BoxDecoration(
-                                                              border: Border.all(
-                                                                  color: Colors
-                                                                      .black26),
-                                                              borderRadius:
-                                                                  const BorderRadius.all(
-                                                                      Radius.circular(
-                                                                          8.0))),
-                                                          padding:
-                                                              const EdgeInsets
-                                                                      .symmetric(
-                                                                  vertical: 0.0,
-                                                                  horizontal:
-                                                                      1.0),
-                                                          child: colorPriotiry(
-                                                              null)),
-                                                    ),
-                                                    Container(
-                                                        decoration: BoxDecoration(
-                                                            borderRadius:
-                                                                const BorderRadius.all(
-                                                                    Radius.circular(
-                                                                        8.0)),
-                                                            border: Border.all(
-                                                                color: Colors
-                                                                    .black26,
-                                                                width: 1.0)),
-                                                        padding: const EdgeInsets
-                                                                .symmetric(
-                                                            vertical: 3.0,
-                                                            horizontal: 6.0),
-                                                        child: Text(
-                                                            overflow:
-                                                                TextOverflow
-                                                                    .ellipsis,
-                                                            "-",
-                                                            // "${i.channel}",
-                                                            style: const TextStyle(
-                                                                color: Colors
-                                                                    .black26,
-                                                                fontSize: 10.0))),
-                                                  ],
-                                                ),
+                                              ),
+                                            ),
 
-                                                // const Text("Từ: Thảo - 23/06/2022 11:30pm",
-                                                //     style: TextStyle(fontSize: 12.0, fontStyle: FontStyle.italic))
-                                              ]),
+                                            // const SizedBox(width: 14.0),
+                                            // Padding(
+                                            //   padding: const EdgeInsets.only(
+                                            //       left: 10.0),
+                                            //   child: GestureDetector(
+                                            //     onTap: () {
+                                            //       // widget.onTap();
+                                            //     },
+                                            //     child: const Icon(
+                                            //         Icons.check_circle,
+                                            //         color: Colors.green),
+                                            //   ),
+                                            // ),
+                                          ],
                                         ),
-                                        SizedBox(width: 30),
                                         Container(
-                                          padding: EdgeInsets.only(top: 5),
-                                          width: 40,
-                                          child: Text(
-                                              style: TextStyle(
-                                                  color: Colors.grey,
-                                                  fontSize: 11.0),
-                                              maxLines: 2,
-                                              textAlign: TextAlign.end,
-                                              (DateCommon.readTimestamp(
-                                                  i.datecreate.toInt()))),
+                                            // width: 250,
+                                            padding: const EdgeInsets.only(top: 4.0, bottom: 4.0),
+                                            child: Text(
+                                              '\t\t${translation(context).clickSeeDetails}',
+                                              style: TextStyle(fontSize: 12.0, color: Colors.grey[400]),
+                                            )
+                                            // i.getTicketsDetail.isEmpty
+                                            //
+                                            //     ? const SizedBox()
+                                            //     : Text(
+                                            //         i.getTicketsDetail.last
+                                            //                     .content ==
+                                            //                 ""
+                                            //             ? i.getTicketsDetail.last
+                                            //                 .contentSystem
+                                            //             : i.getTicketsDetail.last
+                                            //                 .content,
+                                            //         maxLines: 1,
+                                            //         style: TextStyle(
+                                            //             color: Colors.grey,
+                                            //             fontSize: textMini)),
+                                            ),
+                                        Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Container(
+                                                decoration: BoxDecoration(
+                                                    color: buildColor(i.status),
+                                                    border: Border.all(width: 0.5, color: Colors.black26),
+                                                    borderRadius: const BorderRadius.all(Radius.circular(8.0))),
+                                                padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 6.0),
+                                                child: Text(
+                                                    overflow: TextOverflow.ellipsis,
+                                                    FunctionCommon.titleStatus(i.status).toUpperCase(),
+                                                    style: const TextStyle(color: Colors.white, fontSize: 10.0))),
+                                            Padding(
+                                              padding: const EdgeInsets.only(right: 5.0, left: 5.0),
+                                              child: Container(
+                                                  decoration: BoxDecoration(
+                                                      border: Border.all(color: Colors.black26),
+                                                      borderRadius: const BorderRadius.all(Radius.circular(8.0))),
+                                                  padding: const EdgeInsets.symmetric(vertical: 0.0, horizontal: 1.0),
+                                                  child: colorPriotiry(null)),
+                                            ),
+                                            Container(
+                                                decoration: BoxDecoration(
+                                                    borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+                                                    border: Border.all(color: Colors.black26, width: 1.0)),
+                                                padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 6.0),
+                                                child: Text(
+                                                    overflow: TextOverflow.ellipsis,
+                                                    "-",
+                                                    // "${i.channel}",
+                                                    style: const TextStyle(color: Colors.black26, fontSize: 10.0))),
+                                          ],
                                         ),
-                                      ],
+
+                                        // const Text("Từ: Thảo - 23/06/2022 11:30pm",
+                                        //     style: TextStyle(fontSize: 12.0, fontStyle: FontStyle.italic))
+                                      ]),
                                     ),
-                                  )),
-                            )
-                        ],
-                      ),
-                    ),
-                  )
+                                    SizedBox(width: 30),
+                                    Container(
+                                      padding: EdgeInsets.only(top: 5),
+                                      width: 40,
+                                      child: Text(
+                                          style: TextStyle(color: Colors.grey, fontSize: 11.0),
+                                          maxLines: 2,
+                                          textAlign: TextAlign.end,
+                                          (DateCommon.readTimestamp(i.datecreate.toInt()))),
+                                    ),
+                                  ],
+                                ),
+                              )),
+                        )
+                    ],
+                  ),
+                ),
+              )
           ],
         ),
       ),
@@ -630,14 +530,12 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   Widget item({required String value, required Color? color}) {
     return Container(
         padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
-        child: Text(FunctionCommon.titlePriority(value),
-            style: TextStyle(color: color, fontSize: 10.0)));
+        child: Text(FunctionCommon.titlePriority(value), style: TextStyle(color: color, fontSize: 10.0)));
   }
 
   bool checkCall = false;
 
-  Future<void> handleCallAPI(
-      BuildContext context, TicketDetailState state) async {
+  Future<void> handleCallAPI(BuildContext context, TicketDetailState state) async {
     if (checkCall == false) {
       try {
         checkCall = true;
@@ -666,12 +564,9 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   }
   // ignore: use_build_context_synchronously
 
-  _buildLinkTicket(String status, String id, String minutes, String title,
-      String action, String nameAssignee, Color color) {
+  _buildLinkTicket(String status, String id, String minutes, String title, String action, String nameAssignee, Color color) {
     return Container(
-      decoration: const BoxDecoration(
-          borderRadius: BorderRadius.all(Radius.circular(10.0)),
-          color: kEBEBEB),
+      decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0)), color: kEBEBEB),
       child: Padding(
         padding: const EdgeInsets.all(15.0),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -687,14 +582,12 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                     child: Center(
                       child: Text(
                         status,
-                        style: const TextStyle(
-                            color: Colors.white, fontSize: 12.0),
+                        style: const TextStyle(color: Colors.white, fontSize: 12.0),
                       ),
                     ),
                   ),
                 ),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 4.0, vertical: 2.0),
+                padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 2.0),
               ),
               Padding(
                 padding: const EdgeInsets.only(left: 8.0),
@@ -707,8 +600,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                 padding: const EdgeInsets.only(left: 8.0),
                 child: Text(
                   minutes,
-                  style: const TextStyle(
-                      fontStyle: FontStyle.italic, fontSize: 12.0),
+                  style: const TextStyle(fontStyle: FontStyle.italic, fontSize: 12.0),
                 ),
               )
             ],
@@ -717,10 +609,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
             padding: const EdgeInsets.symmetric(vertical: 8.0),
             child: Text(
               title,
-              style: const TextStyle(
-                  fontSize: 16.0,
-                  fontWeight: FontWeight.w500,
-                  color: kBlackColor),
+              style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.w500, color: kBlackColor),
             ),
           ),
           Row(
@@ -729,9 +618,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                 padding: const EdgeInsets.only(right: 10.0),
                 child: Text(action, style: const TextStyle(color: kBlackColor)),
               ),
-              Text(nameAssignee,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w500, color: k242424))
+              Text(nameAssignee, style: const TextStyle(fontWeight: FontWeight.w500, color: k242424))
             ],
           )
         ]),
@@ -783,10 +670,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                   child: Text(
                     translation(context).seemore + "\t${state.ticket.ticketId}",
                     // 'Properties',
-                    style: TextStyle(
-                        fontSize: 16.0,
-                        fontWeight: FontWeight.w500,
-                        color: kWhiteColor),
+                    style: TextStyle(fontSize: 16.0, fontWeight: FontWeight.w500, color: kWhiteColor),
                   ),
                 ),
               ),

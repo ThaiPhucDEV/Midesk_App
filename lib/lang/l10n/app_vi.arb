@@ -216,10 +216,12 @@
     "activity":"Hoạt động",
     "linkTicket":"Liên kết phiếu",
     "mergeTicket":"Gộp phiếu",
-    "linkTicketEmpty":"Liên kết phiếu rỗng",
+    "linkTicketEmpty":"Rỗng",
     "selectOneTicket":"Vui lòng chọn ít nhất một phiếu",
     "clickSeeDetails":"Bấm vào để xem chi tiết",
     "notFoundDomain":"Không tìm thấy tên miền của bạn",
+    "chooseTicket":"Hãy chọn phiếu!",
+    "requiredTwoMerge":"Để gộp, cần phải có 2 phiếu trở lên",
     "@notifiLanguage": {
         "description": "A message with a single parameter",
         "placeholders": {

@@ -1,7 +1,9 @@
+import 'package:equatable/equatable.dart';
+
 import '../ticket/ticket/ticket_model.dart';
 import '../ticket/ticket/tickets.dart';
 
-class Datas1 {
+class Datas1 extends Equatable {
   final List<Datas2> data;
   final int total;
   final int to;
@@ -12,15 +14,17 @@ class Datas1 {
 
   factory Datas1.fromJson(Map<String, dynamic> json) {
     return Datas1(
-        data: json['data'] != null
-            ? (json['data'] as List).map((e) => Datas2.fromJson(e)).toList()
-            : [],
+        data: json['data'] != null ? (json['data'] as List).map((e) => Datas2.fromJson(e)).toList() : [],
         to: json['to'] ?? json['total'],
         total: json['total']);
   }
 
   @override
   String toString() => 'Datas1(data: $data, total: $total, to: $to)';
+
+  @override
+  // TODO: implement props
+  List<Object?> get props => [data, total, to];
 }
 
 class GetTicketCreator {
@@ -130,9 +134,7 @@ class Datas2 {
         isDeleted: json['is_delete'] ?? 0,
         title: json['title'] ?? "",
         priority: json['priority'] ?? 0,
-        requesterInfo: json['requester_info'] != null
-            ? RequesterInfo.fromJson(json['requester_info'])
-            : RequesterInfo.empty(),
+        requesterInfo: json['requester_info'] != null ? RequesterInfo.fromJson(json['requester_info']) : RequesterInfo.empty(),
         status: json['status'] ?? "",
         assignAgent: json['assign_agent'] ?? 0,
         channel: json['channel'] ?? "",
@@ -140,17 +142,11 @@ class Datas2 {
         datecreate: json['datecreate'] ?? 0,
         dateupdate: json['dateupdate'] ?? 0,
         requester: json['requester'] ?? 0,
-        getTicketCreator: json['get_ticket_creator'] != null
-            ? GetTicketCreator.fromJson(json['get_ticket_creator'])
-            : const GetTicketCreator.empty(),
-        getTicketAssigncontact: json['get_ticket_assign'] != null
-            ? GetTicketAssignContact.fromJson(json['get_ticket_assign'])
-            : const GetTicketAssignContact.empty(),
-        getTicketsDetail: json['get_tickets_detail'] != null
-            ? (json['get_tickets_detail'] as List)
-                .map((e) => GetTicketsDetail.fromJson(e))
-                .toList()
-            : []);
+        getTicketCreator: json['get_ticket_creator'] != null ? GetTicketCreator.fromJson(json['get_ticket_creator']) : const GetTicketCreator.empty(),
+        getTicketAssigncontact:
+            json['get_ticket_assign'] != null ? GetTicketAssignContact.fromJson(json['get_ticket_assign']) : const GetTicketAssignContact.empty(),
+        getTicketsDetail:
+            json['get_tickets_detail'] != null ? (json['get_tickets_detail'] as List).map((e) => GetTicketsDetail.fromJson(e)).toList() : []);
   }
 
   Map<String, dynamic> toJson() {
@@ -173,8 +169,7 @@ class Datas2 {
     data['dateupdate'] = dateupdate;
     data['requester'] = requester;
     if (getTicketsDetail != null) {
-      data['get_tickets_detail'] =
-          getTicketsDetail.map((v) => v.toJson()).toList();
+      data['get_tickets_detail'] = getTicketsDetail.map((v) => v.toJson()).toList();
     }
     return data;
   }

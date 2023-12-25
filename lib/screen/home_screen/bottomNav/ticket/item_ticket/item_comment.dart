@@ -181,39 +181,30 @@ class _ItemCommentState extends State<ItemComment> {
                 padding: const EdgeInsets.only(left: 5, bottom: 10),
                 child: Text(
                   content1 != null ? "${parseTextSymbols(content1!)}" : '',
-                  style: const TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.w600),
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                 )),
             Padding(
                 padding: const EdgeInsets.only(left: 5, bottom: 10),
                 child: Text(
-                  content1 != null
-                      ? "${translation(context).from}: ${parseTextSymbols(content2!)}"
-                      : '',
+                  content1 != null ? "${translation(context).from}: ${parseTextSymbols(content2!)}" : '',
                   style: const TextStyle(fontSize: 13),
                 )),
             Padding(
                 padding: const EdgeInsets.only(left: 5, bottom: 10),
                 child: Text(
-                  content1 != null
-                      ? "${translation(context).to}: ${parseTextSymbols(content4!)}"
-                      : '',
+                  content1 != null ? "${translation(context).to}: ${parseTextSymbols(content4!)}" : '',
                   style: const TextStyle(fontSize: 13),
                 )),
             Padding(
                 padding: const EdgeInsets.only(left: 5, bottom: 10),
                 child: Text(
-                  content1 != null
-                      ? "${translation(context).timeCall}: ${parseTextSymbols(content5!)}"
-                      : '',
+                  content1 != null ? "${translation(context).timeCall}: ${parseTextSymbols(content5!)}" : '',
                   style: const TextStyle(fontSize: 13),
                 )),
             Padding(
                 padding: const EdgeInsets.only(left: 5, bottom: 10),
                 child: Text(
-                  content1 != null
-                      ? "${translation(context).status}: ${parseTextSymbols(content6!)}"
-                      : '',
+                  content1 != null ? "${translation(context).status}: ${parseTextSymbols(content6!)}" : '',
                   style: const TextStyle(fontSize: 13),
                 )),
             const SizedBox(
@@ -235,19 +226,14 @@ class _ItemCommentState extends State<ItemComment> {
                               setState(() {
                                 value = new_value;
                               });
-                              await player
-                                  .seek(Duration(seconds: new_value.toInt()));
+                              await player.seek(Duration(seconds: new_value.toInt()));
                             },
                             min: 0.0,
                             value: value,
                             max: getMaxValue(duration),
                             onChanged: (value) {},
                             activeColor: Colors.green)),
-                    Text(
-                        duration == null
-                            ? "00:00"
-                            : "${formatDuration(duration)}",
-                        style: const TextStyle(color: Colors.black))
+                    Text(duration == null ? "00:00" : "${formatDuration(duration)}", style: const TextStyle(color: Colors.black))
                   ]),
                   //setting the player controller
                   const SizedBox(
@@ -289,9 +275,7 @@ class _ItemCommentState extends State<ItemComment> {
                         width: 40.0,
                         height: 40.0,
                         child: IconButton(
-                          icon: _isPlaying
-                              ? const Icon(Icons.pause)
-                              : const Icon(Icons.play_arrow),
+                          icon: _isPlaying ? const Icon(Icons.pause) : const Icon(Icons.play_arrow),
                           color: const Color.fromARGB(255, 69, 69, 69),
                           onPressed: () {
                             togglePlay();
@@ -351,42 +335,24 @@ class _ItemCommentState extends State<ItemComment> {
                 ),
                 borderRadius: const BorderRadius.all(Radius.circular(17.0))),
             padding: const EdgeInsets.all(10.0),
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 widget.image == ""
                     ? ClipOval(
-                        child: CircleAvatar(
-                            child: Image.asset('assets/images/userunknow.png')),
+                        child: CircleAvatar(child: Image.asset('assets/images/userunknow.png')),
                       )
-                    : SizedBox(
-                        child: CustomizeAvatar(
-                            heigth: 40.0, image: widget.image, width: 40.0),
-                        height: 40.0,
-                        width: 40.0),
+                    : SizedBox(child: CustomizeAvatar(heigth: 40.0, image: widget.image, width: 40.0), height: 40.0, width: 40.0),
                 Container(
                     padding: const EdgeInsets.only(left: 13.0),
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                              width: MediaQuery.of(context).size.width * 0.5,
-                              padding: const EdgeInsets.only(bottom: 5.0),
-                              child: Text(
-                                  widget.name.toString() == "Unknow"
-                                      ? translation(context).unknow
-                                      : widget.name.toString(),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(fontSize: textMedium))),
-                          Text(
-                              DateMonthLanguage.getTitle(
-                                      TranslateMinHours.getMonth(
-                                          DateCommon.formatTime(widget.date))) +
-                                  datee,
-                              style: const TextStyle(
-                                  fontSize: 13.0, color: kDateTime))
-                        ]))
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Container(
+                          width: MediaQuery.of(context).size.width * 0.5,
+                          padding: const EdgeInsets.only(bottom: 5.0),
+                          child: Text(widget.name.toString() == "Unknow" ? translation(context).unknow : widget.name.toString(),
+                              maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: textMedium))),
+                      Text(DateMonthLanguage.getTitle(TranslateMinHours.getMonth(DateCommon.formatTime(widget.date))) + datee,
+                          style: const TextStyle(fontSize: 13.0, color: kDateTime))
+                    ]))
               ]),
               Padding(
                   padding: const EdgeInsets.only(top: 10.0, bottom: 5.0),
@@ -396,20 +362,14 @@ class _ItemCommentState extends State<ItemComment> {
                         : HtmlWidget(
                             // customStylesBuilder: (element) {},
                             widget.title, onTapUrl: (p0) {
-                            Navigator.push(
-                                context,
-                                CupertinoPageRoute(
-                                    builder: (context) =>
-                                        ScreenWebView(url: p0, title: p0)));
+                            Navigator.push(context, CupertinoPageRoute(builder: (context) => ScreenWebView(url: p0, title: p0)));
                             return true;
                           });
                   })),
               widget.file?.length != 0
                   ? Padding(
                       padding: const EdgeInsets.only(bottom: 5.0),
-                      child: Text(translation(context).attachments,
-                          style: const TextStyle(
-                              fontSize: 12.0, fontWeight: FontWeight.w300)))
+                      child: Text(translation(context).attachments, style: const TextStyle(fontSize: 12.0, fontWeight: FontWeight.w300)))
                   : const SizedBox(),
               widget.file?.length != 0
                   ? SizedBox(
@@ -419,10 +379,7 @@ class _ItemCommentState extends State<ItemComment> {
                           physics: const BouncingScrollPhysics(),
                           scrollDirection: Axis.horizontal,
                           gridDelegate:
-                              const SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 1,
-                                  mainAxisSpacing: 4.0,
-                                  mainAxisExtent: 70.0),
+                              const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 1, mainAxisSpacing: 4.0, mainAxisExtent: 70.0),
                           shrinkWrap: true,
                           itemCount: widget.file?.length ?? 0,
                           itemBuilder: (context, index) {
@@ -435,19 +392,11 @@ class _ItemCommentState extends State<ItemComment> {
                                       fileName: widget.file![index].fileName);
                                 },
                                 child: Column(children: [
-                                  FunctionCommon().iconFile(
-                                      widget.file?[index].fileExtension),
+                                  FunctionCommon().iconFile(widget.file?[index].fileExtension),
                                   Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 4.0),
-                                      child: Text(
-                                          widget.file?[index].fileOriginal
-                                                  .toString() ??
-                                              "",
-                                          maxLines: 2,
-                                          style: TextStyle(
-                                              fontSize: textMiniSmall),
-                                          overflow: TextOverflow.ellipsis))
+                                      padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                      child: Text(widget.file?[index].fileOriginal.toString() ?? "",
+                                          maxLines: 2, style: TextStyle(fontSize: textMiniSmall), overflow: TextOverflow.ellipsis))
                                 ]));
                           }))
                   : const SizedBox()
@@ -455,11 +404,9 @@ class _ItemCommentState extends State<ItemComment> {
   }
 }
 
-Future openFile(BuildContext context,
-    {required String name, required String url, String? fileName}) async {
+Future openFile(BuildContext context, {required String name, required String url, String? fileName}) async {
   if (name.contains('png') || name.contains('jpg')) {
-    Navigator.push(
-        context, MaterialPageRoute(builder: (context) => ImageMore(src: url)));
+    Navigator.push(context, MaterialPageRoute(builder: (context) => ImageMore(src: url)));
   } else {
     final file = await downloadFile(url, fileName!);
     if (file == null) return;
@@ -473,8 +420,7 @@ Future<String> convertOggToWav(String oggUrl) async {
   final String oggFilePath = '${tempDir.path}/temp_audio.ogg';
   final String wavFilePaths = '${tempDir.path}/temp_audio.wav';
   await FFmpegKit.execute('-i $oggUrl $oggFilePath');
-  FFmpegKit.execute('-y -i $oggFilePath -c:a pcm_s16le $wavFilePaths')
-      .then((session) async {
+  FFmpegKit.execute('-y -i $oggFilePath -c:a pcm_s16le $wavFilePaths').then((session) async {
     final returnCode = await session.getReturnCode();
     if (ReturnCode.isSuccess(returnCode)) {
       print("[FFmpegKit Success]");
@@ -531,11 +477,8 @@ Future<File?> downloadFile(String url, String name) async {
   final appStorage = await getApplicationDocumentsDirectory();
   final file = File('${appStorage.path}/$name');
   try {
-    final response = await Dio().get(url,
-        options: Options(
-            responseType: ResponseType.bytes,
-            followRedirects: false,
-            receiveTimeout: const Duration(milliseconds: 0)));
+    final response = await Dio()
+        .get(url, options: Options(responseType: ResponseType.bytes, followRedirects: false, receiveTimeout: const Duration(milliseconds: 0)));
     final raf = file.openSync(mode: FileMode.write);
     raf.writeFromSync(response.data);
     await raf.close();
