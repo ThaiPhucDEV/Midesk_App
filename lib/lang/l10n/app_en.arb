@@ -228,6 +228,7 @@
     "requiredTwoMerge":"To merge, 2 or more tickets are required",
     "ticketsMerge":"Ticket list",
     "ticketsMerge":"Duplicate data",
+    "failMergeChildTypeTicket":"You can not merge the child type ticket",
     "@notifiLanguage": {
         "description": "A message with a single parameter",
         "placeholders": {

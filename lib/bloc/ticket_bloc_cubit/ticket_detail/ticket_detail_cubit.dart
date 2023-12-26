@@ -171,12 +171,12 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     await ticketRepo.createPhoneContact(phone, id).then((value) {
       // emit(state.copyWith(ticketstatus: StatusDetail.createPhoneSuccess));
       emit(state.copyWith(
-          ticketStatus: StatusDetail.createPhoneSuccess,
+          ticketStatus: StatusDetail.createSuccess,
           mess: AppString.textCreateSuccess,
           ticket: state.ticket.copyWith(requesterInfo: state.ticket.requesterInfo.copyWith(phone: phone))));
       emit(state.copyWith(ticketStatus: StatusDetail.success));
     }).onError((String error, stackTrace) {
-      emit(state.copyWith(ticketStatus: StatusDetail.createPhoneFailed, mess: error));
+      emit(state.copyWith(ticketStatus: StatusDetail.createFailed, mess: error));
       emit(state.copyWith(ticketStatus: StatusDetail.success));
     });
   }
@@ -755,7 +755,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     //handle value
     String content, event = '';
     contentt == true ? content = "1" : content = "0";
-    contentt == true ? event = "1" : event = "0";
+    eventIdd == true ? event = "1" : event = "0";
     List<int> values = [];
     for (var i in listId) {
       if (i.id != selected.id) {
@@ -770,10 +770,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
           log('data delete $i');
         }
       }
-      emit(state.copyWith(ticketStatus: StatusDetail.createPhoneSuccess, mess: "Successfully"));
+      emit(state.copyWith(ticketStatus: StatusDetail.createSuccess, mess: "Successfully"));
     }).onError((String error, stackTrace) {
       print('this is bug mergeticket cubit $error');
-      emit(state.copyWith(ticketStatus: StatusDetail.createPhoneFailed, mess: "Failed"));
+      emit(state.copyWith(ticketStatus: StatusDetail.createFailed, mess: error));
       return Future.error(error);
     });
   }
@@ -799,9 +799,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       //   //   log('data delete $i');
       //   // }
       // }
-      emit(state.copyWith(ticketStatus: StatusDetail.createPhoneSuccess, mess: "Successfully"));
+      emit(state.copyWith(ticketStatus: StatusDetail.createSuccess, mess: "Successfully"));
     }).onError((String error, stackTrace) {
-      emit(state.copyWith(ticketStatus: StatusDetail.createPhoneFailed, mess: "Failed"));
+      emit(state.copyWith(ticketStatus: StatusDetail.createFailed, mess: "Failed"));
     });
   }
 

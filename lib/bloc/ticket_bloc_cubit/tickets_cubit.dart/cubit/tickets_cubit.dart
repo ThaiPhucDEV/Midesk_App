@@ -879,7 +879,7 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   Future<void> onActionMerge({bool close = false}) async {
     List<Datas2> list = [];
-    if (state.ticketMerges.length <= 1) {
+    if (state.ticketMerges.length  == 1||state.ticketMerges.isEmpty) {
       emit(state.copyWith(status: StateStatus.success, lengthMerge: false));
     } else if (state.ticketMerges.length >= 2) {
       emit(state.copyWith(status: StateStatus.success, lengthMerge: true));
@@ -890,15 +890,13 @@ class TicketsCubit extends Cubit<TicketsState> {
           list.add(data);
           emit(state.copyWith(status: StateStatus.success, listMerges: list));
         }
-        print('datas2 ${list.length}');
       }
     }
     if (close) {
       emit(state.copyWith(status: StateStatus.success, lengthMerge: false));
     }
   }
-
-  void addTicketMergesAndReset({Tickets item = const Tickets.empty(), bool? isClearMerges}) {
+  void addItemMergesAndClear({Tickets item = const Tickets.empty(), bool? isClearMerges}) {
     List<Tickets> newData = [];
     if (state.ticketMerges.contains(item)) {
       newData = state.ticketMerges.toList();

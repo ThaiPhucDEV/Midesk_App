@@ -57,10 +57,11 @@ class FunctionCommon {
       case "duplicate":
         return translation(locator<NavigationService>().navigatorKey.currentContext!).existsData;
       case "You can not merge the child type ticket":
-
-        return translation(locator<NavigationService>().navigatorKey.currentContext!).fail;
+        return translation(locator<NavigationService>().navigatorKey.currentContext!).failMergeChildTypeTicket;
       case "Failed":
         return translation(locator<NavigationService>().navigatorKey.currentContext!).fail;
+     case "Phone number can\'t contain characters! ":
+        return translation(locator<NavigationService>().navigatorKey.currentContext!).alertContainCharacter;
       case "Page not found":
         return translation(locator<NavigationService>().navigatorKey.currentContext!)
             .errorMergeChild;

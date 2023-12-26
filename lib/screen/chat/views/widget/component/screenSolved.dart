@@ -61,7 +61,7 @@ class _ScreenSolvedState extends State<ScreenSolved> {
                                     color: kThemeApp))
                             : Text(
                                 translation(context).noChatLoad,
-                                style: TextStyle(
+                                style: const TextStyle(
                                     fontSize: 14.0, color: Colors.black54),
                               )));
               }

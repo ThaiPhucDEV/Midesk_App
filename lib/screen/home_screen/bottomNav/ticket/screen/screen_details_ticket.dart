@@ -280,11 +280,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     return BlocConsumer<TicketDetailCubit, TicketDetailState>(
         bloc: _cubit,
         listener: (context, state) {
-          if (state.ticketstatus == StatusDetail.createPhoneFailed) {
+          if (state.ticketstatus == StatusDetail.createFailed) {
             ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text(FunctionCommon.getAlert(state.mess)), behavior: SnackBarBehavior.floating, backgroundColor: Colors.red));
           }
-          if (state.ticketstatus == StatusDetail.createPhoneSuccess) {
+          if (state.ticketstatus == StatusDetail.createSuccess) {
             ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text(FunctionCommon.getAlert(state.mess)), behavior: SnackBarBehavior.floating, backgroundColor: Colors.green));
           }
@@ -1156,7 +1156,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                           style: const TextStyle(
                                                             fontSize: 16.0,
                                                             decoration: TextDecoration.underline,
-                                                            color: kBlueColor,
+                                                            color: kBlueColor
                                                           ),
                                                           textAlign: TextAlign.center),
                                                       onPressed: () {
@@ -1489,7 +1489,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 } else {
                   Navigator.of(context).pop();
                   Navigator.of(context).pop();
-                }
+                }  FocusScope.of(context).unfocus();
               }).onError((error, stackTrace) {
                 Navigator.of(context).pop();
                 Navigator.of(context).pop();
