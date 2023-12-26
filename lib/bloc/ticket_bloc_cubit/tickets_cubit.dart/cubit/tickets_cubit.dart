@@ -108,6 +108,27 @@ class TicketsCubit extends Cubit<TicketsState> {
   initSocket() {
     socket.connect();
     socket.listenMessages((p0) {});
+    socket.insertTicket((p0) async {
+      await changeTicketFilter(
+              refresh: false,
+              userMap: locator.get<UserLocator>().getUser(),
+              filters: valueFilterSelected,
+              assigneeId: assigneeId,
+              departmentId: departmentId,
+              id: this.id,
+              priority: priority,
+              requesterId: requesterId,
+              status: status,
+              time: timer)
+          .then((value) {
+      });
+      emit(state.copyWith(status: StateStatus.notifiSocket));
+      // print('notifi');
+      //
+      // print('${p0[0]['del_agent']}');
+      // int idFromSocket=p0[0]['del_agent'];
+      // int groupId = locator.get<UserLocator>().getGroupId();
+    });
     socket.listenMessageTicket(
       (newData) async {
         socketEvent = true;
@@ -116,7 +137,6 @@ class TicketsCubit extends Cubit<TicketsState> {
         if (valueFilterSelected != TicketsFilter.yourUnresolved) {
           await IsarService().updateTickets(newData.first);
         }
-
         // if (int.tryParse(id) == idUser &&
         //     valueFilterSelected == TicketsFilter.yourUnresolved) {
         //   Ticketdetail dbTicket = await fetchTicketsDetail(idTicket.toString());
@@ -154,7 +174,6 @@ class TicketsCubit extends Cubit<TicketsState> {
         //   emit(state.copyWith(status: StateStatus.success, tickets: msg));
         // } else {
         // await fetchTickets(id: idTicket, filter: state.filter);
-
         await changeTicketFilter(
                 refresh: false,
                 userMap: locator.get<UserLocator>().getUser(),
@@ -879,7 +898,7 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   Future<void> onActionMerge({bool close = false}) async {
     List<Datas2> list = [];
-    if (state.ticketMerges.length  == 1||state.ticketMerges.isEmpty) {
+    if (state.ticketMerges.length == 1 || state.ticketMerges.isEmpty) {
       emit(state.copyWith(status: StateStatus.success, lengthMerge: false));
     } else if (state.ticketMerges.length >= 2) {
       emit(state.copyWith(status: StateStatus.success, lengthMerge: true));
@@ -896,6 +915,7 @@ class TicketsCubit extends Cubit<TicketsState> {
       emit(state.copyWith(status: StateStatus.success, lengthMerge: false));
     }
   }
+
   void addItemMergesAndClear({Tickets item = const Tickets.empty(), bool? isClearMerges}) {
     List<Tickets> newData = [];
     if (state.ticketMerges.contains(item)) {

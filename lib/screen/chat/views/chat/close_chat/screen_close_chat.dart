@@ -231,10 +231,10 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                     : InkResponse(
                         child: Text(translation(context).create),
                         onTap: () {
-                          showDialog(
+                          showDialog(                             
                             context: context,
                             builder: (contextt) {
-                              return AlertDialog(
+                              return AlertDialog(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
                                 title:
                                     Text(translation(context).createdTickets),
                                 content:

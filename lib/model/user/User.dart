@@ -113,9 +113,11 @@ class DataUser {
   final String level;
   final String extension;
   final int contactId;
+  final int groupId;
   const DataUser.empty(
       {this.agent_id = 0,
       this.avatar = "",
+      this.groupId = -1,
       this.contactId = -1,
       this.email = "",
       this.firstname = "",
@@ -127,6 +129,7 @@ class DataUser {
       {required this.agent_id,
       required this.avatar,
       required this.email,
+      required this.groupId,
       required this.contactId,
       required this.firstname,
       required this.lastname,
@@ -139,6 +142,7 @@ class DataUser {
         agent_id: jsonData['agent_id'] ?? 0,
         avatar: jsonData['avatar'] ?? "",
         email: jsonData['email'] ?? "",
+        groupId: jsonData['groupid'] ?? -1,
         contactId: jsonData['contact_id'] ?? -1,
         firstname: jsonData['firstname'] ?? "",
         lastname: jsonData['lastname'] ?? "",
@@ -150,6 +154,7 @@ class DataUser {
     return {
       "agent_id": agent_id,
       "email": email,
+      "groupid": groupId,
       "firstname": firstname,
       "lastname": lastname,
       "avatar": avatar,

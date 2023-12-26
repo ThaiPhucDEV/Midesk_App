@@ -10,16 +10,10 @@ import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
-import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/utils/date_common.dart';
-import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
-import 'package:midesk/utils/datemonth_language.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
-import '../../../../../model/user/User.dart';
 import '../../../../../utils/funtion_common.dart';
 import '../../../../../utils/preference_utils.dart';
-import '../../../../navigation/Argument/agrument.dart';
-import '../screen/screen_newTicket.dart';
 
 Color colors = const Color.fromARGB(255, 167, 167, 167);
 
@@ -86,7 +80,7 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
   }
 
   Widget _mainUI(bool isSelected, String name) {
-    if (widget.isSelectedData!) {
+    if (widget.isSelectedData ) {
       return CircleAvatar(
         radius: 18.0,
         // isSelected ? Icons.check_box : Icons.check_box_outline_blank,

@@ -215,7 +215,7 @@ class _InputMessage extends State<ChatTextInput> {
                                                                 maxWidth: 100),
                                                         child: Text(
                                                           File(state
-                                                                  .imageList![
+                                                                  .imageList [
                                                                       index]
                                                                   .path)
                                                               .toString()

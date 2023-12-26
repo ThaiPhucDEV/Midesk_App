@@ -118,6 +118,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   final _formKey = GlobalKey<FormState>();
   final _formKey2 = GlobalKey<FormState>();
 
+
   @override
   void initState() {
     super.initState();
@@ -2031,7 +2032,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                           }
                                         },
                                         child: links.value.isNotEmpty
-                                            ? Text("Link", style: TextStyle(fontSize: 16.0, decoration: TextDecoration.underline, color: kBlueColor))
+                                            ? const Text("Link", style: TextStyle(fontSize: 16.0, decoration: TextDecoration.underline, color: kBlueColor))
                                                 .animate(effects: [FadeEffect(duration: 1.0.seconds)])
                                             : Text('')),
                                   ),
@@ -2127,12 +2128,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   }),
                             ),
                             Flexible(
-                                child: (state.tickets!=Datas1.empty())
+                                child: (state.dataLinks!=const Datas1.empty())
                                     ? ListView.builder(
                                         padding: EdgeInsets.zero,
                                         shrinkWrap: true,
                                         itemBuilder: (context, index) {
-                                          var item = state.tickets.data[index];
+                                          var item = state.dataLinks [index];
                                           return Container(
                                               margin: const EdgeInsets.symmetric(horizontal: 16.0),
                                               child: ItemMerge(
@@ -2142,7 +2143,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                     handleActionLink(links, item, value, state);
                                                   }));
                                         },
-                                        itemCount: state.tickets.data.length,
+                                        itemCount: state.dataLinks .length,
                                       )
                                     : const Center(child: Text("Data is empty, please search for new tickets")))
                           ]));
@@ -2228,6 +2229,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     // _cubit.removeSocket();
     _cubit.removeSocket();
     _cubit.dispose();
+
     super.dispose();
   }
 
@@ -2312,7 +2314,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         controller.insertHtml(i.answer);
                                       },
                                       child: SizedBox(
-                                          width: 120,
+                                          width: 120.0,
                                           child: Padding(
                                               padding: const EdgeInsets.only(left: 8.0),
                                               child: Text(i.action.value, maxLines: 2, overflow: TextOverflow.ellipsis))))
@@ -2364,7 +2366,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 }
                               },
                               child: Container(
-                                height: 200,
+                                height: 200.0,
                                 child: SingleChildScrollView(
                                   child: Column(
                                     mainAxisAlignment: MainAxisAlignment.center,
@@ -2834,9 +2836,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       content = txtWriteReplyController.text;
       //content = edittingAnswer.text;//
     } else {
-      var dataa = await controller.getText();
-      content = dataa;
-    }
+      var getContent = await controller.getText();
+      content = getContent;
+    }_cubit.clearHtml();
     _cubit.updateTicketAll(
         category: state.idCategory,
         content: content,

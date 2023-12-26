@@ -76,6 +76,12 @@ class SocketChat {
       print('UPDATE TICKETTTT' + data.toString());
     });
   }
+  insertTicket(Function( List<dynamic>) onData) {
+    _socket.on("NEW NOTIFI", (data) {
+      onData(data);
+      print('INSERT_TICKET2' + data.toString());
+    });
+  }
 
 //onData name function
   Future listenMessages(Function(List<ChatMessage>) onData) async {

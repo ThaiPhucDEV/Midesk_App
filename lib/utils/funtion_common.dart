@@ -32,6 +32,9 @@ class FunctionCommon {
         return "";
     }
   }
+  static BoxDecoration boxDecoration({double size=12.0,Color  color=Colors.grey}){
+    return BoxDecoration( borderRadius: BorderRadius.circular(size),color: color);
+  }
 
   static String titleStatus(String title) {
     switch (title) {
