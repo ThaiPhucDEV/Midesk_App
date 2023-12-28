@@ -80,7 +80,7 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
   }
 
   Widget _mainUI(bool isSelected, String name) {
-    if (widget.isSelectedData ) {
+    if (widget.isSelectedData) {
       return CircleAvatar(
         radius: 18.0,
         // isSelected ? Icons.check_box : Icons.check_box_outline_blank,

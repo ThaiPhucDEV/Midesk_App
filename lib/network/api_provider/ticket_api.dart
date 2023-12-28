@@ -272,7 +272,7 @@ class TicketAPI {
       params.addAll(subfield);
       var res = await _apiDioHttpProvider.dioGetRequest((isFilterAdvance) ? ConstantBase.filterTicketAPI : url, params: params);
 
-      log('result fetch ticket $res');
+      print('result fetch ticket $res');
       return res;
     } catch (e) {
       print('this is bug change ticket & ticket filter: $e');

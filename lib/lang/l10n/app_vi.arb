@@ -223,7 +223,7 @@
     "selectOneTicket":"Vui lòng chọn ít nhất một phiếu",
     "clickSeeDetails":"Bấm vào để xem chi tiết",
     "notFoundDomain":"Không tìm thấy tên miền của bạn",
-    "chooseTicket":"Hãy chọn phiếu!",
+    "chooseTicket":"Hãy chọn phiếu !",
     "requiredTwoMerge":"Để gộp, cần phải có 2 phiếu trở lên",
     "ticketsMerge":"Danh sách phiếu",
     "existsData": "Dữ liệu đã tồn tại, vui lòng thử lại ! ",

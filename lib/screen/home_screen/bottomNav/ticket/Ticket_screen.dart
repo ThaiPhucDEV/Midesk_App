@@ -49,7 +49,6 @@ class TicketScreen extends StatefulWidget {
 class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixin {
   final authorize = Authorize();
   late TicketsCubit _cubit;
-
   // var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   var authPermission = Authorize();
   List<String> listTimePicker = ["Today", "1 week", "1 month"];
@@ -57,8 +56,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   int deleteTicketPrefe = -1;
   String ticketIdPrefe = "-1";
   bool showPin = false;
-
   bool isAlert = false;
+  late TabController tabbarController;
 
   String getStringListPicker(String data) {
     switch (data) {
@@ -72,8 +71,6 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
         return '';
     }
   }
-
-  late TabController tabbarController;
 
   @override
   void initState() {
@@ -195,10 +192,10 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
             if (state.status == StateStatus.notifiSocket) {
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                   duration: const Duration(seconds: 2),
-                  width: 250.0,
+                  width: MediaQuery.of(context).size.width - 140,
                   elevation: 0,
                   shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20.0))),
-                  backgroundColor: kThemeApp.withOpacity(0.8),
+                  backgroundColor: kThemeApp,
                   content: Align(
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                     const SizedBox(width: 22.0, height: 22.0, child: CircularProgressIndicator(color: Colors.blue)),
@@ -813,18 +810,15 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                     if (!isAlert) {
                                                       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                                                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular((12.0))),
-                                                          margin: const EdgeInsets.all(30),
+                                                          margin: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
                                                           behavior: SnackBarBehavior.floating,
                                                           backgroundColor: Colors.amberAccent,
                                                           content: Row(mainAxisSize: MainAxisSize.min, children: [
-                                                            Image.asset(
-                                                              'assets/images/merge.png',
-                                                              width: 14.0,
-                                                              height: 14.0,
-                                                            ),
+                                                            Image.asset('assets/images/merge.png', width: 14.0, height: 14.0),
                                                             Padding(
-                                                                padding: EdgeInsets.only(left: 14.0),
-                                                                child: Text(translation(context).chooseTicket, style: TextStyle(color: Colors.black)))
+                                                                padding: const EdgeInsets.only(left: 14.0),
+                                                                child: Text(translation(context).chooseTicket,
+                                                                    style: const TextStyle(color: Colors.black)))
                                                           ])));
                                                     }
                                                     setState(() {
@@ -883,7 +877,9 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   Widget buildDialogMergeDelete() {
     return BlocBuilder<TicketsCubit, TicketsState>(
       builder: (context, state) {
-        _cubit.changeItemMerge(data: state.listMerges.first);
+        Future.delayed(const Duration(seconds: 1), () {
+          _cubit.changeItemMerge(data: state.listMerges.first);
+        });
         return Column(mainAxisSize: MainAxisSize.min, children: [
           Padding(
             padding: const EdgeInsets.only(top: 20.0),
@@ -910,7 +906,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                             child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 20.0),
                                 margin: const EdgeInsets.symmetric(horizontal: 20.0),
-                                decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(15.0)), color: kWhiteColor),
+                                decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(12.0)), color: kWhiteColor),
                                 child: Card(
                                     elevation: 0,
                                     // style: const TextStyle(color: kBlackColor),
@@ -1060,7 +1056,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
               ? Container(
                   padding: const EdgeInsets.only(top: 10.0),
                   alignment: Alignment.bottomLeft,
-                  child: Text('\t\t\t${translation(context).requiredTwoMerge}',
+                  child: Text('\t\t\t*${translation(context).requiredTwoMerge}',
                       style: TextStyleCustom.dynamicBoldTextStyle(fontWeight: FontWeight.w500, textColor: kredAccent)),
                 )
               : const SizedBox(),

@@ -76,10 +76,11 @@ class SocketChat {
       print('UPDATE TICKETTTT' + data.toString());
     });
   }
-  insertTicket(Function( List<dynamic>) onData) {
-    _socket.on("NEW NOTIFI", (data) {
+
+  insertTicket(Function(List<dynamic>) onData) {
+    _socket.on("INSERT_TICKET", (data) {
       onData(data);
-      print('INSERT_TICKET2' + data.toString());
+      print('INSERT_TICKET' + data.toString());
     });
   }
 
@@ -145,18 +146,15 @@ class SocketChat {
     });
   }
 
-  void sendMessage(
-      ChatMessage chats, String? message, List<XFile> files) async {
+  void sendMessage(ChatMessage chats, String? message, List<XFile> files) async {
     try {
       List data = [];
       for (var filePath in files) {
-        var file = await MultipartFile.fromFile(filePath.path,
-            filename: filePath.path.split('/').last);
+        var file = await MultipartFile.fromFile(filePath.path, filename: filePath.path.split('/').last);
         data.add(file);
       }
       _socket.connect();
-      String? fullname =
-          locator.get<UserLocator>().getUser().data_user.fullname;
+      String? fullname = locator.get<UserLocator>().getUser().data_user.fullname;
       var formData = {
         'channel': chats.channel,
         'group_id': chats.groupid,
@@ -201,10 +199,8 @@ class SocketChat {
         MapEntry("file[]", await MultipartFile.fromFile(file)),
       ]);
     }
-    final res = await locator<DioHttpProvider>()
-        .dioPostRequestUploadServer('upload', body: formData);
-    print(
-        '===================================== **** OBJECT **** =====================================');
+    final res = await locator<DioHttpProvider>().dioPostRequestUploadServer('upload', body: formData);
+    print('===================================== **** OBJECT **** =====================================');
     print(res['data']);
     return res['data'] ?? [];
   }
@@ -220,15 +216,8 @@ class SocketChat {
     _socket.on(
         'connect',
         (data) => {
-              _socket.emit('room', {
-                'room': "room_2",
-                'fullname': fullname,
-                'level': "amin",
-                'accountid': 1999,
-                'array_agent': "",
-                'array_team': "",
-                'exten': 888888
-              }),
+              _socket.emit('room',
+                  {'room': "room_2", 'fullname': fullname, 'level': "amin", 'accountid': 1999, 'array_agent': "", 'array_team': "", 'exten': 888888}),
               print('connected')
             });
 
@@ -240,8 +229,7 @@ class SocketChat {
         (data) => {
               print(data),
             });
-    _socket.on(
-        'VIEWING_TICKET', (data) => print('00000000000' + data.toString()));
+    _socket.on('VIEWING_TICKET', (data) => print('00000000000' + data.toString()));
 
     // ====== đây là các tin nhấn đang có
     // _socket.on(

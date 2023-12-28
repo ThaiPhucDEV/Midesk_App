@@ -342,13 +342,13 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   Future getTicketContact(int id, int idTicket) async {
     await ticketRepo.getTicketContact(id).then((value) {
       emit(state.copyWith(ticketStatus: StatusDetail.success, tickets: value));
-      int idTicket = state.ticket.id ;
-      List<Datas2> listLinks = state.tickets.data.toList();
+      int idTicket = state.ticket.id;
+      List<Datas2> listLinks = state.tickets.dataLinks.toList();
       if (value != const Datas1.empty()) {
         listLinks.removeWhere((element) => element.id == idTicket);
         emit(state.copyWith(ticketStatus: StatusDetail.success, dataLinks: listLinks));
       } else {
-        emit(state.copyWith(ticketStatus: StatusDetail.success, tickets: const Datas1.empty()));
+        emit(state.copyWith(ticketStatus: StatusDetail.success, tickets: const Datas1.empty(), dataLinks: const []));
       }
     }).onError((String error, stackTrace) {
       print("EERORR $error");

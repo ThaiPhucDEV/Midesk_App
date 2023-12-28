@@ -7,7 +7,7 @@ class Datas1 extends Equatable {
   final List<Datas2> data;
   final int total;
   final int to;
-
+  List<Datas2> get dataLinks=> data;
   Datas1({required this.data, this.to = 0, this.total = 0});
 
   const Datas1.empty({this.data = const [], this.to = 0, this.total = 0});
