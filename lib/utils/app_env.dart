@@ -35,16 +35,18 @@ class AppEnvironment {
   String getSocketURL(String type) {
     if (kReleaseMode) {
       if (type.contains('chat')) {
-        return url_chat_base;
+        return url_chat_base_prd;
       } else {
-        return url_view_base;
+        return url_view_base_prd;
+      }
+    } else if (kDebugMode) {
+      if (type.contains('chat')) {
+        return url_chat_base_prd;
+      } else {
+        return url_view_base_prd;
       }
     } else {
-      if (type.contains('chat')) {
-        return url_chat_base;
-      } else {
-        return url_view_base;
-      }
+      return '';
     }
   }
 

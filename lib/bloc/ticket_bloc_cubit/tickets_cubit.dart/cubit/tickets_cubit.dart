@@ -326,7 +326,8 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   Future initData(int id) async {
     // await getDataFromLocal();
-    changeTicketFilter(userMap: locator.get<UserLocator>().getUser(), assigneeId: id.toString(), filters: TicketsFilter.yourUnresolved);
+    changeTicketFilter(
+        refresh: false, userMap: locator.get<UserLocator>().getUser(), assigneeId: id.toString(), filters: TicketsFilter.yourUnresolved);
     getTotalTicketcubit();
     fetchDepartmentsCubit();
     fetchIdFollow();

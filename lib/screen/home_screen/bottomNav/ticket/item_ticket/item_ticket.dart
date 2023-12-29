@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:html/parser.dart';
 
 import 'package:midesk/accessories/size/scale_size.dart';
@@ -12,6 +13,7 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/utils/date_common.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import '../../../../../theme/image.dart';
 import '../../../../../utils/funtion_common.dart';
 import '../../../../../utils/preference_utils.dart';
 
@@ -63,11 +65,6 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
   bool isvalueColor = false;
   late TicketsCubit _cubit;
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
-
-  @override
-  void initState() {
-    super.initState();
-  }
 
   var delete = "Your browser does not support the audio element";
   String _parseHtmlString(String htmlString) {
@@ -141,189 +138,200 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
   _buildBody(BuildContext context) {
     return BlocBuilder<TicketsCubit, TicketsState>(builder: (context, state) {
       return Container(
-          color: Colors.white,
-          padding: const EdgeInsets.only(right: 10.0, left: 10.0),
+          decoration: const BoxDecoration(
+            color: kF4F4F4,
+          ),
+          padding: const EdgeInsets.only(right: 18.0, left: 18.0, top: 12 / 2.0, bottom: 5.0),
           child: Column(
+            // mainAxisAlignment: MainAxisAlignment.start,
             children: [
               Container(
-                // padding: const EdgeInsets.fromLTRB(6.0, 7.0, 10.0, 12.0),
-                padding: const EdgeInsets.only(right: 10.0),
-                child: Column(
-                  // mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    Container(
-                      decoration: BoxDecoration(
-                          color: state.isPin && widget.indexx == 0 ? Colors.grey[350] : Colors.white,
-                          borderRadius: const BorderRadius.all(Radius.circular(10))),
-                      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Expanded(
-                          flex: 1,
-                          child: Padding(
-                            padding: const EdgeInsets.only(top: 8.0),
-                            child: _mainUI(widget.isSelectedData, widget.fullnameContact),
-                          ),
-                        ),
-                        Expanded(
-                          flex: 8,
-                          child: Container(
-                            //   width: MediaQuery.of(context).size.width * 0.75,
-                            padding: const EdgeInsets.only(top: 8.0, left: 8.0, bottom: 8.0),
-                            child: Column(
+                decoration: BoxDecoration(
+                    boxShadow: [BoxShadow(blurRadius: 3, offset: Offset(0.0, 1.0), color: Colors.grey)],
+                    color: state.isPin && widget.indexx == 0 ? Colors.grey[350] : Colors.white,
+                    border: Border.all(width: 0.5, color: Colors.grey),
+                    borderRadius: const BorderRadius.all(Radius.circular(8.0))),
+                padding: const EdgeInsets.only(left: 5.0, right: 10.0, top: 5.0),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(
+                    flex: 1,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 8.0, left: 5.0),
+                      child: _mainUI(widget.isSelectedData, widget.fullnameContact),
+                    ),
+                  ),
+                  Expanded(
+                    flex: 8,
+                    child: Container(
+                      //   width: MediaQuery.of(context).size.width * 0.75,
+                      padding: const EdgeInsets.only(top: 10.0, left: 8.0, bottom: 8.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Expanded(
-                                            child: widget.hasView == false
-                                                ? Text(
-                                                    "${[widget.ticketId]} ${widget.title}",
-                                                    maxLines: 2,
-                                                    overflow: TextOverflow.ellipsis,
-                                                    style: TextStyle(
-                                                      fontSize: textSmall,
-                                                      fontWeight: FontWeight.bold,
-                                                    ),
-                                                  )
-                                                : Text(
-                                                    [widget.ticketId].toString() + widget.title.toString(),
-                                                    maxLines: 2,
-                                                    overflow: TextOverflow.ellipsis,
-                                                    style: TextStyle(fontSize: textMedium),
-                                                  )),
-                                        Padding(
-                                          padding: const EdgeInsets.only(left: 3.0),
-                                          child: Text(
-                                            (DateCommon.readTimestamp(widget.datecreate.toInt())),
-                                            // DateCommon.readTimestamp(
-                                            //     widget.datecreate.toInt()),
-                                            style: TextStyle(color: colors, fontSize: 11.0),
+                                Expanded(
+                                  child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                    Flexible(
+                                      child: Container(
+                                          width: 18.0,
+                                          height: 18.0,
+                                          margin: EdgeInsets.only(right: 4.0),
+                                          decoration: const BoxDecoration(
+                                            color: Colors.white,
+                                            shape: BoxShape.circle,
                                           ),
-                                        ),
-                                      ],
+                                          child: iconChannel(widget.channel)),
                                     ),
-                                    Container(
-                                        padding: const EdgeInsets.symmetric(vertical: 3.0),
-                                        width: SizeExtension.screenWidth! / 1.5,
-                                        child: widget.hasView == false
-                                            ? RichText(
-                                                text: TextSpan(
-                                                  style: DefaultTextStyle.of(context).style,
-                                                  children: <TextSpan>[
-                                                    TextSpan(
-                                                        text: "${translation(context).from} ",
-                                                        style: const TextStyle(
-                                                            // fontWeight:
-                                                            //     FontWeight.bold,
-                                                            fontSize: 12.0)),
-                                                    TextSpan(
-                                                        text: '${widget.fullnameContact}',
-                                                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.0)),
-                                                    TextSpan(
-                                                        text: " ${translation(context).assignTo} ".toLowerCase(),
-                                                        style: const TextStyle(fontSize: 11.0)),
-                                                    TextSpan(
-                                                        text: ' ${widget.fullnameAssign}',
-                                                        style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 12.0)),
-                                                  ],
-                                                ),
-                                              )
-                                            : RichText(
-                                                text: TextSpan(
-                                                  style: DefaultTextStyle.of(context).style,
-                                                  children: <TextSpan>[
-                                                    TextSpan(
-                                                        text: "${translation(context).from} ",
-                                                        style: const TextStyle(
-                                                            // fontWeight:
-                                                            //     FontWeight.bold,
-                                                            fontSize: 12.0)),
-                                                    TextSpan(
-                                                        text: widget.fullnameContact,
-                                                        style: const TextStyle(color: Colors.grey, fontWeight: FontWeight.bold, fontSize: 12.0)),
-                                                    TextSpan(
-                                                        text: " ${translation(context).assignTo} ".toLowerCase(),
-                                                        style: const TextStyle(fontSize: 11.0)),
-                                                    TextSpan(
-                                                        text: widget.fullnameAssign,
-                                                        style: const TextStyle(color: Colors.grey, fontWeight: FontWeight.bold, fontSize: 12.0)),
-                                                  ],
-                                                ),
-                                              )),
-                                    Padding(
-                                      padding: const EdgeInsets.only(top: 4.0),
-                                      child: Row(
-                                        children: [
-                                          Expanded(
-                                              flex: 6,
-                                              child: (widget.content.isEmpty || widget.content == "")
-                                                  ? Text(_parseHtmlString(widget.contentSystem),
-                                                      maxLines: 1,
-                                                      overflow: TextOverflow.ellipsis,
-                                                      style: TextStyle(color: colors, fontSize: textMini))
-                                                  : Text(_parseHtmlString(widget.content),
-                                                      maxLines: 1,
-                                                      overflow: TextOverflow.ellipsis,
-                                                      style: TextStyle(color: colors, fontSize: textMini))),
-                                          const Expanded(child: Text(''))
-                                        ],
-                                      ),
+                                    Expanded(
+                                      flex: 5,
+                                      child: Text("${widget.fullnameContact} ${widget.ticketId}",
+                                          // [widget.ticketId].toString() + widget.title.toString(),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(fontSize: textMedium, color: Colors.grey)),
                                     )
-                                  ],
+                                  ]),
                                 ),
                                 Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 3.0),
-                                  child: Row(
-                                    // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Row(children: [
-                                        Padding(
-                                          padding: const EdgeInsets.only(right: 5.0),
-                                          child: Container(
-                                              decoration: BoxDecoration(
-                                                  color: buildColor(),
-                                                  border: Border.all(width: 0.5, color: Colors.black26),
-                                                  borderRadius: const BorderRadius.all(Radius.circular(8.0))),
-                                              padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 6.0),
-                                              child: Text(
-                                                  overflow: TextOverflow.ellipsis,
-                                                  FunctionCommon.titleStatus(widget.status).toUpperCase(),
-                                                  style: const TextStyle(color: Colors.white, fontSize: 10.0))),
-                                        ),
-                                        Padding(
-                                          padding: const EdgeInsets.only(right: 5.0),
-                                          child: Container(
-                                              decoration: BoxDecoration(
-                                                  border: Border.all(color: Colors.black26),
-                                                  borderRadius: const BorderRadius.all(Radius.circular(8.0))),
-                                              padding: const EdgeInsets.symmetric(vertical: 0.0, horizontal: 1.0),
-                                              child: colorPriotiry()),
-                                        ),
-                                        Container(
-                                            decoration: BoxDecoration(
-                                                borderRadius: const BorderRadius.all(Radius.circular(8.0)),
-                                                border: Border.all(color: Colors.black26, width: 1.0)),
-                                            padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 6.0),
-                                            child: Text(
-                                                overflow: TextOverflow.ellipsis,
-                                                "${widget.channel}",
-                                                style: const TextStyle(color: Colors.black26, fontSize: 10.0))),
-                                      ]),
-                                      widget.type == "" ? const SizedBox() : FunctionCommon().buildItem(widget.type.toString()),
-                                    ],
+                                  padding: const EdgeInsets.only(left: 0.0),
+                                  child: Text(
+                                    (DateCommon.readTimestamp(widget.datecreate.toInt())),
+                                    // DateCommon.readTimestamp(
+                                    //     widget.datecreate.toInt()),
+                                    style: TextStyle(color: colors, fontSize: 11.0),
                                   ),
                                 ),
                               ],
                             ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Expanded(
+                                  child: Container(
+                                      padding: const EdgeInsets.symmetric(vertical: 3.0),
+                                      // width: SizeExtension.screenWidth! / 1.5,
+                                      child: widget.hasView == false
+                                          ? Text(
+                                              widget.title,
+                                              // "${[widget.ticketId]} ${widget.title}",
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(fontSize: textMedium, fontWeight: FontWeight.normal),
+                                            )
+                                          : Text(
+                                              widget.title,
+                                              // "${[widget.ticketId]} ${widget.title}",
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(fontSize: textMedium, fontWeight: FontWeight.bold),
+                                            )
+                                      // ? RichText(
+                                      //     text: TextSpan(
+                                      //       style: DefaultTextStyle.of(context).style,
+                                      //       children: <TextSpan>[
+                                      //         TextSpan(
+                                      //             text: "${translation(context).from} ",
+                                      //             style: const TextStyle(
+                                      //                 // fontWeight:
+                                      //                 //     FontWeight.bold,
+                                      //                 fontSize: 12.0)),
+                                      //         TextSpan(
+                                      //             text: '${widget.fullnameContact}',
+                                      //             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.0)),
+                                      //         TextSpan(
+                                      //             text: " ${translation(context).assignTo} ".toLowerCase(),
+                                      //             style: const TextStyle(fontSize: 11.0)),
+                                      //         TextSpan(
+                                      //             text: ' ${widget.fullnameAssign}',
+                                      //             style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 12.0)),
+                                      //       ],
+                                      //     ),
+                                      //   )
+                                      // : RichText(
+                                      //     text: TextSpan(
+                                      //       style: DefaultTextStyle.of(context).style,
+                                      //       children: <TextSpan>[
+                                      //         TextSpan(
+                                      //             text: "${translation(context).from} ",
+                                      //             style: const TextStyle(
+                                      //                 // fontWeight:
+                                      //                 //     FontWeight.bold,
+                                      //                 fontSize: 12.0)),
+                                      //         TextSpan(
+                                      //             text: widget.fullnameContact,
+                                      //             style: const TextStyle(color: Colors.grey, fontWeight: FontWeight.bold, fontSize: 12.0)),
+                                      //         TextSpan(
+                                      //             text: " ${translation(context).assignTo} ".toLowerCase(),
+                                      //             style: const TextStyle(fontSize: 11.0)),
+                                      //         TextSpan(
+                                      //             text: widget.fullnameAssign,
+                                      //             style: const TextStyle(color: Colors.grey, fontWeight: FontWeight.bold, fontSize: 12.0)),
+                                      //       ],
+                                      //     ),
+                                      //   )
+                                      ),
+                                ),
+                                Container(
+                                    margin: const EdgeInsets.only(left: 14.0),
+                                    decoration: BoxDecoration(
+                                        color: buildColor(),
+                                        border: Border.all(width: 0.5, color: Colors.black26),
+                                        borderRadius: const BorderRadius.all(Radius.circular(8.0))),
+                                    padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 6.0),
+                                    child: Text(
+                                        overflow: TextOverflow.ellipsis,
+                                        FunctionCommon.titleStatus(widget.status).toUpperCase(),
+                                        style: const TextStyle(color: Colors.white, fontSize: 8.0))),
+                              ],
+                            ),
+                            Row(children: [
+                              Expanded(
+                                  flex: 6,
+                                  child: (widget.content.isEmpty || widget.content == "")
+                                      ? Text("${translation(context).assignTo}: ${widget.fullnameAssign}",
+                                          maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: colors, fontSize: textMini))
+                                      : Text("${translation(context).assignTo}: ${widget.fullnameAssign}",
+                                          // Text(_parseHtmlString(widget.fullnameAssign),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(color: colors, fontSize: textMini))),
+                              const Expanded(child: Text(''))
+                            ])
+                          ]),
+                          const Divider(thickness: 0.5, height: 10.0),
+                          Row(
+                            // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(children: [
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 5.0),
+                                  child: Container(
+                                      decoration: BoxDecoration(
+                                          border: Border.all(color: Colors.black26), borderRadius: const BorderRadius.all(Radius.circular(8.0))),
+                                      padding: const EdgeInsets.symmetric(vertical: 0.0, horizontal: 1.0),
+                                      child: colorPriotiry()),
+                                ),
+                                // Container(
+                                //     decoration: BoxDecoration(
+                                //         borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+                                //         border: Border.all(color: Colors.black26, width: 1.0)),
+                                //     padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 6.0),
+                                //     child: Text(
+                                //         overflow: TextOverflow.ellipsis,
+                                //         widget.channel,
+                                //         style: const TextStyle(color: Colors.black26, fontSize: 8.0))),
+                              ]),
+                              widget.type == "" ? const SizedBox() : FunctionCommon().buildItem(widget.type.toString()),
+                            ],
                           ),
-                        ),
-                      ]),
+                        ],
+                      ),
                     ),
-                  ],
-                ),
+                  ),
+                ]),
               ),
             ],
           ));
@@ -360,7 +368,7 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
   Widget item({required String value, required Color? color}) {
     return Container(
         padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
-        child: Text(FunctionCommon.titlePriority(value), style: TextStyle(color: color, fontSize: 10.0)));
+        child: Text(FunctionCommon.titlePriority(value), style: TextStyle(color: color, fontSize: 8.0)));
   }
 
   Widget colorPriotiry() {
@@ -381,6 +389,37 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
           item(value: '-', color: kGreyText)
       ],
     );
+  }
+
+  Widget iconChannel(String? channel) {
+    if (channel == "facebook") {
+      return Icon(Icons.facebook, color: Colors.blue.withOpacity(0.7), size: 18.0);
+    } else if (channel == "zalo") {
+      return Image.asset(
+        'assets/images/zalo_icon.png',
+      );
+    } else if (channel == "web") {
+      return Icon(FontAwesomeIcons.chrome, size: 14.0, color: Colors.green.withOpacity(0.7));
+    } else if (channel == "chat") {
+      return SvgPicture.asset('assets/icon/livechat.svg', color: Colors.blue.withOpacity(0.6));
+    } else if (channel == "api") {
+      return Icon(FontAwesomeIcons.adn, size: 14.0, color: kBtnOrange.withOpacity(0.7));
+    } else if (channel == "youtube") {
+      return Icon(FontAwesomeIcons.youtube, size: 14.0, color: kRedColor.withOpacity(0.7));
+    } else if (channel == "voice") {
+      return SvgPicture.asset(
+        'assets/icon/icon-phone-mess.svg',
+        color: Colors.green.withOpacity(0.7),
+      );
+    } else if (channel == "videocall") {
+      return Icon(FontAwesomeIcons.video, size: 14.0, color: kBlueColor.withOpacity(0.7));
+    } else if (channel == "viber") {
+      return Icon(FontAwesomeIcons.puzzlePiece, size: 14.0, color: kBlackColor.withOpacity(0.7));
+    } else if (channel == "facebook") {
+      return Icon(FontAwesomeIcons.facebook, size: 14.0, color: kBlueColor.withOpacity(0.7));
+    } else {
+      return const Icon(null);
+    }
   }
 
   Color buildColor() {
