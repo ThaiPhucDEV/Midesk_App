@@ -91,7 +91,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   }
 
   initDropdown() {
-    Macros data = Macros(action: Action(type: 'public_reply', value: "Báo giá"));
+    Macros data = Macros(action: Action(type: 'public_reply', value: ""));
     emit(state.copyWith(state: StateStatus.success, dataMic: data));
   }
 

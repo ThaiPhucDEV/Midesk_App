@@ -185,6 +185,7 @@ class TicketsState extends Equatable {
   int page = 1;
   bool canLoadmore;
   //load data first
+  bool firstYour = false;
   bool firstUnSTeam = false;
   bool firstPenTeam = false;
   bool firstFl = false;
@@ -217,6 +218,7 @@ class TicketsState extends Equatable {
       this.firstPenTeam = false,
       this.firstFl = false,
       this.firstUnSTeam = false,
+      this.firstYour = false,
       this.firstSolved = false,
       this.firstClosed = false,
       this.firstDeleted = false,
@@ -244,6 +246,7 @@ class TicketsState extends Equatable {
         status,
         isPin,
         isPinTicket,
+        firstYour,
         firstUnassignTeam,
         filterTimeTicketContact,
         filter,
@@ -301,6 +304,7 @@ class TicketsState extends Equatable {
       bool? firstSolved,
       bool? firstClosed,
       bool? firstDeleted,
+      bool? firstYour,
       bool? firstUnassignTeam,
       bool? isPin,
       bool? showPin,
@@ -322,6 +326,7 @@ class TicketsState extends Equatable {
     return TicketsState(
       filterTimeTicketContact: filterTimeTicketContact ?? this.filterTimeTicketContact,
       firstFl: firstFl ?? this.firstFl,
+      firstYour: firstYour ?? this.firstYour,
       itemSelected: itemSelected ?? this.itemSelected,
       listMerges: listMerges ?? this.listMerges,
       mergesSelected: mergesSelected ?? this.mergesSelected,

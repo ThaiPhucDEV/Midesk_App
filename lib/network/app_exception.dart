@@ -65,3 +65,8 @@ class ErrorServer extends AppException {
   ErrorServer({int errorCode = 500, String message = ''})
       : super(errorCode, message, 'Duplicate data');
 }
+class ErrorServer2 extends AppException {
+  ErrorServer2({int errorCode = 406, String message = ''})
+      : super(errorCode, message, 'Duplicate data');
+}
+

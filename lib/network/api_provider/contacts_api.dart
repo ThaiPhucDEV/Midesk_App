@@ -147,7 +147,7 @@ class ContactAPI {
     }
   }
 
-  updatePhoneEmail(
+ Future updatePhoneEmail(
     String? phone,
     String? email,
     int id,
@@ -167,9 +167,8 @@ class ContactAPI {
           .dioPutRequest('v2/contact/special-update/$id', params: body);
       print('this is data from updatePhoneEmail ' + rs.toString());
       return rs;
-    } catch (e) {
-      print("this is BUG" + e.toString());
-      print(e.toString());
+    } on AppException catch  (e) {
+      print("this is BUG " + e.toString());
       return Future.error(e);
     }
   }
@@ -183,7 +182,7 @@ class ContactAPI {
           .dioPutRequest('v2/contact/special-update/$id', params: body);
       print('this is data from updateNewPhone ' + rs.toString());
       return rs;
-    } catch (e) {
+    } on AppException catch  (e) {
       print(e.toString());
       return Future.error(e);
     }

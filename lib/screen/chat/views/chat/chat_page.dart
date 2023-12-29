@@ -491,19 +491,19 @@ class ChatPageChild extends State<ChatPage> {
                                 style: TextStyleCustom.dynamicBoldTextStyle(
                                     fontWeight: FontWeight.w500,
                                     fontSize: 16))),
-                        (state.idTicket == true)
-                            ? PopupMenuItem(
+                       if (state.idTicket == true)
+                            PopupMenuItem(
                                 value: 2,
                                 child: Text(translation(context).closeChat,
                                     style: TextStyleCustom.dynamicBoldTextStyle(
                                         fontWeight: FontWeight.w500,
-                                        fontSize: 16)))
-                            : PopupMenuItem(
-                                value: 2,
-                                child: Text('sasd',
-                                    style: TextStyleCustom.dynamicBoldTextStyle(
-                                        fontWeight: FontWeight.w500,
                                         fontSize: 16))),
+                            // : PopupMenuItem(
+                            //     value: 2,
+                            //     child: Text('sasd',
+                            //         style: TextStyleCustom.dynamicBoldTextStyle(
+                            //             fontWeight: FontWeight.w500,
+                            //             fontSize: 16))),
                         PopupMenuItem(
                             value: 3,
                             child: Text(translation(context).ticketHistory,

@@ -21,12 +21,7 @@ import 'package:path/path.dart' as p;
 
 // ignore: must_be_immutable
 class ChatTextInput extends StatefulWidget {
-  ChatTextInput(
-      {Key? key,
-      required this.chats,
-      this.quickChat,
-      required this.onChatSubmitted})
-      : super(key: key);
+  ChatTextInput({Key? key, required this.chats, this.quickChat, required this.onChatSubmitted}) : super(key: key);
   ChatMessage chats;
   QuickChat? quickChat;
   final Function(String? value) onChatSubmitted;
@@ -55,12 +50,7 @@ class _InputMessage extends State<ChatTextInput> {
     "Pending",
     "Solved",
   ];
-  final List<Color> _colorStatus = [
-    kNewStatus,
-    kOpenStatus,
-    kPendingStatus,
-    kSolvedStatus
-  ];
+  final List<Color> _colorStatus = [kNewStatus, kOpenStatus, kPendingStatus, kSolvedStatus];
   final _dbStatus = ValueNotifier<String>('');
 
   @override
@@ -71,8 +61,7 @@ class _InputMessage extends State<ChatTextInput> {
       if (focusNode.hasFocus) {
         setState(() {
           showEmoji = false;
-          _emojiIcon = const Icon(FontAwesomeIcons.smileWink,
-              color: Colors.grey, size: 20);
+          _emojiIcon = const Icon(FontAwesomeIcons.smileWink, color: Colors.grey, size: 20);
         });
       }
     });
@@ -97,8 +86,7 @@ class _InputMessage extends State<ChatTextInput> {
         MapEntry("file[]", await MultipartFile.fromFile(file)),
       ]);
     }
-    final res = await locator<DioHttpProvider>()
-        .dioPostRequestUploadServer('upload', body: formData);
+    final res = await locator<DioHttpProvider>().dioPostRequestUploadServer('upload', body: formData);
     print('==**** OBJECT **** ==');
     print(res['data']);
     return res['data'] ?? [];
@@ -106,7 +94,6 @@ class _InputMessage extends State<ChatTextInput> {
 
   sendMessage() async {
     var message = textController.text;
-
     //if (message.isEmpty) return;
     textController.text = '';
     focusNode.requestFocus();
@@ -114,8 +101,7 @@ class _InputMessage extends State<ChatTextInput> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ChatPageCubit, ChatsPageState>(
-        builder: (context, state) {
+    return BlocBuilder<ChatPageCubit, ChatsPageState>(builder: (context, state) {
       // if (state.status == Status.success) {
       return Stack(children: [
         WillPopScope(
@@ -132,9 +118,7 @@ class _InputMessage extends State<ChatTextInput> {
             child: Column(children: [
               _image.isEmpty && _files.isEmpty
                   ? const SizedBox()
-                  : const Padding(
-                      padding: EdgeInsets.only(left: 5.0, bottom: 3.0),
-                      child: SizedBox()),
+                  : const Padding(padding: EdgeInsets.only(left: 5.0, bottom: 3.0), child: SizedBox()),
               _image.isEmpty
                   ? const SizedBox()
                   : Container(
@@ -145,8 +129,7 @@ class _InputMessage extends State<ChatTextInput> {
                           child: GridView.builder(
                               scrollDirection: Axis.horizontal,
                               itemCount: state.imageList.length,
-                              gridDelegate:
-                                  const SliverGridDelegateWithFixedCrossAxisCount(
+                              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                                 crossAxisCount: 1,
                               ),
                               itemBuilder: (BuildContext contexts, int index) {
@@ -156,43 +139,23 @@ class _InputMessage extends State<ChatTextInput> {
                                         tag: 'photo',
                                         child: InkWell(
                                             onTap: () {
-                                              Navigator.push(context,
-                                                  CupertinoPageRoute(
-                                                      builder: (context) {
+                                              Navigator.push(context, CupertinoPageRoute(builder: (context) {
                                                 return Scaffold(
                                                     body: SafeArea(
-                                                        child:
-                                                            SingleChildScrollView(
-                                                                child: Column(
-                                                                    crossAxisAlignment:
-                                                                        CrossAxisAlignment
-                                                                            .start,
-                                                                    children: [
-                                                      IconButton(
-                                                          onPressed: () {
-                                                            Navigator.pop(
-                                                                context);
-                                                          },
-                                                          icon: const Icon(
-                                                              Icons
-                                                                  .keyboard_backspace_rounded,
-                                                              color: Colors
-                                                                  .black)),
-                                                      HeroMode(
-                                                          enabled: false,
-                                                          child: Hero(
-                                                              tag: 'photo',
-                                                              child: Column(
-                                                                  children: [
-                                                                    Image.file(
-                                                                        File(state
-                                                                            .imageList[
-                                                                                index]
-                                                                            .path),
-                                                                        fit: BoxFit
-                                                                            .contain)
-                                                                  ])))
-                                                    ]))));
+                                                        child: SingleChildScrollView(
+                                                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                                  IconButton(
+                                                      onPressed: () {
+                                                        Navigator.pop(context);
+                                                      },
+                                                      icon: const Icon(Icons.keyboard_backspace_rounded, color: Colors.black)),
+                                                  HeroMode(
+                                                      enabled: false,
+                                                      child: Hero(
+                                                          tag: 'photo',
+                                                          child:
+                                                              Column(children: [Image.file(File(state.imageList[index].path), fit: BoxFit.contain)])))
+                                                ]))));
                                               }));
                                             },
                                             child: Stack(children: [
@@ -201,8 +164,7 @@ class _InputMessage extends State<ChatTextInput> {
                                                 Expanded(
                                                   flex: 5,
                                                   child: Image.file(
-                                                    File(state
-                                                        .imageList[index].path),
+                                                    File(state.imageList[index].path),
                                                     height: 80.0,
                                                     width: 80.0,
                                                   ),
@@ -210,21 +172,10 @@ class _InputMessage extends State<ChatTextInput> {
                                                 Expanded(
                                                     flex: 1,
                                                     child: ConstrainedBox(
-                                                        constraints:
-                                                            const BoxConstraints(
-                                                                maxWidth: 100),
+                                                        constraints: const BoxConstraints(maxWidth: 100),
                                                         child: Text(
-                                                          File(state
-                                                                  .imageList![
-                                                                      index]
-                                                                  .path)
-                                                              .toString()
-                                                              .split('/')
-                                                              .last,
-                                                          style:
-                                                              const TextStyle(
-                                                                  fontSize:
-                                                                      9.0),
+                                                          File(state.imageList[index].path).toString().split('/').last,
+                                                          style: const TextStyle(fontSize: 9.0),
                                                         )))
                                               ])),
                                               Positioned(
@@ -232,8 +183,7 @@ class _InputMessage extends State<ChatTextInput> {
                                                   right: 4.0,
                                                   child: GestureDetector(
                                                       onTap: () {
-                                                        removeImages(
-                                                            contexts, index);
+                                                        removeImages(contexts, index);
                                                       },
                                                       child: const Icon(
                                                         Icons.remove_circle,
@@ -244,87 +194,83 @@ class _InputMessage extends State<ChatTextInput> {
               Container(
                   padding: const EdgeInsets.symmetric(horizontal: 5),
                   color: Colors.white,
-                  child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: <Widget>[
-                        const SizedBox(width: 15.0),
-                        Flexible(
-                            child: TextField(
-                                onTap: () {
-                                  cubit.changeStateNewMess(false);
-                                },
-                                maxLines: 6,
-                                minLines: 1,
-                                decoration: InputDecoration(
-                                  hintText: translation(context).sendAMessage,
-                                  border: InputBorder.none,
-                                  // prefixIcon: InkWell(
-                                  //   child: Image.asset(
-                                  //     'assets/images/attachment_4.png',
-                                  //     width: 25.0,
-                                  //     height: 25.0,
-                                  //     color: kGreyTextColor,
-                                  //   ),
-                                  //   onTap: () {
-                                  //     showModal();
-                                  //   },
-                                  // ),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: <Widget>[
+                    const SizedBox(width: 15.0),
+                    Flexible(
+                        child: TextField(
+                            onTap: () {
+                              cubit.changeStateNewMess(false);
+                            },
+                            maxLines: 6,
+                            minLines: 1,
+                            decoration: InputDecoration(
+                              hintText: translation(context).sendAMessage,
+                              border: InputBorder.none,
+                              // prefixIcon: InkWell(
+                              //   child: Image.asset(
+                              //     'assets/images/attachment_4.png',
+                              //     width: 25.0,
+                              //     height: 25.0,
+                              //     color: kGreyTextColor,
+                              //   ),
+                              //   onTap: () {
+                              //     showModal();
+                              //   },
+                              // ),
 
-                                  // ignore: prefer_const_constructors
-                                  // suffixIcon: IconButton(
-                                  //   icon: _emojiIcon,
-                                  //   onPressed: () {
-                                  //     FocusScope.of(context).unfocus();
-                                  //     focusNode.canRequestFocus = false;
-                                  //     setState(() {
-                                  //       showEmoji = !showEmoji;
-                                  //       _emojiIcon = const Icon(
-                                  //           FontAwesomeIcons.keyboard);
-                                  //     });
-                                  //   },
-                                  // ),
-                                ),
-                                keyboardType: TextInputType.text,
-                                textInputAction: TextInputAction.send,
-                                autofocus: false,
-                                controller: textController,
-                                onSubmitted: (s) {
-                                  if (textController.text.isNotEmpty) {
-                                    widget.onChatSubmitted(textController.text);
-                                    textController.text = '';
-                                  }
-                                },
-                                onChanged: (text) {
-                                  cubit.changeContent(text);
-                                },
-                                textCapitalization:
-                                    TextCapitalization.sentences)),
-                        Row(mainAxisSize: MainAxisSize.min, children: [
-                          IconButton(
-                              icon: _emojiIcon,
-                              onPressed: () {
-                                FocusScope.of(context).unfocus();
-                                focusNode.canRequestFocus = false;
-                                setState(() {
-                                  showEmoji = !showEmoji;
-                                  _emojiIcon =
-                                      const Icon(FontAwesomeIcons.keyboard);
-                                });
-                              }),
-                          IconButton(
-                              icon: const Icon(Icons.send),
-                              iconSize: 25,
-                              color: Theme.of(context).primaryColor,
-                              onPressed: () {
-                                // socket?.sendMessage(widget.chats, textController.text);
-                                if (textController.text.isNotEmpty) {
-                                  widget.onChatSubmitted(textController.text);
-                                }
+                              // ignore: prefer_const_constructors
+                              // suffixIcon: IconButton(
+                              //   icon: _emojiIcon,
+                              //   onPressed: () {
+                              //     FocusScope.of(context).unfocus();
+                              //     focusNode.canRequestFocus = false;
+                              //     setState(() {
+                              //       showEmoji = !showEmoji;
+                              //       _emojiIcon = const Icon(
+                              //           FontAwesomeIcons.keyboard);
+                              //     });
+                              //   },
+                              // ),
+                            ),
+                            keyboardType: TextInputType.text,
+                            textInputAction: TextInputAction.send,
+                            autofocus: false,
+                            controller: textController,
+                            onSubmitted: (s) {
+                              if (textController.text.isNotEmpty) {
+                                widget.onChatSubmitted(textController.text);
                                 textController.text = '';
-                                focusNode.requestFocus();
-                              })
-                        ])
-                      ])),
+                              }
+                            },
+                            onChanged: (text) {
+                              cubit.changeContent(text);
+                            },
+                            textCapitalization: TextCapitalization.sentences)),
+                    Row(mainAxisSize: MainAxisSize.min, children: [
+                      IconButton(
+                          icon: _emojiIcon,
+                          onPressed: () {
+                            FocusScope.of(context).unfocus();
+                            focusNode.canRequestFocus = false;
+                            setState(() {
+                              showEmoji = !showEmoji;
+                              _emojiIcon = const Icon(FontAwesomeIcons.keyboard);
+                            });
+                          }),
+                      IconButton(
+                          icon: const Icon(Icons.send),
+                          iconSize: 25,
+                          color: Theme.of(context).primaryColor,
+                          onPressed: () {
+                            // socket?.sendMessage(widget.chats, textController.text);
+                            if (textController.text.isNotEmpty) {
+                              widget.onChatSubmitted(textController.text);
+                            }
+                            textController.text = '';
+                            focusNode.requestFocus();
+                          })
+                    ])
+                  ])),
               showEmoji ? showEmojiPicker() : const SizedBox()
             ]))
       ]);
@@ -356,8 +302,7 @@ class _InputMessage extends State<ChatTextInput> {
         return Container(
           padding: const EdgeInsets.all(12.0),
           height: 250,
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text(
               'Select option',
               style: TextStyle(fontWeight: FontWeight.bold),
@@ -387,18 +332,15 @@ class _InputMessage extends State<ChatTextInput> {
         );
       },
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(14.0), topRight: Radius.circular(14.0)),
+        borderRadius: BorderRadius.only(topLeft: Radius.circular(14.0), topRight: Radius.circular(14.0)),
       ),
       backgroundColor: Colors.white,
     );
   }
 
   Future getFile() async {
-    FilePickerResult? rs = await FilePicker.platform.pickFiles(
-        allowMultiple: true,
-        type: FileType.custom,
-        allowedExtensions: ['docx', 'pdf', 'xlsx', 'pptx', 'ppt']);
+    FilePickerResult? rs =
+        await FilePicker.platform.pickFiles(allowMultiple: true, type: FileType.custom, allowedExtensions: ['docx', 'pdf', 'xlsx', 'pptx', 'ppt']);
 
     var path = rs.toString();
     final extension = p.extension(path);
@@ -421,8 +363,7 @@ class _InputMessage extends State<ChatTextInput> {
     }
   }
 
-  Widget itemBottomsheet(
-      {required Function onData, required String title, required String url}) {
+  Widget itemBottomsheet({required Function onData, required String title, required String url}) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
       child: GestureDetector(
@@ -434,9 +375,7 @@ class _InputMessage extends State<ChatTextInput> {
           children: [
             Container(
               padding: const EdgeInsets.all(8.0),
-              decoration: const BoxDecoration(
-                  color: Colors.grey,
-                  borderRadius: BorderRadius.all(Radius.circular(24.0))),
+              decoration: const BoxDecoration(color: Colors.grey, borderRadius: BorderRadius.all(Radius.circular(24.0))),
               child: Image.asset(
                 url,
                 height: 30.0,
@@ -541,8 +480,7 @@ class _InputMessage extends State<ChatTextInput> {
             //progressIndicatorColor: Colors.blue,
             //showRecentsTab: true,
             recentsLimit: 28,
-            noRecents: Text("No Recents",
-                style: TextStyle(fontSize: 20, color: Colors.black26)),
+            noRecents: Text("No Recents", style: TextStyle(fontSize: 20, color: Colors.black26)),
             tabIndicatorAnimDuration: kTabScrollDuration,
             categoryIcons: CategoryIcons(),
             buttonMode: ButtonMode.MATERIAL),

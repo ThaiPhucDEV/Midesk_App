@@ -16,10 +16,7 @@ class FunctionCommon {
   }
 
   textSub(String data) {
-    return Text(
-      data,
-      style: TextStyle(color: kBlackColor),
-    );
+    return Text(data, style: const TextStyle(color: kBlackColor));
   }
 
   static String getInternal(String name) {
@@ -31,6 +28,10 @@ class FunctionCommon {
       default:
         return "";
     }
+  }
+
+  static BoxDecoration boxDecoration({double size = 12.0, Color color = Colors.grey}) {
+    return BoxDecoration(borderRadius: BorderRadius.circular(size), color: color);
   }
 
   static String titleStatus(String title) {
@@ -54,19 +55,22 @@ class FunctionCommon {
         return translation(locator<NavigationService>().navigatorKey.currentContext!).success;
       case "Create Failed":
         return translation(locator<NavigationService>().navigatorKey.currentContext!).fail;
+      case "duplicate":
+        return translation(locator<NavigationService>().navigatorKey.currentContext!).existsData;
       case "You can not merge the child type ticket":
-        return translation(locator<NavigationService>().navigatorKey.currentContext!).fail;
+        return translation(locator<NavigationService>().navigatorKey.currentContext!).failMergeChildTypeTicket;
       case "Failed":
         return translation(locator<NavigationService>().navigatorKey.currentContext!).fail;
+      case "Phone number can\'t contain characters! ":
+        return translation(locator<NavigationService>().navigatorKey.currentContext!).alertContainCharacter;
       case "Page not found":
-        return translation(locator<NavigationService>().navigatorKey.currentContext!)
-            .errorMergeChild;
+        return translation(locator<NavigationService>().navigatorKey.currentContext!).errorMergeChild;
       case "Data already exists!":
-        return translation(locator<NavigationService>().navigatorKey.currentContext!).duplicates;
+        return translation(locator<NavigationService>().navigatorKey.currentContext!).existsData;
       case "This phone already exists, Please try again! ":
         return translation(locator<NavigationService>().navigatorKey.currentContext!).existsPhone;
     }
-    return '';
+    return 'nulls';
   }
 
   static String titlePriority(String title) {
@@ -138,10 +142,7 @@ class FunctionCommon {
             // width: 45.0,
             padding: const EdgeInsets.only(left: 5.0),
             child: Container(
-              decoration: BoxDecoration(
-                  border: Border.all(width: 0.5),
-                  color: kBackGroundItemLink,
-                  borderRadius: const BorderRadius.all(Radius.circular(4.0))),
+              decoration: BoxDecoration(border: Border.all(width: 0.5), borderRadius: const BorderRadius.all(Radius.circular(4.0))),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2.0, vertical: 1.0),
                 child: Row(children: [
@@ -154,8 +155,7 @@ class FunctionCommon {
                     padding: const EdgeInsets.only(left: 2.0),
                     child: Text(
                       buildItemChaCon(type).toUpperCase(),
-                      style: const TextStyle(
-                          fontSize: 10.0, fontWeight: FontWeight.bold, color: Colors.black),
+                      style: const TextStyle(fontSize: 10.0, fontWeight: FontWeight.bold, color: Colors.black),
                     ),
                   )
                 ]),

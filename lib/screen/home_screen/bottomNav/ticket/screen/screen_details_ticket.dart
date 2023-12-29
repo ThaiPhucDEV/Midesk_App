@@ -133,7 +133,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         _cubit.changeStateIsShowOption(false);
       }
     });
-
     _cubit.initSocketTicket(widget.id);
     _cubit.initSocketChat();
     // _cubit.initSIPUser();
@@ -281,11 +280,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     return BlocConsumer<TicketDetailCubit, TicketDetailState>(
         bloc: _cubit,
         listener: (context, state) {
-          if (state.ticketstatus == StatusDetail.createPhoneFailed) {
+          if (state.ticketstatus == StatusDetail.createFailed) {
             ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text(FunctionCommon.getAlert(state.mess)), behavior: SnackBarBehavior.floating, backgroundColor: Colors.red));
           }
-          if (state.ticketstatus == StatusDetail.createPhoneSuccess) {
+          if (state.ticketstatus == StatusDetail.createSuccess) {
             ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text(FunctionCommon.getAlert(state.mess)), behavior: SnackBarBehavior.floating, backgroundColor: Colors.green));
           }
@@ -1153,12 +1152,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                 child: Align(
                                                   alignment: Alignment.centerRight,
                                                   child: TextButton(
-                                                      child: const Text("Merge",
-                                                          style: TextStyle(
-                                                            fontSize: 16.0,
-                                                            decoration: TextDecoration.underline,
-                                                            color: kBlueColor,
-                                                          ),
+                                                      child: Text(translation(context).merge,
+                                                          style: const TextStyle(
+                                                              fontSize: 16.0, decoration: TextDecoration.underline, color: kBlueColor),
                                                           textAlign: TextAlign.center),
                                                       onPressed: () {
                                                         if (selected.value.id == 0) {
@@ -1447,7 +1443,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                 style: const TextStyle(fontWeight: FontWeight.w500)),
                                           ),
                                     Flexible(
-                                        child: (state.tickets.data.isNotEmpty)
+                                        child: (state.tickets != const Datas1.empty())
                                             ? ListView.builder(
                                                 padding: EdgeInsets.zero,
                                                 itemBuilder: (context, index) {
@@ -1466,7 +1462,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                 itemCount: state.tickets.data.length,
                                                 shrinkWrap: true,
                                               )
-                                            : const Center(child: CircularProgressIndicator(color: Colors.blue)))
+                                            : Center(child: Text(translation(context).emptyData)))
                                   ]))))));
             });
       });
@@ -1491,6 +1487,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   Navigator.of(context).pop();
                   Navigator.of(context).pop();
                 }
+                FocusScope.of(context).unfocus();
               }).onError((error, stackTrace) {
                 Navigator.of(context).pop();
                 Navigator.of(context).pop();
@@ -1824,8 +1821,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 children: [
                   Image.asset('assets/images/merge.png', width: 14.0, height: 14.0),
                   const SizedBox(width: 8.0),
-                  const Text(
-                    AppString.textMerge,
+                  Text(
+                    translation(context).merge,
                     style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
                   ),
                 ],
@@ -1854,13 +1851,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   },
                 );
               },
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(FontAwesomeIcons.link, size: 14, color: kBlackColor),
                   SizedBox(width: 8.0),
                   Text(
-                    AppString.textLink,
+                    translation(context).link,
                     style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
                   ),
                 ],
@@ -2032,7 +2029,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                           }
                                         },
                                         child: links.value.isNotEmpty
-                                            ? Text("Link", style: TextStyle(fontSize: 16.0, decoration: TextDecoration.underline, color: kBlueColor))
+                                            ? const Text("Link",
+                                                    style: TextStyle(fontSize: 16.0, decoration: TextDecoration.underline, color: kBlueColor))
                                                 .animate(effects: [FadeEffect(duration: 1.0.seconds)])
                                             : Text('')),
                                   ),
@@ -2104,9 +2102,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                   )
                                                 ],
                                               )
-                                            : const Padding(
-                                                padding: EdgeInsets.symmetric(vertical: 8.0),
-                                                child: Text("\tDanh sách phiếu :", style: TextStyle(fontWeight: FontWeight.bold)),
+                                            : Padding(
+                                                padding: const EdgeInsets.symmetric(vertical: 8.0),
+                                                child: Text("\t${translation(context).ticketsMerge} :",
+                                                    style: const TextStyle(fontWeight: FontWeight.bold)),
                                               ),
                                         Wrap(children: [
                                           for (var i in value)
@@ -2127,24 +2126,22 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   }),
                             ),
                             Flexible(
-                                child: (state.tickets.data.isNotEmpty)
+                                child: (state.dataLinks.isNotEmpty)
                                     ? ListView.builder(
                                         padding: EdgeInsets.zero,
                                         shrinkWrap: true,
                                         itemBuilder: (context, index) {
-                                          var item = state.tickets.data[index];
+                                          var item = state.dataLinks[index];
                                           return Container(
                                               margin: const EdgeInsets.symmetric(horizontal: 16.0),
                                               child: ItemMerge(
                                                   data: item,
                                                   selected: value.contains(item),
-                                                  onTap: () {
-                                                    handleActionLink(links, item, value, state);
-                                                  }));
+                                                  onTap: () => handleActionLink(links, item, value, state)));
                                         },
-                                        itemCount: state.tickets.data.length,
+                                        itemCount: state.dataLinks.length,
                                       )
-                                    : const Center(child: CircularProgressIndicator(color: kBlueColor)))
+                                    : Center(child: Text(translation(context).emptyData)))
                           ]));
                     })),
             style: const TextStyle()),
@@ -2228,6 +2225,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     // _cubit.removeSocket();
     _cubit.removeSocket();
     _cubit.dispose();
+
     super.dispose();
   }
 
@@ -2291,7 +2289,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               alignment: AlignmentDirectional.center,
                               itemPadding: EdgeInsets.zero,
                               hint: state.macros.isEmpty
-                                  ? const SizedBox(child: CircularProgressIndicator(), width: 18.0, height: 18.0)
+                                  ? const SizedBox(child: CircularProgressIndicator(color: Colors.blue), width: 18.0, height: 18.0)
                                   : Align(
                                       alignment: Alignment.centerRight,
                                       child: Text(translation(context).macros,
@@ -2312,7 +2310,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         controller.insertHtml(i.answer);
                                       },
                                       child: SizedBox(
-                                          width: 120,
+                                          width: 120.0,
                                           child: Padding(
                                               padding: const EdgeInsets.only(left: 8.0),
                                               child: Text(i.action.value, maxLines: 2, overflow: TextOverflow.ellipsis))))
@@ -2364,7 +2362,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 }
                               },
                               child: Container(
-                                height: 200,
+                                height: 200.0,
                                 child: SingleChildScrollView(
                                   child: Column(
                                     mainAxisAlignment: MainAxisAlignment.center,
@@ -2834,9 +2832,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       content = txtWriteReplyController.text;
       //content = edittingAnswer.text;//
     } else {
-      var dataa = await controller.getText();
-      content = dataa;
+      var getContent = await controller.getText();
+      content = getContent;
     }
+    _cubit.clearHtml();
     _cubit.updateTicketAll(
         category: state.idCategory,
         content: content,

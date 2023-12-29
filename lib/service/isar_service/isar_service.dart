@@ -29,13 +29,7 @@ class IsarService<T> {
   Future<Isar> openDB() async {
     if (Isar.instanceNames.isEmpty) {
       final dir = await getApplicationDocumentsDirectory();
-      await Isar.open([
-        TicketsSchema,
-        ChatMessageSchema,
-        BaseMessengerSchema,
-        DataSchema,
-        TicketdetailSchema
-      ],
+      await Isar.open([TicketsSchema, ChatMessageSchema, BaseMessengerSchema, DataSchema, TicketdetailSchema],
           // inspector: true,
           directory: dir.path);
     }
@@ -45,29 +39,22 @@ class IsarService<T> {
   updateTickets(ListenTicket newData) async {
     debugPrint('UPDATE TICKET');
     await openDB().then((value) async {
-      var data = await value.tickets
-          .where()
-          .filter()
-          .idEqualTo(newData.ticketId)
-          .findAll();
+      var data = await value.tickets.where().filter().idEqualTo(newData.ticketId).findAll();
       if (data.isNotEmpty) {
         String dd = newData.content.status[0].toUpperCase();
         String aa = newData.content.status.substring(1);
 
         String status = "$dd$aa";
         Tickets ticket = Tickets(
-          getTicketsComment:
-              GetTicketsComment(content: newData.content.content),
+          getTicketsComment: GetTicketsComment(content: newData.content.content),
           assignAgent: int.parse(newData.content.assignAgent.id),
           status: status,
           title: newData.content.title,
           ticketId: data.first.ticketId,
           datecreate: data.first.datecreate,
           firstNotify: FirstNotify(hasView: false),
-          requesterInfo:
-              RequesterInfo(fullname: data.first.requesterInfo.fullname),
-          getTicketsAssign:
-              GetTicketsAssign(fullname: newData.content.assignAgent.name),
+          requesterInfo: RequesterInfo(fullname: data.first.requesterInfo.fullname),
+          getTicketsAssign: GetTicketsAssign(fullname: newData.content.assignAgent.name),
           dateupdate: data.first.dateupdate,
           id: newData.ticketId,
           channel: data.first.channel,
@@ -82,21 +69,12 @@ class IsarService<T> {
     });
   }
 
-  Future<List<Tickets>> getTicketFilter(
-      int idUser, int index, List<int> idAssignTeam,
-      {List<int>? idTicketFl}) async {
+  Future<List<Tickets>> getTicketFilter(int idUser, int index, List<int> idAssignTeam, {List<int>? idTicketFl}) async {
     List<Tickets> tickets = [];
     await openDB().then((value) async {
       switch (index) {
         case 0:
-          tickets = await value.tickets
-              .where()
-              .filter()
-              .assignAgentEqualTo(idUser)
-              .not()
-              .statusContains('Solved')
-              .sortByDatecreateDesc()
-              .findAll();
+          tickets = await value.tickets.where().filter().assignAgentEqualTo(idUser).not().statusContains('Solved').sortByDatecreateDesc().findAll();
           break;
         case 1:
           idAssignTeam.add(0);
@@ -115,66 +93,29 @@ class IsarService<T> {
           }
           break;
         case 2:
-          tickets = await value.tickets
-              .where()
-              .filter()
-              .assignAgentEqualTo(0)
-              .and()
-              .assignTeamEqualTo(0)
-              .sortByDatecreateDesc()
-              .findAll();
+          tickets = await value.tickets.where().filter().assignAgentEqualTo(0).and().assignTeamEqualTo(0).sortByDatecreateDesc().findAll();
           break;
         case 3:
-          tickets = await value.tickets
-              .where()
-              .filter()
-              .statusEqualTo('Pending')
-              .sortByDatecreateDesc()
-              .findAll();
+          tickets = await value.tickets.where().filter().statusEqualTo('Pending').sortByDatecreateDesc().findAll();
           break;
         case 4:
-          tickets = await value.tickets
-              .where()
-              .filter()
-              .statusContains('Solved')
-              .sortByDatecreateDesc()
-              .findAll();
+          tickets = await value.tickets.where().filter().statusContains('Solved').sortByDatecreateDesc().findAll();
           break;
         case 5:
           List<Tickets> result = [];
           for (var i in idTicketFl!) {
-            result = await value.tickets
-                .where()
-                .filter()
-                .idEqualTo(i)
-                .sortByDatecreateDesc()
-                .findAll();
+            result = await value.tickets.where().filter().idEqualTo(i).sortByDatecreateDesc().findAll();
             tickets.addAll(result);
           }
           break;
         case 6:
-          tickets = await value.tickets
-              .where()
-              .filter()
-              .createbyContains('$idUser')
-              .sortByDateupdateDesc()
-              .findAll();
+          tickets = await value.tickets.where().filter().createbyContains('$idUser').sortByDateupdateDesc().findAll();
           break;
         case 7:
-          tickets = await value.tickets
-              .where()
-              .filter()
-              .statusContains('Closed')
-              .sortByDateupdateDesc()
-              .findAll();
+          tickets = await value.tickets.where().filter().statusContains('Closed').sortByDateupdateDesc().findAll();
           break;
         case 8:
-          tickets = await value.tickets
-              .where()
-              .filter()
-              .isDeletedEqualTo(1)
-              .sortByIsDeleteDateDesc()
-              .findAll();
+          tickets = await value.tickets.where().filter().isDeletedEqualTo(1).sortByIsDeleteDateDesc().findAll();
           break;
       }
     });
@@ -191,11 +132,7 @@ class IsarService<T> {
 
   Future<Ticketdetail> getTicketDetail(int idTicket) async {
     return await openDB().then((isar) async {
-      var result = await isar.ticketdetails
-          .where()
-          .filter()
-          .idEqualTo(idTicket)
-          .findFirst();
+      var result = await isar.ticketdetails.where().filter().idEqualTo(idTicket).findFirst();
       if (result != null) {
         return result;
       } else {
@@ -206,11 +143,7 @@ class IsarService<T> {
 
   Future nofitiCloseChat(String idChats) async {
     await openDB().then((value) async {
-      var data = await value.chatMessages
-          .where()
-          .filter()
-          .id_keyContains(idChats)
-          .findFirst();
+      var data = await value.chatMessages.where().filter().id_keyContains(idChats).findFirst();
       if (data != null) {
         data.flag = 1;
         value.writeTxnSync(() {
@@ -313,8 +246,7 @@ class IsarService<T> {
 
   Future<Data> getDataById(String idSearch) async {
     return await openDB().then((value) async {
-      var result =
-          await value.datas.where().filter().idKeyEqualTo(idSearch).findFirst();
+      var result = await value.datas.where().filter().idKeyEqualTo(idSearch).findFirst();
       if (result != null) {
         return result;
       }
@@ -325,8 +257,7 @@ class IsarService<T> {
   Future<ChatContact> getContactById(String idSearch) async {
     return await openDB().then((value) async {
       var result = ChatContact();
-      var valueQuery =
-          await value.datas.where().filter().idKeyEqualTo(idSearch).findFirst();
+      var valueQuery = await value.datas.where().filter().idKeyEqualTo(idSearch).findFirst();
       if (valueQuery != null) {
         result = valueQuery.chatContact;
         return result;
@@ -365,11 +296,7 @@ class IsarService<T> {
 
   Future changeSeenChatMessage(String id) async {
     await IsarService().openDB().then((value) async {
-      var data = await value.chatMessages
-          .where()
-          .filter()
-          .id_keyEqualTo(id)
-          .findFirst();
+      var data = await value.chatMessages.where().filter().id_keyEqualTo(id).findFirst();
       if (data != null) {
         final newData = ChatMessage(
             assign_name: data.assign_name,
@@ -400,17 +327,10 @@ class IsarService<T> {
     });
   }
 
-  Future<List<BaseMessenger>> getDetailChat(
-      String id, List<ChatMessage> dataChat) async {
+  Future<List<BaseMessenger>> getDetailChat(String id, List<ChatMessage> dataChat) async {
     return await openDB().then((isar) async {
-      List<BaseMessenger> data = await isar.baseMessengers
-          .filter()
-          .idKeyEqualTo(id)
-          .or()
-          .keyIdContains(id)
-          .sortByDatecreateDesc()
-          .limit(100)
-          .findAll();
+      List<BaseMessenger> data =
+          await isar.baseMessengers.filter().idKeyEqualTo(id).or().keyIdContains(id).sortByDatecreateDesc().limit(100).findAll();
       if (dataChat.isNotEmpty) {
         for (var item in dataChat) {
           data.removeWhere((e) => e.datecreate == item.datecreate);
@@ -422,20 +342,13 @@ class IsarService<T> {
 
   Future<List<BaseMessenger>> getDetailChatAddNew(String id) async {
     return await openDB().then((isar) async {
-      List<BaseMessenger> data = await isar.baseMessengers
-          .filter()
-          .idKeyEqualTo(id)
-          .or()
-          .keyIdContains(id)
-          .sortByDatecreateDesc()
-          .limit(100)
-          .findAll();
+      List<BaseMessenger> data =
+          await isar.baseMessengers.filter().idKeyEqualTo(id).or().keyIdContains(id).sortByDatecreateDesc().limit(100).findAll();
       return data;
     });
   }
 
-  Future<List<BaseMessenger>> getDetailChatLoadMore(
-      String id, int offset) async {
+  Future<List<BaseMessenger>> getDetailChatLoadMore(String id, int offset) async {
     return await openDB().then((isar) async {
       List<BaseMessenger> data = await isar.baseMessengers
           .where()
@@ -456,9 +369,7 @@ class IsarService<T> {
     var dataChat = isar.chatMessages;
     // isar.chatMessages.where().deleteAll();
     isar.writeTxn(() async {
-      int timeInput = DateTime.now()
-          .subtract(const Duration(days: 30))
-          .millisecondsSinceEpoch;
+      int timeInput = DateTime.now().subtract(const Duration(days: 30)).millisecondsSinceEpoch;
       int newTime = (timeInput / 1000).floor(); //convert short time
       dataChat.where().filter().datecreateLessThan(newTime).deleteAll();
     });
@@ -471,18 +382,9 @@ class IsarService<T> {
 
     // isar.chatMessages.where().deleteAll();
     isar.writeTxn(() async {
-      int timeInput = DateTime.now()
-          .subtract(const Duration(days: 30))
-          .millisecondsSinceEpoch;
+      int timeInput = DateTime.now().subtract(const Duration(days: 30)).millisecondsSinceEpoch;
       int newTime = (timeInput / 1000).floor(); //convert short time
-      return dataChat
-          .where()
-          .filter()
-          .flagEqualTo(1)
-          .and()
-          .groupidEqualTo(2)
-          .datecreateLessThan(newTime)
-          .deleteAll();
+      return dataChat.where().filter().flagEqualTo(1).and().groupidEqualTo(2).datecreateLessThan(newTime).deleteAll();
     });
     // return dataChat.where().sortByDatecreateDesc().findAll();
   }
@@ -518,55 +420,30 @@ class IsarService<T> {
   Future<List<ChatMessage>> getAllChatFromsInbox(String condition) async {
     return await openDB().then((isar) {
       var data = isar.chatMessages;
-      return data
-          .filter()
-          .typeContains(condition)
-          .and()
-          .flagEqualTo(0)
-          .and()
-          .groupidEqualTo(2)
-          .sortByDatecreateDesc()
-          .findAll();
+      return data.filter().typeContains(condition).and().flagEqualTo(0).and().groupidEqualTo(2).sortByDatecreateDesc().findAll();
     });
   }
 
   Future<List<ChatMessage>> getAllChatFromType(String condition) async {
     return await openDB().then((isar) {
       var data = isar.chatMessages;
-      return data
-          .filter()
-          .typeContains(condition)
-          .and()
-          .flagEqualTo(0)
-          .and()
-          .groupidEqualTo(2)
-          .sortByDatecreateDesc()
-          .findAll();
+      return data.filter().typeContains(condition).and().flagEqualTo(0).and().groupidEqualTo(2).sortByDatecreateDesc().findAll();
     });
   }
 
   Future<List<ChatMessage>> getAllChatFromChannel() async {
     return await openDB().then((isar) {
       var data = isar.chatMessages;
-      return data
-          .filter()
-          .channelContains("chat")
-          .sortByDatecreateDesc()
-          .findAll();
+      return data.filter().channelContains("chat").sortByDatecreateDesc().findAll();
     });
   }
 
   Future<List<ChatMessage>> getChatFlag() async {
     return await openDB().then((isar) {
-      var data = isar.chatMessages;
-      return data
-          .where()
-          .filter()
-          .flagEqualTo(1)
-          .and()
-          .groupidEqualTo(2)
-          .sortByDatecreateDesc()
-          .findAll();
+      int timeInput = DateTime.now().subtract(const Duration(days: 30)).millisecondsSinceEpoch;
+      int newTime = (timeInput / 1000).floor();
+      isar.chatMessages.where().filter().flagEqualTo(1).and().groupidEqualTo(2).datecreateLessThan(newTime).deleteAll();
+      return isar.chatMessages.where().filter().flagEqualTo(1).and().groupidEqualTo(2).sortByDatecreateDesc().findAll();
     });
   }
 
@@ -580,8 +457,7 @@ class IsarService<T> {
     print(data.toString());
     final isar = await openDB();
     isar.writeTxn(() async {
-      if (T is List<ChatMessage>)
-        await isar.chatMessages.putAll(data as List<ChatMessage>);
+      if (T is List<ChatMessage>) await isar.chatMessages.putAll(data as List<ChatMessage>);
       isar.chatMessages.where().deleteAll();
 
       if (T is List<Tags>) {

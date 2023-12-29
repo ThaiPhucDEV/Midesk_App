@@ -7,14 +7,14 @@ class Datas1 extends Equatable {
   final List<Datas2> data;
   final int total;
   final int to;
-
+  List<Datas2> get dataLinks=> data;
   Datas1({required this.data, this.to = 0, this.total = 0});
 
   const Datas1.empty({this.data = const [], this.to = 0, this.total = 0});
 
   factory Datas1.fromJson(Map<String, dynamic> json) {
     return Datas1(
-        data: json['data'] != null ? (json['data'] as List).map((e) => Datas2.fromJson(e)).toList() : [],
+        data: json['data'] !=null||json['data'] is! List<dynamic> ?(json['data'] as List).map((e) => Datas2.fromJson(e)).toList() : const [],
         to: json['to'] ?? json['total'],
         total: json['total']);
   }
@@ -25,6 +25,18 @@ class Datas1 extends Equatable {
   @override
   // TODO: implement props
   List<Object?> get props => [data, total, to];
+
+  Datas1 copyWith({
+    List<Datas2>? data,
+    int? total,
+    int? to,
+  }) {
+    return Datas1(
+      data: data ?? this.data,
+      total: total ?? this.total,
+      to: to ?? this.to,
+    );
+  }
 }
 
 class GetTicketCreator {
@@ -134,7 +146,7 @@ class Datas2 {
         isDeleted: json['is_delete'] ?? 0,
         title: json['title'] ?? "",
         priority: json['priority'] ?? 0,
-        requesterInfo: json['requester_info'] != null ? RequesterInfo.fromJson(json['requester_info']) : RequesterInfo.empty(),
+        requesterInfo: json['requester_info'] !=null || json['requester_info'] !=[]  ? RequesterInfo.fromJson(json['requester_info']) : RequesterInfo.empty(),
         status: json['status'] ?? "",
         assignAgent: json['assign_agent'] ?? 0,
         channel: json['channel'] ?? "",

@@ -1,6 +1,7 @@
 // ignore_for_file: unused_catch_clause
 
 import 'dart:async';
+import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/network/api_provider/contacts_api.dart';
 import 'package:midesk/network/app_exception.dart';
@@ -157,10 +158,10 @@ class ContactsRepo {
   }
 
   Future updatePhoneEmail(String? phone, String? email, int id, int? indexEmail,
-      int? indexPhone, int? idTag, int? idAssign) {
+      int? indexPhone, int? idTag, int? idAssign) async{
     print('id of Tag $idTag');
     try {
-      return api.updatePhoneEmail(
+      return await api.updatePhoneEmail(
           phone, email, id, indexEmail, indexPhone, idTag, idAssign);
     } on TimeOutException {
       return Future.error(AppString.textInternetFail);
@@ -171,7 +172,8 @@ class ContactsRepo {
     } on ManyRequestException {
       return Future.error('Many requester to server');
     } on ExistsException {
-      return Future.error('Many requester to server');
+
+      return Future.error('duplicate');
     } on SyntaxRequestException {
       return Future.error(
           'Character length error! Characters must be more than 6');
@@ -188,7 +190,7 @@ class ContactsRepo {
     } on ManyRequestException {
       return Future.error('Many requester to server');
     } on ExistsException {
-      return Future.error(AppString.existsData('Phone'));
+      return Future.error('Data already exists!');
     } on SyntaxRequestException {
       return Future.error(
           'Character length error! Characters must be more than 6');

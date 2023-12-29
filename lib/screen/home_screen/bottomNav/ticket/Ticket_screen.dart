@@ -7,6 +7,7 @@ import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -56,6 +57,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   int deleteTicketPrefe = -1;
   String ticketIdPrefe = "-1";
   bool showPin = false;
+  bool isAlert = false;
+  late TabController tabbarController;
 
   String getStringListPicker(String data) {
     switch (data) {
@@ -70,8 +73,6 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     }
   }
 
-  late TabController tabbarController;
-
   @override
   void initState() {
     super.initState();
@@ -83,7 +84,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     _cubit.initData(id);
     _cubit.hideTime(false);
     _cubit.initSocket();
-    _cubit.addTicketMergesAndReset(isClearMerges: true);
+    _cubit.addItemMergesAndClear(isClearMerges: true);
     titleTicketPrefe = PreferenceUtils.getString('titleTicketPin') ?? "";
     ticketIdPrefe = PreferenceUtils.getString('ticketId') ?? "";
     deleteTicketPrefe = PreferenceUtils.getInt('deleteTicket') ?? -1;
@@ -98,10 +99,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   @override
   void didChangeDependencies() {
     // TODO: implement didChangeDependencies
-
     showPin = PreferenceUtils.getBool('showPin') ?? false;
     print('okk');
-
     super.didChangeDependencies();
   }
 
@@ -192,10 +191,10 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
             if (state.status == StateStatus.notifiSocket) {
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                   duration: const Duration(seconds: 2),
-                  width: 250.0,
+                  width: MediaQuery.of(context).size.width - 140,
                   elevation: 0,
                   shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20.0))),
-                  backgroundColor: kThemeApp.withOpacity(0.8),
+                  backgroundColor: kThemeApp,
                   content: Align(
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                     const SizedBox(width: 22.0, height: 22.0, child: CircularProgressIndicator(color: Colors.blue)),
@@ -353,7 +352,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
           resetFilter();
           _cubit.hideTime(false);
           BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
-              refresh: true,
+              refresh: false,
               filters: filters,
               time: _valueTime,
               userMap: locator.get<UserLocator>().getUser(),
@@ -363,17 +362,18 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
               departmentId: (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
               priority: _valuepriority,
               requesterId: idRequesterSelected);
-          _cubit.addTicketMergesAndReset(isClearMerges: true);
+          _cubit.addItemMergesAndClear(isClearMerges: true);
           setState(() {
             selectedItem = {};
           });
         },
         child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
           Container(
-              width: 60,
+              width: 70,
               height: 38,
               padding: const EdgeInsets.symmetric(horizontal: 4),
-              decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.all(Radius.circular(8))),
+              decoration:
+                  BoxDecoration(color: isSelected ? kThemeApp.withOpacity(0.5) : Colors.white, borderRadius: BorderRadius.all(Radius.circular(8))),
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 (pathSvg != null)
                     ? SvgPicture.asset(
@@ -396,8 +396,11 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
             child: Text(nameCount,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                    color: (isSelected) ? Colors.black : kThemeApp,
-                    fontWeight: (isSelected) ? FontWeight.bold : FontWeight.normal,
+                    decoration: (isSelected) ? TextDecoration.underline : TextDecoration.none,
+
+                    // color: (isSelected) ? Colors.black : kThemeApp,
+                    color: kThemeApp,
+                    // fontWeight: (isSelected) ? FontWeight.bold : FontWeight.normal,
                     fontSize: (isSelected) ? 11 : 9)),
           )
         ]));
@@ -568,12 +571,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                         },
                         child: Padding(
                           padding: state.showPin == true || showPin == true ? const EdgeInsets.all(0.0) : const EdgeInsets.only(right: 14.0),
-                          child: Row(children: [
-                            Text(state.ticketMerges.length.toString()),
-                            const Icon(Icons.more_vert, size: 14
-                                // ),
-                                )
-                          ]),
+                          child: Row(children: [Text(state.ticketMerges.length.toString()), const Icon(Icons.more_vert, size: 14.0)]),
                         )),
                   if (state.showPin == true || showPin == true)
 
@@ -695,7 +693,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                 child: state.tickets.isNotEmpty
                                     ? ListView.builder(
                                         // physics: BouncingScrollPhysics(),
-                                        padding: const EdgeInsets.only(top: 10.0),
+
                                         controller: widget.scrollController,
                                         itemBuilder: (context, index) {
                                           selectedItem[index] = selectedItem[index] ?? false;
@@ -720,7 +718,6 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                   ));
                                             }
                                           }
-
                                           var item = state.tickets[index];
                                           return Dismissible(
                                               direction: DismissDirection.endToStart,
@@ -772,78 +769,87 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                 return confirmed;
                                               },
                                               background: Container(
-                                                decoration: const BoxDecoration(
-                                                  borderRadius: BorderRadius.all(Radius.circular(12.0)),
-                                                  color: Color.fromARGB(255, 145, 145, 145),
-                                                ),
-                                                child: const Align(
-                                                  alignment: Alignment.centerRight,
-                                                  child: Padding(
-                                                    padding: EdgeInsets.all(16.0),
-                                                    child: RotationTransition(
-                                                      turns: AlwaysStoppedAnimation(45 / 360),
-                                                      child: Icon(Icons.push_pin, color: Colors.white, size: 26.0),
-                                                    ),
+                                                  decoration: const BoxDecoration(
+                                                    borderRadius: BorderRadius.all(Radius.circular(12.0)),
+                                                    color: Color.fromARGB(255, 145, 145, 145),
                                                   ),
-                                                ),
-                                              ),
-                                              child: ItemTicket(
-                                                isDeleted: item.isDeleted,
-                                                indexx: index,
-                                                ticket: item.title,
-                                                hasView: item.firstNotify.hasView,
-                                                channel: item.channel,
-                                                status: item.status,
-                                                fullnameAssign: item.getTicketsAssign.fullname,
-                                                fullnameContact: item.requesterInfo.fullname,
-                                                type: item.type,
-                                                priority: item.priority,
-                                                title: item.title,
-                                                id: item.id,
-                                                ticketId: item.ticketId,
-                                                content: item.getTicketsComment.content,
-                                                contentSystem: item.getTicketsComment.contentSystem,
-                                                datecreate: item.datecreate,
-                                                isSelectedData: isSelectedData ?? false,
-                                                longPress: () {
-                                                  _cubit.addTicketMergesAndReset(item: item);
-                                                  if (!state.ticketMerges.contains(item)) {
-                                                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular((12.0))),
-                                                        margin: const EdgeInsets.all(30),
-                                                        behavior: SnackBarBehavior.floating,
-                                                        backgroundColor: Colors.amberAccent,
-                                                        content: Row(mainAxisSize: MainAxisSize.min, children: [
-                                                          Image.asset(
-                                                            'assets/images/merge.png',
-                                                            width: 14.0,
-                                                            height: 14.0,
-                                                          ),
-                                                          Padding(
-                                                              padding: EdgeInsets.only(left: 14.0),
-                                                              child: Text(translation(context).chooseTicket, style: TextStyle(color: Colors.black)))
-                                                        ])));
-                                                  }
-                                                  setState(() {
-                                                    selectedItem[index] = !isSelectedData!;
-                                                    isSelectItem = selectedItem.containsValue(true);
-                                                  });
-                                                  // _cubit.addMerges(item);
-                                                },
-                                                onTap: () {
-                                                  if (isSelectItem) {
-                                                    _cubit.addTicketMergesAndReset(item: item);
+                                                  child: const Align(
+                                                      alignment: Alignment.centerRight,
+                                                      child: Padding(
+                                                          padding: EdgeInsets.all(16.0),
+                                                          child: RotationTransition(
+                                                              turns: AlwaysStoppedAnimation(45 / 360),
+                                                              child: Icon(Icons.push_pin, color: Colors.white, size: 26.0))))),
+                                              child: Container(
+                                                color: kF4F4F4,
+                                                padding: const EdgeInsets.only(top: 0),
+                                                child: ItemTicket(
+                                                  isDeleted: item.isDeleted,
+                                                  indexx: index,
+                                                  ticket: item.title,
+                                                  hasView: item.firstNotify.hasView,
+                                                  channel: item.channel,
+                                                  status: item.status,
+                                                  fullnameAssign: item.getTicketsAssign.fullname,
+                                                  fullnameContact: item.requesterInfo.fullname,
+                                                  type: item.type,
+                                                  priority: item.priority,
+                                                  title: item.title,
+                                                  id: item.id,
+                                                  ticketId: item.ticketId,
+                                                  content: item.getTicketsComment.content,
+                                                  contentSystem: item.getTicketsComment.contentSystem,
+                                                  datecreate: item.datecreate,
+                                                  isSelectedData: isSelectedData ?? false,
+                                                  longPress: () {
+                                                    if (isSelectItem == false) {
+                                                      setState(() => isAlert = false);
+                                                    }
+                                                    _cubit.addItemMergesAndClear(item: item);
+                                                    if (!state.ticketMerges.contains(item)) {
+                                                      _cubit.onActionMerge();
+                                                      if (!isAlert) {
+                                                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular((12.0))),
+                                                            margin: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
+                                                            behavior: SnackBarBehavior.floating,
+                                                            backgroundColor: Colors.amberAccent,
+                                                            content: Row(mainAxisSize: MainAxisSize.min, children: [
+                                                              Image.asset('assets/images/merge.png', width: 14.0, height: 14.0),
+                                                              Padding(
+                                                                  padding: const EdgeInsets.only(left: 14.0),
+                                                                  child: Text(translation(context).chooseTicket,
+                                                                      style: const TextStyle(color: Colors.black)))
+                                                            ])));
+                                                      }
+                                                      setState(() {
+                                                        isAlert = true;
+                                                      });
+                                                    }
                                                     setState(() {
                                                       selectedItem[index] = !isSelectedData!;
                                                       isSelectItem = selectedItem.containsValue(true);
                                                     });
-                                                    _cubit.onActionMerge();
-                                                  } else {
-                                                    // Open Detail Page
-                                                    Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                                                        arguments: ArgDetailTicket(index: index, id: item.id, isDeleted: item.isDeleted));
-                                                  }
-                                                },
+                                                    // _cubit.addMerges(item);
+                                                  },
+                                                  onTap: () {
+                                                    if (isSelectItem) {
+                                                      _cubit.addItemMergesAndClear(item: item);
+                                                      setState(() {
+                                                        selectedItem[index] = !isSelectedData!;
+                                                        isSelectItem = selectedItem.containsValue(true);
+                                                      });
+                                                      _cubit.onActionMerge();
+                                                    } else {
+                                                      setState(() {
+                                                        isAlert = false;
+                                                      });
+                                                      // Open Detail Page
+                                                      Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
+                                                          arguments: ArgDetailTicket(index: index, id: item.id, isDeleted: item.isDeleted));
+                                                    }
+                                                  },
+                                                ),
                                               ));
                                         },
                                         shrinkWrap: true,
@@ -873,23 +879,25 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   Widget buildDialogMergeDelete() {
     return BlocBuilder<TicketsCubit, TicketsState>(
       builder: (context, state) {
-        _cubit.changeItemMerge(data: state.listMerges.first);
+        Future.delayed(const Duration(seconds: 1), () {
+          _cubit.changeItemMerge(data: state.listMerges.first);
+        });
         return Column(mainAxisSize: MainAxisSize.min, children: [
-          const Padding(
-            padding: EdgeInsets.only(top: 20.0),
-            child: Text('Please select an option', style: TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold)),
+          Padding(
+            padding: const EdgeInsets.only(top: 20.0),
+            child: Text(translation(context).pleaseSelectAnOption, style: const TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold)),
           ),
           const SizedBox(height: 10.0),
           TextButton(
             style: ButtonStyle(
                 shape: MaterialStateProperty.all<RoundedRectangleBorder>(
                     RoundedRectangleBorder(borderRadius: BorderRadius.circular(6.0), side: const BorderSide(color: k9E9E9E)))),
-            child: const Text('Merge'),
+            child: Text(translation(context).mergeTicket),
             onPressed: () {
               // _cubit.onActionMerge().then((value) {
               //
               // });
-              if (state.lengthMerge) {
+              if (state.ticketMerges.length >= 2) {
                 Navigator.of(context).pop();
                 showDialog(
                   context: context,
@@ -900,7 +908,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                             child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 20.0),
                                 margin: const EdgeInsets.symmetric(horizontal: 20.0),
-                                decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(15.0)), color: kWhiteColor),
+                                decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(12.0)), color: kWhiteColor),
                                 child: Card(
                                     elevation: 0,
                                     // style: const TextStyle(color: kBlackColor),
@@ -925,8 +933,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                     ),
                                                   ),
                                                   Expanded(
-                                                    child: Text('List Merge',
-                                                        style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 20.0), textAlign: TextAlign.center),
+                                                    child: Text(translation(context).mergeTicket,
+                                                        style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 18.0), textAlign: TextAlign.center),
                                                   ),
                                                   Expanded(
                                                     child: Container(
@@ -945,7 +953,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                                         TextButton(
                                                                           onPressed: () async {
                                                                             await _cubit.onMergeTicket();
-                                                                            _cubit.addTicketMergesAndReset(isClearMerges: true);
+                                                                            _cubit.addItemMergesAndClear(isClearMerges: true);
                                                                             if (context.mounted) {
                                                                               Navigator.of(context).pop();
                                                                               Navigator.of(context).pop();
@@ -976,7 +984,12 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                                 },
                                                               );
                                                             },
-                                                            child: const Text("MERGE"))),
+                                                            child: Text(translation(context).merge,
+                                                                style: const TextStyle(
+                                                                  fontSize: 16.0,
+                                                                  decoration: TextDecoration.underline,
+                                                                  color: kBlueColor,
+                                                                )).animate(effects: [FadeEffect(duration: 500.milliseconds)]))),
                                                   )
                                                 ],
                                               ),
@@ -984,11 +997,12 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                             Align(
                                               alignment: Alignment.centerLeft,
                                               child: state.itemSelected == const Datas2.empty()
-                                                  ? const Padding(
-                                                      padding: EdgeInsets.symmetric(vertical: 4.0),
-                                                      child: Text('\t\t*Chọn phiếu chính', style: TextStyle(color: kredAccent)),
+                                                  ? Padding(
+                                                      padding: const EdgeInsets.symmetric(vertical: 4.0),
+                                                      child: Text('\t\t*${translation(context).alertSelectMainTicket}',
+                                                          style: TextStyle(color: kredAccent)),
                                                     )
-                                                  : const Text("Phiếu chính :", style: TextStyle(fontWeight: FontWeight.w500)),
+                                                  : Text("${translation(context).mainTicket} :", style: TextStyle(fontWeight: FontWeight.w500)),
                                             ),
                                             if (state.itemSelected != const Datas2.empty())
                                               Container(
@@ -1040,11 +1054,11 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
           //   child: const Text('Delete'),
           //   onPressed: () {},
           // ),
-          ((state.lengthMerge == false))
+          ((state.ticketMerges.length < 2))
               ? Container(
                   padding: const EdgeInsets.only(top: 10.0),
                   alignment: Alignment.bottomLeft,
-                  child: Text('\t\t\t${translation(context).requiredTwoMerge}',
+                  child: Text('\t\t\t*${translation(context).requiredTwoMerge}',
                       style: TextStyleCustom.dynamicBoldTextStyle(fontWeight: FontWeight.w500, textColor: kredAccent)),
                 )
               : const SizedBox(),

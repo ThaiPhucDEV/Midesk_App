@@ -15,6 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../network/rest_api.dart';
 import '../../service/service_location.dart';
 import '../../theme/image.dart';
+import '../../utils/app_env.dart';
 import '../../utils/app_string.dart';
 
 class LoginForm extends StatefulWidget {
@@ -54,8 +55,10 @@ class LoginFormState extends State<LoginForm> {
   }
 
   initDomain() async {
+    String domain=
+    AppEnvironment().getApiURL();
     locator<DioHttpProvider>().setBaseUrl("https://api-dev2021.midesk.vn/api/");
-    await PreferenceUtils.setString('customDomain', "https://api-dev2021.midesk.vn/api/");
+    await PreferenceUtils.setString('customDomain', domain);
   }
 
   void _handleRemeberme(bool value) {

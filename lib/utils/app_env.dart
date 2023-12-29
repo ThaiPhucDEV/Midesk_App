@@ -21,35 +21,31 @@ class AppEnvironment {
     // }
     if (kDebugMode) {
       return url_dev;
+    } else if (kReleaseMode) {
+      return url;
     }
-    if (kReleaseMode) {
-      return url_dev;
-    }
-    // else if (kReleaseMode) {
     return PreferenceUtils.domain;
-    //   return url_dev;
-    // }
-    // }
   }
 
   String getSocketURL(String type) {
     if (kReleaseMode) {
+      if (type.contains('chat')) {
+        return url_chat_base_prd;
+      } else {
+        return url_view_base_prd;
+      }
+    } else if (kDebugMode) {
       if (type.contains('chat')) {
         return url_chat_base;
       } else {
         return url_view_base;
       }
     } else {
-      if (type.contains('chat')) {
-        return url_chat_base;
-      } else {
-        return url_view_base;
-      }
+      return '';
     }
   }
 
-  Future<Map<String, String>> parseStringToMap(
-      {String assetsFileName = '.env'}) async {
+  Future<Map<String, String>> parseStringToMap({String assetsFileName = '.env'}) async {
     final lines = await rootBundle.loadString(assetsFileName);
     Map<String, String> environment = {};
     for (String line in lines.split('\n')) {

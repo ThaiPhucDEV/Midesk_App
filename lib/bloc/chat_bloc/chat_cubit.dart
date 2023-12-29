@@ -402,7 +402,6 @@ class ChatCubit extends Cubit<ChatState> {
         });
       });
     } else if (state.firstSolved == true) {
-      IsarService().checkTime();
       handleLogicSovled(page, index);
     }
   }

@@ -1883,7 +1883,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
             alignment: AlignmentDirectional.center,
             itemPadding: EdgeInsets.zero,
             hint: state.macros.isEmpty
-                ? Container(child: const CircularProgressIndicator(), width: 18.0, height: 18.0)
+                ? const SizedBox(child: CircularProgressIndicator(color:Colors.blue), width: 18.0, height: 18.0)
                 : Text(translation(context).macros,
                     style: const TextStyle(fontSize: 14, color: Colors.grey),
                     overflow: TextOverflow.ellipsis),

@@ -199,6 +199,7 @@ class TicketRepository {
     }
     return [NestedMenuItem.empty()];
   }
+
   //search Requester
 
   //new Ticket - get requester
@@ -287,8 +288,12 @@ class TicketRepository {
   Future<Datas1> getTicketContact(int id) async {
     try {
       var rs = await api.getTicketContact(id);
-      var tickets = Datas1.fromJson(rs['data']);
-      return tickets;
+      if (rs['data']['data'] == []) {
+        return const Datas1.empty();
+      } else {
+        var tickets = Datas1.fromJson(rs['data']);
+        return tickets;
+      }
     } on TimeOutException catch (e) {
       return Future.error(e.message);
     } on PageNotFoundException {
@@ -297,6 +302,9 @@ class TicketRepository {
       return Future.error('Many requester to Server');
     } on BadRequestException {
       return Future.error("Bad Request");
+    } catch (e) {
+      print('BUg getTicketContact $e');
+      return Future.error(e);
     }
   }
 
@@ -720,7 +728,7 @@ class TicketRepository {
     } on TimeOutException {
       return Future.error(AppString.textInternetFail);
     } on BadRequestException {
-      return Future.error('Data already exists!');
+      return Future.error('You can not merge the child type ticket');
     } on ManyRequestException {
       return Future.error('Many requester to server');
     } on PageNotFoundException {
@@ -728,6 +736,8 @@ class TicketRepository {
     } on SyntaxRequestException {
       return Future.error('Phone number can\'t contain characters! ');
     } on ErrorServer {
+      return Future.error('You can not merge the child type ticket');
+    }on ErrorServer2 {
       return Future.error('You can not merge the child type ticket');
     }
   }

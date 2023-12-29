@@ -10,6 +10,7 @@ import 'package:midesk/theme/image.dart';
 import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/date_common.dart';
 import '../../../../../utils/datemonth_language.dart';
+import '../../../utils/funtion_common.dart';
 
 class ChatCard extends StatelessWidget {
   ChatCard({
@@ -144,10 +145,7 @@ class ChatCard extends StatelessWidget {
                             child: Container(
                                 width: 20,
                                 height: 15,
-                                decoration: const BoxDecoration(
-                                    color: Colors.redAccent,
-                                    borderRadius: BorderRadius.all(
-                                        Radius.circular(12.0))),
+                                decoration:   FunctionCommon.boxDecoration(color: Colors.redAccent),
                                 child: Align(
                                     child: Text(translation(context).news,
                                         // chats.countNew
@@ -162,7 +160,7 @@ class ChatCard extends StatelessWidget {
                 Expanded(
                     flex: 2,
                     child: SizedBox(
-                        height: MediaQuery.of(context).size.height * 0.025,
+                        height: MediaQuery.of(context).size.height * 0.016,
                         child: chats.tags.isNotEmpty
                             ? ListView(
                                 physics: const BouncingScrollPhysics(),
