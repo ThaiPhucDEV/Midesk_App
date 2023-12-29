@@ -49,6 +49,7 @@ class TicketScreen extends StatefulWidget {
 class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixin {
   final authorize = Authorize();
   late TicketsCubit _cubit;
+
   // var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   var authPermission = Authorize();
   List<String> listTimePicker = ["Today", "1 week", "1 month"];
@@ -98,10 +99,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   @override
   void didChangeDependencies() {
     // TODO: implement didChangeDependencies
-
     showPin = PreferenceUtils.getBool('showPin') ?? false;
     print('okk');
-
     super.didChangeDependencies();
   }
 
@@ -694,7 +693,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                 child: state.tickets.isNotEmpty
                                     ? ListView.builder(
                                         // physics: BouncingScrollPhysics(),
-                                        padding: const EdgeInsets.only(top: 0.0),
+
                                         controller: widget.scrollController,
                                         itemBuilder: (context, index) {
                                           selectedItem[index] = selectedItem[index] ?? false;
@@ -719,7 +718,6 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                   ));
                                             }
                                           }
-
                                           var item = state.tickets[index];
                                           return Dismissible(
                                               direction: DismissDirection.endToStart,
@@ -783,6 +781,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                               turns: AlwaysStoppedAnimation(45 / 360),
                                                               child: Icon(Icons.push_pin, color: Colors.white, size: 26.0))))),
                                               child: Container(
+                                                color: kF4F4F4,
+                                                padding: const EdgeInsets.only(top: 0),
                                                 child: ItemTicket(
                                                   isDeleted: item.isDeleted,
                                                   indexx: index,

@@ -65,26 +65,15 @@ class MifoneService implements MiFoneHelperListener {
       required String token}) async {
     bool _pushHeader = false;
     try {
-      final Map<String, String> _wsExtraHeaders = {
-        'Origin': 'https://$sipProxy',
-        'Host': '$sipProxy:$port'
-      };
+      final Map<String, String> _wsExtraHeaders = {'Origin': 'https://$sipProxy', 'Host': '$sipProxy:$port'};
       UaSettings settings = UaSettings();
       settings.webSocketUrl = "wss://$sipProxy:$port/wss";
       settings.webSocketSettings.extraHeaders = _wsExtraHeaders;
       if (isPush != _pushHeader) {
         if (platform.contains('android')) {
-          settings.registerParams.extraContactUriParams = <String, String>{
-            'pn-provider': 'fcm',
-            'pn-param': appId,
-            'pn-prid': token
-          };
+          settings.registerParams.extraContactUriParams = <String, String>{'pn-provider': 'fcm', 'pn-param': appId, 'pn-prid': token};
         } else {
-          settings.registerParams.extraContactUriParams = <String, String>{
-            'pn-provider': 'apns',
-            'pn-param': appId,
-            'pn-prid': token
-          };
+          settings.registerParams.extraContactUriParams = <String, String>{'pn-provider': 'apns', 'pn-param': appId, 'pn-prid': token};
         }
       }
       settings.dtmfMode = DtmfMode.RFC2833;
@@ -112,51 +101,35 @@ class MifoneService implements MiFoneHelperListener {
   }
 
   Future<bool> makeCall({required String phone, bool voiceonly = false}) async {
-    final mediaConstraints = <String, dynamic>{'audio': true, 'video': false};
-
     MediaStream mediaStream;
 
-    if (!voiceonly) {
-      mediaStream =
-          await navigator.mediaDevices.getDisplayMedia(mediaConstraints);
-      mediaConstraints['earlyMedia'] = true;
-      mediaConstraints['video'] = false;
-      MediaStream userStream =
-          await navigator.mediaDevices.getUserMedia(mediaConstraints);
-      mediaStream.addTrack(userStream.getAudioTracks()[0], addToNative: true);
-    } else {
-      mediaConstraints['earlyMedia'] = true;
-      mediaConstraints['video'] = !voiceonly;
-      mediaStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
-    }
+    final mediaConstraints = <String, dynamic>{'audio': true};
 
-    helper!.call(phone, voiceonly: voiceonly, mediaStream: mediaStream);
+    mediaStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
+    mediaStream.getAudioTracks().forEach((element) {
+      element.enableSpeakerphone(false);
+    });
+    helper?.call(phone, voiceonly: voiceonly);
 
     return true;
   }
 
   void handleAccept() async {
     bool remoteHasVideo = sCall.remote_has_video;
-    final mediaConstraints = <String, dynamic>{
-      'audio': true,
-      'video': remoteHasVideo
-    };
+    final mediaConstraints = <String, dynamic>{'audio': true, 'video': remoteHasVideo};
     MediaStream mediaStream;
 
     if (remoteHasVideo) {
-      mediaStream =
-          await navigator.mediaDevices.getDisplayMedia(mediaConstraints);
+      mediaStream = await navigator.mediaDevices.getDisplayMedia(mediaConstraints);
       mediaConstraints['video'] = false;
-      MediaStream userStream =
-          await navigator.mediaDevices.getUserMedia(mediaConstraints);
+      MediaStream userStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
       mediaStream.addTrack(userStream.getAudioTracks()[0], addToNative: true);
     } else {
       mediaConstraints['video'] = remoteHasVideo;
       mediaStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
     }
 
-    sCall.answer(helper!.buildCallOptions(!remoteHasVideo),
-        mediaStream: mediaStream);
+    sCall.answer(helper!.buildCallOptions(!remoteHasVideo), mediaStream: mediaStream);
   }
 
   Future<void> unregister() async {
@@ -170,11 +143,8 @@ class MifoneService implements MiFoneHelperListener {
     MifoneService.instance.initial(call);
 
     if (state.state.toString() == 'CallStateEnum.CALL_INITIATION') {
-      Navigator.push(
-          locator<NavigationService>().navigatorKey.currentContext!,
-          MaterialPageRoute(
-              builder: (context) =>
-                  CallScreenWidget(helper, call, call.direction)));
+      Navigator.push(locator<NavigationService>().navigatorKey.currentContext!,
+          MaterialPageRoute(builder: (context) => CallScreenWidget(helper, call, call.direction)));
     }
   }
 
@@ -202,25 +172,18 @@ class MifoneService implements MiFoneHelperListener {
     bool isIncomingFlag = await channel.invokeMethod("check_flag_incoming");
     if (isIncomingFlag == true) {
       //handleAccept();
-      CallService().checkAndNavigationCallingPage(
-          context: locator<NavigationService>().navigatorKey.currentContext!,
-          sCall: call,
-          helper: helper!);
+      CallService().checkAndNavigationCallingPage(context: locator<NavigationService>().navigatorKey.currentContext!, sCall: call, helper: helper!);
     } else {
       if (state.state.toString() == 'CallStateEnum.CALL_INITIATION') {
-        Navigator.push(
-            locator<NavigationService>().navigatorKey.currentContext!,
-            MaterialPageRoute(
-                builder: (context) =>
-                    CallScreenWidget(helper, call, call.direction)));
+        Navigator.push(locator<NavigationService>().navigatorKey.currentContext!,
+            MaterialPageRoute(builder: (context) => CallScreenWidget(helper, call, call.direction)));
       }
     }
   }
 
   Future<bool> checkIncomingFlag() async {
     try {
-      final bool isIncomingFlag =
-          await channel.invokeMethod('check_flag_incoming');
+      final bool isIncomingFlag = await channel.invokeMethod('check_flag_incoming');
       return isIncomingFlag;
     } on PlatformException catch (e) {
       print('Error: ${e.message}');

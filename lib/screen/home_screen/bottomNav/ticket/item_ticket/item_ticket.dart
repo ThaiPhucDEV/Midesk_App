@@ -141,7 +141,7 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
           decoration: const BoxDecoration(
             color: kF4F4F4,
           ),
-          padding: const EdgeInsets.only(right: 18.0, left: 18.0, top: 12 / 2.0, bottom: 5.0),
+          padding: const EdgeInsets.only(right: 18.0, left: 18.0, top: 12 / 2.0, bottom: 3.0),
           child: Column(
             // mainAxisAlignment: MainAxisAlignment.start,
             children: [
