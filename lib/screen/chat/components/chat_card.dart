@@ -42,10 +42,7 @@ class ChatCard extends StatelessWidget {
                   SizedBox(
                     width: 50,
                     height: 50,
-                    child: PreviewCardImage(
-                        url: url,
-                        errorImage:
-                            const AssetImage('assets/images/userunknow.png')),
+                    child: PreviewCardImage(url: url, errorImage: const AssetImage('assets/images/userunknow.png')),
                   ),
                   Positioned(
                       right: 0,
@@ -58,50 +55,30 @@ class ChatCard extends StatelessWidget {
                                 color: Colors.white,
                                 shape: BoxShape.circle,
                               ),
-                              child: Padding(
-                                  padding: const EdgeInsets.all(2.0),
-                                  child: _icons(chats.channel)))))
+                              child: Padding(padding: const EdgeInsets.all(2.0), child: _icons(chats.channel)))))
                 ]),
                 Expanded(
                     flex: 2,
                     child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              chats.seen
-                                  ? Text(chats.name,
+                        padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          chats.seen
+                              ? Text(chats.name, style: TextStyle(fontSize: SizeExtension.textSize(12.5), fontWeight: FontWeight.w400))
+                              : Text(chats.name, style: TextStyle(fontSize: SizeExtension.textSize(12.5), fontWeight: FontWeight.bold)),
+                          const SizedBox(height: 8.0),
+                          Opacity(
+                              opacity: 0.64,
+                              child: Row(children: [
+                                Flexible(
+                                  child: Text(chats.message,
+                                      maxLines: 1,
                                       style: TextStyle(
-                                          fontSize:
-                                              SizeExtension.textSize(12.0),
-                                          fontWeight: FontWeight.w400))
-                                  : Text(chats.name,
-                                      style: TextStyle(
-                                          fontSize:
-                                              SizeExtension.textSize(12.0),
-                                          fontWeight: FontWeight.bold)),
-                              const SizedBox(height: 5),
-                              Opacity(
-                                  opacity: 0.64,
-                                  child: Row(children: [
-                                    Flexible(
-                                      child: Text(chats.message,
-                                          maxLines: 1,
-                                          style: TextStyle(
-                                              fontSize:
-                                                  SizeExtension.textSize(11.0),
-                                              fontWeight: chats.seen
-                                                  ? FontWeight.normal
-                                                  : FontWeight.bold),
-                                          overflow: TextOverflow.ellipsis),
-                                    ),
-                                    if (isPageReply == 1)
-                                      const SizedBox(
-                                          width: 15.0,
-                                          child: Icon(Icons.reply,
-                                              size: 16.0, color: Colors.green))
-                                  ]))
-                            ]))),
+                                          fontSize: SizeExtension.textSize(11.0), fontWeight: chats.seen ? FontWeight.normal : FontWeight.bold),
+                                      overflow: TextOverflow.ellipsis),
+                                ),
+                                // isPageReply   ////   if (isPageReply == 1) const SizedBox(width: 15.0, child: Icon(Icons.reply, size: 16.0, color: Colors.green))
+                              ]))
+                        ]))),
                 // Padding(
                 //     padding: const EdgeInsets.only(top: 12.0),
                 //     child: Container(
@@ -116,75 +93,66 @@ class ChatCard extends StatelessWidget {
                 //                 style: TextStyle(
                 //                     color: kWhiteColor, fontSize: 8))))),
                 Expanded(
-                    flex: 1,
-                    child: Column(children: <Widget>[
-                      Align(
-                          alignment: Alignment.centerRight,
-                          // ignore: avoid_unnecessary_containers
-                          child: Container(
-                              child: Opacity(
-                                  opacity: 1,
-                                  child: chats.seen
-                                      ? Text(
-                                          '${TranslateMinHours.numberMinHours} ${DateMonthLanguage.getTitle(TranslateMinHours.displayMinHours(chats.datecreate))}',
-                                          style: const TextStyle(
-                                              fontWeight: FontWeight.w400,
-                                              fontSize: 12.0,
-                                              color: Colors.grey),
-                                        )
-                                      // getDateMonthLanguage.getTitle(data))
-                                      : Text(
-                                          '${TranslateMinHours.numberMinHours} ${DateMonthLanguage.getTitle(TranslateMinHours.displayMinHours(chats.datecreate))}',
-                                          style: const TextStyle(
-                                              fontWeight: FontWeight.bold,
-                                              fontSize: 12.0),
-                                        )))),
-                      if (chats.countNew != 0)
-                        Padding(
-                            padding: const EdgeInsets.only(top: 12.0),
-                            child: Container(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: <Widget>[
+                  Align(
+                      alignment: Alignment.centerRight,
+                      // ignore: avoid_unnecessary_containers
+                      child: Container(
+                          child: Opacity(
+                              opacity: 1,
+                              child: chats.seen
+                                  ? Text(
+                                      '${TranslateMinHours.numberMinHours} ${DateMonthLanguage.getTitle(TranslateMinHours.displayMinHours(chats.datecreate))}',
+                                      style: const TextStyle(fontWeight: FontWeight.w400, fontSize: 12.0, color: Colors.grey),
+                                    )
+                                  // getDateMonthLanguage.getTitle(data))
+                                  : Text(
+                                      '${TranslateMinHours.numberMinHours} ${DateMonthLanguage.getTitle(TranslateMinHours.displayMinHours(chats.datecreate))}',
+                                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.0),
+                                    )))),
+                  if (chats.countNew != 0)
+                    Padding(
+                        padding: const EdgeInsets.only(top: 12.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            if (isPageReply == 1) const SizedBox(width: 15.0, child: Icon(Icons.reply, size: 16.0, color: Colors.green)),
+                            Container(
                                 width: 20,
                                 height: 15,
-                                decoration:   FunctionCommon.boxDecoration(color: Colors.redAccent),
+                                decoration: FunctionCommon.boxDecoration(color: Colors.redAccent),
                                 child: Align(
                                     child: Text(translation(context).news,
                                         // chats.countNew
                                         // .toString(), //chats.countNew.toString()
-                                        style: const TextStyle(
-                                            color: kWhiteColor,
-                                            fontSize: 8.0)))))
-                    ]))
+                                        style: const TextStyle(color: kWhiteColor, fontSize: 8.0)))),
+                          ],
+                        ))
+                ]))
               ]),
               Row(children: [
                 const Expanded(child: SizedBox()),
-                Expanded(
-                    flex: 2,
-                    child: SizedBox(
-                        height: MediaQuery.of(context).size.height * 0.016,
-                        child: chats.tags.isNotEmpty
-                            ? ListView(
-                                physics: const BouncingScrollPhysics(),
-                                shrinkWrap: true,
-                                scrollDirection: Axis.horizontal,
-                                children: chats.tags.map((e) {
-                                  return Container(
-                                      alignment: Alignment.center,
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 4.0, vertical: 2.0),
-                                      decoration: BoxDecoration(
-                                          color: e.color.HexToColor(),
-                                          borderRadius: const BorderRadius.all(
-                                              Radius.circular(4.0))),
-                                      margin: const EdgeInsets.only(right: 2.0),
-                                      child: FittedBox(
-                                          fit: BoxFit.contain,
-                                          child: Text(e.name,
-                                              style: const TextStyle(
-                                                  fontSize: 12.0,
-                                                  color: kWhiteColor))));
-                                }).toList())
-                            : null)),
-                const SizedBox(width: 10.0),
+                if (chats.tags.isNotEmpty)
+                  Expanded(
+                      flex: 2,
+                      child: SizedBox(
+                          height: MediaQuery.of(context).size.height * 0.016,
+                          child: ListView(
+                              padding: EdgeInsets.zero,
+                              physics: const BouncingScrollPhysics(),
+                              shrinkWrap: true,
+                              scrollDirection: Axis.horizontal,
+                              children: chats.tags.map((e) {
+                                return Container(
+                                    alignment: Alignment.center,
+                                    padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 2.0),
+                                    decoration:
+                                        BoxDecoration(color: e.color.HexToColor(), borderRadius: const BorderRadius.all(Radius.circular(4.0))),
+                                    margin: const EdgeInsets.only(right: 2.0),
+                                    child: FittedBox(
+                                        fit: BoxFit.contain, child: Text(e.name, style: const TextStyle(fontSize: 12.0, color: kWhiteColor))));
+                              }).toList()))),
+                const SizedBox(width: 18.0),
                 Expanded(
                     flex: 2,
                     child: Align(
@@ -199,47 +167,30 @@ class ChatCard extends StatelessWidget {
                                     maxLines: 2,
                                     // chats.assign_name.length >= 11 ? 2 : 1,
                                     overflow: TextOverflow.ellipsis,
-                                    text: TextSpan(
-                                        style:
-                                            DefaultTextStyle.of(context).style,
-                                        children: <TextSpan>[
-                                          if (chats.assign_name != '')
-                                            TextSpan(
-                                                text:
-                                                    '${translation(context).assignTo}: ',
-                                                style:
-                                                    TextStyle(fontSize: 11.0)),
-                                          chats.seen
-                                              ? TextSpan(
-                                                  text: chats.assign_name,
-                                                  style: const TextStyle(
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      fontSize: 10.0))
-                                              : TextSpan(
-                                                  text: chats.assign_name,
-                                                  style: const TextStyle(
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                      color: Colors.black,
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                      fontSize: 10.0))
-                                        ]))))))
+                                    text: TextSpan(style: DefaultTextStyle.of(context).style, children: <TextSpan>[
+                                      if (chats.assign_name != '')
+                                        TextSpan(text: '${translation(context).assignTo}: ', style: TextStyle(fontSize: 11.0)),
+                                      chats.seen
+                                          ? TextSpan(
+                                              text: chats.assign_name,
+                                              style: const TextStyle(overflow: TextOverflow.ellipsis, fontWeight: FontWeight.w500, fontSize: 10.0))
+                                          : TextSpan(
+                                              text: chats.assign_name,
+                                              style: const TextStyle(
+                                                  overflow: TextOverflow.ellipsis, color: Colors.black, fontWeight: FontWeight.bold, fontSize: 10.0))
+                                    ]))))))
               ]),
               Row(children: [
-                const Expanded(flex: 1, child: SizedBox()),
-                Expanded(flex: 5, child: Divider(color: Colors.grey[400]))
+                const Expanded(child: SizedBox()),
+                const Expanded(child: SizedBox()),
+                Expanded(flex: 9, child: Divider(color: Colors.grey[400]))
               ])
             ])));
   }
 
   Widget _icons(String? channel) {
     if (channel == "facebook") {
-      return const Icon(Icons.facebook,
-          color: Color.fromARGB(255, 4, 73, 129), size: 18.0);
+      return const Icon(Icons.facebook, color: Color.fromARGB(255, 4, 73, 129), size: 18.0);
     } else if (channel == "zalo") {
       return Image.asset(iconZalo);
     } else if (channel == "chat") {
@@ -247,8 +198,7 @@ class ChatCard extends StatelessWidget {
     } else if (channel == "youtube") {
       return SvgPicture.asset('assets/icon/youtube.svg');
     } else {
-      return const Icon(Icons.forum,
-          color: Color.fromARGB(255, 9, 128, 39), size: 18.0);
+      return const Icon(Icons.forum, color: Color.fromARGB(255, 9, 128, 39), size: 18.0);
     }
   }
 }
@@ -257,12 +207,10 @@ class ChatCard extends StatelessWidget {
 class NetworkImageHandlerViewer extends StatefulWidget {
   final String imageURL;
   bool errorFoundInImageLoad = false;
-  NetworkImageHandlerViewer({Key? key, required this.imageURL})
-      : super(key: key);
+  NetworkImageHandlerViewer({Key? key, required this.imageURL}) : super(key: key);
 
   @override
-  _NetworkImageHandlerViewerState createState() =>
-      _NetworkImageHandlerViewerState();
+  _NetworkImageHandlerViewerState createState() => _NetworkImageHandlerViewerState();
 }
 
 class PreviewCardImage extends StatelessWidget {
@@ -295,10 +243,7 @@ class PreviewCardImage extends StatelessWidget {
             decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(25),
                 color: Colors.white,
-                image: DecorationImage(
-                    image: errorImage ??
-                        const AssetImage('assets/images/userunknow.png'),
-                    fit: BoxFit.fill))));
+                image: DecorationImage(image: errorImage ?? const AssetImage('assets/images/userunknow.png'), fit: BoxFit.fill))));
   }
 }
 
@@ -338,12 +283,11 @@ class _NetworkImageHandlerViewerState extends State<NetworkImageHandlerViewer> {
                 ])
               : Image.network(widget.imageURL,
                   fit: BoxFit.fill,
-                  loadingBuilder: (context, child, loadingProgress) =>
-                      (loadingProgress == null)
-                          ? child
-                          : const Center(
-                              child: CircularProgressIndicator(),
-                            ),
+                  loadingBuilder: (context, child, loadingProgress) => (loadingProgress == null)
+                      ? child
+                      : const Center(
+                          child: CircularProgressIndicator(),
+                        ),
                   errorBuilder: (context, error, stackTrace) {
                     Future.delayed(const Duration(milliseconds: 0), () {
                       if (mounted) {

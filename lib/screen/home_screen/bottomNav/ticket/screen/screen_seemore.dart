@@ -335,7 +335,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                 width: MediaQuery.of(context).size.width - 20,
                 child: Scrollbar(
                   controller: scrollBar,
-                  isAlwaysShown: true,
+                  thumbVisibility: true,
                   child: ListView(
                     padding: EdgeInsets.only(top: 10.0),
                     controller: scrollBar,
