@@ -570,10 +570,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                   const SizedBox(height: 22),
                                                   Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                                                     Row(children: [
-                                                      Text(
-                                                        "${translation(context).status} ",
-                                                        style: const TextStyle(fontSize: 13.0, color: k9E9E9E),
-                                                      ),
+                                                      // Text(
+                                                      //   "${translation(context).status} ",
+                                                      //   style: const TextStyle(fontSize: 13.0, color: k9E9E9E),
+                                                      // ),
                                                       GestureDetector(
                                                           onTap: checkDelete
                                                               ? () {
@@ -592,13 +592,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                           child: inputChip(state,
                                                               color: changeColorStatus(state.ticket.status.toString()),
                                                               label: ItemStatusDetail(selectedRadioStatus: state.ticket.status.toString()),
-                                                              icon: iconDangerous()))
+                                                              icon: SizedBox()))
                                                     ]),
                                                     Row(children: [
-                                                      Text(
-                                                        "${translation(context).priority} ",
-                                                        style: const TextStyle(fontSize: 13.0, color: k9E9E9E),
-                                                      ),
+                                                      // Text(
+                                                      //   "${translation(context).priority} ",
+                                                      //   style: const TextStyle(fontSize: 13.0, color: k9E9E9E),
+                                                      // ),
                                                       GestureDetector(
                                                           onTap: checkDelete
                                                               ? () {
@@ -609,16 +609,21 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                 }
                                                               : null,
                                                           child: inputChip(state,
-                                                              size: 0,
                                                               color: changeColorPriority(state.ticket.priority.toString()),
                                                               label: ItemPriority(selectedRadioPriority: state.ticket.priority.toString()),
-                                                              icon: const SizedBox()))
+                                                              icon: state.ticket.priority == 0
+                                                                  ? const Icon(
+                                                                      FontAwesomeIcons.circlePlus,
+                                                                      size: 12.0,
+                                                                      color: kBlueColor,
+                                                                    )
+                                                                  : const SizedBox()))
                                                     ]),
                                                     Row(children: [
-                                                      Text(
-                                                        "${translation(context).channel} ",
-                                                        style: const TextStyle(fontSize: 13.0, color: k9E9E9E),
-                                                      ),
+                                                      // Text(
+                                                      //   "${translation(context).channel} ",
+                                                      //   style: const TextStyle(fontSize: 13.0, color: k9E9E9E),
+                                                      // ),
                                                       inputChip(state,
                                                           color: changeColorChannel(state.ticket.channel.toString()),
                                                           label: ItemChannelDetail(selectedRadioChannel: state.ticket.channel.toString()),
@@ -2237,11 +2242,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     );
   }
 
-  inputChip(TicketDetailState state, {required color, required label, required icon, double? size}) {
+  inputChip(TicketDetailState state, {required color, required label, required icon, double? size = 0}) {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: size ?? 5),
-      height: 20,
-      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(15)),
+      //height: 20,//
+      decoration: BoxDecoration(color: kF4F4F4, borderRadius: BorderRadius.circular(15)),
       child: Row(
         children: [
           label,
@@ -2375,7 +2380,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                           toolbarItemHeight: 20,
                                           toolbarPosition: ToolbarPosition.aboveEditor,
                                           //by default
-                                          toolbarType: ToolbarType.nativeScrollable,
+                                          toolbarType: ToolbarType.nativeExpandable,
                                           //by default
                                           onButtonPressed: (ButtonType type, bool? status, Function? updateStatus) {
                                             print("button '${describeEnum(type)}' pressed, the current selected status is $status");

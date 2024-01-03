@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
@@ -89,39 +90,37 @@ class FunctionCommon {
   }
 
 //icon file
-  dynamic iconFile(var files) {
-    var type;
+  dynamic iconFile(var files, String link) {
+    Widget type;
     if (files == 'pdf') {
-      type = SvgPicture.asset(
+      return type = SvgPicture.asset(
         'assets/icon/pdf-icon.svg',
         height: 25.0,
         width: 25.0,
       );
     } else if (files == 'docx') {
-      type = SvgPicture.asset(
+      return type = SvgPicture.asset(
         'assets/icon/docx-icon.svg',
         height: 25.0,
         width: 25.0,
       );
     } else if (files == 'png' || files == 'jpg') {
-      type = SvgPicture.asset(
-        'assets/icon/image-com.svg',
-        height: 25.0,
-        width: 25.0,
+      return type = ClipRRect(
+        borderRadius: BorderRadius.circular(12.0),
+        child: SizedBox(width: 80.0, height: 80.0, child: CachedNetworkImage(imageUrl: link, fit: BoxFit.fill)),
       );
     } else if (files == 'xlsx') {
-      type = SvgPicture.asset(
+      return type = SvgPicture.asset(
         'assets/icon/excel.svg',
         height: 25.0,
         width: 25.0,
       );
     }
-    return type ??
-        SvgPicture.asset(
-          'assets/icon/nulldata.svg',
-          height: 30.0,
-          width: 30.0,
-        );
+    return SvgPicture.asset(
+      'assets/icon/nulldata.svg',
+      height: 30.0,
+      width: 30.0,
+    );
   }
   //File , get image from stogae,pdf,...
 

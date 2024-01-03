@@ -45,14 +45,14 @@ class _ItemStatusDetailState extends State<ItemStatusDetail> {
 
   Widget item({required String value, required Color color}) {
     return Container(
-      decoration:
-          BoxDecoration(color: color, borderRadius: const BorderRadius.all(Radius.circular(15.0))),
-      padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 0),
-      child: Text(
-        FunctionCommon.titleStatus(value),
-        textAlign: TextAlign.center,
-        style: TextStyle(color: Colors.white, fontSize: textMiniSmall),
-      ),
-    );
+        decoration: BoxDecoration(color: color, borderRadius: const BorderRadius.all(Radius.circular(15.0))),
+        padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),
+        child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2.0),
+            child: Row(children: [
+              Text('${FunctionCommon.titleStatus(value)}\t',
+                  textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: textMiniSmall)),
+              Icon(Icons.highlight_remove_sharp, size: 14.0, color: kBlackColor.withOpacity(0.4))
+            ])));
   }
 }
