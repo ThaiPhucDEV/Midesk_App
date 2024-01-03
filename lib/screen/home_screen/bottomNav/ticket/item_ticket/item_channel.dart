@@ -3,8 +3,7 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/size/size.dart';
 
 class ItemChannelDetail extends StatefulWidget {
-  ItemChannelDetail({Key? key, required this.selectedRadioChannel})
-      : super(key: key);
+  ItemChannelDetail({Key? key, required this.selectedRadioChannel}) : super(key: key);
   dynamic selectedRadioChannel;
   @override
   State<ItemChannelDetail> createState() => _ItemChannelDetailState();
@@ -46,11 +45,8 @@ class _ItemChannelDetailState extends State<ItemChannelDetail> {
 
   Widget item({required String value, required Color color}) {
     return Container(
-        decoration: BoxDecoration(
-            color: color,
-            borderRadius: const BorderRadius.all(Radius.circular(15.0))),
-        padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 0),
-        child: Text(value.toString(),
-            style: TextStyle(color: Colors.white, fontSize: textMiniSmall)));
+        decoration: BoxDecoration(color: color, borderRadius: const BorderRadius.all(Radius.circular(15.0))),
+        padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 3.0),
+        child: Text(value.toString(), style: TextStyle(color: Colors.white, fontSize: textMiniSmall)));
   }
 }

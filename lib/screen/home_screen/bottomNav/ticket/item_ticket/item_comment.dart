@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 import 'package:ffmpeg_kit_flutter/ffmpeg_kit.dart';
 import 'package:ffmpeg_kit_flutter/return_code.dart';
@@ -371,35 +372,31 @@ class _ItemCommentState extends State<ItemComment> {
                       padding: const EdgeInsets.only(bottom: 5.0),
                       child: Text(translation(context).attachments, style: const TextStyle(fontSize: 12.0, fontWeight: FontWeight.w300)))
                   : const SizedBox(),
-              widget.file?.length != 0
-                  ? SizedBox(
-                      height: SizeExtension.maxHeight * 0.075,
-                      child: GridView.builder(
-                          padding: EdgeInsets.zero,
-                          physics: const BouncingScrollPhysics(),
-                          scrollDirection: Axis.horizontal,
-                          gridDelegate:
-                              const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 1, mainAxisSpacing: 4.0, mainAxisExtent: 70.0),
-                          shrinkWrap: true,
-                          itemCount: widget.file?.length ?? 0,
-                          itemBuilder: (context, index) {
-                            return InkWell(
-                                onTap: () async {
-                                  print("[TEST]");
-                                  await openFile(context,
-                                      name: widget.file![index].fileName,
-                                      url: widget.file![index].link.toString(),
-                                      fileName: widget.file![index].fileName);
-                                },
-                                child: Column(children: [
-                                  FunctionCommon().iconFile(widget.file?[index].fileExtension),
-                                  Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                      child: Text(widget.file?[index].fileOriginal.toString() ?? "",
-                                          maxLines: 2, style: TextStyle(fontSize: textMiniSmall), overflow: TextOverflow.ellipsis))
-                                ]));
-                          }))
-                  : const SizedBox()
+              if (widget.file?.length != 0)
+                SizedBox(
+                    child: Wrap(
+                  children: [
+                    for (var i in widget.file ?? [])
+                      InkWell(
+                          onTap: () async {
+                            print("[TEST]");
+                            await openFile(context, name: i.fileName, url: i.link.toString(), fileName: i.fileName);
+                          },
+                          child: SingleChildScrollView(
+                            child: Container(
+                              padding: EdgeInsets.only(right: 5),
+                              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                FunctionCommon().iconFile(i.fileExtension, i.link ?? ""),
+                                Container(
+                                    width: 80,
+                                    padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                    child: Text(i.fileOriginal.toString() ?? "",
+                                        maxLines: 2, style: TextStyle(fontSize: textMiniSmall), overflow: TextOverflow.ellipsis)),
+                              ]),
+                            ),
+                          ))
+                  ],
+                ))
             ])));
   }
 }

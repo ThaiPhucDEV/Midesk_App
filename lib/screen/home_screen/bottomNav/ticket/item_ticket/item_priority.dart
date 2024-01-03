@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/size/size.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 
 import '../../../../../utils/funtion_common.dart';
 import '../screen/screen_newTicket.dart';
 
 class ItemPriority extends StatefulWidget {
-  ItemPriority({Key? key, required this.selectedRadioPriority})
-      : super(key: key);
+  ItemPriority({Key? key, required this.selectedRadioPriority}) : super(key: key);
   dynamic selectedRadioPriority;
   @override
   State<ItemPriority> createState() => _ItemPriorityState();
@@ -24,12 +24,9 @@ class _ItemPriorityState extends State<ItemPriority> {
   @override
   Widget build(BuildContext context) {
     if (widget.selectedRadioPriority == '0') {
-      return const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
-          child: Text(
-            '-',
-            textAlign: TextAlign.center,
-          ));
+      return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
+          child: Text(translation(context).priority, textAlign: TextAlign.center));
     } else if (widget.selectedRadioPriority == '4') {
       return item(value: 'Low', color: kLowPriority);
     } else if (widget.selectedRadioPriority == '3') {
@@ -39,27 +36,24 @@ class _ItemPriorityState extends State<ItemPriority> {
     } else if (widget.selectedRadioPriority == '1') {
       return item(value: 'Urgent', color: kUrgentPriority);
     } else {
-      return item(
-          value: widget.selectedRadioPriority ?? '0', color: kUrgentPriority);
+      return item(value: widget.selectedRadioPriority ?? '0', color: kUrgentPriority);
     }
   }
 
   Widget item({required String value, required Color color}) {
     return Container(
-        decoration: BoxDecoration(
-            color: color,
-            borderRadius: const BorderRadius.all(Radius.circular(15.0))),
-        padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 0),
+        decoration:
+            BoxDecoration(borderRadius: const BorderRadius.all(Radius.circular(15.0)), border: Border.all(color: kBlackColor.withOpacity(0.4))),
+        padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),
         child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8.0),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Text(
-                FunctionCommon.titlePriority(value),
+                "${FunctionCommon.titlePriority(value)}\t",
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white, fontSize: textMiniSmall),
+                style: TextStyle(fontSize: textMiniSmall, color: color),
               ),
-              const Icon(Icons.highlight_remove_sharp,
-                  color: kWhiteColor, size: 14.0)
+              Icon(Icons.highlight_remove_sharp, size: 13.0, color: kBlackColor.withOpacity(0.4))
             ])));
   }
 }
