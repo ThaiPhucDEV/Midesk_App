@@ -1,6 +1,7 @@
 // ignore_for_file: unnecessary_null_comparison, sort_child_properties_last, unused_catch_clause, unnecessary_string_interpolations
 
 import 'dart:async';
+import 'dart:developer';
 import 'dart:io';
 import 'dart:ui';
 import 'package:dropdown_button2/dropdown_button2.dart';
@@ -39,6 +40,7 @@ import 'package:open_file/open_file.dart';
 import 'package:path/path.dart' as p;
 import 'package:simple_ripple_animation/simple_ripple_animation.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:zoom_widget/zoom_widget.dart';
 import '../../../../../action/actionStatus.dart';
 import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../../../libs/auths/authorize.dart';
@@ -92,6 +94,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   Object? selectedRadioPriority;
   final key = GlobalKey<ScaffoldState>();
 
+  final ScrollController verticalScroll = ScrollController();
+  final ScrollController verticalScroll1 = ScrollController();
   final List<String> items = [AppString.textPublicReply, AppString.textInternalReply];
   String dropdownValue = AppString.textInternalReply;
   dynamic index;
@@ -118,9 +122,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   final _formKey = GlobalKey<FormState>();
   final _formKey2 = GlobalKey<FormState>();
 
+  final HtmlEditorController controller = HtmlEditorController();
+
   @override
   void initState() {
     super.initState();
+    controller.setFullScreen();
     auth.init(locator.get<UserLocator>().getUserMap());
     editRequesterController = TextEditingController();
     _cubit = context.read<TicketDetailCubit>();
@@ -292,6 +299,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         builder: (context, state) {
           return Stack(children: [
             Scaffold(
+                backgroundColor: kWhiteColor,
                 appBar: AppBar(
                   elevation: 0,
                   leading: IconButton(
@@ -308,9 +316,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   // padding: EdgeInsets.zero,
                   children: [
                     Expanded(
-                        child: Container(
+                        child: Stack(
+                      children: [
+                        Container(
                             color: kWhiteColor,
                             child: ListView(
+                              primary: true,
                               shrinkWrap: true,
                               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                               children: [
@@ -519,10 +530,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                       )
                                                     ],
                                                   ),
+                                                  const SizedBox(height: 4.0),
                                                   Row(
                                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                     children: [
-                                                      Text(getDateTime(DateCommon.formatTime(state.ticket.datecreate)),
+                                                      Text(DateCommon.formatTime(state.ticket.datecreate),
+                                                          // Text(getDateTime(DateCommon.formatTime(state.ticket.datecreate)),
                                                           style: TextStyle(
                                                             fontSize: textTime,
                                                             color: k9E9E9E,
@@ -847,26 +860,34 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                 tag_content: state.ticket.getTicketsDetail.last.tag_content),
                                       ),
                                     ),
-                                  if (state.isVisible && state.ticket.getTicketsDetail.length > 2)
-                                    Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                                      InkWell(
-                                          onTap: () {
-                                            print('data visible ${state.isVisible}');
-                                            _cubit.changeVisible(payload: !state.isVisible);
-                                          },
-                                          child: Container(
-                                              padding: const EdgeInsets.only(bottom: 8.0, right: 12.0),
-                                              child: Row(
-                                                children: [
-                                                  Text(translation(context).collapse, style: const TextStyle(fontWeight: FontWeight.bold)),
-                                                  const Icon(Icons.keyboard_double_arrow_up)
-                                                ],
-                                              )))
-                                    ])
                                 ]),
                               ],
-                            ))),
-                    buildBottom(context, state)
+                            )),
+                        if (state.isVisible && state.ticket.getTicketsDetail.length > 2)
+                          Positioned(
+                              bottom: 0.1,
+                              right: 0.1,
+                              child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                                InkWell(
+                                    onTap: () {
+                                      print('data visible ${state.isVisible}');
+                                      _cubit.changeVisible(payload: !state.isVisible);
+                                    },
+                                    child: Container(
+                                        padding: const EdgeInsets.only(bottom: 8.0, right: 12.0),
+                                        child: Row(
+                                          children: [
+                                            // Text(translation(context).collapse, style: const TextStyle(fontWeight: FontWeight.bold)),
+                                            CircleAvatar(
+                                              child: Icon(Icons.keyboard_double_arrow_up),
+                                              backgroundColor: kThemeApp.withOpacity(0.77),
+                                            )
+                                          ],
+                                        )))
+                              ])),
+                      ],
+                    )),
+                    buildBottom(context, state),
                   ],
                 )),
             if (state.ticketstatus == StatusDetail.loadingImage) loadingWidget(title: translation(context).loading),
@@ -885,7 +906,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 }),
                             TextButton(child: Text(translation(context).update), onPressed: () => [_cubit.actionAlertUpdate(), _cubit.closeAlert()])
                           ],
-                          content: SizedBox(child: Text(translation(context).alertTitleUpdateTicket)))))
+                          content: SizedBox(child: Text(translation(context).alertTitleUpdateTicket))))),
           ]);
         });
   }
@@ -2260,7 +2281,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   }
 
   String? isSelected;
-  final HtmlEditorController controller = HtmlEditorController();
 
   buildBottom(BuildContext context, TicketDetailState state) {
     return Container(
@@ -2269,13 +2289,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-              decoration: const BoxDecoration(
-                border: Border(
-                  top: BorderSide(
-                    color: kColorBorderLine,
-                  ),
-                ),
-              ),
+              decoration: const BoxDecoration(border: Border(top: BorderSide(color: kColorBorderLine))),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
                 child: Column(
@@ -2312,7 +2326,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         // _cubit.changeTitle(i.action.value);
                                         txtWriteReplyController.text = _cubit.changeEdittingAnswer(i.action.value, i.action.type);
                                         controller.clear();
-                                        controller.insertHtml(i.answer);
+                                        String aa = buildReplaceAll(i.answer, state);
+                                        controller.insertHtml(aa);
                                       },
                                       child: SizedBox(
                                           width: 120.0,
@@ -2366,124 +2381,110 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   controller.clearFocus();
                                 }
                               },
-                              child: Container(
-                                height: 200.0,
-                                child: SingleChildScrollView(
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: <Widget>[
-                                      HtmlEditor(
-                                        controller: controller,
-                                        htmlEditorOptions: HtmlEditorOptions(
-                                            hint: 'Your text here...', shouldEnsureVisible: true, initialText: state.dataMic.answer),
-                                        htmlToolbarOptions: HtmlToolbarOptions(
-                                          toolbarItemHeight: 20,
-                                          toolbarPosition: ToolbarPosition.aboveEditor,
-                                          //by default
-                                          toolbarType: ToolbarType.nativeExpandable,
-                                          //by default
-                                          onButtonPressed: (ButtonType type, bool? status, Function? updateStatus) {
-                                            print("button '${describeEnum(type)}' pressed, the current selected status is $status");
-                                            return true;
+                              child: SizedBox(
+                                height: 280.0,
+                                child: Zoom(
+                                  maxZoomWidth: 1500,
+                                  maxZoomHeight: 1500,
+                                  initTotalZoomOut: true,
+                                  scrollWeight: 6.0,
+                                  radiusScrollBars: 12.0,
+                                  centerOnScale: true,
+                                  doubleTapZoom: true,
+                                  zoomSensibility: 0.05,
+                                  child: HtmlEditor(
+                                    controller: controller,
+                                    htmlEditorOptions: HtmlEditorOptions(
+                                        hint: 'Your text here...',
+                                        shouldEnsureVisible: true,
+                                        initialText: buildReplaceAll(state.dataMic.answer, state)),
+                                    htmlToolbarOptions: HtmlToolbarOptions(
+                                      toolbarItemHeight: 20,
+                                      toolbarPosition: ToolbarPosition.aboveEditor,
+                                      //by default
+                                      toolbarType: ToolbarType.nativeScrollable,
+                                      //by default
+                                      onButtonPressed: (ButtonType type, bool? status, Function? updateStatus) {
+                                        print("button '${describeEnum(type)}' pressed, the current selected status is $status");
+                                        return true;
+                                      },
+                                      onDropdownChanged: (DropdownType type, dynamic changed, Function(dynamic)? updateSelectedItem) {
+                                        print("dropdown '${describeEnum(type)}' changed to $changed");
+                                        return true;
+                                      },
+                                      mediaLinkInsertInterceptor: (String url, InsertFileType type) {
+                                        print(url);
+                                        return true;
+                                      },
+                                    ),
+                                    otherOptions: const OtherOptions(height: 1000),
+                                    callbacks: Callbacks(onBeforeCommand: (String? currentHtml) {
+                                      print('html before change is $currentHtml');
+                                    }, onChangeContent: (String? changed) {
+                                      print('content changed to $changed');
+                                    }, onChangeCodeview: (String? changed) {
+                                      print('code changed to $changed');
+                                    }, onChangeSelection: (EditorSettings settings) {
+                                      print('parent element is ${settings.parentElement}');
+                                      print('font name is ${settings.fontName}');
+                                    }, onDialogShown: () {
+                                      print('dialog shown');
+                                    }, onEnter: () {
+                                      print('enter/return pressed');
+                                    }, onFocus: () {
+                                      print('editor focused');
+                                    }, onBlur: () {
+                                      print('editor unfocused');
+                                    }, onBlurCodeview: () {
+                                      print('codeview either focused or unfocused');
+                                    }, onInit: () {
+                                      print('init');
+                                    },
+                                        //this is commented because it overrides the default Summernote handlers
+                                        /*onImageLinkInsert: (String? url) {
+                                                            print(url ?? "unknown url");
+                                                          },
+                                                          onImageUpload: (FileUpload file) async {
+                                                            print(file.name);
+                                                            print(file.size);
+                                                            print(file.type);
+                                                            print(file.base64);
+                                                          },*/
+                                        onImageUploadError: (FileUpload? file, String? base64Str, UploadError error) {
+                                      print(describeEnum(error));
+                                      print(base64Str ?? '');
+                                      if (file != null) {
+                                        print(file.name);
+                                        print(file.size);
+                                        print(file.type);
+                                      }
+                                    }, onKeyDown: (int? keyCode) {
+                                      print('$keyCode key downed');
+                                      print('current character count: ${controller.characterCount}');
+                                    }, onKeyUp: (int? keyCode) {
+                                      print('$keyCode key released');
+                                    }, onMouseDown: () {
+                                      print('mouse downed');
+                                    }, onMouseUp: () {
+                                      print('mouse released');
+                                    }, onNavigationRequestMobile: (String url) {
+                                      print(url);
+                                      return NavigationActionPolicy.ALLOW;
+                                    }, onPaste: () {
+                                      print('pasted into editor');
+                                    }, onScroll: () {
+                                      print('editor scrolled');
+                                    }),
+                                    plugins: [
+                                      SummernoteAtMention(
+                                          getSuggestionsMobile: (String value) {
+                                            var mentions = <String>['test1', 'test2', 'test3'];
+                                            return mentions.where((element) => element.contains(value)).toList();
                                           },
-                                          onDropdownChanged: (DropdownType type, dynamic changed, Function(dynamic)? updateSelectedItem) {
-                                            print("dropdown '${describeEnum(type)}' changed to $changed");
-                                            return true;
-                                          },
-                                          mediaLinkInsertInterceptor: (String url, InsertFileType type) {
-                                            print(url);
-                                            return true;
-                                          },
-                                          mediaUploadInterceptor: (PlatformFile file, InsertFileType type) async {
-                                            print(file.name); //filename
-                                            print(file.size); //size in bytes
-                                            print(file.extension); //file extension (eg jpeg or mp4)
-                                            return true;
-                                          },
-                                        ),
-                                        otherOptions: const OtherOptions(height: 350),
-                                        callbacks: Callbacks(onBeforeCommand: (String? currentHtml) {
-                                          print('html before change is $currentHtml');
-                                        }, onChangeContent: (String? changed) {
-                                          print('content changed to $changed');
-                                        }, onChangeCodeview: (String? changed) {
-                                          print('code changed to $changed');
-                                        }, onChangeSelection: (EditorSettings settings) {
-                                          print('parent element is ${settings.parentElement}');
-                                          print('font name is ${settings.fontName}');
-                                        }, onDialogShown: () {
-                                          print('dialog shown');
-                                        }, onEnter: () {
-                                          print('enter/return pressed');
-                                        }, onFocus: () {
-                                          print('editor focused');
-                                        }, onBlur: () {
-                                          print('editor unfocused');
-                                        }, onBlurCodeview: () {
-                                          print('codeview either focused or unfocused');
-                                        }, onInit: () {
-                                          print('init');
-                                        },
-                                            //this is commented because it overrides the default Summernote handlers
-                                            /*onImageLinkInsert: (String? url) {
-                                                    print(url ?? "unknown url");
-                                                  },
-                                                  onImageUpload: (FileUpload file) async {
-                                                    print(file.name);
-                                                    print(file.size);
-                                                    print(file.type);
-                                                    print(file.base64);
-                                                  },*/
-                                            onImageUploadError: (FileUpload? file, String? base64Str, UploadError error) {
-                                          print(describeEnum(error));
-                                          print(base64Str ?? '');
-                                          if (file != null) {
-                                            print(file.name);
-                                            print(file.size);
-                                            print(file.type);
-                                          }
-                                        }, onKeyDown: (int? keyCode) {
-                                          print('$keyCode key downed');
-                                          print('current character count: ${controller.characterCount}');
-                                        }, onKeyUp: (int? keyCode) {
-                                          print('$keyCode key released');
-                                        }, onMouseDown: () {
-                                          print('mouse downed');
-                                        }, onMouseUp: () {
-                                          print('mouse released');
-                                        }, onNavigationRequestMobile: (String url) {
-                                          print(url);
-                                          return NavigationActionPolicy.ALLOW;
-                                        }, onPaste: () {
-                                          print('pasted into editor');
-                                        }, onScroll: () {
-                                          print('editor scrolled');
-                                        }),
-                                        plugins: [
-                                          SummernoteAtMention(
-                                              getSuggestionsMobile: (String value) {
-                                                var mentions = <String>['test1', 'test2', 'test3'];
-                                                return mentions.where((element) => element.contains(value)).toList();
-                                              },
-                                              mentionsWeb: ['test1', 'test2', 'test3'],
-                                              onSelect: (String value) {
-                                                print(value);
-                                              }),
-                                        ],
-                                      ),
-                                      // TextButton(
-                                      //   style: TextButton.styleFrom(
-                                      //       backgroundColor: Theme.of(context)
-                                      //           .colorScheme
-                                      //           .secondary),
-                                      //   onPressed: () {
-                                      //     controller.insertHtml(
-                                      //         HtmlEditorExampleState.dataFake);
-                                      //   },
-                                      //   child: Text('Insert HTML',
-                                      //       style:
-                                      //           TextStyle(color: Colors.white)),
-                                      // ),
+                                          mentionsWeb: ['test1', 'test2', 'test3'],
+                                          onSelect: (String value) {
+                                            print(value);
+                                          }),
                                     ],
                                   ),
                                 ),
@@ -2659,6 +2660,15 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         ],
       ),
     );
+  }
+
+  //*init value for HTML when create,edit ticket*/
+  String buildReplaceAll(String data, TicketDetailState state) {
+    return data
+        .replaceAll("[HO_TEN_KH]", " ${state.ticket.requesterInfo.fullname.toUpperCase()}")
+        .replaceAll("[SO_DIEN_THOAI_LH]", state.ticket.requesterInfo.phone == "" ? """<i>Thêm sdt</i>""" : " ${state.ticket.requesterInfo.phone}")
+        .replaceAll("[EMAIL_LH]", " ${state.ticket.requesterInfo.email == "" ? """<i>Thêm email</i>""" : state.ticket.requesterInfo.email}")
+        .replaceAll("[HO_TEN_LH]", ' ${state.ticket.requesterInfo.fullname.toUpperCase()}');
   }
 
   _buildItemsOption(BuildContext context, TicketDetailState state) {

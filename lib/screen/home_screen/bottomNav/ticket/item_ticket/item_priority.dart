@@ -51,7 +51,7 @@ class _ItemPriorityState extends State<ItemPriority> {
               Text(
                 "${FunctionCommon.titlePriority(value)}\t",
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: textMiniSmall, color: color),
+                style: TextStyle(fontSize: textMiniSmall, color: color, fontWeight: FontWeight.bold),
               ),
               Icon(Icons.highlight_remove_sharp, size: 13.0, color: kBlackColor.withOpacity(0.4))
             ])));

@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 
 import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
 import 'package:midesk/model/home/ticket/ticket/category.dart';
+import 'package:midesk/model/user/user_locator.dart';
 import 'package:midesk/service/file_local_txt/read_write_label.dart';
 
 import '../../libs/widgets/advanced_search.dart';
@@ -16,13 +17,16 @@ import '../../network/app_exception.dart';
 import '../../respository/ticket_repository.dart';
 import '../../service/file_local_txt/read_write_category.dart';
 import '../../service/file_local_txt/read_write_tag.dart';
+import '../../service/service_location.dart';
+import '../../service/socket/socket_service_chat.dart';
 import '../../utils/app_string.dart';
 
 part 'ticket_new_state.dart';
 
 class TicketNewCubit extends Cubit<TicketNewState> {
-  TicketNewCubit({required this.ticketRepo}) : super(TicketNewState());
+  TicketNewCubit({required this.ticketRepo, required this.socket}) : super(TicketNewState());
   final TicketRepository ticketRepo;
+  final SocketChat socket;
 
   Future fetchRequester() async {
     var data = await ticketRepo.fetchRequester();
@@ -156,7 +160,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   //create ticket
   Future createTicket(
       {required String title,
-      required dynamic contact,
+      required DataContacts contact,
       required int idAssign,
       required String content,
       required int idPriority,
@@ -183,19 +187,25 @@ class TicketNewCubit extends Cubit<TicketNewState> {
             idCategory: idCategory,
             idTag: idTag,
             idLabel: idLabel)
-        .then((value) => emit(state.copyWith(state: StateStatus.submitted)))
-        .onError((AppException error, stackTrace) {
+        .then((value) {
+      socket.connect();
+      socket.sendInsertTicket(
+          idAssigne: idAssign.toString(),
+          createby: locator.get<UserLocator>().getId(),
+          groupid: locator.get<UserLocator>().getGroupId(),
+          requester: contact.id);
+      emit(state.copyWith(state: StateStatus.submitted));
+    }).onError((AppException error, stackTrace) {
       if (error.errorCode != 200) {
         print('status code2 ' + error.errorCode.toString());
-        emit(state.copyWith(
-            message: 'New creation failed, please try again!', state: StateStatus.failure));
+        emit(state.copyWith(message: 'New creation failed, please try again!', state: StateStatus.failure));
       }
     });
   }
 
   Future createTicketTakeMe(
       {required String title,
-      required String idAgent,
+      required String idRequester,
       required int idAssign,
       required String content,
       required int idPriority,
@@ -215,7 +225,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
         .createTicketTakeMeRepo(
             title: title,
             private: state.private,
-            idAgent: idAgent,
+            idRequester: idRequester,
             idAssign: idAssign,
             content: content,
             file: db,
@@ -224,12 +234,18 @@ class TicketNewCubit extends Cubit<TicketNewState> {
             idCategory: idCategory,
             idTag: idTag,
             idLabel: idLabel)
-        .then((value) => emit(state.copyWith(state: StateStatus.submitted)))
-        .onError((AppException error, stackTrace) {
+        .then((value) {
+      socket.connect();
+      socket.sendInsertTicket(
+          idAssigne: idAssign.toString(),
+          createby: locator.get<UserLocator>().getId(),
+          groupid: locator.get<UserLocator>().getGroupId(),
+          requester: idRequester);
+      emit(state.copyWith(state: StateStatus.submitted));
+    }).onError((AppException error, stackTrace) {
       if (error.errorCode != 200) {
         print(error.errorCode.toString() + '402');
-        emit(state.copyWith(
-            message: 'New creation failed, please try again!', state: StateStatus.failure));
+        emit(state.copyWith(message: 'New creation failed, please try again!', state: StateStatus.failure));
       }
       // if (error.errorCode == 500) {
       //   emit(state.copyWith(message: '500!', state: StateStatus.failure));
@@ -242,8 +258,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     await ticketRepo.searchContactsRepo(data).then((value) {
       emit(state.copyWith(contacts: value, state: StateStatus.success));
     }).onError((error, stackTrace) {
-      emit(state.copyWith(
-          state: StateStatus.loadDepartmentFailed, message: AppString.textSearchFailNameContact));
+      emit(state.copyWith(state: StateStatus.loadDepartmentFailed, message: AppString.textSearchFailNameContact));
     });
   }
 
@@ -275,13 +290,8 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     emit(state.copyWith(tag: data, state: StateStatus.success, idTag: idTag, colorTag: colorTag));
   }
 
-  changeRequest({String? requester, String? phone, int? idRequest, String? email}) {
-    emit(state.copyWith(
-        request: requester,
-        state: StateStatus.success,
-        phone: phone,
-        email: email,
-        idRequester: idRequest));
+  changeRequester({String? requester, String? phone, int? idRequest, String? email}) {
+    emit(state.copyWith(request: requester, state: StateStatus.success, phone: phone, email: email, idRequester: idRequest));
   }
 
   Future changeCategory({required String data, String? idcate}) async {
@@ -377,9 +387,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     // emit(state.copyWith(ticketstatus: StatusDetail.loadingTag));
 
     for (var i = 0; i < AdvancedSearch.vietnamese.length; ++i) {
-      query = query
-          .replaceAll(AdvancedSearch.vietnameseRegex[i], AdvancedSearch.vietnamese[i])
-          .toLowerCase();
+      query = query.replaceAll(AdvancedSearch.vietnameseRegex[i], AdvancedSearch.vietnamese[i]).toLowerCase();
       print('=QUERY=$query');
     }
     for (var element in state.tags) {

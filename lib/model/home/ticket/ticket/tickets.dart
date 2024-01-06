@@ -11,10 +11,7 @@ class Total {
   const Total.empty({this.data = const []});
 
   factory Total.fromJson(Map<String, dynamic> json) {
-    return Total(
-        data: json['data2'] != null
-            ? (json['data2'] as List).map((e) => DataTotal.fromJson(e)).toList()
-            : const []);
+    return Total(data: json['data2'] != null ? (json['data2'] as List).map((e) => DataTotal.fromJson(e)).toList() : const []);
   }
 
   Map<String, dynamic> toJson() {
@@ -116,10 +113,7 @@ class ListTicket {
 // factorytic
   factory ListTicket.fromRawJson(Map<String, dynamic> map) {
     return ListTicket(
-        data: map['data'] != null
-            ? (map['data'] as List).map((e) => Tickets.fromRawJson(e)).toList()
-            : [],
-        to: map['to'] != null ? map['to'] : 0);
+        data: map['data'] != null ? (map['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() : [], to: map['to'] != null ? map['to'] : 0);
   }
 
   Map<String, dynamic> toJson() {
@@ -139,10 +133,8 @@ class FirstNotify {
   final int ticketId;
   final String view;
   final bool hasView;
-  FirstNotify(
-      {this.id = -1, this.ticketId = -1, this.view = '', this.hasView = false});
-  const FirstNotify.empty(
-      {this.id = -1, this.ticketId = -1, this.view = '', this.hasView = false});
+  FirstNotify({this.id = -1, this.ticketId = -1, this.view = '', this.hasView = false});
+  const FirstNotify.empty({this.id = -1, this.ticketId = -1, this.view = '', this.hasView = false});
 
   Map<String, dynamic> toMap() {
     return {
@@ -190,11 +182,7 @@ class TicketList {
   }
 
   factory TicketList.fromJson(Map<String, dynamic> jsonData) {
-    return TicketList(
-        tickets: (jsonData['data'] as List)
-                .map((e) => Tickets.fromRawJson(e))
-                .toList() ??
-            []);
+    return TicketList(tickets: (jsonData['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() ?? []);
   }
 
   @override
@@ -265,9 +253,7 @@ class Tickets {
 
   factory Tickets.fromRawJson(Map<String, dynamic> json) {
     return Tickets(
-        firstNotify: json['first_notify'] != null
-            ? FirstNotify.fromMap(json['first_notify'])
-            : const FirstNotify.empty(),
+        firstNotify: json['first_notify'] != null ? FirstNotify.fromMap(json['first_notify']) : const FirstNotify.empty(),
         id: json['id'] ?? 0,
         isDeleted: json['is_delete'] ?? 0,
         ticketId: json['ticket_id'] ?? "",
@@ -275,10 +261,9 @@ class Tickets {
         title: json['title'] ?? "",
         isDeleteDate: json['is_delete_date'] ?? 0,
         createby: json['createby'] ?? "",
-        requesterInfo:
-            (json['requester_info'] != null && json['requester_info'] != '')
-                ? RequesterInfo.fromJson(json['requester_info'])
-                : const RequesterInfo.empty(),
+        requesterInfo: (json['requester_info'] != null && json['requester_info'] != '')
+            ? RequesterInfo.fromJson(json['requester_info'])
+            : const RequesterInfo.empty(),
         priority: json['priority'] ?? 0,
         status: json['status'] ?? "",
         assignAgent: json['assign_agent'] ?? 0,
@@ -286,15 +271,11 @@ class Tickets {
         channel: json['channel'] ?? "",
         datecreate: json['datecreate'] ?? 0,
         dateupdate: json['dateupdate'] ?? 0,
-        getTicketsAssign: (json['get_ticket_assign'] != null)
-            ? GetTicketsAssign.fromJson(json['get_ticket_assign'])
-            : const GetTicketsAssign.empty(),
-        getTicketsComment: (json['get_tickets_comment']) != null
-            ? GetTicketsComment.fromJson(json['get_tickets_comment'])
-            : const GetTicketsComment.empty(),
-        getTicketContact: (json['get_ticket_contact']) != null
-            ? GetTicketContact.fromJson(json['get_ticket_contact'])
-            : const GetTicketContact.empty());
+        getTicketsAssign: (json['get_ticket_assign'] != null) ? GetTicketsAssign.fromJson(json['get_ticket_assign']) : const GetTicketsAssign.empty(),
+        getTicketsComment:
+            (json['get_tickets_comment']) != null ? GetTicketsComment.fromJson(json['get_tickets_comment']) : const GetTicketsComment.empty(),
+        getTicketContact:
+            (json['get_ticket_contact']) != null ? GetTicketContact.fromJson(json['get_ticket_contact']) : const GetTicketContact.empty());
   }
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = Map<String, dynamic>();
@@ -372,27 +353,30 @@ class Tickets {
 class RequesterInfo {
   final String fullname;
   final String phone;
+  final String email;
 
-  RequesterInfo({this.fullname = '', this.phone = ''});
-  const RequesterInfo.empty({this.fullname = "Unknow", this.phone = ""});
+  RequesterInfo({this.fullname = '', this.phone = '', this.email = ''});
+  const RequesterInfo.empty({this.fullname = "Unknow", this.phone = "", this.email = ''});
   factory RequesterInfo.fromJson(Map<String, dynamic> json) {
-    return RequesterInfo(
-        fullname: json['fullname'] ?? "Unknow", phone: json['phone'] ?? "");
+    return RequesterInfo(fullname: json['fullname'] ?? "Unknow", phone: json['phone'] ?? "", email: json['email'] ?? "");
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
     data['fullname'] = this.fullname;
     data['phone'] = this.phone;
+    data['email'] = this.email;
     return data;
   }
 
   RequesterInfo copyWith({
     String? fullname,
     String? phone,
+    String? email,
   }) {
     return RequesterInfo(
       fullname: fullname ?? this.fullname,
+      email: email ?? this.email,
       phone: phone ?? this.phone,
     );
   }
@@ -418,8 +402,7 @@ class GetTicketsAssign {
   }
 
   factory GetTicketsAssign.fromJson(Map<String, dynamic> json) {
-    return GetTicketsAssign(
-        id: json['id'] ?? 0, fullname: json['fullname'] ?? "");
+    return GetTicketsAssign(id: json['id'] ?? 0, fullname: json['fullname'] ?? "");
   }
 }
 

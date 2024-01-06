@@ -2568,13 +2568,18 @@ const RequesterInfoSchema = Schema(
   name: r'RequesterInfo',
   id: -3288706112082748219,
   properties: {
-    r'fullname': PropertySchema(
+    r'email': PropertySchema(
       id: 0,
+      name: r'email',
+      type: IsarType.string,
+    ),
+    r'fullname': PropertySchema(
+      id: 1,
       name: r'fullname',
       type: IsarType.string,
     ),
     r'phone': PropertySchema(
-      id: 1,
+      id: 2,
       name: r'phone',
       type: IsarType.string,
     )
@@ -2591,6 +2596,7 @@ int _requesterInfoEstimateSize(
   Map<Type, List<int>> allOffsets,
 ) {
   var bytesCount = offsets.last;
+  bytesCount += 3 + object.email.length * 3;
   bytesCount += 3 + object.fullname.length * 3;
   bytesCount += 3 + object.phone.length * 3;
   return bytesCount;
@@ -2602,8 +2608,9 @@ void _requesterInfoSerialize(
   List<int> offsets,
   Map<Type, List<int>> allOffsets,
 ) {
-  writer.writeString(offsets[0], object.fullname);
-  writer.writeString(offsets[1], object.phone);
+  writer.writeString(offsets[0], object.email);
+  writer.writeString(offsets[1], object.fullname);
+  writer.writeString(offsets[2], object.phone);
 }
 
 RequesterInfo _requesterInfoDeserialize(
@@ -2613,8 +2620,9 @@ RequesterInfo _requesterInfoDeserialize(
   Map<Type, List<int>> allOffsets,
 ) {
   final object = RequesterInfo(
-    fullname: reader.readStringOrNull(offsets[0]) ?? '',
-    phone: reader.readStringOrNull(offsets[1]) ?? '',
+    email: reader.readStringOrNull(offsets[0]) ?? '',
+    fullname: reader.readStringOrNull(offsets[1]) ?? '',
+    phone: reader.readStringOrNull(offsets[2]) ?? '',
   );
   return object;
 }
@@ -2630,6 +2638,8 @@ P _requesterInfoDeserializeProp<P>(
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 1:
       return (reader.readStringOrNull(offset) ?? '') as P;
+    case 2:
+      return (reader.readStringOrNull(offset) ?? '') as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
@@ -2637,6 +2647,142 @@ P _requesterInfoDeserializeProp<P>(
 
 extension RequesterInfoQueryFilter
     on QueryBuilder<RequesterInfo, RequesterInfo, QFilterCondition> {
+  QueryBuilder<RequesterInfo, RequesterInfo, QAfterFilterCondition>
+      emailEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'email',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RequesterInfo, RequesterInfo, QAfterFilterCondition>
+      emailGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'email',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RequesterInfo, RequesterInfo, QAfterFilterCondition>
+      emailLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'email',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RequesterInfo, RequesterInfo, QAfterFilterCondition>
+      emailBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'email',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RequesterInfo, RequesterInfo, QAfterFilterCondition>
+      emailStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'email',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RequesterInfo, RequesterInfo, QAfterFilterCondition>
+      emailEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'email',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RequesterInfo, RequesterInfo, QAfterFilterCondition>
+      emailContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'email',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RequesterInfo, RequesterInfo, QAfterFilterCondition>
+      emailMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'email',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RequesterInfo, RequesterInfo, QAfterFilterCondition>
+      emailIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'email',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<RequesterInfo, RequesterInfo, QAfterFilterCondition>
+      emailIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'email',
+        value: '',
+      ));
+    });
+  }
+
   QueryBuilder<RequesterInfo, RequesterInfo, QAfterFilterCondition>
       fullnameEqualTo(
     String value, {

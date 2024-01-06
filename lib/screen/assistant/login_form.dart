@@ -1,6 +1,8 @@
+import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lottie/lottie.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/login_bloc/login_bloc.dart';
@@ -10,8 +12,10 @@ import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/assistant/camera_qrcode.dart';
 import 'package:midesk/utils/preference_utils.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../accessories/style/HexColor.dart';
 import '../../network/rest_api.dart';
 import '../../service/service_location.dart';
 import '../../theme/image.dart';
@@ -20,6 +24,7 @@ import '../../utils/app_string.dart';
 
 class LoginForm extends StatefulWidget {
   final UserRepository userRepository;
+
   const LoginForm({Key? key, required this.userRepository})
       : assert(userRepository != null),
         super(key: key);
@@ -38,25 +43,94 @@ class LoginFormState extends State<LoginForm> {
   bool _value = false;
   bool _isChecked = false;
   bool showpassword = true;
+
   // ignore: non_constant_identifier_names
   final Urtext = TextEditingController();
+
   // ignore: non_constant_identifier_names
   final Passkeys = TextEditingController();
   final customDomainController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   late bool? _isUserError = false;
   late bool? _isPassError = false;
+  String dropdownvalue = 'Việt Nam';
+  // String? newValueLanguage = "";
+
+  // List of items in our dropdown menu
+  var items = ["Việt Nam", "English"];
+  int? languageIndex;
+  String version = '';
 
   @override
   void initState() {
     super.initState();
+    _initPackageInfo();
     customDomainController.text = "1000.def6ad9243ea7d2720fbbf076b492f25";
     _loadUserEmailPassword();
+    //language
+
+    getLocale().then((value) {
+      if (value.languageCode == 'vi') {
+        languageIndex = 1;
+        dropdownvalue = "Việt Nam";
+      } else {
+        languageIndex = 0;
+        dropdownvalue = "English";
+      }
+    });
+  }
+
+  Future<void> _initPackageInfo() async {
+    PackageInfo.fromPlatform().then((packageInfo) {
+      print('[DEVICE INFO] appName: ' + packageInfo.appName);
+      print('[DEVICE INFO] packageName: ' + packageInfo.packageName);
+      print('[DEVICE INFO] version: ' + packageInfo.version);
+      print('[DEVICE INFO] buildNumber: ' + packageInfo.buildNumber);
+      setState(() {
+        version = packageInfo.version;
+      });
+    });
+  }
+
+  void changeLanguages(int index, String selectedCountry) {
+    String language = '';
+    if (index == 1) {
+      language = "Việt Nam".toUpperCase();
+    } else {
+      language = "English".toUpperCase();
+    }
+    if (index != languageIndex) {
+      setState(() {
+        languageIndex = index;
+        snackBarWidget(data: translation(context).notifiChangeLanguage(language), color: kThemeApp);
+      });
+      changeLanguage(context, selectedCountry);
+    } else {
+      snackBarWidget(data: translation(context).notifiLanguage(language));
+    }
+  }
+
+  ScaffoldFeatureController<SnackBar, SnackBarClosedReason> snackBarWidget({required String data, Color color = Colors.redAccent}) {
+    return ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        backgroundColor: color,
+        // padding: EdgeInsets.all(4.0),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+        content: color == kThemeApp
+            ? Row(children: [
+                LottieBuilder.asset(
+                  'assets/lottie/checked.json',
+                  animate: true,
+                  width: 30.0,
+                  height: 30.0,
+                ),
+                Flexible(child: Text(data, style: const TextStyle(fontSize: 12.0)))
+              ])
+            : Container(alignment: Alignment.center, child: Text(data, style: const TextStyle(fontSize: 12.0)))));
   }
 
   initDomain() async {
-    String domain=
-    AppEnvironment().getApiURL();
+    String domain = AppEnvironment().getApiURL();
     locator<DioHttpProvider>().setBaseUrl("https://api-dev2021.midesk.vn/api/");
     await PreferenceUtils.setString('customDomain', domain);
   }
@@ -122,14 +196,15 @@ class LoginFormState extends State<LoginForm> {
   }
 
   final ButtonStyle raisedButtonStyle = ElevatedButton.styleFrom(
-    onPrimary: Colors.black87,
-    primary: const Color.fromARGB(255, 11, 147, 115),
+    foregroundColor: Colors.black87,
+    backgroundColor: const Color.fromARGB(255, 11, 147, 115),
     minimumSize: const Size(88, 36),
     padding: const EdgeInsets.symmetric(horizontal: 16),
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.all(Radius.circular(2)),
     ),
   );
+
   _onLoginButtonPressed() {
     setState(() {
       if (Urtext.text.length < 2 || Urtext.text.isEmpty) {
@@ -145,10 +220,7 @@ class LoginFormState extends State<LoginForm> {
       }
       if (!_isUserError! && !_isPassError!) {
         BlocProvider.of<LoginBloc>(context).add(
-          LoginButtonPressed(
-              username: Urtext.text,
-              password: Passkeys.text,
-              key: (isCustomDomain) ? customDomainController.text : null),
+          LoginButtonPressed(username: Urtext.text, password: Passkeys.text, key: (isCustomDomain) ? customDomainController.text : null),
         );
         //   userRepository.isLogin = true;
       }
@@ -166,20 +238,17 @@ class LoginFormState extends State<LoginForm> {
       if (state is LoginFailure) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content:
-                Text("${translation(context).login} ${translation(context).fail}".toUpperCase()),
+            content: Text("${translation(context).login} ${translation(context).fail}".toUpperCase()),
             backgroundColor: Colors.red,
           ),
         );
       }
       if (state is LoginSuccess) {
-        BlocProvider.of<AuthenticationBloc>(context)
-            .add(AuthenticationTokenSaved(token: state.token));
+        BlocProvider.of<AuthenticationBloc>(context).add(AuthenticationTokenSaved(token: state.token));
       }
       if (state is AuthenticateKeyCustomState) {
         if (!state.isSuccess) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text(translation(context).notFoundDomain), backgroundColor: Colors.red));
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(translation(context).notFoundDomain), backgroundColor: Colors.red));
         }
       }
     }, child: BlocBuilder<LoginBloc, LoginState>(builder: (context, state) {
@@ -201,17 +270,17 @@ class LoginFormState extends State<LoginForm> {
                     ),
                   ),
                   Padding(
-                    padding: EdgeInsets.fromLTRB(8.0, 20.0, 0, 0),
+                    padding: const EdgeInsets.fromLTRB(8.0, 20.0, 0, 0),
                     child: Text(
                       translation(context).hello,
-                      style: TextStyle(fontSize: 40, fontWeight: FontWeight.bold),
+                      style: const TextStyle(fontSize: 40, fontWeight: FontWeight.bold),
                     ),
                   ),
                   Padding(
-                    padding: EdgeInsets.fromLTRB(10.0, 10.0, 0, 20.0),
+                    padding: const EdgeInsets.fromLTRB(10.0, 10.0, 0, 20.0),
                     child: Text(
                       translation(context).welcome,
-                      style: TextStyle(fontSize: 30, fontWeight: FontWeight.normal),
+                      style: const TextStyle(fontSize: 30, fontWeight: FontWeight.normal),
                     ),
                   ),
                   Padding(
@@ -312,13 +381,59 @@ class LoginFormState extends State<LoginForm> {
                                     ],
                                   )
                                 : ElevatedButton(
-                                    style: raisedButtonStyle,
+                                    style: ButtonStyle(
+                                        backgroundColor: MaterialStateProperty.all<Color>(const Color.fromARGB(255, 11, 147, 115)),
+                                        shape: MaterialStateProperty.all<RoundedRectangleBorder>(
+                                            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0), side: BorderSide(color: kThemeApp)))),
                                     onPressed: _onLoginButtonPressed,
                                     child: Text(translation(context).login.toUpperCase(),
-                                        style: TextStyle(
-                                            fontSize: 12.0,
-                                            fontWeight: FontWeight.bold,
-                                            color: Colors.white)))),
+                                        style: const TextStyle(fontSize: 12.0, fontWeight: FontWeight.bold, color: Colors.white)))),
+                        Container(
+                            padding: const EdgeInsets.only(top: 20.0),
+                            child: DropdownButtonHideUnderline(
+                                child: DropdownButtonFormField2(
+                                    buttonPadding: EdgeInsets.zero,
+                                    offset: const Offset(0.0, -10),
+                                    decoration: InputDecoration(
+                                      labelText: translation(context).selectLanguage,
+                                      contentPadding: const EdgeInsets.all(8.0),
+                                      isDense: true,
+                                      border: OutlineInputBorder(
+                                        borderSide: const BorderSide(color: Colors.red, width: 2.0),
+                                        borderRadius: BorderRadius.circular(10.0),
+                                      ),
+                                    ),
+                                    dropdownDecoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(10),
+                                      color: kF4F4F4,
+                                    ),
+                                    value: dropdownvalue,
+                                    icon: const Padding(
+                                      padding: EdgeInsets.only(right: 0.0),
+                                      child: Icon(Icons.keyboard_arrow_down, color: kBlackColor),
+                                    ),
+                                    items: items.map((String data) {
+                                      return DropdownMenuItem(
+                                        value: data,
+                                        child: Row(
+                                          children: [
+                                            Text(data),
+                                            // Checkbox(
+                                            //   value: newValueLanguage == dropdownvalue,
+                                            //   onChanged: (data) {},
+                                            //   tristate: true,
+                                            // )
+                                          ],
+                                        ),
+                                      );
+                                    }).toList(),
+                                    onChanged: (String? newValue) {
+                                      if (newValue == "Việt Nam") {
+                                        changeLanguages(1, "vi");
+                                      } else {
+                                        changeLanguages(2, "en");
+                                      }
+                                    }))),
                       ],
                     ),
                   ),
@@ -425,10 +540,20 @@ class LoginFormState extends State<LoginForm> {
               ),
             )),
         bottomNavigationBar: SizedBox(
-            height: 50,
+            height: 60.0,
             child: Center(
-                child: Text(
-              translation(context).poweredBy,
+                child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(translation(context).poweredBy),
+                const SizedBox(height: 2.0),
+                RichText(
+                    overflow: TextOverflow.clip,
+                    text: TextSpan(children: <TextSpan>[
+                      TextSpan(text: translation(context).version, style: TextStyle(color: kBlackColor.withOpacity(0.5), fontSize: 12.0)),
+                      TextSpan(text: version, style: TextStyle(color: kBlackColor.withOpacity(0.5), fontSize: 12.0))
+                    ])),
+              ],
             ))),
       );
     }));

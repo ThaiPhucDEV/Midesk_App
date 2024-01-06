@@ -77,10 +77,10 @@ class SocketChat {
     });
   }
 
-  insertTicket(Function(List<dynamic>) onData) {
-    _socket.on("INSERT_TICKET", (data) {
+  insertTicket(Function(Map<String, dynamic> data) onData) {
+    _socket.on("NEW_INSERT_TICKET", (data) {
       onData(data);
-      print('INSERT_TICKET' + data.toString());
+      print('NEW_INSERT_TICKET' + data.toString());
     });
   }
 
@@ -144,6 +144,16 @@ class SocketChat {
       //   onData(messages);
       // }
     });
+  }
+
+  void sendInsertTicket({required String idAssigne, createby, groupid, requester, room}) {
+    try {
+      var formData = {"assignee": idAssigne, "createby": createby, "groupid": groupid, "requester": requester, "room": "room_$groupid"};
+      _socket.emit('NEW_INSERT_TICKET', formData);
+      print('send sendInsertTicket success ');
+    } catch (e) {
+      print("failed sendInsertTicket $e");
+    }
   }
 
   void sendMessage(ChatMessage chats, String? message, List<XFile> files) async {

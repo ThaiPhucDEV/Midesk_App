@@ -69,12 +69,25 @@ class IsarService<T> {
     });
   }
 
-  Future<List<Tickets>> getTicketFilter(int idUser, int index, List<int> idAssignTeam, {List<int>? idTicketFl}) async {
+  Future<List<Tickets>> getTicketFilter(int idUser, int index, List<int> idAssignTeam,
+      {List<int>? idTicketFl, String dataChannel = "", bool? selectChannel}) async {
     List<Tickets> tickets = [];
     await openDB().then((value) async {
       switch (index) {
         case 0:
-          tickets = await value.tickets.where().filter().assignAgentEqualTo(idUser).not().statusContains('Solved').sortByDatecreateDesc().findAll();
+          if (selectChannel ?? false) {
+            tickets = await value.tickets
+                .where()
+                .filter()
+                .assignAgentEqualTo(idUser)
+                .not()
+                .statusContains('Solved')
+                .channelEqualTo(dataChannel.toLowerCase())
+                .sortByDatecreateDesc()
+                .findAll();
+          } else {
+            tickets = await value.tickets.where().filter().assignAgentEqualTo(idUser).not().statusContains('Solved').sortByDatecreateDesc().findAll();
+          }
           break;
         case 1:
           idAssignTeam.add(0);
@@ -116,6 +129,9 @@ class IsarService<T> {
           break;
         case 8:
           tickets = await value.tickets.where().filter().isDeletedEqualTo(1).sortByIsDeleteDateDesc().findAll();
+          break;
+        case 9:
+          tickets = await value.tickets.where().filter().channelEqualTo(dataChannel.toLowerCase()).sortByDatecreateDesc().findAll();
           break;
       }
     });

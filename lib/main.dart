@@ -145,10 +145,10 @@ class _MyAppState extends State<MyApp> {
           BlocProvider<SettingCubit>(create: (context) => SettingCubit(SettingRepo()), child: ContactScreen()),
           BlocProvider<NotificationCubit>(create: (context) => NotificationCubit(notifiRepo, socketChat)),
           BlocProvider<TicketNewCubit>(
-            create: (context) => TicketNewCubit(ticketRepo: ticketRepo),
+            create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat),
             child: ScreenNewTicket(newContact: const Contact.empty()),
           ),
-          BlocProvider<TicketNewCubit>(create: (context) => TicketNewCubit(ticketRepo: ticketRepo), child: const HomeScreen()),
+          BlocProvider<TicketNewCubit>(create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat), child: const HomeScreen()),
           BlocProvider<ChatCubit>(create: (context) => ChatCubit(SocketChat()), child: TicketScreen()),
           BlocProvider<CloseChatCubit>(create: (context) => CloseChatCubit(TicketRepository()), child: ScreenCloseChat()),
           BlocProvider<ContactNewCubit>(create: (context) => ContactNewCubit(customersRepo), child: const ScreenNewContact()),

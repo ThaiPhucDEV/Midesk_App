@@ -5,9 +5,6 @@ import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 
 import '../../../../../model/home/ticket/ticket/tags.dart';
-import '../../../../../model/home/ticket/ticket/ticket_model.dart';
-
-import '../../../../../model/home/ticket/ticket/ticket_model.dart';
 
 class ItemTag extends StatelessWidget {
   ItemTag(
@@ -44,10 +41,7 @@ class ItemTag extends StatelessWidget {
     ]);
   }
 
-  Widget item(
-      {required String value,
-      required String color,
-      required BuildContext context}) {
+  Widget item({required String value, required String color, required BuildContext context}) {
     var cubitt = BlocProvider.of<TicketDetailCubit>(context);
     return InputChip(
       deleteIconColor: kWhiteColor,
@@ -56,8 +50,7 @@ class ItemTag extends StatelessWidget {
       onDeleted: isDeleted == 0
           ? () {
               if (checkPer == true) {
-                cubitt.deleteTagCubit(
-                    idTicket: state.ticket.id, idTag: idTag, tag: tagg);
+                cubitt.deleteTagCubit(idTicket: state.ticket.id, idTag: idTag, tag: tagg);
               }
               // .then((value) => contextt.read<TicketDetailCubit>().getTagsCubit());
             }

@@ -32,12 +32,9 @@ class AppRoute {
   final socketChat = SocketChat();
   final socketTicket = SocketTicket();
 
-  static final GlobalKey<NavigatorState> navigatorKey =
-      GlobalKey<NavigatorState>();
+  static final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
   Route<dynamic>? generateRoute(RouteSettings settings) {
-    var cubit = TicketNewCubit(
-      ticketRepo: ticketRepo,
-    );
+    var cubit = TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat);
 
     switch (settings.name) {
       case RoutePaths.screen_ticketDetail:
@@ -46,8 +43,7 @@ class AppRoute {
           builder: (context) {
             ArgDetailTicket arg = settings.arguments as ArgDetailTicket;
             return BlocProvider(
-              create: (context) => TicketDetailCubit(
-                  ticketRepo, seemoreRepo, socketTicket, socketChat),
+              create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketTicket, socketChat),
               child: DetailTicketScreen(
                 id: arg.id,
                 //  indexx: arg.index,
@@ -125,9 +121,7 @@ class AppRoute {
               providers: [
                 BlocProvider.value(value: cubit),
               ],
-              child: ScreenNewTicket(
-                  newContact: argNewTicket.newContact,
-                  newScreen: argNewTicket.newScreen),
+              child: ScreenNewTicket(newContact: argNewTicket.newContact, newScreen: argNewTicket.newScreen),
             );
           },
         );
@@ -151,8 +145,7 @@ class AppRoute {
           settings: settings,
           builder: (context) {
             return BlocProvider(
-              create: (context) => ChatPageCubit(
-                  SocketChat(), ChatRepository(), TicketRepository()),
+              create: (context) => ChatPageCubit(SocketChat(), ChatRepository(), TicketRepository()),
               child: ChatPage(
                 flag: agrument.flag,
                 chats: agrument.chat,

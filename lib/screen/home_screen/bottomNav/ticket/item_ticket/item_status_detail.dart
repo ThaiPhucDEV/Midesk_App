@@ -52,7 +52,7 @@ class _ItemStatusDetailState extends State<ItemStatusDetail> {
             child: Row(children: [
               Text('${FunctionCommon.titleStatus(value)}\t',
                   textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: textMiniSmall)),
-              Icon(Icons.highlight_remove_sharp, size: 14.0, color: kBlackColor.withOpacity(0.4))
+              Icon(Icons.highlight_remove_sharp, size: 14.0, color: kWhiteColor)
             ])));
   }
 }

@@ -126,7 +126,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
       return curr.status == StateStatus.success;
     }, builder: (context, state) {
       return Scaffold(
-        backgroundColor: kWhiteColor,
+        backgroundColor: kF4F4F4,
         appBar: AppBar(
           elevation: 0,
           centerTitle: true,
@@ -153,7 +153,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
             ? FloatingActionButton(
                 backgroundColor: Colors.green,
                 onPressed: () {
-                  // Navigator.push(context, MaterialPageRoute(builder: (context) => Wifi()));
+                  // // Navigator.push(context, MaterialPageRoute(builder: (context) => Wifi()));
                   ArgNewTicket data = ArgNewTicket();
                   Navigator.pushNamed<String>(context, RoutePaths.screen_createTicket, arguments: data).whenComplete(() {
                     // return _cubit.loadTicketBack(id: id);
@@ -344,7 +344,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
           clearFilterTime();
           resetFilter();
           _cubit.hideTime(false);
-          BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
+          _cubit.changeTicketFilter(
               refresh: false,
               filters: filters,
               time: _valueTime,
@@ -362,7 +362,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
         },
         child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
           Container(
-              width: 70,
+              width: Platform.isIOS ? 60 : 70,
               height: 38,
               padding: const EdgeInsets.symmetric(horizontal: 4),
               decoration:
@@ -379,10 +379,13 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                         // height: 13,
                         ),
                 const Padding(padding: EdgeInsets.only(right: 4)),
-                Text(count.toString(),
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.start,
-                    style: const TextStyle(color: Colors.black, fontSize: 10, fontWeight: FontWeight.bold))
+                Flexible(
+                  child: Text(count.toString(),
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.start,
+                      maxLines: 2,
+                      style: const TextStyle(color: Colors.black, fontSize: 10, fontWeight: FontWeight.bold)),
+                )
               ])),
           const Padding(padding: EdgeInsets.only(bottom: 4)),
           SizedBox(
@@ -406,7 +409,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
           ShowHideBottomBar(
               scrollController: widget.scrollController!,
               height: Platform.isIOS
-                  ? (SizeExtension.safeBlockVertical! * 14)
+                  ? (SizeExtension.safeBlockVertical! * 15)
                   : state.hideTime == true
                       ? 70
                       : 110,
@@ -433,204 +436,208 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                       ],
                     )),
                 // if (authorize.IsViewDepartment('type'))
-                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                  Flexible(
-                      child: Container(
-                          width: 150,
-                          height: 30,
-                          margin: const EdgeInsets.only(left: 12),
-                          child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
-                            // GestureDetector(
-                            //   onTap: () {
-                            //     showDialog(
-                            //       context: context,
-                            //       builder: (context) {
-                            //         return Center(
-                            //           child: Container(
-                            //               height: 300,
-                            //               width: 300,
-                            //               child: Scaffold(
-                            //                   body: Column(
-                            //                 mainAxisSize: MainAxisSize.min,
-                            //                 children: [
-                            //                   Flexible(
-                            //                     child: TabBar(
-                            //                       controller: tabbarController,
-                            //                       tabs: <Widget>[
-                            //                         Tab(
-                            //                           child: Text('Time', style: Theme.of(context).textTheme.bodyLarge),
-                            //                         ),
-                            //                         Tab(
-                            //                           child: Text('Status', style: Theme.of(context).textTheme.bodyLarge),
-                            //                         ),
-                            //                       ],
-                            //                     ),
-                            //                   ),
-                            //                   Expanded(
-                            //                     child: TabBarView(controller: tabbarController, children: [
-                            //                       SizedBox(width: 100, height: 100, child: Text('index1')),
-                            //                       SizedBox(width: 100, height: 100, child: Text('index2', style: TextStyle(color: kBlackColor)))
-                            //                     ]),
-                            //                   )
-                            //                 ],
-                            //               ))),
-                            //         );
-                            //       },
-                            //     );
-                            //   },
-                            //   child: const Padding(
-                            //     padding: EdgeInsets.symmetric(horizontal: 8.0),
-                            //     child: Icon(Icons.calendar_month, color: Colors.grey, size: 20),
-                            //   ),
-                            // ),
-                            const Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 8.0),
-                              child: Icon(Icons.calendar_month, color: Colors.grey, size: 20),
-                            ),
-                            DropdownButtonHideUnderline(
-                              child: DropdownButton2(
-                                itemPadding: EdgeInsets.zero,
-                                hint: Text(
-                                  translation(context).time,
-                                  style: const TextStyle(fontSize: 12, color: Colors.grey),
-                                ),
-                                dropdownDecoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(5),
-                                ),
-                                onChanged: (newValue) {
-                                  setState(() {
-                                    _valueTime = newValue.toString();
-                                    _cubit.time = _valueTime;
-
-                                    _cubit.fetchTickets(
-                                        refresh: true,
-                                        id: locator.get<UserLocator>().getId(),
-                                        assigneeId: idAssigneeSelected,
-                                        departmentId: (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
-                                        filter: TicketsCubit.valueFilterSelected,
-                                        priority: _valuepriority,
-                                        requesterId: idRequesterSelected,
-                                        status: _valuestatus,
-                                        time: _valueTime);
-                                  });
-                                },
-                                value: _valueTime,
-                                items: listTimePicker.map<DropdownMenuItem<String>>((value) {
-                                  return DropdownMenuItem(
-                                    value: value,
-                                    child: Row(children: [
-                                      const SizedBox(width: 8.0),
-                                      Text(getStringListPicker(value), style: const TextStyle(fontSize: 12)),
-                                    ]),
-                                  );
-                                }).toList(),
-                              ),
-                            ),
-                            const Padding(padding: EdgeInsets.only(right: 8)),
-                            Visibility(
-                                visible: _valueTime != null,
-                                child: GestureDetector(
-                                    onTap: () {
-                                      setState(() {
-                                        _valueTime = null;
-                                        _cubit.changeTicketFilter(
-                                            assigneeId: idAssigneeSelected,
-                                            userMap: locator.get<UserLocator>().getUser(),
-                                            departmentId: (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
-                                            priority: _valuepriority,
-                                            refresh: true,
-                                            requesterId: idRequesterSelected,
-                                            status: _valuestatus,
-                                            time: _valueTime,
-                                            filters: TicketsCubit.valueFilterSelected,
-                                            id: locator.get<UserLocator>().getId());
-                                      });
-                                    },
-                                    child: const Icon(Icons.highlight_remove_outlined, color: Colors.grey, size: 22.0)))
-                          ]))),
-                  if (state.ticketMerges.isNotEmpty)
-                    // Icon (
-                    InkResponse(
-                        onTap: () {
-                          showDialog(
-                              context: context,
-                              builder: (context) {
-                                return BlocProvider.value(
-                                  value: _cubit,
-                                  child: Dialog(
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)), child: buildDialogMergeDelete()),
-                                );
-                              });
-                        },
-                        child: Padding(
-                          padding: state.showPin == true || showPin == true ? const EdgeInsets.all(0.0) : const EdgeInsets.only(right: 14.0),
-                          child: Row(children: [Text(state.ticketMerges.length.toString()), const Icon(Icons.more_vert, size: 14.0)]),
-                        )),
-                  if (state.showPin == true || showPin == true)
-
-                    // state.isPinTicket.ticketId == ''
-                    //     ? Text('')
-                    //     :
+                Container(
+                  color: kWhiteColor,
+                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                     Flexible(
-                        child: Row(children: [
-                      GestureDetector(
+                        child: Container(
+                            width: 150,
+                            height: 30,
+                            margin: const EdgeInsets.only(left: 12),
+                            child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
+                              // GestureDetector(
+                              //   onTap: () {
+                              //     showDialog(
+                              //       context: context,
+                              //       builder: (context) {
+                              //         return Center(
+                              //           child: Container(
+                              //               height: 300,
+                              //               width: 300,
+                              //               child: Scaffold(
+                              //                   body: Column(
+                              //                 mainAxisSize: MainAxisSize.min,
+                              //                 children: [
+                              //                   Flexible(
+                              //                     child: TabBar(
+                              //                       controller: tabbarController,
+                              //                       tabs: <Widget>[
+                              //                         Tab(
+                              //                           child: Text('Time', style: Theme.of(context).textTheme.bodyLarge),
+                              //                         ),
+                              //                         Tab(
+                              //                           child: Text('Status', style: Theme.of(context).textTheme.bodyLarge),
+                              //                         ),
+                              //                       ],
+                              //                     ),
+                              //                   ),
+                              //                   Expanded(
+                              //                     child: TabBarView(controller: tabbarController, children: [
+                              //                       SizedBox(width: 100, height: 100, child: Text('index1')),
+                              //                       SizedBox(width: 100, height: 100, child: Text('index2', style: TextStyle(color: kBlackColor)))
+                              //                     ]),
+                              //                   )
+                              //                 ],
+                              //               ))),
+                              //         );
+                              //       },
+                              //     );
+                              //   },
+                              //   child: const Padding(
+                              //     padding: EdgeInsets.symmetric(horizontal: 8.0),
+                              //     child: Icon(Icons.calendar_month, color: Colors.grey, size: 20),
+                              //   ),
+                              // ),
+                              const Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 8.0),
+                                child: Icon(Icons.calendar_month, color: Colors.grey, size: 20),
+                              ),
+                              DropdownButtonHideUnderline(
+                                child: DropdownButton2(
+                                  itemPadding: EdgeInsets.zero,
+                                  hint: Text(
+                                    translation(context).time,
+                                    style: const TextStyle(fontSize: 12, color: Colors.grey),
+                                  ),
+                                  dropdownDecoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(5),
+                                  ),
+                                  onChanged: (newValue) {
+                                    setState(() {
+                                      _valueTime = newValue.toString();
+                                      _cubit.time = _valueTime;
+
+                                      _cubit.fetchTickets(
+                                          refresh: true,
+                                          id: locator.get<UserLocator>().getId(),
+                                          assigneeId: idAssigneeSelected,
+                                          departmentId: (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
+                                          filter: TicketsCubit.valueFilterSelected,
+                                          priority: _valuepriority,
+                                          requesterId: idRequesterSelected,
+                                          status: _valuestatus,
+                                          time: _valueTime);
+                                    });
+                                  },
+                                  value: _valueTime,
+                                  items: listTimePicker.map<DropdownMenuItem<String>>((value) {
+                                    return DropdownMenuItem(
+                                      value: value,
+                                      child: Row(children: [
+                                        const SizedBox(width: 8.0),
+                                        Text(getStringListPicker(value), style: const TextStyle(fontSize: 12)),
+                                      ]),
+                                    );
+                                  }).toList(),
+                                ),
+                              ),
+                              const Padding(padding: EdgeInsets.only(right: 8)),
+                              Visibility(
+                                  visible: _valueTime != null,
+                                  child: GestureDetector(
+                                      onTap: () {
+                                        setState(() {
+                                          _valueTime = null;
+                                          _cubit.changeTicketFilter(
+                                              assigneeId: idAssigneeSelected,
+                                              userMap: locator.get<UserLocator>().getUser(),
+                                              departmentId:
+                                                  (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
+                                              priority: _valuepriority,
+                                              refresh: true,
+                                              requesterId: idRequesterSelected,
+                                              status: _valuestatus,
+                                              time: _valueTime,
+                                              filters: TicketsCubit.valueFilterSelected,
+                                              id: locator.get<UserLocator>().getId());
+                                        });
+                                      },
+                                      child: const Icon(Icons.highlight_remove_outlined, color: Colors.grey, size: 22.0)))
+                            ]))),
+                    if (state.ticketMerges.isNotEmpty)
+                      // Icon (
+                      InkResponse(
                           onTap: () {
-                            if (state.isPinTicket.ticketId != '') {
-                              Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                                  arguments: ArgDetailTicket(
-                                      // index: widget.indexx,
-                                      id: state.isPinTicket.id,
-                                      isDeleted: state.isPinTicket.isDeleted));
-                            } else if (state.isPinTicket.ticketId.contains('')) {
-                              print('doing PreferenceUtils');
-                              int id = PreferenceUtils.getInt('idTicketPin') ?? -1;
-                              String payload = id.toString();
-                              String newId = payload.replaceAll('#', "");
-                              Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                                  arguments: ArgDetailTicket(
-                                      // index: widget.indexx,
-                                      id: int.parse(newId),
-                                      isDeleted: deleteTicketPrefe));
-                            }
+                            showDialog(
+                                context: context,
+                                builder: (context) {
+                                  return BlocProvider.value(
+                                    value: _cubit,
+                                    child: Dialog(
+                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)), child: buildDialogMergeDelete()),
+                                  );
+                                });
                           },
+                          child: Padding(
+                            padding: state.showPin == true || showPin == true ? const EdgeInsets.all(0.0) : const EdgeInsets.only(right: 14.0),
+                            child: Row(children: [Text(state.ticketMerges.length.toString()), const Icon(Icons.more_vert, size: 14.0)]),
+                          )),
+                    if (state.showPin == true || showPin == true)
+
+                      // state.isPinTicket.ticketId == ''
+                      //     ? Text('')
+                      //     :
+                      Flexible(
                           child: Row(children: [
-                            const RotationTransition(
-                              turns: AlwaysStoppedAnimation(45 / 360),
-                              child: Icon(Icons.push_pin, color: Colors.red, size: 22.0),
-                            ),
-                            const SizedBox(width: 2.0),
-                            Container(
-                                width: 130,
-                                child: state.isPinTicket.ticketId == ''
-                                    ? Text("[$ticketIdPrefe] $titleTicketPrefe",
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(fontSize: textSmall, fontWeight: FontWeight.bold))
-                                    : Text('[${state.isPinTicket.ticketId}] ${state.isPinTicket.title}',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(fontSize: textSmall, fontWeight: FontWeight.bold)))
-                          ])),
-                      GestureDetector(
-                          onTap: () {
-                            _cubit.resetPin();
-                            setState(() {});
-                            // setState(() {
-                            //   // hidePin = false;
-                            // });
-                          },
-                          child: const Icon(Icons.highlight_remove_outlined, color: Colors.grey, size: 22.0))
-                    ]))
-                  // : Flexible(
-                  //     child: Visibility(
-                  //         visible: state.showPin,
-                  //         child: const Row(children: [
-                  //           Expanded(
-                  //             child: SizedBox(),
-                  //           ),
-                  //           Expanded(child: SizedBox())
-                  //         ])))
-                ])
+                        GestureDetector(
+                            onTap: () {
+                              if (state.isPinTicket.ticketId != '') {
+                                Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
+                                    arguments: ArgDetailTicket(
+                                        // index: widget.indexx,
+                                        id: state.isPinTicket.id,
+                                        isDeleted: state.isPinTicket.isDeleted));
+                              } else if (state.isPinTicket.ticketId.contains('')) {
+                                print('doing PreferenceUtils');
+                                int id = PreferenceUtils.getInt('idTicketPin') ?? -1;
+                                String payload = id.toString();
+                                String newId = payload.replaceAll('#', "");
+                                Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
+                                    arguments: ArgDetailTicket(
+                                        // index: widget.indexx,
+                                        id: int.parse(newId),
+                                        isDeleted: deleteTicketPrefe));
+                              }
+                            },
+                            child: Row(children: [
+                              const RotationTransition(
+                                turns: AlwaysStoppedAnimation(45 / 360),
+                                child: Icon(Icons.push_pin, color: Colors.red, size: 22.0),
+                              ),
+                              const SizedBox(width: 2.0),
+                              Container(
+                                  width: 130,
+                                  child: state.isPinTicket.ticketId == ''
+                                      ? Text("[$ticketIdPrefe] $titleTicketPrefe",
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(fontSize: textSmall, fontWeight: FontWeight.bold))
+                                      : Text('[${state.isPinTicket.ticketId}] ${state.isPinTicket.title}',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(fontSize: textSmall, fontWeight: FontWeight.bold)))
+                            ])),
+                        GestureDetector(
+                            onTap: () {
+                              _cubit.resetPin();
+                              setState(() {});
+                              // setState(() {
+                              //   // hidePin = false;
+                              // });
+                            },
+                            child: const Icon(Icons.highlight_remove_outlined, color: Colors.grey, size: 22.0))
+                      ]))
+                    // : Flexible(
+                    //     child: Visibility(
+                    //         visible: state.showPin,
+                    //         child: const Row(children: [
+                    //           Expanded(
+                    //             child: SizedBox(),
+                    //           ),
+                    //           Expanded(child: SizedBox())
+                    //         ])))
+                  ]),
+                )
               ])),
           Container(
             height: 10,
@@ -684,13 +691,12 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                     }
                     if (state.status == StateStatus.success) {
                       return Container(
-                          color: kWhiteColor,
+                          color: kF4F4F4,
                           child: Column(children: [
                             Expanded(
                                 child: state.tickets.isNotEmpty
                                     ? ListView.builder(
                                         // physics: BouncingScrollPhysics(),
-
                                         controller: widget.scrollController,
                                         itemBuilder: (context, index) {
                                           selectedItem[index] = selectedItem[index] ?? false;
@@ -707,6 +713,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                               );
                                             } else {
                                               return Container(
+                                                  color: kF4F4F4,
                                                   padding: const EdgeInsets.all(10.0),
                                                   alignment: Alignment.center,
                                                   child: const Text(
@@ -1146,6 +1153,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
 
   dynamic _valueDepartmentSelected;
   String? _valuepriority;
+  String? _valueChannel;
 
   showDialogFilter() {
     showDialog(
@@ -1541,6 +1549,83 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                 ),
                               ),
                             ),
+                            _paddingdropdown(
+                              widget: StatefulBuilder(
+                                builder: (context, setState) => Row(
+                                  children: [
+                                    DropdownButtonHideUnderline(
+                                      child: DropdownButton2(
+                                        dropdownMaxHeight: 200.0,
+                                        scrollbarAlwaysShow: true,
+                                        iconSize: 0,
+                                        hint: Text(
+                                          translation(context).channel,
+                                          style: TextStyle(color: Colors.grey, fontWeight: FontWeight.w500, fontSize: textMini),
+                                        ),
+                                        dropdownDecoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(5),
+                                        ),
+                                        isExpanded: false,
+                                        value: _valueChannel,
+                                        onChanged: (newValue) {
+                                          setState(() {
+                                            _valueChannel = newValue.toString();
+                                            _cubit.priority = _valuepriority;
+                                          });
+                                        },
+                                        items: channels.map<DropdownMenuItem<String>>((value) {
+                                          return DropdownMenuItem(
+                                            value: value,
+                                            child: Container(
+                                                height: 32,
+                                                width: 200,
+                                                color: Colors.white,
+                                                margin: const EdgeInsets.only(bottom: 4),
+                                                padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                                                child: Row(
+                                                  mainAxisAlignment: MainAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      value,
+                                                      style: const TextStyle(fontSize: 12),
+                                                    ),
+                                                    const Spacer(),
+                                                    Container(
+                                                      width: 15,
+                                                      height: 15,
+                                                      color: (value == "Facebook")
+                                                          ? colorPriority[0]
+                                                          : (value == "Zalo")
+                                                              ? colorPriority[1]
+                                                              : (value == "Web")
+                                                                  ? colorPriority[2]
+                                                                  : colorPriority[3],
+                                                    )
+                                                  ],
+                                                )),
+                                          );
+                                        }).toList(),
+                                      ),
+                                    ),
+                                    const Spacer(),
+                                    Visibility(
+                                      visible: _valueChannel != null,
+                                      child: GestureDetector(
+                                        onTap: () {
+                                          setState(() {
+                                            _valueChannel = null;
+                                          });
+                                        },
+                                        child: Container(
+                                          margin: const EdgeInsets.only(right: 8),
+                                          child: const Icon(Icons.highlight_remove_outlined),
+                                        ),
+                                      ),
+                                    )
+                                  ],
+                                ),
+                              ),
+                            ),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
@@ -1563,15 +1648,32 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                         colorbutton: Colors.grey.shade200)),
                                 ElevatedButton(
                                   onPressed: () {
-                                    _cubit.filter(
-                                      filter: TicketsCubit.valueFilterSelected,
-                                      time: _valueTime,
-                                      priority: _valuepriority,
-                                      status: statusList.toList(),
-                                      requesterId: (idRequesterSelected != null) ? idRequesterSelected : null,
-                                      assignAgents: (idAssigneeSelected != null) ? idAssigneeSelected.toString() : _valueassignee,
-                                      departmentId: (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
-                                    );
+                                    if (_valueChannel != null) {
+                                      _cubit.changeTicketFilter(
+                                          refresh: false,
+                                          filters: TicketsCubit.valueFilterSelected,
+                                          time: _valueTime,
+                                          selectChannel: true,
+                                          userMap: locator.get<UserLocator>().getUser(),
+                                          status: _valuestatus,
+                                          id: locator.get<UserLocator>().getId(),
+                                          dataChannel: _valueChannel,
+                                          assigneeId: idAssigneeSelected,
+                                          departmentId: (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
+                                          priority: _valuepriority,
+                                          requesterId: idRequesterSelected);
+                                    } else {
+                                      _cubit.filter(
+                                        filter: TicketsCubit.valueFilterSelected,
+                                        time: _valueTime,
+                                        priority: _valuepriority,
+                                        status: statusList.toList(),
+                                        requesterId: (idRequesterSelected != null) ? idRequesterSelected : null,
+                                        assignAgents: (idAssigneeSelected != null) ? idAssigneeSelected.toString() : _valueassignee,
+                                        departmentId: (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
+                                      );
+                                    }
+
                                     _cubit.hideTime(true);
                                     Navigator.pop(context);
                                   },
@@ -2004,6 +2106,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     'Thái độ phục vụ',
     'Lỗi layout khi change ticket',
   ];
+  List<String> channels = ["Youtube", "Facebook", "Viber", "Zalo", "Web", "Api", "Voice", "Videocall"];
 
   List<String> listngaycapnhat = [
     'Hôm nay',
