@@ -39,7 +39,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     });
   }
 
-  resetPin() {
+  void resetPin() {
     var data = PreferenceUtils.setBool('showPin', false);
     print('showPinn $data');
     PreferenceUtils.remove('idTicketPin');
@@ -138,6 +138,26 @@ class TicketsCubit extends Cubit<TicketsState> {
                 requesterId: requesterId);
           }
         }
+      },
+    );
+    socket.removeTicket(
+      (data) async {
+        emit(state.copyWith(status: StateStatus.notifiSocket));
+        List idTicket = data['ticketid'] as List;
+        for (var i in idTicket) {
+          await IsarService().deleteTicketDetail(i);
+        }
+        await changeTicketFilter(
+            refresh: false,
+            userMap: locator.get<UserLocator>().getUser(),
+            filters: valueFilterSelected,
+            assigneeId: assigneeId,
+            departmentId: departmentId,
+            id: this.id,
+            priority: priority,
+            requesterId: requesterId,
+            status: status,
+            time: timer);
       },
     );
     socket.listenMessageTicket(

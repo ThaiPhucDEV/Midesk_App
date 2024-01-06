@@ -84,6 +84,13 @@ class SocketChat {
     });
   }
 
+  removeTicket(Function(Map<String, dynamic> data) onData) {
+    _socket.on("REMOVE_TICKET", (data) {
+      onData(data);
+      print('REMOVE_TICKET listen' + data.toString());
+    });
+  }
+
 //onData name function
   Future listenMessages(Function(List<ChatMessage>) onData) async {
     _socket.on('NEW_MESSAGE', (value) {

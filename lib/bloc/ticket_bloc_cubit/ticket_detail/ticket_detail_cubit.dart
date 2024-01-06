@@ -485,7 +485,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   Future removeTicket({required int id}) async {
     await ticketRepo.removeTicketRepo(id: id).then((value) {
-      print('================== [TEST] =================');
+      print('================== removeTicket =================');
       print(value);
       if (value['status'] == true) {
         emit(state.copyWith(ticketStatus: StatusDetail.removeSuccess));
