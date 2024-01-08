@@ -113,7 +113,8 @@ class ListTicket {
 // factorytic
   factory ListTicket.fromRawJson(Map<String, dynamic> map) {
     return ListTicket(
-        data: map['data'] != null ? (map['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() : [], to: map['to'] != null ? map['to'] : 0);
+        data: map['data'] != null ? (map['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() : [],
+        to: map['to'] != null ? map['to'] : 0);
   }
 
   Map<String, dynamic> toJson() {
@@ -201,7 +202,7 @@ class Tickets {
   final int assignTeam;
   final String channel;
   final String createby;
-  final int isDeleteDate;
+  final String isDeleteDate;
   final int datecreate;
   final int dateupdate;
   final int isDeleted;
@@ -221,7 +222,7 @@ class Tickets {
       this.assignAgent = -1,
       this.assignTeam = -1,
       this.createby = '',
-      this.isDeleteDate = -1,
+      this.isDeleteDate = '-1',
       this.channel = '',
       this.datecreate = 0,
       this.requesterInfo = const RequesterInfo.empty(),
@@ -234,7 +235,7 @@ class Tickets {
       {this.id = 1,
       this.type = '',
       this.createby = '',
-      this.isDeleteDate = -1,
+      this.isDeleteDate = '-1',
       this.isDeleted = 0,
       this.ticketId = '',
       this.title = '',
@@ -259,7 +260,7 @@ class Tickets {
         ticketId: json['ticket_id'] ?? "",
         type: json['type'] ?? "",
         title: json['title'] ?? "",
-        isDeleteDate: json['is_delete_date'] ?? 0,
+        isDeleteDate: json['is_delete_date'] ?? '0',
         createby: json['createby'] ?? "",
         requesterInfo: (json['requester_info'] != null && json['requester_info'] != '')
             ? RequesterInfo.fromJson(json['requester_info'])
@@ -271,11 +272,15 @@ class Tickets {
         channel: json['channel'] ?? "",
         datecreate: json['datecreate'] ?? 0,
         dateupdate: json['dateupdate'] ?? 0,
-        getTicketsAssign: (json['get_ticket_assign'] != null) ? GetTicketsAssign.fromJson(json['get_ticket_assign']) : const GetTicketsAssign.empty(),
-        getTicketsComment:
-            (json['get_tickets_comment']) != null ? GetTicketsComment.fromJson(json['get_tickets_comment']) : const GetTicketsComment.empty(),
-        getTicketContact:
-            (json['get_ticket_contact']) != null ? GetTicketContact.fromJson(json['get_ticket_contact']) : const GetTicketContact.empty());
+        getTicketsAssign: (json['get_ticket_assign'] != null)
+            ? GetTicketsAssign.fromJson(json['get_ticket_assign'])
+            : const GetTicketsAssign.empty(),
+        getTicketsComment: (json['get_tickets_comment']) != null
+            ? GetTicketsComment.fromJson(json['get_tickets_comment'])
+            : const GetTicketsComment.empty(),
+        getTicketContact: (json['get_ticket_contact']) != null
+            ? GetTicketContact.fromJson(json['get_ticket_contact'])
+            : const GetTicketContact.empty());
   }
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = Map<String, dynamic>();
@@ -304,11 +309,12 @@ class Tickets {
 
   @override
   String toString() {
-    return 'Tickets(id: $id,requester: $requesterInfo, ticketId: $ticketId, title: $title, priority: $priority, status: $status, assignAgent: $assignAgent, assignTeam: $assignTeam, channel: $channel, datecreate: $datecreate, dateupdate: $dateupdate, getTicketsComment: $getTicketsComment, getTicketContact: $getTicketContact)';
+    return 'Tickets(id: $id,requester: $requesterInfo,isDelete $isDeleted, ticketId: $ticketId, title: $title, priority: $priority, status: $status, assignAgent: $assignAgent, assignTeam: $assignTeam, channel: $channel, datecreate: $datecreate, dateupdate: $dateupdate, getTicketsComment: $getTicketsComment, getTicketContact: $getTicketContact)';
   }
 
   Tickets copyWith(
       {Id? id,
+      String? isDeleteDate,
       String? type,
       String? ticketId,
       String? title,
@@ -332,6 +338,7 @@ class Tickets {
       type: type ?? this.type,
       ticketId: ticketId ?? this.ticketId,
       createby: createby ?? this.createby,
+      isDeleteDate: isDeleteDate ?? this.isDeleteDate,
       title: title ?? this.title,
       priority: priority ?? this.priority,
       status: status ?? this.status,

@@ -22,7 +22,7 @@ class AppEnvironment {
     if (kDebugMode) {
       return url_dev;
     } else if (kReleaseMode) {
-      return url_dev;
+      return url;
     }
     return PreferenceUtils.domain;
   }
@@ -30,9 +30,9 @@ class AppEnvironment {
   String getSocketURL(String type) {
     if (kReleaseMode) {
       if (type.contains('chat')) {
-        return url_chat_base;
+        return url_chat_base_prd;
       } else {
-        return url_view_base;
+        return url_view_base_prd;
       }
     } else if (kDebugMode) {
       if (type.contains('chat')) {

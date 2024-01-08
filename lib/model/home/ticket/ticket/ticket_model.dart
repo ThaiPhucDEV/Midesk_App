@@ -15,10 +15,7 @@ class TicketDetails {
 
   factory TicketDetails.fromJson(Map<String, dynamic> json) {
     return TicketDetails(
-        message: json['message'],
-        ticketdetail: (json['data'] != null)
-            ? Ticketdetail.fromJson(json['data'])
-            : const Ticketdetail.empty());
+        message: json['message'], ticketdetail: (json['data'] != null) ? Ticketdetail.fromJson(json['data']) : const Ticketdetail.empty());
   }
 
   Map<String, dynamic> toJson() {
@@ -136,26 +133,16 @@ class Ticketdetail {
         requesterType: json['requester_type'] ?? "",
         datecreate: json['datecreate'] ?? -1,
         dateupdate: json['dateupdate'] ?? -1,
-        requesterInfo: json['requester_info'] != null
-            ? RequesterInfo.fromJson(json['requester_info'])
-            : const RequesterInfo.empty(),
-        getTicketsDetail: (json['get_tickets_detail'] != null)
-            ? (json['get_tickets_detail'] as List)
-                .map((e) => GetTicketsDetail.fromJson(e))
-                .toList()
-            : [],
+        requesterInfo: json['requester_info'] != null ? RequesterInfo.fromJson(json['requester_info']) : const RequesterInfo.empty(),
+        getTicketsDetail:
+            (json['get_tickets_detail'] != null) ? (json['get_tickets_detail'] as List).map((e) => GetTicketsDetail.fromJson(e)).toList() : [],
         tags: (json['tags']) != null //|| (json['tags']) != []
             ? (json['tags'] as List).map((e) => Tags.fromJson(e)).toList()
             : [],
-        getTicketCategory: json['get_ticket_category'] != null
-            ? GetTicketCategory.fromJson(json['get_ticket_category'])
-            : const GetTicketCategory.empty(),
-        getTicketAssign: json['get_ticket_assign'] != null
-            ? GetTicketAssign.fromJson(json['get_ticket_assign'])
-            : const GetTicketAssign.empty(),
-        getTicketLabel: json['get_ticket_label'] != null
-            ? Tags.fromJson(json['get_ticket_label'])
-            : const Tags.empty());
+        getTicketCategory:
+            json['get_ticket_category'] != null ? GetTicketCategory.fromJson(json['get_ticket_category']) : const GetTicketCategory.empty(),
+        getTicketAssign: json['get_ticket_assign'] != null ? GetTicketAssign.fromJson(json['get_ticket_assign']) : const GetTicketAssign.empty(),
+        getTicketLabel: json['get_ticket_label'] != null ? Tags.fromJson(json['get_ticket_label']) : const Tags.empty());
   }
 
   Map<String, dynamic> toJson() {
@@ -183,8 +170,7 @@ class Ticketdetail {
       data['tags'] = tags.map((v) => v.toJson()).toList();
     }
     if (getTicketsDetail.isNotEmpty) {
-      data['get_tickets_detail'] =
-          getTicketsDetail.map((v) => v.toJson()).toList();
+      data['get_tickets_detail'] = getTicketsDetail.map((v) => v.toJson()).toList();
     }
     if (getTicketAssign != null) {
       data['get_ticket_assign'] = getTicketAssign.toJson();
@@ -267,7 +253,7 @@ class Ticketdetail {
 
   @override
   String toString() {
-    return 'Ticketdetail(id: $id, ticketId: $ticketId, title: $title, eventId: $eventId, priority: $priority, status: $status, assignAgent: $assignAgent, assignTeam: $assignTeam, category: $category, label: $label, isDeleted: $isDeleted, channel: $channel, labelCreby: $labelCreby, requester: $requester, requesterType: $requesterType, datecreate: $datecreate, dateupdate: $dateupdate, requesterInfo: $requesterInfo, tags: $tags, getTicketsDetail: $getTicketsDetail, getTicketAssign: $getTicketAssign, getTicketCategory: $getTicketCategory, getTicketLabel: $getTicketLabel)';
+    return 'Ticketdetail{id: $id, type: $type, ticketId: $ticketId, title: $title, eventId: $eventId, priority: $priority, status: $status, assignAgent: $assignAgent, assignTeam: $assignTeam, category: $category, label: $label, isDeleted: $isDeleted, channel: $channel, labelCreby: $labelCreby, requester: $requester, requesterType: $requesterType, datecreate: $datecreate, dateupdate: $dateupdate, requesterInfo: $requesterInfo, tags: $tags, getTicketsDetail: $getTicketsDetail, getTicketAssign: $getTicketAssign, getTicketCategory: $getTicketCategory, getTicketLabel: $getTicketLabel, ticketLink: $ticketLink}';
   }
 }
 
@@ -289,15 +275,9 @@ class GetTicketCategory {
 
   factory GetTicketCategory.fromJson(Map<String, dynamic> json) {
     return GetTicketCategory(
-        childrenLevel1: json['children_level_1'] != null
-            ? ChildrenLevel.fromJson(json['children_level_1'])
-            : const ChildrenLevel.empty(),
-        childrenLevel2: json['children_level_2'] != null
-            ? ChildrenLevel.fromJson(json['children_level_2'])
-            : const ChildrenLevel.empty(),
-        childrenLevel3: json['children_level_3'] != null
-            ? ChildrenLevel.fromJson(json['children_level_3'])
-            : const ChildrenLevel.empty());
+        childrenLevel1: json['children_level_1'] != null ? ChildrenLevel.fromJson(json['children_level_1']) : const ChildrenLevel.empty(),
+        childrenLevel2: json['children_level_2'] != null ? ChildrenLevel.fromJson(json['children_level_2']) : const ChildrenLevel.empty(),
+        childrenLevel3: json['children_level_3'] != null ? ChildrenLevel.fromJson(json['children_level_3']) : const ChildrenLevel.empty());
   }
 
   Map<String, dynamic> toJson() {
@@ -338,10 +318,7 @@ class ChildrenLevel {
   const ChildrenLevel.empty({this.id = -1, this.name = '', this.parent = -1});
 
   factory ChildrenLevel.fromJson(Map<String, dynamic> json) {
-    return ChildrenLevel(
-        id: json['id'] ?? 0,
-        name: json['name'] ?? "",
-        parent: json['parent'] ?? -1);
+    return ChildrenLevel(id: json['id'] ?? 0, name: json['name'] ?? "", parent: json['parent'] ?? -1);
   }
 
   Map<String, dynamic> toJson() {
@@ -413,14 +390,9 @@ class GetTicketsDetail {
         tag_content: json['tag_content'] ?? [],
         type: json['type'] ?? "",
         dateCreate: json['datecreate'] ?? -1,
-        attaments: json['attaments'] != null
-            ? (json['attaments'] as List)
-                .map((e) => Attaments.fromJson(e))
-                .toList()
-            : [],
-        getTicketCreator: json['get_tickets_creator'] != ""
-            ? GetTicketsCreator.fromJson(json['get_tickets_creator'])
-            : const GetTicketsCreator.empty());
+        attaments: json['attaments'] != null ? (json['attaments'] as List).map((e) => Attaments.fromJson(e)).toList() : [],
+        getTicketCreator:
+            json['get_tickets_creator'] != "" ? GetTicketsCreator.fromJson(json['get_tickets_creator']) : const GetTicketsCreator.empty());
   }
 
   Map<String, dynamic> toJson() {
@@ -455,19 +427,9 @@ class Attaments {
   final String fileOriginal;
   final String link;
 
-  Attaments(
-      {this.fileSize = '',
-      this.fileExtension = '',
-      this.fileName = '',
-      this.fileOriginal = '',
-      this.link = ''});
+  Attaments({this.fileSize = '', this.fileExtension = '', this.fileName = '', this.fileOriginal = '', this.link = ''});
 
-  const Attaments.empty(
-      {this.fileSize = '',
-      this.fileExtension = '',
-      this.fileName = '',
-      this.fileOriginal = '',
-      this.link = ''});
+  const Attaments.empty({this.fileSize = '', this.fileExtension = '', this.fileName = '', this.fileOriginal = '', this.link = ''});
 
   factory Attaments.fromJson(Map<String, dynamic> json) {
     return Attaments(
@@ -501,18 +463,12 @@ class GetTicketsCreator {
   final String path;
   final String level;
 
-  GetTicketsCreator(
-      {this.id = 0, this.fullname = 'Unknow', this.path = '', this.level = ''});
+  GetTicketsCreator({this.id = 0, this.fullname = 'Unknow', this.path = '', this.level = ''});
 
-  const GetTicketsCreator.empty(
-      {this.id = 0, this.fullname = 'Unknow', this.path = '', this.level = ''});
+  const GetTicketsCreator.empty({this.id = 0, this.fullname = 'Unknow', this.path = '', this.level = ''});
 
   factory GetTicketsCreator.fromJson(Map<String, dynamic> json) {
-    return GetTicketsCreator(
-        id: json['id'] ?? 0,
-        fullname: json['fullname'] ?? '',
-        path: json['path'] ?? '',
-        level: json['level'] ?? '');
+    return GetTicketsCreator(id: json['id'] ?? 0, fullname: json['fullname'] ?? '', path: json['path'] ?? '', level: json['level'] ?? '');
   }
 
   Map<String, dynamic> toJson() {
@@ -535,8 +491,7 @@ class GetTicketAssign {
   GetTicketAssign({this.id = -1, this.fullname = ''});
 
   factory GetTicketAssign.fromJson(Map<String, dynamic> json) {
-    return GetTicketAssign(
-        id: json['id'] ?? -1, fullname: json['fullname'] ?? "Unknow");
+    return GetTicketAssign(id: json['id'] ?? -1, fullname: json['fullname'] ?? "Unknow");
   }
 
   Map<String, dynamic> toJson() {
@@ -564,11 +519,8 @@ class TicketLink {
   const TicketLink.empty({this.getListTicketLink = const []});
   factory TicketLink.fromJson(Map<String, dynamic> json) {
     return TicketLink(
-        getListTicketLink: (json['get_list_ticket_link'] is List)
-            ? (json['get_list_ticket_link'] as List)
-                .map((e) => GetListTicketLink.fromJson(e))
-                .toList()
-            : []);
+        getListTicketLink:
+            (json['get_list_ticket_link'] is List) ? (json['get_list_ticket_link'] as List).map((e) => GetListTicketLink.fromJson(e)).toList() : []);
   }
 
   TicketLink copyWith({

@@ -84,6 +84,21 @@ class SocketChat {
     });
   }
 
+  void sendRemoveTicket({required String createby, required String groupid, required int ticketid}) {
+    try {
+      var formData = {
+        "is_delete_creby": createby,
+        "ticketid": ["$ticketid"],
+        "groupid": groupid,
+        "room": "room_$groupid"
+      };
+      _socket.emit('REMOVE_TICKET', formData);
+      print('send sendInsertTicket success $formData ');
+    } catch (e) {
+      print("failed sendInsertTicket $e");
+    }
+  }
+
   removeTicket(Function(Map<String, dynamic> data) onData) {
     _socket.on("REMOVE_TICKET", (data) {
       onData(data);
@@ -155,7 +170,13 @@ class SocketChat {
 
   void sendInsertTicket({required String idAssigne, createby, groupid, requester, room}) {
     try {
-      var formData = {"assignee": idAssigne, "createby": createby, "groupid": groupid, "requester": requester, "room": "room_$groupid"};
+      var formData = {
+        "assignee": idAssigne,
+        "createby": createby,
+        "groupid": groupid,
+        "requester": requester,
+        "room": "room_$groupid"
+      };
       _socket.emit('NEW_INSERT_TICKET', formData);
       print('send sendInsertTicket success ');
     } catch (e) {
@@ -233,8 +254,15 @@ class SocketChat {
     _socket.on(
         'connect',
         (data) => {
-              _socket.emit('room',
-                  {'room': "room_2", 'fullname': fullname, 'level': "amin", 'accountid': 1999, 'array_agent': "", 'array_team': "", 'exten': 888888}),
+              _socket.emit('room', {
+                'room': "room_2",
+                'fullname': fullname,
+                'level': "amin",
+                'accountid': 1999,
+                'array_agent': "",
+                'array_team': "",
+                'exten': 888888
+              }),
               print('connected')
             });
 
