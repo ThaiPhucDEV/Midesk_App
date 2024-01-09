@@ -69,12 +69,46 @@ class IsarService<T> {
     });
   }
 
-  Future<List<Tickets>> getTicketFilter(int idUser, int index, List<int> idAssignTeam, {List<int>? idTicketFl}) async {
+  Future<void> updateDeleteTicket(int id) async {
+    await openDB().then((value) async {
+      var data = await value.tickets.where().filter().idEqualTo(id).findFirst();
+      // var data = await value.chatMessages.where().filter().id_keyContains(id).findFirst();
+      if (data != null) {
+        value.writeTxn(() async {
+          Tickets output = data.copyWith(isDeleted: 1);
+          await value.tickets.put(output);
+          log('UPDATE DELETE SUCESS $output');
+          // print('data update : ${data.flag}');
+        });
+      }
+    });
+  }
+
+  Future<List<Tickets>> getTicketFilter(int idUser, int index, List<int> idAssignTeam,
+      {List<int>? idTicketFl, String dataChannel = "", bool? selectChannel}) async {
     List<Tickets> tickets = [];
     await openDB().then((value) async {
       switch (index) {
         case 0:
-          tickets = await value.tickets.where().filter().assignAgentEqualTo(idUser).not().statusContains('Solved').sortByDatecreateDesc().findAll();
+          selectChannel ?? false
+              ? tickets = await value.tickets
+                  .where()
+                  .filter()
+                  .assignAgentEqualTo(idUser)
+                  .not()
+                  .statusContains('Solved')
+                  .and()
+                  .channelEqualTo(dataChannel.toLowerCase())
+                  .sortByDatecreateDesc()
+                  .findAll()
+              : tickets = await value.tickets
+                  .where()
+                  .filter()
+                  .assignAgentEqualTo(idUser)
+                  .not()
+                  .statusContains('Solved')
+                  .sortByDatecreateDesc()
+                  .findAll();
           break;
         case 1:
           idAssignTeam.add(0);
@@ -93,13 +127,38 @@ class IsarService<T> {
           }
           break;
         case 2:
-          tickets = await value.tickets.where().filter().assignAgentEqualTo(0).and().assignTeamEqualTo(0).sortByDatecreateDesc().findAll();
+          selectChannel ?? false
+              ? tickets = await value.tickets
+                  .where()
+                  .filter()
+                  .assignAgentEqualTo(0)
+                  .and()
+                  .assignTeamEqualTo(0)
+                  .channelEqualTo(dataChannel.toLowerCase())
+                  .sortByDatecreateDesc()
+                  .findAll()
+              : tickets = await value.tickets
+                  .where()
+                  .filter()
+                  .assignAgentEqualTo(0)
+                  .and()
+                  .assignTeamEqualTo(0)
+                  .sortByDatecreateDesc()
+                  .findAll();
           break;
         case 3:
           tickets = await value.tickets.where().filter().statusEqualTo('Pending').sortByDatecreateDesc().findAll();
           break;
         case 4:
-          tickets = await value.tickets.where().filter().statusContains('Solved').sortByDatecreateDesc().findAll();
+          tickets = selectChannel ?? false
+              ? await value.tickets
+                  .where()
+                  .filter()
+                  .statusContains('Solved')
+                  .channelContains(dataChannel.toLowerCase())
+                  .sortByDatecreateDesc()
+                  .findAll()
+              : await value.tickets.where().filter().statusContains('Solved').sortByDatecreateDesc().findAll();
           break;
         case 5:
           List<Tickets> result = [];
@@ -116,6 +175,10 @@ class IsarService<T> {
           break;
         case 8:
           tickets = await value.tickets.where().filter().isDeletedEqualTo(1).sortByIsDeleteDateDesc().findAll();
+          break;
+        case 9:
+          tickets =
+              await value.tickets.where().filter().channelEqualTo(dataChannel.toLowerCase()).sortByDatecreateDesc().findAll();
           break;
       }
     });
@@ -170,7 +233,7 @@ class IsarService<T> {
     await openDB().then((value) async {
       value.writeTxn(() async {
         await value.ticketdetails.delete(data);
-        print('DATA deleteTicketDetail ==>$data');
+        print('DATA delete merge ==>$data');
         await value.tickets.delete(data);
         print('DATA tickets ==>$data');
       });

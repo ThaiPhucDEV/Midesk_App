@@ -3,8 +3,10 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'package:adaptive_scrollbar/adaptive_scrollbar.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cross_scroll/cross_scroll.dart';
 import 'package:dio/dio.dart';
 import 'package:ffmpeg_kit_flutter/ffmpeg_kit.dart';
 import 'package:ffmpeg_kit_flutter/return_code.dart';
@@ -23,6 +25,7 @@ import 'package:midesk/utils/funtion_common.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:zoom_widget/zoom_widget.dart';
 import '../../../../../model/home/ticket/ticket/ticket_model.dart';
 import '../../../../../utils/datemonth_language.dart';
 import '../component/avatar_widget.dart';
@@ -46,6 +49,7 @@ class ItemComment extends StatefulWidget {
   String audio;
   List<dynamic> tag_content;
   List<Attaments>? file;
+
   @override
   State<ItemComment> createState() => _ItemCommentState();
 }
@@ -65,6 +69,7 @@ class _ItemCommentState extends State<ItemComment> {
   bool _isLoading = false;
   bool _isPlaying = false;
   bool _isValidUrl = false;
+
   //
 
   // tag_content
@@ -83,6 +88,9 @@ class _ItemCommentState extends State<ItemComment> {
     cubit = context.read<TicketDetailCubit>();
     initPlayer();
   }
+
+  ScrollController horizontalScroll = ScrollController();
+  final ScrollController verticalScroll = ScrollController();
 
   @override
   void dispose() {
@@ -360,12 +368,30 @@ class _ItemCommentState extends State<ItemComment> {
                   child: Builder(builder: (context) {
                     return Platform.isIOS && !widget.audio.contains("null")
                         ? buildContextIOS(widget.audio, widget.tag_content)
-                        : HtmlWidget(
-                            // customStylesBuilder: (element) {},
-                            widget.title, onTapUrl: (p0) {
-                            Navigator.push(context, CupertinoPageRoute(builder: (context) => ScreenWebView(url: p0, title: p0)));
-                            return true;
-                          });
+                        : (widget.title.toString().contains('width:1000px')
+                            ? SizedBox(
+                                height: 350.0,
+                                child: Zoom(
+                                  maxZoomWidth: 1500,
+                                  maxZoomHeight: 1500,
+                                  initTotalZoomOut: true,
+                                  scrollWeight: 6.0,
+                                  radiusScrollBars: 12.0,
+                                  centerOnScale: true,
+                                  doubleTapZoom: true,
+                                  zoomSensibility: 1.0,
+                                  child: HtmlWidget(
+                                      // customStylesBuilder: (element) {},
+                                      widget.title, onTapUrl: (p0) {
+                                    Navigator.push(context, CupertinoPageRoute(builder: (context) => ScreenWebView(url: p0, title: p0)));
+                                    return true;
+                                  }),
+                                ),
+                              )
+                            : HtmlWidget(widget.title, onTapUrl: (p0) {
+                                Navigator.push(context, CupertinoPageRoute(builder: (context) => ScreenWebView(url: p0, title: p0)));
+                                return true;
+                              }));
                   })),
               widget.file?.length != 0
                   ? Padding(

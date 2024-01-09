@@ -202,7 +202,11 @@ class TicketAPI {
         if (!isFilterAdvance) params.addAll(params2);
         break;
       case TicketsFilter.unresolvedDepartment:
-        params2 = {"sub_field": "field:contact,field:creator,field:assign", 'order_by': 'id:desc', 'search_or': 'status<like>pending,status<like>open,status<like>new'};
+        params2 = {
+          "sub_field": "field:contact,field:creator,field:assign",
+          'order_by': 'id:desc',
+          'search_or': 'status<like>pending,status<like>open,status<like>new'
+        };
         // == params2[subfield]
         url;
         if (!isFilterAdvance) params.addAll(params2);
@@ -249,7 +253,11 @@ class TicketAPI {
         }
         break;
       case TicketsFilter.closed:
-        params2 = {'order_by': 'id:DESC', 'search_or': (isLoadMore) ? valueSearchOrLoadMore : 'status<like>closed', 'groupid': 'desc&field=tag,createby'};
+        params2 = {
+          'order_by': 'id:DESC',
+          'search_or': (isLoadMore) ? valueSearchOrLoadMore : 'status<like>closed',
+          'groupid': 'desc&field=tag,createby'
+        };
         url = 'v2/closed/ticket';
 
         if (!isFilterAdvance) {
@@ -367,8 +375,8 @@ class TicketAPI {
 
   Future updateTicketApi2({String? status, int? idLabel, required int id, int? idCategory, int? idRequester}) async {
     try {
-      var result = await _apiDioHttpProvider
-          .dioPutRequest('${ConstantBase.updateTicketWithID}$id', body: {"title": status, "label": idLabel, "category": idCategory, "user_id": idRequester});
+      var result = await _apiDioHttpProvider.dioPutRequest('${ConstantBase.updateTicketWithID}$id',
+          body: {"title": status, "label": idLabel, "category": idCategory, "user_id": idRequester});
       print('KET QUA' + result.toString());
       return result;
     } on AppException catch (e) {
@@ -466,6 +474,7 @@ class TicketAPI {
       print('KET QUA$result');
       return result;
     } on AppException catch (e) {
+      print("bug update all ticket $e");
       return Future.error(e);
     }
   }
@@ -703,7 +712,7 @@ class TicketAPI {
 
   Future createTicketTakeMeAPI(
       {required String title,
-      required String idAgent,
+      required String idRequester,
       required int idAssign,
       required String content,
       required int idPriority,
@@ -728,7 +737,7 @@ class TicketAPI {
       'category': idCategory,
       'tags': idTag,
       'assign_agent': idAssign,
-      'user_id': idAgent,
+      'user_id': idRequester,
       'file[]': dataImage
       // 'file[]': dataImage,
     });

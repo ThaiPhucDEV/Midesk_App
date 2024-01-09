@@ -8,8 +8,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 import '../../../../../lang/l10n/language_constant.dart';
 
 class ScreenWebView extends StatefulWidget {
-  ScreenWebView({Key? key, required this.url, required this.title})
-      : super(key: key);
+  ScreenWebView({Key? key, required this.url, required this.title}) : super(key: key);
   final String url;
   final String title;
   @override
@@ -17,8 +16,7 @@ class ScreenWebView extends StatefulWidget {
 }
 
 class _ScreenWebViewState extends State<ScreenWebView> {
-  final Completer<WebViewController> _controllerWebView =
-      Completer<WebViewController>();
+  final Completer<WebViewController> _controllerWebView = Completer<WebViewController>();
 
   String getTitle(String data) {
     switch (data) {
@@ -27,7 +25,7 @@ class _ScreenWebViewState extends State<ScreenWebView> {
       case "Terms of Use":
         return translation(context).terms;
       default:
-        return '';
+        return data;
     }
   }
 

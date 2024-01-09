@@ -161,7 +161,7 @@ class TicketRepository {
 
   Future createTicketTakeMeRepo(
       {required String title,
-      required String idAgent,
+      required String idRequester,
       required int idAssign,
       required String content,
       required int idPriority,
@@ -174,7 +174,7 @@ class TicketRepository {
     await api
         .createTicketTakeMeAPI(
             title: title,
-            idAgent: idAgent,
+            idRequester: idRequester,
             private: private,
             idAssign: idAssign,
             content: content,
@@ -737,7 +737,7 @@ class TicketRepository {
       return Future.error('Phone number can\'t contain characters! ');
     } on ErrorServer {
       return Future.error('You can not merge the child type ticket');
-    }on ErrorServer2 {
+    } on ErrorServer2 {
       return Future.error('You can not merge the child type ticket');
     }
   }

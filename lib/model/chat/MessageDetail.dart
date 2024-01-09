@@ -19,10 +19,7 @@ class ResponseMessage {
   // const ResponseMessage.empty({this.data = const Data.empty()});
 
   factory ResponseMessage.fromJson(Map<String, dynamic> jsonData) {
-    return ResponseMessage(
-        data: (jsonData['data'] == [] || jsonData['data'].isEmpty)
-            ? Data()
-            : Data.fromRawJson(jsonData['data']));
+    return ResponseMessage(data: (jsonData['data'] == [] || jsonData['data'].isEmpty) ? Data() : Data.fromRawJson(jsonData['data']));
   }
   Map<String, dynamic> toJson() {
     return {"data": data};
@@ -181,8 +178,7 @@ class ZaloMessenger extends BaseMessenger {
     var data = ZaloMessenger(
         datecreate: json['datecreate'] is int
             ? json['datecreate']
-            : DateTime.tryParse(json['datecreate'])?.millisecondsSinceEpoch ??
-                DateTime.now().millisecondsSinceEpoch,
+            : DateTime.tryParse(json['datecreate'])?.millisecondsSinceEpoch ?? DateTime.now().millisecondsSinceEpoch,
         item: json['item'] ?? 'text',
         sender: json['sender'] ?? '',
         // avatar: json['avatar'] ??
@@ -238,8 +234,7 @@ class FacebookMessenger extends BaseMessenger {
       sender: json['sender'] ?? '',
       datecreate: json['datecreate'] is int
           ? json['datecreate']
-          : DateTime.tryParse(json['datecreate'])?.millisecondsSinceEpoch ??
-              DateTime.now().millisecondsSinceEpoch,
+          : DateTime.tryParse(json['datecreate'])?.millisecondsSinceEpoch ?? DateTime.now().millisecondsSinceEpoch,
       channel: json['channel'] ?? '',
       name: json['name'] ?? 0,
       id: json['id'] ?? 0,
@@ -324,14 +319,10 @@ class Data {
         to: jsonData['to'] ?? jsonData['total'],
         total: jsonData['total'],
         idChat: jsonData['id_chat'] ?? -1,
-        chatContact: jsonData['chat_contact'] == null ||
-                jsonData['chat_contact'] == [] ||
-                jsonData['chat_contact'].isEmpty
+        chatContact: jsonData['chat_contact'] == null || jsonData['chat_contact'] == [] || jsonData['chat_contact'].isEmpty
             ? ChatContact.empty()
             : ChatContact.fromRawJson(jsonData['chat_contact']),
-        chatData: jsonData['chat_data'] == null ||
-                jsonData['chat_data'] == [] ||
-                jsonData['chat_data'].isEmpty
+        chatData: jsonData['chat_data'] == null || jsonData['chat_data'] == [] || jsonData['chat_data'].isEmpty
             ? ChatData.empty()
             : ChatData.fromRawJson(jsonData['chat_data']));
   }
@@ -432,24 +423,17 @@ class ChatContact {
     this.owner = const [],
   });
   factory ChatContact.fromRawJson(Map<String, dynamic> jsonData) {
-    List<String> phoneData = jsonData['phone'] == null
-        ? const []
-        : (jsonData['phone'] as List).map((e) => e.toString()).toList();
-    List<String> emailData = jsonData['email'] == null
-        ? const []
-        : (jsonData['email'] as List).map((e) => e.toString()).toList();
+    List<String> phoneData = jsonData['phone'] == null ? const [] : (jsonData['phone'] as List).map((e) => e.toString()).toList();
+    List<String> emailData = jsonData['email'] == null ? const [] : (jsonData['email'] as List).map((e) => e.toString()).toList();
 
     var dataContact = ChatContact(
         id: jsonData['id'] == null ? 0 : (jsonData['id']),
         groupid: jsonData['groupid'] == null ? 0 : (jsonData['groupid']),
-        contactId:
-            jsonData['contact_id'] == null ? "" : (jsonData['contact_id']),
+        contactId: jsonData['contact_id'] == null ? "" : (jsonData['contact_id']),
         firstname: jsonData['firstname'] == null ? "" : (jsonData['firstname']),
         lastname: jsonData['lastname'] == null ? "" : (jsonData['lastname']),
         fullname: jsonData['fullname'] == null ? "" : (jsonData['fullname']),
-        relationTitle: jsonData['relation_title'] == null
-            ? ""
-            : (jsonData['relation_title']),
+        relationTitle: jsonData['relation_title'] == null ? "" : (jsonData['relation_title']),
         gender: jsonData['gender'] == null ? "" : (jsonData['gender']),
         avatar: jsonData['avatar'] == null ? "" : (jsonData['avatar']),
         phone: phoneData,
@@ -462,30 +446,16 @@ class ChatContact {
         birthday: jsonData['birthday'] == null ? "" : (jsonData['birthday']),
         facebookName: jsonData['facebook_name'] ?? "",
         zaloName: jsonData['zalo_name'] ?? "",
-        group: (jsonData['group'] != null)
-            ? Group.fromRawJson(jsonData['group'])
-            : const Group.empty(),
+        group: (jsonData['group'] != null) ? Group.fromRawJson(jsonData['group']) : const Group.empty(),
         zaloAvatar: jsonData['zalo_avatar'] ?? "",
         // group: Group.fromRawJson((jsonData['group'] ?? "")),
-        company:
-            (jsonData['get_customer'] != null || jsonData['get_customer'] != [])
-                ? (jsonData['get_customer'] as List)
-                    .map((e) => Company.fromRawJson(e))
-                    .toList()
-                : [],
-        relation: jsonData['relation'] != null
-            ? Relationship.fromRawJson(jsonData['relation'])
-            : const Relationship.empty(),
-        tagList: (jsonData['get_all_tag'] != null)
-            ? (jsonData['get_all_tag'] as List<dynamic>)
-                .map((e) => TagsContact.fromJson(e))
-                .toList()
+        company: (jsonData['get_customer'] != null || jsonData['get_customer'] != [])
+            ? (jsonData['get_customer'] as List).map((e) => Company.fromRawJson(e)).toList()
             : [],
-        owner: (jsonData['get_all_tag'] != null)
-            ? (jsonData['get_assgin_agent'] as List<dynamic>)
-                .map((e) => GetAssginAgent.fromJson(e))
-                .toList()
-            : []);
+        relation: jsonData['relation'] != null ? Relationship.fromRawJson(jsonData['relation']) : const Relationship.empty(),
+        tagList: (jsonData['get_all_tag'] != null) ? (jsonData['get_all_tag'] as List<dynamic>).map((e) => TagsContact.fromJson(e)).toList() : [],
+        owner:
+            (jsonData['get_all_tag'] != null) ? (jsonData['get_assgin_agent'] as List<dynamic>).map((e) => GetAssginAgent.fromJson(e)).toList() : []);
     return dataContact;
   }
 
@@ -607,9 +577,7 @@ class ChatDataChild {
   }
 
   factory ChatDataChild.fromRawJson(dynamic jsonData) {
-    return ChatDataChild(
-        data:
-            (jsonData as List).map((e) => BaseMessenger.fromJson(e)).toList());
+    return ChatDataChild(data: (jsonData as List).map((e) => BaseMessenger.fromJson(e)).toList());
   }
 
   @override
@@ -631,11 +599,7 @@ class Users {
   });
 
   factory Users.fromRawJson(Map<dynamic, dynamic> jsonData) {
-    return Users(
-        fullname: jsonData['fullname'],
-        groupid: jsonData['groupid'],
-        datecreate: jsonData['datecreate'],
-        picture: jsonData['picture']);
+    return Users(fullname: jsonData['fullname'], groupid: jsonData['groupid'], datecreate: jsonData['datecreate'], picture: jsonData['picture']);
   }
 
   Map<String, dynamic> toJson() {
@@ -655,22 +619,10 @@ class Group {
   final String group_type;
   final String color;
 
-  Group(
-      {this.id = 0,
-      this.group_name = '',
-      this.group_type = '',
-      this.color = ''});
-  const Group.empty(
-      {this.id = 0,
-      this.group_name = '',
-      this.group_type = '',
-      this.color = ''});
+  Group({this.id = 0, this.group_name = '', this.group_type = '', this.color = ''});
+  const Group.empty({this.id = 0, this.group_name = '', this.group_type = '', this.color = ''});
   factory Group.fromRawJson(Map<dynamic, dynamic> jsonData) {
-    return Group(
-        color: jsonData['color'],
-        id: jsonData['id'],
-        group_name: jsonData['title'],
-        group_type: jsonData['title']);
+    return Group(color: jsonData['color'], id: jsonData['id'], group_name: jsonData['title'], group_type: jsonData['title']);
   }
 
   @override
@@ -688,10 +640,7 @@ class Company {
   Company({this.fullname = '', this.phone = '', this.id = 0});
 
   factory Company.fromRawJson(Map<dynamic, dynamic> jsonData) {
-    return Company(
-        fullname: jsonData['fullname'] ?? "",
-        phone: jsonData['phone'] ?? "",
-        id: jsonData['id'] ?? 0);
+    return Company(fullname: jsonData['fullname'] ?? "", phone: jsonData['phone'] ?? "", id: jsonData['id'] ?? 0);
   }
 
   Map<String, dynamic> toJson() {
@@ -703,8 +652,7 @@ class Company {
   }
 
   @override
-  String toString() =>
-      'Company(fullname: $fullname, phone: $phone, email: $id)';
+  String toString() => 'Company(fullname: $fullname, phone: $phone, email: $id)';
 }
 
 @embedded
@@ -804,10 +752,7 @@ class Owner {
   Owner({required this.id, required this.groupid, required this.agent_name});
 
   factory Owner.fromRawJson(Map<dynamic, dynamic> jsonData) {
-    return Owner(
-        id: jsonData['id'],
-        groupid: jsonData['groupid'],
-        agent_name: jsonData['agent_name']);
+    return Owner(id: jsonData['id'], groupid: jsonData['groupid'], agent_name: jsonData['agent_name']);
   }
 
   Map<String, dynamic> toJson() {
@@ -822,14 +767,15 @@ class Owner {
 class ListenTicket {
   ListenTicket({
     required this.content,
+    required this.groupdId,
     required this.ticketId,
   });
   Content content;
   int ticketId;
+  int groupdId;
 
-  factory ListenTicket.fromJson(Map<String, dynamic> json) => ListenTicket(
-      content: Content.fromJson(json['content'] ?? ""),
-      ticketId: json['ticket_id'] ?? "");
+  factory ListenTicket.fromJson(Map<String, dynamic> json) =>
+      ListenTicket(content: Content.fromJson(json['content'] ?? ""), groupdId: json['groupid'] ?? "", ticketId: json['ticket_id'] ?? "");
 
   ListenTicket copyWith({
     Content? content,
@@ -837,6 +783,7 @@ class ListenTicket {
   }) {
     return ListenTicket(
       content: content ?? this.content,
+      groupdId: groupdId ?? this.groupdId,
       ticketId: ticketId ?? this.ticketId,
     );
   }
@@ -866,14 +813,12 @@ class Content {
 
     return Content(
       title: json["title"] ?? "",
-      assignAgent: json["assign_agent"] != null
-          ? AssignAgent.fromJson(json["assign_agent"])
-          : AssignAgent.empty(),
-      status: json["status"],
+      assignAgent: json["assign_agent"] is! List ? AssignAgent.fromJson(json["assign_agent"]) : AssignAgent.empty(),
+      status: json["status"] is! List ? json['status'] : '',
       createby: AssignAgent.fromJson(json["createby"]),
-      priority: Priority.fromJson(json["priority"]),
-      content: json["content"],
-      private: json["private"],
+      priority: json['priority'] is! List ? Priority.fromJson(json["priority"]) : Priority.empty(),
+      content: json["content"] ?? "",
+      private: json["private"] ?? -1,
     );
   }
 
@@ -996,7 +941,7 @@ class Priority {
         name: json["name"] ?? "-",
         color: json["color"] ?? '',
       );
-
+  Priority.empty({this.color = '', this.name = '', this.id = ''});
   Map<String, dynamic> toJson() => {
         "id": id,
         "name": name,

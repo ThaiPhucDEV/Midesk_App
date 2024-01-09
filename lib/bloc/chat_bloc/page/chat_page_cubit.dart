@@ -24,8 +24,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   final ChatRepository _chatPageRepository;
   final TicketRepository ticketRepo;
 
-  ChatPageCubit(this._socket, this._chatPageRepository, this.ticketRepo)
-      : super(ChatsPageState()) {
+  ChatPageCubit(this._socket, this._chatPageRepository, this.ticketRepo) : super(ChatsPageState()) {
     mountedSocket = true;
     //initSocket
     _socket.connect();
@@ -36,8 +35,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         if (a1 == a) {
           var msg = state.newListen.toList();
           msg.insertAll(0, newMessages);
-          emit(state.copyWith(
-              newListen: msg, status: Status.success, newMess: true));
+          emit(state.copyWith(newListen: msg, status: Status.success, newMess: true));
         }
       }
       print('NEW MESS1 $newMessages');
@@ -49,10 +47,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         if (idKey == dataListen['id'].toString()) {
           String data = dataListen['action'];
           if (data.contains('typing')) {
-            emit(state.copyWith(
-                chatData: state.chatData,
-                typing: true,
-                fullname: dataListen['fullname']));
+            emit(state.copyWith(chatData: state.chatData, typing: true, fullname: dataListen['fullname']));
           } else if (data.contains('stop')) {
             emit(state.copyWith(chatData: state.chatData, typing: false));
           }
@@ -109,17 +104,13 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
 
   Future fetchTicketClose({required String id}) async {
     await ticketRepo.fetchTicketDetailCloseChat(id).then((value) {
-      emit(state.copyWith(
-          ticket: value,
-          idTicket: state.idTicket = true,
-          status: Status.success));
+      emit(state.copyWith(ticket: value, idTicket: state.idTicket = true, status: Status.success));
     }).onError((String error, stackTrace) {
       emit(state.copyWith(idTicket: false, status: Status.success));
     });
   }
 
-  Future initData(String id, bool isDelete,
-      {List<ChatMessage>? dataChat = const [], int countNewChat = -1}) async {
+  Future initData(String id, bool isDelete, {List<ChatMessage>? dataChat = const [], int countNewChat = -1}) async {
     var dd = PreferenceUtils.getString('newChat') ?? "";
     //change seen
     if (dd.isNotEmpty) {
@@ -136,10 +127,8 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     return await IsarService().getDetailChat(idChat, []).then((value) {
       if (value.isNotEmpty) {
         int inputTimestamp = value.first.datecreate;
-        DateTime inputDateTime = DateTime.fromMillisecondsSinceEpoch(
-            inputTimestamp * 1000,
-            isUtc:
-                true); // Chuyển đổi đầu vào từ `timespand` sang đối tượng `DateTime`
+        DateTime inputDateTime =
+            DateTime.fromMillisecondsSinceEpoch(inputTimestamp * 1000, isUtc: true); // Chuyển đổi đầu vào từ `timespand` sang đối tượng `DateTime`
         DateTime currentTime = DateTime.now().toUtc(); // Lấy thời gian hiện tại
         Duration difference = currentTime.difference(inputDateTime);
         int secondsDifference = difference.inSeconds; // Lấy số giây chênh lệch
@@ -159,11 +148,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     });
   }
 
-  Future fetchData(
-      {required String id,
-      bool refresh = false,
-      bool isReload = false,
-      required List<ChatMessage> dataChat}) async {
+  Future fetchData({required String id, bool refresh = false, bool isReload = false, required List<ChatMessage> dataChat}) async {
     await IsarService().getDetailChat(id, dataChat).then((values) async {
       print('LENGTH VALUES ${values.length}');
 
@@ -177,10 +162,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
           log('ID_CHAT ${newData.data}');
           fetchTicketClose(id: '${newData.data.idChat}');
           emit(state.copyWith(
-              data: newData.data,
-              status: Status.success,
-              chatContact: newData.data.chatContact,
-              chatData: newData.data.chatData.data));
+              data: newData.data, status: Status.success, chatContact: newData.data.chatContact, chatData: newData.data.chatData.data));
         }).onError((String error, stackTrace) {
           print(stackTrace);
           emit(state.copyWith(status: Status.failure, mess: error));
@@ -193,10 +175,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         emit(state.copyWith(status: Status.success, chatData: results));
 
         await IsarService().getDataById(id).then((value) {
-          emit(state.copyWith(
-              data: value,
-              status: Status.success,
-              chatContact: value.chatContact));
+          emit(state.copyWith(data: value, status: Status.success, chatContact: value.chatContact));
           fetchTicketClose(id: "${value.idChat}");
         });
         emit(state.copyWith(canLoadmore: false));
@@ -222,19 +201,13 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
             if (newData.data.chatData.data.isNotEmpty) {
               IsarService().getDetailChat(id, dataChat).then((values) {
                 emit(state.copyWith(status: Status.success, chatData: []));
-                var results =
-                    values.map((e) => ChatDataChild(data: [e])).toList();
-                emit(state.copyWith(
-                    data: newData.data,
-                    status: Status.success,
-                    chatContact: newData.data.chatContact,
-                    chatData: results));
+                var results = values.map((e) => ChatDataChild(data: [e])).toList();
+                emit(state.copyWith(data: newData.data, status: Status.success, chatContact: newData.data.chatContact, chatData: results));
 
                 emit(state.copyWith(loadChatCheckTime: false)); //
               });
             } else {
-              var results =
-                  values.map((e) => ChatDataChild(data: [e])).toList();
+              var results = values.map((e) => ChatDataChild(data: [e])).toList();
               emit(state.copyWith(status: Status.success, chatData: results));
             }
           }).onError((String error, stackTrace) {
@@ -255,10 +228,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
           log('ID_CHAT ${newData.data}');
           fetchTicketClose(id: '${newData.data.idChat}');
           emit(state.copyWith(
-              data: newData.data,
-              status: Status.success,
-              chatContact: newData.data.chatContact,
-              chatData: newData.data.chatData.data));
+              data: newData.data, status: Status.success, chatContact: newData.data.chatContact, chatData: newData.data.chatData.data));
         }).onError((String error, stackTrace) {
           print(stackTrace);
           emit(state.copyWith(status: Status.failure, mess: error));
@@ -267,8 +237,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     });
   }
 
-  void initNewChat(
-      List<ChatMessage> inputChat, String idkey, int countNewChat) {
+  void initNewChat(List<ChatMessage> inputChat, String idkey, int countNewChat) {
     for (var i in inputChat) {
       if (i.id_key == idkey) {
         emit(state.copyWith(countNewMess: countNewChat));

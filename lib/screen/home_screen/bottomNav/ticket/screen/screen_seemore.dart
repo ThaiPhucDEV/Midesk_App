@@ -238,7 +238,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                           }
                         : null,
                     icon: const Icon(
-                      Icons.add,
+                      Icons.add_circle_outline,
                       size: 15,
                       color: k9E9E9E,
                     ))
@@ -316,7 +316,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                             }
                           : null,
                       icon: const Icon(
-                        Icons.add,
+                        Icons.add_circle_outline,
                         size: 15,
                         color: k9E9E9E,
                       ))

@@ -74,7 +74,7 @@ const TicketsSchema = CollectionSchema(
     r'isDeleteDate': PropertySchema(
       id: 10,
       name: r'isDeleteDate',
-      type: IsarType.long,
+      type: IsarType.string,
     ),
     r'isDeleted': PropertySchema(
       id: 11,
@@ -153,6 +153,7 @@ int _ticketsEstimateSize(
   bytesCount += 3 +
       GetTicketsCommentSchema.estimateSize(
           object.getTicketsComment, allOffsets[GetTicketsComment]!, allOffsets);
+  bytesCount += 3 + object.isDeleteDate.length * 3;
   bytesCount += 3 +
       RequesterInfoSchema.estimateSize(
           object.requesterInfo, allOffsets[RequesterInfo]!, allOffsets);
@@ -199,7 +200,7 @@ void _ticketsSerialize(
     GetTicketsCommentSchema.serialize,
     object.getTicketsComment,
   );
-  writer.writeLong(offsets[10], object.isDeleteDate);
+  writer.writeString(offsets[10], object.isDeleteDate);
   writer.writeLong(offsets[11], object.isDeleted);
   writer.writeLong(offsets[12], object.priority);
   writer.writeObject<RequesterInfo>(
@@ -252,7 +253,7 @@ Tickets _ticketsDeserialize(
         ) ??
         const GetTicketsComment.empty(),
     id: id,
-    isDeleteDate: reader.readLongOrNull(offsets[10]) ?? -1,
+    isDeleteDate: reader.readStringOrNull(offsets[10]) ?? '-1',
     isDeleted: reader.readLongOrNull(offsets[11]) ?? -1,
     priority: reader.readLongOrNull(offsets[12]) ?? -1,
     requesterInfo: reader.readObjectOrNull<RequesterInfo>(
@@ -317,7 +318,7 @@ P _ticketsDeserializeProp<P>(
           ) ??
           const GetTicketsComment.empty()) as P;
     case 10:
-      return (reader.readLongOrNull(offset) ?? -1) as P;
+      return (reader.readStringOrNull(offset) ?? '-1') as P;
     case 11:
       return (reader.readLongOrNull(offset) ?? -1) as P;
     case 12:
@@ -954,46 +955,54 @@ extension TicketsQueryFilter
   }
 
   QueryBuilder<Tickets, Tickets, QAfterFilterCondition> isDeleteDateEqualTo(
-      int value) {
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.equalTo(
         property: r'isDeleteDate',
         value: value,
+        caseSensitive: caseSensitive,
       ));
     });
   }
 
   QueryBuilder<Tickets, Tickets, QAfterFilterCondition> isDeleteDateGreaterThan(
-    int value, {
+    String value, {
     bool include = false,
+    bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.greaterThan(
         include: include,
         property: r'isDeleteDate',
         value: value,
+        caseSensitive: caseSensitive,
       ));
     });
   }
 
   QueryBuilder<Tickets, Tickets, QAfterFilterCondition> isDeleteDateLessThan(
-    int value, {
+    String value, {
     bool include = false,
+    bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.lessThan(
         include: include,
         property: r'isDeleteDate',
         value: value,
+        caseSensitive: caseSensitive,
       ));
     });
   }
 
   QueryBuilder<Tickets, Tickets, QAfterFilterCondition> isDeleteDateBetween(
-    int lower,
-    int upper, {
+    String lower,
+    String upper, {
     bool includeLower = true,
     bool includeUpper = true,
+    bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.between(
@@ -1002,6 +1011,76 @@ extension TicketsQueryFilter
         includeLower: includeLower,
         upper: upper,
         includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Tickets, Tickets, QAfterFilterCondition> isDeleteDateStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'isDeleteDate',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Tickets, Tickets, QAfterFilterCondition> isDeleteDateEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'isDeleteDate',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Tickets, Tickets, QAfterFilterCondition> isDeleteDateContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'isDeleteDate',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Tickets, Tickets, QAfterFilterCondition> isDeleteDateMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'isDeleteDate',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Tickets, Tickets, QAfterFilterCondition> isDeleteDateIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'isDeleteDate',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Tickets, Tickets, QAfterFilterCondition>
+      isDeleteDateIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'isDeleteDate',
+        value: '',
       ));
     });
   }
@@ -2043,9 +2122,10 @@ extension TicketsQueryWhereDistinct
     });
   }
 
-  QueryBuilder<Tickets, Tickets, QDistinct> distinctByIsDeleteDate() {
+  QueryBuilder<Tickets, Tickets, QDistinct> distinctByIsDeleteDate(
+      {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'isDeleteDate');
+      return query.addDistinctBy(r'isDeleteDate', caseSensitive: caseSensitive);
     });
   }
 
@@ -2161,7 +2241,7 @@ extension TicketsQueryProperty
     });
   }
 
-  QueryBuilder<Tickets, int, QQueryOperations> isDeleteDateProperty() {
+  QueryBuilder<Tickets, String, QQueryOperations> isDeleteDateProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'isDeleteDate');
     });
@@ -2568,13 +2648,18 @@ const RequesterInfoSchema = Schema(
   name: r'RequesterInfo',
   id: -3288706112082748219,
   properties: {
-    r'fullname': PropertySchema(
+    r'email': PropertySchema(
       id: 0,
+      name: r'email',
+      type: IsarType.string,
+    ),
+    r'fullname': PropertySchema(
+      id: 1,
       name: r'fullname',
       type: IsarType.string,
     ),
     r'phone': PropertySchema(
-      id: 1,
+      id: 2,
       name: r'phone',
       type: IsarType.string,
     )
@@ -2591,6 +2676,7 @@ int _requesterInfoEstimateSize(
   Map<Type, List<int>> allOffsets,
 ) {
   var bytesCount = offsets.last;
+  bytesCount += 3 + object.email.length * 3;
   bytesCount += 3 + object.fullname.length * 3;
   bytesCount += 3 + object.phone.length * 3;
   return bytesCount;
@@ -2602,8 +2688,9 @@ void _requesterInfoSerialize(
   List<int> offsets,
   Map<Type, List<int>> allOffsets,
 ) {
-  writer.writeString(offsets[0], object.fullname);
-  writer.writeString(offsets[1], object.phone);
+  writer.writeString(offsets[0], object.email);
+  writer.writeString(offsets[1], object.fullname);
+  writer.writeString(offsets[2], object.phone);
 }
 
 RequesterInfo _requesterInfoDeserialize(
@@ -2613,8 +2700,9 @@ RequesterInfo _requesterInfoDeserialize(
   Map<Type, List<int>> allOffsets,
 ) {
   final object = RequesterInfo(
-    fullname: reader.readStringOrNull(offsets[0]) ?? '',
-    phone: reader.readStringOrNull(offsets[1]) ?? '',
+    email: reader.readStringOrNull(offsets[0]) ?? '',
+    fullname: reader.readStringOrNull(offsets[1]) ?? '',
+    phone: reader.readStringOrNull(offsets[2]) ?? '',
   );
   return object;
 }
@@ -2630,6 +2718,8 @@ P _requesterInfoDeserializeProp<P>(
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 1:
       return (reader.readStringOrNull(offset) ?? '') as P;
+    case 2:
+      return (reader.readStringOrNull(offset) ?? '') as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
@@ -2637,6 +2727,142 @@ P _requesterInfoDeserializeProp<P>(
 
 extension RequesterInfoQueryFilter
     on QueryBuilder<RequesterInfo, RequesterInfo, QFilterCondition> {
+  QueryBuilder<RequesterInfo, RequesterInfo, QAfterFilterCondition>
+      emailEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'email',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RequesterInfo, RequesterInfo, QAfterFilterCondition>
+      emailGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'email',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RequesterInfo, RequesterInfo, QAfterFilterCondition>
+      emailLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'email',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RequesterInfo, RequesterInfo, QAfterFilterCondition>
+      emailBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'email',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RequesterInfo, RequesterInfo, QAfterFilterCondition>
+      emailStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'email',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RequesterInfo, RequesterInfo, QAfterFilterCondition>
+      emailEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'email',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RequesterInfo, RequesterInfo, QAfterFilterCondition>
+      emailContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'email',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RequesterInfo, RequesterInfo, QAfterFilterCondition>
+      emailMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'email',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<RequesterInfo, RequesterInfo, QAfterFilterCondition>
+      emailIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'email',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<RequesterInfo, RequesterInfo, QAfterFilterCondition>
+      emailIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'email',
+        value: '',
+      ));
+    });
+  }
+
   QueryBuilder<RequesterInfo, RequesterInfo, QAfterFilterCondition>
       fullnameEqualTo(
     String value, {

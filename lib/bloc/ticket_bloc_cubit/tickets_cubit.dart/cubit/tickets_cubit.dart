@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:developer';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:isar/isar.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket/tickets.dart';
@@ -38,7 +39,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     });
   }
 
-  resetPin() {
+  void resetPin() {
     var data = PreferenceUtils.setBool('showPin', false);
     print('showPinn $data');
     PreferenceUtils.remove('idTicketPin');
@@ -103,33 +104,89 @@ class TicketsCubit extends Cubit<TicketsState> {
   bool socketEvent = false;
   List dataTotal = [];
 
+  String groupId = locator.get<UserLocator>().getGroupId().toString();
+
   initSocket() {
     socket.connect();
     socket.listenMessages((p0) {});
-    socket.insertTicket((p0) async {
-      // await callFetchTickets(false, TicketsFilter.yourUnresolved, id, time, status, assigneeId, departmentId, priority, requesterId);
-      // emit(state.copyWith(status: StateStatus.notifiSocket));
-    });
-    socket.listenMessageTicket(
-      (newData) async {
-        socketEvent = true;
-        var idTicket = newData.first.ticketId;
-        if (valueFilterSelected != TicketsFilter.yourUnresolved) {
-          await IsarService().updateTickets(newData.first);
-        }
-        await changeTicketFilter(
+    socket.insertTicket(
+      (data) async {
+        int id = locator.get<UserLocator>().getId();
+        int idTicket = int.parse(data['assignee']);
+        if (groupId == data["groupid"]) {
+          if (idTicket == id) {
+            fetchTickets(
                 refresh: false,
-                userMap: locator.get<UserLocator>().getUser(),
-                filters: valueFilterSelected,
+                filter: TicketsFilter.yourUnresolved,
+                id: id,
+                time: time,
+                status: status,
                 assigneeId: assigneeId,
                 departmentId: departmentId,
-                id: this.id,
                 priority: priority,
-                requesterId: requesterId,
+                requesterId: requesterId);
+          } else {
+            fetchTickets(
+                refresh: false,
+                filter: TicketsFilter.unresolvedDepartment,
+                id: id,
+                time: time,
                 status: status,
-                time: timer)
-            .then((value) => fetchTicketsDetail('$idTicket'));
-        emit(state.copyWith(status: StateStatus.notifiSocket));
+                assigneeId: assigneeId,
+                departmentId: departmentId,
+                priority: priority,
+                requesterId: requesterId);
+          }
+          emit(state.copyWith(status: StateStatus.notifiSocket));
+          getTotalTicketcubit();
+        }
+      },
+    );
+    socket.removeTicket(
+      (data) async {
+        if (groupId == data['groupid']) {
+          emit(state.copyWith(status: StateStatus.notifiSocket));
+          List idTicket = data['ticketid'] as List;
+          for (int i in idTicket) {
+            // IsarService().deleteTicketDetail(int.parse(i));
+            IsarService().updateDeleteTicket(i);
+          }
+          fetchTickets(
+              refresh: false,
+              filter: valueFilterSelected,
+              id: id,
+              time: time,
+              status: status,
+              assigneeId: assigneeId,
+              departmentId: departmentId,
+              priority: priority,
+              requesterId: requesterId);
+          getTotalTicketcubit();
+        }
+      },
+    );
+    socket.listenMessageTicket(
+      (newData) async {
+        if (groupId == newData.first.groupdId.toString()) {
+          socketEvent = true;
+          var idTicket = newData.first.ticketId;
+          if (valueFilterSelected != TicketsFilter.yourUnresolved) {
+            await IsarService().updateTickets(newData.first);
+          }
+          await changeTicketFilter(
+                  refresh: false,
+                  userMap: locator.get<UserLocator>().getUser(),
+                  filters: valueFilterSelected,
+                  assigneeId: assigneeId,
+                  departmentId: departmentId,
+                  id: this.id,
+                  priority: priority,
+                  requesterId: requesterId,
+                  status: status,
+                  time: timer)
+              .then((value) => fetchTicketsDetail('$idTicket'));
+          emit(state.copyWith(status: StateStatus.notifiSocket));
+        }
       },
     );
   }
@@ -142,6 +199,21 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   void hideTime(bool data) {
     emit(state.copyWith(hideTime: data));
+  }
+
+  filterByChannel(String dataChannel) async {
+    List<Tickets> data = [];
+    List<int> idAssignTeam = [];
+    List<Department> userMap = locator.get<UserLocator>().getDepartment();
+    int idUser = locator.get<UserLocator>().getId();
+    for (var i in userMap) {
+      idAssignTeam.add(i.id);
+    }
+    // requestIsar(idUser, 9, idAssignTeam, valueFilterSelected, false, id, time, status, assigneeId, departmentId, priority, requesterId);
+    await IsarService().openDB().then((value) async {
+      data = await value.tickets.where().filter().channelEqualTo(dataChannel.toLowerCase()).sortByDatecreate().findAll();
+      emit(state.copyWith(tickets: data, status: StateStatus.success));
+    });
   }
 
   Future<void> filter(
@@ -174,7 +246,8 @@ class TicketsCubit extends Cubit<TicketsState> {
       startDate = "${startDateObj!.day}/${startDateObj.month}/${startDateObj.year}";
       endDate = "${endDateObj.day}/${endDateObj.month}/${endDateObj.year}";
     }
-    final data2 = await repository.getTicketFilter(filter, startDate, endDate, priority, status, requesterId, assignAgents, departmentId);
+    final data2 =
+        await repository.getTicketFilter(filter, startDate, endDate, priority, status, requesterId, assignAgents, departmentId);
     var lengthTotal = data2['total'] ?? 0;
     var lengthTo = (data2['to'] ?? lengthTotal);
     print("Data::: $data2");
@@ -243,14 +316,19 @@ class TicketsCubit extends Cubit<TicketsState> {
             date: (startDate != null) ? "$startDate<=>$endDate" : null);
         isLoadmored = true;
         print('====isLoadmored====1 $isLoadmored');
-        List<Tickets> dataNew = data['data']['data'] != null ? (data['data']['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() : [];
+        List<Tickets> dataNew =
+            data['data']['data'] != null ? (data['data']['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() : [];
         IsarService().saveAllTickets(dataNew);
 
         int lengthTotal = data['data']['total'] ?? 0;
         int lengthTo = data['data']['to'] ?? lengthTotal;
 
         emit(state.copyWith(
-            canLoadmore: true, page: state.page, tickets: [...state.tickets, ...dataNew], status: StateStatus.success, filter: state.filter));
+            canLoadmore: true,
+            page: state.page,
+            tickets: [...state.tickets, ...dataNew],
+            status: StateStatus.success,
+            filter: state.filter));
         if (lengthTo == lengthTotal) {
           emit(state.copyWith(canLoadmore: false));
         } else {
@@ -327,7 +405,10 @@ class TicketsCubit extends Cubit<TicketsState> {
   Future initData(int id) async {
     // await getDataFromLocal();
     changeTicketFilter(
-        refresh: false, userMap: locator.get<UserLocator>().getUser(), assigneeId: id.toString(), filters: TicketsFilter.yourUnresolved);
+        refresh: false,
+        userMap: locator.get<UserLocator>().getUser(),
+        assigneeId: id.toString(),
+        filters: TicketsFilter.yourUnresolved);
     getTotalTicketcubit();
     fetchDepartmentsCubit();
     fetchIdFollow();
@@ -376,6 +457,8 @@ class TicketsCubit extends Cubit<TicketsState> {
       String? assigneeId,
       String? departmentId,
       String? priority,
+      bool? selectChannel = true,
+      String? dataChannel,
       bool? refresh}) async {
     this.id = id;
     timer = time;
@@ -421,7 +504,22 @@ class TicketsCubit extends Cubit<TicketsState> {
               requesterId: requesterId);
           changeStateFirst(firstYour: true);
         } else {
-          requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority, requesterId);
+          requestIsar(
+              idUser,
+              selectIndex,
+              idAssignTeam,
+              filters,
+              refresh,
+              id,
+              time,
+              selectChannel: selectChannel,
+              status,
+              assigneeId,
+              departmentId,
+              priority,
+              dataChannel: dataChannel,
+              requesterId);
+          getTotalTicketcubit();
         }
       });
     } else if (filters == TicketsFilter.unresolvedDepartment) {
@@ -439,7 +537,21 @@ class TicketsCubit extends Cubit<TicketsState> {
             requesterId: requesterId);
         changeStateFirst(firstUnSTeam: true);
       } else {
-        requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority, requesterId);
+        requestIsar(
+            idUser,
+            selectIndex,
+            dataChannel: dataChannel,
+            idAssignTeam,
+            filters,
+            refresh,
+            id,
+            time,
+            status,
+            assigneeId,
+            departmentId,
+            selectChannel: selectChannel,
+            priority,
+            requesterId);
       }
     } else if (filters == TicketsFilter.unassigned) {
       selectIndex = 2;
@@ -456,7 +568,21 @@ class TicketsCubit extends Cubit<TicketsState> {
             requesterId: requesterId);
         changeStateFirst(firstUnassignTeam: true);
       } else {
-        requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority, requesterId);
+        requestIsar(
+            idUser,
+            dataChannel: dataChannel,
+            selectIndex,
+            idAssignTeam,
+            filters,
+            selectChannel: selectChannel,
+            refresh,
+            id,
+            time,
+            status,
+            assigneeId,
+            departmentId,
+            priority,
+            requesterId);
       }
     } else if (filters == TicketsFilter.pending) {
       selectIndex = 3;
@@ -473,7 +599,21 @@ class TicketsCubit extends Cubit<TicketsState> {
             requesterId: requesterId);
         changeStateFirst(firstPenTeam: true);
       } else {
-        requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority, requesterId);
+        requestIsar(
+            idUser,
+            dataChannel: dataChannel,
+            selectIndex,
+            idAssignTeam,
+            filters,
+            selectChannel: selectChannel,
+            refresh,
+            id,
+            time,
+            status,
+            assigneeId,
+            departmentId,
+            priority,
+            requesterId);
       }
     } else if (filters == TicketsFilter.ticketSolved) {
       selectIndex = 4;
@@ -490,7 +630,21 @@ class TicketsCubit extends Cubit<TicketsState> {
             requesterId: requesterId);
         changeStateFirst(firstSolved: true);
       } else {
-        requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority, requesterId);
+        requestIsar(
+            idUser,
+            dataChannel: dataChannel,
+            selectIndex,
+            idAssignTeam,
+            selectChannel: selectChannel,
+            filters,
+            refresh,
+            id,
+            time,
+            status,
+            assigneeId,
+            departmentId,
+            priority,
+            requesterId);
       }
     } else if (filters == TicketsFilter.follow) {
       selectIndex = 5;
@@ -507,7 +661,21 @@ class TicketsCubit extends Cubit<TicketsState> {
             requesterId: requesterId);
         changeStateFirst(firstFl: true);
       } else {
-        requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority, requesterId,
+        requestIsar(
+            idUser,
+            dataChannel: dataChannel,
+            selectIndex,
+            selectChannel: selectChannel,
+            idAssignTeam,
+            filters,
+            refresh,
+            id,
+            time,
+            status,
+            assigneeId,
+            departmentId,
+            priority,
+            requesterId,
             idTicketFl: idFollows);
       }
     } else if (filters == TicketsFilter.created) {
@@ -525,7 +693,21 @@ class TicketsCubit extends Cubit<TicketsState> {
             requesterId: requesterId);
         changeStateFirst(firstCreated: true);
       } else {
-        requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority, requesterId);
+        requestIsar(
+            idUser,
+            dataChannel: dataChannel,
+            selectIndex,
+            selectChannel: selectChannel,
+            idAssignTeam,
+            filters,
+            refresh,
+            id,
+            time,
+            status,
+            assigneeId,
+            departmentId,
+            priority,
+            requesterId);
       }
     } else if (filters == TicketsFilter.closed) {
       selectIndex = 7;
@@ -542,7 +724,21 @@ class TicketsCubit extends Cubit<TicketsState> {
             requesterId: requesterId);
         changeStateFirst(firstClosed: true);
       } else {
-        requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority, requesterId);
+        requestIsar(
+            idUser,
+            dataChannel: dataChannel,
+            selectIndex,
+            selectChannel: selectChannel,
+            idAssignTeam,
+            filters,
+            refresh,
+            id,
+            time,
+            status,
+            assigneeId,
+            departmentId,
+            priority,
+            requesterId);
       }
     } else if (filters == TicketsFilter.deleted) {
       selectIndex = 8;
@@ -559,19 +755,36 @@ class TicketsCubit extends Cubit<TicketsState> {
             requesterId: requesterId);
         changeStateFirst(firstDeleted: true);
       } else {
-        requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority, requesterId);
+        requestIsar(
+            idUser,
+            dataChannel: dataChannel,
+            selectIndex,
+            selectChannel: selectChannel,
+            idAssignTeam,
+            filters,
+            refresh,
+            id,
+            time,
+            status,
+            assigneeId,
+            departmentId,
+            priority,
+            requesterId);
       }
     }
     emit(state.copyWith(filter: filters, status: StateStatus.success));
   }
 
-  void requestIsar(int idUser, int selectIndex, List<int> idAssignTeam, TicketsFilter? filters, bool? refresh, int? id, String? time, String? status,
-      String? assigneeId, String? departmentId, String? priority, String? requesterId,
-      {List<int>? idTicketFl}) {
-    IsarService().getTicketFilter(idUser, selectIndex, idAssignTeam, idTicketFl: idTicketFl).then((value) async {
+  void requestIsar(int idUser, int selectIndex, List<int> idAssignTeam, TicketsFilter? filters, bool? refresh, int? id,
+      String? time, String? status, String? assigneeId, String? departmentId, String? priority, String? requesterId,
+      {List<int>? idTicketFl, bool? selectChannel, String? dataChannel}) {
+    IsarService()
+        .getTicketFilter(idUser, selectIndex, idAssignTeam,
+            idTicketFl: idTicketFl, dataChannel: dataChannel ?? "", selectChannel: selectChannel)
+        .then((value) async {
       if (value.isNotEmpty) {
-        emit(state.copyWith(filter: filters, tickets: value, status: StateStatus.success));
-        emit(state.copyWith(canLoadmore: false));
+        emit(state.copyWith(filter: filters, tickets: value, status: StateStatus.success, canLoadmore: false));
+        // emit(state.copyWith());
       } else {
         await callFetchTickets(refresh, filters, id, time, status, assigneeId, departmentId, priority, requesterId);
       }
@@ -723,7 +936,8 @@ class TicketsCubit extends Cubit<TicketsState> {
             // datecreate: state.page,
             date: (startDate != null) ? "$startDate<=>$endDate" : null)
         .then((value) {
-      List<Tickets>? data2 = value['data']['data'] != null ? (value['data']['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() : [];
+      List<Tickets>? data2 =
+          value['data']['data'] != null ? (value['data']['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() : [];
       IsarService().saveAllTickets(data2);
       int lengthTo = value['data']['to'] ?? value['data']['total'];
       int lengthTotal = value['data']['total'];
@@ -766,7 +980,8 @@ class TicketsCubit extends Cubit<TicketsState> {
     emit(state.copyWith(status: StateStatus.loading));
     try {
       await repository
-          .fetchTicketContacts(id: id, page: state.page = 1, filter: state.filterTimeTicketContact, filterTicketStatus: state.filterTicketStatus)
+          .fetchTicketContacts(
+              id: id, page: state.page = 1, filter: state.filterTimeTicketContact, filterTicketStatus: state.filterTicketStatus)
           .then((value) {
         if (value.to == value.total) {
           emit(state.copyWith(canLoadmore: false));
@@ -793,7 +1008,10 @@ class TicketsCubit extends Cubit<TicketsState> {
   }
 
   Future<void> loadTicketsContact(
-      {bool refresh = true, int? id, required FilterTimeTicketContact filter, required FilterTicketStatus filterTicketStatus}) async {
+      {bool refresh = true,
+      int? id,
+      required FilterTimeTicketContact filter,
+      required FilterTicketStatus filterTicketStatus}) async {
     if (refresh == true) {
       emit(state.copyWith(status: StateStatus.loading, message: "loading status"));
     }
@@ -807,7 +1025,8 @@ class TicketsCubit extends Cubit<TicketsState> {
       } else {
         emit(state.copyWith(canLoadmore: true));
       }
-      emit(state.copyWith(contacts: value, status: StateStatus.success, filterTimeTicketContact: filter, filterTicketStatus: filterTicketStatus));
+      emit(state.copyWith(
+          contacts: value, status: StateStatus.success, filterTimeTicketContact: filter, filterTicketStatus: filterTicketStatus));
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateStatus.failure, message: error));
     });
@@ -820,7 +1039,8 @@ class TicketsCubit extends Cubit<TicketsState> {
     }
     emit(state.copyWith(page: state.page + 1));
     await repository
-        .fetchTicketContacts(page: state.page, id: id!, filter: state.filterTimeTicketContact, filterTicketStatus: state.filterTicketStatus)
+        .fetchTicketContacts(
+            page: state.page, id: id!, filter: state.filterTimeTicketContact, filterTicketStatus: state.filterTicketStatus)
         .then((value) {
       int lengthTotal = value.total;
       int? lengthTo = value.to;

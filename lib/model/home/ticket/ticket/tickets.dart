@@ -11,10 +11,7 @@ class Total {
   const Total.empty({this.data = const []});
 
   factory Total.fromJson(Map<String, dynamic> json) {
-    return Total(
-        data: json['data2'] != null
-            ? (json['data2'] as List).map((e) => DataTotal.fromJson(e)).toList()
-            : const []);
+    return Total(data: json['data2'] != null ? (json['data2'] as List).map((e) => DataTotal.fromJson(e)).toList() : const []);
   }
 
   Map<String, dynamic> toJson() {
@@ -116,9 +113,7 @@ class ListTicket {
 // factorytic
   factory ListTicket.fromRawJson(Map<String, dynamic> map) {
     return ListTicket(
-        data: map['data'] != null
-            ? (map['data'] as List).map((e) => Tickets.fromRawJson(e)).toList()
-            : [],
+        data: map['data'] != null ? (map['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() : [],
         to: map['to'] != null ? map['to'] : 0);
   }
 
@@ -139,10 +134,8 @@ class FirstNotify {
   final int ticketId;
   final String view;
   final bool hasView;
-  FirstNotify(
-      {this.id = -1, this.ticketId = -1, this.view = '', this.hasView = false});
-  const FirstNotify.empty(
-      {this.id = -1, this.ticketId = -1, this.view = '', this.hasView = false});
+  FirstNotify({this.id = -1, this.ticketId = -1, this.view = '', this.hasView = false});
+  const FirstNotify.empty({this.id = -1, this.ticketId = -1, this.view = '', this.hasView = false});
 
   Map<String, dynamic> toMap() {
     return {
@@ -190,11 +183,7 @@ class TicketList {
   }
 
   factory TicketList.fromJson(Map<String, dynamic> jsonData) {
-    return TicketList(
-        tickets: (jsonData['data'] as List)
-                .map((e) => Tickets.fromRawJson(e))
-                .toList() ??
-            []);
+    return TicketList(tickets: (jsonData['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() ?? []);
   }
 
   @override
@@ -213,7 +202,7 @@ class Tickets {
   final int assignTeam;
   final String channel;
   final String createby;
-  final int isDeleteDate;
+  final String isDeleteDate;
   final int datecreate;
   final int dateupdate;
   final int isDeleted;
@@ -233,7 +222,7 @@ class Tickets {
       this.assignAgent = -1,
       this.assignTeam = -1,
       this.createby = '',
-      this.isDeleteDate = -1,
+      this.isDeleteDate = '-1',
       this.channel = '',
       this.datecreate = 0,
       this.requesterInfo = const RequesterInfo.empty(),
@@ -246,7 +235,7 @@ class Tickets {
       {this.id = 1,
       this.type = '',
       this.createby = '',
-      this.isDeleteDate = -1,
+      this.isDeleteDate = '-1',
       this.isDeleted = 0,
       this.ticketId = '',
       this.title = '',
@@ -265,20 +254,17 @@ class Tickets {
 
   factory Tickets.fromRawJson(Map<String, dynamic> json) {
     return Tickets(
-        firstNotify: json['first_notify'] != null
-            ? FirstNotify.fromMap(json['first_notify'])
-            : const FirstNotify.empty(),
+        firstNotify: json['first_notify'] != null ? FirstNotify.fromMap(json['first_notify']) : const FirstNotify.empty(),
         id: json['id'] ?? 0,
         isDeleted: json['is_delete'] ?? 0,
         ticketId: json['ticket_id'] ?? "",
         type: json['type'] ?? "",
         title: json['title'] ?? "",
-        isDeleteDate: json['is_delete_date'] ?? 0,
+        isDeleteDate: json['is_delete_date'] ?? '0',
         createby: json['createby'] ?? "",
-        requesterInfo:
-            (json['requester_info'] != null && json['requester_info'] != '')
-                ? RequesterInfo.fromJson(json['requester_info'])
-                : const RequesterInfo.empty(),
+        requesterInfo: (json['requester_info'] != null && json['requester_info'] != '')
+            ? RequesterInfo.fromJson(json['requester_info'])
+            : const RequesterInfo.empty(),
         priority: json['priority'] ?? 0,
         status: json['status'] ?? "",
         assignAgent: json['assign_agent'] ?? 0,
@@ -323,11 +309,12 @@ class Tickets {
 
   @override
   String toString() {
-    return 'Tickets(id: $id,requester: $requesterInfo, ticketId: $ticketId, title: $title, priority: $priority, status: $status, assignAgent: $assignAgent, assignTeam: $assignTeam, channel: $channel, datecreate: $datecreate, dateupdate: $dateupdate, getTicketsComment: $getTicketsComment, getTicketContact: $getTicketContact)';
+    return 'Tickets(id: $id,requester: $requesterInfo,isDelete $isDeleted, ticketId: $ticketId, title: $title, priority: $priority, status: $status, assignAgent: $assignAgent, assignTeam: $assignTeam, channel: $channel, datecreate: $datecreate, dateupdate: $dateupdate, getTicketsComment: $getTicketsComment, getTicketContact: $getTicketContact)';
   }
 
   Tickets copyWith(
       {Id? id,
+      String? isDeleteDate,
       String? type,
       String? ticketId,
       String? title,
@@ -351,6 +338,7 @@ class Tickets {
       type: type ?? this.type,
       ticketId: ticketId ?? this.ticketId,
       createby: createby ?? this.createby,
+      isDeleteDate: isDeleteDate ?? this.isDeleteDate,
       title: title ?? this.title,
       priority: priority ?? this.priority,
       status: status ?? this.status,
@@ -372,27 +360,30 @@ class Tickets {
 class RequesterInfo {
   final String fullname;
   final String phone;
+  final String email;
 
-  RequesterInfo({this.fullname = '', this.phone = ''});
-  const RequesterInfo.empty({this.fullname = "Unknow", this.phone = ""});
+  RequesterInfo({this.fullname = '', this.phone = '', this.email = ''});
+  const RequesterInfo.empty({this.fullname = "Unknow", this.phone = "", this.email = ''});
   factory RequesterInfo.fromJson(Map<String, dynamic> json) {
-    return RequesterInfo(
-        fullname: json['fullname'] ?? "Unknow", phone: json['phone'] ?? "");
+    return RequesterInfo(fullname: json['fullname'] ?? "Unknow", phone: json['phone'] ?? "", email: json['email'] ?? "");
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
     data['fullname'] = this.fullname;
     data['phone'] = this.phone;
+    data['email'] = this.email;
     return data;
   }
 
   RequesterInfo copyWith({
     String? fullname,
     String? phone,
+    String? email,
   }) {
     return RequesterInfo(
       fullname: fullname ?? this.fullname,
+      email: email ?? this.email,
       phone: phone ?? this.phone,
     );
   }
@@ -418,8 +409,7 @@ class GetTicketsAssign {
   }
 
   factory GetTicketsAssign.fromJson(Map<String, dynamic> json) {
-    return GetTicketsAssign(
-        id: json['id'] ?? 0, fullname: json['fullname'] ?? "");
+    return GetTicketsAssign(id: json['id'] ?? 0, fullname: json['fullname'] ?? "");
   }
 }
 

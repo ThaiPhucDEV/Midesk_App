@@ -392,9 +392,7 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
   }
 
   Widget iconChannel(String? channel) {
-    if (channel == "facebook") {
-      return Icon(Icons.facebook, color: Colors.blue.withOpacity(0.7), size: 18.0);
-    } else if (channel == "zalo") {
+    if (channel == "zalo") {
       return Image.asset(
         'assets/images/zalo_icon.png',
       );

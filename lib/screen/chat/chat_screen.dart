@@ -30,8 +30,7 @@ class ChatsScreen extends StatefulWidget {
   _ChatsScreenState createState() => _ChatsScreenState();
 }
 
-class _ChatsScreenState extends State<ChatsScreen>
-    with TickerProviderStateMixin {
+class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin {
   late TabController _tabbarController;
   final int _selectedIndex = 1;
   bool extend = false;
@@ -50,8 +49,7 @@ class _ChatsScreenState extends State<ChatsScreen>
   Icon actionIcon = const Icon(Icons.search, color: Colors.white);
   void setupScrollController() {
     if (mounted) {
-      if (widget.scrollController?.position.pixels ==
-          widget.scrollController?.position.maxScrollExtent) {
+      if (widget.scrollController?.position.pixels == widget.scrollController?.position.maxScrollExtent) {
         _cubit.loadMoreChats();
       }
     }
@@ -118,8 +116,7 @@ class _ChatsScreenState extends State<ChatsScreen>
                         this.appBarTitle = TextField(
                           onChanged: (value) {
                             if (value.isEmpty) {
-                              _cubit.searchContactsCubit(
-                                  data: _controller.text);
+                              _cubit.searchContactsCubit(data: _controller.text);
                             }
                           },
                           controller: _controller,
@@ -133,18 +130,15 @@ class _ChatsScreenState extends State<ChatsScreen>
                               onPressed: () {
                                 debouncing(
                                   function: () {
-                                    print(
-                                        'get search from keyword: ${_controller.text}');
-                                    _cubit.searchContactsCubit(
-                                        data: _controller.text);
+                                    print('get search from keyword: ${_controller.text}');
+                                    _cubit.searchContactsCubit(data: _controller.text);
                                   },
                                 );
                               },
                               color: Colors.white,
                             ),
                             hintText: translation(context).search,
-                            contentPadding:
-                                const EdgeInsets.fromLTRB(0, 15.0, 0, 0),
+                            contentPadding: const EdgeInsets.fromLTRB(0, 15.0, 0, 0),
                             hintStyle: const TextStyle(color: Colors.white),
                             enabledBorder: const UnderlineInputBorder(
                               borderSide: BorderSide(color: Colors.white),
@@ -254,25 +248,12 @@ class _ChatsScreenState extends State<ChatsScreen>
                     Expanded(
                         child: (state.chats.isEmpty)
                             ? EmptyData()
-                            : TabBarView(
-                                physics: const NeverScrollableScrollPhysics(),
-                                controller: _tabbarController,
-                                children: [
-                                    ScreenInbox(
-                                        newChats: state.chatsNew,
-                                        countNewChat: state.countNewChat,
-                                        scrollController:
-                                            widget.scrollController!),
-                                    ScreenComment(
-                                        scrollController:
-                                            widget.scrollController!),
-                                    ScreenLiveChat(
-                                        scrollController:
-                                            widget.scrollController!),
-                                    ScreenSolved(
-                                        scrollController:
-                                            widget.scrollController!)
-                                  ]))
+                            : TabBarView(physics: const NeverScrollableScrollPhysics(), controller: _tabbarController, children: [
+                                ScreenInbox(newChats: state.chatsNew, countNewChat: state.countNewChat, scrollController: widget.scrollController!),
+                                ScreenComment(scrollController: widget.scrollController!),
+                                ScreenLiveChat(scrollController: widget.scrollController!),
+                                ScreenSolved(scrollController: widget.scrollController!)
+                              ]))
                   ]))),
           loadingWidget(title: translation(context).loading)
         ]);
@@ -304,10 +285,27 @@ class _ChatsScreenState extends State<ChatsScreen>
                           indicatorColor: kThemeApp,
                           labelColor: Colors.black,
                           tabs: <Widget>[
-                            Tab(text: translation(context).inbox),
-                            Tab(text: translation(context).comment),
-                            const Tab(text: "Live Chat"),
-                            Tab(text: translation(context).solvedInbox),
+                            Tab(
+                                child: Text(
+                              textAlign: TextAlign.center,
+                              translation(context).inbox,
+                              style: const TextStyle(fontSize: 13.0),
+                            )),
+                            Tab(
+                                child: Text(
+                              translation(context).comment,
+                              style: const TextStyle(fontSize: 13.0),
+                            )),
+                            const Tab(
+                                child: Text(
+                              "Live Chat",
+                              style: TextStyle(fontSize: 13.0),
+                            )),
+                            Tab(
+                                child: Text(
+                              translation(context).solvedInbox,
+                              style: const TextStyle(fontSize: 13.0),
+                            )),
                           ],
                           controller: _tabbarController))),
               Expanded(
@@ -317,16 +315,10 @@ class _ChatsScreenState extends State<ChatsScreen>
                         physics: const NeverScrollableScrollPhysics(),
                         controller: _tabbarController,
                         children: [
-                          ScreenInbox(
-                              newChats: state.chatsNew,
-                              countNewChat: state.countNewChat,
-                              scrollController: widget.scrollController!),
-                          ScreenComment(
-                              scrollController: widget.scrollController!),
-                          ScreenLiveChat(
-                              scrollController: widget.scrollController!),
-                          ScreenSolved(
-                              scrollController: widget.scrollController!),
+                          ScreenInbox(newChats: state.chatsNew, countNewChat: state.countNewChat, scrollController: widget.scrollController!),
+                          ScreenComment(scrollController: widget.scrollController!),
+                          ScreenLiveChat(scrollController: widget.scrollController!),
+                          ScreenSolved(scrollController: widget.scrollController!),
                         ],
                       ),
               ),
@@ -338,20 +330,14 @@ class _ChatsScreenState extends State<ChatsScreen>
         return Center(
             child: Text(
           state.mess,
-          style: TextStyleCustom.dynamicLightTextStyle(
-              fontStyle: FontStyle.italic,
-              fontSize: 13,
-              fontWeight: FontWeight.w300),
+          style: TextStyleCustom.dynamicLightTextStyle(fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
         ));
       }
       if (state.status == StateStatus.searchFailure) {
         return Center(
           child: Text(
             state.mess,
-            style: TextStyleCustom.dynamicLightTextStyle(
-                fontStyle: FontStyle.italic,
-                fontSize: 13,
-                fontWeight: FontWeight.w300),
+            style: TextStyleCustom.dynamicLightTextStyle(fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
           ),
         );
       }
@@ -369,10 +355,7 @@ class _ChatsScreenState extends State<ChatsScreen>
   _buildChild(BuildContext context) {
     return Container(
       height: 150,
-      decoration: const BoxDecoration(
-          color: Colors.redAccent,
-          shape: BoxShape.rectangle,
-          borderRadius: BorderRadius.all(Radius.circular(12))),
+      decoration: const BoxDecoration(color: Colors.redAccent, shape: BoxShape.rectangle, borderRadius: BorderRadius.all(Radius.circular(12))),
       child: Column(
         children: <Widget>[
           Container(
@@ -389,9 +372,7 @@ class _ChatsScreenState extends State<ChatsScreen>
             decoration: const BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.rectangle,
-                borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(12),
-                    topRight: Radius.circular(12))),
+                borderRadius: BorderRadius.only(topLeft: Radius.circular(12), topRight: Radius.circular(12))),
           ),
           const SizedBox(
             height: 20,
@@ -400,10 +381,7 @@ class _ChatsScreenState extends State<ChatsScreen>
             padding: EdgeInsets.only(bottom: 5.0),
             child: Text(
               'Login Expired',
-              style: TextStyle(
-                  fontSize: 20,
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold),
+              style: TextStyle(fontSize: 20, color: Colors.white, fontWeight: FontWeight.bold),
             ),
           ),
           Container(
