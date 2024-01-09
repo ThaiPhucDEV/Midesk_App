@@ -199,7 +199,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               if (state.ticketstatus == StatusDetail.removeSuccess || state.ticketstatus == StatusDetail.reStoresuccess) {
                 Navigator.of(context).popUntil((route) => route.isFirst);
                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                  backgroundColor: state.ticketstatus == StatusDetail.removeSuccess ? kThemeApp : kRedColor,
+                  backgroundColor: kThemeApp,
                   width: 200,
                   content: Text(
                     state.ticketstatus == StatusDetail.removeSuccess ? AppString.textDeleteSuccess : "Restore Success",
@@ -934,7 +934,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               bottom: 0.1,
                               right: 0.1,
                               child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                                InkWell(
+                                GestureDetector(
                                     onTap: () {
                                       print('data visible ${state.isVisible}');
                                       _cubit.changeVisible(payload: !state.isVisible);
@@ -944,10 +944,16 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         child: Row(
                                           children: [
                                             // Text(translation(context).collapse, style: const TextStyle(fontWeight: FontWeight.bold)),
-                                            CircleAvatar(
-                                              child: Icon(Icons.keyboard_double_arrow_up),
-                                              backgroundColor: kThemeApp.withOpacity(0.77),
-                                            )
+                                            RotationTransition(
+                                              turns: const AlwaysStoppedAnimation(135 / 360),
+                                              child: CircleAvatar(
+                                                child: const Icon(
+                                                  FontAwesomeIcons.downLeftAndUpRightToCenter,
+                                                  size: 18.0,
+                                                ),
+                                                backgroundColor: kThemeApp.withOpacity(0.77),
+                                              ),
+                                            ).animate(effects: [FadeEffect(duration: 1000.milliseconds)])
                                           ],
                                         )))
                               ])),
@@ -1946,41 +1952,42 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 ],
               ),
             ),
-            PopupMenuItem(
-              value: 3,
-              onTap: () {
-                Future(
-                  () {
-                    return showGeneralDialog<List<int>>(
-                        context: context,
-                        barrierDismissible: true,
-                        barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-                        barrierColor: Colors.black45,
-                        transitionDuration: const Duration(milliseconds: 200),
-                        pageBuilder: (BuildContext buildContext, Animation animation, Animation secondaryAnimation) {
-                          return BlocProvider.value(value: _cubit, child: _buildLink(context));
-                        }).then((value) {
-                      onResetLink();
-                      // _cubit.fetchTicket(refresh: false, id: widget.id.toString());
-                      print("reload");
-                    });
-                    // BlocProvider.value(
-                    //     value: _cubit, child: _buildActionMerge(context));
-                  },
-                );
-              },
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(FontAwesomeIcons.link, size: 14, color: kBlackColor),
-                  SizedBox(width: 8.0),
-                  Text(
-                    translation(context).link,
-                    style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
-                  ),
-                ],
+            if (state.ticket.isDeleted != 1)
+              PopupMenuItem(
+                value: 3,
+                onTap: () {
+                  Future(
+                    () {
+                      return showGeneralDialog<List<int>>(
+                          context: context,
+                          barrierDismissible: true,
+                          barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+                          barrierColor: Colors.black45,
+                          transitionDuration: const Duration(milliseconds: 200),
+                          pageBuilder: (BuildContext buildContext, Animation animation, Animation secondaryAnimation) {
+                            return BlocProvider.value(value: _cubit, child: _buildLink(context));
+                          }).then((value) {
+                        onResetLink();
+                        // _cubit.fetchTicket(refresh: false, id: widget.id.toString());
+                        print("reload");
+                      });
+                      // BlocProvider.value(
+                      //     value: _cubit, child: _buildActionMerge(context));
+                    },
+                  );
+                },
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(FontAwesomeIcons.link, size: 14, color: kBlackColor),
+                    SizedBox(width: 8.0),
+                    Text(
+                      translation(context).link,
+                      style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
+                    ),
+                  ],
+                ),
               ),
-            ),
             if (state.ticket.isDeleted == 1)
               PopupMenuItem(
                 onTap: () async {

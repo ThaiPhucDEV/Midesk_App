@@ -147,9 +147,9 @@ class TicketsCubit extends Cubit<TicketsState> {
         if (groupId == data['groupid']) {
           emit(state.copyWith(status: StateStatus.notifiSocket));
           List idTicket = data['ticketid'] as List;
-          for (int i in idTicket) {
+          for (String i in idTicket) {
             // IsarService().deleteTicketDetail(int.parse(i));
-            IsarService().updateDeleteTicket(i);
+            IsarService().updateDeleteTicket(int.parse(i));
           }
           fetchTickets(
               refresh: false,
@@ -173,17 +173,16 @@ class TicketsCubit extends Cubit<TicketsState> {
           if (valueFilterSelected != TicketsFilter.yourUnresolved) {
             await IsarService().updateTickets(newData.first);
           }
-          await changeTicketFilter(
+          await fetchTickets(
                   refresh: false,
-                  userMap: locator.get<UserLocator>().getUser(),
-                  filters: valueFilterSelected,
+                  filter: valueFilterSelected,
+                  id: id,
+                  time: time,
+                  status: status,
                   assigneeId: assigneeId,
                   departmentId: departmentId,
-                  id: this.id,
                   priority: priority,
-                  requesterId: requesterId,
-                  status: status,
-                  time: timer)
+                  requesterId: requesterId)
               .then((value) => fetchTicketsDetail('$idTicket'));
           emit(state.copyWith(status: StateStatus.notifiSocket));
         }
