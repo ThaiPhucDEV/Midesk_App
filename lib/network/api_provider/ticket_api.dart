@@ -27,7 +27,12 @@ class TicketAPI {
       FilterTicketStatus filterTicketStatus = FilterTicketStatus.statusDefault,
       required int id}) async {
     try {
-      var param = {'page': page, 'order_by': "id:desc", 'datetime': filterTimeFilter.time, 'search': 'status<like>${filterTicketStatus.status}'};
+      var param = {
+        'page': page,
+        'order_by': "id:desc",
+        'datetime': filterTimeFilter.time,
+        'search': 'status<like>${filterTicketStatus.status}'
+      };
       var res = await _apiDioHttpProvider.dioGetRequest('${ConstantBase.filterTicketsContactApi}$id', params: param);
       if (res != null) {
         return res;
@@ -205,6 +210,7 @@ class TicketAPI {
         params2 = {
           "sub_field": "field:contact,field:creator,field:assign",
           'order_by': 'id:desc',
+          'limit': 20,
           'search_or': 'status<like>pending,status<like>open,status<like>new'
         };
         // == params2[subfield]
@@ -228,7 +234,11 @@ class TicketAPI {
         if (!isFilterAdvance) params.addAll(params2);
         break;
       case TicketsFilter.ticketSolved:
-        params2 = {'order_by': 'id:desc,groupid:desc', 'field': 'tag', 'search_or': (isLoadMore) ? valueSearchOrLoadMore : 'status<like>solved'};
+        params2 = {
+          'order_by': 'id:desc,groupid:desc',
+          'field': 'tag',
+          'search_or': (isLoadMore) ? valueSearchOrLoadMore : 'status<like>solved'
+        };
 
         url = 'v2/solved/ticket';
         if (!isFilterAdvance) params.addAll(params2);
@@ -513,7 +523,8 @@ class TicketAPI {
   Future<Map<String, dynamic>> getTicketDetail(String id) async {
     try {
       // var res = await _apiDioHttpProvider.dioGetRequestWithV2('${ConstantBase.getTicketDetail}$id');
-      var res = await _apiDioHttpProvider.dioGetRequest('${ConstantBase.getTicketDetail}$id?notification=1'); //add notifi for Be check hasview
+      var res = await _apiDioHttpProvider
+          .dioGetRequest('${ConstantBase.getTicketDetail}$id?notification=1'); //add notifi for Be check hasview
       return res;
     } on AppException catch (e) {
       return Future.error(e);

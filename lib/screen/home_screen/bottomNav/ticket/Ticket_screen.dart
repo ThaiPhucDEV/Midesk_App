@@ -272,7 +272,6 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
               id: locator.get<UserLocator>().getId(),
               userMap: locator.get<UserLocator>().getUser(),
               time: _valueTime,
-              refresh: true,
               status: _valuestatus,
               assigneeId: idAssigneeSelected,
               departmentId: (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,

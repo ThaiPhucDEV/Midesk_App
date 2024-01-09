@@ -19,7 +19,8 @@ class ResponseMessage {
   // const ResponseMessage.empty({this.data = const Data.empty()});
 
   factory ResponseMessage.fromJson(Map<String, dynamic> jsonData) {
-    return ResponseMessage(data: (jsonData['data'] == [] || jsonData['data'].isEmpty) ? Data() : Data.fromRawJson(jsonData['data']));
+    return ResponseMessage(
+        data: (jsonData['data'] == [] || jsonData['data'].isEmpty) ? Data() : Data.fromRawJson(jsonData['data']));
   }
   Map<String, dynamic> toJson() {
     return {"data": data};
@@ -453,9 +454,12 @@ class ChatContact {
             ? (jsonData['get_customer'] as List).map((e) => Company.fromRawJson(e)).toList()
             : [],
         relation: jsonData['relation'] != null ? Relationship.fromRawJson(jsonData['relation']) : const Relationship.empty(),
-        tagList: (jsonData['get_all_tag'] != null) ? (jsonData['get_all_tag'] as List<dynamic>).map((e) => TagsContact.fromJson(e)).toList() : [],
-        owner:
-            (jsonData['get_all_tag'] != null) ? (jsonData['get_assgin_agent'] as List<dynamic>).map((e) => GetAssginAgent.fromJson(e)).toList() : []);
+        tagList: (jsonData['get_all_tag'] != null)
+            ? (jsonData['get_all_tag'] as List<dynamic>).map((e) => TagsContact.fromJson(e)).toList()
+            : [],
+        owner: (jsonData['get_all_tag'] != null)
+            ? (jsonData['get_assgin_agent'] as List<dynamic>).map((e) => GetAssginAgent.fromJson(e)).toList()
+            : []);
     return dataContact;
   }
 
@@ -599,7 +603,11 @@ class Users {
   });
 
   factory Users.fromRawJson(Map<dynamic, dynamic> jsonData) {
-    return Users(fullname: jsonData['fullname'], groupid: jsonData['groupid'], datecreate: jsonData['datecreate'], picture: jsonData['picture']);
+    return Users(
+        fullname: jsonData['fullname'],
+        groupid: jsonData['groupid'],
+        datecreate: jsonData['datecreate'],
+        picture: jsonData['picture']);
   }
 
   Map<String, dynamic> toJson() {
@@ -774,8 +782,8 @@ class ListenTicket {
   int ticketId;
   int groupdId;
 
-  factory ListenTicket.fromJson(Map<String, dynamic> json) =>
-      ListenTicket(content: Content.fromJson(json['content'] ?? ""), groupdId: json['groupid'] ?? "", ticketId: json['ticket_id'] ?? "");
+  factory ListenTicket.fromJson(Map<String, dynamic> json) => ListenTicket(
+      content: Content.fromJson(json['content'] ?? ""), groupdId: json['groupid'] ?? "", ticketId: json['ticket_id'] ?? "");
 
   ListenTicket copyWith({
     Content? content,
@@ -937,7 +945,7 @@ class Priority {
   String color;
 
   factory Priority.fromJson(Map<String, dynamic> json) => Priority(
-        id: json["id"].toString() ?? "0",
+        id: json["id"].toString() ?? '',
         name: json["name"] ?? "-",
         color: json["color"] ?? '',
       );
