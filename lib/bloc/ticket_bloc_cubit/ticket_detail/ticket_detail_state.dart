@@ -96,6 +96,7 @@ class TicketDetailState extends Equatable {
   Macros dataMic;
   String titleFirst;
   bool sizeTicketMerge;
+  bool isSelectMacro;
 
   TicketDetailState(
       {this.ticketstatus = StatusDetail.init,
@@ -107,6 +108,7 @@ class TicketDetailState extends Equatable {
       this.macros = const [],
       this.listIdTicket = const [],
       this.isRegistrantionSuccess = true,
+      this.isSelectMacro = false,
       this.checkItemMergeFirst = false,
       this.isSelect = false,
       this.isAnswerText = true,
@@ -175,6 +177,7 @@ class TicketDetailState extends Equatable {
       bool? isVisible,
       bool? sizeTicketMerge,
       bool? alertSelectMerge,
+      bool? isSelectMacro,
       bool? isRegistrantionSuccess,
       bool? isComment,
       bool? isSendRequester,
@@ -214,6 +217,7 @@ class TicketDetailState extends Equatable {
       String? category,
       String? label}) {
     return TicketDetailState(
+        isSelectMacro: isSelectMacro ?? this.isSelectMacro,
         ticket: ticket ?? this.ticket,
         titleFirst: titleFirst ?? this.titleFirst,
         selectId: selectId ?? this.selectId,
@@ -285,6 +289,7 @@ class TicketDetailState extends Equatable {
         macros,
         selectId,
         tickets,
+        isSelectMacro,
         checkItemMergeFirst,
         titleFirst,
         isAnswerText,

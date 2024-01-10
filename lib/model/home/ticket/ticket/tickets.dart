@@ -211,6 +211,7 @@ class Tickets {
   final GetTicketsComment getTicketsComment;
   final GetTicketContact getTicketContact;
   final FirstNotify firstNotify;
+  final List<String> types;
   Tickets(
       {this.id = -1,
       this.type = '',
@@ -227,6 +228,7 @@ class Tickets {
       this.datecreate = 0,
       this.requesterInfo = const RequesterInfo.empty(),
       this.dateupdate = -1,
+      this.types = const [],
       this.isDeleted = -1,
       this.getTicketsAssign = const GetTicketsAssign.empty(),
       this.getTicketsComment = const GetTicketsComment.empty(),
@@ -238,6 +240,7 @@ class Tickets {
       this.isDeleteDate = '-1',
       this.isDeleted = 0,
       this.ticketId = '',
+      this.types = const [],
       this.title = '',
       this.priority = 0,
       this.status = '',
@@ -258,6 +261,7 @@ class Tickets {
         id: json['id'] ?? 0,
         isDeleted: json['is_delete'] ?? 0,
         ticketId: json['ticket_id'] ?? "",
+        types: json['typeList'] != null ? (json['typeList'] as List).map((e) => e.toString()).toList() : const [],
         type: json['type'] ?? "",
         title: json['title'] ?? "",
         isDeleteDate: json['is_delete_date'] ?? '0',
@@ -320,6 +324,7 @@ class Tickets {
       String? title,
       int? priority,
       String? status,
+      List<String>? types,
       String? createby,
       int? assignAgent,
       int? assignTeam,
@@ -337,6 +342,7 @@ class Tickets {
       firstNotify: first ?? this.firstNotify,
       type: type ?? this.type,
       ticketId: ticketId ?? this.ticketId,
+      types: types ?? this.types,
       createby: createby ?? this.createby,
       isDeleteDate: isDeleteDate ?? this.isDeleteDate,
       title: title ?? this.title,

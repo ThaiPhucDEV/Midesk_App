@@ -805,6 +805,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                   hasView: item.firstNotify.hasView,
                                                   channel: item.channel,
                                                   status: item.status,
+                                                  types: item.types,
                                                   fullnameAssign: item.getTicketsAssign.fullname,
                                                   fullnameContact: item.requesterInfo.fullname,
                                                   type: item.type,

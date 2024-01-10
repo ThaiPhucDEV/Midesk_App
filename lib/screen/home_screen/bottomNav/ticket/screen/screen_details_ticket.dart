@@ -49,6 +49,7 @@ import '../../../../../libs/src_action_sheets/bottom_sheet_action.dart';
 import '../../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
 import '../../../../../libs/src_action_sheets/cancel_action.dart';
 import '../../../../../model/home/ticket/ticket/category.dart';
+import '../../../../../model/home/ticket/ticket/macros.dart';
 import '../../../../../model/user/user_locator.dart';
 import '../../../../../service/service_location.dart';
 import '../../../../../utils/app_string.dart';
@@ -1007,18 +1008,14 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 flex: 1,
               ),
               Expanded(
-                flex: 6,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
+                  flex: 6,
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Text(
                       '${state.ticket.ticketId}',
                       style: TextStyle(fontWeight: FontWeight.bold, fontSize: textMedium),
                     ),
                     FunctionCommon().buildItem(state.ticket.type)
-                  ],
-                ),
-              ),
+                  ])),
               if (state.isView == true)
                 Expanded(
                     flex: 2,
@@ -2401,49 +2398,66 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         offsetPopup(state.classify, context, state),
-                        DropdownButtonHideUnderline(
-                          child: DropdownButton2(
-                              offset: const Offset(0.0, 100.0),
-                              dropdownMaxHeight: 150,
-                              scrollbarAlwaysShow: true,
-                              dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
-                              alignment: AlignmentDirectional.center,
-                              itemPadding: EdgeInsets.zero,
-                              hint: state.macros.isEmpty
-                                  ? const SizedBox(
-                                      child: CircularProgressIndicator(color: Colors.blue), width: 18.0, height: 18.0)
-                                  : Align(
-                                      alignment: Alignment.centerRight,
-                                      child: Text(translation(context).macros,
-                                          textAlign: TextAlign.end,
-                                          style: const TextStyle(fontSize: 14, color: Colors.grey),
-                                          overflow: TextOverflow.ellipsis),
-                                    ),
-                              value: isSelected,
-                              items: <DropdownMenuItem>[
-                                for (var i in state.macros)
-                                  DropdownMenuItem<String>(
-                                      value: i.action.value,
-                                      onTap: () async {
-                                        await _cubit.changeDataMacro(i);
-                                        // _cubit.changeTitle(i.action.value);
-                                        txtWriteReplyController.text = _cubit.changeEdittingAnswer(i.action.value, i.action.type);
-                                        controller.clear();
-                                        String aa = buildReplaceAll(i.answer, state);
-                                        controller.insertHtml(aa);
-                                      },
-                                      child: SizedBox(
-                                          width: 120.0,
-                                          child: Padding(
-                                              padding: const EdgeInsets.only(left: 8.0),
-                                              child: Text(i.action.value, maxLines: 2, overflow: TextOverflow.ellipsis))))
-                              ],
-                              onChanged: (data) {
-                                setState(() {
-                                  isSelected = data;
-                                });
-                              }),
-                        )
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            DropdownButtonHideUnderline(
+                              child: DropdownButton2(
+                                  offset: const Offset(0.0, 100.0),
+                                  dropdownMaxHeight: 150,
+                                  scrollbarAlwaysShow: true,
+                                  dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
+                                  alignment: AlignmentDirectional.center,
+                                  itemPadding: EdgeInsets.zero,
+                                  hint: state.macros.isEmpty
+                                      ? const SizedBox(
+                                          child: CircularProgressIndicator(color: Colors.blue), width: 18.0, height: 18.0)
+                                      : Align(
+                                          alignment: Alignment.centerRight,
+                                          child: Text(translation(context).macros,
+                                              textAlign: TextAlign.end,
+                                              style: const TextStyle(fontSize: 14, color: Colors.grey),
+                                              overflow: TextOverflow.ellipsis),
+                                        ),
+                                  value: isSelected,
+                                  items: <DropdownMenuItem>[
+                                    for (var i in state.macros)
+                                      DropdownMenuItem<String>(
+                                          value: i.action.value,
+                                          onTap: () async {
+                                            await _cubit.changeDataMacro(i);
+                                            // _cubit.changeTitle(i.action.value);
+                                            txtWriteReplyController.text =
+                                                _cubit.changeEdittingAnswer(i.action.value, i.action.type);
+                                            controller.clear();
+                                            String replaceData = buildReplaceAll(i.answer, state);
+                                            controller.insertHtml(replaceData);
+                                          },
+                                          child: SizedBox(
+                                              width: 120.0,
+                                              child: Padding(
+                                                  padding: const EdgeInsets.only(left: 8.0),
+                                                  child: Text(i.action.value, maxLines: 2, overflow: TextOverflow.ellipsis))))
+                                  ],
+                                  onChanged: (data) {
+                                    setState(() {
+                                      isSelected = data;
+                                    });
+                                  }),
+                            ),
+                            const SizedBox(width: 6),
+                            if (state.isSelectMacro)
+                              GestureDetector(
+                                  child: const Icon(Icons.highlight_remove_rounded, size: 18.0),
+                                  onTap: () {
+                                    setState(() {
+                                      isSelected = null;
+                                    });
+                                    _cubit.clearHtml();
+                                    txtWriteReplyController.text = "";
+                                  })
+                          ],
+                        ),
                       ],
                     ),
                     Container(

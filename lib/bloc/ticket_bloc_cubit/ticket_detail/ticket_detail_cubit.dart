@@ -762,7 +762,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   clearHtml() {
-    emit(state.copyWith(dataMic: state.dataMic.copyWith(action: Action(type: 'public_reply'))));
+    emit(state.copyWith(isSelectMacro: false, dataMic: state.dataMic.copyWith(action: ActionMacro(type: 'public_reply'))));
   }
 
   alertSelectMerge(bool data) {
@@ -839,12 +839,12 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   initDropdown() {
     // emit(state.copyWith(ticketStatus: StatusDetail.loading));
-    Macros data = Macros(action: Action(type: 'public_reply', value: ""));
+    Macros data = Macros(action: ActionMacro(type: 'public_reply', value: ""));
     emit(state.copyWith(dataMic: data));
   }
 
   changeDataMacro(Macros data) async {
-    emit(state.copyWith(isSend: true));
+    emit(state.copyWith(isSend: true, isSelectMacro: true));
     // emit(state.copyWith(state: StateStatus.success, categorys: readData));
     // return readData;
     // for (var i in state.macros) {

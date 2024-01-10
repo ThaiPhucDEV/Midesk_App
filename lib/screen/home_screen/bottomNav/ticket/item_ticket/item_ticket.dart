@@ -39,10 +39,12 @@ class ItemTicket extends StatefulWidget {
       required this.content,
       required this.datecreate,
       this.longPress,
+      this.types = const [],
       this.onTap,
       this.isSelectedData = false})
       : super(key: key);
   String ticket;
+  List<String> types;
   String fullnameContact, title, content, contentSystem, type;
   String status, channel, fullnameAssign;
   int priority, id;
@@ -55,11 +57,13 @@ class ItemTicket extends StatefulWidget {
   bool isSelectedData;
   var ticketId;
   int indexx;
+
   @override
   State<ItemTicket> createState() => _ItemTicketState();
 }
 
 class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMixin {
+  List<String> types = ['parent', 'child'];
   @override
   bool get wantKeepAlive => true;
   bool isvalueColor = false;
@@ -173,27 +177,30 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Expanded(
-                                  child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                    Flexible(
-                                      child: Container(
-                                          width: 18.0,
-                                          height: 18.0,
-                                          margin: EdgeInsets.only(right: 4.0),
-                                          decoration: const BoxDecoration(
-                                            color: Colors.white,
-                                            shape: BoxShape.circle,
-                                          ),
-                                          child: iconChannel(widget.channel)),
-                                    ),
-                                    Expanded(
-                                      flex: 5,
-                                      child: Text("${widget.fullnameContact} ${widget.ticketId}",
-                                          // [widget.ticketId].toString() + widget.title.toString(),
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(fontSize: textMedium, color: Colors.grey)),
-                                    )
-                                  ]),
+                                  child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Flexible(
+                                          child: Container(
+                                              width: 18.0,
+                                              height: 18.0,
+                                              margin: EdgeInsets.only(right: 4.0),
+                                              decoration: const BoxDecoration(
+                                                color: Colors.white,
+                                                shape: BoxShape.circle,
+                                              ),
+                                              child: iconChannel(widget.channel)),
+                                        ),
+                                        Expanded(
+                                          flex: 5,
+                                          child: Text("${widget.fullnameContact} ${widget.ticketId}",
+                                              // [widget.ticketId].toString() + widget.title.toString(),
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(fontSize: textMedium, color: Colors.grey)),
+                                        )
+                                      ]),
                                 ),
                                 Padding(
                                   padding: const EdgeInsets.only(left: 0.0),
@@ -213,21 +220,15 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
                                   child: Container(
                                       padding: const EdgeInsets.symmetric(vertical: 3.0),
                                       // width: SizeExtension.screenWidth! / 1.5,
-                                      child: widget.hasView == false
-                                          ? Text(
-                                              widget.title,
-                                              // "${[widget.ticketId]} ${widget.title}",
-                                              maxLines: 2,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(fontSize: textMedium, fontWeight: FontWeight.normal),
-                                            )
-                                          : Text(
-                                              widget.title,
-                                              // "${[widget.ticketId]} ${widget.title}",
-                                              maxLines: 2,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(fontSize: textMedium, fontWeight: FontWeight.bold),
-                                            )
+                                      child: Text(
+                                        widget.title,
+                                        // "${[widget.ticketId]} ${widget.title}",
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                            fontSize: textMedium,
+                                            fontWeight: widget.hasView ? FontWeight.normal : FontWeight.bold),
+                                      )
                                       // ? RichText(
                                       //     text: TextSpan(
                                       //       style: DefaultTextStyle.of(context).style,
@@ -292,7 +293,9 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
                                   flex: 6,
                                   child: (widget.content.isEmpty || widget.content == "")
                                       ? Text("${translation(context).assignTo}: ${widget.fullnameAssign}",
-                                          maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: colors, fontSize: textMini))
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(color: colors, fontSize: textMini))
                                       : Text("${translation(context).assignTo}: ${widget.fullnameAssign}",
                                           // Text(_parseHtmlString(widget.fullnameAssign),
                                           maxLines: 1,
@@ -310,7 +313,8 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
                                   padding: const EdgeInsets.only(right: 5.0),
                                   child: Container(
                                       decoration: BoxDecoration(
-                                          border: Border.all(color: Colors.black26), borderRadius: const BorderRadius.all(Radius.circular(8.0))),
+                                          border: Border.all(color: Colors.black26),
+                                          borderRadius: const BorderRadius.all(Radius.circular(8.0))),
                                       padding: const EdgeInsets.symmetric(vertical: 0.0, horizontal: 1.0),
                                       child: colorPriotiry()),
                                 ),
@@ -324,7 +328,12 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
                                 //         widget.channel,
                                 //         style: const TextStyle(color: Colors.black26, fontSize: 8.0))),
                               ]),
-                              widget.type == "" ? const SizedBox() : FunctionCommon().buildItem(widget.type.toString()),
+                              widget.type == ""
+                                  ? const SizedBox()
+                                  : Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [for (var i in widget.types) FunctionCommon().buildItem(i.toString())],
+                                    ),
                             ],
                           ),
                         ],
@@ -342,8 +351,10 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
     return Padding(
       padding: const EdgeInsets.only(left: 5.0),
       child: Container(
-        decoration:
-            BoxDecoration(border: Border.all(width: 0.5), color: kBackGroundItemLink, borderRadius: const BorderRadius.all(Radius.circular(4.0))),
+        decoration: BoxDecoration(
+            border: Border.all(width: 0.5),
+            color: kBackGroundItemLink,
+            borderRadius: const BorderRadius.all(Radius.circular(4.0))),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 2.0, vertical: 1.0),
           child: Row(children: [
