@@ -1,8 +1,10 @@
 import 'dart:async' show Future;
 import 'package:midesk/network/rest_api.dart';
+import 'package:midesk/service/socket/socket_service_viewticket.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../service/service_location.dart';
+import '../service/socket/socket_service_chat.dart';
 
 class PreferenceUtils {
   static SharedPreferences? _preps;
@@ -12,29 +14,32 @@ class PreferenceUtils {
     _preps = await SharedPreferences.getInstance();
     domain = getString('customDomain') ?? "";
     locator<DioHttpProvider>().setBaseUrl(domain);
-
     print("Your $domain ");
   }
 
   static String domain = '';
+  static String domainSocketChat = '';
+  static String domainSocketTicket = '';
 
   //sets
-  static Future<bool> setBool(String key, bool value) async =>
-      await _preps!.setBool(key, value);
+  static Future<bool> setBool(String key, bool value) async => await _preps!.setBool(key, value);
 
-  static Future<bool> setDouble(String key, double value) async =>
-      await _preps!.setDouble(key, value);
+  static Future<bool> setDouble(String key, double value) async => await _preps!.setDouble(key, value);
 
-  static Future<bool> setInt(String key, int value) async =>
-      await _preps!.setInt(key, value);
+  static Future<bool> setInt(String key, int value) async => await _preps!.setInt(key, value);
 
-  static Future<bool> setString(String key, String value) async =>
-      await _preps!.setString(key, value);
+  static Future<bool> setString(String key, String value) async => await _preps!.setString(key, value);
 
-  static setStringDomain(String value) async {
+  static setStringDomain(String value, String chat, String ticket) async {
     if (value != "https://api-dev2021.midesk.vn/api/") {
       domain = "$value/api/";
+      domainSocketChat = chat;
+      domainSocketTicket = ticket;
+
       locator<DioHttpProvider>().setBaseUrl(domain);
+      SocketChat().setBaseUrl(chat);
+      SocketTicket().setBaseUrl(chat);
+
       await _preps!.setString('customDomain', domain);
     } else if (value == "https://api-dev2021.midesk.vn/api/") {
       locator<DioHttpProvider>().setBaseUrl(value);
@@ -42,8 +47,7 @@ class PreferenceUtils {
     }
   }
 
-  static Future<bool> setStringList(String key, List<String> value) async =>
-      await _preps!.setStringList(key, value);
+  static Future<bool> setStringList(String key, List<String> value) async => await _preps!.setStringList(key, value);
 
   //gets
   static bool? getBool(String key) => _preps?.getBool(key);

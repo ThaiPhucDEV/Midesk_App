@@ -16,12 +16,14 @@ import '../../../../network/app_exception.dart';
 import '../../../../service/file_local_txt/read_write_tag.dart';
 import '../../../../service/service_location.dart';
 import '../../../../service/socket/socket_service_chat.dart';
+import '../../../../service/socket/socket_service_viewticket.dart';
 import '../../../../utils/preference_utils.dart';
 
 part 'tickets_state.dart';
 
 class TicketsCubit extends Cubit<TicketsState> {
   final SocketChat socket;
+  SocketTicket socketTicket = SocketTicket();
   final TicketRepository repository;
   String? time;
   static TicketsFilter valueFilterSelected = TicketsFilter.yourUnresolved;
@@ -108,6 +110,25 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   initSocket() {
     socket.connect();
+    socketTicket.connect();
+    socketTicket.openTicket((p0) {
+      /////handle update when call
+
+      int idAccount = locator.get<UserLocator>().getId();
+      int idAgent = int.parse(p0['assign_agent']);
+      if (idAccount == idAgent) {
+        // fetchTickets(
+        //     refresh: false,
+        //     filter: valueFilterSelected,
+        //     id: id,
+        //     time: time,
+        //     status: status,
+        //     assigneeId: assigneeId,
+        //     departmentId: departmentId,
+        //     priority: priority,
+        //     requesterId: requesterId);
+      }
+    });
     socket.listenMessages((p0) {});
     socket.insertTicket(
       (data) async {
@@ -185,6 +206,7 @@ class TicketsCubit extends Cubit<TicketsState> {
                   requesterId: requesterId)
               .then((value) => fetchTicketsDetail('$idTicket'));
           emit(state.copyWith(status: StateStatus.notifiSocket));
+          getTotalTicketcubit();
         }
       },
     );

@@ -74,9 +74,10 @@ class IsarService<T> {
       var data = await value.tickets.where().filter().idEqualTo(id).findFirst();
       // var data = await value.chatMessages.where().filter().id_keyContains(id).findFirst();
       if (data != null) {
+        Tickets output = data.copyWith(isDeleted: 1);
         value.writeTxn(() async {
-          Tickets output = data.copyWith(isDeleted: 1);
           await value.tickets.put(output);
+          await value.ticketdetails.delete(id);
           log('UPDATE DELETE SUCESS $output');
           // print('data update : ${data.flag}');
         });
@@ -208,7 +209,8 @@ class IsarService<T> {
               await value.tickets.where().filter().statusContains('Closed').isDeletedEqualTo(0).sortByDateupdateDesc().findAll();
           break;
         case 8:
-          tickets = await value.tickets.where().filter().isDeletedEqualTo(1).sortByIsDeleteDateDesc().findAll();
+          tickets = await value.tickets.filter().isDeletedEqualTo(1).sortByIsDeleteDateDesc().findAll();
+
           break;
         // case 9:
         //   tickets =

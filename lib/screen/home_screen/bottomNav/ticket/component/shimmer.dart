@@ -6,24 +6,14 @@ import '../../../../../accessories/size/scale_size.dart';
 import '../../../../../accessories/style/HexColor.dart';
 import '../../../../../utils/app_string.dart';
 
-enum TypeLoading {
-  ticket,
-  seemoreTicket,
-  chat,
-  contact,
-  notification,
-  tickdetail,
-  chatdetail,
-  profileContact
-}
+enum TypeLoading { ticket, seemoreTicket, chat, contact, notification, tickdetail, chatdetail, profileContact }
 
 class LoadingShimmer {
-  static loadingShimmer(
-      {typeScreen typeScr = typeScreen.fromTicket, required TypeLoading type}) {
+  static loadingShimmer({TypeScreen typeScr = TypeScreen.fromTicket, required TypeLoading type}) {
     var height = SizeExtension.maxHeight;
     var width = SizeExtension.maxWidth;
     return Scaffold(
-      appBar: typeScr == typeScreen.fromChat
+      appBar: typeScr == TypeScreen.fromChat
           ? AppBar(
               title: const Text(
                 AppString.textLoading,
@@ -40,8 +30,7 @@ class LoadingShimmer {
             itemBuilder: (_, index) {
               if (type == TypeLoading.ticket) {
                 return Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 4.0, vertical: 4.0),
+                    padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 4.0),
                     child: Container(
                       margin: const EdgeInsets.only(bottom: 8.0),
                       padding: const EdgeInsets.all(8.0),
@@ -57,17 +46,13 @@ class LoadingShimmer {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              LoadingShimmer().itemShimmer(
-                                  height: height * 0.02, width: width * 0.75),
+                              LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.75),
                               const SizedBox(height: 5.0),
-                              LoadingShimmer().itemShimmer(
-                                  height: height * 0.02, width: width * 0.7),
+                              LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.7),
                               const SizedBox(height: 8.0),
-                              LoadingShimmer().itemShimmer(
-                                  height: height * 0.02, width: width * 0.25),
+                              LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.25),
                               const SizedBox(height: 8.0),
-                              LoadingShimmer().itemShimmer(
-                                  height: height * 0.02, width: width * 0.35),
+                              LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.35),
                             ],
                           )
                         ],
@@ -75,8 +60,7 @@ class LoadingShimmer {
                     ));
               } else if (type == TypeLoading.chat) {
                 return Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 4.0, vertical: 4.0),
+                    padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 4.0),
                     child: Container(
                       margin: const EdgeInsets.only(bottom: 8.0),
                       padding: const EdgeInsets.all(8.0),
@@ -95,20 +79,14 @@ class LoadingShimmer {
                               Row(
                                 children: [
                                   Padding(
-                                    padding:
-                                        EdgeInsets.only(right: width * 0.12),
-                                    child: LoadingShimmer().itemShimmer(
-                                        height: height * 0.02,
-                                        width: width * 0.5),
+                                    padding: EdgeInsets.only(right: width * 0.12),
+                                    child: LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.5),
                                   ),
-                                  LoadingShimmer().itemShimmer(
-                                      height: height * 0.02,
-                                      width: width * 0.15),
+                                  LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.15),
                                 ],
                               ),
                               const SizedBox(height: 5.0),
-                              LoadingShimmer().itemShimmer(
-                                  height: height * 0.02, width: width * 0.4),
+                              LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.4),
                               const SizedBox(height: 8.0),
                               // LoadingShimmer().itemShimmer(
                               //     height: height * 0.02, width: width * 0.25),
@@ -122,14 +100,9 @@ class LoadingShimmer {
                                   //     height: height * 0.02,
                                   //     width: width * 0.1),
                                   Padding(
-                                      padding:
-                                          EdgeInsets.only(right: width * 0.15),
-                                      child: LoadingShimmer().itemShimmer(
-                                          height: height * 0.02,
-                                          width: width * 0.3)),
-                                  LoadingShimmer().itemShimmer(
-                                      height: height * 0.02,
-                                      width: width * 0.3),
+                                      padding: EdgeInsets.only(right: width * 0.15),
+                                      child: LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.3)),
+                                  LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.3),
                                 ],
                               )
                             ],
@@ -139,8 +112,7 @@ class LoadingShimmer {
                     ));
               } else if (type == TypeLoading.contact) {
                 return Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 4.0, vertical: 4.0),
+                    padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 4.0),
                     child: Container(
                       margin: const EdgeInsets.only(bottom: 8.0),
                       padding: const EdgeInsets.all(8.0),
@@ -159,20 +131,14 @@ class LoadingShimmer {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              LoadingShimmer().itemShimmer(
-                                  height: height * 0.02, width: width * 0.4),
+                              LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.4),
                               const SizedBox(height: 5.0),
                               Row(
                                 children: [
-                                  LoadingShimmer().itemShimmer(
-                                      height: height * 0.02,
-                                      width: width * 0.5),
+                                  LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.5),
                                   Padding(
-                                      padding:
-                                          const EdgeInsets.only(left: 20.0),
-                                      child: LoadingShimmer().itemShimmer(
-                                          height: height * 0.02,
-                                          width: width * 0.2))
+                                      padding: const EdgeInsets.only(left: 20.0),
+                                      child: LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.2))
                                 ],
                               )
                             ],
@@ -182,8 +148,7 @@ class LoadingShimmer {
                     ));
               } else if (type == TypeLoading.notification) {
                 return Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 4.0, vertical: 4.0),
+                    padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 4.0),
                     child: Container(
                       margin: const EdgeInsets.only(bottom: 8.0),
                       padding: const EdgeInsets.all(8.0),
@@ -199,17 +164,13 @@ class LoadingShimmer {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              LoadingShimmer().itemShimmer(
-                                  height: height * 0.02, width: width * 0.75),
+                              LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.75),
                               const SizedBox(height: 5.0),
-                              LoadingShimmer().itemShimmer(
-                                  height: height * 0.02, width: width * 0.55),
+                              LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.55),
                               const SizedBox(height: 8.0),
-                              LoadingShimmer().itemShimmer(
-                                  height: height * 0.02, width: width * 0.35),
+                              LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.35),
                               const SizedBox(height: 8.0),
-                              LoadingShimmer().itemShimmer(
-                                  height: height * 0.02, width: width * 0.25),
+                              LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.25),
                             ],
                           )
                         ],
@@ -217,8 +178,7 @@ class LoadingShimmer {
                     ));
               } else if (type == TypeLoading.tickdetail) {
                 return Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 4.0, vertical: 4.0),
+                    padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 4.0),
                     child: Container(
                       margin: const EdgeInsets.only(bottom: 8.0),
                       padding: const EdgeInsets.all(8.0),
@@ -235,82 +195,58 @@ class LoadingShimmer {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const SizedBox(height: 5.0),
-                              LoadingShimmer().itemShimmer(
-                                  height: height * 0.02, width: width * 0.85),
+                              LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.85),
                               const SizedBox(height: 25.0),
-                              LoadingShimmer().itemShimmer(
-                                  height: height * 0.02, width: width * 0.5),
+                              LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.5),
                               const SizedBox(height: 5.0),
-                              LoadingShimmer().itemShimmer(
-                                  height: height * 0.02, width: width * 0.2),
+                              LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.2),
                               const SizedBox(height: 5.0),
-                              LoadingShimmer().itemShimmer(
-                                  height: height * 0.02, width: width * 0.2),
+                              LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.2),
                               const SizedBox(height: 5.0),
-                              LoadingShimmer().itemShimmer(
-                                  height: height * 0.02, width: width * 0.5),
+                              LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.5),
                               const SizedBox(height: 35.0),
                               Row(children: [
-                                LoadingShimmer().itemShimmer(
-                                    height: height * 0.03, width: width * 0.2),
+                                LoadingShimmer().itemShimmer(height: height * 0.03, width: width * 0.2),
                                 Padding(
                                   padding: EdgeInsets.only(left: width * 0.15),
-                                  child: LoadingShimmer().itemShimmer(
-                                      height: height * 0.03,
-                                      width: width * 0.2),
+                                  child: LoadingShimmer().itemShimmer(height: height * 0.03, width: width * 0.2),
                                 ),
                                 Padding(
                                   padding: EdgeInsets.only(left: width * 0.15),
-                                  child: LoadingShimmer().itemShimmer(
-                                      height: height * 0.03,
-                                      width: width * 0.2),
+                                  child: LoadingShimmer().itemShimmer(height: height * 0.03, width: width * 0.2),
                                 )
                               ]),
                               const SizedBox(height: 15.0),
-                              LoadingShimmer().itemShimmer(
-                                  height: height * 0.02, width: width * 0.2),
+                              LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.2),
                               const SizedBox(height: 5.0),
                               Row(children: [
-                                LoadingShimmer().itemShimmer(
-                                    height: height * 0.03, width: width * 0.4),
+                                LoadingShimmer().itemShimmer(height: height * 0.03, width: width * 0.4),
                                 Padding(
                                   padding: EdgeInsets.only(left: width * 0.3),
-                                  child: LoadingShimmer().itemShimmer(
-                                      height: height * 0.03,
-                                      width: width * 0.2),
+                                  child: LoadingShimmer().itemShimmer(height: height * 0.03, width: width * 0.2),
                                 )
                               ]),
                               Padding(
                                 padding: const EdgeInsets.only(top: 20.0),
                                 child: Column(
                                   children: [
-                                    LoadingShimmer().itemShimmer(
-                                        height: height * 0.12,
-                                        width: width * 0.9),
+                                    LoadingShimmer().itemShimmer(height: height * 0.12, width: width * 0.9),
                                     const SizedBox(
                                       height: 15.0,
                                     ),
-                                    LoadingShimmer().itemShimmer(
-                                        height: height * 0.01,
-                                        width: width * 0.9),
+                                    LoadingShimmer().itemShimmer(height: height * 0.01, width: width * 0.9),
                                     const SizedBox(
                                       height: 15.0,
                                     ),
-                                    LoadingShimmer().itemShimmer(
-                                        height: height * 0.12,
-                                        width: width * 0.9),
+                                    LoadingShimmer().itemShimmer(height: height * 0.12, width: width * 0.9),
                                     const SizedBox(
                                       height: 15.0,
                                     ),
-                                    LoadingShimmer().itemShimmer(
-                                        height: height * 0.12,
-                                        width: width * 0.9),
+                                    LoadingShimmer().itemShimmer(height: height * 0.12, width: width * 0.9),
                                     const SizedBox(
                                       height: 15.0,
                                     ),
-                                    LoadingShimmer().itemShimmer(
-                                        height: height * 0.12,
-                                        width: width * 0.9),
+                                    LoadingShimmer().itemShimmer(height: height * 0.12, width: width * 0.9),
                                   ],
                                 ),
                               )
@@ -334,9 +270,7 @@ class LoadingShimmer {
                                   const SizedBox(
                                     width: 8.0,
                                   ),
-                                  LoadingShimmer().itemShimmer(
-                                      height: height * 0.13,
-                                      width: width * 0.5),
+                                  LoadingShimmer().itemShimmer(height: height * 0.13, width: width * 0.5),
                                 ],
                               )
                             : Padding(
@@ -345,9 +279,7 @@ class LoadingShimmer {
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    LoadingShimmer().itemShimmer(
-                                        height: height * 0.1,
-                                        width: width * 0.6),
+                                    LoadingShimmer().itemShimmer(height: height * 0.1, width: width * 0.6),
                                     const SizedBox(
                                       width: 8.0,
                                     ),
@@ -359,8 +291,7 @@ class LoadingShimmer {
                               )));
               } else if (type == TypeLoading.profileContact) {
                 return Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 4.0, vertical: 8.0),
+                    padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 8.0),
                     child: Container(
                       margin: const EdgeInsets.only(bottom: 8.0),
                       padding: const EdgeInsets.all(8.0),
@@ -379,18 +310,14 @@ class LoadingShimmer {
                           Column(
                             // crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              LoadingShimmer().itemShimmer(
-                                  height: height * 0.02, width: width * 0.5),
+                              LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.5),
                               const SizedBox(height: 5.0),
-                              LoadingShimmer().itemShimmer(
-                                  height: height * 0.02, width: width * 0.45),
+                              LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.45),
                               const SizedBox(height: 8.0),
-                              LoadingShimmer().itemShimmer(
-                                  height: height * 0.04, width: width * 0.15),
+                              LoadingShimmer().itemShimmer(height: height * 0.04, width: width * 0.15),
                               const SizedBox(height: 20.0),
                               Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 12.0),
+                                padding: const EdgeInsets.symmetric(vertical: 12.0),
                                 child: LoadingShimmer().itemProfilecontact(),
                               )
                             ],
@@ -400,16 +327,14 @@ class LoadingShimmer {
                     ));
               } else if (TypeLoading.seemoreTicket == type) {
                 return Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16.0, vertical: 20.0),
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20.0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            LoadingShimmer().itemShimmer(
-                                height: height * 0.02, width: width * 0.1),
+                            LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.1),
                             const SizedBox(
                               height: 6.0,
                             ),
@@ -418,20 +343,14 @@ class LoadingShimmer {
                               children: [
                                 Row(
                                   children: [
-                                    LoadingShimmer().itemShimmer(
-                                        height: height * 0.04,
-                                        width: width * 0.2),
+                                    LoadingShimmer().itemShimmer(height: height * 0.04, width: width * 0.2),
                                     const SizedBox(width: 6.0),
-                                    LoadingShimmer().itemShimmer(
-                                        height: height * 0.04,
-                                        width: width * 0.2),
+                                    LoadingShimmer().itemShimmer(height: height * 0.04, width: width * 0.2),
                                   ],
                                 ),
                                 Padding(
                                   padding: const EdgeInsets.only(right: 16.0),
-                                  child: LoadingShimmer().itemShimmer(
-                                      height: height * 0.04,
-                                      width: width * 0.08),
+                                  child: LoadingShimmer().itemShimmer(height: height * 0.04, width: width * 0.08),
                                 )
                               ],
                             ),
@@ -443,21 +362,17 @@ class LoadingShimmer {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            LoadingShimmer().itemShimmer(
-                                height: height * 0.02, width: width * 0.1),
+                            LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.1),
                             const SizedBox(
                               height: 3.0,
                             ),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                LoadingShimmer().itemShimmer(
-                                    height: height * 0.04, width: width * 0.4),
+                                LoadingShimmer().itemShimmer(height: height * 0.04, width: width * 0.4),
                                 Padding(
                                   padding: const EdgeInsets.only(right: 16.0),
-                                  child: LoadingShimmer().itemShimmer(
-                                      height: height * 0.04,
-                                      width: width * 0.08),
+                                  child: LoadingShimmer().itemShimmer(height: height * 0.04, width: width * 0.08),
                                 )
                               ],
                             ),
@@ -466,53 +381,43 @@ class LoadingShimmer {
                         const SizedBox(
                           height: 6.0,
                         ),
-                        LoadingShimmer().itemShimmer(
-                            height: height * 0.02, width: width * 0.1),
+                        LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.1),
                         const SizedBox(
                           height: 8.0,
                         ),
-                        LoadingShimmer().itemShimmer(
-                            height: height * 0.02, width: width * 0.2),
+                        LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.2),
                         const SizedBox(
                           height: 4.0,
                         ),
-                        LoadingShimmer().itemShimmer(
-                            height: height * 0.02, width: width * 0.3),
+                        LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.3),
                         const SizedBox(
                           height: 4.0,
                         ),
-                        LoadingShimmer().itemShimmer(
-                            height: height * 0.02, width: width * 0.35),
+                        LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.35),
                         const SizedBox(
                           height: 4.0,
                         ),
-                        LoadingShimmer().itemShimmer(
-                            height: height * 0.02, width: width * 0.4),
+                        LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.4),
                         const SizedBox(
                           height: 6.0,
                         ),
                         const SizedBox(
                           height: 6.0,
                         ),
-                        LoadingShimmer().itemShimmer(
-                            height: height * 0.02, width: width * 0.2),
+                        LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.2),
                         const SizedBox(
                           height: 12.0,
                         ),
-                        LoadingShimmer().itemShimmer(
-                            height: height * 0.13, width: width * 0.9),
+                        LoadingShimmer().itemShimmer(height: height * 0.13, width: width * 0.9),
                         const SizedBox(
                           height: 12.0,
                         ),
-                        LoadingShimmer().itemShimmer(
-                            height: height * 0.13, width: width * 0.9),
+                        LoadingShimmer().itemShimmer(height: height * 0.13, width: width * 0.9),
                       ],
                     ));
               }
             },
-            itemCount: type == TypeLoading.tickdetail ||
-                    type == TypeLoading.profileContact ||
-                    type == TypeLoading.seemoreTicket
+            itemCount: type == TypeLoading.tickdetail || type == TypeLoading.profileContact || type == TypeLoading.seemoreTicket
                 ? 1
                 : 10,
           )),
@@ -534,22 +439,18 @@ class LoadingShimmer {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                LoadingShimmer()
-                    .itemShimmer(height: height * 0.02, width: width * 0.20),
+                LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.20),
                 const SizedBox(
                   width: 30.0,
                 ),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    LoadingShimmer()
-                        .itemShimmer(height: height * 0.02, width: width * 0.5),
+                    LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.5),
                     const SizedBox(
                       height: 8.0,
                     ),
-                    if (index % 2 == 0)
-                      LoadingShimmer().itemShimmer(
-                          height: height * 0.02, width: width * 0.2),
+                    if (index % 2 == 0) LoadingShimmer().itemShimmer(height: height * 0.02, width: width * 0.2),
                   ],
                 ),
               ],
@@ -563,9 +464,7 @@ class LoadingShimmer {
 
   itemShimmer({required double height, double? width}) {
     return Container(
-      decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.all(Radius.circular(12.0))),
+      decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.all(Radius.circular(12.0))),
       height: height,
       width: width,
     );
@@ -573,9 +472,7 @@ class LoadingShimmer {
 
   itemShimmerTabbar({required double height, double? width}) {
     return Container(
-      decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.all(Radius.circular(12.0))),
+      decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.all(Radius.circular(12.0))),
       height: height,
       width: width,
     );

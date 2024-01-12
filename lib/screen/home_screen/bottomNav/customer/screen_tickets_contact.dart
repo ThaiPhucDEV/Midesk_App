@@ -26,6 +26,7 @@ class ScreenTicketsContact extends StatefulWidget {
   int? id;
   final FilterTicketStatus filterTicketStatus;
   final Contact contact;
+
   @override
   State<ScreenTicketsContact> createState() => _ScreenTicketsContactState();
 }
@@ -33,6 +34,7 @@ class ScreenTicketsContact extends StatefulWidget {
 class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
   late TicketsCubit cubit;
   ScrollController scrollController = ScrollController();
+
   @override
   void initState() {
     cubit = context.read<TicketsCubit>();
@@ -68,28 +70,24 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
             return Center(
                 child: Text(
               state.message,
-              style: TextStyleCustom.dynamicLightTextStyle(fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
+              style:
+                  TextStyleCustom.dynamicLightTextStyle(fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
             ));
           }
           if (state.status == StateStatus.success) {
             return state.contacts.data.isNotEmpty
                 ? Container(
-                    color: kWhiteColor,
+                    color: kF4F4F4,
                     child: ListView.builder(
                       controller: scrollController,
                       padding: EdgeInsets.zero,
                       itemBuilder: (context, index) {
                         if (index == state.contacts.data.length) {
                           if (state.canLoadmore) {
-                            print('INDEX ' + index.toString());
+                            print('INDEX $index');
                             return const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 8.0),
-                              child: Align(
-                                  alignment: Alignment.center,
-                                  child: CircularProgressIndicator(
-                                    color: kThemeApp,
-                                  )),
-                            );
+                                padding: EdgeInsets.symmetric(vertical: 8.0),
+                                child: Align(alignment: Alignment.center, child: CircularProgressIndicator(color: kThemeApp)));
                           } else {
                             return Container(
                                 padding: const EdgeInsets.all(10.0),

@@ -74,6 +74,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     authPermission.init(locator.get<UserLocator>().getUserMap());
     _cubit = BlocProvider.of<TicketsCubit>(context);
     authorize.init(locator.get<UserLocator>().getUserMap());
+    print("${locator.get<UserLocator>().getUser()}");
     _cubit.initData(id);
     _cubit.hideTime(false);
     _cubit.initSocket();
@@ -803,7 +804,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                   indexx: index,
                                                   ticket: item.title,
                                                   hasView: item.firstNotify.hasView,
-                                                  channel: item.channel,
+                                                  channel: item.channel.toLowerCase(),
                                                   status: item.status,
                                                   types: item.types,
                                                   fullnameAssign: item.getTicketsAssign.fullname,
@@ -866,18 +867,22 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                               arguments: ArgDetailTicket(
                                                                   index: index, id: item.id, isDeleted: item.isDeleted))
                                                           .whenComplete(() {
-                                                        BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
-                                                            filters: TicketsCubit.valueFilterSelected,
-                                                            id: locator.get<UserLocator>().getId(),
-                                                            userMap: locator.get<UserLocator>().getUser(),
-                                                            time: _valueTime,
-                                                            status: _valuestatus,
-                                                            assigneeId: idAssigneeSelected,
-                                                            departmentId: (_valueDepartmentSelected != null)
-                                                                ? _valueDepartmentSelected['team_id'].toString()
-                                                                : null,
-                                                            priority: _valuepriority,
-                                                            requesterId: idRequesterSelected);
+                                                        if (locator.get<UserLocator>().getRemoveRestore ==
+                                                            RemoveRestore.restore) {
+                                                          BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
+                                                              filters: TicketsCubit.valueFilterSelected,
+                                                              id: locator.get<UserLocator>().getId(),
+                                                              userMap: locator.get<UserLocator>().getUser(),
+                                                              time: _valueTime,
+                                                              refresh: true,
+                                                              status: _valuestatus,
+                                                              assigneeId: idAssigneeSelected,
+                                                              departmentId: (_valueDepartmentSelected != null)
+                                                                  ? _valueDepartmentSelected['team_id'].toString()
+                                                                  : null,
+                                                              priority: _valuepriority,
+                                                              requesterId: idRequesterSelected);
+                                                        }
                                                       });
                                                     }
                                                   },

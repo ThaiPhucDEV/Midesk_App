@@ -24,9 +24,14 @@ class SocketChat {
   // SocketChat._internal();
   late String url = AppEnvironment().getSocketURL('chat');
   late io.Socket _socket;
+  void setBaseUrl(String vla) {
+    url = vla;
+  }
+
   SocketChat() {
     _socket = openSocket(url);
   }
+
   String _userName = '';
 
   String? get userId => _socket.id;

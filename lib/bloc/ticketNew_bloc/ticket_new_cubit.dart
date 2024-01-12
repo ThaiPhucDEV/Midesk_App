@@ -48,6 +48,10 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     return;
   }
 
+  void clearHtml() {
+    emit(state.copyWith(isSend: false, dataMic: state.dataMic.copyWith(action: ActionMacro(type: 'public_reply'))));
+  }
+
   changeEdittingAnswer(String data, String dataType) {
     if (dataType.contains('public_reply_template')) {
       emit(state.copyWith(isAnswerText: false));
@@ -72,6 +76,18 @@ class TicketNewCubit extends Cubit<TicketNewState> {
       return e.action.value.contains('che anh') || e.action.value.isEmpty;
     }); //remove html
     emit(state.copyWith(macros: newdata, state: StateStatus.success));
+  }
+
+  resetMacros() {
+    emit(state.copyWith(
+        state: StateStatus.success,
+        title: '',
+        dbPriority: '',
+        onTapCategory: [],
+        dataMic: Macros.empty(),
+        department: '',
+        idAgent: -1,
+        idCategory: ''));
   }
 
   changeDataMacro(Macros data) async {

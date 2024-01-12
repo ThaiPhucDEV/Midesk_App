@@ -20,7 +20,7 @@ class AppEnvironment {
     //   return PreferenceUtils.getString("customDomain")!;
     // }
     if (kDebugMode) {
-      return url_dev;
+      return url;
     } else if (kReleaseMode) {
       return url;
     }
@@ -31,15 +31,17 @@ class AppEnvironment {
     if (kReleaseMode) {
       if (type.contains('chat')) {
         return url_chat_base_prd;
-      } else {
+      } else if (kDebugMode) {
         return url_view_base_prd;
       }
+      return PreferenceUtils.domainSocketChat;
     } else if (kDebugMode) {
       if (type.contains('chat')) {
-        return url_chat_base;
-      } else {
-        return url_view_base;
+        return url_chat_base_prd;
+      } else if (kDebugMode) {
+        return url_view_base_prd;
       }
+      return PreferenceUtils.domainSocketTicket;
     } else {
       return '';
     }

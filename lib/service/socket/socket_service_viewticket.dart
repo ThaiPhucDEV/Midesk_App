@@ -1,7 +1,5 @@
-import 'dart:convert';
-import 'package:midesk/constants.dart';
-import 'package:midesk/model/user/User.dart';
-import 'package:midesk/utils/preference_utils.dart';
+import 'dart:developer';
+
 import 'package:socket_io_client/socket_io_client.dart' as io;
 
 import '../../model/user/user_locator.dart';
@@ -13,6 +11,9 @@ class SocketTicket {
   late String url = AppEnvironment().getSocketURL('');
   SocketTicket() {
     _socket = openSocket(url);
+  }
+  void setBaseUrl(String data) {
+    url = data;
   }
 
   openSocket(String urls) {
@@ -40,10 +41,10 @@ class SocketTicket {
           'array_team': "",
           'exten': 888888
         });
-        print('connected');
+        print('====connected ticket ');
       });
     } catch (e) {
-      print(e);
+      print('====connect fail ' + e.toString());
     }
   }
 
@@ -54,8 +55,14 @@ class SocketTicket {
 
   handleLisent(Function(Map<String, dynamic>) onData) {
     _socket.on('VIEWING_TICKET', (data) {
-      // print('TYPE ON SOCKET TICKET:' + data['view'].values.toString());
-      // print('TYPE ON SOCKET TICKET2:' + data.toString());
+      onData(data);
+    });
+  }
+
+  //called when start-end a call
+  openTicket(Function(Map<String, dynamic>) onData) {
+    _socket.on('OPEN TICKET', (data) {
+      print('openn ' + data.toString());
       onData(data);
     });
   }

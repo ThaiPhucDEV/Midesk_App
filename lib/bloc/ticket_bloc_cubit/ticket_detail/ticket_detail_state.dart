@@ -21,7 +21,7 @@ enum StatusDetail {
   loading,
   success,
   update,
-  reStoresuccess,
+  reStoreSuccess,
   removeSuccess,
   createFailed,
   createSuccess,
@@ -86,6 +86,7 @@ class TicketDetailState extends Equatable {
   final List<String> selectedCategories;
   final List<dynamic> searchedCategories;
   Datas1 tickets; //ticket of list merge
+  Ticketdetail ticketsCopy; //ticket of list merge
   List<Datas2> dataLinks; //ticket of list merge
 
   List<int> listIdTicket;
@@ -102,6 +103,7 @@ class TicketDetailState extends Equatable {
       {this.ticketstatus = StatusDetail.init,
       this.mess = ' ',
       this.dataLinks = const [],
+      this.ticketsCopy = const Ticketdetail.empty(),
       this.tickets = const Datas1.empty(),
       this.idLabel = 0,
       this.selectId = 0,
@@ -169,6 +171,7 @@ class TicketDetailState extends Equatable {
       bool? checkItemMergeFirst,
       List<Datas2>? dataLinks,
       Datas1? tickets,
+      Ticketdetail? ticketCopy,
       int? selectId,
       String? mess,
       String? titleFirst,
@@ -226,6 +229,7 @@ class TicketDetailState extends Equatable {
         macros: macros ?? this.macros,
         checkItemMergeFirst: checkItemMergeFirst ?? this.checkItemMergeFirst,
         tickets: tickets ?? this.tickets,
+        ticketsCopy: ticketCopy ?? this.ticketsCopy,
         dataLinks: dataLinks ?? this.dataLinks,
         loading: loading ?? this.loading,
         idParentCategory: idParentCategory ?? this.idParentCategory,
@@ -287,6 +291,7 @@ class TicketDetailState extends Equatable {
         dataLinks,
         sizeTicketMerge,
         macros,
+        ticketsCopy,
         selectId,
         tickets,
         isSelectMacro,

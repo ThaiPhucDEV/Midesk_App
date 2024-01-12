@@ -186,7 +186,7 @@ class ZaloMessenger extends BaseMessenger {
         avatar: json['avatar'] ??
             json['zalo_avatar'] ??
             // "" ??
-            'https://dev2022.midesk.vn/upload/images/userthumb/no_user_photo-v1.jpg',
+            'https://uat2022.midesk.vn/upload/images/userthumb/no_user_photo-v1.jpg',
         channel: json['channel'] ?? '',
         message: json['message'] ?? '',
         reply: json['reply'] ?? 0,
@@ -821,10 +821,22 @@ class Content {
 
     return Content(
       title: json["title"] ?? "",
-      assignAgent: json["assign_agent"] is! List ? AssignAgent.fromJson(json["assign_agent"]) : AssignAgent.empty(),
-      status: json["status"] is! List ? json['status'] : '',
-      createby: AssignAgent.fromJson(json["createby"]),
-      priority: json['priority'] is! List ? Priority.fromJson(json["priority"]) : Priority.empty(),
+      assignAgent: json["assign_agent"] == null
+          ? AssignAgent.empty()
+          : json["assign_agent"] is! List
+              ? AssignAgent.fromJson(json["assign_agent"])
+              : AssignAgent.empty(),
+      status: json["status"] == null
+          ? ""
+          : json["status"] is! List
+              ? json['status']
+              : '',
+      createby: json["createby"] == null ? AssignAgent.empty() : AssignAgent.fromJson(json["createby"]),
+      priority: json['priority'] == null
+          ? Priority.empty()
+          : json['priority'] is! List
+              ? Priority.fromJson(json["priority"])
+              : Priority.empty(),
       content: json["content"] ?? "",
       private: json["private"] ?? -1,
     );

@@ -404,9 +404,7 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
 
   Widget iconChannel(String? channel) {
     if (channel == "zalo") {
-      return Image.asset(
-        'assets/images/zalo_icon.png',
-      );
+      return Image.asset('assets/images/zalo_icon.png');
     } else if (channel == "web") {
       return Icon(FontAwesomeIcons.chrome, size: 14.0, color: Colors.green.withOpacity(0.7));
     } else if (channel == "chat") {
@@ -426,8 +424,12 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
       return Icon(FontAwesomeIcons.puzzlePiece, size: 14.0, color: kBlackColor.withOpacity(0.7));
     } else if (channel == "facebook") {
       return Icon(FontAwesomeIcons.facebook, size: 14.0, color: kBlueColor.withOpacity(0.7));
+    } else if (channel == "birthday") {
+      return Icon(FontAwesomeIcons.puzzlePiece, size: 14.0, color: kBlackColor.withOpacity(0.7));
+    } else if (channel == "email") {
+      return Icon(FontAwesomeIcons.envelope, size: 14.0, color: kBlackColor.withOpacity(0.7));
     } else {
-      return const Icon(null);
+      return const SizedBox();
     }
   }
 

@@ -481,7 +481,7 @@ class TicketAPI {
           // .dioPostRequestWithV2('${ConstantBase.updateTicketAPI}$idTicket',
           //     body: formData);
           .dioPostRequest('${ConstantBase.updateTicketAPI}$idTicket', body: formData);
-      print('KET QUA$result');
+      print('KET QUA $result');
       return result;
     } on AppException catch (e) {
       print("bug update all ticket $e");

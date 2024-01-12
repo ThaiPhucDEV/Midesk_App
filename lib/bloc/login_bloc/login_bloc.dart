@@ -18,8 +18,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
 
   bool isCustomDomain = false;
 
-  LoginBloc({required this.userRepository, required this.ticketRepository})
-      : super(LoginInitial()) {
+  LoginBloc({required this.userRepository, required this.ticketRepository}) : super(LoginInitial()) {
     on<LoginButtonPressed>(loginButton);
     on<ToggleCustomDomainEvent>((event, emit) async {
       print('DEBUG TOGGLE: from event: ${event.isCustomDomain}');
@@ -33,12 +32,11 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     print('key: $key');
     Map<String, String> mapData = {"key": key};
     try {
-      var responseAuth = (await dio.Dio(
-              dio.BaseOptions(baseUrl: "https://webapp-api-dev.micxm.vn/"))
+      var responseAuth = (await dio.Dio(dio.BaseOptions(baseUrl: "https://webapp-api-dev.micxm.vn/"))
           .post("user/middleware/auth?code=Prd2023%23", data: mapData));
       if ((responseAuth.data["status"] as bool)) {
         String url = responseAuth.data!['data']['url'];
-        PreferenceUtils.setStringDomain(url);
+        PreferenceUtils.setStringDomain(url, 'link-chat', 'link-ticket');
         print("URL Signing: $url");
         isCustomDomain = true;
         return true;
@@ -65,9 +63,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
         }
       }
       //call api login
-      await userRepository
-          .login(event.username, event.password)
-          .then((value) async {
+      await userRepository.login(event.username, event.password).then((value) async {
         emit(LoginSuccess(token: value));
         print('DEBUGAUTHENKEY12: $key');
 

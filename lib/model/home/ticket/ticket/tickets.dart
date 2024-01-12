@@ -202,7 +202,7 @@ class Tickets {
   final int assignTeam;
   final String channel;
   final String createby;
-  final String isDeleteDate;
+  final int isDeleteDate; // change become int
   final int datecreate;
   final int dateupdate;
   final int isDeleted;
@@ -223,7 +223,7 @@ class Tickets {
       this.assignAgent = -1,
       this.assignTeam = -1,
       this.createby = '',
-      this.isDeleteDate = '-1',
+      this.isDeleteDate = -1,
       this.channel = '',
       this.datecreate = 0,
       this.requesterInfo = const RequesterInfo.empty(),
@@ -237,7 +237,7 @@ class Tickets {
       {this.id = 1,
       this.type = '',
       this.createby = '',
-      this.isDeleteDate = '-1',
+      this.isDeleteDate = -1,
       this.isDeleted = 0,
       this.ticketId = '',
       this.types = const [],
@@ -264,7 +264,7 @@ class Tickets {
         types: json['typeList'] != null ? (json['typeList'] as List).map((e) => e.toString()).toList() : const [],
         type: json['type'] ?? "",
         title: json['title'] ?? "",
-        isDeleteDate: json['is_delete_date'] ?? '0',
+        isDeleteDate: json['is_delete_date'] ?? -1,
         createby: json['createby'] ?? "",
         requesterInfo: (json['requester_info'] != null && json['requester_info'] != '')
             ? RequesterInfo.fromJson(json['requester_info'])
@@ -318,7 +318,7 @@ class Tickets {
 
   Tickets copyWith(
       {Id? id,
-      String? isDeleteDate,
+      int? isDeleteDate,
       String? type,
       String? ticketId,
       String? title,

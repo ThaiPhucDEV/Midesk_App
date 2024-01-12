@@ -110,7 +110,8 @@ class LoginFormState extends State<LoginForm> {
     }
   }
 
-  ScaffoldFeatureController<SnackBar, SnackBarClosedReason> snackBarWidget({required String data, Color color = Colors.redAccent}) {
+  ScaffoldFeatureController<SnackBar, SnackBarClosedReason> snackBarWidget(
+      {required String data, Color color = Colors.redAccent}) {
     return ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         backgroundColor: color,
         // padding: EdgeInsets.all(4.0),
@@ -131,6 +132,7 @@ class LoginFormState extends State<LoginForm> {
 
   initDomain() async {
     String domain = AppEnvironment().getApiURL();
+    String domain1 = AppEnvironment().getSocketURL('chat');
     locator<DioHttpProvider>().setBaseUrl("https://api-dev2021.midesk.vn/api/");
     await PreferenceUtils.setString('customDomain', domain);
   }
@@ -220,7 +222,8 @@ class LoginFormState extends State<LoginForm> {
       }
       if (!_isUserError! && !_isPassError!) {
         BlocProvider.of<LoginBloc>(context).add(
-          LoginButtonPressed(username: Urtext.text, password: Passkeys.text, key: (isCustomDomain) ? customDomainController.text : null),
+          LoginButtonPressed(
+              username: Urtext.text, password: Passkeys.text, key: (isCustomDomain) ? customDomainController.text : null),
         );
         //   userRepository.isLogin = true;
       }
@@ -248,7 +251,8 @@ class LoginFormState extends State<LoginForm> {
       }
       if (state is AuthenticateKeyCustomState) {
         if (!state.isSuccess) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(translation(context).notFoundDomain), backgroundColor: Colors.red));
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(translation(context).notFoundDomain), backgroundColor: Colors.red));
         }
       }
     }, child: BlocBuilder<LoginBloc, LoginState>(builder: (context, state) {
@@ -382,12 +386,14 @@ class LoginFormState extends State<LoginForm> {
                                   )
                                 : ElevatedButton(
                                     style: ButtonStyle(
-                                        backgroundColor: MaterialStateProperty.all<Color>(const Color.fromARGB(255, 11, 147, 115)),
-                                        shape: MaterialStateProperty.all<RoundedRectangleBorder>(
-                                            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0), side: BorderSide(color: kThemeApp)))),
+                                        backgroundColor:
+                                            MaterialStateProperty.all<Color>(const Color.fromARGB(255, 11, 147, 115)),
+                                        shape: MaterialStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(16.0), side: BorderSide(color: kThemeApp)))),
                                     onPressed: _onLoginButtonPressed,
                                     child: Text(translation(context).login.toUpperCase(),
-                                        style: const TextStyle(fontSize: 12.0, fontWeight: FontWeight.bold, color: Colors.white)))),
+                                        style:
+                                            const TextStyle(fontSize: 12.0, fontWeight: FontWeight.bold, color: Colors.white)))),
                         Container(
                             padding: const EdgeInsets.only(top: 20.0),
                             child: DropdownButtonHideUnderline(
@@ -550,7 +556,9 @@ class LoginFormState extends State<LoginForm> {
                 RichText(
                     overflow: TextOverflow.clip,
                     text: TextSpan(children: <TextSpan>[
-                      TextSpan(text: translation(context).version, style: TextStyle(color: kBlackColor.withOpacity(0.5), fontSize: 12.0)),
+                      TextSpan(
+                          text: translation(context).version,
+                          style: TextStyle(color: kBlackColor.withOpacity(0.5), fontSize: 12.0)),
                       TextSpan(text: version, style: TextStyle(color: kBlackColor.withOpacity(0.5), fontSize: 12.0))
                     ])),
               ],

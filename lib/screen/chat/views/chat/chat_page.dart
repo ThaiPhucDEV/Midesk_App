@@ -36,7 +36,8 @@ import '../../../../model/chat/QuickChat.dart';
 
 // ignore: must_be_immutable
 class ChatPage extends StatefulWidget {
-  ChatPage({Key? key, required this.chats, required this.idKey, required this.flag, this.countNewChat = -1, this.newChats = const []})
+  ChatPage(
+      {Key? key, required this.chats, required this.idKey, required this.flag, this.countNewChat = -1, this.newChats = const []})
       : super(key: key);
   ChatMessage chats;
   String idKey;
@@ -103,7 +104,10 @@ class ChatPageChild extends State<ChatPage> {
   loadingWidget() {
     return Center(
         child: Container(
-            margin: const EdgeInsets.symmetric(vertical: 5.0), width: 20.0, height: 20.0, child: const CircularProgressIndicator(color: kThemeApp)));
+            margin: const EdgeInsets.symmetric(vertical: 5.0),
+            width: 20.0,
+            height: 20.0,
+            child: const CircularProgressIndicator(color: kThemeApp)));
   }
 
   _buildBody(BuildContext ctt) {
@@ -168,7 +172,8 @@ class ChatPageChild extends State<ChatPage> {
                     Positioned(
                         top: 4.0,
                         child: Container(
-                            decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0)), color: Colors.red),
+                            decoration:
+                                const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0)), color: Colors.red),
                             height: 10.0,
                             width: 10.0
                             // alignment: Alignment.center,
@@ -231,8 +236,10 @@ class ChatPageChild extends State<ChatPage> {
                       if (state.isSended)
                         Column(mainAxisSize: MainAxisSize.min, children: [
                           MessageView(
-                              chat: BaseMessenger()
-                                  .copyWith(message: state.content, reply: 1, name: locator.get<UserLocator>().getUser().data_user.fullname),
+                              chat: BaseMessenger().copyWith(
+                                  message: state.content,
+                                  reply: 1,
+                                  name: locator.get<UserLocator>().getUser().data_user.fullname),
                               datetime: timeCreate,
                               idKey: widget.idKey,
                               id: state.chatContact.id),
@@ -243,11 +250,13 @@ class ChatPageChild extends State<ChatPage> {
                                   child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                                     const SizedBox(),
                                     Container(
-                                        decoration: const BoxDecoration(color: kC3C3C3, borderRadius: BorderRadius.all(Radius.circular(12.0))),
+                                        decoration: const BoxDecoration(
+                                            color: kC3C3C3, borderRadius: BorderRadius.all(Radius.circular(12.0))),
                                         child: Padding(
                                             padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 6.0),
                                             child: AnimatedTextKit(animatedTexts: [
-                                              TyperAnimatedText(translation(context).sending, textStyle: const TextStyle(fontSize: 9.0))
+                                              TyperAnimatedText(translation(context).sending,
+                                                  textStyle: const TextStyle(fontSize: 9.0))
                                             ])))
                                   ])))
                         ]),
@@ -260,7 +269,11 @@ class ChatPageChild extends State<ChatPage> {
                         ),
                       for (var item in messageChat) ...[
                         for (var chatView in item.data)
-                          MessageView(chat: chatView, datetime: item.data.first.datecreate.toString(), idKey: widget.idKey, id: state.chatContact.id),
+                          MessageView(
+                              chat: chatView,
+                              datetime: item.data.first.datecreate.toString(),
+                              idKey: widget.idKey,
+                              id: state.chatContact.id),
                         // Container(
                         //   margin: const EdgeInsets.only(right: 12),
                         //   alignment: Alignment.centerRight,
@@ -295,7 +308,8 @@ class ChatPageChild extends State<ChatPage> {
                           alignment: Alignment.bottomCenter,
                           child: Container(
                               margin: const EdgeInsets.only(bottom: 6.0),
-                              decoration: const BoxDecoration(color: Colors.black45, borderRadius: BorderRadius.all(Radius.circular(20))),
+                              decoration:
+                                  const BoxDecoration(color: Colors.black45, borderRadius: BorderRadius.all(Radius.circular(20))),
                               child: const Padding(
                                   padding: EdgeInsets.symmetric(vertical: 2.0, horizontal: 6.0),
                                   child: Text('New message',
@@ -348,7 +362,8 @@ class ChatPageChild extends State<ChatPage> {
         builder: (context, state) {
           return GestureDetector(
             onTap: () {
-              ArgInforContact data = ArgInforContact(id: state.chatContact.id, tContact: typeContact.fromChat, idKey: widget.idKey);
+              ArgInforContact data =
+                  ArgInforContact(id: state.chatContact.id, tContact: TypeContact.fromChat, idKey: widget.idKey);
 
               Navigator.pushNamed(context, RoutePaths.screen_inforContact, arguments: data).whenComplete(() {
                 _cubit.initData(widget.chats.id_key, true);
@@ -360,7 +375,9 @@ class ChatPageChild extends State<ChatPage> {
                       ? CircleAvatar(backgroundImage: CachedNetworkImageProvider(widget.chats.avatar))
                       : const CircleAvatar(backgroundImage: AssetImage('assets/images/userunknow.png'))),
               const SizedBox(width: kDefaultPadding * 0.7),
-              Expanded(flex: 3, child: Text(widget.chats.name, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14.0)))
+              Expanded(
+                  flex: 3,
+                  child: Text(widget.chats.name, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14.0)))
             ]),
           );
         },
@@ -409,7 +426,8 @@ class ChatPageChild extends State<ChatPage> {
                       ],
                   onSelected: (int menu) {
                     if (menu == 1) {
-                      ArgInforContact data = ArgInforContact(id: state.chatContact.id, idKey: widget.idKey, tContact: typeContact.fromChat);
+                      ArgInforContact data =
+                          ArgInforContact(id: state.chatContact.id, idKey: widget.idKey, tContact: TypeContact.fromChat);
 
                       Navigator.pushNamed(context, RoutePaths.screen_inforContact, arguments: data).whenComplete(() {
                         _cubit.initData(widget.chats.id_key, true);
@@ -420,7 +438,8 @@ class ChatPageChild extends State<ChatPage> {
                         return BlocProvider.value(
                           value: _cubit,
                           // create: (context) => CloseChatCubit(TicketRepository()),
-                          child: ScreenCloseChat(id: state.data.idChat, flag: widget.flag, idkey: widget.idKey, ticket: state.ticket),
+                          child: ScreenCloseChat(
+                              id: state.data.idChat, flag: widget.flag, idkey: widget.idKey, ticket: state.ticket),
                         );
                       }));
                       // Navigator.of(context)
@@ -435,12 +454,16 @@ class ChatPageChild extends State<ChatPage> {
                       // }));
                     }
                     if (menu == 3) {
-                      ArgInforContact data =
-                          ArgInforContact(tContact: typeContact.fromChat, id: state.chatContact.id, type: typeScreen.fromChat, idKey: widget.idKey);
+                      ArgInforContact data = ArgInforContact(
+                          tContact: TypeContact.fromChat,
+                          id: state.chatContact.id,
+                          type: TypeScreen.fromChat,
+                          idKey: widget.idKey);
                       Navigator.pushNamed(context, RoutePaths.screen_inforContact, arguments: data);
                     }
                     if (menu == 4) {
-                      Navigator.pushNamed(context, RoutePaths.screen_ticketDetail, arguments: ArgDetailTicket(id: state.ticket.id));
+                      Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
+                          arguments: ArgDetailTicket(id: state.ticket.id));
                     }
                     // else if (menu == 2) {
                     //   Navigator.of(context).push(

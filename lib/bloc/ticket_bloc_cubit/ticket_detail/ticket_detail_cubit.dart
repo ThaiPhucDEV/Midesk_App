@@ -368,7 +368,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       await ticketRepo.fetchTicketDetail(id).then((value) async {
         log('LOGg ' + value.toString());
         IsarService().saveTicketDetail(value);
-        emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: value));
+        emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: value, ticketCopy: value));
         await getTicketContact(state.ticket.requester, state.ticket.id);
       }).onError((String error, stackTrace) {
         emit(state.copyWith(ticketStatus: StatusDetail.failure, mess: error));
@@ -377,12 +377,12 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     // emit(state.copyWith(ticketstatus: StatusDetail.loading));
     IsarService().getTicketDetail(int.parse(id)).then((valueIsar) async {
       if (valueIsar != const Ticketdetail.empty()) {
-        emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: valueIsar));
+        emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: valueIsar, ticketCopy: valueIsar));
       } else {
         await ticketRepo.fetchTicketDetail(id).then((value) async {
           log('log detail ' + value.toString());
           IsarService().saveTicketDetail(value);
-          emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: value));
+          emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: value, ticketCopy: value));
         }).onError((String error, stackTrace) {
           emit(state.copyWith(ticketStatus: StatusDetail.failure, mess: error));
         });
@@ -428,11 +428,16 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     emit(state.copyWith(listIdTicket: [], ticketStatus: StatusDetail.success));
   }
 
+  resetMacros() {
+    emit(state.copyWith(ticket: state.ticketsCopy, ticketStatus: StatusDetail.success));
+  }
+
   Future restoreTicket(int id) async {
     emit(state.copyWith(ticketStatus: StatusDetail.loadingImage));
     await ticketRepo.reStoreTicketRepo(id).then((value) {
       if (value['status'] == true) {
-        emit(state.copyWith(ticketStatus: StatusDetail.reStoresuccess));
+        emit(state.copyWith(ticketStatus: StatusDetail.reStoreSuccess));
+        IsarService().deleteTicketDetail(id);
       }
       if (value['status'] == false) {
         emit(state.copyWith(ticketStatus: StatusDetail.failure, mess: state.mess));
@@ -762,7 +767,11 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   clearHtml() {
-    emit(state.copyWith(isSelectMacro: false, dataMic: state.dataMic.copyWith(action: ActionMacro(type: 'public_reply'))));
+    emit(state.copyWith(
+        isSend: false,
+        isAnswerText: true,
+        isSelectMacro: false,
+        dataMic: state.dataMic.copyWith(action: ActionMacro(type: 'public_reply'))));
   }
 
   alertSelectMerge(bool data) {

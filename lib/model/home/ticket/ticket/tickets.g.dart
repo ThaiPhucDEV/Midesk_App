@@ -74,7 +74,7 @@ const TicketsSchema = CollectionSchema(
     r'isDeleteDate': PropertySchema(
       id: 10,
       name: r'isDeleteDate',
-      type: IsarType.string,
+      type: IsarType.long,
     ),
     r'isDeleted': PropertySchema(
       id: 11,
@@ -158,7 +158,6 @@ int _ticketsEstimateSize(
   bytesCount += 3 +
       GetTicketsCommentSchema.estimateSize(
           object.getTicketsComment, allOffsets[GetTicketsComment]!, allOffsets);
-  bytesCount += 3 + object.isDeleteDate.length * 3;
   bytesCount += 3 +
       RequesterInfoSchema.estimateSize(
           object.requesterInfo, allOffsets[RequesterInfo]!, allOffsets);
@@ -212,7 +211,7 @@ void _ticketsSerialize(
     GetTicketsCommentSchema.serialize,
     object.getTicketsComment,
   );
-  writer.writeString(offsets[10], object.isDeleteDate);
+  writer.writeLong(offsets[10], object.isDeleteDate);
   writer.writeLong(offsets[11], object.isDeleted);
   writer.writeLong(offsets[12], object.priority);
   writer.writeObject<RequesterInfo>(
@@ -266,7 +265,7 @@ Tickets _ticketsDeserialize(
         ) ??
         const GetTicketsComment.empty(),
     id: id,
-    isDeleteDate: reader.readStringOrNull(offsets[10]) ?? '-1',
+    isDeleteDate: reader.readLongOrNull(offsets[10]) ?? -1,
     isDeleted: reader.readLongOrNull(offsets[11]) ?? -1,
     priority: reader.readLongOrNull(offsets[12]) ?? -1,
     requesterInfo: reader.readObjectOrNull<RequesterInfo>(
@@ -332,7 +331,7 @@ P _ticketsDeserializeProp<P>(
           ) ??
           const GetTicketsComment.empty()) as P;
     case 10:
-      return (reader.readStringOrNull(offset) ?? '-1') as P;
+      return (reader.readLongOrNull(offset) ?? -1) as P;
     case 11:
       return (reader.readLongOrNull(offset) ?? -1) as P;
     case 12:
@@ -971,54 +970,46 @@ extension TicketsQueryFilter
   }
 
   QueryBuilder<Tickets, Tickets, QAfterFilterCondition> isDeleteDateEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+      int value) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.equalTo(
         property: r'isDeleteDate',
         value: value,
-        caseSensitive: caseSensitive,
       ));
     });
   }
 
   QueryBuilder<Tickets, Tickets, QAfterFilterCondition> isDeleteDateGreaterThan(
-    String value, {
+    int value, {
     bool include = false,
-    bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.greaterThan(
         include: include,
         property: r'isDeleteDate',
         value: value,
-        caseSensitive: caseSensitive,
       ));
     });
   }
 
   QueryBuilder<Tickets, Tickets, QAfterFilterCondition> isDeleteDateLessThan(
-    String value, {
+    int value, {
     bool include = false,
-    bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.lessThan(
         include: include,
         property: r'isDeleteDate',
         value: value,
-        caseSensitive: caseSensitive,
       ));
     });
   }
 
   QueryBuilder<Tickets, Tickets, QAfterFilterCondition> isDeleteDateBetween(
-    String lower,
-    String upper, {
+    int lower,
+    int upper, {
     bool includeLower = true,
     bool includeUpper = true,
-    bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.between(
@@ -1027,76 +1018,6 @@ extension TicketsQueryFilter
         includeLower: includeLower,
         upper: upper,
         includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Tickets, Tickets, QAfterFilterCondition> isDeleteDateStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'isDeleteDate',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Tickets, Tickets, QAfterFilterCondition> isDeleteDateEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'isDeleteDate',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Tickets, Tickets, QAfterFilterCondition> isDeleteDateContains(
-      String value,
-      {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'isDeleteDate',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Tickets, Tickets, QAfterFilterCondition> isDeleteDateMatches(
-      String pattern,
-      {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'isDeleteDate',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Tickets, Tickets, QAfterFilterCondition> isDeleteDateIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'isDeleteDate',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<Tickets, Tickets, QAfterFilterCondition>
-      isDeleteDateIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'isDeleteDate',
-        value: '',
       ));
     });
   }
@@ -2353,10 +2274,9 @@ extension TicketsQueryWhereDistinct
     });
   }
 
-  QueryBuilder<Tickets, Tickets, QDistinct> distinctByIsDeleteDate(
-      {bool caseSensitive = true}) {
+  QueryBuilder<Tickets, Tickets, QDistinct> distinctByIsDeleteDate() {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'isDeleteDate', caseSensitive: caseSensitive);
+      return query.addDistinctBy(r'isDeleteDate');
     });
   }
 
@@ -2478,7 +2398,7 @@ extension TicketsQueryProperty
     });
   }
 
-  QueryBuilder<Tickets, String, QQueryOperations> isDeleteDateProperty() {
+  QueryBuilder<Tickets, int, QQueryOperations> isDeleteDateProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'isDeleteDate');
     });
