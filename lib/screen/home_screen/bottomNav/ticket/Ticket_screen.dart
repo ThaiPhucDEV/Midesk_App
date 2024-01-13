@@ -867,22 +867,22 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                               arguments: ArgDetailTicket(
                                                                   index: index, id: item.id, isDeleted: item.isDeleted))
                                                           .whenComplete(() {
-                                                        if (locator.get<UserLocator>().getRemoveRestore ==
-                                                            RemoveRestore.restore) {
-                                                          BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
-                                                              filters: TicketsCubit.valueFilterSelected,
-                                                              id: locator.get<UserLocator>().getId(),
-                                                              userMap: locator.get<UserLocator>().getUser(),
-                                                              time: _valueTime,
-                                                              refresh: true,
-                                                              status: _valuestatus,
-                                                              assigneeId: idAssigneeSelected,
-                                                              departmentId: (_valueDepartmentSelected != null)
-                                                                  ? _valueDepartmentSelected['team_id'].toString()
-                                                                  : null,
-                                                              priority: _valuepriority,
-                                                              requesterId: idRequesterSelected);
-                                                        }
+                                                        // if (locator.get<UserLocator>().getRemoveRestore ==
+                                                        //     RemoveRestore.restore) {
+                                                        BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
+                                                            filters: TicketsCubit.valueFilterSelected,
+                                                            id: locator.get<UserLocator>().getId(),
+                                                            userMap: locator.get<UserLocator>().getUser(),
+                                                            time: _valueTime,
+                                                            refresh: true,
+                                                            status: _valuestatus,
+                                                            assigneeId: idAssigneeSelected,
+                                                            departmentId: (_valueDepartmentSelected != null)
+                                                                ? _valueDepartmentSelected['team_id'].toString()
+                                                                : null,
+                                                            priority: _valuepriority,
+                                                            requesterId: idRequesterSelected);
+                                                        // }
                                                       });
                                                     }
                                                   },

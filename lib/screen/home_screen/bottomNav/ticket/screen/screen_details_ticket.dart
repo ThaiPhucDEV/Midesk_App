@@ -414,20 +414,27 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                         });
                                                                       }
                                                                     : null,
-                                                                child: Container(
-                                                                  width: MediaQuery.of(context).size.width * 0.8,
-                                                                  child: RichText(
-                                                                      text: TextSpan(children: <TextSpan>[
-                                                                    TextSpan(
-                                                                        text: '${translation(context).by} ',
-                                                                        style: TextStyle(color: k9E9E9E, fontSize: textSeemore)),
-                                                                    TextSpan(
-                                                                        text: '${state.ticket.requesterInfo.fullname} ',
-                                                                        style: TextStyle(
-                                                                            color: kBlackColor,
-                                                                            overflow: TextOverflow.ellipsis,
-                                                                            fontSize: textMedium))
-                                                                  ])),
+                                                                child: ConstrainedBox(
+                                                                  constraints: const BoxConstraints(maxWidth: 280),
+                                                                  child: Row(
+                                                                      mainAxisSize: MainAxisSize.min,
+                                                                      // crossAxisAlignment: CrossAxisAlignment.start,
+                                                                      children: [
+                                                                        Flexible(
+                                                                          child: Text('${translation(context).by} ',
+                                                                              style: TextStyle(
+                                                                                  color: k9E9E9E, fontSize: textSeemore)),
+                                                                        ),
+                                                                        Flexible(
+                                                                            flex: 2,
+                                                                            child: Text('${state.ticket.requesterInfo.fullname}',
+                                                                                maxLines: 2,
+                                                                                style: TextStyle(
+                                                                                    color: kBlackColor,
+                                                                                    overflow: TextOverflow.ellipsis,
+                                                                                    fontSize: textMedium))),
+                                                                        const SizedBox(width: 5.0),
+                                                                      ]),
                                                                 )),
                                                             GestureDetector(
                                                               onTap: checkDelete
