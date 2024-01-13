@@ -228,6 +228,7 @@
     "ticketsMerge":"Danh sách phiếu",
     "existsData": "Dữ liệu đã tồn tại, vui lòng thử lại ! ",
     "failMergeChildTypeTicket":"Bạn không thể gộp phiếu với loại CHILD",
+    "emptyMacros":"Macro rỗng",
     "@notifiLanguage": {
         "description": "A message with a single parameter",
         "placeholders": {

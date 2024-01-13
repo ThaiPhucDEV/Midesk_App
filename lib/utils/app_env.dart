@@ -20,30 +20,26 @@ class AppEnvironment {
     //   return PreferenceUtils.getString("customDomain")!;
     // }
     if (kDebugMode) {
-      return url;
+      return url_dev;
     } else if (kReleaseMode) {
       return url;
     }
-    return PreferenceUtils.domain;
+    return 'PreferenceUtils.domain';
   }
 
   String getSocketURL(String type) {
     if (kReleaseMode) {
       if (type.contains('chat')) {
         return url_chat_base_prd;
-      } else if (kDebugMode) {
+      } else {
         return url_view_base_prd;
       }
-      return PreferenceUtils.domainSocketChat;
-    } else if (kDebugMode) {
+    } else {
       if (type.contains('chat')) {
         return url_chat_base_prd;
-      } else if (kDebugMode) {
+      } else {
         return url_view_base_prd;
       }
-      return PreferenceUtils.domainSocketTicket;
-    } else {
-      return '';
     }
   }
 

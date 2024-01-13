@@ -414,18 +414,21 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                         });
                                                                       }
                                                                     : null,
-                                                                child: RichText(
-                                                                    text: TextSpan(children: <TextSpan>[
-                                                                  TextSpan(
-                                                                      text: '${translation(context).by} ',
-                                                                      style: TextStyle(color: k9E9E9E, fontSize: textSeemore)),
-                                                                  TextSpan(
-                                                                      text: '${state.ticket.requesterInfo.fullname} ',
-                                                                      style: TextStyle(
-                                                                          color: kBlackColor,
-                                                                          overflow: TextOverflow.ellipsis,
-                                                                          fontSize: textMedium))
-                                                                ]))),
+                                                                child: Container(
+                                                                  width: MediaQuery.of(context).size.width * 0.8,
+                                                                  child: RichText(
+                                                                      text: TextSpan(children: <TextSpan>[
+                                                                    TextSpan(
+                                                                        text: '${translation(context).by} ',
+                                                                        style: TextStyle(color: k9E9E9E, fontSize: textSeemore)),
+                                                                    TextSpan(
+                                                                        text: '${state.ticket.requesterInfo.fullname} ',
+                                                                        style: TextStyle(
+                                                                            color: kBlackColor,
+                                                                            overflow: TextOverflow.ellipsis,
+                                                                            fontSize: textMedium))
+                                                                  ])),
+                                                                )),
                                                             GestureDetector(
                                                               onTap: checkDelete
                                                                   ? () async {
@@ -2383,6 +2386,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   String? isSelected;
 
   buildBottom(BuildContext context, TicketDetailState state) {
+    print("states1 ${state.ticketstatus}");
     return Container(
       color: kF4F4F4,
       child: Column(
@@ -2410,16 +2414,18 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
                                   alignment: AlignmentDirectional.center,
                                   itemPadding: EdgeInsets.zero,
-                                  hint: state.macros.isEmpty
-                                      ? const SizedBox(
-                                          child: CircularProgressIndicator(color: Colors.blue), width: 18.0, height: 18.0)
-                                      : Align(
-                                          alignment: Alignment.centerRight,
-                                          child: Text(translation(context).macros,
-                                              textAlign: TextAlign.end,
-                                              style: const TextStyle(fontSize: 14, color: Colors.grey),
-                                              overflow: TextOverflow.ellipsis),
-                                        ),
+                                  hint: Align(
+                                    alignment: Alignment.centerRight,
+                                    child: state.macros.isEmpty
+                                        ? Text(translation(context).emptyMacros,
+                                            textAlign: TextAlign.end,
+                                            style: const TextStyle(fontSize: 14, color: Colors.grey),
+                                            overflow: TextOverflow.ellipsis)
+                                        : Text(translation(context).macros,
+                                            textAlign: TextAlign.end,
+                                            style: const TextStyle(fontSize: 14, color: Colors.grey),
+                                            overflow: TextOverflow.ellipsis),
+                                  ),
                                   value: isSelected,
                                   items: <DropdownMenuItem>[
                                     for (var i in state.macros)

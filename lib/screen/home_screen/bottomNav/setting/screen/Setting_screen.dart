@@ -99,7 +99,6 @@ class _SettingScreenState extends State<SettingScreen> {
   void dispose() {
     // Cancel the timer
     _timer?.cancel();
-    SocketChat().dispose();
     super.dispose();
   }
 

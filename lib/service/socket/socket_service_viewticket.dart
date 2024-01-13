@@ -4,19 +4,22 @@ import 'package:socket_io_client/socket_io_client.dart' as io;
 
 import '../../model/user/user_locator.dart';
 import '../../utils/app_env.dart';
+import '../../utils/preference_utils.dart';
 import '../service_location.dart';
 
 class SocketTicket {
   late io.Socket _socket;
   late String url = AppEnvironment().getSocketURL('');
-  SocketTicket() {
-    _socket = openSocket(url);
-  }
+  String? nameUser;
+  // SocketTicket() {
+  //   _socket = openSocket(url);
+  // }
   void setBaseUrl(String data) {
     url = data;
+    PreferenceUtils.setString('socketTicket', nameUser ?? "");
   }
 
-  openSocket(String urls) {
+  io.Socket openSocket(String urls) {
     print('success initSocketTicket $urls');
     return _socket = io.io(urls, {
       "transports": ['websocket'],
@@ -26,6 +29,8 @@ class SocketTicket {
 
   connect() async {
     try {
+      String socketTicket = PreferenceUtils.getString('socketTicket') ?? '';
+      socketTicket != '' ? openSocket(socketTicket) : openSocket(url); //setup key
       // _socket = io.io(serverUrlChat, {
       //   "transports": ['websocket'],
       //   "autoConnect": false

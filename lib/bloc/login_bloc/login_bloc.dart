@@ -36,7 +36,8 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
           .post("user/middleware/auth?code=Prd2023%23", data: mapData));
       if ((responseAuth.data["status"] as bool)) {
         String url = responseAuth.data!['data']['url'];
-        PreferenceUtils.setStringDomain(url, 'link-chat', 'link-ticket');
+        String socketUrl = responseAuth.data!['data']['socket_url'];
+        PreferenceUtils.setStringDomain(url, socketUrl);
         print("URL Signing: $url");
         isCustomDomain = true;
         return true;

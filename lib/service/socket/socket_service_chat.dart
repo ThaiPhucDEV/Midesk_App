@@ -22,21 +22,25 @@ class SocketChat {
   //   return _socket;
   // }
   // SocketChat._internal();
+
   late String url = AppEnvironment().getSocketURL('chat');
   late io.Socket _socket;
-  void setBaseUrl(String vla) {
-    url = vla;
-  }
+  String? userName;
 
-  SocketChat() {
-    _socket = openSocket(url);
+  // SocketChat(){
+  //   _socket=openSocket(url);
+  // }
+  void setBaseUrl(String value) {
+    url = value;
+    userName = url;
+    PreferenceUtils.setString('socketChat', userName ?? "");
   }
-
-  String _userName = '';
 
   String? get userId => _socket.id;
 
   connect() async {
+    String socketChat = PreferenceUtils.getString('socketChat') ?? '';
+    socketChat != '' ? await openSocket(socketChat) : await openSocket(url); //setup key
     try {
       _socket.connect();
       _socket.on('connect', (data) {
@@ -49,7 +53,7 @@ class SocketChat {
           'array_team': "",
           'exten': 888888
         });
-        print('====socket chat connected===');
+        print('====socketChat chat connected===');
       });
     } catch (e) {
       print('CANNOT CONNECT WITH SOCKET $e');
@@ -57,7 +61,7 @@ class SocketChat {
   }
 
   void setUserName(String name) {
-    _userName = name;
+    userName = name;
   }
 
   //event close ticket
@@ -303,7 +307,7 @@ class SocketChat {
     _socket.dispose();
   }
 
-  openSocket(String urls) {
+  Future openSocket(String urls) async {
     print('success initSocketChat $urls');
     return _socket = io.io(urls, {
       "transports": ['websocket'],

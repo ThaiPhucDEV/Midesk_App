@@ -833,7 +833,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   Future getMacros() async {
-    // emit(state.copyWith(ticketStatus: StatusDetail.loading));
+    //emit(state.copyWith(ticketStatus: StatusDetail.loading));
     var data = await ticketRepo.getMacros();
     // print('==log===' + pr1.toString());
     var macrosValue = (data['data']['data'] as List).map((e) => Macros.fromJson(e["data"])).toList();

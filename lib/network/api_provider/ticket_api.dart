@@ -813,6 +813,7 @@ class TicketAPI {
       print(respone.toString());
       return respone;
     } on AppException catch (e) {
+      print('data response error $e');
       return Future.error(e);
     }
   }

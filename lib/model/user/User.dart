@@ -42,16 +42,15 @@ class User {
   final String access_token;
   final String token_type;
   final int expires_in;
+  final DataUser data_user;
+  final Roles roles;
+  final dynamic permissionUser;
+  final List<Department> departments;
 
   @override
   String toString() {
     return 'User{access_token: $access_token, token_type: $token_type, expires_in: $expires_in, data_user: $data_user, roles: $roles, permissionUser: $permissionUser, departments: $departments}';
   }
-
-  final DataUser data_user;
-  final Roles roles;
-  final dynamic permissionUser;
-  final List<Department> departments;
 
   User({
     required this.departments,
@@ -108,8 +107,10 @@ class DataUser {
   final String extension;
   final int contactId;
   final int groupId;
+  final String amiDomain;
   const DataUser.empty(
       {this.agent_id = 0,
+      this.amiDomain = "",
       this.avatar = "",
       this.groupId = -1,
       this.contactId = -1,
@@ -125,6 +126,7 @@ class DataUser {
       required this.email,
       required this.groupId,
       required this.contactId,
+      required this.amiDomain,
       required this.firstname,
       required this.lastname,
       required this.fullname,
@@ -135,6 +137,7 @@ class DataUser {
     return DataUser(
         agent_id: jsonData['agent_id'] ?? 0,
         avatar: jsonData['avatar'] ?? "",
+        amiDomain: jsonData['ami_domain'] ?? "",
         email: jsonData['email'] ?? "",
         groupId: jsonData['groupid'] ?? -1,
         contactId: jsonData['contact_id'] ?? -1,
@@ -155,13 +158,14 @@ class DataUser {
       "contact_id": contactId,
       "fullname": fullname,
       "level": level,
+      "ami_domain": amiDomain,
       "extension": extension
     };
   }
 
   @override
   String toString() {
-    return 'DataUser(agent_id: $agent_id, email: $email, firstname: $firstname, lastname: $lastname, fullname: $fullname, level: $level, extension: $extension,avata:$avatar)';
+    return 'DataUser(amiDomain: $amiDomain,agent_id: $agent_id, email: $email, firstname: $firstname, lastname: $lastname, fullname: $fullname, level: $level, extension: $extension,avata:$avatar)';
   }
 }
 

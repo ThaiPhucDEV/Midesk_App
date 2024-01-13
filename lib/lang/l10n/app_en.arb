@@ -229,6 +229,7 @@
     "ticketsMerge":"Ticket list",
     "existsData": "This data already exists, Please try again! ",
     "failMergeChildTypeTicket":"You can not merge the child type ticket",
+    "emptyMacros":"Empty macros",
     "@notifiLanguage": {
         "description": "A message with a single parameter",
         "placeholders": {

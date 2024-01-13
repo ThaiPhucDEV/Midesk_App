@@ -5,6 +5,7 @@ import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/model/user/user_locator.dart';
 import 'package:midesk/network/rest_api.dart';
+import 'package:midesk/service/socket/socket_service_chat.dart';
 import 'package:midesk/store/share_preference_manager.dart';
 import 'package:midesk/utils/preference_utils.dart';
 
@@ -13,6 +14,7 @@ GetIt locator = GetIt.instance;
 class SingletonService {
   Future<void> setupLocator() async {
     locator.registerLazySingleton(() => NavigationService());
+    locator.registerLazySingleton(() => SocketChat());
     locator.registerSingleton<DioHttpProvider>(DioHttpProvider());
     locator.registerSingleton<UserLocator>(UserLocator());
     locator.registerSingletonAsync<SharedPreferencesManager>(
@@ -30,8 +32,7 @@ class NavigationService {
   }
 
   void backToLogin() {
-    BlocProvider.of<AuthenticationBloc>(navigatorKey.currentState!.context)
-        .add(AuthenticationLoggedOut());
+    BlocProvider.of<AuthenticationBloc>(navigatorKey.currentState!.context).add(AuthenticationLoggedOut());
     PreferenceUtils.remove("profile");
   }
 

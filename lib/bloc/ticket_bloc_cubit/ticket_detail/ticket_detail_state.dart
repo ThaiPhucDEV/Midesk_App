@@ -35,7 +35,10 @@ enum StatusDetail {
   loadingLabel,
   loadingTag,
   public,
-  internal;
+  internal,
+  loadMacroEmpty,
+  loadingMacros,
+  loadedMacro
 }
 
 class TicketDetailState extends Equatable {
@@ -294,6 +297,7 @@ class TicketDetailState extends Equatable {
         ticketsCopy,
         selectId,
         tickets,
+        ticketstatus,
         isSelectMacro,
         checkItemMergeFirst,
         titleFirst,

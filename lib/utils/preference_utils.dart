@@ -30,17 +30,17 @@ class PreferenceUtils {
 
   static Future<bool> setString(String key, String value) async => await _preps!.setString(key, value);
 
-  static setStringDomain(String value, String chat, String ticket) async {
+  static setStringDomain(String value, String chat) async {
     if (value != "https://api-dev2021.midesk.vn/api/") {
       domain = "$value/api/";
       domainSocketChat = chat;
-      domainSocketTicket = ticket;
 
       locator<DioHttpProvider>().setBaseUrl(domain);
+      // locator<SocketChat>().setBaseUrl(domainSocketChat);
       SocketChat().setBaseUrl(chat);
-      SocketTicket().setBaseUrl(chat);
 
       await _preps!.setString('customDomain', domain);
+      await _preps!.setString('socketChat', domainSocketChat);
     } else if (value == "https://api-dev2021.midesk.vn/api/") {
       locator<DioHttpProvider>().setBaseUrl(value);
       await _preps!.setString('customDomain', value);

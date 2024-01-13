@@ -65,7 +65,7 @@ class LoginFormState extends State<LoginForm> {
   void initState() {
     super.initState();
     _initPackageInfo();
-    customDomainController.text = "1000.def6ad9243ea7d2720fbbf076b492f25";
+    customDomainController.text = "midesk-omni-uat";
     _loadUserEmailPassword();
     //language
 
@@ -132,7 +132,6 @@ class LoginFormState extends State<LoginForm> {
 
   initDomain() async {
     String domain = AppEnvironment().getApiURL();
-    String domain1 = AppEnvironment().getSocketURL('chat');
     locator<DioHttpProvider>().setBaseUrl("https://api-dev2021.midesk.vn/api/");
     await PreferenceUtils.setString('customDomain', domain);
   }
