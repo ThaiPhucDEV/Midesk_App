@@ -28,9 +28,10 @@ class _ItemMergeState extends State<ItemMerge> with AutomaticKeepAliveClientMixi
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(  onTap: () {
-      widget.onTap();
-    },
+    return GestureDetector(
+      onTap: () {
+        widget.onTap();
+      },
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 5.0),
         padding: const EdgeInsets.all(8.0),
@@ -50,13 +51,16 @@ class _ItemMergeState extends State<ItemMerge> with AutomaticKeepAliveClientMixi
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    width: MediaQuery.of(context).size.width * 0.45,
-                    padding: const EdgeInsets.symmetric(horizontal: 5.0, vertical: 3.0),
-                    // color: kBackGroundItemMerge,
-                    child: Text("[#${widget.data.ticketId}] ${widget.data.title}", style: const TextStyle(fontSize: 14.0)),
-                  ),
+                      width: MediaQuery.of(context).size.width * 0.45,
+                      padding: const EdgeInsets.symmetric(horizontal: 5.0, vertical: 3.0),
+                      // color: kBackGroundItemMerge,
+                      child: Text(
+                        "[#${widget.data.ticketId}] ${widget.data.title}",
+                        style: const TextStyle(fontSize: 14.0),
+                        maxLines: 2,
+                      )),
                   Container(
-                    padding: EdgeInsets.only(top: 5),
+                    padding: const EdgeInsets.only(top: 5),
                     width: 40,
                     child: Text(
                         style: const TextStyle(color: Colors.grey, fontSize: 11.0),
@@ -65,11 +69,14 @@ class _ItemMergeState extends State<ItemMerge> with AutomaticKeepAliveClientMixi
                         (DateCommon.readTimestamp(widget.data.datecreate.toInt()))),
                   ),
                   // const SizedBox(width: 14.0),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 10.0),
-                    child: widget.selected == false
-                        ? const Icon(Icons.add_circle, color: Colors.grey)
-                        : const Icon(Icons.check_circle, color: Colors.green),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Container(
+                      padding: const EdgeInsets.only(left: 10.0),
+                      child: widget.selected == false
+                          ? const Icon(Icons.add_circle, color: Colors.grey)
+                          : const Icon(Icons.check_circle, color: Colors.green),
+                    ),
                   ),
                 ],
               ),

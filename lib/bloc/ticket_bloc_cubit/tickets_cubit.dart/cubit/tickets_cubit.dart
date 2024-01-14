@@ -71,6 +71,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     }
     await repository.mergeTicket(values, '1', '1', state.itemSelected.id).then((value) {
       if (value["status"] == true) {
+        IsarService().deleteDetailTicket(state.itemSelected.id);
         for (var i in value['data']['sub']['id_sub']) {
           IsarService().deleteTicketDetail(i);
           log('data delete $i');
@@ -267,8 +268,7 @@ class TicketsCubit extends Cubit<TicketsState> {
       startDate = "${startDateObj!.day}/${startDateObj.month}/${startDateObj.year}";
       endDate = "${endDateObj.day}/${endDateObj.month}/${endDateObj.year}";
     }
-    final data2 =
-        await repository.getTicketFilter(filter, startDate, endDate, priority, status, requesterId, assignAgents, departmentId);
+    final data2 = await repository.getTicketFilter(filter, startDate, endDate, priority, status, requesterId, assignAgents, departmentId);
     var lengthTotal = data2['total'] ?? 0;
     var lengthTo = (data2['to'] ?? lengthTotal);
     print("Data::: $data2");
@@ -337,19 +337,14 @@ class TicketsCubit extends Cubit<TicketsState> {
             date: (startDate != null) ? "$startDate<=>$endDate" : null);
         isLoadmored = true;
         print('====isLoadmored====1 $isLoadmored');
-        List<Tickets> dataNew =
-            data['data']['data'] != null ? (data['data']['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() : [];
+        List<Tickets> dataNew = data['data']['data'] != null ? (data['data']['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() : [];
         IsarService().saveAllTickets(dataNew);
 
         int lengthTotal = data['data']['total'] ?? 0;
         int lengthTo = data['data']['to'] ?? lengthTotal;
 
         emit(state.copyWith(
-            canLoadmore: true,
-            page: state.page,
-            tickets: [...state.tickets, ...dataNew],
-            status: StateStatus.success,
-            filter: state.filter));
+            canLoadmore: true, page: state.page, tickets: [...state.tickets, ...dataNew], status: StateStatus.success, filter: state.filter));
         if (lengthTo == lengthTotal) {
           emit(state.copyWith(canLoadmore: false));
         } else {
@@ -426,10 +421,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   Future initData(int id) async {
     // await getDataFromLocal();
     changeTicketFilter(
-        refresh: false,
-        userMap: locator.get<UserLocator>().getUser(),
-        assigneeId: id.toString(),
-        filters: TicketsFilter.yourUnresolved);
+        refresh: false, userMap: locator.get<UserLocator>().getUser(), assigneeId: id.toString(), filters: TicketsFilter.yourUnresolved);
     getTotalTicketcubit();
     fetchDepartmentsCubit();
     fetchIdFollow();
@@ -796,12 +788,11 @@ class TicketsCubit extends Cubit<TicketsState> {
     emit(state.copyWith(filter: filters, status: StateStatus.success));
   }
 
-  void requestIsar(int idUser, int selectIndex, List<int> idAssignTeam, TicketsFilter? filters, bool? refresh, int? id,
-      String? time, String? status, String? assigneeId, String? departmentId, String? priority, String? requesterId,
+  void requestIsar(int idUser, int selectIndex, List<int> idAssignTeam, TicketsFilter? filters, bool? refresh, int? id, String? time, String? status,
+      String? assigneeId, String? departmentId, String? priority, String? requesterId,
       {List<int>? idTicketFl, bool? selectChannel, String? dataChannel}) {
     IsarService()
-        .getTicketFilter(idUser, selectIndex, idAssignTeam,
-            idTicketFl: idTicketFl, dataChannel: dataChannel ?? "", selectChannel: selectChannel)
+        .getTicketFilter(idUser, selectIndex, idAssignTeam, idTicketFl: idTicketFl, dataChannel: dataChannel ?? "", selectChannel: selectChannel)
         .then((value) async {
       if (value.isNotEmpty) {
         emit(state.copyWith(filter: filters, tickets: value, status: StateStatus.success, canLoadmore: false));
@@ -957,8 +948,7 @@ class TicketsCubit extends Cubit<TicketsState> {
             // datecreate: state.page,
             date: (startDate != null) ? "$startDate<=>$endDate" : null)
         .then((value) {
-      List<Tickets>? data2 =
-          value['data']['data'] != null ? (value['data']['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() : [];
+      List<Tickets>? data2 = value['data']['data'] != null ? (value['data']['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() : [];
       IsarService().saveAllTickets(data2);
       int lengthTo = value['data']['to'] ?? value['data']['total'];
       int lengthTotal = value['data']['total'];
@@ -1001,8 +991,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     emit(state.copyWith(status: StateStatus.loading));
     try {
       await repository
-          .fetchTicketContacts(
-              id: id, page: state.page = 1, filter: state.filterTimeTicketContact, filterTicketStatus: state.filterTicketStatus)
+          .fetchTicketContacts(id: id, page: state.page = 1, filter: state.filterTimeTicketContact, filterTicketStatus: state.filterTicketStatus)
           .then((value) {
         if (value.to == value.total) {
           emit(state.copyWith(canLoadmore: false));
@@ -1029,10 +1018,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   }
 
   Future<void> loadTicketsContact(
-      {bool refresh = true,
-      int? id,
-      required FilterTimeTicketContact filter,
-      required FilterTicketStatus filterTicketStatus}) async {
+      {bool refresh = true, int? id, required FilterTimeTicketContact filter, required FilterTicketStatus filterTicketStatus}) async {
     if (refresh == true) {
       emit(state.copyWith(status: StateStatus.loading, message: "loading status"));
     }
@@ -1046,8 +1032,7 @@ class TicketsCubit extends Cubit<TicketsState> {
       } else {
         emit(state.copyWith(canLoadmore: true));
       }
-      emit(state.copyWith(
-          contacts: value, status: StateStatus.success, filterTimeTicketContact: filter, filterTicketStatus: filterTicketStatus));
+      emit(state.copyWith(contacts: value, status: StateStatus.success, filterTimeTicketContact: filter, filterTicketStatus: filterTicketStatus));
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateStatus.failure, message: error));
     });
@@ -1060,8 +1045,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     }
     emit(state.copyWith(page: state.page + 1));
     await repository
-        .fetchTicketContacts(
-            page: state.page, id: id!, filter: state.filterTimeTicketContact, filterTicketStatus: state.filterTicketStatus)
+        .fetchTicketContacts(page: state.page, id: id!, filter: state.filterTimeTicketContact, filterTicketStatus: state.filterTicketStatus)
         .then((value) {
       int lengthTotal = value.total;
       int? lengthTo = value.to;

@@ -172,8 +172,7 @@ class IsarService<T> {
               .findAll();
           break;
         case 3:
-          tickets =
-              await value.tickets.where().filter().statusEqualTo('Pending').isDeletedEqualTo(0).sortByDatecreateDesc().findAll();
+          tickets = await value.tickets.where().filter().statusEqualTo('Pending').isDeletedEqualTo(0).sortByDatecreateDesc().findAll();
           break;
         case 4:
           // tickets = selectChannel ?? false
@@ -185,8 +184,7 @@ class IsarService<T> {
           //         .sortByDatecreateDesc()
           //         .findAll()
           //     :
-          tickets =
-              await value.tickets.where().filter().statusContains('Solved').isDeletedEqualTo(0).sortByDatecreateDesc().findAll();
+          tickets = await value.tickets.where().filter().statusContains('Solved').isDeletedEqualTo(0).sortByDatecreateDesc().findAll();
           break;
         case 5:
           List<Tickets> result = [];
@@ -196,17 +194,10 @@ class IsarService<T> {
           }
           break;
         case 6:
-          tickets = await value.tickets
-              .where()
-              .filter()
-              .createbyEqualTo('$idUser')
-              .isDeletedEqualTo(0)
-              .sortByDatecreateDesc()
-              .findAll();
+          tickets = await value.tickets.where().filter().createbyEqualTo('$idUser').isDeletedEqualTo(0).sortByDatecreateDesc().findAll();
           break;
         case 7:
-          tickets =
-              await value.tickets.where().filter().statusContains('Closed').isDeletedEqualTo(0).sortByDateupdateDesc().findAll();
+          tickets = await value.tickets.where().filter().statusContains('Closed').isDeletedEqualTo(0).sortByDateupdateDesc().findAll();
           break;
         case 8:
           tickets = await value.tickets.filter().isDeletedEqualTo(1).sortByIsDeleteDateDesc().findAll();
@@ -281,6 +272,16 @@ class IsarService<T> {
         print('DATA delete merge ==>$data');
         await value.tickets.delete(data);
         print('DATA tickets ==>$data');
+      });
+      // IsarService().checkTime();
+    });
+  }
+
+  Future deleteDetailTicket(int data) async {
+    await openDB().then((value) async {
+      value.writeTxn(() async {
+        await value.ticketdetails.delete(data);
+        print('DATA ticketdetails ==>$data');
       });
       // IsarService().checkTime();
     });
