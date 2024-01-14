@@ -106,7 +106,7 @@ class _SettingScreenState extends State<SettingScreen> {
     PackageInfo.fromPlatform().then((packageInfo) {
       print('[DEVICE INFO] appName: ' + packageInfo.appName);
       print('[DEVICE INFO] packageName: ' + packageInfo.packageName);
-      print('[DEVICE INFO] version: ' + packageInfo.version);
+      print('[DEVICE INFO] version: ' + packageInfo.buildNumber);
       print('[DEVICE INFO] buildNumber: ' + packageInfo.buildNumber);
       setState(() {
         version = packageInfo.version;
@@ -114,8 +114,7 @@ class _SettingScreenState extends State<SettingScreen> {
     });
   }
 
-  ScaffoldFeatureController<SnackBar, SnackBarClosedReason> snackBarWidget(
-      {required String data, Color color = Colors.redAccent}) {
+  ScaffoldFeatureController<SnackBar, SnackBarClosedReason> snackBarWidget({required String data, Color color = Colors.redAccent}) {
     return ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         backgroundColor: color,
         // padding: EdgeInsets.all(4.0),
@@ -194,10 +193,7 @@ class _SettingScreenState extends State<SettingScreen> {
       padding: const EdgeInsets.symmetric(vertical: 10.0),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(child: Text(value1, style: const TextStyle(fontWeight: FontWeight.w500))),
-          Expanded(child: widget, flex: 2)
-        ],
+        children: [Expanded(child: Text(value1, style: const TextStyle(fontWeight: FontWeight.w500))), Expanded(child: widget, flex: 2)],
       ),
     );
   }
@@ -322,8 +318,7 @@ class _SettingScreenState extends State<SettingScreen> {
   }
 
   Widget buildFlagItem({required BuildContext context, required Function onTap, required String country, required int trailing}) {
-    return InkWell(
-        onTap: () => onTap(), child: ListTile(trailing: trailingWidget(trailing), title: Row(children: [Text(country)])));
+    return InkWell(onTap: () => onTap(), child: ListTile(trailing: trailingWidget(trailing), title: Row(children: [Text(country)])));
   }
 
   Widget _buildBody(BuildContext context) {
@@ -420,8 +415,7 @@ class _SettingScreenState extends State<SettingScreen> {
                               Container(
                                   margin: EdgeInsets.only(left: 5.0),
                                   decoration: BoxDecoration(
-                                      color: checkRegister ? kThemeApp : Colors.grey.withOpacity(0.6),
-                                      borderRadius: BorderRadius.circular(10.0)),
+                                      color: checkRegister ? kThemeApp : Colors.grey.withOpacity(0.6), borderRadius: BorderRadius.circular(10.0)),
                                   child: Container(width: 10.0, height: 10.0))
                             ],
                           )
@@ -463,8 +457,7 @@ class _SettingScreenState extends State<SettingScreen> {
                               Container(
                                   decoration: const BoxDecoration(
                                       color: kAppBar,
-                                      borderRadius:
-                                          BorderRadius.only(topLeft: Radius.circular(20.0), topRight: Radius.circular(20.0))),
+                                      borderRadius: BorderRadius.only(topLeft: Radius.circular(20.0), topRight: Radius.circular(20.0))),
                                   alignment: Alignment.center,
                                   height: 50.0,
                                   child: Text(translation(context).selectLanguage,
@@ -509,8 +502,8 @@ class _SettingScreenState extends State<SettingScreen> {
                       Navigator.push(
                           context,
                           MaterialPageRoute(
-                              builder: (context) => BlocProvider(
-                                  create: (context) => SettingCubit(SettingRepo()), child: const ChangePasswordScreen())));
+                              builder: (context) =>
+                                  BlocProvider(create: (context) => SettingCubit(SettingRepo()), child: const ChangePasswordScreen())));
                     })
               ])),
           Container(
@@ -544,8 +537,7 @@ class _SettingScreenState extends State<SettingScreen> {
                 Container(
                     padding: const EdgeInsets.only(bottom: 8.0),
                     alignment: Alignment.topLeft,
-                    child:
-                        Text(translation(context).poweredBy, textAlign: TextAlign.start, style: const TextStyle(color: k9E9E9E))),
+                    child: Text(translation(context).poweredBy, textAlign: TextAlign.start, style: const TextStyle(color: k9E9E9E))),
                 Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                   RichText(
                       overflow: TextOverflow.clip,
@@ -561,11 +553,8 @@ class _SettingScreenState extends State<SettingScreen> {
                         child: Text(
                           translation(context).privacy,
                           overflow: TextOverflow.visible,
-                          style: const TextStyle(
-                              fontWeight: FontWeight.normal,
-                              color: kBlueColor,
-                              fontSize: 12,
-                              decoration: TextDecoration.underline),
+                          style:
+                              const TextStyle(fontWeight: FontWeight.normal, color: kBlueColor, fontSize: 12, decoration: TextDecoration.underline),
                         )),
                     const Text(' | '),
                     GestureDetector(
@@ -576,10 +565,7 @@ class _SettingScreenState extends State<SettingScreen> {
                           child: Text(translation(context).terms,
                               overflow: TextOverflow.visible,
                               style: const TextStyle(
-                                  fontWeight: FontWeight.normal,
-                                  color: kBlueColor,
-                                  fontSize: 12,
-                                  decoration: TextDecoration.underline)),
+                                  fontWeight: FontWeight.normal, color: kBlueColor, fontSize: 12, decoration: TextDecoration.underline)),
                         ))
                   ])
                 ])
