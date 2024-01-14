@@ -433,8 +433,10 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
       return Icon(FontAwesomeIcons.puzzlePiece, size: 14.0, color: kBlackColor.withOpacity(0.7));
     } else if (channel == "email") {
       return Icon(FontAwesomeIcons.envelope, size: 14.0, color: kBlackColor.withOpacity(0.7));
+    } else if (channel == "vinid") {
+      return Icon(FontAwesomeIcons.puzzlePiece, size: 14.0, color: kBlackColor.withOpacity(0.7));
     } else {
-      return const SizedBox();
+      return Icon(FontAwesomeIcons.puzzlePiece, size: 14.0, color: kBlackColor.withOpacity(0.7));
     }
   }
 

@@ -191,8 +191,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   dispose() {
-    socketChat.dispose();
-    socketTicket.dispose();
+    // socketChat.dispose();
+    // socketTicket.dispose();
   }
 
   Future fetchDepartmentsCubit() async {
@@ -366,8 +366,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     }
     if (state.checkLoad == true || refresh == false) {
       await ticketRepo.fetchTicketDetail(id).then((value) async {
-        log('LOGg ' + value.toString());
-        IsarService().saveTicketDetail(value);
+        log('LOG $value');
+        await IsarService().saveTicketDetail(value);
         emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: value, ticketCopy: value));
         await getTicketContact(state.ticket.requester, state.ticket.id);
       }).onError((String error, stackTrace) {
@@ -378,16 +378,18 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     IsarService().getTicketDetail(int.parse(id)).then((valueIsar) async {
       if (valueIsar != const Ticketdetail.empty()) {
         emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: valueIsar, ticketCopy: valueIsar));
+        await getTicketContact(state.ticket.requester, state.ticket.id);
       } else {
         await ticketRepo.fetchTicketDetail(id).then((value) async {
-          log('log detail ' + value.toString());
-          IsarService().saveTicketDetail(value);
+          log('log detail $value');
+          await IsarService().saveTicketDetail(value);
           emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: value, ticketCopy: value));
+          await getTicketContact(state.ticket.requester, state.ticket.id);
         }).onError((String error, stackTrace) {
           emit(state.copyWith(ticketStatus: StatusDetail.failure, mess: error));
         });
       }
-      await getTicketContact(state.ticket.requester, state.ticket.id);
+      // await getTicketContact(state.ticket.requester, state.ticket.id);
     });
 
     initDropdown();

@@ -217,6 +217,7 @@
     "childTicket":"Child",
     "activity":"Activity",
     "linkTicket":"Link ticket",
+    "links":"Link list",
     "mergeTicket":"Merge ticket",
     "merge":"Merge",
     "link":"Link",

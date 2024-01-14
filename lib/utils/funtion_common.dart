@@ -118,8 +118,8 @@ class FunctionCommon {
         width: 25.0,
       );
     }
-    return SvgPicture.asset(
-      'assets/icon/nulldata.svg',
+    return Image.asset(
+      'assets/icon/unknow-file.png',
       height: 30.0,
       width: 30.0,
     );

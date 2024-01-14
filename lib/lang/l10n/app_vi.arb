@@ -218,6 +218,7 @@
     "childTicket":"CON",
     "activity":"Hoạt động",
     "linkTicket":"Liên kết phiếu",
+    "links":"Danh sách liên kết",
     "mergeTicket":"Gộp phiếu",
     "linkTicketEmpty":"Rỗng",
     "selectOneTicket":"Vui lòng chọn ít nhất một phiếu",

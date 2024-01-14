@@ -2240,7 +2240,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                               )
                                             : Padding(
                                                 padding: const EdgeInsets.symmetric(vertical: 8.0),
-                                                child: Text("\t${translation(context).ticketsMerge} :",
+                                                child: Text("\t${translation(context).links} :",
                                                     style: const TextStyle(fontWeight: FontWeight.bold)),
                                               ),
                                         Wrap(children: [

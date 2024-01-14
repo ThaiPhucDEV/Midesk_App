@@ -27,8 +27,8 @@ class SocketChat {
   late io.Socket _socket;
   String? userName;
 
-  // SocketChat(){
-  //   _socket=openSocket(url);
+  // SocketChat() {
+  //   _socket = openSocket('$url');
   // }
   void setBaseUrl(String value) {
     url = value;
@@ -307,7 +307,7 @@ class SocketChat {
     _socket.dispose();
   }
 
-  Future openSocket(String urls) async {
+  openSocket(String urls) {
     print('success initSocketChat $urls');
     return _socket = io.io(urls, {
       "transports": ['websocket'],
