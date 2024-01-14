@@ -217,22 +217,6 @@ class ChatPageChild extends State<ChatPage> {
                               //           color: Colors.grey))
                               // ])
                             ])),
-                      Container(
-                          padding: const EdgeInsets.only(
-                            left: 10.0,
-                          ),
-                          child: state.typing == false
-                              ? null
-                              : Stack(children: [
-                                  const TypingIndicator(showIndicator: true),
-                                  Positioned(
-                                      top: 30.0,
-                                      left: 15.0,
-                                      child: Text('${state.fullname} is typing...',
-                                          style: const TextStyle(fontSize: 9.0, color: Colors.green, fontStyle: FontStyle.italic),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis))
-                                ])),
                       if (state.isSended)
                         Column(mainAxisSize: MainAxisSize.min, children: [
                           MessageView(
@@ -316,6 +300,23 @@ class ChatPageChild extends State<ChatPage> {
                                       style: TextStyle(fontSize: 15.0, color: Colors.white, fontStyle: FontStyle.italic),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis)))),
+                    Container(
+                        alignment: Alignment.bottomCenter,
+                        padding: const EdgeInsets.only(
+                          left: 10.0,
+                        ),
+                        child: !state.typing
+                            ? null
+                            : Stack(children: [
+                                const TypingIndicator(showIndicator: true),
+                                Positioned(
+                                    top: 28.0,
+                                    left: 15.0,
+                                    child: Text('${state.fullname} is typing...',
+                                        style: const TextStyle(fontSize: 9.0, color: Colors.green, fontStyle: FontStyle.italic),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis)),
+                              ]))
                   ],
                 )),
                 BlocProvider.value(
