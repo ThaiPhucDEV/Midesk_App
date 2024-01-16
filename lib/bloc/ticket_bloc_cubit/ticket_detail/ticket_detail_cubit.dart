@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
@@ -44,11 +45,22 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   final SeemoreRepository seemoreRepo;
   static bool isRegistered = false;
 
+  Timer? _debounce;
   TicketDetailCubit(this.ticketRepo, this.seemoreRepo, this.socketTicket, this.socketChat) : super(TicketDetailState());
   int idTickett = 0;
+  _onSearchChanged(String query) {}
 
   initSocketChat() {
     socketChat.connect();
+    socketChat.removeTicket((data) {
+      if (data['ticketid'][0] == state.ticket.id.toString()) {
+        if (_debounce?.isActive ?? false) _debounce?.cancel();
+        _debounce = Timer(const Duration(milliseconds: 1000), () {
+          emit(state.copyWith(ticketStatus: StatusDetail.removeFromServer));
+          // do something with query
+        });
+      }
+    });
     socketChat.handleUpdate(
       (data) {
         idTickett = data[0]['ticket_id'];
@@ -213,13 +225,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   Future searchContactsCubit({required String data}) async {
     await ticketRepo.searchContactsRepo(data).then((value) {
-      emit(
-        state.copyWith(ticketStatus: StatusDetail.success, contacts: value),
-      );
+      emit(state.copyWith(ticketStatus: StatusDetail.success, contacts: value));
     }).onError((String error, stackTrace) {
-      emit(
-        state.copyWith(ticketStatus: StatusDetail.failureSearch, mess: error),
-      );
+      emit(state.copyWith(ticketStatus: StatusDetail.failureSearch, mess: error));
     });
   }
 
@@ -306,7 +314,6 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   loadingImages(List<XFile> imagePatch) async {
     var dataImage = state.images.toList();
     dataImage.addAll(imagePatch);
-    emit(state.copyWith(isSend: true));
     emit(state.copyWith(images: dataImage, ticketStatus: StatusDetail.success, isSend: true));
   }
 
@@ -479,7 +486,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   removeImage(int index) {
     if (state.images.isNotEmpty) {
       state.images.removeAt(index);
-      emit(state.copyWith(ticketStatus: StatusDetail.success));
+      var data = state.images.toList();
+      emit(state.copyWith(ticketStatus: StatusDetail.success, images: data));
     }
   }
 

@@ -6,10 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
-import 'package:midesk/components/text_customize.dart'; 
+import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import '../libs/debounce.dart';
-import '../libs/item_loading.dart';  
+import '../libs/item_loading.dart';
 import '../utils/app_string.dart';
 
 class actionChangeStatus {
@@ -45,8 +45,7 @@ class actionChangeStatus {
         waitForMs: 1000);
   }
 
-  buildItemStatus(BuildContext context, List<dynamic> status, dynamic color,
-      ValueNotifier<String> states) {
+  buildItemStatus(BuildContext context, List<dynamic> status, dynamic color, ValueNotifier<String> states) {
     var size = MediaQuery.of(context).size;
     return SizedBox(
       height: size.height * 0.25,
@@ -64,8 +63,7 @@ class actionChangeStatus {
                   },
                   child: Container(
                       color: Colors.white,
-                      margin: const EdgeInsets.symmetric(
-                          horizontal: 20.0, vertical: 5.0),
+                      margin: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
                       padding: const EdgeInsets.all(10.0),
                       child: Row(
                         children: [
@@ -89,18 +87,15 @@ class actionChangeStatus {
   }
 
 //no use
-  dynamic showDialogStatusPriority(
-      BuildContext context, String txt, Widget widget) {
+  dynamic showDialogStatusPriority(BuildContext context, String txt, Widget widget) {
     cubit = BlocProvider.of<TicketDetailCubit>(context);
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
-        barrierLabel:
-            MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
         barrierColor: Colors.black45,
         transitionDuration: const Duration(milliseconds: 200),
-        pageBuilder: (BuildContext buildContext, Animation animation,
-            Animation secondaryAnimation) {
+        pageBuilder: (BuildContext buildContext, Animation animation, Animation secondaryAnimation) {
           return BlocProvider.value(
             value: cubit,
             child: Center(
@@ -113,13 +108,9 @@ class actionChangeStatus {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Container(
-                              child: Text(txt,
-                                  style: const TextStyle(
-                                      fontSize: 16.0,
-                                      fontWeight: FontWeight.bold)),
+                              child: Text(txt, style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold)),
                               alignment: Alignment.center,
-                              padding: const EdgeInsets.only(
-                                  top: 20.0, bottom: 15.0),
+                              padding: const EdgeInsets.only(top: 20.0, bottom: 15.0),
                             ),
                             const Divider(
                               thickness: 1,
@@ -128,8 +119,7 @@ class actionChangeStatus {
                               endIndent: 20.0,
                             ),
                             Container(
-                              height:
-                                  MediaQuery.of(context).size.height * 0.285,
+                              height: MediaQuery.of(context).size.height * 0.285,
                               padding: const EdgeInsets.only(bottom: 15.0),
                               child: widget,
                             )
@@ -153,12 +143,10 @@ class actionChangeStatus {
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
-        barrierLabel:
-            MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
         barrierColor: Colors.black45,
         transitionDuration: const Duration(milliseconds: 200),
-        pageBuilder: (BuildContext buildContext, Animation animation,
-            Animation secondaryAnimation) {
+        pageBuilder: (BuildContext buildContext, Animation animation, Animation secondaryAnimation) {
           return BlocProvider.value(
             value: cubit,
             child: Center(
@@ -171,17 +159,12 @@ class actionChangeStatus {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Container(
-                              child: Text(txt,
-                                  style: const TextStyle(
-                                      fontSize: 16.0,
-                                      fontWeight: FontWeight.bold)),
+                              child: Text(txt, style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold)),
                               alignment: Alignment.center,
-                              padding: const EdgeInsets.only(
-                                  top: 20.0, bottom: 15.0),
+                              padding: const EdgeInsets.only(top: 20.0, bottom: 15.0),
                             ),
                             Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 16.0),
+                              padding: const EdgeInsets.symmetric(horizontal: 16.0),
                               child: Card(
                                 elevation: 0,
                                 color: kF4F4F4,
@@ -195,19 +178,15 @@ class actionChangeStatus {
                                   controller: txtTagController,
                                   decoration: InputDecoration(
                                       enabledBorder: const UnderlineInputBorder(
-                                        borderSide:
-                                            BorderSide(color: kBlackColor),
+                                        borderSide: BorderSide(color: kBlackColor),
                                       ),
                                       focusedBorder: const UnderlineInputBorder(
-                                        borderSide:
-                                            BorderSide(color: kBlackColor),
+                                        borderSide: BorderSide(color: kBlackColor),
                                       ),
                                       hintText: translation(context).search,
-                                      hintStyle:
-                                          const TextStyle(color: kCFCFCF),
+                                      hintStyle: const TextStyle(color: kCFCFCF),
                                       suffixIcon: IconButton(
-                                        icon: const Icon(
-                                            Icons.highlight_remove_sharp),
+                                        icon: const Icon(Icons.highlight_remove_sharp),
                                         onPressed: () {
                                           txtTagController.clear();
                                           cubit.getTagsCubit();
@@ -217,52 +196,36 @@ class actionChangeStatus {
                               ),
                             ),
                             Container(
-                                height:
-                                    MediaQuery.of(context).size.height * 0.266,
+                                height: MediaQuery.of(context).size.height * 0.266,
                                 padding: const EdgeInsets.only(bottom: 15.0),
                                 child: Padding(
                                   padding: const EdgeInsets.only(bottom: 6.0),
-                                  child: BlocConsumer<TicketDetailCubit,
-                                      TicketDetailState>(
+                                  child: BlocConsumer<TicketDetailCubit, TicketDetailState>(
                                     listener: (context, state) {},
                                     builder: (context, state) {
-                                      if (state.ticketstatus ==
-                                          StatusDetail.failureSearch) {
+                                      if (state.ticketStatus == StatusDetail.failureSearch) {
                                         return Column(
                                           children: [
                                             Padding(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                      vertical: 8.0),
+                                              padding: const EdgeInsets.symmetric(vertical: 8.0),
                                               child: Center(
                                                 child: Text(
-                                                  AppString
-                                                      .textSearchFailNameContact,
-                                                  style: TextStyleCustom
-                                                      .dynamicLightTextStyle(
+                                                  AppString.textSearchFailNameContact,
+                                                  style: TextStyleCustom.dynamicLightTextStyle(
                                                     fontStyle: FontStyle.italic,
                                                   ),
                                                 ),
                                               ),
                                             ),
                                             Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.end,
+                                              mainAxisAlignment: MainAxisAlignment.end,
                                               children: [
                                                 Padding(
-                                                  padding:
-                                                      const EdgeInsets.only(
-                                                          right: 24.0),
+                                                  padding: const EdgeInsets.only(right: 24.0),
                                                   child: Text(
                                                     'Suggest',
-                                                    style: TextStyleCustom
-                                                        .dynamicLightTextStyle(
-                                                            fontStyle: FontStyle
-                                                                .italic,
-                                                            fontSize: 13,
-                                                            fontWeight:
-                                                                FontWeight
-                                                                    .w400),
+                                                    style: TextStyleCustom.dynamicLightTextStyle(
+                                                        fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w400),
                                                   ),
                                                 ),
                                               ],
@@ -271,15 +234,11 @@ class actionChangeStatus {
                                           ],
                                         );
                                       }
-                                      if (state.ticketstatus ==
-                                          StatusDetail.loadingTag) {
+                                      if (state.ticketStatus == StatusDetail.loadingTag) {
                                         return ItemLoading(title: '');
                                       }
-                                      if (state.ticketstatus ==
-                                          StatusDetail.success) {
-                                        return loading
-                                            ? buildSuccess(state)
-                                            : ItemLoading(title: ' ');
+                                      if (state.ticketStatus == StatusDetail.success) {
+                                        return loading ? buildSuccess(state) : ItemLoading(title: ' ');
                                       }
                                       return ItemLoading(title: ' ');
                                     },
@@ -307,16 +266,12 @@ class actionChangeStatus {
           return GestureDetector(
             onTap: () {
               var db = state.tags;
-              cubit.updateTagCubit(
-                  tag: db[index],
-                  idTag: state.tags[index].idTag,
-                  idTicket: state.ticket.id);
+              cubit.updateTagCubit(tag: db[index], idTag: state.tags[index].idTag, idTicket: state.ticket.id);
               Navigator.pop(context);
             },
             child: Container(
                 color: Colors.white,
-                margin:
-                    const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+                margin: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
                 padding: const EdgeInsets.all(10.0),
                 child: Row(
                   children: [

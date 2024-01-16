@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
@@ -57,6 +58,7 @@ String locateCurrent = '';
 Future main() async {
   debugPaintSizeEnabled = false;
   WidgetsFlutterBinding.ensureInitialized();
+  await ScreenUtil.ensureScreenSize();
   // await SingletonService().
   await SingletonService().setupLocator();
   await PreferenceUtils.init();
@@ -136,7 +138,8 @@ class _MyAppState extends State<MyApp> {
         providers: [
           BlocProvider<TicketsCubit>(
               create: (context) => TicketsCubit(ticketRepo, socketChat), child: TicketScreen(scrollController: scrollController)),
-          BlocProvider<ShowhidebottomCubit>(create: (context) => ShowhidebottomCubit(), child: TicketScreen(scrollController: scrollController)),
+          BlocProvider<ShowhidebottomCubit>(
+              create: (context) => ShowhidebottomCubit(), child: TicketScreen(scrollController: scrollController)),
           BlocProvider<TicketDetailCubit>(
               create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketTicket, socketChat),
               child: TicketScreen(scrollController: scrollController)),
@@ -148,48 +151,55 @@ class _MyAppState extends State<MyApp> {
             create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat),
             child: ScreenNewTicket(newContact: const Contact.empty()),
           ),
-          BlocProvider<TicketNewCubit>(create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat), child: const HomeScreen()),
+          BlocProvider<TicketNewCubit>(
+              create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat), child: const HomeScreen()),
           BlocProvider<ChatCubit>(create: (context) => ChatCubit(SocketChat()), child: TicketScreen()),
           BlocProvider<CloseChatCubit>(create: (context) => CloseChatCubit(TicketRepository()), child: ScreenCloseChat()),
           BlocProvider<ContactNewCubit>(create: (context) => ContactNewCubit(customersRepo), child: const ScreenNewContact()),
-          BlocProvider<NotificationCubit>(create: (context) => NotificationCubit(notifiRepo, socketChat), child: const HomeScreen())
+          BlocProvider<NotificationCubit>(
+              create: (context) => NotificationCubit(notifiRepo, socketChat), child: const HomeScreen())
         ],
-        child: MaterialApp(
-            navigatorObservers: [routeObserver],
-            onGenerateRoute: AppRoute().generateRoute,
-            debugShowCheckedModeBanner: false,
-            navigatorKey: locator<NavigationService>().navigatorKey,
-            theme: ThemeData(
-              textTheme: TextTheme(
-                displayMedium: TextStyle(color: Colors.red),
-                bodyLarge: TextStyle(color: Colors.black),
+        child: ScreenUtilInit(
+          designSize: const Size(360, 690),
+          minTextAdapt: true,
+          splitScreenMode: true,
+          child: MaterialApp(
+              navigatorObservers: [routeObserver],
+              onGenerateRoute: AppRoute().generateRoute,
+              debugShowCheckedModeBanner: false,
+              navigatorKey: locator<NavigationService>().navigatorKey,
+              theme: ThemeData(
+                textTheme: TextTheme(
+                  displayMedium: TextStyle(color: Colors.red),
+                  bodyLarge: TextStyle(color: Colors.black),
+                ),
+                appBarTheme: const AppBarTheme(
+                  color: kThemeApp, // Màu chủ đề cho AppBar
+                ),
+                fontFamily: 'Rubik',
+                primarySwatch: Colors.blueGrey,
               ),
-              appBarTheme: const AppBarTheme(
-                color: kThemeApp, // Màu chủ đề cho AppBar
-              ),
-              fontFamily: 'Rubik',
-              primarySwatch: Colors.blueGrey,
-            ),
-            // theme: ThemeData(),
-            // darkTheme: ThemeData.dark(), MODE follow system device
-            themeMode: ThemeMode.system,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: _locale,
-            home: BlocBuilder<AuthenticationBloc, AuthenticationState>(builder: (context, state) {
-              switch (state.page) {
-                case AuthenticationPage.intro:
-                  return IntroPage(
-                    userRepository: userRepository,
-                  );
-                case AuthenticationPage.login:
-                  return LoginScreen(
-                    userRepository: userRepository,
-                  );
-                case AuthenticationPage.main:
-                  return const HomeScreen();
-              }
-            })));
+              // theme: ThemeData(),
+              // darkTheme: ThemeData.dark(), MODE follow system device
+              themeMode: ThemeMode.system,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: _locale,
+              home: BlocBuilder<AuthenticationBloc, AuthenticationState>(builder: (context, state) {
+                switch (state.page) {
+                  case AuthenticationPage.intro:
+                    return IntroPage(
+                      userRepository: userRepository,
+                    );
+                  case AuthenticationPage.login:
+                    return LoginScreen(
+                      userRepository: userRepository,
+                    );
+                  case AuthenticationPage.main:
+                    return const HomeScreen();
+                }
+              })),
+        ));
   }
 }
 

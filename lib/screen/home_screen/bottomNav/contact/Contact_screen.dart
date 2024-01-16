@@ -77,6 +77,7 @@ class _ContactScreenState extends State<ContactScreen> {
   Widget build(BuildContext context) {
     SizeExtension().init(context);
     return Scaffold(
+        backgroundColor: Colors.white,
         appBar: AppBar(elevation: 0, title: appBarTitle, centerTitle: true, leadingWidth: 54, actions: <Widget>[
           IconButton(
               icon: actionIcon,

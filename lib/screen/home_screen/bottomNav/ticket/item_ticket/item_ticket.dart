@@ -1,19 +1,16 @@
 import 'dart:convert';
-
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:html/parser.dart';
-
-import 'package:midesk/accessories/size/scale_size.dart';
+import 'dart:math' as math;
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/utils/date_common.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
-import '../../../../../theme/image.dart';
 import '../../../../../utils/funtion_common.dart';
 import '../../../../../utils/preference_utils.dart';
 
@@ -86,13 +83,17 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
         radius: 18.0,
         // isSelected ? Icons.check_box : Icons.check_box_outline_blank,
 
-        backgroundColor: isSelected ? Colors.green : Colors.grey,
-        child: const Icon(Icons.check),
+        backgroundColor: isSelected ? Colors.blue.withOpacity(0.8) : Colors.grey,
+        child: const Icon(
+          Icons.check,
+          color: Colors.white,
+        ),
       );
     } else {
       return CircleAvatar(
           radius: 18.0,
-          backgroundColor: Colors.blue,
+          // backgroundColor: Color(Random().nextInt(0xffffffff)).withOpacity(0.7),
+          backgroundColor: kThemeApp.withOpacity(1.0),
           child: Text(
             splitString(name),
             style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
@@ -142,10 +143,8 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
   _buildBody(BuildContext context) {
     return BlocBuilder<TicketsCubit, TicketsState>(builder: (context, state) {
       return Container(
-          decoration: const BoxDecoration(
-            color: kF4F4F4,
-          ),
-          padding: const EdgeInsets.only(right: 18.0, left: 18.0, top: 12 / 2.0, bottom: 3.0),
+          decoration: const BoxDecoration(color: kF4F4F4),
+          padding: const EdgeInsets.only(right: 18.0, left: 18.0, top: 12 / 2.0, bottom: 6.0),
           child: Column(
             // mainAxisAlignment: MainAxisAlignment.start,
             children: [
@@ -174,16 +173,16 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
                         children: [
                           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 Expanded(
                                   child: Row(
                                       mainAxisSize: MainAxisSize.min,
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment: CrossAxisAlignment.center,
                                       children: [
                                         Container(
-                                            width: 18.0,
-                                            height: 18.0,
+                                            width: 14.0,
+                                            height: 14.0,
                                             margin: const EdgeInsets.only(right: 4.0),
                                             decoration: const BoxDecoration(
                                               color: Colors.white,
@@ -284,7 +283,7 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
                                     margin: const EdgeInsets.only(left: 14.0),
                                     decoration: BoxDecoration(
                                         color: buildColor(),
-                                        border: Border.all(width: 0.5, color: Colors.black26),
+                                        border: Border.all(width: 0.5, color: buildColor()),
                                         borderRadius: const BorderRadius.all(Radius.circular(8.0))),
                                     padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 6.0),
                                     child: Text(
@@ -333,7 +332,7 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
                                 //         widget.channel,
                                 //         style: const TextStyle(color: Colors.black26, fontSize: 8.0))),
                               ]),
-                              widget.type == ""
+                              widget.types.isEmpty
                                   ? const SizedBox()
                                   : Row(
                                       mainAxisSize: MainAxisSize.min,

@@ -116,7 +116,7 @@ class MessageView extends StatelessWidget {
                 alignment: Alignment.center,
                 child: HtmlWidget(chat.message,
                     textStyle: const TextStyle(
-                        fontSize: (12.0),
+                        fontSize: (10.0),
                         textBaseline: TextBaseline.ideographic,
                         fontStyle: FontStyle.italic,
                         color: Colors.grey))));
@@ -207,7 +207,7 @@ class TextMessage extends StatelessWidget {
         minWidth: size.width * 0.01,
       ),
       decoration: BoxDecoration(
-          border: Border.all(color: !isSender ? Colors.grey.withOpacity(0.5) : Colors.grey.withOpacity(0.5), width: 0.5),
+          border: Border.all(color: !isSender ? Colors.grey.withOpacity(0.5) : Colors.grey.withOpacity(0.5), width: 0.3),
           borderRadius: isSender
               ? const BorderRadius.only(
                   topLeft: Radius.circular(12.0), topRight: Radius.circular(15.0), bottomLeft: Radius.circular(12.0))
@@ -261,7 +261,7 @@ class TextMessage extends StatelessWidget {
                   }
                 : () {},
             child: Text((name),
-                style: TextStyle(fontSize: 13.0, fontWeight: FontWeight.w400, color: sender ? kBlueColor : Colors.red[400]))),
+                style: TextStyle(fontSize: 13.0, fontWeight: FontWeight.w400, color: sender ? Colors.green : Colors.red[400]))),
         const SizedBox(height: 5.0),
         message!.message.isEmpty ? const Text('Sorry, invalid data') : SelectableText(content ?? 'Invalid data'),
         const SizedBox(height: 8.0),

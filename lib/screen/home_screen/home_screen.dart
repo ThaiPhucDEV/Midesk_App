@@ -145,7 +145,7 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
                       bottomNavigationBar: ShowHideBottomBar(
                           scrollController: scrollController,
                           height:
-                              Platform.isIOS ? (SizeExtension.safeBlockVertical! * 10) : (SizeExtension.safeBlockVertical! * 6.8),
+                              Platform.isIOS ? (SizeExtension.safeBlockVertical! * 8) : (SizeExtension.safeBlockVertical! * 6.8),
                           child: BottomNavigationBar(
                               selectedFontSize: Platform.isIOS
                                   ? (SizeExtension.safeBlockHorizontal! * 2.5)

@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:animated_text_kit/animated_text_kit.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -98,7 +99,7 @@ class ChatPageChild extends State<ChatPage> {
     setState(() {
       onScrollController = !onScrollController;
     });
-    scrollController.animateTo(0, duration: const Duration(milliseconds: 1000), curve: Curves.easeInOut);
+    scrollController.animateTo(300, duration: const Duration(milliseconds: 500), curve: Curves.easeInOut);
   }
 
   loadingWidget() {
@@ -204,87 +205,92 @@ class ChatPageChild extends State<ChatPage> {
                 Expanded(
                     child: Stack(
                   children: [
-                    ListView(reverse: true, physics: const BouncingScrollPhysics(), controller: scrollController, children: [
-                      if (state.loadChatCheckTime)
-                        Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 6.0),
-                            child: Column(mainAxisSize: MainAxisSize.min, children: [
-                              loadingWidget(),
-                              // AnimatedTextKit(animatedTexts: [
-                              //   TyperAnimatedText(
-                              //       'Loading new messages',
-                              //       textStyle: const TextStyle(
-                              //           color: Colors.grey))
-                              // ])
-                            ])),
-                      if (state.isSended)
-                        Column(mainAxisSize: MainAxisSize.min, children: [
-                          MessageView(
-                              chat: BaseMessenger().copyWith(
-                                  message: state.content,
-                                  reply: 1,
-                                  name: locator.get<UserLocator>().getUser().data_user.fullname),
-                              datetime: timeCreate,
+                    ListView(
+                        reverse: true,
+                        padding: Platform.isIOS ? const EdgeInsets.only(bottom: 0.0) : const EdgeInsets.only(bottom: 30.0),
+                        physics: const BouncingScrollPhysics(),
+                        controller: scrollController,
+                        children: [
+                          if (state.loadChatCheckTime)
+                            Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 6.0),
+                                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                  loadingWidget(),
+                                  // AnimatedTextKit(animatedTexts: [
+                                  //   TyperAnimatedText(
+                                  //       'Loading new messages',
+                                  //       textStyle: const TextStyle(
+                                  //           color: Colors.grey))
+                                  // ])
+                                ])),
+                          if (state.isSended)
+                            Column(mainAxisSize: MainAxisSize.min, children: [
+                              MessageView(
+                                  chat: BaseMessenger().copyWith(
+                                      message: state.content,
+                                      reply: 1,
+                                      name: locator.get<UserLocator>().getUser().data_user.fullname),
+                                  datetime: timeCreate,
+                                  idKey: widget.idKey,
+                                  id: state.chatContact.id),
+                              Padding(
+                                  padding: const EdgeInsets.only(bottom: 5.0, right: 20.0),
+                                  child: Container(
+                                      alignment: Alignment.centerRight,
+                                      child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                                        const SizedBox(),
+                                        Container(
+                                            decoration: const BoxDecoration(
+                                                color: kC3C3C3, borderRadius: BorderRadius.all(Radius.circular(12.0))),
+                                            child: Padding(
+                                                padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 6.0),
+                                                child: AnimatedTextKit(animatedTexts: [
+                                                  TyperAnimatedText(translation(context).sending,
+                                                      textStyle: const TextStyle(fontSize: 9.0))
+                                                ])))
+                                      ])))
+                            ]),
+                          for (var data in state.newListen)
+                            MessageView(
+                              chat: data,
+                              datetime: data.datecreate.toString(),
                               idKey: widget.idKey,
-                              id: state.chatContact.id),
-                          Padding(
-                              padding: const EdgeInsets.only(bottom: 5.0, right: 20.0),
-                              child: Container(
-                                  alignment: Alignment.centerRight,
-                                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                                    const SizedBox(),
-                                    Container(
-                                        decoration: const BoxDecoration(
-                                            color: kC3C3C3, borderRadius: BorderRadius.all(Radius.circular(12.0))),
-                                        child: Padding(
-                                            padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 6.0),
-                                            child: AnimatedTextKit(animatedTexts: [
-                                              TyperAnimatedText(translation(context).sending,
-                                                  textStyle: const TextStyle(fontSize: 9.0))
-                                            ])))
-                                  ])))
+                              id: state.chatContact.id,
+                            ),
+                          for (var item in messageChat) ...[
+                            for (var chatView in item.data)
+                              MessageView(
+                                  chat: chatView,
+                                  datetime: item.data.first.datecreate.toString(),
+                                  idKey: widget.idKey,
+                                  id: state.chatContact.id),
+                            // Container(
+                            //   margin: const EdgeInsets.only(right: 12),
+                            //   alignment: Alignment.centerRight,
+                            //   child: Text(
+                            //     (item.first.name ?? ''),
+                            //     style: const TextStyle(
+                            //         fontSize: 13, fontWeight: FontWeight.bold),
+                            //   ),
+                            // ),
+                            // Align(
+                            //   alignment: Alignment.center,
+                            //   child: item.data.isNotEmpty
+                            //       ? Text(
+                            //           '${DateCommon.dateTime(item.data.first.datecreate)}',
+                            //           style: const TextStyle(fontSize: 10),
+                            //         )
+                            //       : const Text(''),
+                            // ),
+                          ],
+                          (state.canLoadmore == true)
+                              ? loadingWidget()
+                              : Container(
+                                  alignment: Alignment.center,
+                                  margin: const EdgeInsets.symmetric(vertical: 8.0),
+                                  child: const Text('No more chat to load ',
+                                      style: TextStyle(fontStyle: FontStyle.italic, fontSize: 14.0, color: Colors.black54)))
                         ]),
-                      for (var data in state.newListen)
-                        MessageView(
-                          chat: data,
-                          datetime: data.datecreate.toString(),
-                          idKey: widget.idKey,
-                          id: state.chatContact.id,
-                        ),
-                      for (var item in messageChat) ...[
-                        for (var chatView in item.data)
-                          MessageView(
-                              chat: chatView,
-                              datetime: item.data.first.datecreate.toString(),
-                              idKey: widget.idKey,
-                              id: state.chatContact.id),
-                        // Container(
-                        //   margin: const EdgeInsets.only(right: 12),
-                        //   alignment: Alignment.centerRight,
-                        //   child: Text(
-                        //     (item.first.name ?? ''),
-                        //     style: const TextStyle(
-                        //         fontSize: 13, fontWeight: FontWeight.bold),
-                        //   ),
-                        // ),
-                        // Align(
-                        //   alignment: Alignment.center,
-                        //   child: item.data.isNotEmpty
-                        //       ? Text(
-                        //           '${DateCommon.dateTime(item.data.first.datecreate)}',
-                        //           style: const TextStyle(fontSize: 10),
-                        //         )
-                        //       : const Text(''),
-                        // ),
-                      ],
-                      (state.canLoadmore == true)
-                          ? loadingWidget()
-                          : Container(
-                              alignment: Alignment.center,
-                              margin: const EdgeInsets.symmetric(vertical: 8.0),
-                              child: const Text('No more chat to load ',
-                                  style: TextStyle(fontStyle: FontStyle.italic, fontSize: 14.0, color: Colors.black54)))
-                    ]),
                     if (state.newMess == true &&
                         state.newListen.isNotEmpty &&
                         (state.newListen.first.replyby != locator.get<UserLocator>().getUser().data_user.agent_id))

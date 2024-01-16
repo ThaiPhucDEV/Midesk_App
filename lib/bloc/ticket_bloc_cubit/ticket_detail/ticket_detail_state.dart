@@ -23,6 +23,7 @@ enum StatusDetail {
   update,
   reStoreSuccess,
   removeSuccess,
+  removeFromServer,
   createFailed,
   createSuccess,
   loadingDataCategory,
@@ -70,7 +71,7 @@ class TicketDetailState extends Equatable {
 
   bool isAnswerText;
   final List<XFile> files;
-  final StatusDetail ticketstatus;
+  final StatusDetail ticketStatus;
   final List<dynamic> departments;
   final List<dynamic> agents;
   final List<Tags> tags;
@@ -103,7 +104,7 @@ class TicketDetailState extends Equatable {
   bool isSelectMacro;
 
   TicketDetailState(
-      {this.ticketstatus = StatusDetail.init,
+      {this.ticketStatus = StatusDetail.init,
       this.mess = ' ',
       this.dataLinks = const [],
       this.ticketsCopy = const Ticketdetail.empty(),
@@ -279,12 +280,12 @@ class TicketDetailState extends Equatable {
         idRequester: idRequester ?? this.idRequester,
         departments: departments ?? this.departments,
         agents: agents ?? this.agents,
-        ticketstatus: ticketStatus ?? this.ticketstatus);
+        ticketStatus: ticketStatus ?? this.ticketStatus);
   }
 
   @override
   String toString() {
-    return 'TicketDetailState(ticket: $ticket  + $ticketstatus  )';
+    return 'TicketDetailState(ticket: $ticket  + $ticketStatus  )';
   }
 
   @override
@@ -297,7 +298,6 @@ class TicketDetailState extends Equatable {
         ticketsCopy,
         selectId,
         tickets,
-        ticketstatus,
         isSelectMacro,
         checkItemMergeFirst,
         titleFirst,
@@ -311,6 +311,7 @@ class TicketDetailState extends Equatable {
         idAgent,
         isShowOption,
         tabLevel,
+        images,
         tabLevelLabel,
         dataIsView,
         isSelect,
@@ -331,7 +332,6 @@ class TicketDetailState extends Equatable {
         isPriority,
         isSendRequester,
         isSend,
-        images,
         isView,
         files,
         classify,
@@ -347,6 +347,6 @@ class TicketDetailState extends Equatable {
         idRequester,
         departments,
         agents,
-        ticketstatus
+        ticketStatus
       ];
 }

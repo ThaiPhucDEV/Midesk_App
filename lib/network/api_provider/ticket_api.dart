@@ -709,11 +709,10 @@ class TicketAPI {
   Future searchContactAPI(String value) async {
     try {
       // String url = 'contact';
-      var params = {"search": "fullname<like>$value"};
-      // var res =
-      //     await _apiDioHttpProvider.dioGetRequestWithV2(ConstantBase.searchContactAPI, params: params);
-
-      var res = await _apiDioHttpProvider.dioGetRequest(ConstantBase.searchContactAPI, params: params);
+      var params = {"search_all": value};
+      //var params = {"search": "fullname<like>$value"};
+      //searchContactAPI
+      var res = await _apiDioHttpProvider.dioGetRequest(ConstantBase.getContactsV2, params: params);
 
       return res;
     } catch (e) {
@@ -801,6 +800,7 @@ class TicketAPI {
       'file[]': dataImage
     });
 
+    print('data formData  ' + formData.toString());
     try {
       //var respone =
       //    await _apiDioHttpProvider.dioPostRequestWithV2(url, body: formData);

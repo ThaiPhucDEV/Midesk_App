@@ -148,16 +148,12 @@ class FunctionCommon {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2.0, vertical: 1.0),
                 child: Row(children: [
-                  SvgPicture.asset(
-                    'assets/icon/share-icon.svg',
-                    height: 10.0,
-                    width: 10.0,
-                  ),
+                  SvgPicture.asset('assets/icon/share-icon.svg', height: 10.0, width: 10.0),
                   Padding(
                     padding: const EdgeInsets.only(left: 2.0),
                     child: Text(
                       buildItemChaCon(type).toUpperCase(),
-                      style: const TextStyle(fontSize: 10.0, fontWeight: FontWeight.bold, color: Colors.black),
+                      style: const TextStyle(fontSize: 8.0, color: Colors.black),
                     ),
                   )
                 ]),

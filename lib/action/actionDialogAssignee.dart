@@ -23,9 +23,7 @@ class DialogAssignee {
   late TicketNewCubit cubitNew;
   var action = actionChangeStatus();
   actionDialogAssignee(
-      {required TicketsState state,
-      required BuildContext context,
-      required TextEditingController editingController}) {
+      {required TicketsState state, required BuildContext context, required TextEditingController editingController}) {
     var size = MediaQuery.of(context).size;
     cubitTickets = BlocProvider.of<TicketsCubit>(context);
 
@@ -35,8 +33,7 @@ class DialogAssignee {
         barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
         barrierColor: Colors.black45,
         transitionDuration: const Duration(milliseconds: 200),
-        pageBuilder:
-            (BuildContext buildContext, Animation animation, Animation secondaryAnimation) {
+        pageBuilder: (BuildContext buildContext, Animation animation, Animation secondaryAnimation) {
           return Center(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20.0),
@@ -56,8 +53,7 @@ class DialogAssignee {
                           alignment: Alignment.center,
                           child: const Text(
                             AppString.textAssignee,
-                            style: TextStyle(
-                                color: Colors.black, fontSize: 18.0, fontWeight: FontWeight.bold),
+                            style: TextStyle(color: Colors.black, fontSize: 18.0, fontWeight: FontWeight.bold),
                           ),
                         ),
                         Card(
@@ -87,12 +83,12 @@ class DialogAssignee {
                                   cubitTickets.changeNameDepart(
                                     data: state.departments[index]['team_name'].toString(),
                                   );
-                                  context.read<TicketsCubit>().getTicketByDepartmentCubit(
-                                      id: state.departments[index]['team_id']);
+                                  context
+                                      .read<TicketsCubit>()
+                                      .getTicketByDepartmentCubit(id: state.departments[index]['team_id']);
 
                                   cubitTickets.realoadData(state.departments[index]['team_id']);
-                                  cubitTickets.fetchAgentByDepartmentsCubit(
-                                      id: state.departments[index]['team_id']);
+                                  cubitTickets.fetchAgentByDepartmentsCubit(id: state.departments[index]['team_id']);
                                   Navigator.pop(context);
                                 },
                                 title: Text(
@@ -131,8 +127,7 @@ class DialogAssignee {
         });
   }
 
-  _buildStyleTitle(String title) =>
-      Text(title, style: const TextStyle(fontWeight: FontWeight.bold, color: k9E9E9E));
+  _buildStyleTitle(String title) => Text(title, style: const TextStyle(fontWeight: FontWeight.bold, color: k9E9E9E));
 
   _TextFieldNewRequester({required TextEditingController controller, TextInputType? type}) {
     return SizedBox(
@@ -158,10 +153,8 @@ class DialogAssignee {
                     },
                     icon: const Icon(Icons.highlight_remove_sharp)),
                 isDense: true,
-                focusedBorder:
-                    UnderlineInputBorder(borderSide: new BorderSide(color: Colors.grey[350]!)),
-                enabledBorder:
-                    UnderlineInputBorder(borderSide: new BorderSide(color: Colors.grey[350]!)))),
+                focusedBorder: UnderlineInputBorder(borderSide: new BorderSide(color: Colors.grey[350]!)),
+                enabledBorder: UnderlineInputBorder(borderSide: new BorderSide(color: Colors.grey[350]!)))),
       ),
     );
   }
@@ -184,10 +177,8 @@ class DialogAssignee {
                     },
                     icon: const Icon(Icons.highlight_remove_sharp)),
                 isDense: true,
-                focusedBorder:
-                    UnderlineInputBorder(borderSide: new BorderSide(color: Colors.grey[350]!)),
-                enabledBorder:
-                    UnderlineInputBorder(borderSide: new BorderSide(color: Colors.grey[350]!)))),
+                focusedBorder: UnderlineInputBorder(borderSide: new BorderSide(color: Colors.grey[350]!)),
+                enabledBorder: UnderlineInputBorder(borderSide: new BorderSide(color: Colors.grey[350]!)))),
       ),
     );
   }
@@ -202,8 +193,7 @@ class DialogAssignee {
           return BlocBuilder<TicketNewCubit, TicketNewState>(
             builder: (context, state) {
               return Dialog(
-                  shape: const RoundedRectangleBorder(
-                      borderRadius: BorderRadius.all(Radius.circular(20.0))),
+                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20.0))),
                   backgroundColor: kF4F4F4,
                   child: Padding(
                     padding: const EdgeInsets.all(15),
@@ -211,84 +201,77 @@ class DialogAssignee {
                         style: const TextStyle(),
                         child: Form(
                           child: SingleChildScrollView(
-                            child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                            child:
+                                Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Container(
+                                alignment: Alignment.center,
+                                child: const Text(
+                                  AppString.textNewRequester,
+                                  style: TextStyle(color: kBlackColor, fontSize: 18.0, fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                              const Padding(
+                                padding: EdgeInsets.only(bottom: 12.0),
+                                child: Divider(
+                                  color: kBlackColor,
+                                  thickness: 2,
+                                ),
+                              ),
+                              Row(
                                 children: [
-                                  Container(
-                                    alignment: Alignment.center,
-                                    child: const Text(
-                                      AppString.textNewRequester,
-                                      style: TextStyle(
-                                          color: kBlackColor,
-                                          fontSize: 18.0,
-                                          fontWeight: FontWeight.bold),
-                                    ),
-                                  ),
-                                  const Padding(
-                                    padding: EdgeInsets.only(bottom: 12.0),
-                                    child: Divider(
-                                      color: kBlackColor,
-                                      thickness: 2,
-                                    ),
-                                  ),
-                                  Row(
-                                    children: [
-                                      _buildStyleTitle(AppString.textFullName),
-                                      const Text('*', style: TextStyle(color: kRedColor))
-                                    ],
-                                  ),
-                                  _TextFieldNewRequester(controller: TextEditingController()),
-                                  Row(
-                                    children: [
-                                      _buildStyleTitle(AppString.textPhone),
-                                      const Text('*', style: TextStyle(color: kRedColor))
-                                    ],
-                                  ),
-                                  _TextFieldNewRequester(
-                                      type: TextInputType.number,
-                                      controller: TextEditingController()),
-                                  _buildStyleTitle(AppString.textEmail),
-                                  _TextFieldNoCondition(controller: TextEditingController()),
-                                  _buildStyleTitle(AppString.textAddress),
-                                  _TextFieldNoCondition(controller: TextEditingController()),
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Container(),
-                                      TextButton(
-                                          onPressed: () {
-                                            // if (_formKey.currentState!
-                                            //     .validate()) {
-                                            //   NewContact data = NewContact(
-                                            //       fullname:
-                                            //           txtRequesterName.text,
-                                            //       phone: txtRequesterPhone.text,
-                                            //       email: txtRequesterEmail.text,
-                                            //       address:
-                                            //           txtRequesterAddress.text);
+                                  _buildStyleTitle(AppString.textFullName),
+                                  const Text('*', style: TextStyle(color: kRedColor))
+                                ],
+                              ),
+                              _TextFieldNewRequester(controller: TextEditingController()),
+                              Row(
+                                children: [
+                                  _buildStyleTitle(AppString.textPhone),
+                                  const Text('*', style: TextStyle(color: kRedColor))
+                                ],
+                              ),
+                              _TextFieldNewRequester(type: TextInputType.number, controller: TextEditingController()),
+                              _buildStyleTitle(AppString.textEmail),
+                              _TextFieldNoCondition(controller: TextEditingController()),
+                              _buildStyleTitle(AppString.textAddress),
+                              _TextFieldNoCondition(controller: TextEditingController()),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Container(),
+                                  TextButton(
+                                      onPressed: () {
+                                        // if (_formKey.currentState!
+                                        //     .validate()) {
+                                        //   NewContact data = NewContact(
+                                        //       fullname:
+                                        //           txtRequesterName.text,
+                                        //       phone: txtRequesterPhone.text,
+                                        //       email: txtRequesterEmail.text,
+                                        //       address:
+                                        //           txtRequesterAddress.text);
 
-                                            //   cubit
-                                            //       .createRequester(data)
-                                            //       .then((value) {
-                                            //     // cubit.changeRequest(
-                                            //     //     data: data.fullname);
+                                        //   cubit
+                                        //       .createRequester(data)
+                                        //       .then((value) {
+                                        //     // cubit.changeRequest(
+                                        //     //     data: data.fullname);
 
-                                            //     txtRequesterName.clear();
-                                            //     txtRequesterPhone.clear();
-                                            //     txtRequesterEmail.clear();
-                                            //     txtRequesterAddress.clear();
-                                            //     Navigator.pop(context);
-                                            //   });
-                                            // }
-                                          },
-                                          child: const Text(
-                                            AppString.textSubmit,
-                                            style: TextStyle(color: Colors.blue),
-                                          )),
-                                    ],
-                                  )
-                                ]),
+                                        //     txtRequesterName.clear();
+                                        //     txtRequesterPhone.clear();
+                                        //     txtRequesterEmail.clear();
+                                        //     txtRequesterAddress.clear();
+                                        //     Navigator.pop(context);
+                                        //   });
+                                        // }
+                                      },
+                                      child: const Text(
+                                        AppString.textSubmit,
+                                        style: TextStyle(color: Colors.blue),
+                                      )),
+                                ],
+                              )
+                            ]),
                           ),
                         )),
                   ));
@@ -314,16 +297,14 @@ class DialogAssignee {
         barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
         barrierColor: Colors.black45,
         transitionDuration: const Duration(milliseconds: 200),
-        pageBuilder:
-            (BuildContext buildContext, Animation animation, Animation secondaryAnimation) {
+        pageBuilder: (BuildContext buildContext, Animation animation, Animation secondaryAnimation) {
           return BlocProvider.value(
             value: cubitDetails,
             child: Center(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20.0),
                 child: Container(
-                  decoration: const BoxDecoration(
-                      borderRadius: BorderRadius.all(Radius.circular(15.0)), color: kF4F4F4),
+                  decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(15.0)), color: kF4F4F4),
                   padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
                   child: DefaultTextStyle(
                       style: const TextStyle(),
@@ -332,8 +313,7 @@ class DialogAssignee {
                         children: [
                           Text(
                             title.toString(),
-                            style: const TextStyle(
-                                color: Colors.black, fontSize: 18.0, fontWeight: FontWeight.bold),
+                            style: const TextStyle(color: Colors.black, fontSize: 18.0, fontWeight: FontWeight.bold),
                           ),
                           Card(
                             elevation: 0,
@@ -371,7 +351,7 @@ class DialogAssignee {
                                 );
                               }
 
-                              if (state.ticketstatus == StatusDetail.success) {
+                              if (state.ticketStatus == StatusDetail.success) {
                                 return SizedBox(
                                   height: 400,
                                   child: ListView.builder(
@@ -386,11 +366,9 @@ class DialogAssignee {
                                                     name: state.contacts.data[index].fullname,
                                                     idAgent: state.contacts.data[index].id)
                                                 .whenComplete(() {
-                                              cubitDetails.changeIdRequester(
-                                                  idRequest: state.contacts.data[index].id);
+                                              cubitDetails.changeIdRequester(idRequest: state.contacts.data[index].id);
 
-                                              return cubitDetails.isSend(
-                                                  valueNew: true, isRequester: true);
+                                              return cubitDetails.isSend(valueNew: true, isRequester: true);
                                             });
                                             Navigator.pop(context);
                                           },
@@ -406,8 +384,7 @@ class DialogAssignee {
                                           leading: CircleAvatar(
                                             backgroundColor: Colors.blue,
                                             child: (state.contacts.data[index].fullname != '')
-                                                ? Text(state.contacts.data[index].fullname[0]
-                                                    .toString())
+                                                ? Text(state.contacts.data[index].fullname[0].toString())
                                                 : const Text('1'),
                                           ),
                                           subtitle: state.contacts.data[index].email == ""
@@ -425,20 +402,17 @@ class DialogAssignee {
                                   ),
                                 );
                               }
-                              if (state.ticketstatus == StatusDetail.failureSearch) {
+                              if (state.ticketStatus == StatusDetail.failureSearch) {
                                 return SizedBox(
                                     height: 400.0,
                                     child: Center(
                                         child: Text(
                                       state.mess,
                                       style: TextStyleCustom.dynamicLightTextStyle(
-                                          fontStyle: FontStyle.italic,
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w300),
+                                          fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
                                     )));
                               }
-                              return const SizedBox(
-                                  height: 400.0, child: Center(child: CircularProgressIndicator()));
+                              return const SizedBox(height: 400.0, child: Center(child: CircularProgressIndicator()));
                             },
                           ),
                           Padding(
@@ -469,8 +443,7 @@ class DialogAssignee {
                                 TextButton(
                                     onPressed: () async {
                                       cubitDetails.changeIdRequester(idRequest: id);
-                                      cubitDetails.changeRequest(
-                                          name: user.data_user.fullname, ticket: state.ticket);
+                                      cubitDetails.changeRequest(name: user.data_user.fullname, ticket: state.ticket);
 
                                       // cubitDetails.updateTicketDetailRequester(
                                       //     id: idContact,
@@ -512,8 +485,7 @@ class DialogAssignee {
         barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
         barrierColor: Colors.black45,
         transitionDuration: const Duration(milliseconds: 200),
-        pageBuilder:
-            (BuildContext buildContext, Animation animation, Animation secondaryAnimation) {
+        pageBuilder: (BuildContext buildContext, Animation animation, Animation secondaryAnimation) {
           return BlocProvider.value(
             value: cubitDetails,
             child: Center(
@@ -535,8 +507,7 @@ class DialogAssignee {
                             alignment: Alignment.center,
                             child: Text(
                               translation(context).assignee,
-                              style: TextStyle(
-                                  color: Colors.black, fontSize: 18.0, fontWeight: FontWeight.bold),
+                              style: TextStyle(color: Colors.black, fontSize: 18.0, fontWeight: FontWeight.bold),
                             ),
                           ),
                           Card(
@@ -564,8 +535,7 @@ class DialogAssignee {
                             builder: (context, state) {
                               if (loading) {
                                 return SizedBox(
-                                    height: size.height * 0.4,
-                                    child: const Center(child: CircularProgressIndicator()));
+                                    height: size.height * 0.4, child: const Center(child: CircularProgressIndicator()));
                               }
                               return SizedBox(
                                 height: size.height * 0.4,
@@ -576,9 +546,7 @@ class DialogAssignee {
                                       onTap: () {
                                         Navigator.pop(context);
                                         dialogAgent(
-                                            idTicket: idTicket,
-                                            id: state.departments[index]['team_id'],
-                                            context: context);
+                                            idTicket: idTicket, id: state.departments[index]['team_id'], context: context);
                                       },
                                       title: Text(
                                         state.departments[index]['team_name'].toString(),
@@ -590,8 +558,7 @@ class DialogAssignee {
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                       leading: CircleAvatar(
-                                          backgroundColor: Colors.amber,
-                                          child: Text(state.departments[index]['team_name'][0])),
+                                          backgroundColor: Colors.amber, child: Text(state.departments[index]['team_name'][0])),
                                       subtitle: state.departments[index]['countAgent'] == null ||
                                               state.departments[index]['countAgent'] == 0
                                           ? Text(
@@ -616,8 +583,7 @@ class DialogAssignee {
                           TextButton(
                               onPressed: () {
                                 cubitDetails.changeName(
-                                    ticket: state.ticket,
-                                    name: locator.get<UserLocator>().getUser().data_user.fullname);
+                                    ticket: state.ticket, name: locator.get<UserLocator>().getUser().data_user.fullname);
                                 cubitDetails.changeIdAgent(
                                   idAgent: locator.get<UserLocator>().getId(),
                                 );
@@ -653,8 +619,7 @@ class DialogAssignee {
         barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
         barrierColor: Colors.black45,
         transitionDuration: const Duration(milliseconds: 200),
-        pageBuilder:
-            (BuildContext buildContext, Animation animation, Animation secondaryAnimation) {
+        pageBuilder: (BuildContext buildContext, Animation animation, Animation secondaryAnimation) {
           return BlocProvider.value(
             value: BlocProvider.of<TicketDetailCubit>(context),
             child: BlocBuilder<TicketDetailCubit, TicketDetailState>(
@@ -681,10 +646,7 @@ class DialogAssignee {
                               alignment: Alignment.center,
                               child: const Text(
                                 'Agent',
-                                style: TextStyle(
-                                    color: Colors.black,
-                                    fontSize: 18.0,
-                                    fontWeight: FontWeight.bold),
+                                style: TextStyle(color: Colors.black, fontSize: 18.0, fontWeight: FontWeight.bold),
                               ),
                             ),
                             const Divider(thickness: 1.0, color: Colors.black26),
@@ -730,8 +692,7 @@ class DialogAssignee {
                                                 idAgent: state.agents[index]['id'],
                                               );
                                               cubitDetails.changeName(
-                                                  ticket: state.ticket,
-                                                  name: state.agents[index]['fullname']);
+                                                  ticket: state.ticket, name: state.agents[index]['fullname']);
 
                                               cubitDetails.isSend(valueNew: true);
                                               cubitDetails.isAssigne(payload: true);
@@ -749,8 +710,7 @@ class DialogAssignee {
                                               overflow: TextOverflow.ellipsis,
                                             ),
                                             leading: CircleAvatar(
-                                                backgroundColor: Colors.red,
-                                                child: Text(state.agents[index]['fullname'][0])),
+                                                backgroundColor: Colors.red, child: Text(state.agents[index]['fullname'][0])),
                                             subtitle: Text(
                                               state.agents[index]['email'] ?? "null email",
                                               maxLines: 2,
@@ -784,10 +744,10 @@ class DialogAssignee {
       padding: const EdgeInsets.only(bottom: 6.0),
       child: BlocBuilder<TicketDetailCubit, TicketDetailState>(
         builder: (context, state) {
-          if (state.ticketstatus == StatusDetail.loading) {
+          if (state.ticketStatus == StatusDetail.loading) {
             return ItemLoading(title: 'title');
           }
-          if (state.ticketstatus == StatusDetail.success) {
+          if (state.ticketStatus == StatusDetail.success) {
             return ListView.builder(
                 padding: EdgeInsets.zero,
                 itemBuilder: (context, index) {
@@ -795,9 +755,7 @@ class DialogAssignee {
                     onTap: () {
                       cubitDetails
                           .updateLabelTicketCubit(
-                              newName: labels[index]['name'],
-                              idLabel: labels[index]['id'],
-                              id: state.ticket.id)
+                              newName: labels[index]['name'], idLabel: labels[index]['id'], id: state.ticket.id)
                           .whenComplete(() => cubitDetails.fetchTicket(id: id));
 
                       Navigator.pop(context);
@@ -808,10 +766,7 @@ class DialogAssignee {
                       padding: const EdgeInsets.all(10.0),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(labels[index]['name'].toString()),
-                          const Icon(Icons.arrow_right)
-                        ],
+                        children: [Text(labels[index]['name'].toString()), const Icon(Icons.arrow_right)],
                       ),
                     ),
                   );
@@ -852,11 +807,7 @@ class DialogAssignee {
   }
 
   buildItemTag(
-      {required BuildContext context,
-      required List<dynamic> tags,
-      required int idTicket,
-      required String id,
-      dynamic color}) {
+      {required BuildContext context, required List<dynamic> tags, required int idTicket, required String id, dynamic color}) {
     cubitDetails = context.read<TicketDetailCubit>();
 
     return SizedBox(

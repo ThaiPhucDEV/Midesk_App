@@ -105,7 +105,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                             indexx: index,
                             hasView: false,
                             fullnameAssign: item.getTicketAssigncontact.fullname,
-                            contentSystem: item.getTicketsDetail.last.contentSystem,
+                            contentSystem: item.getTicketsDetail.isNotEmpty ? item.getTicketsDetail.last.contentSystem : "",
                             channel: item.channel,
                             status: item.status,
                             fullnameContact: item.requesterInfo.fullname,
@@ -115,7 +115,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                             title: item.title,
                             id: item.id,
                             ticketId: item.ticketId,
-                            content: item.getTicketsDetail.last.content,
+                            content: item.getTicketsDetail.isNotEmpty ? item.getTicketsDetail.last.content : "",
                             onTap: () {
                               Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
                                   arguments: ArgDetailTicket(index: index, id: item.id, isDeleted: item.isDeleted));
