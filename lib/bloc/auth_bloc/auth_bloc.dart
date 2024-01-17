@@ -56,13 +56,9 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
 
     locator<DioHttpProvider>().setBaseUrl("");
     await removeKeys();
-    if (!(MifoneService.instance
-            .getStateRegistered()
-            .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
+    if (!(MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
         MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.NONE") ||
-        MifoneService.instance
-            .getStateRegistered()
-            .contains("RegistrationStateEnum.UNREGISTERED"))) {
+        MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.UNREGISTERED"))) {
       prefs.remove('token');
       prefs.remove("profile");
       prefs.remove("key-sip");
@@ -79,6 +75,8 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
     await SharedPreferences.getInstance().then((prefs) {
       prefs.remove('customDomain');
       prefs.remove("profile");
+      prefs.remove("socketChat");
+      prefs.remove("socketTicket");
       prefs.remove('RegisterFailed');
       prefs.remove('isTurnOn');
       prefs.remove('titleTicketPin');

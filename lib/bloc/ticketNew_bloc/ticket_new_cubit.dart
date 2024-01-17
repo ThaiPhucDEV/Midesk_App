@@ -48,6 +48,10 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     return;
   }
 
+  void clearHtml() {
+    emit(state.copyWith(isSend: false, dataMic: state.dataMic.copyWith(action: ActionMacro(type: 'public_reply'))));
+  }
+
   changeEdittingAnswer(String data, String dataType) {
     if (dataType.contains('public_reply_template')) {
       emit(state.copyWith(isAnswerText: false));
@@ -74,6 +78,18 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     emit(state.copyWith(macros: newdata, state: StateStatus.success));
   }
 
+  resetMacros() {
+    emit(state.copyWith(
+        state: StateStatus.success,
+        title: '',
+        dbPriority: '',
+        onTapCategory: [],
+        dataMic: Macros.empty(),
+        department: '',
+        idAgent: -1,
+        idCategory: ''));
+  }
+
   changeDataMacro(Macros data) async {
     // emit(state.copyWith(state: StateStatus.success, categorys: readData));
     // return readData;
@@ -95,7 +111,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   }
 
   initDropdown() {
-    Macros data = Macros(action: Action(type: 'public_reply', value: ""));
+    Macros data = Macros(action: ActionMacro(type: 'public_reply', value: ""));
     emit(state.copyWith(state: StateStatus.success, dataMic: data));
   }
 

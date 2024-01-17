@@ -8,12 +8,7 @@ import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_c
 // GlobalKey ticketDropdownKey = GlobalKey();
 
 class ItemDropDown extends StatefulWidget {
-  const ItemDropDown(
-      {Key? key,
-      required this.value,
-      required this.value2,
-      required this.onChangeCallback})
-      : super(key: key);
+  const ItemDropDown({Key? key, required this.value, required this.value2, required this.onChangeCallback}) : super(key: key);
   final TicketsFilter value;
   final Function onChangeCallback;
   final List<dynamic> value2;
@@ -40,8 +35,7 @@ class _ItemDropDownState extends State<ItemDropDown> {
     return BlocBuilder<TicketsCubit, TicketsState>(
       builder: (context, state) {
         return state.hideTime == true
-            ? Text(translation(context).filter,
-                style: TextStyle(fontSize: 18.0))
+            ? Text(translation(context).filter, style: TextStyle(fontSize: 18.0))
             : DropdownButtonHideUnderline(
                 child: DropdownButton2<TicketsFilter>(
                   // isExpanded: true,
@@ -49,10 +43,9 @@ class _ItemDropDownState extends State<ItemDropDown> {
                   //     visible: true, child: Icon(Icons.keyboard_arrow_down)),
                   iconEnabledColor: kWhiteColor,
                   scrollbarRadius: const Radius.circular(40),
-                  scrollbarThickness: 6.0,
+                  scrollbarThickness: 6.0, isDense: true,
                   buttonElevation: 2, itemHeight: 45.0,
-                  itemPadding:
-                      const EdgeInsets.only(left: 14.0, right: 14.0, top: 8.0),
+                  itemPadding: const EdgeInsets.only(left: 14.0, right: 14.0, top: 8.0),
                   dropdownMaxHeight: null,
                   // dropdownWidth: MediaQuery.of(context).size.width * 0.8,
                   dropdownDecoration: BoxDecoration(
@@ -69,25 +62,17 @@ class _ItemDropDownState extends State<ItemDropDown> {
                     for (int i = 0; i < TicketsFilter.values.length; i++)
                       DropdownMenuItem(
                           value: TicketsFilter.values[i],
-                          child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Text(
-                                    getFilterName(TicketsFilter.values[i].name),
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                        fontSize: size ? 12.0 : 14.0,
-                                        fontWeight: FontWeight.w500,
-                                        color: kWhiteColor)),
-                                valuess.isEmpty
-                                    ? const Text("\t\t\t\t\t\t")
-                                    //number ticket
-                                    : Text("\t${valuess[i].values}",
-                                        style: TextStyle(
-                                            fontSize: size ? 10.0 : 12.0,
-                                            fontWeight: FontWeight.w500,
-                                            color: kWhiteColor)),
-                              ]))
+                          child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                            Text(getFilterName(TicketsFilter.values[i].name),
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: size ? 12.0 : 14.0, fontWeight: FontWeight.w500, color: kWhiteColor)),
+                            valuess.isEmpty
+                                ? const Text("\t\t\t\t\t\t")
+                                //number ticket
+                                : Text("\t${valuess[i].values}",
+                                    style:
+                                        TextStyle(fontSize: size ? 10.0 : 12.0, fontWeight: FontWeight.w500, color: kWhiteColor)),
+                          ]))
                   ],
                   onChanged: (value) {
                     if (value != null) {

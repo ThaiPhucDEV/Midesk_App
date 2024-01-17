@@ -23,7 +23,7 @@ class _ItemPriorityState extends State<ItemPriority> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.selectedRadioPriority == '0') {
+    if (widget.selectedRadioPriority == '0' || widget.selectedRadioPriority == '-1') {
       return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
           child: Text(translation(context).priority, textAlign: TextAlign.center));
@@ -42,8 +42,8 @@ class _ItemPriorityState extends State<ItemPriority> {
 
   Widget item({required String value, required Color color}) {
     return Container(
-        decoration:
-            BoxDecoration(borderRadius: const BorderRadius.all(Radius.circular(15.0)), border: Border.all(color: kBlackColor.withOpacity(0.4))),
+        decoration: BoxDecoration(
+            borderRadius: const BorderRadius.all(Radius.circular(15.0)), border: Border.all(color: kBlackColor.withOpacity(0.4))),
         padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),
         child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8.0),

@@ -28,9 +28,10 @@ class _ItemMergeState extends State<ItemMerge> with AutomaticKeepAliveClientMixi
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(  onTap: () {
-      widget.onTap();
-    },
+    return GestureDetector(
+      onTap: () {
+        widget.onTap();
+      },
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 5.0),
         padding: const EdgeInsets.all(8.0),
@@ -39,85 +40,97 @@ class _ItemMergeState extends State<ItemMerge> with AutomaticKeepAliveClientMixi
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-                padding: const EdgeInsets.only(right: 0.0),
-                child: CircleAvatar(
-                    maxRadius: 16,
-                    backgroundColor: Colors.blue,
-                    child: Text(widget.data.requesterInfo.fullname[0].toUpperCase(), style: const TextStyle(color: kWhiteColor)))),
-            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    width: MediaQuery.of(context).size.width * 0.45,
-                    padding: const EdgeInsets.symmetric(horizontal: 5.0, vertical: 3.0),
-                    // color: kBackGroundItemMerge,
-                    child: Text("[#${widget.data.ticketId}] ${widget.data.title}", style: const TextStyle(fontSize: 14.0)),
-                  ),
-                  Container(
-                    padding: EdgeInsets.only(top: 5),
-                    width: 40,
-                    child: Text(
-                        style: const TextStyle(color: Colors.grey, fontSize: 11.0),
-                        maxLines: 2,
-                        textAlign: TextAlign.end,
-                        (DateCommon.readTimestamp(widget.data.datecreate.toInt()))),
-                  ),
-                  // const SizedBox(width: 14.0),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 10.0),
-                    child: widget.selected == false
-                        ? const Icon(Icons.add_circle, color: Colors.grey)
-                        : const Icon(Icons.check_circle, color: Colors.green),
-                  ),
-                ],
-              ),
-              Container(
-                width: 250,
-                padding: const EdgeInsets.only(top: 8.0, bottom: 8.0),
-                child: widget.data.getTicketsDetail.isEmpty
-                    ? const SizedBox()
-                    : Text(
-                        widget.data.getTicketsDetail.last.content == ""
-                            ? widget.data.getTicketsDetail.last.contentSystem
-                            : widget.data.getTicketsDetail.last.content,
-                        maxLines: 1,
-                        style: TextStyle(color: Colors.grey, fontSize: textMini)),
-              ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                      decoration: BoxDecoration(
-                          color: buildColor(),
-                          border: Border.all(width: 0.5, color: Colors.black26),
-                          borderRadius: const BorderRadius.all(Radius.circular(8.0))),
-                      padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 6.0),
+              padding: const EdgeInsets.only(top: 4.0),
+              child: CircleAvatar(
+                  minRadius: 14,
+                  backgroundColor: Colors.blue,
+                  child: Text(widget.data.requesterInfo.fullname[0].toUpperCase(), style: const TextStyle(color: kWhiteColor))),
+            ),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(
+                        width: MediaQuery.of(context).size.width * 0.42,
+                        padding: const EdgeInsets.symmetric(horizontal: 5.0, vertical: 3.0),
+                        // color: kBackGroundItemMerge,
+                        child: Text(
+                          "[#${widget.data.ticketId}] ${widget.data.title}",
+                          style: const TextStyle(fontSize: 14.0),
+                          maxLines: 2,
+                        )),
+                    Container(
+                      padding: const EdgeInsets.only(top: 5),
                       child: Text(
-                          overflow: TextOverflow.ellipsis,
-                          FunctionCommon.titleStatus(widget.data.status).toUpperCase(),
-                          style: const TextStyle(color: Colors.white, fontSize: 10.0))),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 5.0, left: 5.0),
-                    child: Container(
-                        decoration:
-                            BoxDecoration(border: Border.all(color: Colors.black26), borderRadius: const BorderRadius.all(Radius.circular(8.0))),
-                        padding: const EdgeInsets.symmetric(vertical: 0.0, horizontal: 1.0),
-                        child: colorPriotiry()),
-                  ),
-                  Container(
-                      decoration: BoxDecoration(
-                          borderRadius: const BorderRadius.all(Radius.circular(8.0)), border: Border.all(color: Colors.black26, width: 1.0)),
-                      padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 6.0),
-                      child: Text(
-                          overflow: TextOverflow.ellipsis, "${widget.data.channel}", style: const TextStyle(color: Colors.black26, fontSize: 10.0))),
-                ],
-              ),
+                          style: const TextStyle(color: Colors.grey, fontSize: 11.0),
+                          maxLines: 2,
+                          textAlign: TextAlign.end,
+                          (DateCommon.readTimestamp(widget.data.datecreate.toInt()))),
+                    ),
+                    // const SizedBox(width: 14.0),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Container(
+                        padding: const EdgeInsets.only(left: 10.0),
+                        child: widget.selected == false
+                            ? const Icon(Icons.add_circle, color: Colors.grey)
+                            : const Icon(Icons.check_circle, color: Colors.green),
+                      ),
+                    ),
+                  ],
+                ),
+                Container(
+                  width: 250,
+                  padding: const EdgeInsets.only(top: 8.0, bottom: 8.0),
+                  child: widget.data.getTicketsDetail.isEmpty
+                      ? const SizedBox()
+                      : Text(
+                          widget.data.getTicketsDetail.last.content == ""
+                              ? widget.data.getTicketsDetail.last.contentSystem
+                              : widget.data.getTicketsDetail.last.content,
+                          maxLines: 1,
+                          style: TextStyle(color: Colors.grey, fontSize: textMini)),
+                ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                        decoration: BoxDecoration(
+                            color: buildColor(),
+                            border: Border.all(width: 0.5, color: Colors.black26),
+                            borderRadius: const BorderRadius.all(Radius.circular(8.0))),
+                        padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 6.0),
+                        child: Text(
+                            overflow: TextOverflow.ellipsis,
+                            FunctionCommon.titleStatus(widget.data.status).toUpperCase(),
+                            style: const TextStyle(color: Colors.white, fontSize: 10.0))),
+                    Padding(
+                      padding: const EdgeInsets.only(right: 5.0, left: 5.0),
+                      child: Container(
+                          decoration: BoxDecoration(
+                              border: Border.all(color: Colors.black26),
+                              borderRadius: const BorderRadius.all(Radius.circular(8.0))),
+                          padding: const EdgeInsets.symmetric(vertical: 0.0, horizontal: 1.0),
+                          child: colorPriotiry()),
+                    ),
+                    Container(
+                        decoration: BoxDecoration(
+                            borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+                            border: Border.all(color: Colors.black26, width: 1.0)),
+                        padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 6.0),
+                        child: Text(
+                            overflow: TextOverflow.ellipsis,
+                            widget.data.channel,
+                            style: const TextStyle(color: Colors.black26, fontSize: 10.0))),
+                  ],
+                ),
 
-              // const Text("Từ: Thảo - 23/06/2022 11:30pm",
-              //     style: TextStyle(fontSize: 12.0, fontStyle: FontStyle.italic))
-            ]),
+                // const Text("Từ: Thảo - 23/06/2022 11:30pm",
+                //     style: TextStyle(fontSize: 12.0, fontStyle: FontStyle.italic))
+              ]),
+            ),
           ],
         ),
       ),

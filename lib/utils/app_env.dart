@@ -24,7 +24,7 @@ class AppEnvironment {
     } else if (kReleaseMode) {
       return url;
     }
-    return PreferenceUtils.domain;
+    return 'PreferenceUtils.domain';
   }
 
   String getSocketURL(String type) {
@@ -34,14 +34,12 @@ class AppEnvironment {
       } else {
         return url_view_base_prd;
       }
-    } else if (kDebugMode) {
+    } else {
       if (type.contains('chat')) {
         return url_chat_base;
       } else {
         return url_view_base;
       }
-    } else {
-      return '';
     }
   }
 

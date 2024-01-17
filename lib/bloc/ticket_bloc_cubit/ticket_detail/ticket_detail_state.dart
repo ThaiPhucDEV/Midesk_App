@@ -21,8 +21,9 @@ enum StatusDetail {
   loading,
   success,
   update,
-  reStoresuccess,
+  reStoreSuccess,
   removeSuccess,
+  removeFromServer,
   createFailed,
   createSuccess,
   loadingDataCategory,
@@ -35,7 +36,10 @@ enum StatusDetail {
   loadingLabel,
   loadingTag,
   public,
-  internal;
+  internal,
+  loadMacroEmpty,
+  loadingMacros,
+  loadedMacro
 }
 
 class TicketDetailState extends Equatable {
@@ -67,7 +71,7 @@ class TicketDetailState extends Equatable {
 
   bool isAnswerText;
   final List<XFile> files;
-  final StatusDetail ticketstatus;
+  final StatusDetail ticketStatus;
   final List<dynamic> departments;
   final List<dynamic> agents;
   final List<Tags> tags;
@@ -86,6 +90,7 @@ class TicketDetailState extends Equatable {
   final List<String> selectedCategories;
   final List<dynamic> searchedCategories;
   Datas1 tickets; //ticket of list merge
+  Ticketdetail ticketsCopy; //ticket of list merge
   List<Datas2> dataLinks; //ticket of list merge
 
   List<int> listIdTicket;
@@ -96,17 +101,20 @@ class TicketDetailState extends Equatable {
   Macros dataMic;
   String titleFirst;
   bool sizeTicketMerge;
+  bool isSelectMacro;
 
   TicketDetailState(
-      {this.ticketstatus = StatusDetail.init,
+      {this.ticketStatus = StatusDetail.init,
       this.mess = ' ',
       this.dataLinks = const [],
+      this.ticketsCopy = const Ticketdetail.empty(),
       this.tickets = const Datas1.empty(),
       this.idLabel = 0,
       this.selectId = 0,
       this.macros = const [],
       this.listIdTicket = const [],
       this.isRegistrantionSuccess = true,
+      this.isSelectMacro = false,
       this.checkItemMergeFirst = false,
       this.isSelect = false,
       this.isAnswerText = true,
@@ -167,6 +175,7 @@ class TicketDetailState extends Equatable {
       bool? checkItemMergeFirst,
       List<Datas2>? dataLinks,
       Datas1? tickets,
+      Ticketdetail? ticketCopy,
       int? selectId,
       String? mess,
       String? titleFirst,
@@ -175,6 +184,7 @@ class TicketDetailState extends Equatable {
       bool? isVisible,
       bool? sizeTicketMerge,
       bool? alertSelectMerge,
+      bool? isSelectMacro,
       bool? isRegistrantionSuccess,
       bool? isComment,
       bool? isSendRequester,
@@ -214,6 +224,7 @@ class TicketDetailState extends Equatable {
       String? category,
       String? label}) {
     return TicketDetailState(
+        isSelectMacro: isSelectMacro ?? this.isSelectMacro,
         ticket: ticket ?? this.ticket,
         titleFirst: titleFirst ?? this.titleFirst,
         selectId: selectId ?? this.selectId,
@@ -222,6 +233,7 @@ class TicketDetailState extends Equatable {
         macros: macros ?? this.macros,
         checkItemMergeFirst: checkItemMergeFirst ?? this.checkItemMergeFirst,
         tickets: tickets ?? this.tickets,
+        ticketsCopy: ticketCopy ?? this.ticketsCopy,
         dataLinks: dataLinks ?? this.dataLinks,
         loading: loading ?? this.loading,
         idParentCategory: idParentCategory ?? this.idParentCategory,
@@ -268,12 +280,12 @@ class TicketDetailState extends Equatable {
         idRequester: idRequester ?? this.idRequester,
         departments: departments ?? this.departments,
         agents: agents ?? this.agents,
-        ticketstatus: ticketStatus ?? this.ticketstatus);
+        ticketStatus: ticketStatus ?? this.ticketStatus);
   }
 
   @override
   String toString() {
-    return 'TicketDetailState(ticket: $ticket  + $ticketstatus  )';
+    return 'TicketDetailState(ticket: $ticket  + $ticketStatus  )';
   }
 
   @override
@@ -283,8 +295,10 @@ class TicketDetailState extends Equatable {
         dataLinks,
         sizeTicketMerge,
         macros,
+        ticketsCopy,
         selectId,
         tickets,
+        isSelectMacro,
         checkItemMergeFirst,
         titleFirst,
         isAnswerText,
@@ -297,6 +311,7 @@ class TicketDetailState extends Equatable {
         idAgent,
         isShowOption,
         tabLevel,
+        images,
         tabLevelLabel,
         dataIsView,
         isSelect,
@@ -317,7 +332,6 @@ class TicketDetailState extends Equatable {
         isPriority,
         isSendRequester,
         isSend,
-        images,
         isView,
         files,
         classify,
@@ -333,6 +347,6 @@ class TicketDetailState extends Equatable {
         idRequester,
         departments,
         agents,
-        ticketstatus
+        ticketStatus
       ];
 }

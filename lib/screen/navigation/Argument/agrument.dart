@@ -22,24 +22,17 @@ class ArgNewTicket {
   Contact newContact;
   NewScreen newScreen = NewScreen.newticket;
 
-  ArgNewTicket(
-      {this.newContact = const Contact.empty(),
-      this.newScreen = NewScreen.newticket});
+  ArgNewTicket({this.newContact = const Contact.empty(), this.newScreen = NewScreen.newticket});
 }
 
 class ArgInforContact {
   final int id;
-  typeContact tContact;
-  typeScreen? type;
+  TypeContact tContact;
+  TypeScreen? type;
   String idKey;
   String contactType;
 
-  ArgInforContact(
-      {this.id = -1,
-      this.type,
-      required this.tContact,
-      this.idKey = '',
-      this.contactType = 'contact'});
+  ArgInforContact({this.id = -1, this.type, required this.tContact, this.idKey = '', this.contactType = 'contact'});
 }
 
 class ArgSeemore {
@@ -49,12 +42,7 @@ class ArgSeemore {
   final String label;
   final bool checkPer;
 
-  ArgSeemore(
-      {this.id = '',
-      this.checkPer = false,
-      this.tag = const [],
-      this.is_isdelete = -1,
-      this.label = ''});
+  ArgSeemore({this.id = '', this.checkPer = false, this.tag = const [], this.is_isdelete = -1, this.label = ''});
 }
 
 class ArgDetailTicket {

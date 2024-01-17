@@ -45,13 +45,12 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => HomeScreenState();
 }
 
-class HomeScreenState extends State<HomeScreen>
-    implements MiFoneHelperListener, WidgetsBindingObserver {
+class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener, WidgetsBindingObserver {
   ScrollController scrollController = ScrollController();
   ScrollController homecontroller = ScrollController();
   var auth = Authorize();
   late TicketNewCubit cubit;
-  late TicketDetailCubit cubitDetail; 
+  late TicketDetailCubit cubitDetail;
   String deviceTokenVOIP = "";
   int count = 1;
   final RouteObserver<PageRoute> routeObserver = RouteObserver<PageRoute>();
@@ -88,7 +87,7 @@ class HomeScreenState extends State<HomeScreen>
     }
   }
 
-  init() async { 
+  init() async {
     String deviceToken = await getDeviceToken();
     print("TOKEN PUSH NOTIFICATION  [$deviceToken]");
     PreferenceUtils.setString("key-tokenFirebase", deviceToken);
@@ -97,8 +96,8 @@ class HomeScreenState extends State<HomeScreen>
     String? deviceName = await Common().getDeviceName();
 
     await FirebaseTokenRepository()
-        .insertToken(deviceToken, platformDevice, deviceId!, deviceName!,
-            locator.get<UserLocator>().getUser().data_user.agent_id, locator.get<UserLocator>().getUser().data_user.extension)
+        .insertToken(deviceToken, platformDevice, deviceId!, deviceName!, locator.get<UserLocator>().getUser().data_user.agent_id,
+            locator.get<UserLocator>().getUser().data_user.extension)
         .then((value) => {
               print("[PUSH TOKEN TO SERVER]  ${value.toString()}"),
               PreferenceUtils.setBool("key-PushNotification", true),
@@ -110,8 +109,7 @@ class HomeScreenState extends State<HomeScreen>
 
   Future<bool> checkIncomingFlag() async {
     try {
-      final bool isIncomingFlag =
-          await channel.invokeMethod('check_flag_incoming');
+      final bool isIncomingFlag = await channel.invokeMethod('check_flag_incoming');
       return isIncomingFlag;
     } on PlatformException catch (e) {
       print('Error: ${e.message}');
@@ -134,9 +132,7 @@ class HomeScreenState extends State<HomeScreen>
         child: Builder(builder: (context) {
           return BlocListener<CallBloc, CallBlocState>(
               listenWhen: (prev, curr) {
-                return curr is FetchConfigSuccess ||
-                    curr is RegisterCallLoaded ||
-                    curr is IncomingCallState;
+                return curr is FetchConfigSuccess || curr is RegisterCallLoaded || curr is IncomingCallState;
               },
               listener: (context, state) {
                 // if (state is IncomingCallState) {
@@ -148,147 +144,91 @@ class HomeScreenState extends State<HomeScreen>
                   child: Scaffold(
                       bottomNavigationBar: ShowHideBottomBar(
                           scrollController: scrollController,
-                          height: Platform.isIOS
-                              ? (SizeExtension.safeBlockVertical! * 10)
-                              : (SizeExtension.safeBlockVertical! * 6.8),
+                          height:
+                              Platform.isIOS ? (SizeExtension.safeBlockVertical! * 8) : (SizeExtension.safeBlockVertical! * 6.8),
                           child: BottomNavigationBar(
                               selectedFontSize: Platform.isIOS
                                   ? (SizeExtension.safeBlockHorizontal! * 2.5)
                                   : (SizeExtension.safeBlockHorizontal! * 2.5),
-                              unselectedFontSize:
-                                  SizeExtension.safeBlockHorizontal! * 2.5,
-                              selectedLabelStyle:
-                                  const TextStyle(fontWeight: FontWeight.bold),
+                              unselectedFontSize: SizeExtension.safeBlockHorizontal! * 2.5,
+                              selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
                               unselectedItemColor: Colors.black,
                               selectedItemColor: Colors.blue,
                               backgroundColor: kF4F4F4,
                               items: <BottomNavigationBarItem>[
                                 BottomNavigationBarItem(
                                     activeIcon: Padding(
-                                        padding:
-                                            const EdgeInsets.only(bottom: 5.0),
-                                        child: Image.asset(
-                                            'assets/images/ticket.png',
+                                        padding: const EdgeInsets.only(bottom: 5.0),
+                                        child: Image.asset('assets/images/ticket.png',
                                             color: kBlueColor,
-                                            width: SizeExtension
-                                                    .safeBlockVertical! *
-                                                8,
-                                            height: SizeExtension
-                                                    .safeBlockHorizontal! *
-                                                6)),
+                                            width: SizeExtension.safeBlockVertical! * 8,
+                                            height: SizeExtension.safeBlockHorizontal! * 6)),
                                     label: AppLocalizations.of(context)!.ticket,
                                     icon: Padding(
-                                        padding:
-                                            const EdgeInsets.only(bottom: 5),
-                                        child: Image.asset(
-                                            'assets/images/ticket.png',
-                                            width: SizeExtension
-                                                    .safeBlockVertical! *
-                                                8,
+                                        padding: const EdgeInsets.only(bottom: 5),
+                                        child: Image.asset('assets/images/ticket.png',
+                                            width: SizeExtension.safeBlockVertical! * 8,
                                             height: SizeExtension.safeBlockHorizontal! * 6))),
                                 if (auth.IsView('social'))
                                   BottomNavigationBarItem(
                                       activeIcon: Padding(
-                                          padding:
-                                              const EdgeInsets.only(bottom: 5),
-                                          child: Image.asset(
-                                              'assets/images/chatt.png',
+                                          padding: const EdgeInsets.only(bottom: 5),
+                                          child: Image.asset('assets/images/chatt.png',
                                               color: kBlueColor,
-                                              width: SizeExtension
-                                                      .safeBlockVertical! *
-                                                  8,
-                                              height: SizeExtension
-                                                      .safeBlockHorizontal! *
-                                                  6)),
+                                              width: SizeExtension.safeBlockVertical! * 8,
+                                              height: SizeExtension.safeBlockHorizontal! * 6)),
                                       //label: AppString.textMessage,
-                                      label:
-                                          AppLocalizations.of(context)!.message,
+                                      label: AppLocalizations.of(context)!.message,
                                       icon: Padding(
-                                          padding:
-                                              const EdgeInsets.only(bottom: 5),
-                                          child: Image.asset(
-                                              'assets/images/chatt.png',
-                                              width:
-                                                  SizeExtension.safeBlockVertical! * 8,
+                                          padding: const EdgeInsets.only(bottom: 5),
+                                          child: Image.asset('assets/images/chatt.png',
+                                              width: SizeExtension.safeBlockVertical! * 8,
                                               height: SizeExtension.safeBlockHorizontal! * 6))),
                                 BottomNavigationBarItem(
                                     activeIcon: Padding(
-                                        padding:
-                                            const EdgeInsets.only(bottom: 5),
-                                        child: Image.asset(
-                                            'assets/images/people.png',
+                                        padding: const EdgeInsets.only(bottom: 5),
+                                        child: Image.asset('assets/images/people.png',
                                             color: kBlueColor,
-                                            width: SizeExtension
-                                                    .safeBlockVertical! *
-                                                8,
-                                            height: SizeExtension
-                                                    .safeBlockHorizontal! *
-                                                6)),
+                                            width: SizeExtension.safeBlockVertical! * 8,
+                                            height: SizeExtension.safeBlockHorizontal! * 6)),
                                     label: translation(context).contact,
                                     // label: translation(context).contact,
                                     icon: Padding(
-                                        padding:
-                                            const EdgeInsets.only(bottom: 5),
-                                        child: Image.asset(
-                                            'assets/images/people.png',
-                                            width: SizeExtension
-                                                    .safeBlockVertical! *
-                                                8,
+                                        padding: const EdgeInsets.only(bottom: 5),
+                                        child: Image.asset('assets/images/people.png',
+                                            width: SizeExtension.safeBlockVertical! * 8,
                                             height: SizeExtension.safeBlockHorizontal! * 6))),
                                 if (auth.IsView('social'))
                                   BottomNavigationBarItem(
                                       activeIcon: Padding(
-                                          padding:
-                                              const EdgeInsets.only(bottom: 5),
-                                          child: Image.asset(
-                                              'assets/images/bell_ring.png',
+                                          padding: const EdgeInsets.only(bottom: 5),
+                                          child: Image.asset('assets/images/bell_ring.png',
                                               color: kBlueColor,
-                                              width: SizeExtension
-                                                      .safeBlockVertical! *
-                                                  8,
-                                              height: SizeExtension
-                                                      .safeBlockHorizontal! *
-                                                  6)),
+                                              width: SizeExtension.safeBlockVertical! * 8,
+                                              height: SizeExtension.safeBlockHorizontal! * 6)),
                                       label: translation(context).notification,
                                       // label: translation(context).notification,
                                       icon: Padding(
-                                          padding:
-                                              const EdgeInsets.only(bottom: 5),
+                                          padding: const EdgeInsets.only(bottom: 5),
                                           child: Stack(children: [
-                                            Image.asset(
-                                                'assets/images/bell_ring.png',
-                                                width: SizeExtension
-                                                        .safeBlockVertical! *
-                                                    8,
-                                                height: SizeExtension
-                                                        .safeBlockHorizontal! *
-                                                    6)
+                                            Image.asset('assets/images/bell_ring.png',
+                                                width: SizeExtension.safeBlockVertical! * 8,
+                                                height: SizeExtension.safeBlockHorizontal! * 6)
                                           ]))),
                                 BottomNavigationBarItem(
                                     activeIcon: Padding(
-                                        padding:
-                                            const EdgeInsets.only(bottom: 5),
-                                        child: Image.asset(
-                                            'assets/images/settings.png',
+                                        padding: const EdgeInsets.only(bottom: 5),
+                                        child: Image.asset('assets/images/settings.png',
                                             color: kBlueColor,
-                                            width: SizeExtension.safeBlockVertical! *
-                                                8,
-                                            height: SizeExtension
-                                                    .safeBlockHorizontal! *
-                                                6)),
+                                            width: SizeExtension.safeBlockVertical! * 8,
+                                            height: SizeExtension.safeBlockHorizontal! * 6)),
                                     label: translation(context).settings,
                                     // label: translation(context).setting,
                                     icon: Padding(
-                                        padding:
-                                            const EdgeInsets.only(bottom: 5),
-                                        child: Image.asset(
-                                            'assets/images/settings.png',
-                                            width:
-                                                SizeExtension.safeBlockVertical! *
-                                                    8,
-                                            height:
-                                                SizeExtension.safeBlockHorizontal! *
-                                                    6))),
+                                        padding: const EdgeInsets.only(bottom: 5),
+                                        child: Image.asset('assets/images/settings.png',
+                                            width: SizeExtension.safeBlockVertical! * 8,
+                                            height: SizeExtension.safeBlockHorizontal! * 6))),
                               ],
                               currentIndex: bottomSelectedIndex,
                               onTap: (index) {
@@ -297,8 +237,7 @@ class HomeScreenState extends State<HomeScreen>
                                   selectedIndex = index;
                                 });
                               })),
-                      body: BlocBuilder<CallBloc, CallBlocState>(
-                          builder: (context, state) {
+                      body: BlocBuilder<CallBloc, CallBlocState>(builder: (context, state) {
                         return _buildBody();
                       }))));
         }));
@@ -349,11 +288,7 @@ class HomeScreenState extends State<HomeScreen>
     if (state.state.toString() == 'CallStateEnum.CALL_INITIATION') {
       String remoteCall = call.remote_identity.toString();
       MifoneService.instance.initial(call);
-      Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (context) =>
-                      CallScreenWidget(_helper, call, call.direction)))
+      Navigator.push(context, MaterialPageRoute(builder: (context) => CallScreenWidget(_helper, call, call.direction)))
           .then((_) => setState(() {}));
     }
   }

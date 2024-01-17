@@ -41,8 +41,8 @@ class TicketRepository {
     return await api.fetchIdFollow(id);
   }
 
-  Future<dynamic> getTicketFilter(TicketsFilter? filter, String? startDate, String? endDate, String? priority, List<String>? status,
-      String? requesterId, String? assignAgents, String? departmentId) async {
+  Future<dynamic> getTicketFilter(TicketsFilter? filter, String? startDate, String? endDate, String? priority,
+      List<String>? status, String? requesterId, String? assignAgents, String? departmentId) async {
     Map<String, dynamic> params = {};
     params['page'] = 1;
     params['limit'] = 10;
@@ -409,7 +409,8 @@ class TicketRepository {
 
   Future updateTicketRepo({required int id, String? data, int? idLabel, int? idCategory, int? idRequester}) async {
     try {
-      var rs = await api.updateTicketApi2(id: id, status: data, idLabel: idLabel, idCategory: idCategory, idRequester: idRequester);
+      var rs =
+          await api.updateTicketApi2(id: id, status: data, idLabel: idLabel, idCategory: idCategory, idRequester: idRequester);
       return rs;
     } on TimeOutException {
       return Future.error('Cannot communication to server');
@@ -509,9 +510,13 @@ class TicketRepository {
   }
 
   Future<Datas1> fetchTicketContacts(
-      {int? id, required int page, required FilterTimeTicketContact filter, required FilterTicketStatus filterTicketStatus}) async {
+      {int? id,
+      required int page,
+      required FilterTimeTicketContact filter,
+      required FilterTicketStatus filterTicketStatus}) async {
     try {
-      var response = await api.filterTicketsContactApi(id: id ?? 0, page: page, filterTimeFilter: filter, filterTicketStatus: filterTicketStatus);
+      var response = await api.filterTicketsContactApi(
+          id: id ?? 0, page: page, filterTimeFilter: filter, filterTicketStatus: filterTicketStatus);
       return Datas1.fromJson(response['data']);
     } on TimeOutException {
       return Future.error('Cannot communication to server');

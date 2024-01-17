@@ -218,6 +218,7 @@
     "childTicket":"CON",
     "activity":"Hoạt động",
     "linkTicket":"Liên kết phiếu",
+    "links":"Danh sách liên kết",
     "mergeTicket":"Gộp phiếu",
     "linkTicketEmpty":"Rỗng",
     "selectOneTicket":"Vui lòng chọn ít nhất một phiếu",
@@ -228,6 +229,7 @@
     "ticketsMerge":"Danh sách phiếu",
     "existsData": "Dữ liệu đã tồn tại, vui lòng thử lại ! ",
     "failMergeChildTypeTicket":"Bạn không thể gộp phiếu với loại CHILD",
+    "emptyMacros":"Macro rỗng",
     "@notifiLanguage": {
         "description": "A message with a single parameter",
         "placeholders": {

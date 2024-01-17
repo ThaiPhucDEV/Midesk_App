@@ -228,8 +228,10 @@ class _ItemCommentState extends State<ItemComment> {
                       value == null ? "00:00" : "${formatWithInt(value)}",
                       style: const TextStyle(color: Colors.black),
                     ),
-                    SizedBox(
-                        width: 260.0,
+                    ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          maxWidth: 240.0,
+                        ),
                         child: Slider.adaptive(
                             onChangeEnd: (new_value) async {
                               setState(() {
@@ -383,20 +385,23 @@ class _ItemCommentState extends State<ItemComment> {
                                   child: HtmlWidget(
                                       // customStylesBuilder: (element) {},
                                       widget.title, onTapUrl: (p0) {
-                                    Navigator.push(context, CupertinoPageRoute(builder: (context) => ScreenWebView(url: p0, title: p0)));
+                                    Navigator.push(
+                                        context, CupertinoPageRoute(builder: (context) => ScreenWebView(url: p0, title: p0)));
                                     return true;
                                   }),
                                 ),
                               )
                             : HtmlWidget(widget.title, onTapUrl: (p0) {
-                                Navigator.push(context, CupertinoPageRoute(builder: (context) => ScreenWebView(url: p0, title: p0)));
+                                Navigator.push(
+                                    context, CupertinoPageRoute(builder: (context) => ScreenWebView(url: p0, title: p0)));
                                 return true;
                               }));
                   })),
               widget.file?.length != 0
                   ? Padding(
                       padding: const EdgeInsets.only(bottom: 5.0),
-                      child: Text(translation(context).attachments, style: const TextStyle(fontSize: 12.0, fontWeight: FontWeight.w300)))
+                      child: Text(translation(context).attachments,
+                          style: const TextStyle(fontSize: 12.0, fontWeight: FontWeight.w300)))
                   : const SizedBox(),
               if (widget.file?.length != 0)
                 SizedBox(
@@ -500,8 +505,9 @@ Future<File?> downloadFile(String url, String name) async {
   final appStorage = await getApplicationDocumentsDirectory();
   final file = File('${appStorage.path}/$name');
   try {
-    final response = await Dio()
-        .get(url, options: Options(responseType: ResponseType.bytes, followRedirects: false, receiveTimeout: const Duration(milliseconds: 0)));
+    final response = await Dio().get(url,
+        options:
+            Options(responseType: ResponseType.bytes, followRedirects: false, receiveTimeout: const Duration(milliseconds: 0)));
     final raf = file.openSync(mode: FileMode.write);
     raf.writeFromSync(response.data);
     await raf.close();

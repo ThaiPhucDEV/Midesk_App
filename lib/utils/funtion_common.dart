@@ -51,39 +51,41 @@ class FunctionCommon {
   }
 
   static String getAlert(String data) {
+    var nagivator = translation(locator<NavigationService>().navigatorKey.currentContext!);
     switch (data) {
       case "Successfully" || "Successfully!":
-        return translation(locator<NavigationService>().navigatorKey.currentContext!).success;
+        return nagivator.success;
       case "Create Failed":
-        return translation(locator<NavigationService>().navigatorKey.currentContext!).fail;
+        return nagivator.fail;
       case "duplicate":
-        return translation(locator<NavigationService>().navigatorKey.currentContext!).existsData;
+        return nagivator.existsData;
       case "You can not merge the child type ticket":
-        return translation(locator<NavigationService>().navigatorKey.currentContext!).failMergeChildTypeTicket;
+        return nagivator.failMergeChildTypeTicket;
       case "Failed":
-        return translation(locator<NavigationService>().navigatorKey.currentContext!).fail;
+        return nagivator.fail;
       case "Phone number can\'t contain characters! ":
-        return translation(locator<NavigationService>().navigatorKey.currentContext!).alertContainCharacter;
+        return nagivator.alertContainCharacter;
       case "Page not found":
-        return translation(locator<NavigationService>().navigatorKey.currentContext!).errorMergeChild;
+        return nagivator.errorMergeChild;
       case "Data already exists!":
-        return translation(locator<NavigationService>().navigatorKey.currentContext!).existsData;
+        return nagivator.existsData;
       case "This phone already exists, Please try again! ":
-        return translation(locator<NavigationService>().navigatorKey.currentContext!).existsPhone;
+        return nagivator.existsPhone;
     }
     return 'nulls';
   }
 
   static String titlePriority(String title) {
+    var nagivator = translation(locator<NavigationService>().navigatorKey.currentContext!);
     switch (title) {
       case 'Urgent':
-        return translation(locator<NavigationService>().navigatorKey.currentContext!).urgent;
+        return nagivator.urgent;
       case 'High':
-        return translation(locator<NavigationService>().navigatorKey.currentContext!).high;
+        return nagivator.high;
       case 'Normal':
-        return translation(locator<NavigationService>().navigatorKey.currentContext!).normal;
+        return nagivator.normal;
       case 'Low':
-        return translation(locator<NavigationService>().navigatorKey.currentContext!).low;
+        return nagivator.low;
       default:
         return "-";
     }
@@ -116,8 +118,8 @@ class FunctionCommon {
         width: 25.0,
       );
     }
-    return SvgPicture.asset(
-      'assets/icon/nulldata.svg',
+    return Image.asset(
+      'assets/icon/unknow-file.png',
       height: 30.0,
       width: 30.0,
     );
@@ -141,20 +143,17 @@ class FunctionCommon {
             // width: 45.0,
             padding: const EdgeInsets.only(left: 5.0),
             child: Container(
-              decoration: BoxDecoration(border: Border.all(width: 0.5), borderRadius: const BorderRadius.all(Radius.circular(4.0))),
+              decoration:
+                  BoxDecoration(border: Border.all(width: 0.5), borderRadius: const BorderRadius.all(Radius.circular(4.0))),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2.0, vertical: 1.0),
                 child: Row(children: [
-                  SvgPicture.asset(
-                    'assets/icon/share-icon.svg',
-                    height: 10.0,
-                    width: 10.0,
-                  ),
+                  SvgPicture.asset('assets/icon/share-icon.svg', height: 10.0, width: 10.0),
                   Padding(
                     padding: const EdgeInsets.only(left: 2.0),
                     child: Text(
                       buildItemChaCon(type).toUpperCase(),
-                      style: const TextStyle(fontSize: 10.0, fontWeight: FontWeight.bold, color: Colors.black),
+                      style: const TextStyle(fontSize: 8.0, color: Colors.black),
                     ),
                   )
                 ]),

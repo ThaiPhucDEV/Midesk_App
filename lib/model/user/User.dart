@@ -47,6 +47,11 @@ class User {
   final dynamic permissionUser;
   final List<Department> departments;
 
+  @override
+  String toString() {
+    return 'User{access_token: $access_token, token_type: $token_type, expires_in: $expires_in, data_user: $data_user, roles: $roles, permissionUser: $permissionUser, departments: $departments}';
+  }
+
   User({
     required this.departments,
     required this.roles,
@@ -71,18 +76,11 @@ class User {
       access_token: jsonData['access_token'],
       token_type: jsonData['token_type'],
       expires_in: jsonData['expires_in'],
-      data_user: jsonData['data_user'] != null
-          ? DataUser.fromRawJson(jsonData['data_user'])
-          : const DataUser.empty(),
+      data_user: jsonData['data_user'] != null ? DataUser.fromRawJson(jsonData['data_user']) : const DataUser.empty(),
       permissionUser: jsonData['permissions'] ?? [],
-      roles: jsonData['roles'] != null
-          ? Roles.fromJson(jsonData['roles'])
-          : Roles.empty(),
-      departments: jsonData['department'] != null
-          ? (jsonData['department'] as List)
-              .map((e) => Department.fromJson(e))
-              .toList()
-          : [],
+      roles: jsonData['roles'] != null ? Roles.fromJson(jsonData['roles']) : Roles.empty(),
+      departments:
+          jsonData['department'] != null ? (jsonData['department'] as List).map((e) => Department.fromJson(e)).toList() : [],
     );
   }
   Map<String, dynamic> toJson() {
@@ -95,11 +93,6 @@ class User {
       "roles": roles,
       "department": departments
     };
-  }
-
-  @override
-  String toString() {
-    return 'User(access_token: $access_token, token_type: $token_type, expires_in: $expires_in, data_user: $data_user, roles: $roles, permissionUser: $permissionUser, departments: $departments )';
   }
 }
 
@@ -114,8 +107,10 @@ class DataUser {
   final String extension;
   final int contactId;
   final int groupId;
+  final String amiDomain;
   const DataUser.empty(
       {this.agent_id = 0,
+      this.amiDomain = "",
       this.avatar = "",
       this.groupId = -1,
       this.contactId = -1,
@@ -131,6 +126,7 @@ class DataUser {
       required this.email,
       required this.groupId,
       required this.contactId,
+      required this.amiDomain,
       required this.firstname,
       required this.lastname,
       required this.fullname,
@@ -141,6 +137,7 @@ class DataUser {
     return DataUser(
         agent_id: jsonData['agent_id'] ?? 0,
         avatar: jsonData['avatar'] ?? "",
+        amiDomain: jsonData['ami_domain'] ?? "",
         email: jsonData['email'] ?? "",
         groupId: jsonData['groupid'] ?? -1,
         contactId: jsonData['contact_id'] ?? -1,
@@ -161,21 +158,21 @@ class DataUser {
       "contact_id": contactId,
       "fullname": fullname,
       "level": level,
+      "ami_domain": amiDomain,
       "extension": extension
     };
   }
 
   @override
   String toString() {
-    return 'DataUser(agent_id: $agent_id, email: $email, firstname: $firstname, lastname: $lastname, fullname: $fullname, level: $level, extension: $extension,avata:$avatar)';
+    return 'DataUser(amiDomain: $amiDomain,agent_id: $agent_id, email: $email, firstname: $firstname, lastname: $lastname, fullname: $fullname, level: $level, extension: $extension,avata:$avatar)';
   }
 }
 
 class PermissionnUser {
   List<dynamic> dashboard;
   List<dynamic> monitorChat;
-  PermissionnUser.empty(
-      {this.dashboard = const [], this.monitorChat = const []});
+  PermissionnUser.empty({this.dashboard = const [], this.monitorChat = const []});
   PermissionnUser({
     required this.dashboard,
     required this.monitorChat,
@@ -193,8 +190,7 @@ class PermissionnUser {
 
   factory PermissionnUser.fromJson(Map<String, dynamic> json) {
     return PermissionnUser(
-        dashboard: json['dashboard'].cast<String>() ?? "",
-        monitorChat: json['monitor_chat'].cast<String>() ?? "");
+        dashboard: json['dashboard'].cast<String>() ?? "", monitorChat: json['monitor_chat'].cast<String>() ?? "");
   }
 
   Map<String, dynamic> toJson() {
@@ -202,8 +198,7 @@ class PermissionnUser {
   }
 
   @override
-  String toString() =>
-      'Permissions(dashboardCskh: $dashboard, monitorChat: $monitorChat)';
+  String toString() => 'Permissions(dashboardCskh: $dashboard, monitorChat: $monitorChat)';
 }
 
 class Roles {
@@ -213,8 +208,7 @@ class Roles {
     required this.nameRoles,
     required this.types,
   });
-  const Roles.empty(
-      {this.nameRoles = const NameRole.empty(), this.types = const []});
+  const Roles.empty({this.nameRoles = const NameRole.empty(), this.types = const []});
 
   Roles copyWith({
     NameRole? nameRoles,
@@ -235,9 +229,7 @@ class Roles {
 
   factory Roles.fromJson(Map<String, dynamic> map) {
     return Roles(
-      nameRoles: map['name'] == null
-          ? NameRole.empty()
-          : NameRole.fromJson(map['name']),
+      nameRoles: map['name'] == null ? NameRole.empty() : NameRole.fromJson(map['name']),
       types: List<dynamic>.from(map['type'] ?? []),
     );
   }

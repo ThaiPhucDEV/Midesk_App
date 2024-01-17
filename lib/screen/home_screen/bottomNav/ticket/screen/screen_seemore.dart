@@ -100,9 +100,11 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
         content: SizedBox(
           width: 200,
           height: 200,
-          child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [const CircularProgressIndicator(), const SizedBox(height: 10.0), Text(text, style: const TextStyle(color: Colors.white))]),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            const CircularProgressIndicator(),
+            const SizedBox(height: 10.0),
+            Text(text, style: const TextStyle(color: Colors.white))
+          ]),
         ),
       )
     ]);
@@ -111,9 +113,9 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   buildBody(BuildContext context) {
     SizeExtension().init(context);
     return BlocConsumer<TicketDetailCubit, TicketDetailState>(listenWhen: (previous, current) {
-      return current.ticketstatus == StatusDetail.exitsTagLabel;
+      return current.ticketStatus == StatusDetail.exitsTagLabel;
     }, listener: (context, state) {
-      if (state.ticketstatus == StatusDetail.exitsTagLabel) {
+      if (state.ticketStatus == StatusDetail.exitsTagLabel) {
         timer.run(() {
           showDialog(
               context: context,
@@ -141,10 +143,10 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
         }, milisecon: 50);
       }
     }, builder: (context, state) {
-      if (state.ticketstatus == StatusDetail.loading) {
+      if (state.ticketStatus == StatusDetail.loading) {
         return LoadingShimmer.loadingShimmer(type: TypeLoading.seemoreTicket);
       }
-      if (state.ticketstatus == StatusDetail.failure) {
+      if (state.ticketStatus == StatusDetail.failure) {
         return Center(
           child: Text(
             state.mess,
@@ -155,15 +157,15 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
       // if (state.ticketstatus == StatusDetail.success) {
       //   return buidSuccess(state, context);
       // }
-      if (state.ticketstatus == StatusDetail.success) {
+      if (state.ticketStatus == StatusDetail.success) {
         return buidSuccess(state, context);
       }
 
       return Stack(
         children: [
           buidSuccess(state, context),
-          if (state.ticketstatus == StatusDetail.loadingImage) loadingWidget(title: translation(context).loading),
-          if (state.ticketstatus == StatusDetail.loadingData)
+          if (state.ticketStatus == StatusDetail.loadingImage) loadingWidget(title: translation(context).loading),
+          if (state.ticketStatus == StatusDetail.loadingData)
             Scaffold(
               backgroundColor: Color.fromARGB(179, 17, 16, 16),
               body: Center(
@@ -331,7 +333,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
             if (state.ticket.ticketLink.getListTicketLink.isNotEmpty)
               Container(
                 padding: EdgeInsets.only(top: 10.0),
-                height: MediaQuery.of(context).size.width * 0.8,
+                height: MediaQuery.of(context).size.height * 0.6,
                 width: MediaQuery.of(context).size.width - 20,
                 child: Scrollbar(
                   controller: scrollBar,
@@ -353,7 +355,8 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                                 margin: const EdgeInsets.symmetric(vertical: 5.0),
                                 padding: const EdgeInsets.all(10.0),
                                 decoration: BoxDecoration(
-                                    border: Border.all(width: 0.5, color: Colors.grey), borderRadius: const BorderRadius.all(Radius.circular(8.0))),
+                                    border: Border.all(width: 0.5, color: Colors.grey),
+                                    borderRadius: const BorderRadius.all(Radius.circular(8.0))),
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,

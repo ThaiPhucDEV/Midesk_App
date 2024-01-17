@@ -60,41 +60,31 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
               SizedBox(),
               Text(translation(context).suggest,
                   style: TextStyleCustom.dynamicLightTextStyle(
-                      fontStyle: FontStyle.italic,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w400))
+                      fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w400))
             ]),
           Expanded(
               child: ListView.builder(
                   itemCount: menuItems.length,
                   itemBuilder: (BuildContext context, int index) {
                     var item = menuItems[index];
-                    bool next_arrow =
-                        menuItems[index].children.isNotEmpty ? false : true;
+                    bool next_arrow = menuItems[index].children.isNotEmpty ? false : true;
                     return GestureDetector(
                         onTap: () {
                           var item = menuItems[index];
                           if (item.children.isNotEmpty) {
                             bloc is TicketNewCubit || bloc is CloseChatCubit
-                                ? bloc.onTapCategoryCubit(
-                                    item.name, item.id.toString())
+                                ? bloc.onTapCategoryCubit(item.name, item.id.toString())
                                 : bloc.selectCategory(item.name);
 
                             updateMenu(item.children);
                           } else {
-                            if (widget.state is TicketNewState ||
-                                widget.state is CloseChatState) {
+                            if (widget.state is TicketNewState || widget.state is CloseChatState) {
                               listCategorySelected.add(item.name);
-                              bloc.onTapCategoryCubit(
-                                  item.name, item.id.toString());
+                              bloc.onTapCategoryCubit(item.name, item.id.toString());
                               bloc
-                                  .changeCategory(
-                                      data: item.name,
-                                      idcate: item.id.toString())
-                                  .whenComplete(
-                                      () => Navigator.of(context).pop());
-                              bloc.onTapCategoryCubit(
-                                  item.name, item.id.toString());
+                                  .changeCategory(data: item.name, idcate: item.id.toString())
+                                  .whenComplete(() => Navigator.of(context).pop());
+                              bloc.onTapCategoryCubit(item.name, item.id.toString());
                             } else {
                               bloc.isSend(valueNew: true);
                               bloc.changeIdCategory(item.id);
@@ -107,23 +97,15 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                         child: Container(
                             margin: const EdgeInsets.symmetric(vertical: 4.0),
                             color: Colors.white,
-                            child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Container(
-                                    width: SizeExtension.maxWidth * 0.7,
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 8.0),
-                                    child: Text(item.name),
-                                  ),
-                                  IconButton(
-                                      onPressed: () {},
-                                      icon: next_arrow
-                                          ? const SizedBox()
-                                          : const Icon(Icons.arrow_right,
-                                              size: 25.0))
-                                ])));
+                            child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                                child: Text(item.name),
+                              ),
+                              IconButton(
+                                  onPressed: () {},
+                                  icon: next_arrow ? const SizedBox() : const Icon(Icons.arrow_right, size: 25.0))
+                            ])));
                   }))
         ]));
   }
@@ -177,9 +159,7 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                     padding: const EdgeInsets.all(10.0),
                     child: Padding(
                         padding: EdgeInsets.fromLTRB(0, 10, 0, 0),
-                        child: Text(translation(context).category,
-                            style: TextStyleCustom.dynamicBoldTextStyle(
-                                fontSize: 20.0)))),
+                        child: Text(translation(context).category, style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 20.0)))),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20.0),
                   child: TextFormField(
@@ -213,16 +193,12 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                     child: Text(
                       translation(context).textSearchFailNameContact,
                       style: TextStyleCustom.dynamicLightTextStyle(
-                          fontStyle: FontStyle.italic,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w300),
+                          fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
                     ),
                   ),
                 Expanded(
                   child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 15.0, vertical: 8.0),
-                      child: buildMenu(currentMenuItems)),
+                      padding: const EdgeInsets.symmetric(horizontal: 15.0, vertical: 8.0), child: buildMenu(currentMenuItems)),
                 ),
               ],
             ),
@@ -235,15 +211,13 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
   void hanldeSearch() {
     String query = controller.text.toLowerCase();
     for (var i = 0; i < AdvancedSearch.vietnamese.length; ++i) {
-      query = query.replaceAll(
-          AdvancedSearch.vietnameseRegex[i], AdvancedSearch.vietnamese[i]);
+      query = query.replaceAll(AdvancedSearch.vietnameseRegex[i], AdvancedSearch.vietnamese[i]);
     }
 
     for (var element in currentMenuItems) {
       var data = element.name.toLowerCase();
       for (var i = 0; i < AdvancedSearch.vietnamese.length; ++i) {
-        data = data.replaceAll(
-            AdvancedSearch.vietnameseRegex[i], AdvancedSearch.vietnamese[i]);
+        data = data.replaceAll(AdvancedSearch.vietnameseRegex[i], AdvancedSearch.vietnamese[i]);
       }
 
       if (data.contains(query)) {

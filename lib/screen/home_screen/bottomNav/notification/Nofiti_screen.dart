@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lottie/lottie.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
 import 'package:midesk/components/text_customize.dart';
@@ -59,8 +60,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
   void _scrollListener() {
     if (mounted) {
       print(widget.controllerScroll?.position.extentAfter);
-      if (widget.controllerScroll?.position.pixels ==
-          widget.controllerScroll?.position.maxScrollExtent) {
+      if (widget.controllerScroll?.position.pixels == widget.controllerScroll?.position.maxScrollExtent) {
         cubit.loadMoreNotifications(id: initUser());
       }
     }
@@ -76,14 +76,12 @@ class _NotifiScreenState extends State<NotifiScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
         elevation: 0,
         title: Text(
           translation(context).notification,
-          style: TextStyleCustom.dynamicLightTextStyle(
-              textColor: kWhiteColor,
-              fontSize: 20.0,
-              fontWeight: FontWeight.w500),
+          style: TextStyleCustom.dynamicLightTextStyle(textColor: kWhiteColor, fontSize: 20.0, fontWeight: FontWeight.w500),
         ),
         centerTitle: true,
       ),
@@ -91,14 +89,24 @@ class _NotifiScreenState extends State<NotifiScreen> {
         listener: (context, state) {
           if (state.state == StateNotifiCation.successMarkAsRead) {
             ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                backgroundColor: kThemeApp,
-                width: 200.0,
+                backgroundColor: kThemeApp.withOpacity(0.9),
                 behavior: SnackBarBehavior.floating,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10.0),
                 ),
-                content: Text(translation(context).markSuccess,
-                    textAlign: TextAlign.center)));
+                content: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                        height: 30.0,
+                        width: 30.0,
+                        child: Lottie.asset('assets/lottie/checked.json', animate: true, height: 35.0, width: 35.0)),
+                    const SizedBox(
+                      width: 5.0,
+                    ),
+                    Text(translation(context).markSuccess, textAlign: TextAlign.center),
+                  ],
+                )));
           }
         },
         builder: (context, state) {
@@ -106,32 +114,27 @@ class _NotifiScreenState extends State<NotifiScreen> {
             return Center(
                 child: Text(
               state.message,
-              style: TextStyleCustom.dynamicLightTextStyle(
-                  fontStyle: FontStyle.italic,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w300),
+              style:
+                  TextStyleCustom.dynamicLightTextStyle(fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
             ));
           }
           if (state.state == StateNotifiCation.loading) {
             // return ItemLoading();
-            return LoadingShimmer.loadingShimmer(
-                type: TypeLoading.notification);
+            return LoadingShimmer.loadingShimmer(type: TypeLoading.notification);
           }
           if (state.state == StateNotifiCation.success) {
             return Column(children: [
               Container(
                   height: 40,
                   decoration: const BoxDecoration(color: kF3F3F3),
-                  child:
-                      Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                  child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                     TextButton(
                         onPressed: () async {
                           await cubit.maskReadAllCubit(id: id);
                         },
                         child: Text(
                           translation(context).markAllRead,
-                          style: TextStyleCustom.dynamicBoldTextStyle(
-                              textColor: k03A9F4, fontSize: 14.0),
+                          style: TextStyleCustom.dynamicBoldTextStyle(textColor: k03A9F4, fontSize: 14.0),
                         )),
                     const SizedBox(width: 20.0)
                   ])),
@@ -175,8 +178,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
                                 alignment: Alignment.center,
                                 child: const Text(
                                   'No more notification to load!',
-                                  style: TextStyle(
-                                      fontSize: 14.0, color: Colors.black54),
+                                  style: TextStyle(fontSize: 14.0, color: Colors.black54),
                                 ));
                           }
                         }
@@ -192,18 +194,14 @@ class _NotifiScreenState extends State<NotifiScreen> {
                                 cubit.maskReadCubit(id: data, idNoti: id['id']);
 
                                 // ignore: use_build_context_synchronously
-                                Navigator.pushNamed(
-                                        context, RoutePaths.screen_ticketDetail,
-                                        arguments: ArgDetailTicket(
-                                            id: id['ticket_id']))
+                                Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
+                                        arguments: ArgDetailTicket(id: id['ticket_id']))
                                     .then((value) {
                                   cubit.fetchNotifications(id: data);
                                 });
                               },
                               name: state.notifications[index]['id'].toString(),
-                              description: state.notifications[index]
-                                      ['content'] ??
-                                  "Unknown"),
+                              description: state.notifications[index]['content'] ?? "Unknown"),
                         );
                       },
                       itemCount: state.notifications.length + 1),

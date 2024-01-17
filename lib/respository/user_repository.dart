@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../network/rest_api.dart';
 import '../service/service_location.dart';
+import '../service/socket/socket_service_viewticket.dart';
 import '../utils/app_env.dart';
 
 class UserRepository {
@@ -36,7 +37,7 @@ class UserRepository {
 
   Future<String> login(String username, String password) async {
     String mainUrl = "";
-    String inPut = PreferenceUtils.getString("customDomain") ?? "";
+    String inPut = PreferenceUtils.getString('customDomain') ?? "";
     if (inPut != "") {
       mainUrl = inPut;
     } else {
@@ -46,13 +47,15 @@ class UserRepository {
     locator<DioHttpProvider>().setBaseUrl(mainUrl);
     PreferenceUtils.setString("customDomain", mainUrl);
     print('loginUrl $loginUrl $username $password');
-    Response response = await _dio
-        .post(loginUrl, data: {"email": username, "password": password});
+    Response response = await _dio.post(loginUrl, data: {"email": username, "password": password});
 
     Map<String, dynamic> jsonInput = jsonDecode(response.toString());
     String user = jsonEncode(User.fromJson(jsonInput['data']));
     await PreferenceUtils.remove("profile");
     await PreferenceUtils.setString("profile", user);
+    var aa = User.fromJson(jsonInput['data']);
+    await PreferenceUtils.setString('socketTicket', user);
+    SocketTicket().setBaseUrl(aa.data_user.amiDomain);
     // print('------USER-------');
     // print(user.toString());
     return jsonInput['data']['access_token'];

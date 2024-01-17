@@ -9,7 +9,12 @@ class Priority {
   Priority({this.id = -1, this.name = '', this.nameEn = '', this.color = '', this.sort = -1});
 
   factory Priority.fromJson(Map<String, dynamic> json) {
-    return Priority(id: json['id'] ?? -1, name: json['name'] ?? "", nameEn: json['name_en'] ?? "", color: json['color'] ?? "", sort: json['sort'] ?? -1);
+    return Priority(
+        id: json['id'] ?? -1,
+        name: json['name'] ?? "",
+        nameEn: json['name_en'] ?? "",
+        color: json['color'] ?? "",
+        sort: json['sort'] ?? -1);
   }
 }
 
@@ -19,7 +24,7 @@ class Macros {
   final Category category;
   final String answer;
   final Assignee assignee;
-  final Action action;
+  final ActionMacro action;
   final String status;
   final int public;
   Macros(
@@ -31,7 +36,7 @@ class Macros {
       this.public = -1,
       this.assignee = const Assignee.empty(),
       // this.tag = const Tag.empty(),
-      this.action = const Action.empty()});
+      this.action = const ActionMacro.empty()});
 
   const Macros.empty(
       {this.title = '',
@@ -41,7 +46,7 @@ class Macros {
       this.answer = '',
       this.public = -1,
       this.assignee = const Assignee.empty(),
-      this.action = const Action.empty()});
+      this.action = const ActionMacro.empty()});
   factory Macros.fromJson(Map<String, dynamic> json) {
     return Macros(
       title: json['title'] ?? "",
@@ -51,7 +56,8 @@ class Macros {
       category: json['category'] is List ? const Category.empty() : Category.fromJson(json['category']),
       answer: json['answer'] ?? "",
       assignee: json['agent'] is! List ? Assignee.fromJson(json['agent']) : Assignee.empty(),
-      action: (json['action'] is List || json['action'] == null) ? const Action.empty() : Action.fromJson(json['action']),
+      action:
+          (json['action'] is List || json['action'] == null) ? const ActionMacro.empty() : ActionMacro.fromJson(json['action']),
     );
   }
 
@@ -63,7 +69,7 @@ class Macros {
     String? answer,
     String? status,
     Assignee? assignee,
-    Action? action,
+    ActionMacro? action,
   }) {
     return Macros(
       title: title ?? this.title,
@@ -151,22 +157,22 @@ class Assignee {
 //   }
 // }
 
-class Action {
+class ActionMacro {
   final String type;
   final String value;
 
-  Action({this.type = '', this.value = ''});
-  const Action.empty({this.type = '', this.value = ''});
+  ActionMacro({this.type = '', this.value = ''});
+  const ActionMacro.empty({this.type = '', this.value = ''});
 
-  factory Action.fromJson(Map<String, dynamic> json) {
-    return Action(type: json['type'] ?? "", value: json['title'] ?? "");
+  factory ActionMacro.fromJson(Map<String, dynamic> json) {
+    return ActionMacro(type: json['type'] ?? "", value: json['title'] ?? "");
   }
 
-  Action copyWith({
+  ActionMacro copyWith({
     String? type,
     String? value,
   }) {
-    return Action(
+    return ActionMacro(
       type: type ?? this.type,
       value: value ?? this.value,
     );
