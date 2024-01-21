@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -77,6 +78,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   late TicketDetailCubit _cubit;
 
   TextEditingController txtWriteReplyController = TextEditingController();
+  TextEditingController txtWriteReplyExpandController = TextEditingController();
   TextEditingController textSearchAssigneeController = TextEditingController();
   TextEditingController editRequesterController = TextEditingController();
   TextEditingController txtSearchCategory = TextEditingController();
@@ -84,6 +86,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   List<dynamic>? dataImages;
   final auth = Authorize();
   FocusNode focusNode = FocusNode();
+  int? line;
   List<XFile>? imageFileList = [];
   final ImagePicker imagePicker = ImagePicker();
   Object? selectedRadioStatus;
@@ -138,8 +141,14 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     //_cubit.fetchTicket(id: "7558");
     _cubit.changeStateIsShowOption(false);
     focusNode.addListener(() {
+      debugPrint("Focus: ${focusNode.hasFocus.toString()}");
       if (!focusNode.hasFocus) {
         _cubit.changeStateIsShowOption(false);
+      } else {
+        setState(() {
+          line = 4;
+          print('maxcline $line');
+        });
       }
     });
     _cubit.initSocketTicket(widget.id);
@@ -352,7 +361,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         child: Column(children: [
                                           Container(
                                               width: MediaQuery.of(context).size.width,
-                                              padding: const EdgeInsets.only(left: 3),
+                                              padding: const EdgeInsets.only(left: 3, right: 15.0),
                                               child: Form(
                                                   key: _formKey,
                                                   child: TextFormField(
@@ -575,8 +584,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                             )
                                                           ],
                                                         ),
-                                                        GestureDetector(
-                                                          onTap: (checkDelete)
+                                                        IconButton(
+                                                          icon: Icon(
+                                                            Icons.edit,
+                                                            color: k9E9E9E,
+                                                            size: 15,
+                                                          ),
+                                                          onPressed: (checkDelete)
                                                               ? () async {
                                                                   if (checkPerEdit()) {
                                                                     editRequesterController.clear();
@@ -589,7 +603,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                   }
                                                                 }
                                                               : null,
-                                                          child: const Icon(Icons.edit, color: k9E9E9E, size: 15),
                                                         )
                                                       ],
                                                     ),
@@ -647,7 +660,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                   overflow: TextOverflow.ellipsis,
                                                                   maxLines: 2)),
                                                           const SizedBox(width: 5),
-                                                          const Icon(Icons.edit, color: k9E9E9E, size: 15)
+                                                          Container(
+                                                              width: 45,
+                                                              height: 40,
+                                                              child: const Icon(Icons.edit, color: k9E9E9E, size: 15))
                                                         ])),
                                                     const SizedBox(height: 22),
                                                     Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
@@ -741,7 +757,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                               }
                                                                             }
                                                                           : null,
-                                                                      child: Container(
+                                                                      child: SizedBox(
                                                                           height: 32,
                                                                           child: InputChip(
                                                                               deleteIconColor: kWhiteColor,
@@ -780,7 +796,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                           }))
                                                             ])
                                                           ]),
-                                                          InkResponse(
+                                                          InkWell(
                                                               child: Padding(
                                                                 padding: const EdgeInsets.all(4.0),
                                                                 child: Text(translation(context).seemore,
@@ -2006,7 +2022,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               ),
                               onPressed: () async {
                                 Navigator.pop(context);
-                                await _cubit.restoreTicket(state.ticket.id);
+                                await _cubit.restoreTicket(state.ticket.id).then((value) {
+                                  _cubit.onRestoreTicket();
+                                });
                               },
                             ),
                             ElevatedButton(
@@ -2334,10 +2352,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   @override
   void dispose() {
     focusNode.removeListener(() {});
-    // _cubit.removeSocket();
     _cubit.removeSocket();
     _cubit.dispose();
-
     super.dispose();
   }
 
@@ -2367,6 +2383,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   }
 
   String? isSelected;
+
   buildBottom() {
     return BlocBuilder<TicketDetailCubit, TicketDetailState>(
       builder: (context, state) {
@@ -2382,7 +2399,92 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 15),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                              offsetPopup(state.classify, context, state),
+                              Row(mainAxisSize: MainAxisSize.min, children: [
+                                offsetPopup(state.classify, context, state),
+                                // Container(
+                                //     width: 30.0,
+                                //     height: 30.0,
+                                //     padding: const EdgeInsets.only(left: 6.0, bottom: 3.0),
+                                //     child: InkResponse(
+                                //         onTap: () {
+                                //           showDialog(
+                                //             context: context,
+                                //             builder: (context) {
+                                //               txtWriteReplyExpandController.text = txtWriteReplyController.text;
+                                //               return Dialog(
+                                //                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
+                                //                   child: ConstrainedBox(
+                                //                       constraints: BoxConstraints(
+                                //                         maxWidth: 300.w,
+                                //                         maxHeight: 420.h,
+                                //                       ),
+                                //                       child: SingleChildScrollView(
+                                //                           child: Container(
+                                //                               padding: const EdgeInsets.all(8.0),
+                                //                               child: Column(
+                                //                                   mainAxisSize: MainAxisSize.min,
+                                //                                   crossAxisAlignment: CrossAxisAlignment.start,
+                                //                                   children: [
+                                //                                     const SizedBox(height: 5.0),
+                                //                                     const Text('\t\t\Write a reply',
+                                //                                         style:
+                                //                                             TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                                //                                     Container(
+                                //                                         padding: const EdgeInsets.symmetric(
+                                //                                             horizontal: 12, vertical: 12.0),
+                                //                                         child: TextFormField(
+                                //                                             keyboardType: TextInputType.multiline,
+                                //                                             maxLines: 10,
+                                //                                             textAlignVertical: const TextAlignVertical(y: -1),
+                                //                                             controller: txtWriteReplyExpandController,
+                                //                                             decoration: InputDecoration(
+                                //                                                 hintText: 'Write a reply...',
+                                //                                                 border: OutlineInputBorder(
+                                //                                                     borderRadius: BorderRadius.circular(8),
+                                //                                                     borderSide: BorderSide(width: 1.0))))),
+                                //                                     Align(
+                                //                                         alignment: Alignment.centerRight,
+                                //                                         child: Row(
+                                //                                           mainAxisSize: MainAxisSize.min,
+                                //                                           children: [
+                                //                                             TextButton(
+                                //                                               child: Text(translation(context).cancel)
+                                //                                               // icon: SvgPicture.asset(
+                                //                                               //   AppString.sendIcon,
+                                //                                               //   height: 22.0,
+                                //                                               //   width: 22.0,
+                                //                                               // )
+                                //                                               ,
+                                //                                               onPressed: () {
+                                //                                                 Navigator.pop(context);
+                                //                                                 _cubit.isSend(valueNew: false);
+                                //                                                 txtWriteReplyExpandController.text = '';
+                                //                                               },
+                                //                                             ),
+                                //                                             TextButton(
+                                //                                                 child: Text('OK'),
+                                //                                                 onPressed: () {
+                                //                                                   if (txtWriteReplyExpandController
+                                //                                                       .text.isEmpty) {
+                                //                                                     _cubit.isSend(valueNew: false);
+                                //                                                   } else {
+                                //                                                     _cubit.isSend(valueNew: true);
+                                //                                                   }
+                                //                                                   Navigator.of(context).pop();
+                                //                                                 }),
+                                //                                           ],
+                                //                                         ))
+                                //                                   ])))));
+                                //             },
+                                //           ).whenComplete(() {
+                                //             txtWriteReplyController.text = txtWriteReplyExpandController.text;
+                                //           });
+                                //         },
+                                //         child: const RotationTransition(
+                                //           turns: AlwaysStoppedAnimation(0 / 360),
+                                //           child: Icon(FontAwesomeIcons.upRightAndDownLeftFromCenter, size: 15, color: kBlueColor),
+                                //         ))),
+                              ]),
                               if (authPermission.IsAdd('macro'))
                                 Row(mainAxisSize: MainAxisSize.min, children: [
                                   DropdownButtonHideUnderline(
@@ -2455,6 +2557,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         onTap: checkDelete
                                             ? () {
                                                 _cubit.changeStateIsShowOption(true);
+                                                if (focusNode.hasFocus == true) {}
                                               }
                                             : null,
                                         onChanged: (text) {
@@ -2467,8 +2570,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                           }
                                         },
                                         controller: txtWriteReplyController,
-                                        maxLines: 3,
                                         minLines: 1,
+                                        maxLines: line,
                                         decoration: InputDecoration(
                                           contentPadding: const EdgeInsets.symmetric(horizontal: 10),
                                           focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.grey[350]!)),
@@ -2618,9 +2721,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                       child: HeroMode(
                                                           enabled: false,
                                                           child: Hero(
-                                                              child:
-                                                                  Image.file(File(state.images[index].path), fit: BoxFit.contain),
-                                                              tag: 'photo')))
+                                                              tag: 'photo',
+                                                              child: Image.file(File(state.images[index].path),
+                                                                  fit: BoxFit.contain))))
                                                 ])));
                                           }));
                                         },

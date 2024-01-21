@@ -46,9 +46,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   static bool isRegistered = false;
 
   Timer? _debounce;
+
   TicketDetailCubit(this.ticketRepo, this.seemoreRepo, this.socketTicket, this.socketChat) : super(TicketDetailState());
   int idTickett = 0;
-  _onSearchChanged(String query) {}
 
   initSocketChat() {
     socketChat.connect();
@@ -75,6 +75,12 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         }
       },
     );
+  }
+
+  onRestoreTicket() {
+    String idUser = locator.get<UserLocator>().getId().toString();
+    String groupid = locator.get<UserLocator>().getGroupId().toString();
+    socketChat.onSendRestore(idUser, state.ticket.id.toString(), groupid);
   }
 
   getSIP(String value) async {
@@ -193,7 +199,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     });
   }
 
-  removeSocket() {
+  void removeSocket() {
     socketTicket.hanldeViewRemove({
       "user_id": locator.get<UserLocator>().getUser().data_user.agent_id.toString(),
       "fullname": locator.get<UserLocator>().getUser().data_user.fullname.toString(),
@@ -208,7 +214,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   Future fetchDepartmentsCubit() async {
-    // emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
+    emit(state.copyWith(ticketStatus: StatusDetail.loadedMacro));
     var data = await ticketRepo.fetchDepartmentsRepo();
     emit(state.copyWith(ticketStatus: StatusDetail.success, departments: data));
   }

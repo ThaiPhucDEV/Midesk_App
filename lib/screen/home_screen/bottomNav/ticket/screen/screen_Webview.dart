@@ -1,10 +1,6 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:midesk/accessories/size/size.dart';
-import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-
 import '../../../../../lang/l10n/language_constant.dart';
 
 class ScreenWebView extends StatefulWidget {

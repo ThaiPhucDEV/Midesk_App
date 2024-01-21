@@ -17,7 +17,7 @@ class ChatsPageState extends Equatable {
   int page;
   bool canLoadmore;
   bool loadChatCheckTime;
-  List<XFile> imageList;
+  List<File> imageList;
   bool isSended;
   bool idTicket;
   bool newMess;
@@ -51,7 +51,7 @@ class ChatsPageState extends Equatable {
       {List<ChatDataChild>? chatData,
       List<BaseMessenger>? newListen,
       bool? typing,
-      List<XFile>? imageList,
+      List<File>? imageList,
       bool? canLoadmore,
       bool? newMess,
       bool? isVisible,

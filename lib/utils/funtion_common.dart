@@ -94,6 +94,7 @@ class FunctionCommon {
 //icon file
   dynamic iconFile(var files, String link) {
     Widget type;
+    files;
     if (files == 'pdf') {
       return type = SvgPicture.asset(
         'assets/icon/pdf-icon.svg',

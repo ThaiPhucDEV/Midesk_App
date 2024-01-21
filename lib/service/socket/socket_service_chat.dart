@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:core';
 import 'dart:developer';
+import 'dart:io';
+import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/constants.dart';
@@ -86,6 +88,20 @@ class SocketChat {
     });
   }
 
+  onReStoreTicket(Function(Map<String, dynamic>) onData) {
+    _socket.on("RESTORE_TICKET", (data) {
+      onData(data);
+      print('RESTORE_TICKET ' + data.toString());
+    });
+  }
+
+  onFollowTicket(Function(Map<String, dynamic>) onData) {
+    _socket.on("FOLLOW_TICKET", (data) {
+      onData(data);
+      print('RESTORE_TICKET ' + data.toString());
+    });
+  }
+
   insertTicket(Function(Map<String, dynamic> data) onData) {
     _socket.on("NEW_INSERT_TICKET", (data) {
       onData(data);
@@ -105,6 +121,23 @@ class SocketChat {
       print('send sendInsertTicket success $formData ');
     } catch (e) {
       print("failed sendInsertTicket $e");
+    }
+  }
+
+  void onSendRestore(String id, String idTicket, String groupid) {
+    //{is_restore_creby: "1047", ticketid: ["5814"], groupid: "2", room: "room_2"}
+    try {
+      var formData = {
+        'is_restore_creby': id,
+        "ticketid": ["$idTicket"],
+        "groupid": groupid,
+        "room": "room_$groupid"
+      };
+
+      _socket.emit('RESTORE_TICKET', formData);
+      print('send RESTORE_TICKET success $formData ');
+    } catch (e) {
+      print("failed RESTORE_TICKET $e");
     }
   }
 
@@ -193,30 +226,41 @@ class SocketChat {
     }
   }
 
-  void sendMessage(ChatMessage chats, String? message, List<XFile> files) async {
+  String toHex(Uint8List s) {
+    String res = "";
+    for (int i = 0; i < s.length; i++) res += s[i].toRadixString(16).padLeft(2, '0') + " ";
+    return res;
+  }
+
+  void sendMessage(ChatMessage chats, String? message, List<File> files) async {
     try {
+      String? fullName = locator.get<UserLocator>().getUser().data_user.fullname;
+      int userId = locator.get<UserLocator>().getUser().data_user.agent_id;
+      List<String> datas = [];
       List data = [];
       for (var filePath in files) {
         var file = await MultipartFile.fromFile(filePath.path, filename: filePath.path.split('/').last);
         data.add(file);
+        File imageFile = File(filePath.path);
+        Uint8List imageBytes = await imageFile.readAsBytes();
+        String base64String = base64.encode(imageBytes);
+        print('data image $base64String');
+        datas.add(base64String.toString());
       }
+
+      // Tạo một buffer từ base64
       _socket.connect();
-      String? fullname = locator.get<UserLocator>().getUser().data_user.fullname;
       var formData = {
         'channel': chats.channel,
         'group_id': chats.groupid,
         'message': '$message',
         'page_id': chats.id_page,
-        // 'link_images': [
-        //   {
-        //     'type': 'image',
-        //     'urlImage':
-        //         'https://api-dev2021.midesk.vn/storage/WCxpT1yzU68FlVRGXZsoWoIlIqd6X3bkGaYFfCFr.jpg'
-        //   }
-        // ],
+        'link_images': [
+          {'type': 'image', 'urlImage': datas.toList()}
+        ],
         'key_id': chats.id_key,
-        'user_id': locator.get<UserLocator>().getUser().data_user.agent_id,
-        'created_by': fullname
+        'user_id': userId,
+        'created_by': fullName
       };
 
       print("=============== sendMessage =================== + $formData");

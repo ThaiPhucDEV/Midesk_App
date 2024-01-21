@@ -106,7 +106,7 @@ class _SettingScreenState extends State<SettingScreen> {
     PackageInfo.fromPlatform().then((packageInfo) {
       print('[DEVICE INFO] appName: ' + packageInfo.appName);
       print('[DEVICE INFO] packageName: ' + packageInfo.packageName);
-      print('[DEVICE INFO] version: ' + packageInfo.buildNumber);
+      print('[DEVICE INFO] version: ' + packageInfo.version);
       print('[DEVICE INFO] buildNumber: ' + packageInfo.buildNumber);
       setState(() {
         version = packageInfo.version;
