@@ -11,6 +11,7 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/service/service_location.dart';
+import 'package:open_file/open_file.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'package:flutter/cupertino.dart';
@@ -18,6 +19,10 @@ import '../../../../model/chat/ChatMessage.dart';
 import '../../../../model/chat/QuickChat.dart';
 
 import 'package:path/path.dart' as p;
+
+import '../../../../utils/funtion_common.dart';
+import '../../../home_screen/bottomNav/ticket/item_ticket/item_comment.dart';
+import '../../../home_screen/bottomNav/ticket/item_ticket/item_imagemore.dart';
 
 // ignore: must_be_immutable
 class ChatTextInput extends StatefulWidget {
@@ -116,10 +121,10 @@ class _InputMessage extends State<ChatTextInput> {
               return Future.value(false);
             },
             child: Column(children: [
-              _image.isEmpty && _files.isEmpty
-                  ? const SizedBox()
-                  : const Padding(padding: EdgeInsets.only(left: 5.0, bottom: 3.0), child: SizedBox()),
-              _image.isEmpty
+              // state.imageList.isEmpty
+              //     ? const Text('ss')
+              //     : const Padding(padding: EdgeInsets.only(left: 5.0, bottom: 3.0), child: SizedBox()),
+              state.imageList.isEmpty
                   ? const SizedBox()
                   : Container(
                       padding: const EdgeInsets.all(8.0),
@@ -133,57 +138,70 @@ class _InputMessage extends State<ChatTextInput> {
                                 crossAxisCount: 1,
                               ),
                               itemBuilder: (BuildContext contexts, int index) {
+                                //OpenFile.open("/sdcard/example.txt");
+                                var item = state.imageList[index].path;
                                 return HeroMode(
                                     enabled: false,
                                     child: Hero(
                                         tag: 'photo',
                                         child: InkWell(
                                             onTap: () {
-                                              Navigator.push(context, CupertinoPageRoute(builder: (context) {
-                                                return Scaffold(
-                                                    body: SafeArea(
-                                                        child: SingleChildScrollView(
-                                                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                                  IconButton(
-                                                      onPressed: () {
-                                                        Navigator.pop(context);
-                                                      },
-                                                      icon: const Icon(Icons.keyboard_backspace_rounded, color: Colors.black)),
-                                                  HeroMode(
-                                                      enabled: false,
-                                                      child: Hero(
-                                                          tag: 'photo',
-                                                          child:
-                                                              Column(children: [Image.file(File(state.imageList[index].path), fit: BoxFit.contain)])))
-                                                ]))));
-                                              }));
+                                              if (item.split('/').last.contains('png') || item.split('/').last.contains('jpg')) {
+                                                Navigator.push(context, CupertinoPageRoute(builder: (context) {
+                                                  return Scaffold(
+                                                      backgroundColor: Colors.black,
+                                                      appBar: AppBar(
+                                                        title: Text(item.split('/').last),
+                                                      ),
+                                                      body: SafeArea(
+                                                          child: SingleChildScrollView(
+                                                              child: HeroMode(
+                                                                  enabled: false,
+                                                                  child: Hero(
+                                                                      tag: 'photo',
+                                                                      child: Column(children: [
+                                                                        Image.file(File(item), fit: BoxFit.contain)
+                                                                      ]))))));
+                                                }));
+                                              } else {
+                                                OpenFile.open(item);
+                                              }
                                             },
                                             child: Stack(children: [
-                                              Center(
+                                              Container(
+                                                  alignment: Alignment.center,
+                                                  padding: const EdgeInsets.only(right: 5.0),
                                                   child: Column(children: [
-                                                Expanded(
-                                                  flex: 5,
-                                                  child: Image.file(
-                                                    File(state.imageList[index].path),
-                                                    height: 80.0,
-                                                    width: 80.0,
-                                                  ),
-                                                ),
-                                                Expanded(
-                                                    flex: 1,
-                                                    child: ConstrainedBox(
-                                                        constraints: const BoxConstraints(maxWidth: 100),
-                                                        child: Text(
-                                                          File(state.imageList[index].path).toString().split('/').last,
-                                                          style: const TextStyle(fontSize: 9.0),
-                                                        )))
-                                              ])),
+                                                    Expanded(
+                                                      flex: 5,
+                                                      child: item.split('/').last.contains('png') ||
+                                                              item.split('/').last.contains('jpg')
+                                                          ? Container(
+                                                              decoration: BoxDecoration(
+                                                                  borderRadius: const BorderRadius.all(Radius.circular(15.0)),
+                                                                  image: DecorationImage(
+                                                                      fit: BoxFit.cover,
+                                                                      image: FileImage(
+                                                                        File(state.imageList[index].path),
+                                                                      ))),
+                                                            )
+                                                          : FunctionCommon().iconFile(item.split('/').last.split('.').last, ""),
+                                                    ),
+                                                    Expanded(
+                                                        flex: 1,
+                                                        child: ConstrainedBox(
+                                                            constraints: const BoxConstraints(maxWidth: 100),
+                                                            child: Text(
+                                                              File(state.imageList[index].path).toString().split('/').last,
+                                                              style: const TextStyle(fontSize: 9.0),
+                                                            )))
+                                                  ])),
                                               Positioned(
                                                   width: 20.0,
                                                   right: 4.0,
                                                   child: GestureDetector(
                                                       onTap: () {
-                                                        removeImages(contexts, index);
+                                                        cubit.removeImages(index);
                                                       },
                                                       child: const Icon(
                                                         Icons.remove_circle,
@@ -195,7 +213,7 @@ class _InputMessage extends State<ChatTextInput> {
                   padding: const EdgeInsets.symmetric(horizontal: 5),
                   color: Colors.white,
                   child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: <Widget>[
-                    const SizedBox(width: 15.0),
+                    // const SizedBox(width: 15.0),
                     Flexible(
                         child: TextField(
                             onTap: () {
@@ -206,17 +224,17 @@ class _InputMessage extends State<ChatTextInput> {
                             decoration: InputDecoration(
                               hintText: translation(context).sendAMessage,
                               border: InputBorder.none,
-                              // prefixIcon: InkWell(
-                              //   child: Image.asset(
-                              //     'assets/images/attachment_4.png',
-                              //     width: 25.0,
-                              //     height: 25.0,
-                              //     color: kGreyTextColor,
-                              //   ),
-                              //   onTap: () {
-                              //     showModal();
-                              //   },
-                              // ),
+                              prefixIcon: InkWell(
+                                child: Image.asset(
+                                  'assets/images/attachment_4.png',
+                                  width: 25.0,
+                                  height: 25.0,
+                                  color: kGreyTextColor,
+                                ),
+                                onTap: () {
+                                  showModal();
+                                },
+                              ),
 
                               // ignore: prefer_const_constructors
                               // suffixIcon: IconButton(
@@ -312,7 +330,9 @@ class _InputMessage extends State<ChatTextInput> {
             ),
             itemBottomsheet(
                 onData: () {
-                  getImagePicker();
+                  getImagePicker().whenComplete(() {
+                    Navigator.pop(context);
+                  });
                 },
                 title: 'Select Image',
                 url: 'assets/images/gallery_4.png'),
@@ -324,7 +344,9 @@ class _InputMessage extends State<ChatTextInput> {
                 url: 'assets/images/camera_4.png'),
             itemBottomsheet(
                 onData: () {
-                  getFile();
+                  getFile().whenComplete(() {
+                    Navigator.pop(context);
+                  });
                 },
                 title: 'Select File',
                 url: 'assets/images/attachment_4.png'),
@@ -339,18 +361,15 @@ class _InputMessage extends State<ChatTextInput> {
   }
 
   Future getFile() async {
-    FilePickerResult? rs =
-        await FilePicker.platform.pickFiles(allowMultiple: true, type: FileType.custom, allowedExtensions: ['docx', 'pdf', 'xlsx', 'pptx', 'ppt']);
+    FilePickerResult? rs = await FilePicker.platform
+        .pickFiles(allowMultiple: true, type: FileType.custom, allowedExtensions: ['docx', 'pdf', 'xlsx', 'pptx', 'ppt']);
 
     var path = rs.toString();
     final extension = p.extension(path);
-    result = extension.contains('pdf');
-
-    print('extension');
+    print('extension $extension');
     if (rs != null) {
-      List<XFile> files = rs.paths.map((path) => XFile(path!)).toList();
-
-      // _cubit.loadingFile(files);
+      List<File> files = rs.paths.map((path) => File(path!)).toList();
+      cubit.loadingFile(files);
     }
   }
 
@@ -375,17 +394,18 @@ class _InputMessage extends State<ChatTextInput> {
           children: [
             Container(
               padding: const EdgeInsets.all(8.0),
-              decoration: const BoxDecoration(color: Colors.grey, borderRadius: BorderRadius.all(Radius.circular(24.0))),
+              decoration: BoxDecoration(color: kThemeApp.withOpacity(0.7), borderRadius: BorderRadius.all(Radius.circular(24.0))),
               child: Image.asset(
                 url,
                 height: 30.0,
                 width: 30.0,
               ),
             ),
-            const SizedBox(
-              width: 12.0,
-            ),
-            Text(title)
+            const SizedBox(width: 12.0),
+            Text(
+              title,
+              style: TextStyle(fontWeight: FontWeight.bold),
+            )
           ],
         ),
       ),
@@ -508,36 +528,26 @@ class _InputMessage extends State<ChatTextInput> {
     }
   }
 
-  void getImagePicker() async {
-    List<XFile>? dataImage = await ImagePicker.platform.getMultiImage(
-      maxHeight: 800,
-      maxWidth: 800,
-      imageQuality: 70,
-      // source: ImageSource.gallery
-    );
+  Future<void> getImagePicker() async {
+    final ImagePicker _picker = ImagePicker();
+    List<File>? dataImage = [];
+    var images = await _picker.pickMultiImage();
+    // List<File>? dataImage = await ImagePicker.platform.getMultiImage(
+    //   maxHeight: 800,
+    //   maxWidth: 800,
+    //   imageQuality: 70,
+    //   // source: ImageSource.gallery
+    // );
+    images!.forEach((image) {
+      setState(() {
+        dataImage!.add(File(image.path));
+      });
+    });
     if (dataImage == null) {
       print('value patch');
       return;
     }
     cubit.loadingFile(dataImage);
     // ignore: use_build_context_synchronously
-  }
-
-  removeImages(BuildContext context, int index) async {
-    if (_image.isNotEmpty) {
-      _image.removeAt(index);
-      setState(() {
-        _image;
-      });
-    }
-  }
-
-  removeAllImages() async {
-    if (_image.isNotEmpty) {
-      _image.clear();
-      setState(() {
-        _image;
-      });
-    }
   }
 }

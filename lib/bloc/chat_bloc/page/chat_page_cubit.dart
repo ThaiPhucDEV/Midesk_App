@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:developer';
+import 'dart:io';
 
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
@@ -86,10 +87,24 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     emit(state.copyWith(isVisible: data));
   }
 
-  void loadingFile(List<XFile> image) {
+  void loadingFile(List<File> image) {
     var data = state.imageList.toList();
     data.addAll(image);
-    emit(state.copyWith(imageList: data));
+    emit(state.copyWith(imageList: data, status: Status.success));
+  }
+
+  removeImages(int index) async {
+    if (state.imageList.isNotEmpty) {
+      var data = state.imageList.toList();
+      data.removeAt(index);
+      emit(state.copyWith(status: Status.success, imageList: data));
+    }
+  }
+
+  removeAllImages() async {
+    if (state.imageList.isNotEmpty) {
+      state.imageList.clear();
+    }
   }
 
   void sendMessage(ChatMessage chat, String message) {
@@ -127,8 +142,8 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     return await IsarService().getDetailChat(idChat, []).then((value) {
       if (value.isNotEmpty) {
         int inputTimestamp = value.first.datecreate;
-        DateTime inputDateTime =
-            DateTime.fromMillisecondsSinceEpoch(inputTimestamp * 1000, isUtc: true); // Chuyển đổi đầu vào từ `timespand` sang đối tượng `DateTime`
+        DateTime inputDateTime = DateTime.fromMillisecondsSinceEpoch(inputTimestamp * 1000,
+            isUtc: true); // Chuyển đổi đầu vào từ `timespand` sang đối tượng `DateTime`
         DateTime currentTime = DateTime.now().toUtc(); // Lấy thời gian hiện tại
         Duration difference = currentTime.difference(inputDateTime);
         int secondsDifference = difference.inSeconds; // Lấy số giây chênh lệch
@@ -162,7 +177,10 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
           log('ID_CHAT ${newData.data}');
           fetchTicketClose(id: '${newData.data.idChat}');
           emit(state.copyWith(
-              data: newData.data, status: Status.success, chatContact: newData.data.chatContact, chatData: newData.data.chatData.data));
+              data: newData.data,
+              status: Status.success,
+              chatContact: newData.data.chatContact,
+              chatData: newData.data.chatData.data));
         }).onError((String error, stackTrace) {
           print(stackTrace);
           emit(state.copyWith(status: Status.failure, mess: error));
@@ -202,7 +220,8 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
               IsarService().getDetailChat(id, dataChat).then((values) {
                 emit(state.copyWith(status: Status.success, chatData: []));
                 var results = values.map((e) => ChatDataChild(data: [e])).toList();
-                emit(state.copyWith(data: newData.data, status: Status.success, chatContact: newData.data.chatContact, chatData: results));
+                emit(state.copyWith(
+                    data: newData.data, status: Status.success, chatContact: newData.data.chatContact, chatData: results));
 
                 emit(state.copyWith(loadChatCheckTime: false)); //
               });
@@ -228,7 +247,10 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
           log('ID_CHAT ${newData.data}');
           fetchTicketClose(id: '${newData.data.idChat}');
           emit(state.copyWith(
-              data: newData.data, status: Status.success, chatContact: newData.data.chatContact, chatData: newData.data.chatData.data));
+              data: newData.data,
+              status: Status.success,
+              chatContact: newData.data.chatContact,
+              chatData: newData.data.chatData.data));
         }).onError((String error, stackTrace) {
           print(stackTrace);
           emit(state.copyWith(status: Status.failure, mess: error));

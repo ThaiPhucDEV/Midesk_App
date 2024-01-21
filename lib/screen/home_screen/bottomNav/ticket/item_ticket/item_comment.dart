@@ -12,6 +12,7 @@ import 'package:ffmpeg_kit_flutter/ffmpeg_kit.dart';
 import 'package:ffmpeg_kit_flutter/return_code.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
@@ -25,6 +26,7 @@ import 'package:midesk/utils/funtion_common.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 import 'package:zoom_widget/zoom_widget.dart';
 import '../../../../../model/home/ticket/ticket/ticket_model.dart';
 import '../../../../../utils/datemonth_language.dart';
@@ -81,6 +83,7 @@ class _ItemCommentState extends State<ItemComment> {
   String? content6 = "";
   String wavFilePath = "";
 
+  late WebViewController _webViewController;
   @override
   void initState() {
     // TODO: implement initState
@@ -370,25 +373,28 @@ class _ItemCommentState extends State<ItemComment> {
                   child: Builder(builder: (context) {
                     return Platform.isIOS && !widget.audio.contains("null")
                         ? buildContextIOS(widget.audio, widget.tag_content)
-                        : (widget.title.toString().contains('width:1000px')
+                        : (widget.title.toString().contains('<p>')
                             ? SizedBox(
-                                height: 350.0,
+                                height: 300.0.h,
+                                width: MediaQuery.of(context).size.width,
                                 child: Zoom(
-                                  maxZoomWidth: 1500,
-                                  maxZoomHeight: 1500,
-                                  initTotalZoomOut: true,
+                                  maxZoomWidth: 2000,
+                                  maxZoomHeight: 4000,
                                   scrollWeight: 6.0,
+                                  initTotalZoomOut: true,
                                   radiusScrollBars: 12.0,
-                                  centerOnScale: true,
                                   doubleTapZoom: true,
                                   zoomSensibility: 1.0,
-                                  child: HtmlWidget(
-                                      // customStylesBuilder: (element) {},
-                                      widget.title, onTapUrl: (p0) {
-                                    Navigator.push(
-                                        context, CupertinoPageRoute(builder: (context) => ScreenWebView(url: p0, title: p0)));
-                                    return true;
-                                  }),
+                                  child: Material(
+                                    child: WebView(
+                                      initialUrl: '',
+                                      javascriptMode: JavascriptMode.unrestricted,
+                                      onWebViewCreated: (WebViewController webViewController) {
+                                        _webViewController = webViewController;
+                                        _webViewController.loadHtmlString(widget.title);
+                                      },
+                                    ),
+                                  ),
                                 ),
                               )
                             : HtmlWidget(widget.title, onTapUrl: (p0) {
