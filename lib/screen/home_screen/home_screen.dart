@@ -147,9 +147,7 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
                           height:
                               Platform.isIOS ? (SizeExtension.safeBlockVertical! * 8) : (SizeExtension.safeBlockVertical! * 6.8),
                           child: BottomNavigationBar(
-                              selectedFontSize: Platform.isIOS
-                                  ? (SizeExtension.safeBlockHorizontal! * 2.5)
-                                  : (SizeExtension.safeBlockHorizontal! * 2.5),
+                              selectedFontSize: (SizeExtension.safeBlockHorizontal! * 2.5),
                               unselectedFontSize: SizeExtension.safeBlockHorizontal! * 2.5,
                               selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
                               unselectedItemColor: Colors.black,

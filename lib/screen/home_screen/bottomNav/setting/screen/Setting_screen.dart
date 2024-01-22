@@ -120,6 +120,7 @@ class _SettingScreenState extends State<SettingScreen> {
         backgroundColor: color,
         // padding: EdgeInsets.all(4.0),
         behavior: SnackBarBehavior.floating,
+        padding: color == kThemeApp ? EdgeInsets.all(4.0) : EdgeInsets.all(12.0),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
         content: color == kThemeApp
             ? Row(children: [
@@ -131,7 +132,7 @@ class _SettingScreenState extends State<SettingScreen> {
                 ),
                 Flexible(child: Text(data, style: const TextStyle(fontSize: 12.0)))
               ])
-            : Container(alignment: Alignment.center, child: Text(data, style: const TextStyle(fontSize: 12.0)))));
+            : Container(alignment: Alignment.centerLeft, child: Text(data, style: const TextStyle(fontSize: 12.0)))));
   }
 
   void changeLanguages(int index, String selectedCountry) {
@@ -539,14 +540,11 @@ class _SettingScreenState extends State<SettingScreen> {
         const Expanded(child: Text('')),
         Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Column(children: [
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
               Align(
-                alignment: Alignment.topLeft,
-                child: Text(
-                  'MiDesk',
-                  style: TextStyle(fontSize: textHeader, color: Colors.black54, fontWeight: FontWeight.bold),
-                ),
-              ),
+                  alignment: Alignment.topLeft,
+                  child:
+                      Text('MiDesk', style: TextStyle(fontSize: textHeader, color: Colors.black54, fontWeight: FontWeight.bold))),
               Container(
                   padding: const EdgeInsets.only(bottom: 0.0),
                   alignment: Alignment.topLeft,
