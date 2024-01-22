@@ -58,7 +58,6 @@ class _ContactScreenState extends State<ContactScreen> {
 
   void _scrollListener() {
     if (mounted) {
-      print(widget.scrollController?.position.extentAfter);
       if (widget.scrollController?.position.pixels == widget.scrollController?.position.maxScrollExtent) {
         _cubit.loadMoreContacts(_controller.text);
       }
@@ -230,40 +229,38 @@ class _ContactScreenState extends State<ContactScreen> {
             _cubit.fetchContacts(refresh: true);
           },
           child: (state.contacts.isNotEmpty)
-              ? ListView(children: [
-                  ListView.builder(
-                      controller: widget.scrollController,
-                      padding: const EdgeInsets.only(top: 10.0),
-                      shrinkWrap: true,
-                      itemBuilder: (context, index) {
-                        if (index == state.contacts.length) {
-                          if (state.canLoadmore) {
-                            return const Padding(
-                                padding: EdgeInsets.symmetric(vertical: 8.0),
-                                child: Align(alignment: Alignment.center, child: CircularProgressIndicator(color: kThemeApp)));
-                          } else {
-                            return Container(
-                                padding: const EdgeInsets.all(10.0),
-                                alignment: Alignment.center,
-                                child: const Text('No more contact to load!',
-                                    style: TextStyle(fontSize: 14.0, color: Colors.black54)));
-                          }
-                        }
-                        return InkWell(
-                            onTap: () {
-                              Navigator.pushNamed(context, RoutePaths.screen_inforContact,
-                                      arguments: ArgInforContact(id: state.contacts[index].id, tContact: TypeContact.fromMain))
-                                  .then((value) => _cubit.fetchContacts());
-                              context.read<TicketsCubit>().changeIdcontact(state.contacts[index].id);
-                            },
-                            child: ItemContact(
-                                name: state.contacts[index].fullname,
-                                phone: state.contacts[index].phone.isEmpty ? "No phone" : state.contacts[index].phone,
-                                email: state.contacts[index].email.toString(),
-                                date: state.contacts[index].dateupdate));
-                      },
-                      itemCount: state.contacts.length + 1),
-                ])
+              ? ListView.builder(
+                  controller: widget.scrollController,
+                  padding: const EdgeInsets.only(top: 10.0),
+                  shrinkWrap: true,
+                  itemBuilder: (context, index) {
+                    if (index == state.contacts.length) {
+                      if (state.canLoadmore) {
+                        return const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 8.0),
+                            child: Align(alignment: Alignment.center, child: CircularProgressIndicator(color: kThemeApp)));
+                      } else {
+                        return Container(
+                            padding: const EdgeInsets.all(10.0),
+                            alignment: Alignment.center,
+                            child:
+                                const Text('No more contact to load!', style: TextStyle(fontSize: 14.0, color: Colors.black54)));
+                      }
+                    }
+                    return InkWell(
+                        onTap: () {
+                          Navigator.pushNamed(context, RoutePaths.screen_inforContact,
+                                  arguments: ArgInforContact(id: state.contacts[index].id, tContact: TypeContact.fromMain))
+                              .then((value) => _cubit.fetchContacts());
+                          context.read<TicketsCubit>().changeIdcontact(state.contacts[index].id);
+                        },
+                        child: ItemContact(
+                            name: state.contacts[index].fullname,
+                            phone: state.contacts[index].phone.isEmpty ? "No phone" : state.contacts[index].phone,
+                            email: state.contacts[index].email.toString(),
+                            date: state.contacts[index].dateupdate));
+                  },
+                  itemCount: state.contacts.length + 1)
               : EmptyData(),
         )
         // if (state.status == StateStatusContact.loading)

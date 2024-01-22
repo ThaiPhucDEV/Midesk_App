@@ -63,7 +63,6 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     });
     socketChat.handleUpdate(
       (data) {
-        idTickett = data[0]['ticket_id'];
         var rs = Content.fromJson(jsonDecode(data[0]['content']));
         idTickett = data[0]['ticket_id'];
         if (idTickett == state.ticket.id) {
@@ -160,7 +159,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     emit(state.copyWith(ticket: state.ticket.copyWith(id: data)));
 
     // socketTicket.connect();
-    socketTicket.hanldeViewAdd({
+    socketTicket.handleViewAdd({
       "user_id": locator.get<UserLocator>().getUser().data_user.agent_id.toString(),
       "fullname": locator.get<UserLocator>().getUser().data_user.fullname.toString(),
       "ticket_id": state.ticket.id.toString(),
@@ -339,6 +338,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   Future fetchAgentByDepartmentsCubit({required int id}) async {
+    emit(state.copyWith(ticketStatus: StatusDetail.loadedMacro));
     var data = await ticketRepo.fetchAgentByDepartmentRepo(id: id);
     emit(state.copyWith(ticketStatus: StatusDetail.success, agents: data));
   }

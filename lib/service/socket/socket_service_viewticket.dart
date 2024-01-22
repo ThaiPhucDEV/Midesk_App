@@ -53,7 +53,7 @@ class SocketTicket {
     }
   }
 
-  hanldeViewAdd(Map<String, dynamic> data) {
+  handleViewAdd(Map<String, dynamic> data) {
     _socket.emit('VIEWING_TICKET', data);
     print('TYPE ADD SOCKET TICKET' + data.toString());
   }
