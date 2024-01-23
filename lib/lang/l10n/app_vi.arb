@@ -6,8 +6,8 @@
     "message": "Tin nhắn",
     "contact": "Liên hệ",
     "notification": "Thông báo",
-    "yourUnsolvedTickets": "Phiếu chưa giải quyết của bạn",
-    "unsolvedTicketTeam": "Phiếu chưa giải quyết của bộ phận",
+    "yourUnsolvedTickets": "Phiếu chưa xử lý của bạn",
+    "unsolvedTicketTeam": "Phiếu chưa xử lý của bộ phận",
     "unassignedTickets": "Phiếu chưa phân công",
     "pendingTickets": "Phiếu đang chờ xử lý",
     "solvedTickets": "Phiếu đã xử lý",
@@ -273,5 +273,6 @@
                 "type": "String"
             }
         }
-    }
+    },
+    "alertChangeInformation":"Thông tin thay đổi chưa được lưu, bạn có thật sự muốn thoát không?"
 }

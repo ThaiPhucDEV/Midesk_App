@@ -154,7 +154,7 @@ class ImageMessage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var size = MediaQuery.of(context).size;
-    String? uriImage;
+    String uriImage = '';
     var parseImageToUri = '';
     var parseString;
     var day = DateCommon.convertTimeStampToDay(message.datecreate);
@@ -168,11 +168,12 @@ class ImageMessage extends StatelessWidget {
     }
 
     if (parseString == null || parseString.isEmpty || parseString == "") {
-      uriImage = "https://demofree.sirv.com/nope-not-here.jpg";
+      uriImage = message.link;
     } else {
       String? convertString = parseString.substring(1, parseString.length - 1);
       String result = convertString!.replaceAll("\"", "");
-      uriImage = '$uri_server_image${message.groupid}/$year/$month/$day/$result';
+      uriImage = message.link;
+      // uriImage = '$uri_server_image${message.groupid}/$year/$month/$day/$result';
     }
 
     return NetworkImageHandlerViewer(imageURL: uriImage);
@@ -295,54 +296,7 @@ class _NetworkImageHandlerViewerState extends State<NetworkImageHandlerViewer> {
             minWidth: size.width * 0.01,
           ),
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
-          child: (widget.errorFoundInImageLoad)
-              ? Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Text(
-                      "Unable To Fetch Image",
-                    ),
-                    IconButton(
-                      iconSize: 40,
-                      onPressed: () {
-                        setState(() {
-                          if (mounted) {
-                            print("reloading image again");
-                            setState(() {
-                              widget.errorFoundInImageLoad = false;
-                            });
-                          }
-                        });
-                      },
-                      icon: const Icon(Icons.refresh),
-                    ),
-                    const Text(
-                      "Tap Refresh Icon To Reload!!!",
-                    ),
-                  ],
-                )
-              : Image.network(
-                  widget.imageURL,
-                  fit: BoxFit.fill,
-                  loadingBuilder: (context, child, loadingProgress) => (loadingProgress == null)
-                      ? child
-                      : const Center(
-                          child: CircularProgressIndicator(),
-                        ),
-                  errorBuilder: (context, error, stackTrace) {
-                    Future.delayed(
-                      const Duration(milliseconds: 0),
-                      () {
-                        if (mounted) {
-                          setState(() {
-                            widget.errorFoundInImageLoad = true;
-                          });
-                        }
-                      },
-                    );
-                    return const Text('Your error widget...');
-                  },
-                ),
+          child: Image.network(widget.imageURL),
         ),
         const SizedBox(height: 25),
       ],

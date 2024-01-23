@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
@@ -81,6 +82,18 @@ Future main() async {
             return AuthenticationBloc(userRepository: context.read<UserRepository>())..add(AuthenticationInited());
           },
           child: MyApp())));
+}
+
+List<String> extractNumbers(String input) {
+  RegExp regex = RegExp(r'\b\d+\b');
+  Iterable<RegExpMatch> matches = regex.allMatches(input);
+
+  List<String> numbers = [];
+  for (RegExpMatch match in matches) {
+    numbers.add(match.group(0)!);
+  }
+
+  return numbers;
 }
 
 final userRepository = UserRepository();

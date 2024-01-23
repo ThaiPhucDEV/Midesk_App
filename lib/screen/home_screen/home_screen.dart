@@ -259,7 +259,7 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
         case 1:
           return ContactScreen(scrollController: scrollController);
         case 2:
-          return TicketScreen(scrollController: scrollController);
+          return SettingScreen();
         default:
           return TicketScreen(scrollController: scrollController);
       }

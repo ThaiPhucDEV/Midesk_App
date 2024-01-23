@@ -142,6 +142,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   }
 
   final authPermission = Authorize();
+
   @override
   void initState() {
     // TODO: implement initState
@@ -1835,51 +1836,47 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   final HtmlEditorController controller = HtmlEditorController();
 
   _buildBottom(BuildContext context, TicketNewState state) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-            decoration: const BoxDecoration(
-              color: kF4F4F4,
-              border: Border(
-                top: BorderSide(color: kColorBorderLine),
-              ),
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Container(
+          decoration: const BoxDecoration(
+            color: kF4F4F4,
+            border: Border(
+              top: BorderSide(color: kColorBorderLine),
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 15),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _offsetPopup(state),
-                Container(
-                  color: kWhiteColor,
-                  child: state.dataMic.action.type == 'public_reply' || state.dataMic.action.type == 'private_reply'
-                      ? TextFormField(
-                          onChanged: (value) {
-                            if (value.isEmpty) {
-                              cubit.isSend(false);
-                            } else {
-                              cubit.isSend(true);
-                            }
-                          },
-                          controller: edittingAnswer,
-                          maxLines: 3,
-                          minLines: 1,
-                          decoration: InputDecoration(
-                            focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.grey[350]!)),
-                            enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.grey[350]!)),
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-                            hintText: translation(context).textEnteradescription,
-                            hintStyle: const TextStyle(fontSize: 13.0, color: kD9D9D9),
-                            border: InputBorder.none,
-                          ),
-                        )
-                      : GestureDetector(
-                          onTap: () {
-                            if (!kIsWeb) {
-                              controller.clearFocus();
-                            }
-                          },
-                          child: SizedBox(
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 15),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            _offsetPopup(state),
+            Container(
+                color: kWhiteColor,
+                child: state.dataMic.action.type == 'public_reply' || state.dataMic.action.type == 'private_reply'
+                    ? TextFormField(
+                        onChanged: (value) {
+                          if (value.isEmpty) {
+                            cubit.isSend(false);
+                          } else {
+                            cubit.isSend(true);
+                          }
+                        },
+                        controller: edittingAnswer,
+                        maxLines: 3,
+                        minLines: 1,
+                        decoration: InputDecoration(
+                          focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.grey[350]!)),
+                          enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.grey[350]!)),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+                          hintText: translation(context).textEnteradescription,
+                          hintStyle: const TextStyle(fontSize: 13.0, color: kD9D9D9),
+                          border: InputBorder.none,
+                        ),
+                      )
+                    : GestureDetector(
+                        onTap: () {
+                          if (!kIsWeb) {
+                            controller.clearFocus();
+                          }
+                        },
+                        child: SizedBox(
                             height: 280.0,
                             child: Zoom(
                               maxZoomWidth: 1500,
@@ -1891,104 +1888,28 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                               doubleTapZoom: true,
                               zoomSensibility: 0.05,
                               child: HtmlEditor(
-                                controller: controller,
-                                htmlEditorOptions: HtmlEditorOptions(
-                                    hint: 'Your text here...', shouldEnsureVisible: true, initialText: state.dataMic.answer),
-                                htmlToolbarOptions: HtmlToolbarOptions(
-                                  toolbarItemHeight: 20,
-                                  toolbarPosition: ToolbarPosition.aboveEditor,
-                                  //by default
-                                  toolbarType: ToolbarType.nativeScrollable,
-                                  //by default
-                                  onButtonPressed: (ButtonType type, bool? status, Function? updateStatus) {
-                                    print("button '${describeEnum(type)}' pressed, the current selected status is $status");
-                                    return true;
-                                  },
-                                  onDropdownChanged: (DropdownType type, dynamic changed, Function(dynamic)? updateSelectedItem) {
-                                    print("dropdown '${describeEnum(type)}' changed to $changed");
-                                    return true;
-                                  },
-                                  mediaLinkInsertInterceptor: (String url, InsertFileType type) {
-                                    print(url);
-                                    return true;
-                                  },
-                                  mediaUploadInterceptor: (PlatformFile file, InsertFileType type) async {
-                                    print(file.name); //filename
-                                    print(file.size); //size in bytes
-                                    print(file.extension); //file extension (eg jpeg or mp4)
-                                    return true;
-                                  },
-                                ),
-                                otherOptions: const OtherOptions(height: 1000.0),
-                                callbacks: Callbacks(onBeforeCommand: (String? currentHtml) {
-                                  print('html before change is $currentHtml');
-                                }, onChangeContent: (String? changed) {
-                                  print('content changed to $changed');
-                                }, onChangeCodeview: (String? changed) {
-                                  print('code changed to $changed');
-                                }, onChangeSelection: (EditorSettings settings) {
-                                  print('parent element is ${settings.parentElement}');
-                                  print('font name is ${settings.fontName}');
-                                }, onDialogShown: () {
-                                  print('dialog shown');
-                                }, onEnter: () {
-                                  print('enter/return pressed');
-                                }, onFocus: () {
-                                  print('editor focused');
-                                }, onBlur: () {
-                                  print('editor unfocused');
-                                }, onBlurCodeview: () {
-                                  print('codeview either focused or unfocused');
-                                }, onInit: () {
-                                  print('init');
-                                },
-                                    //this is commented because it overrides the default Summernote handlers
-                                    /*onImageLinkInsert: (String? url) {
-                                                    print(url ?? "unknown url");
-                                                  },
-                                                  onImageUpload: (FileUpload file) async {
-                                                    print(file.name);
-                                                    print(file.size);
-                                                    print(file.type);
-                                                    print(file.base64);
-                                                  },*/
-                                    onImageUploadError: (FileUpload? file, String? base64Str, UploadError error) {
-                                  print(describeEnum(error));
-                                  print(base64Str ?? '');
-                                  if (file != null) {
-                                    print(file.name);
-                                    print(file.size);
-                                    print(file.type);
-                                  }
-                                }, onKeyDown: (int? keyCode) {
-                                  print('$keyCode key downed');
-                                  print('current character count: ${controller.characterCount}');
-                                }, onKeyUp: (int? keyCode) {
-                                  print('$keyCode key released');
-                                }, onMouseDown: () {
-                                  print('mouse downed');
-                                }, onMouseUp: () {
-                                  print('mouse released');
-                                }, onNavigationRequestMobile: (String url) {
-                                  print(url);
-                                  return NavigationActionPolicy.ALLOW;
-                                }, onPaste: () {
-                                  print('pasted into editor');
-                                }, onScroll: () {
-                                  print('editor scrolled');
-                                }),
-                                plugins: [
-                                  SummernoteAtMention(
-                                      getSuggestionsMobile: (String value) {
-                                        var mentions = <String>['test1', 'test2', 'test3'];
-                                        return mentions.where((element) => element.contains(value)).toList();
-                                      },
-                                      mentionsWeb: ['test1', 'test2', 'test3'],
-                                      onSelect: (String value) {
-                                        print(value);
-                                      }),
-                                ],
-                              ),
+                                  controller: controller,
+                                  htmlEditorOptions: HtmlEditorOptions(
+                                      hint: 'Your text here...', shouldEnsureVisible: true, initialText: state.dataMic.answer),
+                                  htmlToolbarOptions: const HtmlToolbarOptions(
+                                      toolbarItemHeight: 20,
+                                      toolbarPosition: ToolbarPosition.aboveEditor,
+                                      toolbarType: ToolbarType.nativeScrollable),
+                                  otherOptions: const OtherOptions(height: 1000.0),
+                                  callbacks: Callbacks(onBeforeCommand: (String? currentHtml) {
+                                    print('html before change is $currentHtml');
+                                  }),
+                                  plugins: [
+                                    SummernoteAtMention(
+                                        getSuggestionsMobile: (String value) {
+                                          var mentions = <String>['test1', 'test2', 'test3'];
+                                          return mentions.where((element) => element.contains(value)).toList();
+                                        },
+                                        mentionsWeb: ['test1', 'test2', 'test3'],
+                                        onSelect: (String value) {
+                                          print(value);
+                                        })
+                                  ]),
                               // TextButton(
                               //   style: TextButton.styleFrom(
                               //       backgroundColor: Theme.of(context)
@@ -2002,24 +1923,19 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                               //       style:
                               //           TextStyle(color: Colors.white)),
                               // ),
-                            ),
-                          )),
-                )
-              ],
-            )),
-        if (state.images.isNotEmpty) //&& _files.isEmpty
-          Padding(
+                            ))))
+          ])),
+      if (state.images.isNotEmpty) //&& _files.isEmpty
+        Padding(
             padding: const EdgeInsets.only(left: 15.0, bottom: 3.0, top: 3.0),
-            child: Text(
-              '${AppString.textAttachedFiles} ${state.images.length + state.files.length}',
-              style: const TextStyle(fontSize: 12.0), //+ _files.length
-            ),
-          ),
-        state.images.isNotEmpty
-            ? Container(
-                color: kF4F4F4,
-                height: 120.0,
-                child: GridView.builder(
+            child: Text('${AppString.textAttachedFiles} ${state.images.length + state.files.length}',
+                style: const TextStyle(fontSize: 12.0) //+ _files.legth
+                )),
+      state.images.isNotEmpty
+          ? Container(
+              color: kF4F4F4,
+              height: 120.0,
+              child: GridView.builder(
                   scrollDirection: Axis.horizontal,
                   itemCount: state.images.length,
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -2027,89 +1943,70 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                   ),
                   itemBuilder: (BuildContext contexts, int index) {
                     return HeroMode(
-                      enabled: false,
-                      child: Hero(
-                        tag: 'photo',
-                        child: InkWell(
-                          onTap: () {
-                            Navigator.push(context, CupertinoPageRoute(builder: (context) {
-                              return Scaffold(
-                                  backgroundColor: kBlackColor,
-                                  body: SafeArea(
-                                      child: SingleChildScrollView(
-                                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                    IconButton(
-                                        onPressed: () {
-                                          Navigator.pop(context);
-                                        },
-                                        icon: const Icon(Icons.keyboard_backspace_rounded, color: kWhiteColor)),
-                                    Center(
-                                        child: HeroMode(
-                                            enabled: false,
-                                            child: Hero(
-                                                tag: 'photo',
-                                                child: Image.file(File(state.images[index].path), fit: BoxFit.contain))))
-                                  ]))));
-                            }));
-                          },
-                          child: Stack(
-                            children: [
-                              Container(
-                                margin: const EdgeInsets.only(left: 20.0),
-                                child: Column(
-                                  children: [
-                                    Expanded(
-                                        flex: 5,
-                                        child: Container(
-                                          margin: const EdgeInsets.only(right: 4.0),
-                                          decoration: BoxDecoration(
-                                              borderRadius: const BorderRadius.all(Radius.circular(15.0)),
-                                              image: DecorationImage(
-                                                  fit: BoxFit.cover, image: FileImage(File(state.images[index].path)))),
-                                        )),
-                                    Expanded(
-                                      flex: 1,
-                                      child: ConstrainedBox(
-                                        constraints: const BoxConstraints(maxWidth: 100),
-                                        child: Text(
-                                          maxLines: 1,
-                                          '${File(state.images[index].path).toString().split('/').last}',
-                                          style: const TextStyle(fontSize: 9.0, overflow: TextOverflow.ellipsis),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Positioned(
-                                left: 95.0,
-                                child: GestureDetector(
-                                  onTap: () {
-                                    removeImages(contexts, index, state);
-                                    cubit.removeItem(index);
-                                  },
-                                  child: const Icon(
-                                    Icons.remove_circle,
-                                    color: Colors.red,
-                                  ),
-                                ),
-                              )
-                            ],
-                          ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              )
-            : const SizedBox(),
-        state.files.isEmpty
-            ? Container()
-            : Container(
-                color: kF4F4F4,
-                padding: const EdgeInsets.only(left: 15.0),
-                height: MediaQuery.of(context).size.height * 0.075,
-                child: GridView.builder(
+                        enabled: false,
+                        child: Hero(
+                            tag: 'photo',
+                            child: InkWell(
+                                onTap: () {
+                                  Navigator.push(context, CupertinoPageRoute(builder: (context) {
+                                    return Scaffold(
+                                        backgroundColor: kBlackColor,
+                                        body: SafeArea(
+                                            child: SingleChildScrollView(
+                                                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                          IconButton(
+                                              onPressed: () {
+                                                Navigator.pop(context);
+                                              },
+                                              icon: const Icon(Icons.keyboard_backspace_rounded, color: kWhiteColor)),
+                                          Center(
+                                              child: HeroMode(
+                                                  enabled: false,
+                                                  child: Hero(
+                                                      tag: 'photo',
+                                                      child: Image.file(File(state.images[index].path), fit: BoxFit.contain))))
+                                        ]))));
+                                  }));
+                                },
+                                child: Stack(children: [
+                                  Container(
+                                      margin: const EdgeInsets.only(left: 20.0),
+                                      child: Column(children: [
+                                        Expanded(
+                                            flex: 5,
+                                            child: Container(
+                                                margin: const EdgeInsets.only(right: 4.0),
+                                                decoration: BoxDecoration(
+                                                    borderRadius: const BorderRadius.all(Radius.circular(15.0)),
+                                                    image: DecorationImage(
+                                                        fit: BoxFit.cover, image: FileImage(File(state.images[index].path)))))),
+                                        Expanded(
+                                            flex: 1,
+                                            child: ConstrainedBox(
+                                                constraints: const BoxConstraints(maxWidth: 100),
+                                                child: Text(
+                                                    maxLines: 1,
+                                                    '${File(state.images[index].path).toString().split('/').last}',
+                                                    style: const TextStyle(fontSize: 9.0, overflow: TextOverflow.ellipsis))))
+                                      ])),
+                                  Positioned(
+                                      left: 95.0,
+                                      child: GestureDetector(
+                                          onTap: () {
+                                            removeImages(contexts, index, state);
+                                            cubit.removeItem(index);
+                                          },
+                                          child: const Icon(Icons.remove_circle, color: Colors.red)))
+                                ]))));
+                  }))
+          : const SizedBox(),
+      state.files.isEmpty
+          ? Container()
+          : Container(
+              color: kF4F4F4,
+              padding: const EdgeInsets.only(left: 15.0),
+              height: MediaQuery.of(context).size.height * 0.075,
+              child: GridView.builder(
                   scrollDirection: Axis.horizontal,
                   itemCount: state.files.length,
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -2119,68 +2016,41 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                     // provider = XFile(state.images![index].path);
 
                     return Padding(
-                      padding: const EdgeInsets.only(right: 5.0, top: 5.0),
-                      child: Stack(
-                        children: [
+                        padding: const EdgeInsets.only(right: 5.0, top: 5.0),
+                        child: Stack(children: [
                           Center(
-                            child: Column(
-                              children: [
-                                GestureDetector(
-                                    onTap: () {
-                                      OpenFile.open(state.files[index].path);
-                                    },
-                                    child: Column(
-                                      children: [
-                                        result == true
-                                            ? SvgPicture.asset(
-                                                'assets/icon/pdf-icon.svg',
-                                                height: 30.0,
-                                                width: 30.0,
-                                              )
-                                            : SvgPicture.asset(
-                                                'assets/icon/docx-icon.svg',
-                                                height: 30.0,
-                                                width: 30.0,
-                                              ),
-                                        Padding(
-                                          padding: const EdgeInsets.only(left: 5.0),
-                                          child: ConstrainedBox(
-                                            constraints: const BoxConstraints(
-                                              maxWidth: 120,
-                                              maxHeight: 25,
-                                            ),
-                                            child: Text('${File(state.files[index].path.split('/').last)}',
-                                                style: const TextStyle(overflow: TextOverflow.ellipsis, fontSize: 8.0),
-                                                maxLines: 2),
+                              child: Column(children: [
+                            GestureDetector(
+                                onTap: () {
+                                  OpenFile.open(state.files[index].path);
+                                },
+                                child: Column(children: [
+                                  result == true
+                                      ? SvgPicture.asset('assets/icon/pdf-icon.svg', height: 30.0, width: 30.0)
+                                      : SvgPicture.asset('assets/icon/docx-icon.svg', height: 30.0, width: 30.0),
+                                  Padding(
+                                      padding: const EdgeInsets.only(left: 5.0),
+                                      child: ConstrainedBox(
+                                          constraints: const BoxConstraints(
+                                            maxWidth: 120,
+                                            maxHeight: 25,
                                           ),
-                                        )
-                                      ],
-                                    )),
-                              ],
-                            ),
-                          ),
+                                          child: Text('${File(state.files[index].path.split('/').last)}',
+                                              style: const TextStyle(overflow: TextOverflow.ellipsis, fontSize: 8.0),
+                                              maxLines: 2)))
+                                ]))
+                          ])),
                           Positioned(
-                            right: 4.0,
-                            child: GestureDetector(
-                              onTap: () {
-                                removeFile(contexts, index, state);
-                              },
-                              child: const Icon(
-                                size: 18.0,
-                                Icons.remove_circle,
-                                color: Colors.red,
-                              ),
-                            ),
-                          )
-                        ],
-                      ),
-                    );
-                  },
-                ),
-              ),
-        _buildItemsOption(context, state),
-      ],
-    );
+                              right: 4.0,
+                              child: GestureDetector(
+                                  onTap: () {
+                                    removeFile(contexts, index, state);
+                                  },
+                                  child: const Icon(size: 18.0, Icons.remove_circle, color: Colors.red)))
+                        ]));
+                  })),
+      _buildItemsOption(context, state)
+    ]);
   }
 
   _buildItemsOption(BuildContext context, TicketNewState state) {
@@ -2189,48 +2059,27 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         padding: const EdgeInsets.only(right: 15, left: 8, top: 12, bottom: 12),
         child: Row(children: [
           Expanded(
-            flex: 3,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
+              flex: 3,
+              child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
                 Expanded(
-                  child: GestureDetector(
-                      onTap: () {
-                        loadingImage();
-                      },
-                      child: Image.asset(
-                        'assets/images/gallery_4.png',
-                        height: 20.0,
-                        width: 20.0,
-                        color: kGreyTextColor,
-                      )),
-                ),
+                    child: GestureDetector(
+                        onTap: () {
+                          loadingImage();
+                        },
+                        child: Image.asset('assets/images/gallery_4.png', height: 20.0, width: 20.0, color: kGreyTextColor))),
                 Expanded(
                     child: GestureDetector(
                         onTap: () {
                           getImageFromCamera(context);
                         },
-                        child: Image.asset(
-                          'assets/images/camera_4.png',
-                          height: 28.0,
-                          width: 28.0,
-                          color: kGreyTextColor,
-                        ))),
+                        child: Image.asset('assets/images/camera_4.png', height: 28.0, width: 28.0, color: kGreyTextColor))),
                 Expanded(
-                  child: GestureDetector(
-                      onTap: () async {
-                        getFile(context);
-                      },
-                      child: Image.asset(
-                        'assets/images/attachment_4.png',
-                        height: 28.0,
-                        width: 28.0,
-                        color: kGreyTextColor,
-                      )),
-                ),
-              ],
-            ),
-          ),
+                    child: GestureDetector(
+                        onTap: () async {
+                          getFile(context);
+                        },
+                        child: Image.asset('assets/images/attachment_4.png', height: 28.0, width: 28.0, color: kGreyTextColor)))
+              ])),
           Expanded(
               flex: 7,
               child: Container(

@@ -57,38 +57,43 @@ const BaseMessengerSchema = CollectionSchema(
       name: r'keyId',
       type: IsarType.string,
     ),
-    r'message': PropertySchema(
+    r'link': PropertySchema(
       id: 8,
+      name: r'link',
+      type: IsarType.string,
+    ),
+    r'message': PropertySchema(
+      id: 9,
       name: r'message',
       type: IsarType.string,
     ),
     r'name': PropertySchema(
-      id: 9,
+      id: 10,
       name: r'name',
       type: IsarType.string,
     ),
     r'pageId': PropertySchema(
-      id: 10,
+      id: 11,
       name: r'pageId',
       type: IsarType.string,
     ),
     r'reply': PropertySchema(
-      id: 11,
+      id: 12,
       name: r'reply',
       type: IsarType.long,
     ),
     r'replyby': PropertySchema(
-      id: 12,
+      id: 13,
       name: r'replyby',
       type: IsarType.long,
     ),
     r'sender': PropertySchema(
-      id: 13,
+      id: 14,
       name: r'sender',
       type: IsarType.string,
     ),
     r'userId': PropertySchema(
-      id: 14,
+      id: 15,
       name: r'userId',
       type: IsarType.long,
     )
@@ -119,6 +124,7 @@ int _baseMessengerEstimateSize(
   bytesCount += 3 + object.idKey.length * 3;
   bytesCount += 3 + object.item.length * 3;
   bytesCount += 3 + object.keyId.length * 3;
+  bytesCount += 3 + object.link.length * 3;
   bytesCount += 3 + object.message.length * 3;
   bytesCount += 3 + object.name.length * 3;
   bytesCount += 3 + object.pageId.length * 3;
@@ -140,13 +146,14 @@ void _baseMessengerSerialize(
   writer.writeString(offsets[5], object.idKey);
   writer.writeString(offsets[6], object.item);
   writer.writeString(offsets[7], object.keyId);
-  writer.writeString(offsets[8], object.message);
-  writer.writeString(offsets[9], object.name);
-  writer.writeString(offsets[10], object.pageId);
-  writer.writeLong(offsets[11], object.reply);
-  writer.writeLong(offsets[12], object.replyby);
-  writer.writeString(offsets[13], object.sender);
-  writer.writeLong(offsets[14], object.userId);
+  writer.writeString(offsets[8], object.link);
+  writer.writeString(offsets[9], object.message);
+  writer.writeString(offsets[10], object.name);
+  writer.writeString(offsets[11], object.pageId);
+  writer.writeLong(offsets[12], object.reply);
+  writer.writeLong(offsets[13], object.replyby);
+  writer.writeString(offsets[14], object.sender);
+  writer.writeLong(offsets[15], object.userId);
 }
 
 BaseMessenger _baseMessengerDeserialize(
@@ -165,13 +172,14 @@ BaseMessenger _baseMessengerDeserialize(
     idKey: reader.readStringOrNull(offsets[5]) ?? '',
     item: reader.readStringOrNull(offsets[6]) ?? '',
     keyId: reader.readStringOrNull(offsets[7]) ?? '',
-    message: reader.readStringOrNull(offsets[8]) ?? '',
-    name: reader.readStringOrNull(offsets[9]) ?? '',
-    pageId: reader.readStringOrNull(offsets[10]) ?? '',
-    reply: reader.readLongOrNull(offsets[11]) ?? 0,
-    replyby: reader.readLongOrNull(offsets[12]) ?? 0,
-    sender: reader.readStringOrNull(offsets[13]) ?? '',
-    userId: reader.readLongOrNull(offsets[14]) ?? 0,
+    link: reader.readStringOrNull(offsets[8]) ?? '',
+    message: reader.readStringOrNull(offsets[9]) ?? '',
+    name: reader.readStringOrNull(offsets[10]) ?? '',
+    pageId: reader.readStringOrNull(offsets[11]) ?? '',
+    reply: reader.readLongOrNull(offsets[12]) ?? 0,
+    replyby: reader.readLongOrNull(offsets[13]) ?? 0,
+    sender: reader.readStringOrNull(offsets[14]) ?? '',
+    userId: reader.readLongOrNull(offsets[15]) ?? 0,
   );
   return object;
 }
@@ -206,12 +214,14 @@ P _baseMessengerDeserializeProp<P>(
     case 10:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 11:
-      return (reader.readLongOrNull(offset) ?? 0) as P;
+      return (reader.readStringOrNull(offset) ?? '') as P;
     case 12:
       return (reader.readLongOrNull(offset) ?? 0) as P;
     case 13:
-      return (reader.readStringOrNull(offset) ?? '') as P;
+      return (reader.readLongOrNull(offset) ?? 0) as P;
     case 14:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 15:
       return (reader.readLongOrNull(offset) ?? 0) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -1295,6 +1305,141 @@ extension BaseMessengerQueryFilter
     });
   }
 
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition> linkEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'link',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      linkGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'link',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      linkLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'link',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition> linkBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'link',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      linkStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'link',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      linkEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'link',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      linkContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'link',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition> linkMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'link',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      linkIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'link',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      linkIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'link',
+        value: '',
+      ));
+    });
+  }
+
   QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
       messageEqualTo(
     String value, {
@@ -2113,6 +2258,18 @@ extension BaseMessengerQuerySortBy
     });
   }
 
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterSortBy> sortByLink() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'link', Sort.asc);
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterSortBy> sortByLinkDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'link', Sort.desc);
+    });
+  }
+
   QueryBuilder<BaseMessenger, BaseMessenger, QAfterSortBy> sortByMessage() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'message', Sort.asc);
@@ -2310,6 +2467,18 @@ extension BaseMessengerQuerySortThenBy
     });
   }
 
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterSortBy> thenByLink() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'link', Sort.asc);
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterSortBy> thenByLinkDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'link', Sort.desc);
+    });
+  }
+
   QueryBuilder<BaseMessenger, BaseMessenger, QAfterSortBy> thenByMessage() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'message', Sort.asc);
@@ -2451,6 +2620,13 @@ extension BaseMessengerQueryWhereDistinct
     });
   }
 
+  QueryBuilder<BaseMessenger, BaseMessenger, QDistinct> distinctByLink(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'link', caseSensitive: caseSensitive);
+    });
+  }
+
   QueryBuilder<BaseMessenger, BaseMessenger, QDistinct> distinctByMessage(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
@@ -2551,6 +2727,12 @@ extension BaseMessengerQueryProperty
   QueryBuilder<BaseMessenger, String, QQueryOperations> keyIdProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'keyId');
+    });
+  }
+
+  QueryBuilder<BaseMessenger, String, QQueryOperations> linkProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'link');
     });
   }
 

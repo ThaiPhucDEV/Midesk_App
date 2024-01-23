@@ -538,12 +538,12 @@ class _InputMessage extends State<ChatTextInput> {
     //   imageQuality: 70,
     //   // source: ImageSource.gallery
     // );
-    images!.forEach((image) {
+    images.forEach((image) {
       setState(() {
-        dataImage!.add(File(image.path));
+        dataImage.add(File(image.path));
       });
     });
-    if (dataImage == null) {
+    if (dataImage.isEmpty) {
       print('value patch');
       return;
     }

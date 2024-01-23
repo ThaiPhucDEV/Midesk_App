@@ -236,16 +236,18 @@ class SocketChat {
     try {
       String? fullName = locator.get<UserLocator>().getUser().data_user.fullname;
       int userId = locator.get<UserLocator>().getUser().data_user.agent_id;
-      List<String> datas = [];
       List data = [];
+      String img = '';
+      List<Map<String, dynamic>> paramsImageZalo = [];
       for (var filePath in files) {
         var file = await MultipartFile.fromFile(filePath.path, filename: filePath.path.split('/').last);
         data.add(file);
         File imageFile = File(filePath.path);
         Uint8List imageBytes = await imageFile.readAsBytes();
         String base64String = base64.encode(imageBytes);
-        print('data image $base64String');
-        datas.add(base64String.toString());
+        img = "data:image/png;base64,$base64String";
+        paramsImageZalo.add({'type': 'image', 'urlImage': img});
+        log('paramsImageZalo $paramsImageZalo');
       }
 
       // Tạo một buffer từ base64
@@ -255,9 +257,7 @@ class SocketChat {
         'group_id': chats.groupid,
         'message': '$message',
         'page_id': chats.id_page,
-        'link_images': [
-          {'type': 'image', 'urlImage': datas.toList()}
-        ],
+        'link_images': paramsImageZalo,
         'key_id': chats.id_key,
         'user_id': userId,
         'created_by': fullName

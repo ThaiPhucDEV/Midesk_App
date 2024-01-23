@@ -48,8 +48,10 @@ class BaseMessenger {
   int datecreate;
   String avatar;
   String sender;
+  String link;
   BaseMessenger.empty(
       {this.channel = '',
+      this.link = '',
       this.message = '',
       this.item = '',
       this.avatar = '',
@@ -71,6 +73,7 @@ class BaseMessenger {
       this.item = '',
       this.avatar = '',
       this.datecreate = 0,
+      this.link = '',
       this.idKey = '',
       this.groupid = 0,
       this.reply = 0,
@@ -125,6 +128,7 @@ class BaseMessenger {
     String? idKey,
     int? userId,
     String? createdBy,
+    String? link,
     Id? id,
     int? reply,
     int? replyby,
@@ -138,6 +142,7 @@ class BaseMessenger {
       channel: channel ?? this.channel,
       message: message ?? this.message,
       groupid: groupid ?? this.groupid,
+      link: link ?? this.link,
       pageId: pageId ?? this.pageId,
       keyId: keyId ?? this.keyId,
       idKey: idKey ?? this.idKey,

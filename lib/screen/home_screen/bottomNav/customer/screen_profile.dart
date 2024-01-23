@@ -320,6 +320,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
         Text(
           state.contact.fullname,
           style: TextStyle(fontSize: textLarge, fontWeight: FontWeight.w500),
+          textAlign: TextAlign.center,
         ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,

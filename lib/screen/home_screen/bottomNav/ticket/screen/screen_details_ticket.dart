@@ -356,13 +356,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                               Align(
                                                 alignment: Alignment.centerLeft,
                                                 child: Text(
-                                                  'Huỷ bỏ',
+                                                  translation(context).cancel,
                                                   style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 20),
                                                 ),
                                               ),
                                               const SizedBox(height: 15.0),
                                               Text(
-                                                'Thông tin thay đổi chưa được lưu,bạn có thật sự muốn thoát?',
+                                                translation(context).alertChangeInformation,
                                                 style: TextStyleCustom.dynamicLightTextStyle(fontSize: 16),
                                               ),
                                             ]),

@@ -266,6 +266,7 @@ class LoginFormState extends State<LoginForm> {
         resizeToAvoidBottomInset: false,
         body: Center(
           child: SingleChildScrollView(
+            // padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
             physics: const BouncingScrollPhysics(),
             controller: scrollController,
             child: Form(

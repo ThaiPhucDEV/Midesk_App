@@ -80,18 +80,13 @@ class _ScreenInformationState extends State<ScreenInformation> {
           elevation: 0,
           centerTitle: true,
           leading: Padding(
-            padding: const EdgeInsets.only(left: 8.0),
-            child: IconButton(
-              alignment: Alignment.centerLeft,
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              icon: const Icon(
-                Icons.keyboard_backspace_rounded,
-                color: Colors.white,
-              ),
-            ),
-          ),
+              padding: const EdgeInsets.only(left: 8.0),
+              child: IconButton(
+                  alignment: Alignment.centerLeft,
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  icon: const Icon(Icons.keyboard_backspace_rounded, color: Colors.white))),
           bottom: (authorize.IsView('social'))
               ? TabBar(
                   onTap: (value) {
@@ -101,14 +96,14 @@ class _ScreenInformationState extends State<ScreenInformation> {
                   //   color: Colors.grey,
                   // ),
                   indicatorColor: Colors.white,
-                  labelColor: Colors.white, indicatorWeight: 4.0,
+                  labelColor: Colors.white,
+                  indicatorWeight: 4.0,
                   unselectedLabelColor: Colors.black,
                   tabs: _dbTab1
                       .map((e) => Tab(
                           // height: 10.0,
                           text: getTitleTab(e)))
-                      .toList(),
-                )
+                      .toList())
               : TabBar(
                   onTap: (value) {
                     setState(() {});
