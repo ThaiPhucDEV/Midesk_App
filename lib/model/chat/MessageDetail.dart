@@ -49,6 +49,7 @@ class BaseMessenger {
   String avatar;
   String sender;
   String link;
+  List<String> image;
   BaseMessenger.empty(
       {this.channel = '',
       this.link = '',
@@ -62,6 +63,7 @@ class BaseMessenger {
       this.replyby = 0,
       this.id = 0,
       this.name = '',
+      this.image = const [],
       this.pageId = '',
       this.sender = '',
       this.keyId = '',
@@ -70,6 +72,7 @@ class BaseMessenger {
   BaseMessenger(
       {this.channel = '',
       this.message = '',
+      this.image = const [],
       this.item = '',
       this.avatar = '',
       this.datecreate = 0,
@@ -124,6 +127,7 @@ class BaseMessenger {
     String? message,
     int? groupid,
     String? pageId,
+    List<String>? image,
     String? keyId,
     String? idKey,
     int? userId,
@@ -139,6 +143,7 @@ class BaseMessenger {
     String? sender,
   }) {
     return BaseMessenger(
+      image: image ?? this.image,
       channel: channel ?? this.channel,
       message: message ?? this.message,
       groupid: groupid ?? this.groupid,
@@ -174,6 +179,7 @@ class ZaloMessenger extends BaseMessenger {
     required super.message,
     required super.groupid,
     required super.pageId,
+    required super.image,
     required super.id,
     required super.idKey,
     required super.keyId,
@@ -181,6 +187,12 @@ class ZaloMessenger extends BaseMessenger {
     required super.createdBy,
   });
   factory ZaloMessenger.fromJson(Map<String, dynamic> json) {
+    List<String> db = [];
+    if (json['images'] == null && json['link'] == null) {
+      db = const [];
+    } else {
+      json['link'] != null ? db.add(json['link']) : db = (json['images'] as List).map((e) => e.toString()).toList() ?? const [];
+    }
     var data = ZaloMessenger(
         datecreate: json['datecreate'] is int
             ? json['datecreate']
@@ -194,6 +206,7 @@ class ZaloMessenger extends BaseMessenger {
             'https://uat2022.midesk.vn/upload/images/userthumb/no_user_photo-v1.jpg',
         channel: json['channel'] ?? '',
         message: json['message'] ?? '',
+        image: db,
         reply: json['reply'] ?? 0,
         replyby: json['replyby'] ?? 0,
         name: json['name'] ?? '',

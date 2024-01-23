@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -21,8 +23,10 @@ class MessageView extends StatelessWidget {
   String datetime;
   BaseMessenger chat;
   int id;
+
   MessageView({Key? key, required this.id, required this.chat, this.idKey = '', this.datetime = ''}) : super(key: key);
   final f = DateFormat('hh:mm a');
+
   @override
   Widget build(BuildContext context) {
     if (chat.id == null) {
@@ -132,8 +136,20 @@ class MessageView extends StatelessWidget {
   }
 
   buildContentMessage(BaseMessenger chatMessage, bool isSendByUser, int id, String datetime) {
-    if (chatMessage.item == "image") {
-      return ImageMessage(message: chatMessage);
+    if (chatMessage.image.isNotEmpty && chatMessage.link == '' && chatMessage.image.first != '') {
+      return Column(
+        children: [
+          ImageMessage(message: chatMessage),
+          TextMessage(
+            message: chatMessage,
+            idKey: idKey,
+            datetime: datetime,
+            id: id,
+            isSender: isSendByUser,
+            name: chat.name,
+          )
+        ],
+      );
     } else {
       return TextMessage(
         message: chatMessage,
@@ -151,6 +167,7 @@ class ImageMessage extends StatelessWidget {
   const ImageMessage({Key? key, required this.message}) : super(key: key);
 
   final BaseMessenger message;
+
   @override
   Widget build(BuildContext context) {
     var size = MediaQuery.of(context).size;
@@ -168,11 +185,11 @@ class ImageMessage extends StatelessWidget {
     }
 
     if (parseString == null || parseString.isEmpty || parseString == "") {
-      uriImage = message.link;
+      uriImage = message.image.first;
     } else {
       String? convertString = parseString.substring(1, parseString.length - 1);
       String result = convertString!.replaceAll("\"", "");
-      uriImage = message.link;
+      uriImage = message.image.first;
       // uriImage = '$uri_server_image${message.groupid}/$year/$month/$day/$result';
     }
 
@@ -183,6 +200,7 @@ class ImageMessage extends StatelessWidget {
 class TextMessage extends StatelessWidget {
   String idKey;
   int id;
+
   TextMessage(
       {Key? key,
       this.message,
@@ -197,12 +215,13 @@ class TextMessage extends StatelessWidget {
   final bool isSender;
   final String name;
   String datetime;
+
   @override
   Widget build(BuildContext context) {
     late ContactsCubit cubit;
     var size = MediaQuery.of(context).size;
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: message?.message != '' ? const EdgeInsets.all(10) : const EdgeInsets.all(0),
       constraints: BoxConstraints(
         maxWidth: size.width * 0.5,
         minWidth: size.width * 0.01,
@@ -252,6 +271,8 @@ class TextMessage extends StatelessWidget {
           Text(DateCommon.convertTimeStampToDMHM(int.parse(datetime)), style: const TextStyle(fontSize: 10))
         ],
       );
+    } else if (message!.message == '') {
+      return SizedBox();
     } else {
       return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
         GestureDetector(
@@ -276,6 +297,7 @@ class TextMessage extends StatelessWidget {
 class NetworkImageHandlerViewer extends StatefulWidget {
   final String imageURL;
   bool errorFoundInImageLoad = false;
+
   NetworkImageHandlerViewer({Key? key, required this.imageURL}) : super(key: key);
 
   @override
@@ -287,19 +309,44 @@ class _NetworkImageHandlerViewerState extends State<NetworkImageHandlerViewer> {
   Widget build(BuildContext context) {
     var size = MediaQuery.of(context).size;
 
-    return Column(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(4.0),
-          constraints: BoxConstraints(
-            maxWidth: size.width * 0.5,
-            minWidth: size.width * 0.01,
+    return HeroMode(
+      enabled: false,
+      child: Hero(
+        tag: "photo",
+        child: InkWell(
+          onTap: () {
+            Navigator.push(context, CupertinoPageRoute(builder: (context) {
+              return Scaffold(
+                  backgroundColor: Colors.black,
+                  appBar: AppBar(
+                    title: Text(widget.imageURL.split('/').last),
+                  ),
+                  body: SafeArea(
+                      child: SingleChildScrollView(
+                          child: HeroMode(
+                              enabled: false,
+                              child: Hero(tag: 'photo', child: Column(children: [Image.network(widget.imageURL)]))))));
+            }));
+          },
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              height: 200,
+              width: 100,
+              padding: const EdgeInsets.all(4.0),
+              // constraints: BoxConstraints(
+              //   maxWidth: size.width * 0.5,
+              //   maxHeight: size.height * 0.01,
+              // ),
+
+              child: Image.network(
+                widget.imageURL,
+                fit: BoxFit.cover,
+              ),
+            ),
           ),
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
-          child: Image.network(widget.imageURL),
         ),
-        const SizedBox(height: 25),
-      ],
+      ),
     );
   }
 }
