@@ -23,7 +23,6 @@ part 'tickets_state.dart';
 
 class TicketsCubit extends Cubit<TicketsState> {
   final SocketChat socket;
-  SocketTicket socketTicket = SocketTicket();
   final TicketRepository repository;
   String? time;
   static TicketsFilter valueFilterSelected = TicketsFilter.yourUnresolved;
@@ -111,8 +110,8 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   initSocket() {
     socket.connect();
-    socketTicket.connect();
-    socketTicket.openTicket((p0) {
+    socket.connect();
+    socket.openTicket((p0) {
       /////handle update when call
 
       int idAccount = locator.get<UserLocator>().getId();

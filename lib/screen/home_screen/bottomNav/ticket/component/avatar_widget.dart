@@ -2,12 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 class CustomizeAvatar extends StatelessWidget {
-  CustomizeAvatar(
-      {super.key,
-      required this.image,
-      required this.heigth,
-      required this.width,
-      this.color = Colors.grey});
+  CustomizeAvatar({super.key, required this.image, required this.heigth, required this.width, this.color = Colors.grey});
   String image;
   double heigth, width;
   Color color;
@@ -31,6 +26,9 @@ class CustomizeAvatar extends StatelessWidget {
             image: DecorationImage(image: imageProvider, fit: BoxFit.cover),
           ),
         );
+      },
+      errorWidget: (context, url, error) {
+        return Text("Error image");
       },
     );
   }

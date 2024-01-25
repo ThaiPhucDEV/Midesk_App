@@ -84,8 +84,8 @@ android {
         minSdkVersion 24
         targetSdkVersion 33
 //        versionCode flutterVersionCode.toInteger()
-        versionCode 201
-        versionName "1.0.8"
+        versionCode 202
+        versionName "1.03.53"
         // PRD 1.0.0
         multiDexEnabled true
 

@@ -29,7 +29,8 @@ class ChatTextInput extends StatefulWidget {
   ChatTextInput({Key? key, required this.chats, this.quickChat, required this.onChatSubmitted}) : super(key: key);
   ChatMessage chats;
   QuickChat? quickChat;
-  final Function(String? value) onChatSubmitted;
+  final Function(String value) onChatSubmitted;
+
   @override
   _InputMessage createState() => _InputMessage();
 }
@@ -232,7 +233,7 @@ class _InputMessage extends State<ChatTextInput> {
                                   color: kGreyTextColor,
                                 ),
                                 onTap: () {
-                                  showModal();
+                                  showModal(state);
                                 },
                               ),
 
@@ -254,8 +255,8 @@ class _InputMessage extends State<ChatTextInput> {
                             textInputAction: TextInputAction.send,
                             autofocus: false,
                             controller: textController,
-                            onSubmitted: (s) {
-                              if (textController.text.isNotEmpty) {
+                            onSubmitted: (value) {
+                              if (textController.text.isNotEmpty || state.imageList.isNotEmpty) {
                                 widget.onChatSubmitted(textController.text);
                                 textController.text = '';
                               }
@@ -280,11 +281,15 @@ class _InputMessage extends State<ChatTextInput> {
                           iconSize: 25,
                           color: Theme.of(context).primaryColor,
                           onPressed: () {
-                            // socket?.sendMessage(widget.chats, textController.text);
-                            if (textController.text.isNotEmpty) {
+                            // //socket?.sendMessage(widget.chats, textController.text);
+                            // if (textController.text.isNotEmpty || state.imageList.isNotEmpty) {
+                            //   widget.onChatSubmitted(textController.text);
+                            // }
+
+                            if (textController.text.isNotEmpty || state.imageList.isNotEmpty) {
                               widget.onChatSubmitted(textController.text);
+                              textController.text = '';
                             }
-                            textController.text = '';
                             focusNode.requestFocus();
                           })
                     ])
@@ -313,44 +318,49 @@ class _InputMessage extends State<ChatTextInput> {
       borderRadius: BorderRadius.all(Radius.circular(2)),
     ),
   );
-  void showModal() {
+
+  void showModal(ChatsPageState state) {
     showModalBottomSheet(
       context: context,
       builder: (context) {
-        return Container(
-          padding: const EdgeInsets.all(12.0),
-          height: 250,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text(
-              'Select option',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(
-              height: 10.0,
-            ),
-            itemBottomsheet(
-                onData: () {
-                  getImagePicker().whenComplete(() {
-                    Navigator.pop(context);
-                  });
-                },
-                title: 'Select Image',
-                url: 'assets/images/gallery_4.png'),
-            itemBottomsheet(
-                onData: () {
-                  getImageFromCamera();
-                },
-                title: 'Take a photo',
-                url: 'assets/images/camera_4.png'),
-            itemBottomsheet(
-                onData: () {
-                  getFile().whenComplete(() {
-                    Navigator.pop(context);
-                  });
-                },
-                title: 'Select File',
-                url: 'assets/images/attachment_4.png'),
-          ]),
+        return BlocProvider.value(
+          value: cubit,
+          // create: (context) => SubjectBloc(),
+          child: Container(
+            padding: const EdgeInsets.all(12.0),
+            height: 250,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text(
+                'Select option',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(
+                height: 10.0,
+              ),
+              itemBottomsheet(
+                  onData: () {
+                    getImagePicker(state).whenComplete(() {
+                      Navigator.pop(context);
+                    });
+                  },
+                  title: 'Select Image',
+                  url: 'assets/images/gallery_4.png'),
+              itemBottomsheet(
+                  onData: () {
+                    getImageFromCamera();
+                  },
+                  title: 'Take a photo',
+                  url: 'assets/images/camera_4.png'),
+              itemBottomsheet(
+                  onData: () {
+                    getFile().whenComplete(() {
+                      Navigator.pop(context);
+                    });
+                  },
+                  title: 'Select File',
+                  url: 'assets/images/attachment_4.png'),
+            ]),
+          ),
         );
       },
       shape: const RoundedRectangleBorder(
@@ -375,8 +385,20 @@ class _InputMessage extends State<ChatTextInput> {
 
   Future getImageFromCamera() async {
     try {
-      XFile? image = await ImagePicker().pickImage(source: ImageSource.camera);
-      // _cubit.loadingImageCamera(imagePatch: image!);
+      var image = await ImagePicker().pickImage(source: ImageSource.camera);
+      List<File> data = [];
+      data.add(File(image!.path));
+      for (var filePath in data) {
+        final bytes = (await filePath.readAsBytes()).lengthInBytes;
+        final kb = bytes / 1024;
+        final mb = kb / 1024;
+        if (mb > 1) {
+          print('dont send , $mb >1.0MB');
+          cubit.loadingFileFail();
+        } else {
+          cubit.loadingFile(data);
+        }
+      }
     } on PlatformException catch (e) {
       print('object error');
     }
@@ -511,7 +533,7 @@ class _InputMessage extends State<ChatTextInput> {
   void onTabMenu(int? value) {
     switch (value) {
       case 0:
-        getImagePicker();
+        // getImagePicker(state);
         break;
       case 1:
         print(value);
@@ -528,26 +550,42 @@ class _InputMessage extends State<ChatTextInput> {
     }
   }
 
-  Future<void> getImagePicker() async {
+  Future<void> getImagePicker(ChatsPageState state) async {
     final ImagePicker _picker = ImagePicker();
-    List<File>? dataImage = [];
-    var images = await _picker.pickMultiImage();
+    List<File>? dataImage2 = [];
+    List<XFile>? images = await ImagePicker.platform.getMultiImage(
+      maxHeight: 800,
+      maxWidth: 800,
+      imageQuality: 90,
+      // source: ImageSource.gallery
+    );
+    // List<XFile> images = await _picker.pickMultiImage();
     // List<File>? dataImage = await ImagePicker.platform.getMultiImage(
     //   maxHeight: 800,
     //   maxWidth: 800,
     //   imageQuality: 70,
     //   // source: ImageSource.gallery
     // );
-    images.forEach((image) {
+    images?.forEach((image) {
       setState(() {
-        dataImage.add(File(image.path));
+        dataImage2.add(File(image.path));
       });
     });
-    if (dataImage.isEmpty) {
-      print('value patch');
-      return;
+    if (images!.isNotEmpty) {
+      for (var filePath in images) {
+        final bytes = (await filePath.readAsBytes()).lengthInBytes;
+        final kb = bytes / 1024;
+        final mb = kb / 1024;
+        if (mb > 1) {
+          print('dont send , $mb >1.0MB');
+          cubit.loadingFileFail();
+        } else {
+          print('can send , $mb  ');
+          cubit.loadingFile(dataImage2);
+        }
+      }
     }
-    cubit.loadingFile(dataImage);
+
     // ignore: use_build_context_synchronously
   }
 }

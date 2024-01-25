@@ -434,10 +434,9 @@ class _ItemCommentState extends State<ItemComment> {
                   child: Builder(builder: (context) {
                     return Platform.isIOS && !widget.audio.contains("null")
                         ? buildContextIOS(widget.audio, widget.tag_content)
-                        : (widget.title.toString().contains('<p>')
+                        : widget.title.toString().contains('<p>') || widget.title.toString().contains('Nội dung chat')
                             ? SizedBox(
                                 height: 300.0.h,
-                                width: MediaQuery.of(context).size.width,
                                 child: WebView(
                                     gestureRecognizers: gestureRecognizers,
                                     key: _key,
@@ -467,7 +466,7 @@ class _ItemCommentState extends State<ItemComment> {
                                 Navigator.push(
                                     context, CupertinoPageRoute(builder: (context) => ScreenWebView(url: p0, title: p0)));
                                 return true;
-                              }));
+                              });
                   })),
               widget.file?.length != 0
                   ? Padding(

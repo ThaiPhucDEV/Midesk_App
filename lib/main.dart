@@ -119,7 +119,6 @@ class _MyAppState extends State<MyApp> {
   final seemoreRepo = SeemoreRepository();
   final notifiRepo = NotificationRepo();
   final socketChat = SocketChat();
-  final socketTicket = SocketTicket();
 
   late Locale _locale;
 
@@ -154,7 +153,7 @@ class _MyAppState extends State<MyApp> {
           BlocProvider<ShowhidebottomCubit>(
               create: (context) => ShowhidebottomCubit(), child: TicketScreen(scrollController: scrollController)),
           BlocProvider<TicketDetailCubit>(
-              create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketTicket, socketChat),
+              create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketChat),
               child: TicketScreen(scrollController: scrollController)),
           BlocProvider<ChatCubit>(create: (context) => ChatCubit(SocketChat()), child: ChatsScreen()),
           BlocProvider<ContactsCubit>(create: (context) => ContactsCubit(customersRepo), child: ContactScreen()),

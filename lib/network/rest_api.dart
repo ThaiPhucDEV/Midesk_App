@@ -26,13 +26,10 @@ class DioHttpProvider {
     // url = AppEnvironment.getApiURL();
 
     dio = Dio(BaseOptions(
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json'
-      },
+      headers: {'Accept': 'application/json', 'Content-Type': 'application/json'},
       receiveDataWhenStatusError: true,
       connectTimeout: const Duration(seconds: 8),
-       receiveTimeout: const Duration(seconds: 8),
+      receiveTimeout: const Duration(seconds: 8),
       baseUrl: url,
     ));
     dio!.interceptors.clear();
@@ -93,11 +90,9 @@ class DioHttpProvider {
       // return responseJson;
     } on DioError catch (e) {
       print(e.error);
-      if (e.type == DioErrorType.receiveTimeout ||
-          e.type == DioErrorType.connectionTimeout) {
+      if (e.type == DioErrorType.receiveTimeout || e.type == DioErrorType.connectionTimeout) {
         print('Exception connecttimout or timeout');
-        throw TimeOutException(
-            message: "No internet!!! connectimeout or timeout");
+        throw TimeOutException(message: "No internet!!! connectimeout or timeout");
       }
       responseJson = _returnResponse(e.response);
       print('status code ${e.response!.statusCode}');
@@ -113,8 +108,7 @@ class DioHttpProvider {
   }) async {
     var responseJson;
     try {
-      Response res =
-          await dio!.patch(constantBase, data: body, queryParameters: params);
+      Response res = await dio!.patch(constantBase, data: body, queryParameters: params);
       responseJson = _returnResponse(res);
       return responseJson;
     } catch (_) {
@@ -123,8 +117,7 @@ class DioHttpProvider {
     return responseJson;
   }
 
-  Future<dynamic> dioGetRequest(String? constantBase,
-      {Map<String, dynamic>? params, Function(dynamic)? onError}) async {
+  Future<dynamic> dioGetRequest(String? constantBase, {Map<String, dynamic>? params, Function(dynamic)? onError}) async {
     print("dioGetRequest $url + $constantBase + $params");
     var responseJson;
     try {
@@ -135,11 +128,9 @@ class DioHttpProvider {
       responseJson = _returnResponse(res);
     } on DioError catch (e) {
       print(e.error);
-      if (e.type == DioErrorType.receiveTimeout ||
-          e.type == DioErrorType.connectionTimeout) {
+      if (e.type == DioErrorType.receiveTimeout || e.type == DioErrorType.connectionTimeout) {
         print('Exception connecttimout or timeout');
-        throw TimeOutException(
-            message: "No internet!!! connectimeout or timeout");
+        throw TimeOutException(message: "No internet!!! connectimeout or timeout");
       }
       responseJson = _returnResponse(e.response);
       print('try catch Api::: $responseJson');
@@ -150,8 +141,7 @@ class DioHttpProvider {
     return responseJson;
   }
 
-  Future<dynamic> dioPostRequest(String? constantBase,
-      {body, Map<String, dynamic>? params}) async {
+  Future<dynamic> dioPostRequest(String? constantBase, {body, Map<String, dynamic>? params}) async {
     print("dioPostRequest $url + $constantBase + $params");
     var responseJson;
     Map<String, String> headers = {
@@ -173,11 +163,9 @@ class DioHttpProvider {
       responseJson = _returnResponse(res);
       print('POST RESPONSE ' + responseJson.toString());
     } on DioError catch (e) {
-      if (e.type == DioErrorType.receiveTimeout ||
-          e.type == DioErrorType.connectionTimeout) {
+      if (e.type == DioErrorType.receiveTimeout || e.type == DioErrorType.connectionTimeout) {
         print('Exception connecttimout or timeout');
-        throw TimeOutException(
-            message: "No internet!!! connectimeout or timeout");
+        throw TimeOutException(message: "No internet!!! connectimeout or timeout");
       }
       responseJson = _returnResponse(e.response);
       print('status code ${e.response!.statusCode}');
@@ -187,14 +175,12 @@ class DioHttpProvider {
     return responseJson;
   }
 
-  Future<dynamic> dioPostRequestUploadServer(String? constantBase,
-      {body}) async {
+  Future<dynamic> dioPostRequestUploadServer(String? constantBase, {body}) async {
     print("dioPostRequest $url");
     var responseJson;
     try {
-      Response res = await dio!.post(constantBase!,
-          data: body,
-          options: Options(headers: {"Content-Type": "multipart/form-data"}));
+      Response res =
+          await dio!.post(constantBase!, data: body, options: Options(headers: {"Content-Type": "multipart/form-data"}));
       print("POST RESPONSE ${res.statusCode}");
 
       responseJson = _returnResponse(res);
@@ -208,8 +194,7 @@ class DioHttpProvider {
     return responseJson;
   }
 
-  Future<dynamic> dioDeleteRequest(String constantBase,
-      {body, Map<String, dynamic>? params}) async {
+  Future<dynamic> dioDeleteRequest(String constantBase, {body, Map<String, dynamic>? params}) async {
     var responseJson;
     print("dioDeleteRequest $url + $constantBase + $params");
     try {
@@ -227,11 +212,9 @@ class DioHttpProvider {
       responseJson = _returnResponse(res);
       print("Delete RESPONSE $res");
     } on DioError catch (e) {
-      if (e.type == DioErrorType.receiveTimeout ||
-          e.type == DioErrorType.connectionTimeout) {
+      if (e.type == DioErrorType.receiveTimeout || e.type == DioErrorType.connectionTimeout) {
         print('Exception connecttimout or timeout');
-        throw TimeOutException(
-            message: "No internet!!! connectimeout or timeout");
+        throw TimeOutException(message: "No internet!!! connectimeout or timeout");
       }
       responseJson = _returnResponse(e.response);
       print('status code ${e.response!.statusCode}');
@@ -242,8 +225,7 @@ class DioHttpProvider {
 
   dynamic _returnResponse(Response? response) {
     if (response == null) {
-      throw TimeOutException(
-          errorCode: 0, message: "Cannot communication to server");
+      throw TimeOutException(errorCode: 0, message: "Cannot communication to server");
     } else {
       switch (response.statusCode) {
         case 200:
@@ -251,47 +233,35 @@ class DioHttpProvider {
         case 201:
           return response.data;
         case 400:
-          throw BadRequestException(
-              errorCode: 400, message: response.data.toString());
+          throw BadRequestException(errorCode: 400, message: response.data.toString());
         case 401:
-          throw UnauthorisedException(
-              errorCode: 401, message: response.data.toString());
+          throw UnauthorisedException(errorCode: 401, message: response.data.toString());
         case 403:
-          throw NoPermissionException(
-              errorCode: 403, message: response.data.toString());
+          throw NoPermissionException(errorCode: 403, message: response.data.toString());
         case 404:
-          throw PageNotFoundException(
-              errorCode: 404, message: response.data.toString());
+          throw PageNotFoundException(errorCode: 404, message: response.data.toString());
         case 406:
-          throw BadRequestException(
-              errorCode: 406, message: response.data.toString());
+          throw BadRequestException(errorCode: 406, message: response.data.toString());
         case 422:
-          throw SyntaxRequestException(
-              errorCode: 422, message: response.data.toString());
+          throw SyntaxRequestException(errorCode: 422, message: response.data.toString());
         case 429:
-          throw ManyRequestException(
-              errorCode: 429, message: response.data.toString());
+          throw ManyRequestException(errorCode: 429, message: response.data.toString());
         case 409:
-          throw ExistsException(
-              errorCode: 409, message: "data fail " + response.data.toString());
+          throw ExistsException(errorCode: 409, message: "data fail " + response.data.toString());
 
         case 500:
           print('ERROR SERVER 500');
-          throw TimeOutException(
-              errorCode: 500, message: response.data.toString());
+          throw TimeOutException(errorCode: 500, message: response.data.toString());
 
         default:
           print("status code: ${response.statusCode}");
-          throw FetchDataException(
-              message:
-                  'Error occured while Communication with Server #FetchDataException');
+          throw FetchDataException(message: 'Error occured while Communication with Server #FetchDataException');
       }
     }
   }
 
   void performLogout() {
-    final myInterceptor = InterceptorsWrapper(
-        onRequest: (RequestOptions options, RequestInterceptorHandler handler) {
+    final myInterceptor = InterceptorsWrapper(onRequest: (RequestOptions options, RequestInterceptorHandler handler) {
       return handler.next(options);
     });
     dio!.interceptors.add(myInterceptor);
@@ -304,24 +274,20 @@ class DioHttpProvider {
       headers: requestOptions.headers,
     );
     return dio!.request<dynamic>(requestOptions.path,
-        data: requestOptions.data,
-        queryParameters: requestOptions.queryParameters,
-        options: options);
+        data: requestOptions.data, queryParameters: requestOptions.queryParameters, options: options);
   }
 
   Future<bool> refreshToken() async {
     try {
       SharedPreferences _sharedPre = await SharedPreferences.getInstance();
-      Map<String, dynamic>? userMap =
-          jsonDecode(PreferenceUtils.getString("profile")!);
+      Map<String, dynamic>? userMap = jsonDecode(PreferenceUtils.getString("profile")!);
       var user = User.fromJson(userMap!);
       var id = user.data_user.agent_id;
       Response response = await dio!.post('${url}v3/auth/refresh/$id');
       print('respone refreshToken : $response');
       var jsonInput = jsonDecode(response.toString());
       if (response.statusCode == 200 || response.statusCode == 201) {
-        await _sharedPre.setString(
-            'token', jsonInput['data']['original']['access_token']);
+        await _sharedPre.setString('token', jsonInput['data']['original']['access_token']);
         return true;
       } else {
         showMyDialog(message: "Login expired! Please log in again");
@@ -341,8 +307,7 @@ class DioHttpProvider {
         final response = e.response;
         try {
           if (response != null && response.data != null) {
-            final Map responseData =
-                json.decode(response.data as String) as Map;
+            final Map responseData = json.decode(response.data as String) as Map;
             data["message"] = responseData['message'] as String;
             data["statusCode"] = response.statusCode;
           }
