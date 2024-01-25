@@ -36,7 +36,7 @@ class PreferenceUtils {
       domainSocketChat = chat;
 
       locator<DioHttpProvider>().setBaseUrl(domain);
-      // locator<SocketChat>().setBaseUrl(domainSocketChat);
+      locator<SocketChat>().setBaseUrl(domainSocketChat);
       SocketChat().setBaseUrl(chat);
 
       await _preps!.setString('customDomain', domain);

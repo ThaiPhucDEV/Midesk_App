@@ -15,7 +15,8 @@ class TicketDetails {
 
   factory TicketDetails.fromJson(Map<String, dynamic> json) {
     return TicketDetails(
-        message: json['message'], ticketdetail: (json['data'] != null) ? Ticketdetail.fromJson(json['data']) : const Ticketdetail.empty());
+        message: json['message'],
+        ticketdetail: (json['data'] != null) ? Ticketdetail.fromJson(json['data']) : const Ticketdetail.empty());
   }
 
   Map<String, dynamic> toJson() {
@@ -133,15 +134,20 @@ class Ticketdetail {
         requesterType: json['requester_type'] ?? "",
         datecreate: json['datecreate'] ?? -1,
         dateupdate: json['dateupdate'] ?? -1,
-        requesterInfo: json['requester_info'] != null ? RequesterInfo.fromJson(json['requester_info']) : const RequesterInfo.empty(),
-        getTicketsDetail:
-            (json['get_tickets_detail'] != null) ? (json['get_tickets_detail'] as List).map((e) => GetTicketsDetail.fromJson(e)).toList() : [],
+        requesterInfo:
+            json['requester_info'] != null ? RequesterInfo.fromJson(json['requester_info']) : const RequesterInfo.empty(),
+        getTicketsDetail: (json['get_tickets_detail'] != null)
+            ? (json['get_tickets_detail'] as List).map((e) => GetTicketsDetail.fromJson(e)).toList()
+            : [],
         tags: (json['tags']) != null //|| (json['tags']) != []
             ? (json['tags'] as List).map((e) => Tags.fromJson(e)).toList()
             : [],
-        getTicketCategory:
-            json['get_ticket_category'] != null ? GetTicketCategory.fromJson(json['get_ticket_category']) : const GetTicketCategory.empty(),
-        getTicketAssign: json['get_ticket_assign'] != null ? GetTicketAssign.fromJson(json['get_ticket_assign']) : const GetTicketAssign.empty(),
+        getTicketCategory: json['get_ticket_category'] != null
+            ? GetTicketCategory.fromJson(json['get_ticket_category'])
+            : const GetTicketCategory.empty(),
+        getTicketAssign: json['get_ticket_assign'] != null
+            ? GetTicketAssign.fromJson(json['get_ticket_assign'])
+            : const GetTicketAssign.empty(),
         getTicketLabel: json['get_ticket_label'] != null ? Tags.fromJson(json['get_ticket_label']) : const Tags.empty());
   }
 
@@ -275,9 +281,12 @@ class GetTicketCategory {
 
   factory GetTicketCategory.fromJson(Map<String, dynamic> json) {
     return GetTicketCategory(
-        childrenLevel1: json['children_level_1'] != null ? ChildrenLevel.fromJson(json['children_level_1']) : const ChildrenLevel.empty(),
-        childrenLevel2: json['children_level_2'] != null ? ChildrenLevel.fromJson(json['children_level_2']) : const ChildrenLevel.empty(),
-        childrenLevel3: json['children_level_3'] != null ? ChildrenLevel.fromJson(json['children_level_3']) : const ChildrenLevel.empty());
+        childrenLevel1:
+            json['children_level_1'] != null ? ChildrenLevel.fromJson(json['children_level_1']) : const ChildrenLevel.empty(),
+        childrenLevel2:
+            json['children_level_2'] != null ? ChildrenLevel.fromJson(json['children_level_2']) : const ChildrenLevel.empty(),
+        childrenLevel3:
+            json['children_level_3'] != null ? ChildrenLevel.fromJson(json['children_level_3']) : const ChildrenLevel.empty());
   }
 
   Map<String, dynamic> toJson() {
@@ -348,8 +357,6 @@ class GetTicketsDetail {
   final String content;
   final String type;
   final int dateCreate;
-
-  //
   final String audio;
   @ignore
   final List<dynamic> tag_content;
@@ -382,17 +389,19 @@ class GetTicketsDetail {
       this.getTicketCreator = const GetTicketsCreator.empty()});
 
   factory GetTicketsDetail.fromJson(Map<String, dynamic> json) {
+    List<String> ss = [];
     return GetTicketsDetail(
         private: json['private'] ?? -1,
         id: json['id'] ?? 0,
         content: json['content'] ?? "",
-        audio: json['audio'] != null ? json['audio'] : "null",
+        audio: json['audio'] ?? "null",
         tag_content: json['tag_content'] ?? [],
         type: json['type'] ?? "",
         dateCreate: json['datecreate'] ?? -1,
         attaments: json['attaments'] != null ? (json['attaments'] as List).map((e) => Attaments.fromJson(e)).toList() : [],
-        getTicketCreator:
-            json['get_tickets_creator'] != "" ? GetTicketsCreator.fromJson(json['get_tickets_creator']) : const GetTicketsCreator.empty());
+        getTicketCreator: json['get_tickets_creator'] != ""
+            ? GetTicketsCreator.fromJson(json['get_tickets_creator'])
+            : const GetTicketsCreator.empty());
   }
 
   Map<String, dynamic> toJson() {
@@ -429,7 +438,8 @@ class Attaments {
 
   Attaments({this.fileSize = '', this.fileExtension = '', this.fileName = '', this.fileOriginal = '', this.link = ''});
 
-  const Attaments.empty({this.fileSize = '', this.fileExtension = '', this.fileName = '', this.fileOriginal = '', this.link = ''});
+  const Attaments.empty(
+      {this.fileSize = '', this.fileExtension = '', this.fileName = '', this.fileOriginal = '', this.link = ''});
 
   factory Attaments.fromJson(Map<String, dynamic> json) {
     return Attaments(
@@ -468,7 +478,8 @@ class GetTicketsCreator {
   const GetTicketsCreator.empty({this.id = 0, this.fullname = 'Unknow', this.path = '', this.level = ''});
 
   factory GetTicketsCreator.fromJson(Map<String, dynamic> json) {
-    return GetTicketsCreator(id: json['id'] ?? 0, fullname: json['fullname'] ?? '', path: json['path'] ?? '', level: json['level'] ?? '');
+    return GetTicketsCreator(
+        id: json['id'] ?? 0, fullname: json['fullname'] ?? '', path: json['path'] ?? '', level: json['level'] ?? '');
   }
 
   Map<String, dynamic> toJson() {
@@ -519,8 +530,9 @@ class TicketLink {
   const TicketLink.empty({this.getListTicketLink = const []});
   factory TicketLink.fromJson(Map<String, dynamic> json) {
     return TicketLink(
-        getListTicketLink:
-            (json['get_list_ticket_link'] is List) ? (json['get_list_ticket_link'] as List).map((e) => GetListTicketLink.fromJson(e)).toList() : []);
+        getListTicketLink: (json['get_list_ticket_link'] is List)
+            ? (json['get_list_ticket_link'] as List).map((e) => GetListTicketLink.fromJson(e)).toList()
+            : []);
   }
 
   TicketLink copyWith({

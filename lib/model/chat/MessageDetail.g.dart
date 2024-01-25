@@ -47,48 +47,58 @@ const BaseMessengerSchema = CollectionSchema(
       name: r'idKey',
       type: IsarType.string,
     ),
-    r'item': PropertySchema(
+    r'image': PropertySchema(
       id: 6,
+      name: r'image',
+      type: IsarType.stringList,
+    ),
+    r'item': PropertySchema(
+      id: 7,
       name: r'item',
       type: IsarType.string,
     ),
     r'keyId': PropertySchema(
-      id: 7,
+      id: 8,
       name: r'keyId',
       type: IsarType.string,
     ),
+    r'link': PropertySchema(
+      id: 9,
+      name: r'link',
+      type: IsarType.string,
+    ),
     r'message': PropertySchema(
-      id: 8,
+      id: 10,
       name: r'message',
       type: IsarType.string,
     ),
     r'name': PropertySchema(
-      id: 9,
+      id: 11,
       name: r'name',
       type: IsarType.string,
     ),
     r'pageId': PropertySchema(
-      id: 10,
+      id: 12,
       name: r'pageId',
       type: IsarType.string,
     ),
     r'reply': PropertySchema(
-      id: 11,
+      id: 13,
       name: r'reply',
       type: IsarType.long,
     ),
     r'replyby': PropertySchema(
-      id: 12,
+      id: 14,
       name: r'replyby',
       type: IsarType.long,
     ),
     r'sender': PropertySchema(
-      id: 13,
+      id: 15,
       name: r'sender',
       type: IsarType.string,
     ),
     r'userId': PropertySchema(
-      id: 14,
+      id: 16,
       name: r'userId',
       type: IsarType.long,
     )
@@ -117,8 +127,16 @@ int _baseMessengerEstimateSize(
   bytesCount += 3 + object.channel.length * 3;
   bytesCount += 3 + object.createdBy.length * 3;
   bytesCount += 3 + object.idKey.length * 3;
+  bytesCount += 3 + object.image.length * 3;
+  {
+    for (var i = 0; i < object.image.length; i++) {
+      final value = object.image[i];
+      bytesCount += value.length * 3;
+    }
+  }
   bytesCount += 3 + object.item.length * 3;
   bytesCount += 3 + object.keyId.length * 3;
+  bytesCount += 3 + object.link.length * 3;
   bytesCount += 3 + object.message.length * 3;
   bytesCount += 3 + object.name.length * 3;
   bytesCount += 3 + object.pageId.length * 3;
@@ -138,15 +156,17 @@ void _baseMessengerSerialize(
   writer.writeLong(offsets[3], object.datecreate);
   writer.writeLong(offsets[4], object.groupid);
   writer.writeString(offsets[5], object.idKey);
-  writer.writeString(offsets[6], object.item);
-  writer.writeString(offsets[7], object.keyId);
-  writer.writeString(offsets[8], object.message);
-  writer.writeString(offsets[9], object.name);
-  writer.writeString(offsets[10], object.pageId);
-  writer.writeLong(offsets[11], object.reply);
-  writer.writeLong(offsets[12], object.replyby);
-  writer.writeString(offsets[13], object.sender);
-  writer.writeLong(offsets[14], object.userId);
+  writer.writeStringList(offsets[6], object.image);
+  writer.writeString(offsets[7], object.item);
+  writer.writeString(offsets[8], object.keyId);
+  writer.writeString(offsets[9], object.link);
+  writer.writeString(offsets[10], object.message);
+  writer.writeString(offsets[11], object.name);
+  writer.writeString(offsets[12], object.pageId);
+  writer.writeLong(offsets[13], object.reply);
+  writer.writeLong(offsets[14], object.replyby);
+  writer.writeString(offsets[15], object.sender);
+  writer.writeLong(offsets[16], object.userId);
 }
 
 BaseMessenger _baseMessengerDeserialize(
@@ -163,15 +183,17 @@ BaseMessenger _baseMessengerDeserialize(
     groupid: reader.readLongOrNull(offsets[4]) ?? 0,
     id: id,
     idKey: reader.readStringOrNull(offsets[5]) ?? '',
-    item: reader.readStringOrNull(offsets[6]) ?? '',
-    keyId: reader.readStringOrNull(offsets[7]) ?? '',
-    message: reader.readStringOrNull(offsets[8]) ?? '',
-    name: reader.readStringOrNull(offsets[9]) ?? '',
-    pageId: reader.readStringOrNull(offsets[10]) ?? '',
-    reply: reader.readLongOrNull(offsets[11]) ?? 0,
-    replyby: reader.readLongOrNull(offsets[12]) ?? 0,
-    sender: reader.readStringOrNull(offsets[13]) ?? '',
-    userId: reader.readLongOrNull(offsets[14]) ?? 0,
+    image: reader.readStringList(offsets[6]) ?? const [],
+    item: reader.readStringOrNull(offsets[7]) ?? '',
+    keyId: reader.readStringOrNull(offsets[8]) ?? '',
+    link: reader.readStringOrNull(offsets[9]) ?? '',
+    message: reader.readStringOrNull(offsets[10]) ?? '',
+    name: reader.readStringOrNull(offsets[11]) ?? '',
+    pageId: reader.readStringOrNull(offsets[12]) ?? '',
+    reply: reader.readLongOrNull(offsets[13]) ?? 0,
+    replyby: reader.readLongOrNull(offsets[14]) ?? 0,
+    sender: reader.readStringOrNull(offsets[15]) ?? '',
+    userId: reader.readLongOrNull(offsets[16]) ?? 0,
   );
   return object;
 }
@@ -196,7 +218,7 @@ P _baseMessengerDeserializeProp<P>(
     case 5:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 6:
-      return (reader.readStringOrNull(offset) ?? '') as P;
+      return (reader.readStringList(offset) ?? const []) as P;
     case 7:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 8:
@@ -206,12 +228,16 @@ P _baseMessengerDeserializeProp<P>(
     case 10:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 11:
-      return (reader.readLongOrNull(offset) ?? 0) as P;
-    case 12:
-      return (reader.readLongOrNull(offset) ?? 0) as P;
-    case 13:
       return (reader.readStringOrNull(offset) ?? '') as P;
+    case 12:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 13:
+      return (reader.readLongOrNull(offset) ?? 0) as P;
     case 14:
+      return (reader.readLongOrNull(offset) ?? 0) as P;
+    case 15:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 16:
       return (reader.readLongOrNull(offset) ?? 0) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -1024,6 +1050,231 @@ extension BaseMessengerQueryFilter
     });
   }
 
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      imageElementEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'image',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      imageElementGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'image',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      imageElementLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'image',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      imageElementBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'image',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      imageElementStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'image',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      imageElementEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'image',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      imageElementContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'image',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      imageElementMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'image',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      imageElementIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'image',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      imageElementIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'image',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      imageLengthEqualTo(int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'image',
+        length,
+        true,
+        length,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      imageIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'image',
+        0,
+        true,
+        0,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      imageIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'image',
+        0,
+        false,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      imageLengthLessThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'image',
+        0,
+        true,
+        length,
+        include,
+      );
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      imageLengthGreaterThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'image',
+        length,
+        include,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      imageLengthBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'image',
+        lower,
+        includeLower,
+        upper,
+        includeUpper,
+      );
+    });
+  }
+
   QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition> itemEqualTo(
     String value, {
     bool caseSensitive = true,
@@ -1290,6 +1541,141 @@ extension BaseMessengerQueryFilter
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.greaterThan(
         property: r'keyId',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition> linkEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'link',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      linkGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'link',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      linkLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'link',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition> linkBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'link',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      linkStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'link',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      linkEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'link',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      linkContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'link',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition> linkMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'link',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      linkIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'link',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      linkIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'link',
         value: '',
       ));
     });
@@ -2113,6 +2499,18 @@ extension BaseMessengerQuerySortBy
     });
   }
 
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterSortBy> sortByLink() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'link', Sort.asc);
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterSortBy> sortByLinkDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'link', Sort.desc);
+    });
+  }
+
   QueryBuilder<BaseMessenger, BaseMessenger, QAfterSortBy> sortByMessage() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'message', Sort.asc);
@@ -2310,6 +2708,18 @@ extension BaseMessengerQuerySortThenBy
     });
   }
 
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterSortBy> thenByLink() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'link', Sort.asc);
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterSortBy> thenByLinkDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'link', Sort.desc);
+    });
+  }
+
   QueryBuilder<BaseMessenger, BaseMessenger, QAfterSortBy> thenByMessage() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'message', Sort.asc);
@@ -2437,6 +2847,12 @@ extension BaseMessengerQueryWhereDistinct
     });
   }
 
+  QueryBuilder<BaseMessenger, BaseMessenger, QDistinct> distinctByImage() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'image');
+    });
+  }
+
   QueryBuilder<BaseMessenger, BaseMessenger, QDistinct> distinctByItem(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
@@ -2448,6 +2864,13 @@ extension BaseMessengerQueryWhereDistinct
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'keyId', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QDistinct> distinctByLink(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'link', caseSensitive: caseSensitive);
     });
   }
 
@@ -2542,6 +2965,12 @@ extension BaseMessengerQueryProperty
     });
   }
 
+  QueryBuilder<BaseMessenger, List<String>, QQueryOperations> imageProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'image');
+    });
+  }
+
   QueryBuilder<BaseMessenger, String, QQueryOperations> itemProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'item');
@@ -2551,6 +2980,12 @@ extension BaseMessengerQueryProperty
   QueryBuilder<BaseMessenger, String, QQueryOperations> keyIdProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'keyId');
+    });
+  }
+
+  QueryBuilder<BaseMessenger, String, QQueryOperations> linkProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'link');
     });
   }
 

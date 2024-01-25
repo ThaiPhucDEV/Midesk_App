@@ -39,7 +39,6 @@ import '../../ticketNew_bloc/ticket_new_cubit.dart';
 part 'ticket_detail_state.dart';
 
 class TicketDetailCubit extends Cubit<TicketDetailState> {
-  late SocketTicket socketTicket;
   late SocketChat socketChat;
   final TicketRepository ticketRepo;
   final SeemoreRepository seemoreRepo;
@@ -47,7 +46,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   Timer? _debounce;
 
-  TicketDetailCubit(this.ticketRepo, this.seemoreRepo, this.socketTicket, this.socketChat) : super(TicketDetailState());
+  TicketDetailCubit(this.ticketRepo, this.seemoreRepo, this.socketChat) : super(TicketDetailState());
   int idTickett = 0;
 
   initSocketChat() {
@@ -61,9 +60,31 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         });
       }
     });
+    socketChat.handleLisent(
+      (p0) {
+        if (p0['type'] == 'add') {
+          if (p0['view'].values.length > 1) {
+            emit(state.copyWith(isView: true, dataIsView: [p0['view'].values.toString()]));
+          } else if (p0['view'].values.length == 1 || p0['view'].values.toString().isEmpty) {
+            emit(state.copyWith(isView: false));
+          }
+        } else if (p0['type'] == 'remove') {
+          if (p0['view'].values.length > 1) {
+            emit(state.copyWith(dataIsView: [p0['view'].values.toString()]));
+          } else if (p0['view'].values.length <= 1) {
+            emit(state.copyWith(isView: false));
+          }
+        }
+      },
+    );
+    socketChat.handleViewAdd({
+      "user_id": locator.get<UserLocator>().getUser().data_user.agent_id.toString(),
+      "fullname": locator.get<UserLocator>().getUser().data_user.fullname.toString(),
+      "ticket_id": state.ticket.id.toString(),
+      "type": "add"
+    });
     socketChat.handleUpdate(
       (data) {
-        idTickett = data[0]['ticket_id'];
         var rs = Content.fromJson(jsonDecode(data[0]['content']));
         idTickett = data[0]['ticket_id'];
         if (idTickett == state.ticket.id) {
@@ -155,34 +176,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   initSocketTicket(int data) {
-    socketTicket.connect();
     //emit change id socket
     emit(state.copyWith(ticket: state.ticket.copyWith(id: data)));
 
     // socketTicket.connect();
-    socketTicket.hanldeViewAdd({
-      "user_id": locator.get<UserLocator>().getUser().data_user.agent_id.toString(),
-      "fullname": locator.get<UserLocator>().getUser().data_user.fullname.toString(),
-      "ticket_id": state.ticket.id.toString(),
-      "type": "add"
-    });
-    socketTicket.handleLisent(
-      (p0) {
-        if (p0['type'] == 'add') {
-          if (p0['view'].values.length > 1) {
-            emit(state.copyWith(isView: true, dataIsView: [p0['view'].values.toString()]));
-          } else if (p0['view'].values.length == 1 || p0['view'].values.toString().isEmpty) {
-            emit(state.copyWith(isView: false));
-          }
-        } else if (p0['type'] == 'remove') {
-          if (p0['view'].values.length > 1) {
-            emit(state.copyWith(dataIsView: [p0['view'].values.toString()]));
-          } else if (p0['view'].values.length <= 1) {
-            emit(state.copyWith(isView: false));
-          }
-        }
-      },
-    );
   }
 
   createPhoneContact(String phone, int id) async {
@@ -200,7 +197,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   void removeSocket() {
-    socketTicket.hanldeViewRemove({
+    socketChat.hanldeViewRemove({
       "user_id": locator.get<UserLocator>().getUser().data_user.agent_id.toString(),
       "fullname": locator.get<UserLocator>().getUser().data_user.fullname.toString(),
       "ticket_id": state.ticket.id.toString(),
@@ -339,6 +336,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   Future fetchAgentByDepartmentsCubit({required int id}) async {
+    emit(state.copyWith(ticketStatus: StatusDetail.loadedMacro));
     var data = await ticketRepo.fetchAgentByDepartmentRepo(id: id);
     emit(state.copyWith(ticketStatus: StatusDetail.success, agents: data));
   }

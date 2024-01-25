@@ -7,9 +7,9 @@ import '../../utils/app_env.dart';
 import '../../utils/preference_utils.dart';
 import '../service_location.dart';
 
-class SocketTicket {
+class SocketTicket2 {
   late io.Socket _socket;
-  late String url = AppEnvironment().getSocketURL('');
+  late String url = AppEnvironment().getSocketURL();
   String? nameUser;
   // SocketTicket() {
   //   _socket = openSocket(url);
@@ -29,8 +29,6 @@ class SocketTicket {
 
   connect() async {
     try {
-      String socketTicket = PreferenceUtils.getString('socketTicket') ?? '';
-      socketTicket != '' ? openSocket(socketTicket) : openSocket(url); //setup key
       // _socket = io.io(serverUrlChat, {
       //   "transports": ['websocket'],
       //   "autoConnect": false
@@ -53,21 +51,14 @@ class SocketTicket {
     }
   }
 
-  hanldeViewAdd(Map<String, dynamic> data) {
+  handleViewAdds(Map<String, dynamic> data) {
     _socket.emit('VIEWING_TICKET', data);
     print('TYPE ADD SOCKET TICKET' + data.toString());
   }
 
   handleLisent(Function(Map<String, dynamic>) onData) {
     _socket.on('VIEWING_TICKET', (data) {
-      onData(data);
-    });
-  }
-
-  //called when start-end a call
-  openTicket(Function(Map<String, dynamic>) onData) {
-    _socket.on('OPEN TICKET', (data) {
-      print('openn ' + data.toString());
+      print('VIEWING_TICKET' + data.toString());
       onData(data);
     });
   }
@@ -76,6 +67,14 @@ class SocketTicket {
     _socket.emit('VIEWING_TICKET', data);
     print(data.toString());
     // print('REMOVE SOCKET TICKET:' + data['view'].values.toString());
+  }
+
+  //called when start-end a call
+  openTicket(Function(Map<String, dynamic>) onData) {
+    _socket.on('OPEN TICKET', (data) {
+      print('openn ' + data.toString());
+      onData(data);
+    });
   }
 
   void dispose() {

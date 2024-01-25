@@ -40,16 +40,11 @@ class _NotifiScreenState extends State<NotifiScreen> {
     //_firebase.init();
     // await Firebase.initializeApp();
     FirebaseMessaging.onMessage.listen(firebaseMessagingBackgroundHandler);
-    initUser();
-    cubit.fetchNotifications(id: initUser());
+
+    cubit.fetchNotifications(id: locator.get<UserLocator>().getId());
     widget.controllerScroll?.addListener(_scrollListener);
     cubit.initSocket();
     // bloc.initTotal();
-  }
-
-  int initUser() {
-    var data = User.fromJson(locator.get<UserLocator>().getUserMap());
-    return id = data.data_user.agent_id;
   }
 
   Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -59,9 +54,8 @@ class _NotifiScreenState extends State<NotifiScreen> {
 
   void _scrollListener() {
     if (mounted) {
-      print(widget.controllerScroll?.position.extentAfter);
       if (widget.controllerScroll?.position.pixels == widget.controllerScroll?.position.maxScrollExtent) {
-        cubit.loadMoreNotifications(id: initUser());
+        cubit.loadMoreNotifications(id: locator.get<UserLocator>().getId());
       }
     }
   }

@@ -54,8 +54,6 @@ class UserRepository {
     await PreferenceUtils.remove("profile");
     await PreferenceUtils.setString("profile", user);
     var aa = User.fromJson(jsonInput['data']);
-    await PreferenceUtils.setString('socketTicket', user);
-    SocketTicket().setBaseUrl(aa.data_user.amiDomain);
     // print('------USER-------');
     // print(user.toString());
     return jsonInput['data']['access_token'];

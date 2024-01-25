@@ -30,7 +30,6 @@ class AppRoute {
   final seemoreRepo = SeemoreRepository();
   final contactRepo = ContactsRepo();
   final socketChat = SocketChat();
-  final socketTicket = SocketTicket();
 
   static final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
   Route<dynamic>? generateRoute(RouteSettings settings) {
@@ -43,7 +42,7 @@ class AppRoute {
           builder: (context) {
             ArgDetailTicket arg = settings.arguments as ArgDetailTicket;
             return BlocProvider(
-              create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketTicket, socketChat),
+              create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketChat),
               child: DetailTicketScreen(
                 id: arg.id,
                 //  indexx: arg.index,

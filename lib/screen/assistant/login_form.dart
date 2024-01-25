@@ -67,7 +67,8 @@ class LoginFormState extends State<LoginForm> {
   void initState() {
     super.initState();
     _initPackageInfo();
-    customDomainController.text = "midesk-omni-uat";
+    String keyDomain = PreferenceUtils.getString('keyDomain') ?? "";
+    customDomainController.text = keyDomain;
     _loadUserEmailPassword();
     //language
 
@@ -265,6 +266,7 @@ class LoginFormState extends State<LoginForm> {
         resizeToAvoidBottomInset: false,
         body: Center(
           child: SingleChildScrollView(
+            // padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
             physics: const BouncingScrollPhysics(),
             controller: scrollController,
             child: Form(

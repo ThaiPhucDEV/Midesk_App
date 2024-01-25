@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -21,8 +23,10 @@ class MessageView extends StatelessWidget {
   String datetime;
   BaseMessenger chat;
   int id;
+
   MessageView({Key? key, required this.id, required this.chat, this.idKey = '', this.datetime = ''}) : super(key: key);
   final f = DateFormat('hh:mm a');
+
   @override
   Widget build(BuildContext context) {
     if (chat.id == null) {
@@ -44,32 +48,32 @@ class MessageView extends StatelessWidget {
         onLongPress: () {
           //FocusScope.of(context).unfocus();
 
-          showDialog(
-              context: context,
-              builder: (context) {
-                return Dialog(
-                    backgroundColor: chat.reply == 0 ? kWhiteColor : 'D5F1FF'.HexToColor(),
-                    shape: const RoundedRectangleBorder(
-                        borderRadius: BorderRadius.all(Radius.circular(20.0)), side: BorderSide(color: Colors.blue)),
-                    child: Padding(
-                        padding: const EdgeInsets.all(14.0),
-                        child: SingleChildScrollView(
-                            child:
-                                Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                            Text(chat.name, style: TextStyle(color: chat.reply == 0 ? Colors.red : Colors.blue)),
-                            GestureDetector(
-                                onTap: () => Navigator.pop(context), child: const Icon(Icons.close, color: Colors.red))
-                          ]),
-                          const SizedBox(height: 10.0),
-                          chat.message.contains('<') ? HtmlWidget(chat.message) : SelectableText(chat.message),
-                          const SizedBox(
-                            height: 10,
-                          ),
-                          Text(DateCommon.convertTimeStampToDMHM(int.parse(chat.datecreate.toString())),
-                              style: const TextStyle(fontSize: 10))
-                        ]))));
-              });
+          // showDialog(
+          //     context: context,
+          //     builder: (context) {
+          //       return Dialog(
+          //           backgroundColor: chat.reply == 0 ? kWhiteColor : 'D5F1FF'.HexToColor(),
+          //           shape: const RoundedRectangleBorder(
+          //               borderRadius: BorderRadius.all(Radius.circular(20.0)), side: BorderSide(color: Colors.blue)),
+          //           child: Padding(
+          //               padding: const EdgeInsets.all(14.0),
+          //               child: SingleChildScrollView(
+          //                   child:
+          //                       Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          //                 Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          //                   Text(chat.name, style: TextStyle(color: chat.reply == 0 ? Colors.red : Colors.blue)),
+          //                   GestureDetector(
+          //                       onTap: () => Navigator.pop(context), child: const Icon(Icons.close, color: Colors.red))
+          //                 ]),
+          //                 const SizedBox(height: 10.0),
+          //                 chat.message.contains('<') ? HtmlWidget(chat.message) : SelectableText(chat.message),
+          //                 const SizedBox(
+          //                   height: 10,
+          //                 ),
+          //                 Text(DateCommon.convertTimeStampToDMHM(int.parse(chat.datecreate.toString())),
+          //                     style: const TextStyle(fontSize: 10))
+          //               ]))));
+          //     });
         },
         child: (chat.reply != 2)
             ? Column(children: [
@@ -132,34 +136,42 @@ class MessageView extends StatelessWidget {
   }
 
   buildContentMessage(BaseMessenger chatMessage, bool isSendByUser, int id, String datetime) {
-    if (chatMessage.item == "image") {
-      return ImageMessage(message: chatMessage);
+    if (chatMessage.image.isNotEmpty && chatMessage.link == '' && chatMessage.image.first != '') {
+      return Column(mainAxisSize: MainAxisSize.min, children: [
+        Row(children: [
+          for (var item in chatMessage.image)
+            ImageMessage(
+              message: item,
+              name: chatMessage.name,
+              sender: isSendByUser,
+            )
+        ]),
+        const SizedBox(height: 6.0),
+        TextMessage(
+            message: chatMessage, idKey: idKey, datetime: datetime, id: id, isSender: isSendByUser, name: chat.name, image: !true)
+      ]);
     } else {
-      return TextMessage(
-        message: chatMessage,
-        idKey: idKey,
-        datetime: datetime,
-        id: id,
-        isSender: isSendByUser,
-        name: chat.name,
-      );
+      return TextMessage(message: chatMessage, idKey: idKey, datetime: datetime, id: id, isSender: isSendByUser, name: chat.name);
     }
   }
 }
 
 class ImageMessage extends StatelessWidget {
-  const ImageMessage({Key? key, required this.message}) : super(key: key);
+  const ImageMessage({Key? key, required this.message, required this.name, required this.sender}) : super(key: key);
 
-  final BaseMessenger message;
+  final String message;
+  final String name;
+  final bool sender;
+
   @override
   Widget build(BuildContext context) {
     var size = MediaQuery.of(context).size;
-    String? uriImage;
+    String uriImage = '';
     var parseImageToUri = '';
     var parseString;
-    var day = DateCommon.convertTimeStampToDay(message.datecreate);
-    var month = DateCommon.convertTimeStampToMonth(message.datecreate);
-    var year = DateCommon.convertTimeStampToYears(message.datecreate);
+    // var day = DateCommon.convertTimeStampToDay(message.datecreate);
+    // var month = DateCommon.convertTimeStampToMonth(message.datecreate);
+    // var year = DateCommon.convertTimeStampToYears(message.datecreate);
     if (message is FacebookMessenger) {
       var m = message as FacebookMessenger;
       // parseString = m.linkImages; //linkimages
@@ -168,20 +180,27 @@ class ImageMessage extends StatelessWidget {
     }
 
     if (parseString == null || parseString.isEmpty || parseString == "") {
-      uriImage = "https://demofree.sirv.com/nope-not-here.jpg";
+      uriImage = message;
     } else {
       String? convertString = parseString.substring(1, parseString.length - 1);
       String result = convertString!.replaceAll("\"", "");
-      uriImage = '$uri_server_image${message.groupid}/$year/$month/$day/$result';
+      uriImage = message;
+      // uriImage = '$uri_server_image${message.groupid}/$year/$month/$day/$result';
     }
 
-    return NetworkImageHandlerViewer(imageURL: uriImage);
+    return NetworkImageHandlerViewer(imageURL: uriImage, name: name, sender: sender);
   }
 }
 
 class TextMessage extends StatelessWidget {
   String idKey;
   int id;
+  final BaseMessenger? message;
+  final bool image;
+  final bool isSender;
+  final String name;
+  String datetime;
+
   TextMessage(
       {Key? key,
       this.message,
@@ -189,19 +208,15 @@ class TextMessage extends StatelessWidget {
       required this.isSender,
       required this.datetime,
       required this.id,
+      this.image = false,
       required this.name})
       : super(key: key);
-
-  final BaseMessenger? message;
-  final bool isSender;
-  final String name;
-  String datetime;
   @override
   Widget build(BuildContext context) {
     late ContactsCubit cubit;
     var size = MediaQuery.of(context).size;
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: message?.message != '' ? const EdgeInsets.all(10) : const EdgeInsets.all(0),
       constraints: BoxConstraints(
         maxWidth: size.width * 0.5,
         minWidth: size.width * 0.01,
@@ -214,19 +229,19 @@ class TextMessage extends StatelessWidget {
               : const BorderRadius.only(
                   topRight: Radius.circular(12.0), topLeft: Radius.circular(15.0), bottomRight: Radius.circular(12.0)),
           color: isSender ? kThemeApp.withOpacity(0.25) : Colors.white.withOpacity(0.7)),
-      child: _buildContentMessage(message!.message, isSender, name, context, id, datetime),
+      child: _buildContentMessage(message, isSender, name, context, id, datetime),
     );
   }
 
   _buildContentMessage(
-    String? content,
+    BaseMessenger? content,
     bool sender,
     String name,
     BuildContext context,
     int id,
     String datetime,
   ) {
-    if (content!.contains('<')) {
+    if (content!.message.contains('<')) {
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -246,11 +261,13 @@ class TextMessage extends StatelessWidget {
           const SizedBox(
             height: 5.0,
           ),
-          message!.message.isEmpty ? const Text('Sorry, invalid data') : HtmlWidget(content ?? 'Invalid data'),
+          message!.message.isEmpty ? const Text('Sorry, invalid data') : HtmlWidget(content.message ?? 'Invalid data'),
           const SizedBox(height: 8.0),
           Text(DateCommon.convertTimeStampToDMHM(int.parse(datetime)), style: const TextStyle(fontSize: 10))
         ],
       );
+    } else if (message!.message == '') {
+      return SizedBox();
     } else {
       return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
         GestureDetector(
@@ -263,7 +280,16 @@ class TextMessage extends StatelessWidget {
             child: Text((name),
                 style: TextStyle(fontSize: 13.0, fontWeight: FontWeight.w400, color: sender ? Colors.green : Colors.red[400]))),
         const SizedBox(height: 5.0),
-        message!.message.isEmpty ? const Text('Sorry, invalid data') : SelectableText(content ?? 'Invalid data'),
+        if (image)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var item in content.image) ImageMessage(message: item, name: name, sender: sender),
+              const SizedBox(height: 10)
+            ],
+          ),
+        message!.message.isEmpty ? const Text('Sorry, invalid data') : SelectableText(content.message),
         const SizedBox(height: 8.0),
         Text(DateCommon.convertTimeStampToDMHM(int.parse(datetime)), style: const TextStyle(fontSize: 8, color: Colors.grey))
       ]);
@@ -274,8 +300,16 @@ class TextMessage extends StatelessWidget {
 // ignore: must_be_immutable
 class NetworkImageHandlerViewer extends StatefulWidget {
   final String imageURL;
+  final String name;
+  final bool sender;
   bool errorFoundInImageLoad = false;
-  NetworkImageHandlerViewer({Key? key, required this.imageURL}) : super(key: key);
+
+  NetworkImageHandlerViewer({
+    Key? key,
+    required this.imageURL,
+    required this.name,
+    required this.sender,
+  }) : super(key: key);
 
   @override
   _NetworkImageHandlerViewerState createState() => _NetworkImageHandlerViewerState();
@@ -286,66 +320,52 @@ class _NetworkImageHandlerViewerState extends State<NetworkImageHandlerViewer> {
   Widget build(BuildContext context) {
     var size = MediaQuery.of(context).size;
 
-    return Column(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(4.0),
-          constraints: BoxConstraints(
-            maxWidth: size.width * 0.5,
-            minWidth: size.width * 0.01,
-          ),
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
-          child: (widget.errorFoundInImageLoad)
-              ? Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Text(
-                      "Unable To Fetch Image",
-                    ),
-                    IconButton(
-                      iconSize: 40,
-                      onPressed: () {
-                        setState(() {
-                          if (mounted) {
-                            print("reloading image again");
-                            setState(() {
-                              widget.errorFoundInImageLoad = false;
-                            });
-                          }
-                        });
-                      },
-                      icon: const Icon(Icons.refresh),
-                    ),
-                    const Text(
-                      "Tap Refresh Icon To Reload!!!",
-                    ),
-                  ],
-                )
-              : Image.network(
-                  widget.imageURL,
-                  fit: BoxFit.fill,
-                  loadingBuilder: (context, child, loadingProgress) => (loadingProgress == null)
-                      ? child
-                      : const Center(
-                          child: CircularProgressIndicator(),
+    return HeroMode(
+        enabled: false,
+        child: Hero(
+            tag: "photo",
+            child: InkWell(
+                onTap: () {
+                  Navigator.push(context, CupertinoPageRoute(builder: (context) {
+                    return Scaffold(
+                        backgroundColor: Colors.black,
+                        appBar: AppBar(
+                          title: Text(widget.imageURL.split('/').last),
                         ),
-                  errorBuilder: (context, error, stackTrace) {
-                    Future.delayed(
-                      const Duration(milliseconds: 0),
-                      () {
-                        if (mounted) {
-                          setState(() {
-                            widget.errorFoundInImageLoad = true;
-                          });
-                        }
-                      },
-                    );
-                    return const Text('Your error widget...');
-                  },
-                ),
-        ),
-        const SizedBox(height: 25),
-      ],
-    );
+                        body: SafeArea(
+                            child: Center(
+                          child: SingleChildScrollView(
+                              child: HeroMode(
+                                  enabled: false,
+                                  child: Hero(tag: 'photo', child: Column(children: [Image.network(widget.imageURL)])))),
+                        )));
+                  }));
+                },
+                child: Column(
+                  crossAxisAlignment: widget.sender ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 5.0, right: 5.0),
+                      child: Text((widget.name),
+                          style: TextStyle(
+                              fontSize: 13.0,
+                              fontWeight: FontWeight.w400,
+                              color: widget.sender ? Colors.green : Colors.red[400])),
+                    ),
+                    ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: SizedBox(
+                            height: 200.0,
+                            width: 100.0,
+                            child: CachedNetworkImage(
+                              errorWidget: (context, url, error) {
+                                return Text("Error image");
+                              },
+                              placeholder: (context, url) => Container(),
+                              imageUrl: widget.imageURL,
+                              fit: BoxFit.cover,
+                            ))),
+                  ],
+                ))));
   }
 }

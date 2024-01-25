@@ -87,9 +87,15 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     emit(state.copyWith(isVisible: data));
   }
 
+  void loadingFileFail() {
+    emit(state.copyWith(status: Status.loadFileFail));
+    emit(state.copyWith(status: Status.success));
+  }
+
   void loadingFile(List<File> image) {
     var data = state.imageList.toList();
     data.addAll(image);
+
     emit(state.copyWith(imageList: data, status: Status.success));
   }
 
@@ -113,6 +119,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       _socket.sendMessage(chat, message, state.imageList);
       Future.delayed(const Duration(seconds: 2), () {
         emit(state.copyWith(isSended: false));
+        emit(state.copyWith(imageList: []));
       });
     }
   }

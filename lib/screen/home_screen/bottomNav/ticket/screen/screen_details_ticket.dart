@@ -335,7 +335,68 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       icon: const Icon(
                         Icons.keyboard_backspace_rounded,
                       ),
-                      onPressed: () => Navigator.of(context).pop()),
+                      onPressed: () {
+                        if (state.isSend) {
+                          showDialog(
+                            context: context,
+                            builder: (context) {
+                              return Dialog(
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+                                child: SizedBox(
+                                    height: 175.0,
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Padding(
+                                          padding: const EdgeInsets.all(16.0),
+                                          child: Padding(
+                                            padding: const EdgeInsets.only(left: 4.0, top: 8.0),
+                                            child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                              Align(
+                                                alignment: Alignment.centerLeft,
+                                                child: Text(
+                                                  translation(context).cancel,
+                                                  style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 20),
+                                                ),
+                                              ),
+                                              const SizedBox(height: 15.0),
+                                              Text(
+                                                translation(context).alertChangeInformation,
+                                                style: TextStyleCustom.dynamicLightTextStyle(fontSize: 16),
+                                              ),
+                                            ]),
+                                          ),
+                                        ),
+                                        Padding(
+                                          padding: const EdgeInsets.only(bottom: 4.0),
+                                          child: Row(
+                                            mainAxisAlignment: MainAxisAlignment.end,
+                                            children: [
+                                              TextButton(
+                                                child: Text(translation(context).cancel),
+                                                onPressed: () {
+                                                  Navigator.of(context).pop();
+                                                },
+                                              ),
+                                              TextButton(
+                                                child: Text("OK"),
+                                                onPressed: () {
+                                                  Navigator.of(context).popUntil((route) => route.isFirst);
+                                                },
+                                              )
+                                            ],
+                                          ),
+                                        )
+                                      ],
+                                    )),
+                              );
+                            },
+                          );
+                        } else {
+                          Navigator.of(context).pop();
+                        }
+                      }),
                   //   automaticallyImplyLeading: false,
                   title: _buildAppbar(context),
                 ),
@@ -2401,6 +2462,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                               Row(mainAxisSize: MainAxisSize.min, children: [
                                 offsetPopup(state.classify, context, state),
+                                //expand reply
                                 // Container(
                                 //     width: 30.0,
                                 //     height: 30.0,

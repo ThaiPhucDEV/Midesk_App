@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'dart:io';
 import 'package:animated_text_kit/animated_text_kit.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -99,7 +100,7 @@ class ChatPageChild extends State<ChatPage> {
     setState(() {
       onScrollController = !onScrollController;
     });
-    scrollController.animateTo(300, duration: const Duration(milliseconds: 500), curve: Curves.easeInOut);
+    scrollController.animateTo(0, duration: const Duration(milliseconds: 500), curve: Curves.easeInOut);
   }
 
   loadingWidget() {
@@ -112,7 +113,12 @@ class ChatPageChild extends State<ChatPage> {
   }
 
   _buildBody(BuildContext ctt) {
-    return BlocBuilder<ChatPageCubit, ChatsPageState>(builder: (context, state) {
+    return BlocConsumer<ChatPageCubit, ChatsPageState>(listener: (ctt, state) {
+      log('STATUS ${state.status}');
+      if (state.status == Status.loadFileFail) {
+        ScaffoldMessenger.of(ctt).showSnackBar(SnackBar(content: Text('Cant load file ,because file more than 1MB')));
+      }
+    }, builder: (context, state) {
       String timeCreate = DateTime.now().millisecondsSinceEpoch.toString();
       if (state.status == Status.loading) {
         return Scaffold(
@@ -332,11 +338,10 @@ class ChatPageChild extends State<ChatPage> {
                         padding: const EdgeInsets.only(bottom: 30),
                         child: ChatTextInput(
                             onChatSubmitted: (value) {
-                              print('submit on chat page');
-                              print(value);
-                              if (value != null && value.isNotEmpty) {
-                                _cubit.sendMessage(widget.chats, value);
-                              }
+                              print('submit on chat page $value');
+                              // if (value  && value.isNotEmpty) {
+                              _cubit.sendMessage(widget.chats, value);
+                              // }
                             },
                             chats: widget.chats)))
               ])));

@@ -1,6 +1,6 @@
 part of 'chat_page_cubit.dart';
 
-enum Status { init, loading, success, failure }
+enum Status { init, loading, success, failure, loadFileFail }
 
 class ChatsPageState extends Equatable {
   List<ChatDataChild> chatData;
@@ -96,6 +96,7 @@ class ChatsPageState extends Equatable {
   @override
   // TODO: implement props
   List<Object?> get props => [
+        status,
         isVisible,
         chatData,
         isSended,
@@ -114,7 +115,6 @@ class ChatsPageState extends Equatable {
         ticket,
         idChat,
         idKey,
-        status,
         fullname,
         typing
       ];

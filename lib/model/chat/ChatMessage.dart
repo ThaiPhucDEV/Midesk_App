@@ -39,9 +39,7 @@ class DataMessage {
   factory DataMessage.fromRawJson(Map<String, dynamic> jsonData) {
     return DataMessage(
         current_page: jsonData['current_page'],
-        data: (jsonData['data'] as List<dynamic>)
-            .map((e) => ChatMessage.fromRawJson(e))
-            .toList());
+        data: (jsonData['data'] as List<dynamic>).map((e) => ChatMessage.fromRawJson(e)).toList());
   }
   Map<String, dynamic> toJson() {
     return {
@@ -131,13 +129,11 @@ class ChatMessage {
     return hash;
   }
 
-  static String encode(List<ChatMessage> musics) => json.encode(
-      musics.map<Map<String, dynamic>>((e) => ChatMessage.toMap(e)).toList());
+  static String encode(List<ChatMessage> musics) =>
+      json.encode(musics.map<Map<String, dynamic>>((e) => ChatMessage.toMap(e)).toList());
 
   static List<ChatMessage> decode(String data) =>
-      (json.decode(data) as List<dynamic>)
-          .map<ChatMessage>((item) => ChatMessage.fromRawJson(item))
-          .toList();
+      (json.decode(data) as List<dynamic>).map<ChatMessage>((item) => ChatMessage.fromRawJson(item)).toList();
 
   static Map<String, dynamic> toMap(ChatMessage e) {
     return {
@@ -196,22 +192,13 @@ class ChatMessage {
         id_page: jsonData['id_page'] ?? "",
         countNew: jsonData['unread_count'] ?? 0,
         id_key: jsonData['type'] != 'comment'
-            ? jsonData['key_id'] ??
-                jsonData['id_key'] ??
-                jsonData['id_channel'] ??
-                ""
+            ? jsonData['key_id'] ?? jsonData['id_key'] ?? jsonData['id_channel'] ?? ""
             : jsonData['id'].toString(),
         tags: (jsonData['get_all_tag'] == null)
             ? <Tags>[]
-            : (jsonData['get_all_tag'] as List)
-                .map((e) => Tags.fromJson(e))
-                .toList(),
-        avatar: jsonData['zalo_avatar'] ??
-            jsonData['link'] ??
-            jsonData['zalo_avatar_page'] ??
-            "",
-        assign_name:
-            jsonData['assign_name'] == null ? "" : (jsonData['assign_name']));
+            : (jsonData['get_all_tag'] as List).map((e) => Tags.fromJson(e)).toList(),
+        avatar: jsonData['zalo_avatar'] ?? jsonData['zalo_avatar_page'] ?? "",
+        assign_name: jsonData['assign_name'] == null ? "" : (jsonData['assign_name']));
 
     // final tags = (jsonData['get_all_tag'] == null)
     //     ? <Tags>[]

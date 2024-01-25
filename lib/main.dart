@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
@@ -83,6 +84,18 @@ Future main() async {
           child: MyApp())));
 }
 
+List<String> extractNumbers(String input) {
+  RegExp regex = RegExp(r'\b\d+\b');
+  Iterable<RegExpMatch> matches = regex.allMatches(input);
+
+  List<String> numbers = [];
+  for (RegExpMatch match in matches) {
+    numbers.add(match.group(0)!);
+  }
+
+  return numbers;
+}
+
 final userRepository = UserRepository();
 
 class MyApp extends StatefulWidget {
@@ -106,7 +119,6 @@ class _MyAppState extends State<MyApp> {
   final seemoreRepo = SeemoreRepository();
   final notifiRepo = NotificationRepo();
   final socketChat = SocketChat();
-  final socketTicket = SocketTicket();
 
   late Locale _locale;
 
@@ -141,7 +153,7 @@ class _MyAppState extends State<MyApp> {
           BlocProvider<ShowhidebottomCubit>(
               create: (context) => ShowhidebottomCubit(), child: TicketScreen(scrollController: scrollController)),
           BlocProvider<TicketDetailCubit>(
-              create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketTicket, socketChat),
+              create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketChat),
               child: TicketScreen(scrollController: scrollController)),
           BlocProvider<ChatCubit>(create: (context) => ChatCubit(SocketChat()), child: ChatsScreen()),
           BlocProvider<ContactsCubit>(create: (context) => ContactsCubit(customersRepo), child: ContactScreen()),

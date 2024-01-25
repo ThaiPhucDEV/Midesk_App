@@ -631,7 +631,6 @@ class DialogAssignee {
                       borderRadius: const BorderRadius.all(Radius.circular(15.0)),
                       color: '#F4F4F4'.HexToColor(),
                     ),
-
                     //  padding: EdgeInsets.all(15.0),   padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
                     padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
 
@@ -679,45 +678,48 @@ class DialogAssignee {
                                   : ListView.builder(
                                       padding: const EdgeInsets.symmetric(vertical: 5),
                                       itemBuilder: (context, index) {
-                                        return Card(
-                                          child: ListTile(
-                                            onTap: () {
-                                              // cubitDetails
-                                              //     .updateAssignAgent(
-                                              //         id: int.parse(idTicket),
-                                              //         idAgent: state
-                                              //             .agents[index]['id'])
-                                              // .whenComplete(() =>
-                                              cubitDetails.changeIdAgent(
-                                                idAgent: state.agents[index]['id'],
+                                        return state.agents.isEmpty
+                                            ? const Text('Empty data')
+                                            : Card(
+                                                child: ListTile(
+                                                  onTap: () {
+                                                    // cubitDetails
+                                                    //     .updateAssignAgent(
+                                                    //         id: int.parse(idTicket),
+                                                    //         idAgent: state
+                                                    //             .agents[index]['id'])
+                                                    // .whenComplete(() =>
+                                                    cubitDetails.changeIdAgent(
+                                                      idAgent: state.agents[index]['id'],
+                                                    );
+                                                    cubitDetails.changeName(
+                                                        ticket: state.ticket, name: state.agents[index]['fullname']);
+
+                                                    cubitDetails.isSend(valueNew: true);
+                                                    cubitDetails.isAssigne(payload: true);
+
+                                                    // );
+                                                    Navigator.pop(context);
+                                                  },
+                                                  title: Text(
+                                                    state.agents[index]['fullname'] ?? "null name",
+                                                    style: TextStyle(
+                                                      color: '#69BC86'.HexToColor(),
+                                                      fontSize: 16.0,
+                                                    ),
+                                                    maxLines: 2,
+                                                    overflow: TextOverflow.ellipsis,
+                                                  ),
+                                                  leading: CircleAvatar(
+                                                      backgroundColor: Colors.red,
+                                                      child: Text(state.agents[index]['fullname'][0])),
+                                                  subtitle: Text(
+                                                    state.agents[index]['email'] ?? "null email",
+                                                    maxLines: 2,
+                                                    overflow: TextOverflow.ellipsis,
+                                                  ),
+                                                ),
                                               );
-                                              cubitDetails.changeName(
-                                                  ticket: state.ticket, name: state.agents[index]['fullname']);
-
-                                              cubitDetails.isSend(valueNew: true);
-                                              cubitDetails.isAssigne(payload: true);
-
-                                              // );
-                                              Navigator.pop(context);
-                                            },
-                                            title: Text(
-                                              state.agents[index]['fullname'] ?? "null name",
-                                              style: TextStyle(
-                                                color: '#69BC86'.HexToColor(),
-                                                fontSize: 16.0,
-                                              ),
-                                              maxLines: 2,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                            leading: CircleAvatar(
-                                                backgroundColor: Colors.red, child: Text(state.agents[index]['fullname'][0])),
-                                            subtitle: Text(
-                                              state.agents[index]['email'] ?? "null email",
-                                              maxLines: 2,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ),
-                                        );
                                       },
                                       itemCount: state.agents.length,
                                       shrinkWrap: true,

@@ -25,7 +25,7 @@ class SocketChat {
   // }
   // SocketChat._internal();
 
-  late String url = AppEnvironment().getSocketURL('chat');
+  late String url = AppEnvironment().getSocketURL();
   late io.Socket _socket;
   String? userName;
 
@@ -39,21 +39,40 @@ class SocketChat {
   }
 
   String? get userId => _socket.id;
+  String productKey = '';
+  String keyUAT = 'mides_uat'; //dev : "" //mides_uat
+  String keyPortal = 'midesk_portal'; //product : https://socket-2021.midesk.vn //midesk_portal
+  String keyOmni = 'midesk_omni'; //omni https://omni-event.midesk.vn //midesk_omni
 
   connect() async {
     String socketChat = PreferenceUtils.getString('socketChat') ?? '';
-    socketChat != '' ? await openSocket(socketChat) : await openSocket(url); //setup key
+    socketChat != '' ? openSocket(socketChat) : openSocket(url); //setup key
+    // await openSocket(socketChat); //setup key
+    if (socketChat == '') {
+      productKey = keyUAT;
+    } else if (socketChat.contains('socket-2021.midesk.vn')) {
+      productKey = keyPortal;
+    } else {
+      productKey = keyOmni;
+    }
+    var dataUser = User.fromJson(locator.get<UserLocator>().getUserMap());
+    String fullName = dataUser.data_user.fullname;
+    int extension = int.parse(dataUser.data_user.extension);
+    String room = dataUser.data_user.groupId.toString();
+    String level = dataUser.data_user.level;
+    print('key productKey $productKey');
     try {
       _socket.connect();
       _socket.on('connect', (data) {
         _socket.emit('room', {
-          'room': "room_2",
-          'fullname': locator.get<UserLocator>().getUser().data_user.fullname,
-          'level': "amin",
+          'room': "room_$room",
+          'product': productKey,
+          'fullname': fullName,
+          'level': level,
           'accountid': 1999,
           'array_agent': "",
           'array_team': "",
-          'exten': 888888
+          'exten': extension
         });
         print('====socketChat chat connected===');
       });
@@ -148,6 +167,25 @@ class SocketChat {
     });
   }
 
+  handleViewAdd(Map<String, dynamic> data) {
+    _socket.emit('VIEWING_TICKET', data);
+    print('handleViewAdd' + data.toString());
+  }
+
+  handleLisent(Function(Map<String, dynamic>) onData) {
+    _socket.on('VIEWING_TICKET', (data) {
+      print('handleLisent' + data.toString());
+      onData(data);
+    });
+  }
+
+  hanldeViewRemove(Map<String, dynamic> data) {
+    _socket.emit('VIEWING_TICKET', data);
+    print('hanldeViewRemove' + data.toString());
+    print(data.toString());
+    // print('REMOVE SOCKET TICKET:' + data['view'].values.toString());
+  }
+
 //onData name function
   Future listenMessages(Function(List<ChatMessage>) onData) async {
     _socket.on('NEW_MESSAGE', (value) {
@@ -234,30 +272,32 @@ class SocketChat {
 
   void sendMessage(ChatMessage chats, String? message, List<File> files) async {
     try {
+      // _socket.connect();
       String? fullName = locator.get<UserLocator>().getUser().data_user.fullname;
       int userId = locator.get<UserLocator>().getUser().data_user.agent_id;
-      List<String> datas = [];
       List data = [];
+      String img = '';
+      List<Map<String, dynamic>> paramsImageZalo = [];
       for (var filePath in files) {
         var file = await MultipartFile.fromFile(filePath.path, filename: filePath.path.split('/').last);
         data.add(file);
         File imageFile = File(filePath.path);
         Uint8List imageBytes = await imageFile.readAsBytes();
         String base64String = base64.encode(imageBytes);
-        print('data image $base64String');
-        datas.add(base64String.toString());
+        String domain = filePath.path.split('.').last;
+
+        img = "data:image/$domain;base64,$base64String";
+        log("base64 $img");
+        paramsImageZalo.add({'type': 'image', 'urlImage': img});
       }
 
       // Tạo một buffer từ base64
-      _socket.connect();
       var formData = {
         'channel': chats.channel,
         'group_id': chats.groupid,
         'message': '$message',
         'page_id': chats.id_page,
-        'link_images': [
-          {'type': 'image', 'urlImage': datas.toList()}
-        ],
+        'link_images': paramsImageZalo,
         'key_id': chats.id_key,
         'user_id': userId,
         'created_by': fullName
@@ -294,6 +334,13 @@ class SocketChat {
     print('===================================== **** OBJECT **** =====================================');
     print(res['data']);
     return res['data'] ?? [];
+  }
+
+  openTicket(Function(Map<String, dynamic>) onData) {
+    _socket.on('OPEN TICKET', (data) {
+      print('openn ' + data.toString());
+      onData(data);
+    });
   }
 
   void connectAndListen(ChatMessage chats, String url) {
