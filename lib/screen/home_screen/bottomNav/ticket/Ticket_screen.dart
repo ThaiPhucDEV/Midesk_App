@@ -868,7 +868,10 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                       // Open Detail Page
                                                       Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
                                                               arguments: ArgDetailTicket(
-                                                                  index: index, id: item.id, isDeleted: item.isDeleted))
+                                                                  index: index,
+                                                                  id: item.id,
+                                                                  isDeleted: item.isDeleted,
+                                                                  types: item.types))
                                                           .whenComplete(() {
                                                         // if (locator.get<UserLocator>().getRemoveRestore ==
                                                         //     RemoveRestore.restore) {

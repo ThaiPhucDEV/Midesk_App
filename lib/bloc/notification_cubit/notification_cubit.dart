@@ -6,11 +6,11 @@ import 'package:midesk/service/socket/socket_service_chat.dart';
 part 'notification_state.dart';
 
 class NotificationCubit extends Cubit<NotificationState> {
-  NotificationCubit(this.repo, this.socketChat)
-      : super(const NotificationState());
+  NotificationCubit(this.repo, this.socketChat) : super(const NotificationState());
   NotificationRepo repo;
   final SocketChat socketChat;
-  fetchNotifications({required int id, bool refresh = false}) async {
+
+  void fetchNotifications({required int id, bool refresh = false}) async {
     emit(state.copyWith(page: 1));
     if (refresh == true) {
       emit(state.copyWith(state: StateNotifiCation.loading));
@@ -24,10 +24,7 @@ class NotificationCubit extends Cubit<NotificationState> {
       } else {
         emit(state.copyWith(canLoadmore: true));
       }
-      emit(state.copyWith(
-          state: StateNotifiCation.success,
-          notifications: value['data'],
-          total: value['countUnread'] ?? 0));
+      emit(state.copyWith(state: StateNotifiCation.success, notifications: value['data'], total: value['countUnread'] ?? 0));
     }).onError((String error, stackTrace) {
       emit(state.copyWith(state: StateNotifiCation.failure, message: error));
     });
@@ -78,10 +75,7 @@ class NotificationCubit extends Cubit<NotificationState> {
     await repo.maskReadAllRepo(id: id);
     emit(state.copyWith(state: StateNotifiCation.success));
     var data = await repo.fetchNotifications(id: id);
-    emit(state.copyWith(
-        state: StateNotifiCation.success,
-        notifications: data['data'],
-        total: data['countUnread'] ?? 0));
+    emit(state.copyWith(state: StateNotifiCation.success, notifications: data['data'], total: data['countUnread'] ?? 0));
   }
 
   Future maskReadCubit({required int id, required int idNoti}) async {

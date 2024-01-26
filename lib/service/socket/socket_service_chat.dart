@@ -39,28 +39,32 @@ class SocketChat {
   }
 
   String? get userId => _socket.id;
-  String productKey = '';
-  String keyUAT = 'mides_uat'; //dev : "" //mides_uat
-  String keyPortal = 'midesk_portal'; //product : https://socket-2021.midesk.vn //midesk_portal
-  String keyOmni = 'midesk_omni'; //omni https://omni-event.midesk.vn //midesk_omni
+
+  String getKeyProduct() {
+    String keyUAT = 'mides_uat'; //dev : "" //mides_uat
+    String keyPortal = 'midesk_portal'; //product : https://socket-2021.midesk.vn //midesk_portal
+    String keyOmni = 'midesk_omni'; //omni https://omni-event.midesk.vn //midesk_omni
+    String socketChat = PreferenceUtils.getString('socketChat') ?? '';
+    if (socketChat == '') {
+      return keyUAT;
+    } else if (socketChat.contains('socket-2021.midesk.vn')) {
+      return keyPortal;
+    } else {
+      return keyOmni;
+    }
+  }
 
   connect() async {
-    String socketChat = PreferenceUtils.getString('socketChat') ?? '';
-    socketChat != '' ? openSocket(socketChat) : openSocket(url); //setup key
-    // await openSocket(socketChat); //setup key
-    if (socketChat == '') {
-      productKey = keyUAT;
-    } else if (socketChat.contains('socket-2021.midesk.vn')) {
-      productKey = keyPortal;
-    } else {
-      productKey = keyOmni;
-    }
+    // socketChat != '' ? openSocket(socketChat) : openSocket(url); //setup key //old
+    await openSocket(url); //setup key //new , use product key to know 3 env
+    String productKey = '';
+    productKey = getKeyProduct();
     var dataUser = User.fromJson(locator.get<UserLocator>().getUserMap());
     String fullName = dataUser.data_user.fullname;
     int extension = int.parse(dataUser.data_user.extension);
     String room = dataUser.data_user.groupId.toString();
     String level = dataUser.data_user.level;
-    print('key productKey $productKey');
+    print('productKey $productKey');
     try {
       _socket.connect();
       _socket.on('connect', (data) {
@@ -121,7 +125,7 @@ class SocketChat {
     });
   }
 
-  insertTicket(Function(Map<String, dynamic> data) onData) {
+  void insertTicket(Function(Map<String, dynamic> data) onData) {
     _socket.on("NEW_INSERT_TICKET", (data) {
       onData(data);
       print('NEW_INSERT_TICKET' + data.toString());
@@ -130,8 +134,10 @@ class SocketChat {
 
   void sendRemoveTicket({required String createby, required String groupid, required int ticketid}) {
     try {
+      String keyProduct = getKeyProduct();
       var formData = {
         "is_delete_creby": createby,
+        "product": keyProduct,
         "ticketid": ["$ticketid"],
         "groupid": groupid,
         "room": "room_$groupid"
@@ -146,10 +152,12 @@ class SocketChat {
   void onSendRestore(String id, String idTicket, String groupid) {
     //{is_restore_creby: "1047", ticketid: ["5814"], groupid: "2", room: "room_2"}
     try {
+      String keyProduct = getKeyProduct();
       var formData = {
         'is_restore_creby': id,
-        "ticketid": ["$idTicket"],
+        "ticketid": [idTicket],
         "groupid": groupid,
+        'product': keyProduct,
         "room": "room_$groupid"
       };
 
@@ -168,6 +176,9 @@ class SocketChat {
   }
 
   handleViewAdd(Map<String, dynamic> data) {
+    String key = getKeyProduct();
+    data['product'] = key;
+    print('view add $data');
     _socket.emit('VIEWING_TICKET', data);
     print('handleViewAdd' + data.toString());
   }
@@ -180,6 +191,9 @@ class SocketChat {
   }
 
   hanldeViewRemove(Map<String, dynamic> data) {
+    String key = getKeyProduct();
+    data['product'] = key;
+    print('view remove $data');
     _socket.emit('VIEWING_TICKET', data);
     print('hanldeViewRemove' + data.toString());
     print(data.toString());
@@ -190,7 +204,6 @@ class SocketChat {
   Future listenMessages(Function(List<ChatMessage>) onData) async {
     _socket.on('NEW_MESSAGE', (value) {
       var json = value as List;
-      log('json lisenner NEW_MESSAGE ' + json.toString());
       if (json.isEmpty) {
         onData([]);
       } else {
@@ -200,7 +213,7 @@ class SocketChat {
             messages.last.name = i.name;
           }
         }
-        print('data from json socket New_message ' + messages.last.toString());
+        print('data from listenMessages socket New_message ' + messages.last.toString());
         onData(messages);
       }
     });
@@ -209,7 +222,7 @@ class SocketChat {
   listenMessage(Function(List<BaseMessenger>) onData) {
     _socket.on('NEW_MESSAGE', (value) {
       var json = value as List;
-      log('this is data NEW_MESSAGE BaseMessenger :' + value.toString());
+      log('listenMessage NEW_MESSAGE BaseMessenger :' + value.toString());
       if (json.isEmpty) {
         onData([]);
       } else {
@@ -250,12 +263,14 @@ class SocketChat {
 
   void sendInsertTicket({required String idAssigne, createby, groupid, requester, room}) {
     try {
+      String keyProduct = getKeyProduct();
       var formData = {
         "assignee": idAssigne,
         "createby": createby,
         "groupid": groupid,
         "requester": requester,
-        "room": "room_$groupid"
+        "room": "room_$groupid",
+        'product': keyProduct
       };
       _socket.emit('NEW_INSERT_TICKET', formData);
       print('send sendInsertTicket success ');
@@ -290,11 +305,12 @@ class SocketChat {
         log("base64 $img");
         paramsImageZalo.add({'type': 'image', 'urlImage': img});
       }
-
+      String keyProduct = getKeyProduct();
       // Tạo một buffer từ base64
       var formData = {
         'channel': chats.channel,
         'group_id': chats.groupid,
+        'product': keyProduct,
         'message': '$message',
         'page_id': chats.id_page,
         'link_images': paramsImageZalo,

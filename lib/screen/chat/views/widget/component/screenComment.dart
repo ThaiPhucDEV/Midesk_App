@@ -63,14 +63,14 @@ class _ScreenCommentState extends State<ScreenComment> {
                           )
                         : Text(
                             translation(context).noChatLoad,
-                            style: TextStyle(
-                                fontSize: 14.0, color: Colors.black54),
+                            style: TextStyle(fontSize: 14.0, color: Colors.black54),
                           )),
               );
             }
             return Padding(
               padding: const EdgeInsets.only(top: 0.0),
               child: ChatCard(
+                  avatar: state.chats[index].avatar,
                   chats: state.chats[index],
                   press: () {
                     onTap(context, state, index);
@@ -87,11 +87,11 @@ class _ScreenCommentState extends State<ScreenComment> {
       context,
       CupertinoPageRoute(
         builder: (context) => BlocProvider(
-          create: (context) =>
-              ChatPageCubit(SocketChat(), ChatRepository(), TicketRepository()),
+          create: (context) => ChatPageCubit(SocketChat(), ChatRepository(), TicketRepository()),
           child: ChatPage(
               flag: state.chats[index].flag,
               chats: state.chats[index],
+              avatar: state.chats[index].avatarCard,
               idKey: state.chats[index].id_key.toString()),
         ),
       ),

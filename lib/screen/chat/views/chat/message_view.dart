@@ -136,7 +136,9 @@ class MessageView extends StatelessWidget {
   }
 
   buildContentMessage(BaseMessenger chatMessage, bool isSendByUser, int id, String datetime) {
-    if (chatMessage.image.isNotEmpty && chatMessage.link == '' && chatMessage.image.first != '') {
+    if (chatMessage.image.isNotEmpty && chatMessage.link == '' && chatMessage.image.first != ''
+        //|| chatMessage.link != 'null link'
+        ) {
       return Column(mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
           for (var item in chatMessage.image)
@@ -261,7 +263,7 @@ class TextMessage extends StatelessWidget {
           const SizedBox(
             height: 5.0,
           ),
-          message!.message.isEmpty ? const Text('Sorry, invalid data') : HtmlWidget(content.message ?? 'Invalid data'),
+          message!.message.isEmpty || message!.message == '' ? const Text('Sorry, invalid data') : HtmlWidget(content.message),
           const SizedBox(height: 8.0),
           Text(DateCommon.convertTimeStampToDMHM(int.parse(datetime)), style: const TextStyle(fontSize: 10))
         ],

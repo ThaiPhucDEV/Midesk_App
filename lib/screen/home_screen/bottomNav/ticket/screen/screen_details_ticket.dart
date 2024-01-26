@@ -65,10 +65,12 @@ class DetailTicketScreen extends StatefulWidget {
     Key? key,
     // this.indexx,
     required this.id,
+    required this.types,
   }) : super(key: key);
 
   // int? indexx;
   int id;
+  List<String> types;
 
   @override
   State<DetailTicketScreen> createState() => _DetailTicketScreenState();
@@ -1096,9 +1098,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   children: [
                     Expanded(
                         flex: 6,
-                        child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          Text('${state.ticket.ticketId}', style: TextStyle(fontWeight: FontWeight.bold, fontSize: textMedium)),
-                          FunctionCommon().buildItem(state.ticket.type)
+                        child: Row(children: [
+                          Text(state.ticket.ticketId, style: TextStyle(fontWeight: FontWeight.bold, fontSize: textMedium)),
+                          for (var i in widget.types) FunctionCommon().buildItem(i)
                         ])),
                     if (state.isView == true)
                       Expanded(

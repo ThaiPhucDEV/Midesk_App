@@ -16,11 +16,13 @@ class ChatCard extends StatelessWidget {
   ChatCard({
     Key? key,
     required this.chats,
+    required this.avatar,
     required this.press,
   }) : super(key: key);
 
   final ChatMessage chats;
   final VoidCallback press;
+  String avatar;
 
   @override
   Widget build(BuildContext context) {
@@ -63,8 +65,10 @@ class ChatCard extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 20.0),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           chats.seen
-                              ? Text(chats.name, style: TextStyle(fontSize: SizeExtension.textSize(12.5), fontWeight: FontWeight.w400))
-                              : Text(chats.name, style: TextStyle(fontSize: SizeExtension.textSize(12.5), fontWeight: FontWeight.bold)),
+                              ? Text(chats.name,
+                                  style: TextStyle(fontSize: SizeExtension.textSize(12.5), fontWeight: FontWeight.w400))
+                              : Text(chats.name,
+                                  style: TextStyle(fontSize: SizeExtension.textSize(12.5), fontWeight: FontWeight.bold)),
                           const SizedBox(height: 8.0),
                           Opacity(
                               opacity: 0.64,
@@ -73,7 +77,8 @@ class ChatCard extends StatelessWidget {
                                   child: Text(chats.message,
                                       maxLines: 1,
                                       style: TextStyle(
-                                          fontSize: SizeExtension.textSize(11.0), fontWeight: chats.seen ? FontWeight.normal : FontWeight.bold),
+                                          fontSize: SizeExtension.textSize(11.0),
+                                          fontWeight: chats.seen ? FontWeight.normal : FontWeight.bold),
                                       overflow: TextOverflow.ellipsis),
                                 ),
                                 // isPageReply   ////   if (isPageReply == 1) const SizedBox(width: 15.0, child: Icon(Icons.reply, size: 16.0, color: Colors.green))
@@ -116,7 +121,8 @@ class ChatCard extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
-                            if (isPageReply == 1) const SizedBox(width: 15.0, child: Icon(Icons.reply, size: 16.0, color: Colors.green)),
+                            if (isPageReply == 1)
+                              const SizedBox(width: 15.0, child: Icon(Icons.reply, size: 16.0, color: Colors.green)),
                             Container(
                                 width: 20,
                                 height: 15,
@@ -146,11 +152,12 @@ class ChatCard extends StatelessWidget {
                                 return Container(
                                     alignment: Alignment.center,
                                     padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 2.0),
-                                    decoration:
-                                        BoxDecoration(color: e.color.HexToColor(), borderRadius: const BorderRadius.all(Radius.circular(4.0))),
+                                    decoration: BoxDecoration(
+                                        color: e.color.HexToColor(), borderRadius: const BorderRadius.all(Radius.circular(4.0))),
                                     margin: const EdgeInsets.only(right: 2.0),
                                     child: FittedBox(
-                                        fit: BoxFit.contain, child: Text(e.name, style: const TextStyle(fontSize: 12.0, color: kWhiteColor))));
+                                        fit: BoxFit.contain,
+                                        child: Text(e.name, style: const TextStyle(fontSize: 12.0, color: kWhiteColor))));
                               }).toList()))),
                 const SizedBox(width: 18.0),
                 Expanded(
@@ -173,11 +180,15 @@ class ChatCard extends StatelessWidget {
                                       chats.seen
                                           ? TextSpan(
                                               text: chats.assign_name,
-                                              style: const TextStyle(overflow: TextOverflow.ellipsis, fontWeight: FontWeight.w500, fontSize: 10.0))
+                                              style: const TextStyle(
+                                                  overflow: TextOverflow.ellipsis, fontWeight: FontWeight.w500, fontSize: 10.0))
                                           : TextSpan(
                                               text: chats.assign_name,
                                               style: const TextStyle(
-                                                  overflow: TextOverflow.ellipsis, color: Colors.black, fontWeight: FontWeight.bold, fontSize: 10.0))
+                                                  overflow: TextOverflow.ellipsis,
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 10.0))
                                     ]))))))
               ]),
               Row(children: [
@@ -243,7 +254,8 @@ class PreviewCardImage extends StatelessWidget {
             decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(25),
                 color: Colors.white,
-                image: DecorationImage(image: errorImage ?? const AssetImage('assets/images/userunknow.png'), fit: BoxFit.fill))));
+                image:
+                    DecorationImage(image: errorImage ?? const AssetImage('assets/images/userunknow.png'), fit: BoxFit.fill))));
   }
 }
 

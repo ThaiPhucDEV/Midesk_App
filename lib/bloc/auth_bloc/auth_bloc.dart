@@ -1,6 +1,7 @@
 // ignore_for_file: no_leading_underscores_for_local_identifiers
 
 import 'dart:async';
+import 'dart:developer';
 import 'dart:io';
 import 'package:bloc/bloc.dart';
 import 'package:device_info_plus/device_info_plus.dart';
@@ -8,6 +9,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/auth_bloc/auth_state.dart';
 import 'package:midesk/respository/user_repository.dart';
+import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/mifone_service.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -53,9 +55,10 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
 
   void loggedOut(AuthenticationLoggedOut event, Emitter<AuthenticationState> emit) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-
-    locator<DioHttpProvider>().setBaseUrl("");
     await removeKeys();
+    await IsarService().deleteAllIsar();
+    locator<DioHttpProvider>().setBaseUrl("");
+
     if (!(MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
         MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.NONE") ||
         MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.UNREGISTERED"))) {
@@ -76,7 +79,6 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
       prefs.remove('customDomain');
       prefs.remove("profile");
       prefs.remove("socketChat");
-      prefs.remove("socketTicket");
       prefs.remove('RegisterFailed');
       prefs.remove('isTurnOn');
       prefs.remove('titleTicketPin');
@@ -88,6 +90,7 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
       prefs.remove('page1');
       prefs.remove('page2');
       prefs.remove('page3');
+      log('remove keys');
     });
   }
 

@@ -632,7 +632,7 @@ class DialogAssignee {
                       color: '#F4F4F4'.HexToColor(),
                     ),
                     //  padding: EdgeInsets.all(15.0),   padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
-                    padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
+                    padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0),
 
                     child: DefaultTextStyle(
                         style: const TextStyle(),
@@ -670,7 +670,7 @@ class DialogAssignee {
                             //   ),
                             // ),
                             SizedBox(
-                              height: MediaQuery.of(context).size.height * 0.4,
+                              height: MediaQuery.of(context).size.height * 0.37,
                               child: check == true
                                   ? const Center(
                                       child: CircularProgressIndicator(),

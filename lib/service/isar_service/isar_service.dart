@@ -274,6 +274,19 @@ class IsarService<T> {
     });
   }
 
+  Future deleteAllIsar() async {
+    await openDB().then((value) async {
+      value.writeTxn(() async {
+        await value.tickets.where().deleteAll();
+        await value.baseMessengers.where().deleteAll();
+        await value.ticketdetails.where().deleteAll();
+        await value.chatMessages.where().deleteAll();
+        await value.datas.where().deleteAll();
+        print('REMOVE ALL ISAR SUCCESS');
+      });
+    });
+  }
+
   Future deleteTicketDetail(int data) async {
     await openDB().then((value) async {
       value.writeTxn(() async {

@@ -345,20 +345,22 @@ class _InputMessage extends State<ChatTextInput> {
                   },
                   title: 'Select Image',
                   url: 'assets/images/gallery_4.png'),
-              itemBottomsheet(
-                  onData: () {
-                    getImageFromCamera();
-                  },
-                  title: 'Take a photo',
-                  url: 'assets/images/camera_4.png'),
-              itemBottomsheet(
-                  onData: () {
-                    getFile().whenComplete(() {
-                      Navigator.pop(context);
-                    });
-                  },
-                  title: 'Select File',
-                  url: 'assets/images/attachment_4.png'),
+              // itemBottomsheet(
+              //     onData: () {
+              //       Navigator.pop(context);
+              //       return ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('comming soon')));
+              //       // getImageFromCamera();
+              //     },
+              //     title: 'Take a photo',
+              //     url: 'assets/images/camera_4.png'),
+              // itemBottomsheet(
+              //     onData: () {
+              //       getFile().whenComplete(() {
+              //         Navigator.pop(context);
+              //       });
+              //     },
+              //     title: 'Select File',
+              //     url: 'assets/images/attachment_4.png'),
             ]),
           ),
         );

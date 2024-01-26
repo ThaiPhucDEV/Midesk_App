@@ -26,20 +26,20 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   final TicketRepository ticketRepo;
 
   ChatPageCubit(this._socket, this._chatPageRepository, this.ticketRepo) : super(ChatsPageState()) {
-    mountedSocket = true;
     //initSocket
     _socket.connect();
     _socket.listenMessage((newMessages) {
       if (state.status == Status.success) {
-        var a1 = newMessages.first.keyId;
-        var a = state.idKey;
-        if (a1 == a) {
+        String idNewMess = newMessages.first.keyId;
+        String currentIdKey = state.idKey;
+        if (idNewMess == currentIdKey) {
+          mountedSocket = true;
           var msg = state.newListen.toList();
           msg.insertAll(0, newMessages);
           emit(state.copyWith(newListen: msg, status: Status.success, newMess: true));
         }
       }
-      print('NEW MESS1 $newMessages');
+      print('NEW listenMessage $newMessages');
     });
 
     _socket.handleTyping(

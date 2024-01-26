@@ -55,19 +55,17 @@ class _ScreenSolvedState extends State<ScreenSolved> {
                         alignment: Alignment.center,
                         child: (state.canLoadmore == true)
                             ? Container(
-                                margin:
-                                    const EdgeInsets.symmetric(vertical: 15.0),
-                                child: const CircularProgressIndicator(
-                                    color: kThemeApp))
+                                margin: const EdgeInsets.symmetric(vertical: 15.0),
+                                child: const CircularProgressIndicator(color: kThemeApp))
                             : Text(
                                 translation(context).noChatLoad,
-                                style: const TextStyle(
-                                    fontSize: 14.0, color: Colors.black54),
+                                style: const TextStyle(fontSize: 14.0, color: Colors.black54),
                               )));
               }
               return Padding(
                   padding: const EdgeInsets.only(top: 0.0),
                   child: ChatCard(
+                      avatar: state.chats[index].avatar,
                       chats: state.chats[index],
                       press: () {
                         onTap(context, state, index);
@@ -78,16 +76,15 @@ class _ScreenSolvedState extends State<ScreenSolved> {
 
   void onTap(BuildContext context, ChatState state, int index) {
     Navigator.push(
-            context,
-            CupertinoPageRoute(
-                builder: (context) => BlocProvider(
-                    create: (context) => ChatPageCubit(
-                        SocketChat(), ChatRepository(), TicketRepository()),
-                    child: ChatPage(
-                        flag: state.chats[index].flag,
-                        chats: state.chats[index],
-                        idKey: state.chats[index].id_key.toString()))))
-        .then((value) {
+        context,
+        CupertinoPageRoute(
+            builder: (context) => BlocProvider(
+                create: (context) => ChatPageCubit(SocketChat(), ChatRepository(), TicketRepository()),
+                child: ChatPage(
+                    avatar: state.chats[index].avatarCard,
+                    flag: state.chats[index].flag,
+                    chats: state.chats[index],
+                    idKey: state.chats[index].id_key.toString())))).then((value) {
       _cubit.fetchChats(index: 3);
     });
     print('idkey ${state.chats[index].id_key}');

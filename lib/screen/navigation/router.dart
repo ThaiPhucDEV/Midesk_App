@@ -44,6 +44,7 @@ class AppRoute {
             return BlocProvider(
               create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketChat),
               child: DetailTicketScreen(
+                types: arg.types,
                 id: arg.id,
                 //  indexx: arg.index,
               ),
@@ -149,6 +150,7 @@ class AppRoute {
                 flag: agrument.flag,
                 chats: agrument.chat,
                 idKey: agrument.key,
+                avatar: agrument.avatar,
               ),
             );
           },

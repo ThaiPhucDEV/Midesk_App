@@ -15,7 +15,8 @@ class ArgChatPage {
   ChatMessage chat;
   int flag;
   String key;
-  ArgChatPage(this.chat, this.key, this.flag);
+  String avatar;
+  ArgChatPage(this.chat, this.key, this.flag, this.avatar);
 }
 
 class ArgNewTicket {
@@ -49,6 +50,7 @@ class ArgDetailTicket {
   final int id;
   final int index;
   final int isDeleted;
+  final List<String> types;
 
-  ArgDetailTicket({this.id = 0, this.index = -1, this.isDeleted = 0});
+  ArgDetailTicket({this.id = 0, this.index = -1, this.isDeleted = 0, this.types = const []});
 }
