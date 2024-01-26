@@ -31,34 +31,34 @@ class ChatCubit extends Cubit<ChatState> {
             await IsarService().getAllChatFromType('inbox').then((chats) async {
               bool isEqual = false;
               print('inboxx');
-              // if (mountedSocket == false) {
-              //   outPuts.addAll(messages);
-              //   String keyLocal = ChatMessage.encode(outPuts);
-              //   PreferenceUtils.setString("newChat", keyLocal);
-              for (var item in state.chats) {
-                if (messages.last.id_key == item.id_key) {
-                  isEqual = true;
-                  // chats.remove(item);
-                  print('equal ${item.id_key}');
-                  result = 1 + item.countNew;
-                  item.countNew = result ?? 0;
-                  await IsarService().saveAllChatMessage(data: item);
-                  state.chats.remove(item);
-                  state.chats.insert(
-                      0,
-                      messages.last.copyWith(
-                          message: messages.last.message,
-                          name: item.name,
-                          countNew: 1,
-                          avatar: item.avatar,
-                          assign_name: item.assign_name));
+              if (mountedSocket == false) {
+                outPuts.addAll(messages);
+                String keyLocal = ChatMessage.encode(outPuts);
+                PreferenceUtils.setString("newChat", keyLocal);
+                for (var item in state.chats) {
+                  if (messages.last.id_key == item.id_key) {
+                    isEqual = true;
+                    // chats.remove(item);
+                    print('equal ${item.id_key}');
+                    result = 1 + item.countNew;
+                    item.countNew = result ?? 0;
+                    await IsarService().saveAllChatMessage(data: item);
+                    state.chats.remove(item);
+                    state.chats.insert(
+                        0,
+                        messages.last.copyWith(
+                            message: messages.last.message,
+                            name: item.name,
+                            countNew: 1,
+                            avatar: item.avatar,
+                            assign_name: item.assign_name));
+                  }
+                }
+                if (isEqual == false) {
+                  print('call api first if dont exists');
+                  await fetchChats(index: 0, first: false, isBackChat: true);
                 }
               }
-              if (isEqual == false) {
-                print('call api first if dont exists');
-                await fetchChats(index: 0, first: false, isBackChat: true);
-              }
-              //      }
               emit(state.copyWith(chats: state.chats, countNewChat: 1));
             });
           case 1:
@@ -331,7 +331,7 @@ class ChatCubit extends Cubit<ChatState> {
         emit(state.copyWith(status: StateStatus.loaded, chats: value));
       } else if (value.isNotEmpty) {
         if (first == true) {
-          fetchChatUnRead().then((dataa) async {
+          fetchChatUnRead().then((data) async {
             IsarService().getAllChatFromType('inbox').then((values) {
               emit(state.copyWith(chats: values, status: StateStatus.loaded));
               log('check data when chats NotEmptys fetchChatUnRead $values');

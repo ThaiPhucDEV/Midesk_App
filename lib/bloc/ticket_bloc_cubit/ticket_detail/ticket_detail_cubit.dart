@@ -81,7 +81,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       "user_id": locator.get<UserLocator>().getUser().data_user.agent_id.toString(),
       "fullname": locator.get<UserLocator>().getUser().data_user.fullname.toString(),
       "ticket_id": state.ticket.id.toString(),
-      "type": "add"
+      "type": "add",
     });
     socketChat.handleUpdate(
       (data) {
