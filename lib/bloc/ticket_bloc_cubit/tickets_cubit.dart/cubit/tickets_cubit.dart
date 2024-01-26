@@ -108,7 +108,7 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   String groupId = locator.get<UserLocator>().getGroupId().toString();
 
-  initSocket() {
+  void initSocket() {
     socket.connect();
     socket.connect();
     socket.openTicket((p0) {

@@ -304,9 +304,11 @@ class ChatPageChild extends State<ChatPage> {
                                   child: const Text('No more chat to load ',
                                       style: TextStyle(fontStyle: FontStyle.italic, fontSize: 14.0, color: Colors.black54)))
                         ]),
-                    if (state.newMess == true &&
-                        state.newListen.isNotEmpty &&
-                        (state.newListen.first.replyby != locator.get<UserLocator>().getUser().data_user.agent_id))
+                    if (state.newMess == true
+                        // &&
+                        // state.newListen.isNotEmpty &&
+                        // (state.newListen.first.replyby != locator.get<UserLocator>().getUser().data_user.agent_id)
+                        )
                       Align(
                           alignment: Alignment.bottomCenter,
                           child: Container(

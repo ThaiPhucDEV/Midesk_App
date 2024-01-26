@@ -143,7 +143,7 @@ class MessageView extends StatelessWidget {
         Row(children: [
           for (var item in chatMessage.image)
             ImageMessage(
-              message: item,
+              image: item,
               name: chatMessage.name,
               sender: isSendByUser,
             )
@@ -159,9 +159,9 @@ class MessageView extends StatelessWidget {
 }
 
 class ImageMessage extends StatelessWidget {
-  const ImageMessage({Key? key, required this.message, required this.name, required this.sender}) : super(key: key);
+  const ImageMessage({Key? key, required this.image, required this.name, required this.sender}) : super(key: key);
 
-  final String message;
+  final String image;
   final String name;
   final bool sender;
 
@@ -174,19 +174,19 @@ class ImageMessage extends StatelessWidget {
     // var day = DateCommon.convertTimeStampToDay(message.datecreate);
     // var month = DateCommon.convertTimeStampToMonth(message.datecreate);
     // var year = DateCommon.convertTimeStampToYears(message.datecreate);
-    if (message is FacebookMessenger) {
-      var m = message as FacebookMessenger;
+    if (image is FacebookMessenger) {
+      var m = image as FacebookMessenger;
       // parseString = m.linkImages; //linkimages
     } else {
       parseString = "";
     }
 
     if (parseString == null || parseString.isEmpty || parseString == "") {
-      uriImage = message;
+      uriImage = image;
     } else {
       String? convertString = parseString.substring(1, parseString.length - 1);
       String result = convertString!.replaceAll("\"", "");
-      uriImage = message;
+      uriImage = image;
       // uriImage = '$uri_server_image${message.groupid}/$year/$month/$day/$result';
     }
 
@@ -287,7 +287,7 @@ class TextMessage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             mainAxisSize: MainAxisSize.min,
             children: [
-              for (var item in content.image) ImageMessage(message: item, name: name, sender: sender),
+              for (var item in content.image) ImageMessage(image: item, name: name, sender: sender),
               const SizedBox(height: 10)
             ],
           ),

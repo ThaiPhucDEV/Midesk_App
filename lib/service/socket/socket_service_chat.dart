@@ -318,7 +318,6 @@ class SocketChat {
         'user_id': userId,
         'created_by': fullName
       };
-
       print("=============== sendMessage =================== + $formData");
       _socket.emit('SEND_MESSAGE_SOCIAL', formData);
       print('url socket chat $url');

@@ -31,13 +31,19 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     _socket.listenMessage((newMessages) {
       if (state.status == Status.success) {
         String idNewMess = newMessages.first.keyId;
+        int reply = newMessages.first.reply;
         String currentIdKey = state.idKey;
         if (idNewMess == currentIdKey) {
           mountedSocket = true;
           var msg = state.newListen.toList();
           msg.insertAll(0, newMessages);
-          emit(state.copyWith(newListen: msg, status: Status.success, newMess: true));
+          emit(state.copyWith(newListen: msg, status: Status.success));
         }
+        // if (reply == 0) {
+        //   emit(state.copyWith(status: Status.success, newMess: true));
+        // } else {
+        //   emit(state.copyWith(status: Status.success, newMess: false));
+        // }
       }
       print('NEW listenMessage $newMessages');
     });

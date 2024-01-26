@@ -69,6 +69,9 @@ class LoginFormState extends State<LoginForm> {
     _initPackageInfo();
     String keyDomain = PreferenceUtils.getString('keyDomain') ?? "";
     customDomainController.text = keyDomain;
+    if (customDomainController.text != '') {
+      isCustomDomain = true;
+    }
     _loadUserEmailPassword();
     //language
 

@@ -20,7 +20,7 @@ class AppEnvironment {
     //   return PreferenceUtils.getString("customDomain")!;
     // }
     if (kDebugMode) {
-      return url_dev;
+      return url;
     } else if (kReleaseMode) {
       return url;
     }
