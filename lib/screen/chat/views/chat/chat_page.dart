@@ -39,9 +39,16 @@ import '../../../../model/chat/QuickChat.dart';
 // ignore: must_be_immutable
 class ChatPage extends StatefulWidget {
   ChatPage(
-      {Key? key, required this.chats, required this.idKey, required this.flag, this.countNewChat = -1, this.newChats = const []})
+      {Key? key,
+      required this.chats,
+      required this.idKey,
+      required this.avatar,
+      required this.flag,
+      this.countNewChat = -1,
+      this.newChats = const []})
       : super(key: key);
   ChatMessage chats;
+  String avatar;
   String idKey;
   int countNewChat;
   int flag;
@@ -383,8 +390,8 @@ class ChatPageChild extends State<ChatPage> {
             },
             child: Row(children: [
               Flexible(
-                  child: (widget.chats.avatar.contains('https'))
-                      ? CircleAvatar(backgroundImage: CachedNetworkImageProvider(widget.chats.avatar))
+                  child: (widget.avatar.contains('https'))
+                      ? CircleAvatar(backgroundImage: CachedNetworkImageProvider(widget.avatar))
                       : const CircleAvatar(backgroundImage: AssetImage('assets/images/userunknow.png'))),
               const SizedBox(width: kDefaultPadding * 0.7),
               Expanded(

@@ -141,24 +141,21 @@ class FunctionCommon {
   buildItem(String type) {
     return type != ""
         ? Container(
-            // width: 45.0,
             padding: const EdgeInsets.only(left: 5.0),
             child: Container(
               decoration:
                   BoxDecoration(border: Border.all(width: 0.5), borderRadius: const BorderRadius.all(Radius.circular(4.0))),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2.0, vertical: 1.0),
-                child: Row(children: [
-                  SvgPicture.asset('assets/icon/share-icon.svg', height: 10.0, width: 10.0),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 2.0),
-                    child: Text(
-                      buildItemChaCon(type).toUpperCase(),
-                      style: const TextStyle(fontSize: 8.0, color: Colors.black),
-                    ),
-                  )
-                ]),
-              ),
+                  padding: const EdgeInsets.symmetric(horizontal: 2.0, vertical: 1.0),
+                  child: Row(children: [
+                    SvgPicture.asset('assets/icon/share-icon.svg', height: 10.0, width: 10.0),
+                    Padding(
+                        padding: const EdgeInsets.only(left: 2.0),
+                        child: Text(
+                          buildItemChaCon(type).toUpperCase(),
+                          style: const TextStyle(fontSize: 8.0, color: Colors.black),
+                        ))
+                  ])),
             ),
           )
         : const SizedBox();

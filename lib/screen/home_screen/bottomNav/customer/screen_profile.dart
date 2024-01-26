@@ -18,7 +18,10 @@ import 'package:midesk/utils/date_common.dart';
 import 'package:midesk/utils/funtion_common.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../lang/l10n/language_constant.dart';
+import '../../../../libs/auths/authorize.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
+import '../../../../model/user/user_locator.dart';
+import '../../../../service/service_location.dart';
 import '../../../../utils/app_string.dart';
 import '../../../navigation/router.dart';
 import '../ticket/component/shimmer.dart';
@@ -83,10 +86,12 @@ class _ScreenProfileState extends State<ScreenProfile> {
   String? receivedState;
   BuildContext? mContext;
 
+  final authPermission = Authorize();
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
+    authPermission.init(locator.get<UserLocator>().getUserMap());
     cubit = context.read<ContactsCubit>();
     cubit.getApiDropdown();
     cubit.getRelationships();
@@ -278,13 +283,14 @@ class _ScreenProfileState extends State<ScreenProfile> {
           padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 0),
           child: _buildItemPhone(context, number: e, state: state, index: index));
     }).toList();
-    var itemEmailCenter = state.contact.email
-        .map((e) => Padding(
-            padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
-            child: Text(
-              e,
-            )))
-        .toList();
+    var itemEmailCenter = state.contact.email.map((e) {
+      int index = state.contact.email.indexOf(e);
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
+        child:
+            _buildItemListToObject(index: index, title: AppString.textEmail, context, content: e, state: state, isCenter: true),
+      );
+    }).toList();
     var itemEmail = state.contact.email.map((e) {
       int index = state.contact.email.indexOf(e);
       return _buildItemListToObject(index: index, title: AppString.textEmail, context, content: e, state: state);
@@ -567,13 +573,23 @@ class _ScreenProfileState extends State<ScreenProfile> {
   final GlobalKey<ScaffoldState> navigatorKey = GlobalKey<ScaffoldState>();
 
   _buildItemPhone(BuildContext context, {required String number, required ContactsState state, required int index}) {
+    String showPhone = '';
+    if (number.length <= 8) {
+      showPhone = number;
+    } else {
+      String newPhone = number.substring(3, 7);
+      showPhone = number.replaceAll(newPhone, '****');
+    }
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       // crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
-            width: 100.0, child: SelectableText(number, style: const TextStyle(fontSize: 13, overflow: TextOverflow.ellipsis))),
+            width: 100.0,
+            child: SelectableText(authPermission.IsView('hide_phone') ? showPhone : number,
+                style: const TextStyle(fontSize: 13, overflow: TextOverflow.ellipsis))),
         GestureDetector(
             onTap: () {
               if (!isValidPhoneNumber(number)) {
@@ -715,63 +731,81 @@ class _ScreenProfileState extends State<ScreenProfile> {
 
   var ds = ['-Branch NameName-', 'agaha', 'dasdasd', 'dasdsd '];
   _buildItemListToObject(BuildContext context,
-      {required String content, int? idCompany = 0, required String title, required int index, required ContactsState state}) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      // crossAxisAlignment: CrossAxisAlignment.start,
+      {required String content,
+      int? idCompany = 0,
+      required String title,
+      required int index,
+      required ContactsState state,
+      bool isCenter = false}) {
+    String value2 = '';
+    if (content.length <= 13) {
+      String value = content.substring(1, 2);
+      value2 = content.replaceAll(value, '****');
+    } else {
+      String value = content.substring(2, 5);
+      value2 = content.replaceAll(value, '****');
+    }
+    return Column(
       children: [
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 8.0),
-            child: SelectableText(
-              content,
-              style: const TextStyle(fontSize: 13),
-            ),
-          ),
-        ),
-        if (state.isEdit == true)
-          Row(
-            children: [
-              if (title != "Company")
-                dialogEditItems(
-                  context,
-                  index: index,
-                  title: title,
-                  content: content,
-                  submit: () {
-                    switch (title) {
-                      case 'Email':
-                        cubit.updatePhoneEmail(id: state.contact.id, indexEmail: index);
-                        break;
-                      case 'Position':
-                        print('=Position=');
-                        break;
-                    }
-                  },
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          // crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Container(
+                alignment: isCenter ? Alignment.center : Alignment.centerLeft,
+                padding: const EdgeInsets.only(bottom: 8.0, left: 0),
+                child: SelectableText(
+                  authPermission.IsView('hide_contact') ? value2 : content,
+                  style: const TextStyle(fontSize: 13),
                 ),
-              const SizedBox(
-                width: 5.0,
               ),
-              InkWell(
-                child: const Icon(Icons.highlight_remove_rounded, color: Colors.grey, size: 20),
-                onTap: () {
-                  if (title == "Email") {
-                    cubit.deleteEmail(index);
-                  }
-                  if (title == "Company") {
-                    cubit.deleteCompany(idCompany ?? 0);
-                  }
-                },
-              ),
-              (title == "Company")
-                  ? createNewCompany(context)
-                  : dialogEditItems(context, title: AppString.textEmail, content: "", submit: () {
+            ),
+            if (state.isEdit == true)
+              Row(
+                children: [
+                  if (title != "Company")
+                    dialogEditItems(
+                      context,
+                      index: index,
+                      title: title,
+                      content: content,
+                      submit: () {
+                        switch (title) {
+                          case 'Email':
+                            cubit.updatePhoneEmail(id: state.contact.id, indexEmail: index);
+                            break;
+                          case 'Position':
+                            print('=Position=');
+                            break;
+                        }
+                      },
+                    ),
+                  const SizedBox(
+                    width: 5.0,
+                  ),
+                  InkWell(
+                    child: const Icon(Icons.highlight_remove_rounded, color: Colors.grey, size: 20),
+                    onTap: () {
                       if (title == "Email") {
-                        cubit.createNewEmail(id: widget.id);
+                        cubit.deleteEmail(index);
                       }
-                    }, icon: iconAdd()),
-            ],
-          )
+                      if (title == "Company") {
+                        cubit.deleteCompany(idCompany ?? 0);
+                      }
+                    },
+                  ),
+                  (title == "Company")
+                      ? createNewCompany(context)
+                      : dialogEditItems(context, title: AppString.textEmail, content: "", submit: () {
+                          if (title == "Email") {
+                            cubit.createNewEmail(id: widget.id);
+                          }
+                        }, icon: iconAdd()),
+                ],
+              )
+          ],
+        ),
       ],
     );
   }

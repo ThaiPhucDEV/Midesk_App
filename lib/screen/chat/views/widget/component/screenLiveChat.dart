@@ -60,19 +60,18 @@ class _ScreenLiveChatState extends State<ScreenLiveChat> {
                       alignment: Alignment.center,
                       child: (state.canLoadmore == true)
                           ? Container(
-                              margin:
-                                  const EdgeInsets.symmetric(vertical: 15.0),
+                              margin: const EdgeInsets.symmetric(vertical: 15.0),
                               child: const CircularProgressIndicator(
                                 color: kThemeApp,
                               ),
                             )
                           : Text(translation(context).noChatLoad,
-                              style: const TextStyle(
-                                  fontSize: 14.0, color: Colors.black54))));
+                              style: const TextStyle(fontSize: 14.0, color: Colors.black54))));
             }
             return Padding(
               padding: const EdgeInsets.only(top: 0.0),
               child: ChatCard(
+                  avatar: state.chats[index].avatar,
                   chats: state.chats[index],
                   press: () {
                     onTap(context, state, index);
@@ -89,11 +88,11 @@ class _ScreenLiveChatState extends State<ScreenLiveChat> {
       context,
       CupertinoPageRoute(
         builder: (context) => BlocProvider(
-          create: (context) =>
-              ChatPageCubit(SocketChat(), ChatRepository(), TicketRepository()),
+          create: (context) => ChatPageCubit(SocketChat(), ChatRepository(), TicketRepository()),
           child: ChatPage(
               flag: state.chats[index].flag,
               chats: state.chats[index],
+              avatar: state.chats[index].avatarCard,
               idKey: state.chats[index].id_key.toString()),
         ),
       ),

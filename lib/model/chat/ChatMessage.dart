@@ -69,6 +69,7 @@ class ChatMessage {
   String id_key;
   Id get hashedKey => fastHash(id_key);
   String avatar;
+  String avatarCard;
   String assign_name;
   int flag;
   int reply;
@@ -79,6 +80,7 @@ class ChatMessage {
       this.flag = 0,
       this.groupid = 0,
       this.name = '',
+      this.avatarCard = '',
       this.message = '',
       this.tags = const [],
       this.datecreate = 0,
@@ -101,6 +103,7 @@ class ChatMessage {
       this.groupid = 0,
       this.reply = -1,
       this.name = '',
+      this.avatarCard = '',
       this.typeChat = '',
       this.message = '',
       this.datecreate = 0,
@@ -180,6 +183,7 @@ class ChatMessage {
         groupid: jsonData['groupid'] ?? 0,
         name: result,
         flag: jsonData['flag'] ?? 0,
+        avatarCard: jsonData['zalo_avatar'] ?? jsonData['avatar'] ?? "",
         reply: jsonData['reply'] ?? -1,
         typeChat: jsonData['type_chat'] ?? '',
         message: jsonData['message'] ?? "",

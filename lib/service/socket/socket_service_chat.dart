@@ -46,8 +46,8 @@ class SocketChat {
 
   connect() async {
     String socketChat = PreferenceUtils.getString('socketChat') ?? '';
-    socketChat != '' ? openSocket(socketChat) : openSocket(url); //setup key
-    // await openSocket(socketChat); //setup key
+    // socketChat != '' ? openSocket(socketChat) : openSocket(url); //setup key //old
+    await openSocket(url); //setup key //new , use product key to know 3 env
     if (socketChat == '') {
       productKey = keyUAT;
     } else if (socketChat.contains('socket-2021.midesk.vn')) {
@@ -60,7 +60,7 @@ class SocketChat {
     int extension = int.parse(dataUser.data_user.extension);
     String room = dataUser.data_user.groupId.toString();
     String level = dataUser.data_user.level;
-    print('key productKey $productKey');
+    print('productKey $productKey');
     try {
       _socket.connect();
       _socket.on('connect', (data) {
@@ -190,7 +190,6 @@ class SocketChat {
   Future listenMessages(Function(List<ChatMessage>) onData) async {
     _socket.on('NEW_MESSAGE', (value) {
       var json = value as List;
-      log('json lisenner NEW_MESSAGE ' + json.toString());
       if (json.isEmpty) {
         onData([]);
       } else {
@@ -200,7 +199,7 @@ class SocketChat {
             messages.last.name = i.name;
           }
         }
-        print('data from json socket New_message ' + messages.last.toString());
+        print('data from listenMessages socket New_message ' + messages.last.toString());
         onData(messages);
       }
     });
@@ -209,7 +208,7 @@ class SocketChat {
   listenMessage(Function(List<BaseMessenger>) onData) {
     _socket.on('NEW_MESSAGE', (value) {
       var json = value as List;
-      log('this is data NEW_MESSAGE BaseMessenger :' + value.toString());
+      log('listenMessage NEW_MESSAGE BaseMessenger :' + value.toString());
       if (json.isEmpty) {
         onData([]);
       } else {

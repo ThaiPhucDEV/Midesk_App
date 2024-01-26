@@ -32,6 +32,8 @@ import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../../../../../bloc/chat_bloc/chat_cubit.dart';
+import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../../model/user/user_locator.dart';
 import '../../../../../service/service_location.dart';
 import 'advanced_setting/menu_setting.dart';
@@ -49,6 +51,8 @@ class _SettingScreenState extends State<SettingScreen> {
   String? userExtension = '';
   bool checkRegister = false;
   Timer? _timer;
+  late TicketsCubit cubit;
+  late ChatCubit cubitChat;
 
   late int languageIndex;
 
@@ -69,6 +73,8 @@ class _SettingScreenState extends State<SettingScreen> {
     super.initState();
     // TODO: implement initState
     super.initState();
+    cubit = context.read<TicketsCubit>();
+    cubitChat = context.read<ChatCubit>();
     _initPackageInfo();
     checkStatus();
     print('HOME SCREEN STATE:  ${MifoneService.instance.getStateRegistered()}');
@@ -99,6 +105,18 @@ class _SettingScreenState extends State<SettingScreen> {
   void dispose() {
     // Cancel the timer
     _timer?.cancel();
+    cubit.changeStateFirst(
+      firstClosed: false,
+      firstCreated: false,
+      firstDeleted: false,
+      firstFl: false,
+      firstPenTeam: false,
+      firstSolved: false,
+      firstUnassignTeam: false,
+      firstUnSTeam: false,
+      firstYour: false,
+    );
+    cubitChat.changeFirstState(firstInbox: false, firstSolved: false, firstComment: false, firstLChat: false);
     super.dispose();
   }
 

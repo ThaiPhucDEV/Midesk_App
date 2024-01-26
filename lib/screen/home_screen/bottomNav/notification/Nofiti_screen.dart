@@ -40,7 +40,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
     //_firebase.init();
     // await Firebase.initializeApp();
     FirebaseMessaging.onMessage.listen(firebaseMessagingBackgroundHandler);
-
+    id = locator.get<UserLocator>().getId();
     cubit.fetchNotifications(id: locator.get<UserLocator>().getId());
     widget.controllerScroll?.addListener(_scrollListener);
     cubit.initSocket();
@@ -192,6 +192,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
                                         arguments: ArgDetailTicket(id: id['ticket_id']))
                                     .then((value) {
                                   cubit.fetchNotifications(id: data);
+                                  print('id notifi $data');
                                 });
                               },
                               name: state.notifications[index]['id'].toString(),

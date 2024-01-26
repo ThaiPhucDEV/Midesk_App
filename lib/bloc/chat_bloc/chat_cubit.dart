@@ -13,6 +13,7 @@ class ChatCubit extends Cubit<ChatState> {
   late SocketChat socket;
   int? result;
   static List<ChatMessage> outPuts = [];
+
   ChatCubit(this.socket) : super(ChatState()) {
     socket.connect();
     socket.listenCloseTab((data) {
@@ -27,25 +28,38 @@ class ChatCubit extends Cubit<ChatState> {
       if (state.status == StateStatus.loaded) {
         switch (state.index) {
           case 0:
-            await IsarService().getAllChatFromType('inbox').then((chats) {
-              emit(state.copyWith(chats: chats));
-              if (mountedSocket == false) {
-                outPuts.addAll(messages);
-                String keyLocal = ChatMessage.encode(outPuts);
-                PreferenceUtils.setString("newChat", keyLocal);
-
-                for (var item in chats) {
-                  if (messages.first.id_key == item.id_key) {
-                    // chats.remove(item);
-                    result;
-                    result = 1 + item.countNew;
-                    item.countNew = result ?? 0;
-                    IsarService().saveAllChatMessage(data: item);
-                    // chats.insert(0, messages.first.copyWith(countNew: result));
-                    emit(state.copyWith(countNewChat: item.countNew));
-                  }
+            await IsarService().getAllChatFromType('inbox').then((chats) async {
+              bool isEqual = false;
+              print('inboxx');
+              // if (mountedSocket == false) {
+              //   outPuts.addAll(messages);
+              //   String keyLocal = ChatMessage.encode(outPuts);
+              //   PreferenceUtils.setString("newChat", keyLocal);
+              for (var item in state.chats) {
+                if (messages.last.id_key == item.id_key) {
+                  isEqual = true;
+                  // chats.remove(item);
+                  print('equal ${item.id_key}');
+                  result = 1 + item.countNew;
+                  item.countNew = result ?? 0;
+                  await IsarService().saveAllChatMessage(data: item);
+                  state.chats.remove(item);
+                  state.chats.insert(
+                      0,
+                      messages.last.copyWith(
+                          message: messages.last.message,
+                          name: item.name,
+                          countNew: 1,
+                          avatar: item.avatar,
+                          assign_name: item.assign_name));
                 }
               }
+              if (isEqual == false) {
+                print('call api first if dont exists');
+                await fetchChats(index: 0, first: false, isBackChat: true);
+              }
+              //      }
+              emit(state.copyWith(chats: state.chats, countNewChat: 1));
             });
           case 1:
             final chats = await IsarService().getAllChatFromType('comment');
@@ -90,6 +104,7 @@ class ChatCubit extends Cubit<ChatState> {
   }
 
   int numPage = 0;
+
   void loadMoreChats() async {
     int page0 = PreferenceUtils.getInt('page0') ?? 1;
     int page1 = PreferenceUtils.getInt('page1') ?? 1;
@@ -163,11 +178,16 @@ class ChatCubit extends Cubit<ChatState> {
     });
   }
 
-  Future fetchChats({required int index, bool? first}) async {
+  void changeFirstState(
+      {required bool firstInbox, required bool firstSolved, required bool firstComment, required bool firstLChat}) {
+    emit(state.copyWith(firstSolved: firstSolved, firstComment: firstComment, firstInbox: firstInbox, firstLChat: firstLChat));
+  }
+
+  Future fetchChats({required int index, bool? first, bool? isBackChat = false}) async {
     int page = 1;
     emit(state.copyWith(page: 1));
     if (index == 0) {
-      if (state.firstInbox == false) {
+      if (state.firstInbox == false || isBackChat == true) {
         await ChatRepository().fetchChat(page: page, index: 0).then((response) async {
           response['data']['data'] != null
               ? (response['data']['data'] as List).map((e) => ChatMessage.fromRawJson(e)).toList()

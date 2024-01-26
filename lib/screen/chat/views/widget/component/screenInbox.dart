@@ -14,11 +14,7 @@ import '../../../../../lang/l10n/language_constant.dart';
 import '../../../../../service/socket/socket_service_chat.dart';
 
 class ScreenInbox extends StatefulWidget {
-  ScreenInbox(
-      {super.key,
-      required this.scrollController,
-      required this.newChats,
-      this.countNewChat = -1});
+  ScreenInbox({super.key, required this.scrollController, required this.newChats, this.countNewChat = -1});
   ScrollController scrollController;
   int countNewChat;
   List<ChatMessage> newChats;
@@ -73,14 +69,14 @@ class _ScreenInboxState extends State<ScreenInbox> {
                         )
                       : Text(
                           translation(context).noChatLoad,
-                          style: const TextStyle(
-                              fontSize: 14.0, color: Colors.black54),
+                          style: const TextStyle(fontSize: 14.0, color: Colors.black54),
                         )),
             );
           }
           return Padding(
             padding: const EdgeInsets.only(top: 0.0),
             child: ChatCard(
+                avatar: state.chats[index].avatar,
                 chats: state.chats[index],
                 press: () {
                   onTap(context, state, index);
@@ -98,18 +94,18 @@ class _ScreenInboxState extends State<ScreenInbox> {
       context,
       CupertinoPageRoute(
         builder: (context) => BlocProvider(
-          create: (context) =>
-              ChatPageCubit(SocketChat(), ChatRepository(), TicketRepository()),
+          create: (context) => ChatPageCubit(SocketChat(), ChatRepository(), TicketRepository()),
           child: ChatPage(
               flag: state.chats[index].flag,
               newChats: widget.newChats,
+              avatar: state.chats[index].avatar,
               countNewChat: widget.countNewChat,
               chats: state.chats[index],
               idKey: state.chats[index].id_key.toString()),
         ),
       ),
     ).then((value) {
-      _cubit.fetchChats(index: 0, first: false);
+      _cubit.fetchChats(index: 0, first: false, isBackChat: true);
     });
     print('idkeys ${state.chats[index].id_key}');
   }
