@@ -47,11 +47,7 @@ class ChatCubit extends Cubit<ChatState> {
                     state.chats.insert(
                         0,
                         messages.last.copyWith(
-                            message: messages.last.message,
-                            name: item.name,
-                            countNew: 1,
-                            avatar: item.avatar,
-                            assign_name: item.assign_name));
+                            message: messages.last.message, name: item.name, countNew: 1, avatar: item.avatar, assign_name: item.assign_name));
                   }
                 }
                 if (isEqual == false) {
@@ -69,6 +65,7 @@ class ChatCubit extends Cubit<ChatState> {
             emit(state.copyWith(chats: chats));
           case 3:
             final chats = await IsarService().getChatFlag();
+            print('check chat flag $chats');
             emit(state.copyWith(chats: chats));
           default:
             final chats = await IsarService().getAllChatFromType('inbox');
@@ -148,8 +145,7 @@ class ChatCubit extends Cubit<ChatState> {
       print('data input number $pageInput');
       // emit(state.copyWith(page: state.page + 1));
       await ChatRepository().fetchChat(page: pageInput, index: state.index).then((value) async {
-        List<ChatMessage> data =
-            value['data']['data'] != null ? (value['data']['data'] as List).map((e) => ChatMessage.fromRawJson(e)).toList() : [];
+        List<ChatMessage> data = value['data']['data'] != null ? (value['data']['data'] as List).map((e) => ChatMessage.fromRawJson(e)).toList() : [];
         int lengthTotal = value['data']['total'];
         int lengthTo = (value['data']['to']) != null ? value['data']['to'] : value['data']['total'];
 
@@ -178,8 +174,7 @@ class ChatCubit extends Cubit<ChatState> {
     });
   }
 
-  void changeFirstState(
-      {required bool firstInbox, required bool firstSolved, required bool firstComment, required bool firstLChat}) {
+  void changeFirstState({required bool firstInbox, required bool firstSolved, required bool firstComment, required bool firstLChat}) {
     emit(state.copyWith(firstSolved: firstSolved, firstComment: firstComment, firstInbox: firstInbox, firstLChat: firstLChat));
   }
 
@@ -455,9 +450,8 @@ class ChatCubit extends Cubit<ChatState> {
     emit(state.copyWith(status: StateStatus.loading));
 
     ChatRepository().fetchChat(value: data, index: state.index).then((newsChat) {
-      List<ChatMessage> data = newsChat['data']['data'] != null
-          ? (newsChat['data']['data'] as List).map((e) => ChatMessage.fromRawJson(e)).toList()
-          : [];
+      List<ChatMessage> data =
+          newsChat['data']['data'] != null ? (newsChat['data']['data'] as List).map((e) => ChatMessage.fromRawJson(e)).toList() : [];
 
       int lengthTo = (newsChat['data']['to']) != null ? newsChat['data']['to'] : newsChat['data']['total'];
       int lengthTotal = newsChat['data']['total'];
