@@ -34,6 +34,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         int reply = newMessages.first.reply;
         String currentIdKey = state.idKey;
         if (idNewMess == currentIdKey) {
+          print('idNewMess == currentIdKey ' + idNewMess + currentIdKey);
           mountedSocket = true;
           var msg = state.newListen.toList();
           msg.insertAll(0, newMessages);

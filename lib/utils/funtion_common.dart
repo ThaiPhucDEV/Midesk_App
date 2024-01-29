@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/service/service_location.dart';
 
@@ -47,6 +48,39 @@ class FunctionCommon {
         return "Solved";
       default:
         return "-";
+    }
+  }
+
+  Widget iconChannel(String? channel) {
+    if (channel == "zalo") {
+      return Image.asset('assets/images/zalo_icon.png');
+    } else if (channel == "web") {
+      return Icon(FontAwesomeIcons.chrome, size: 14.0, color: Colors.green.withOpacity(0.7));
+    } else if (channel == "chat") {
+      return SvgPicture.asset('assets/icon/livechat.svg', color: Colors.blue.withOpacity(0.6));
+    } else if (channel == "api") {
+      return Icon(FontAwesomeIcons.adn, size: 14.0, color: kBtnOrange.withOpacity(0.7));
+    } else if (channel == "youtube") {
+      return Icon(FontAwesomeIcons.youtube, size: 14.0, color: kRedColor.withOpacity(0.7));
+    } else if (channel == "voice") {
+      return SvgPicture.asset(
+        'assets/icon/icon-phone-mess.svg',
+        color: Colors.green.withOpacity(0.7),
+      );
+    } else if (channel == "videocall") {
+      return Icon(FontAwesomeIcons.video, size: 14.0, color: kBlueColor.withOpacity(0.7));
+    } else if (channel == "viber") {
+      return Icon(FontAwesomeIcons.puzzlePiece, size: 14.0, color: kBlackColor.withOpacity(0.7));
+    } else if (channel == "facebook") {
+      return Icon(FontAwesomeIcons.facebook, size: 14.0, color: kBlueColor.withOpacity(0.7));
+    } else if (channel == "birthday") {
+      return Icon(FontAwesomeIcons.puzzlePiece, size: 14.0, color: kBlackColor.withOpacity(0.7));
+    } else if (channel == "email") {
+      return Icon(FontAwesomeIcons.envelope, size: 14.0, color: kBlackColor.withOpacity(0.7));
+    } else if (channel == "vinid") {
+      return Icon(FontAwesomeIcons.puzzlePiece, size: 14.0, color: kBlackColor.withOpacity(0.7));
+    } else {
+      return Icon(FontAwesomeIcons.puzzlePiece, size: 14.0, color: kBlackColor.withOpacity(0.7));
     }
   }
 

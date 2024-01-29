@@ -143,16 +143,16 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
   _buildBody(BuildContext context) {
     return BlocBuilder<TicketsCubit, TicketsState>(builder: (context, state) {
       return Container(
-          decoration: const BoxDecoration(color: kF4F4F4),
+          decoration: const BoxDecoration(color: kWhiteColor),
           padding: const EdgeInsets.only(right: 18.0, left: 18.0, top: 12 / 2.0, bottom: 6.0),
           child: Column(
             // mainAxisAlignment: MainAxisAlignment.start,
             children: [
               Container(
                 decoration: BoxDecoration(
-                    boxShadow: [BoxShadow(blurRadius: 3, offset: Offset(0.0, 1.0), color: Colors.grey)],
+                    boxShadow: [BoxShadow(blurRadius: 3, offset: Offset(0.0, 1.0), color: Colors.grey[350]!)],
                     color: state.isPin && widget.indexx == 0 ? Colors.grey[350] : Colors.white,
-                    border: Border.all(width: 0.5, color: Colors.grey),
+                    border: Border.all(width: 0.3, color: Colors.grey),
                     borderRadius: const BorderRadius.all(Radius.circular(8.0))),
                 padding: const EdgeInsets.only(left: 5.0, right: 10.0, top: 5.0),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -188,21 +188,21 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
                                               color: Colors.white,
                                               shape: BoxShape.circle,
                                             ),
-                                            child: iconChannel(widget.channel)),
+                                            child: FunctionCommon().iconChannel(widget.channel)),
                                         Flexible(
                                           flex: 3,
                                           child: Text(widget.fullnameContact,
                                               // [widget.ticketId].toString() + widget.title.toString(),
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(fontSize: textMedium, color: Colors.grey)),
+                                              style: TextStyle(fontSize: 15, color: Colors.grey)),
                                         ),
                                         Flexible(
                                           child: Text(" ${widget.ticketId}",
                                               // [widget.ticketId].toString() + widget.title.toString(),
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(fontSize: textMedium, color: Colors.grey)),
+                                              style: TextStyle(fontSize: 15, color: Colors.grey)),
                                         ),
                                       ]),
                                 ),
@@ -230,8 +230,7 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
-                                            fontSize: textMedium,
-                                            fontWeight: widget.hasView ? FontWeight.normal : FontWeight.bold),
+                                            fontSize: 15, fontWeight: widget.hasView ? FontWeight.normal : FontWeight.bold),
                                       )
                                       // ? RichText(
                                       //     text: TextSpan(
@@ -317,7 +316,7 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
                                   padding: const EdgeInsets.only(right: 5.0),
                                   child: Container(
                                       decoration: BoxDecoration(
-                                          border: Border.all(color: Colors.black26),
+                                          border: Border.all(color: buildColorPri(), width: 0.5),
                                           borderRadius: const BorderRadius.all(Radius.circular(8.0))),
                                       padding: const EdgeInsets.symmetric(vertical: 0.0, horizontal: 1.0),
                                       child: colorPriotiry()),
@@ -406,39 +405,6 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
     );
   }
 
-  Widget iconChannel(String? channel) {
-    if (channel == "zalo") {
-      return Image.asset('assets/images/zalo_icon.png');
-    } else if (channel == "web") {
-      return Icon(FontAwesomeIcons.chrome, size: 14.0, color: Colors.green.withOpacity(0.7));
-    } else if (channel == "chat") {
-      return SvgPicture.asset('assets/icon/livechat.svg', color: Colors.blue.withOpacity(0.6));
-    } else if (channel == "api") {
-      return Icon(FontAwesomeIcons.adn, size: 14.0, color: kBtnOrange.withOpacity(0.7));
-    } else if (channel == "youtube") {
-      return Icon(FontAwesomeIcons.youtube, size: 14.0, color: kRedColor.withOpacity(0.7));
-    } else if (channel == "voice") {
-      return SvgPicture.asset(
-        'assets/icon/icon-phone-mess.svg',
-        color: Colors.green.withOpacity(0.7),
-      );
-    } else if (channel == "videocall") {
-      return Icon(FontAwesomeIcons.video, size: 14.0, color: kBlueColor.withOpacity(0.7));
-    } else if (channel == "viber") {
-      return Icon(FontAwesomeIcons.puzzlePiece, size: 14.0, color: kBlackColor.withOpacity(0.7));
-    } else if (channel == "facebook") {
-      return Icon(FontAwesomeIcons.facebook, size: 14.0, color: kBlueColor.withOpacity(0.7));
-    } else if (channel == "birthday") {
-      return Icon(FontAwesomeIcons.puzzlePiece, size: 14.0, color: kBlackColor.withOpacity(0.7));
-    } else if (channel == "email") {
-      return Icon(FontAwesomeIcons.envelope, size: 14.0, color: kBlackColor.withOpacity(0.7));
-    } else if (channel == "vinid") {
-      return Icon(FontAwesomeIcons.puzzlePiece, size: 14.0, color: kBlackColor.withOpacity(0.7));
-    } else {
-      return Icon(FontAwesomeIcons.puzzlePiece, size: 14.0, color: kBlackColor.withOpacity(0.7));
-    }
-  }
-
   Color buildColor() {
     Color color;
     var input = widget.status.toString();
@@ -450,6 +416,24 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
       color = kNewStatus;
     } else if (input == 'Pending') {
       color = kPendingStatus;
+    } else {
+      color = kSolvedStatus;
+    }
+    return color;
+  }
+
+  Color buildColorPri() {
+    Color color;
+    var input = widget.priority;
+
+    if (input == 4) {
+      color = kLowPriority;
+    } else if (input == 3) {
+      color = kNormalPriority;
+    } else if (input == 2) {
+      color = kHighPriority;
+    } else if (input == 1) {
+      color = kUrgentPriority;
     } else {
       color = kSolvedStatus;
     }
