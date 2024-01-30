@@ -147,6 +147,7 @@ class TicketRepository {
     try {
       var rs = await api.searchContactAPI(data);
       var res = Contacts.fromJson(rs['data']);
+      print('search requester after create new $rs');
       return res;
     } on TimeOutException {
       return Future.error(AppString.textInternetFail);

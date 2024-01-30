@@ -123,7 +123,7 @@ class SocketChat {
   onFollowTicket(Function(Map<String, dynamic>) onData) {
     _socket.on("FOLLOW_TICKET", (data) {
       onData(data);
-      print('RESTORE_TICKET ' + data.toString());
+      print('FOLLOW_TICKET ' + data.toString());
     });
   }
 
@@ -287,7 +287,7 @@ class SocketChat {
     return res;
   }
 
-  void sendMessage(ChatMessage chats, String? message, List<File> files) async {
+  Future sendMessage(ChatMessage chats, String? message, List<File> files) async {
     try {
       // _socket.connect();
       String? fullName = locator.get<UserLocator>().getUser().data_user.fullname;

@@ -159,6 +159,7 @@ class FunctionCommon {
       width: 30.0,
     );
   }
+
   //File , get image from stogae,pdf,...
 
   String buildItemChaCon(String type) {
@@ -175,23 +176,19 @@ class FunctionCommon {
   buildItem(String type) {
     return type != ""
         ? Container(
-            padding: const EdgeInsets.only(left: 5.0),
+            padding: const EdgeInsets.only(left: 0.0, right: 5.0),
             child: Container(
-              decoration:
-                  BoxDecoration(border: Border.all(width: 0.5), borderRadius: const BorderRadius.all(Radius.circular(4.0))),
-              child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 2.0, vertical: 1.0),
-                  child: Row(children: [
-                    SvgPicture.asset('assets/icon/share-icon.svg', height: 10.0, width: 10.0),
-                    Padding(
-                        padding: const EdgeInsets.only(left: 2.0),
-                        child: Text(
-                          buildItemChaCon(type).toUpperCase(),
-                          style: const TextStyle(fontSize: 8.0, color: Colors.black),
-                        ))
-                  ])),
-            ),
-          )
+                decoration:
+                    BoxDecoration(border: Border.all(width: 0.3), borderRadius: const BorderRadius.all(Radius.circular(4.0))),
+                child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2.0, vertical: 2.0),
+                    child: Row(children: [
+                      SvgPicture.asset('assets/icon/share-icon.svg', height: 10.0, width: 10.0),
+                      Padding(
+                          padding: const EdgeInsets.only(left: 2.0),
+                          child: Text(buildItemChaCon(type).toUpperCase(),
+                              style: const TextStyle(fontSize: 8.0, color: Colors.black)))
+                    ]))))
         : const SizedBox();
   }
 }

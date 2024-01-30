@@ -340,61 +340,52 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       onPressed: () {
                         if (state.isSend) {
                           showDialog(
-                            context: context,
-                            builder: (context) {
-                              return Dialog(
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-                                child: SizedBox(
-                                    height: 175.0,
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Padding(
-                                          padding: const EdgeInsets.all(16.0),
-                                          child: Padding(
-                                            padding: const EdgeInsets.only(left: 4.0, top: 8.0),
-                                            child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                              Align(
-                                                alignment: Alignment.centerLeft,
-                                                child: Text(
-                                                  translation(context).cancel,
-                                                  style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 20),
+                              context: context,
+                              builder: (context) {
+                                return Dialog(
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+                                    child: SizedBox(
+                                        height: 175.0,
+                                        child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Padding(
+                                                padding: const EdgeInsets.all(16.0),
+                                                child: Padding(
+                                                  padding: const EdgeInsets.only(left: 4.0, top: 8.0),
+                                                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                                    Align(
+                                                      alignment: Alignment.centerLeft,
+                                                      child: Text(
+                                                        translation(context).cancel,
+                                                        style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 20),
+                                                      ),
+                                                    ),
+                                                    const SizedBox(height: 15.0),
+                                                    Text(
+                                                      translation(context).alertChangeInformation,
+                                                      style: TextStyleCustom.dynamicLightTextStyle(fontSize: 16),
+                                                    ),
+                                                  ]),
                                                 ),
                                               ),
-                                              const SizedBox(height: 15.0),
-                                              Text(
-                                                translation(context).alertChangeInformation,
-                                                style: TextStyleCustom.dynamicLightTextStyle(fontSize: 16),
-                                              ),
-                                            ]),
-                                          ),
-                                        ),
-                                        Padding(
-                                          padding: const EdgeInsets.only(bottom: 4.0),
-                                          child: Row(
-                                            mainAxisAlignment: MainAxisAlignment.end,
-                                            children: [
-                                              TextButton(
-                                                child: Text(translation(context).cancel),
-                                                onPressed: () {
-                                                  Navigator.of(context).pop();
-                                                },
-                                              ),
-                                              TextButton(
-                                                child: Text("OK"),
-                                                onPressed: () {
-                                                  Navigator.of(context).popUntil((route) => route.isFirst);
-                                                },
-                                              )
-                                            ],
-                                          ),
-                                        )
-                                      ],
-                                    )),
-                              );
-                            },
-                          );
+                                              Padding(
+                                                  padding: const EdgeInsets.only(bottom: 4.0),
+                                                  child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                                                    TextButton(
+                                                        child: Text(translation(context).cancel),
+                                                        onPressed: () {
+                                                          Navigator.of(context).pop();
+                                                        }),
+                                                    TextButton(
+                                                        child: Text("OK"),
+                                                        onPressed: () {
+                                                          Navigator.of(context).popUntil((route) => route.isFirst);
+                                                        })
+                                                  ]))
+                                            ])));
+                              });
                         } else {
                           Navigator.of(context).pop();
                         }
@@ -919,35 +910,28 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                               horizontal: MediaQuery.of(context).size.width * 0.1,
                                             ),
                                             child: Visibility(
-                                              visible: !state.isVisible,
-                                              child: InkWell(
-                                                onTap: () {
-                                                  // setState(() {
-                                                  //   isVisible = !isVisible;
-                                                  // });
-                                                  _cubit.changeVisible(payload: !state.isVisible);
-                                                },
-                                                child: Stack(children: [
-                                                  Container(
-                                                      decoration: BoxDecoration(
-                                                    color: kWhiteColor,
-                                                    border: Border.all(color: const Color.fromARGB(255, 168, 168, 168)),
-                                                  )),
-                                                  Container(
-                                                    padding: const EdgeInsets.only(left: 10.0, bottom: 5.0, top: 5.0),
-                                                    child: CircleAvatar(
-                                                      radius: 16.0,
-                                                      backgroundColor: kD9D9D9,
-                                                      child: Text(
-                                                        '${state.ticket.getTicketsDetail.length - 2}',
-                                                        style: const TextStyle(fontSize: 13.0, color: Colors.black),
-                                                      ),
-                                                    ),
-                                                  )
-                                                ], alignment: AlignmentDirectional.centerStart),
-                                              ),
-                                            ),
-                                          )
+                                                visible: !state.isVisible,
+                                                child: InkWell(
+                                                    onTap: () {
+                                                      // setState(() {
+                                                      //   isVisible = !isVisible;
+                                                      // });
+                                                      _cubit.changeVisible(payload: !state.isVisible);
+                                                    },
+                                                    child: Stack(alignment: AlignmentDirectional.centerStart, children: [
+                                                      Container(
+                                                          decoration: BoxDecoration(
+                                                        color: kWhiteColor,
+                                                        border: Border.all(color: const Color.fromARGB(255, 168, 168, 168)),
+                                                      )),
+                                                      Container(
+                                                          padding: const EdgeInsets.only(left: 10.0, bottom: 5.0, top: 5.0),
+                                                          child: CircleAvatar(
+                                                              radius: 16.0,
+                                                              backgroundColor: kD9D9D9,
+                                                              child: Text('${state.ticket.getTicketsDetail.length - 2}',
+                                                                  style: const TextStyle(fontSize: 13.0, color: Colors.black))))
+                                                    ]))))
                                         : Container(
                                             color: kWhiteColor,
                                             height: 15.0,
@@ -2432,13 +2416,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                             },
                                                                           ),
                                                                           TextButton(
-                                                                              child: Text('OK'),
+                                                                              child: const Text('OK'),
                                                                               onPressed: () {
-                                                                                if (txtWriteReplyExpandController.text.isEmpty) {
-                                                                                  _cubit.isSend(valueNew: false);
-                                                                                } else {
-                                                                                  _cubit.isSend(valueNew: true);
-                                                                                }
+                                                                                (txtWriteReplyExpandController.text.isEmpty)
+                                                                                    ? _cubit.isSend(valueNew: false)
+                                                                                    : _cubit.isSend(valueNew: true);
                                                                                 Navigator.of(context).pop();
                                                                               }),
                                                                         ],
@@ -2447,6 +2429,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                           },
                                         ).whenComplete(() {
                                           txtWriteReplyController.text = txtWriteReplyExpandController.text;
+                                          _cubit.changeStateIsShowOption(true);
                                         });
                                       },
                                       child: const RotationTransition(
