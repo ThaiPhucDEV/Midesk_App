@@ -31,7 +31,6 @@ class _ItemDropDownState extends State<ItemDropDown> {
   Widget build(BuildContext context) {
     size = MediaQuery.of(context).size.width <= 385 ? true : false;
     var valuess = widget.value2.map((e) => e).toList();
-
     return BlocBuilder<TicketsCubit, TicketsState>(
       builder: (context, state) {
         return state.hideTime == true

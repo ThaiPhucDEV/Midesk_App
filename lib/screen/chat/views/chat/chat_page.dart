@@ -236,33 +236,7 @@ class ChatPageChild extends State<ChatPage> {
                                   //           color: Colors.grey))
                                   // ])
                                 ])),
-                          if (state.isSended)
-                            Column(mainAxisSize: MainAxisSize.min, children: [
-                              MessageView(
-                                  chat: BaseMessenger().copyWith(
-                                      message: state.content,
-                                      reply: 1,
-                                      name: locator.get<UserLocator>().getUser().data_user.fullname),
-                                  datetime: timeCreate,
-                                  idKey: widget.idKey,
-                                  id: state.chatContact.id),
-                              Padding(
-                                  padding: const EdgeInsets.only(bottom: 5.0, right: 20.0),
-                                  child: Container(
-                                      alignment: Alignment.centerRight,
-                                      child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                                        const SizedBox(),
-                                        Container(
-                                            decoration: const BoxDecoration(
-                                                color: kC3C3C3, borderRadius: BorderRadius.all(Radius.circular(12.0))),
-                                            child: Padding(
-                                                padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 6.0),
-                                                child: AnimatedTextKit(animatedTexts: [
-                                                  TyperAnimatedText(translation(context).sending,
-                                                      textStyle: const TextStyle(fontSize: 9.0))
-                                                ])))
-                                      ])))
-                            ]),
+                          if (state.isSended) sendingWidget(state, timeCreate, context),
                           for (var data in state.newListen)
                             MessageView(
                               chat: data,
@@ -304,9 +278,11 @@ class ChatPageChild extends State<ChatPage> {
                                   child: const Text('No more chat to load ',
                                       style: TextStyle(fontStyle: FontStyle.italic, fontSize: 14.0, color: Colors.black54)))
                         ]),
-                    if (state.newMess == true &&
-                        state.newListen.isNotEmpty &&
-                        (state.newListen.first.replyby != locator.get<UserLocator>().getUser().data_user.agent_id))
+                    if (state.newMess == true
+                        // &&
+                        // state.newListen.isNotEmpty &&
+                        // (state.newListen.first.replyby != locator.get<UserLocator>().getUser().data_user.agent_id)
+                        )
                       Align(
                           alignment: Alignment.bottomCenter,
                           child: Container(
@@ -353,6 +329,33 @@ class ChatPageChild extends State<ChatPage> {
                             chats: widget.chats)))
               ])));
     });
+  }
+
+  Column sendingWidget(ChatsPageState state, String timeCreate, BuildContext context) {
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      // MessageView(
+      //     chat: BaseMessenger()
+      //         .copyWith(message: state.content, reply: 1, name: locator.get<UserLocator>().getUser().data_user.fullname),
+      //     datetime: timeCreate,
+      //     idKey: widget.idKey,
+      //     id: state.chatContact.id),
+      Padding(
+          padding: const EdgeInsets.only(bottom: 5.0, right: 20.0),
+          child: Container(
+              alignment: Alignment.centerRight,
+              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                const SizedBox(),
+                Container(
+                    decoration: const BoxDecoration(color: kC3C3C3, borderRadius: BorderRadius.all(Radius.circular(12.0))),
+                    child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 6.0),
+                        // child: Text('Sending', style: const TextStyle(fontSize: 9.0)),
+                        child: AnimatedTextKit(animatedTexts: [
+                          TyperAnimatedText(translation(context).sending,
+                              textStyle: const TextStyle(fontSize: 9.0), speed: Duration(milliseconds: 150))
+                        ])))
+              ])))
+    ]);
   }
 
   Widget loadingInprocess() {

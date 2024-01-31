@@ -130,7 +130,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
       return curr.status == StateStatus.success;
     }, builder: (context, state) {
       return Scaffold(
-        backgroundColor: kF4F4F4,
+        backgroundColor: Colors.white,
         appBar: AppBar(
           elevation: 0,
           centerTitle: true,
@@ -370,7 +370,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
               height: 38,
               padding: const EdgeInsets.symmetric(horizontal: 4),
               decoration: BoxDecoration(
-                  color: isSelected ? kThemeApp.withOpacity(0.5) : Colors.white,
+                  color: isSelected ? '#5BA46C'.HexToColor() : kWhiteColor,
+                  // color: kWhiteColor,
                   borderRadius: BorderRadius.all(Radius.circular(8))),
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 (pathSvg != null)
@@ -378,6 +379,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                         pathSvg,
                         width: 18,
                         height: 18,
+                        color: isSelected ? kWhiteColor : null,
                       )
                     : const SizedBox(
                         // width: 13,
@@ -389,7 +391,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.start,
                       maxLines: 2,
-                      style: const TextStyle(color: Colors.black, fontSize: 10, fontWeight: FontWeight.bold)),
+                      style:
+                          TextStyle(color: isSelected ? kWhiteColor : Colors.black, fontSize: 10, fontWeight: FontWeight.bold)),
                 )
               ])),
           const Padding(padding: EdgeInsets.only(bottom: 4)),
@@ -398,9 +401,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     decoration: (isSelected) ? TextDecoration.underline : TextDecoration.none,
-
-                    // color: (isSelected) ? Colors.black : kThemeApp,
-                    color: kThemeApp,
+                    // color: (isSelected) ? Colors.black54 : kThemeApp,
+                    color: Colors.black54,
                     // fontWeight: (isSelected) ? FontWeight.bold : FontWeight.normal,
                     fontSize: 9.0)),
           )
@@ -423,7 +425,14 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                     width: MediaQuery.of(context).size.width,
                     height: 80,
                     padding: const EdgeInsets.only(left: 8, right: 8),
-                    color: kF4F4F4,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [
+                        kThemeApp.withOpacity(0.45),
+                        kThemeApp,
+                      ]),
+                    ),
+
+                    // color: kF4F4F4,
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -440,7 +449,12 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                             TicketsCubit.valueFilterSelected == TicketsFilter.pending),
                       ],
                     )),
+
                 // if (authorize.IsViewDepartment('type'))
+                Container(
+                  color: kWhiteColor,
+                  height: 5.0,
+                ),
                 Container(
                   color: kWhiteColor,
                   child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
@@ -495,7 +509,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                               // ),
                               const Padding(
                                 padding: EdgeInsets.symmetric(horizontal: 8.0),
-                                child: Icon(Icons.calendar_month, color: Colors.grey, size: 20),
+                                child: Icon(Icons.calendar_month, color: Colors.blueGrey, size: 20),
                               ),
                               DropdownButtonHideUnderline(
                                 child: DropdownButton2(
@@ -562,6 +576,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                       },
                                       child: const Icon(Icons.highlight_remove_outlined, color: Colors.grey, size: 22.0)))
                             ]))),
+
                     if (state.ticketMerges.isNotEmpty)
                       // Icon (
                       InkResponse(
@@ -590,7 +605,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                       //     ? Text('')
                       //     :
                       Flexible(
-                          child: Row(children: [
+                          child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
                         GestureDetector(
                             onTap: () {
                               if (state.isPinTicket.ticketId != '') {
@@ -617,8 +632,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                 child: Icon(Icons.push_pin, color: Colors.red, size: 22.0),
                               ),
                               const SizedBox(width: 2.0),
-                              Container(
-                                  width: 130,
+                              SizedBox(
+                                  width: 140.0,
                                   child: state.isPinTicket.ticketId == ''
                                       ? Text("[$ticketIdPrefe] $titleTicketPrefe",
                                           maxLines: 1,
@@ -633,9 +648,6 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                             onTap: () {
                               _cubit.resetPin();
                               setState(() {});
-                              // setState(() {
-                              //   // hidePin = false;
-                              // });
                             },
                             child: const Icon(Icons.highlight_remove_outlined, color: Colors.grey, size: 22.0))
                       ]))
@@ -653,7 +665,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
               ])),
           Container(
             height: 10,
-            decoration: BoxDecoration(color: kF4F4F4),
+            decoration: BoxDecoration(color: kWhiteColor),
           ),
           Expanded(
               child: RefreshIndicator(
@@ -705,7 +717,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                     }
                     if (state.status == StateStatus.success) {
                       return Container(
-                          color: kF4F4F4,
+                          color: kWhiteColor,
                           child: Column(children: [
                             Expanded(
                                 child: state.tickets.isNotEmpty
@@ -727,7 +739,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                               );
                                             } else {
                                               return Container(
-                                                  color: kF4F4F4,
+                                                  color: kWhiteColor,
                                                   padding: const EdgeInsets.all(10.0),
                                                   alignment: Alignment.center,
                                                   child: const Text(

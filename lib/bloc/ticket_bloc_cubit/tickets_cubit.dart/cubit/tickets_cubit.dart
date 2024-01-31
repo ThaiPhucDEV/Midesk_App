@@ -108,8 +108,7 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   String groupId = locator.get<UserLocator>().getGroupId().toString();
 
-  initSocket() {
-    socket.connect();
+  void initSocket() {
     socket.connect();
     socket.openTicket((p0) {
       /////handle update when call
@@ -416,6 +415,7 @@ class TicketsCubit extends Cubit<TicketsState> {
       solvedCount = dataCount[4]['ticketSolved'] as int;
       emit(state.copyWith(status: StateStatus.success, dataTotal: dataCount));
       dataTotal = dataCount;
+      print('${state.dataTotal}');
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateStatus.failure, message: error));
     });

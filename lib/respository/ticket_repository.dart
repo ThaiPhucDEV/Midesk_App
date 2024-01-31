@@ -25,7 +25,9 @@ class TicketRepository {
 
   Future getTotalTicketRepo() async {
     try {
-      return await api.getTotalTicket();
+      var rs = await api.getTotalTicket();
+      print('data count $rs');
+      return rs;
     } on TimeOutException {
       return Future.error(AppString.textInternetFail);
     } on BadRequestException {
@@ -145,6 +147,7 @@ class TicketRepository {
     try {
       var rs = await api.searchContactAPI(data);
       var res = Contacts.fromJson(rs['data']);
+      print('search requester after create new $rs');
       return res;
     } on TimeOutException {
       return Future.error(AppString.textInternetFail);

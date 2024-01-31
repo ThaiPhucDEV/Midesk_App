@@ -223,6 +223,7 @@ class _SettingScreenState extends State<SettingScreen> {
 
   checkStatus() async {
     valueSip = PreferenceUtils.getString('key-sip');
+    print('connect sip success:  ${valueSip.toString()}');
     print("STATUS::  ${MifoneService.instance.getStateRegistered().toString()}");
     if (valueSip != null) {
       String parseData = DecryptionUtil.DecryptAES(valueSip!);
@@ -367,8 +368,6 @@ class _SettingScreenState extends State<SettingScreen> {
     }
 
     var _pageSize = MediaQuery.of(context).size.height;
-    var _notifySize = MediaQuery.of(context).padding.top;
-    var _appBarSize = AppBar().preferredSize.height;
     return Container(
       height: _pageSize,
       padding: EdgeInsets.all(14.0),

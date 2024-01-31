@@ -56,15 +56,14 @@ class SocketTicket2 {
     print('TYPE ADD SOCKET TICKET' + data.toString());
   }
 
-  handleLisent(Function(Map<String, dynamic>) onData) {
-    _socket.on('VIEWING_TICKET', (data) {
-      print('VIEWING_TICKET' + data.toString());
-      onData(data);
-    });
-  }
-
   hanldeViewRemove(Map<String, dynamic> data) {
-    _socket.emit('VIEWING_TICKET', data);
+    var params = {
+      "user_id": locator.get<UserLocator>().getUser().data_user.agent_id.toString(),
+      "fullname": locator.get<UserLocator>().getUser().data_user.fullname.toString(),
+      "ticket_id": 23232,
+      "type": "remove"
+    };
+    _socket.emit('VIEWING_TICKET', params);
     print(data.toString());
     // print('REMOVE SOCKET TICKET:' + data['view'].values.toString());
   }

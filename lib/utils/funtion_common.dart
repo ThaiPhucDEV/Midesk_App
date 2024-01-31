@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/service/service_location.dart';
 
@@ -47,6 +48,39 @@ class FunctionCommon {
         return "Solved";
       default:
         return "-";
+    }
+  }
+
+  Widget iconChannel(String? channel) {
+    if (channel == "zalo") {
+      return Image.asset('assets/images/zalo_icon.png');
+    } else if (channel == "web") {
+      return Icon(FontAwesomeIcons.chrome, size: 14.0, color: Colors.green.withOpacity(0.7));
+    } else if (channel == "chat") {
+      return SvgPicture.asset('assets/icon/livechat.svg', color: Colors.blue.withOpacity(0.6));
+    } else if (channel == "api") {
+      return Icon(FontAwesomeIcons.adn, size: 14.0, color: kBtnOrange.withOpacity(0.7));
+    } else if (channel == "youtube") {
+      return Icon(FontAwesomeIcons.youtube, size: 14.0, color: kRedColor.withOpacity(0.7));
+    } else if (channel == "voice") {
+      return SvgPicture.asset(
+        'assets/icon/icon-phone-mess.svg',
+        color: Colors.green.withOpacity(0.7),
+      );
+    } else if (channel == "videocall") {
+      return Icon(FontAwesomeIcons.video, size: 14.0, color: kBlueColor.withOpacity(0.7));
+    } else if (channel == "viber") {
+      return Icon(FontAwesomeIcons.puzzlePiece, size: 14.0, color: kBlackColor.withOpacity(0.7));
+    } else if (channel == "facebook") {
+      return Icon(FontAwesomeIcons.facebook, size: 14.0, color: kBlueColor.withOpacity(0.7));
+    } else if (channel == "birthday") {
+      return Icon(FontAwesomeIcons.puzzlePiece, size: 14.0, color: kBlackColor.withOpacity(0.7));
+    } else if (channel == "email") {
+      return Icon(FontAwesomeIcons.envelope, size: 14.0, color: kBlackColor.withOpacity(0.7));
+    } else if (channel == "vinid") {
+      return Icon(FontAwesomeIcons.puzzlePiece, size: 14.0, color: kBlackColor.withOpacity(0.7));
+    } else {
+      return Icon(FontAwesomeIcons.puzzlePiece, size: 14.0, color: kBlackColor.withOpacity(0.7));
     }
   }
 
@@ -125,6 +159,7 @@ class FunctionCommon {
       width: 30.0,
     );
   }
+
   //File , get image from stogae,pdf,...
 
   String buildItemChaCon(String type) {
@@ -141,23 +176,19 @@ class FunctionCommon {
   buildItem(String type) {
     return type != ""
         ? Container(
-            padding: const EdgeInsets.only(left: 5.0),
+            padding: const EdgeInsets.only(left: 0.0, right: 5.0),
             child: Container(
-              decoration:
-                  BoxDecoration(border: Border.all(width: 0.5), borderRadius: const BorderRadius.all(Radius.circular(4.0))),
-              child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 2.0, vertical: 1.0),
-                  child: Row(children: [
-                    SvgPicture.asset('assets/icon/share-icon.svg', height: 10.0, width: 10.0),
-                    Padding(
-                        padding: const EdgeInsets.only(left: 2.0),
-                        child: Text(
-                          buildItemChaCon(type).toUpperCase(),
-                          style: const TextStyle(fontSize: 8.0, color: Colors.black),
-                        ))
-                  ])),
-            ),
-          )
+                decoration:
+                    BoxDecoration(border: Border.all(width: 0.3), borderRadius: const BorderRadius.all(Radius.circular(4.0))),
+                child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2.0, vertical: 2.0),
+                    child: Row(children: [
+                      SvgPicture.asset('assets/icon/share-icon.svg', height: 10.0, width: 10.0),
+                      Padding(
+                          padding: const EdgeInsets.only(left: 2.0),
+                          child: Text(buildItemChaCon(type).toUpperCase(),
+                              style: const TextStyle(fontSize: 8.0, color: Colors.black)))
+                    ]))))
         : const SizedBox();
   }
 }

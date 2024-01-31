@@ -31,13 +31,21 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     _socket.listenMessage((newMessages) {
       if (state.status == Status.success) {
         String idNewMess = newMessages.first.keyId;
+        int reply = newMessages.first.reply;
         String currentIdKey = state.idKey;
         if (idNewMess == currentIdKey) {
+          print('idNewMess == currentIdKey $idNewMess$currentIdKey');
           mountedSocket = true;
           var msg = state.newListen.toList();
           msg.insertAll(0, newMessages);
-          emit(state.copyWith(newListen: msg, status: Status.success, newMess: true));
+          emit(state.copyWith(newListen: msg, status: Status.success));
+          emit(state.copyWith(isSended: false));
         }
+        // if (reply == 0) {
+        //   emit(state.copyWith(status: Status.success, newMess: true));
+        // } else {
+        //   emit(state.copyWith(status: Status.success, newMess: false));
+        // }
       }
       print('NEW listenMessage $newMessages');
     });
@@ -93,9 +101,9 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   }
 
   void loadingFile(List<File> image) {
+    emit(state.copyWith(imageList: []));
     var data = state.imageList.toList();
     data.addAll(image);
-
     emit(state.copyWith(imageList: data, status: Status.success));
   }
 
@@ -107,7 +115,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     }
   }
 
-  removeAllImages() async {
+  void removeAllImages() async {
     if (state.imageList.isNotEmpty) {
       state.imageList.clear();
     }
