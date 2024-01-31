@@ -14,7 +14,7 @@ class FirebaseTokenRepository {
       "extension": extension,
       "platform": platform
     };
-    print('dioPost Method insertToken');
+    print('dioPost Method insertToken $params');
     final response = await apiDioHttpProvider.dioPostRequest(ConstantBase.addTokenFirebase, params: params);
     print('response insert Token $response');
     return response;

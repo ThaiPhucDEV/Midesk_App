@@ -39,6 +39,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
           var msg = state.newListen.toList();
           msg.insertAll(0, newMessages);
           emit(state.copyWith(newListen: msg, status: Status.success, isSended: false));
+          ChatPageCubit.imagesSending = [];
           // emit(state.copyWith(isSended: false));
         }
         // if (reply == 0) {
@@ -64,6 +65,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       },
     );
   }
+  static List<File> imagesSending = [];
 //declare value
   int chatId = 0;
   bool data = false;
@@ -125,9 +127,12 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     // if (state.isSended == false) {
     emit(state.copyWith(isSended: true));
     _socket.sendMessage(chat, message, state.imageList);
-    Future.delayed(const Duration(seconds: 1), () {
+    imagesSending = state.imageList;
+    Future.delayed(const Duration(seconds: 0), () {
+      if (message != state.content) {
+        emit(state.copyWith(content: ''));
+      }
       emit(state.copyWith(imageList: []));
-      // emit(state.copyWith());
     });
     // }
   }

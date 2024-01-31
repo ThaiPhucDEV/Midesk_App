@@ -331,33 +331,53 @@ class ChatPageChild extends State<ChatPage> {
     });
   }
 
-  Column sendingWidget(ChatsPageState state, String timeCreate, BuildContext context) {
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      MessageView(
-          chat: BaseMessenger()
-              .copyWith(message: state.content, reply: 1, name: locator.get<UserLocator>().getUser().data_user.fullname),
-          datetime: timeCreate,
-          idKey: widget.idKey,
-          id: state.chatContact.id),
-      Padding(
-          padding: const EdgeInsets.only(bottom: 5.0, right: 20.0),
-          child: Container(
-              alignment: Alignment.centerRight,
-              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                const SizedBox(),
-                Container(
-                    decoration: const BoxDecoration(color: kC3C3C3, borderRadius: BorderRadius.all(Radius.circular(12.0))),
-                    child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 4.0),
-                        // child: Text('Sending', style: const TextStyle(fontSize: 9.0)),
-                        child: AnimatedTextKit(animatedTexts: [
-                          TyperAnimatedText(
-                            translation(context).sending,
-                            textStyle: const TextStyle(fontSize: 9.0),
-                          )
-                        ])))
-              ])))
-    ]);
+  sendingWidget(ChatsPageState state, String timeCreate, BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 0.0, right: 10.0),
+      child: Column(
+        children: [
+          Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
+            MessageView(
+                chat: BaseMessenger()
+                    .copyWith(message: state.content, reply: 1, name: locator.get<UserLocator>().getUser().data_user.fullname),
+                datetime: timeCreate,
+                idKey: widget.idKey,
+                id: state.chatContact.id),
+            if (ChatPageCubit.imagesSending.isNotEmpty && state.isSended == true)
+              Container(
+                height: 100,
+                width: 100,
+
+                ///data/user/0/mitek.midesk.omi.build/cache/scaled_1000006511.jpg
+                decoration: BoxDecoration(
+                    borderRadius: const BorderRadius.all(Radius.circular(15.0)),
+                    image: DecorationImage(
+                        fit: BoxFit.cover,
+                        image: FileImage(
+                          File(ChatPageCubit.imagesSending.first.path),
+                        ))),
+              ),
+            SizedBox(height: 8),
+            Container(
+                alignment: Alignment.centerRight,
+                child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                  const SizedBox(),
+                  Container(
+                      decoration: const BoxDecoration(color: kC3C3C3, borderRadius: BorderRadius.all(Radius.circular(12.0))),
+                      child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 4.0),
+                          // child: Text('Sending', style: const TextStyle(fontSize: 9.0)),
+                          child: AnimatedTextKit(animatedTexts: [
+                            TyperAnimatedText(
+                              translation(context).sending,
+                              textStyle: const TextStyle(fontSize: 9.0),
+                            )
+                          ])))
+                ]))
+          ]),
+        ],
+      ),
+    );
   }
 
   Widget loadingInprocess() {
