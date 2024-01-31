@@ -553,8 +553,9 @@ class _InputMessage extends State<ChatTextInput> {
   }
 
   Future<void> getImagePicker(ChatsPageState state) async {
+    List<File> dataImage1 = [];
+    List<File> dataImage2 = [];
     final ImagePicker _picker = ImagePicker();
-    List<File>? dataImage2 = [];
     List<XFile>? images = await ImagePicker.platform.getMultiImage(
       maxHeight: 800,
       maxWidth: 800,
@@ -569,10 +570,9 @@ class _InputMessage extends State<ChatTextInput> {
     //   // source: ImageSource.gallery
     // );
     images?.forEach((image) {
-      setState(() {
-        dataImage2.add(File(image.path));
-      });
+      dataImage2?.add(File(image.path));
     });
+    print('images11 $images');
     if (images!.isNotEmpty) {
       for (var filePath in images) {
         final bytes = (await filePath.readAsBytes()).lengthInBytes;
@@ -582,10 +582,11 @@ class _InputMessage extends State<ChatTextInput> {
           print('dont send , $mb >1.0MB');
           cubit.loadingFileFail();
         } else {
+          dataImage1.add(File(filePath.path));
           print('can send , $mb  ');
-          cubit.loadingFile(dataImage2);
         }
       }
+      cubit.loadingFile(dataImage1);
     }
 
     // ignore: use_build_context_synchronously

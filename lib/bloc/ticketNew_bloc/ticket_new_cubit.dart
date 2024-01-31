@@ -354,8 +354,15 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   Future createRequester(DataContacts contact) async {
     await ticketRepo.createRequesterRepo(contact).then((value) async {
       emit(state.copyWith(state: StateStatus.createRequesterSuccess));
-      var data = await ticketRepo.fetchRequester();
-      emit(state.copyWith(contacts: data, state: StateStatus.success, request: contact.fullname));
+      var data = await ticketRepo.searchContactsRepo(contact.phone);
+      for (var item in data.data) {
+        if (item.phone == contact.phone) {
+          emit(state.copyWith(contacts: data, state: StateStatus.success, request: item.fullname, phone: item.phone));
+        } else {
+          emit(
+              state.copyWith(contacts: data, state: StateStatus.createRequesterFailed, message: 'Cant find ${contact.fullname}'));
+        }
+      }
     }).onError((String error, stackTrace) {
       emit(state.copyWith(state: StateStatus.failure, message: error));
     });

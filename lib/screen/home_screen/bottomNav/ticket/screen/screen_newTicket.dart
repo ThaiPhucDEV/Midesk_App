@@ -228,12 +228,16 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
       child: BlocConsumer<TicketNewCubit, TicketNewState>(listener: (context, state) {
         if (state.state == StateStatus.success) {
           if (widget.newContact.email.isEmpty && widget.newScreen == NewScreen.ticketprofile && widget.newContact.phone.isEmpty) {
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                behavior: SnackBarBehavior.floating, content: Text('Email and Phone is empty, please choose another contact!')));
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(behavior: SnackBarBehavior.floating, content: Text(translation(context).emailPhoneEmpty)));
           }
         }
         if (state.state == StateStatus.createRequesterSuccess) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Create Requester Successfully!')));
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(backgroundColor: kThemeApp, content: Text(translation(context).createRequesterSuccess)));
+        } else if (state.state == StateStatus.createRequesterFailed) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(backgroundColor: kThemeApp, content: Text(translation(context).createRequesterFailed)));
         }
         if (state.state == StateStatus.failure) {
           showDialog(
@@ -1051,33 +1055,27 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(
-                                title.toString(),
-                                style: const TextStyle(color: Colors.black, fontSize: 18.0, fontWeight: FontWeight.bold),
-                              ),
+                              Text(title.toString(),
+                                  style: const TextStyle(color: Colors.black, fontSize: 18.0, fontWeight: FontWeight.bold)),
                               Card(
-                                elevation: 0,
-                                color: kF4F4F4,
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                                  // padding: const EdgeInsets.all(10.0),
-                                  child: TextFormField(
-                                    onChanged: (_) {
-                                      _onSearchChange();
-                                    },
-                                    controller: txtQuery,
-                                    decoration: InputDecoration(
-                                        hintText: translation(context).search,
-                                        hintStyle: const TextStyle(color: kCFCFCF),
-                                        suffixIcon: IconButton(
-                                          icon: const Icon(Icons.highlight_remove_sharp),
-                                          onPressed: () {
-                                            txtQuery.clear();
+                                  elevation: 0,
+                                  color: kF4F4F4,
+                                  child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                                      // padding: const EdgeInsets.all(10.0),
+                                      child: TextFormField(
+                                          onChanged: (_) {
+                                            _onSearchChange();
                                           },
-                                        )),
-                                  ),
-                                ),
-                              ),
+                                          controller: txtQuery,
+                                          decoration: InputDecoration(
+                                              hintText: translation(context).search,
+                                              hintStyle: const TextStyle(color: kCFCFCF),
+                                              suffixIcon: IconButton(
+                                                  icon: const Icon(Icons.highlight_remove_sharp),
+                                                  onPressed: () {
+                                                    txtQuery.clear();
+                                                  }))))),
                               BlocBuilder<TicketNewCubit, TicketNewState>(
                                 builder: (context, state) {
                                   if (state.state == StateStatus.loadingDepartment) {
@@ -1278,7 +1276,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                             cubit.createRequester(data).then((value) {
                                               // cubit.changeRequest(
                                               //     data: data.fullname);
-
                                               txtRequesterName.clear();
                                               txtRequesterPhone.clear();
                                               txtRequesterEmail.clear();
@@ -1468,38 +1465,33 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                               child: const Text(AppString.textTag, style: TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold)),
                             ),
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                              child: Card(
-                                elevation: 0,
-                                color: kF4F4F4,
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                                  // child: const Divider(
-                                  //   thickness: 1.5,
-                                  //   color: Colors.black26,
-                                  // )
-                                  child: TextFormField(
-                                    onChanged: (data) {
-                                      if (data.isEmpty) {
-                                        cubit.getTags();
-                                      }
-                                      cubit.searchTagCubit(edittingSearch.text);
-                                    },
-                                    controller: edittingSearch,
-                                    decoration: InputDecoration(
-                                        hintText: translation(context).search,
-                                        hintStyle: const TextStyle(color: kCFCFCF),
-                                        suffixIcon: IconButton(
-                                          icon: const Icon(Icons.highlight_remove_sharp),
-                                          onPressed: () {
-                                            edittingSearch.clear();
-                                            cubit.getTags();
-                                          },
-                                        )),
-                                  ),
-                                ),
-                              ),
-                            ),
+                                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                                child: Card(
+                                    elevation: 0,
+                                    color: kF4F4F4,
+                                    child: Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                                        // child: const Divider(
+                                        //   thickness: 1.5,
+                                        //   color: Colors.black26,
+                                        // )
+                                        child: TextFormField(
+                                            onChanged: (data) {
+                                              if (data.isEmpty) {
+                                                cubit.getTags();
+                                              }
+                                              cubit.searchTagCubit(edittingSearch.text);
+                                            },
+                                            controller: edittingSearch,
+                                            decoration: InputDecoration(
+                                                hintText: translation(context).search,
+                                                hintStyle: const TextStyle(color: kCFCFCF),
+                                                suffixIcon: IconButton(
+                                                    icon: const Icon(Icons.highlight_remove_sharp),
+                                                    onPressed: () {
+                                                      edittingSearch.clear();
+                                                      cubit.getTags();
+                                                    })))))),
                             SizedBox(
                               height: MediaQuery.of(context).size.height * 0.270,
                               child: Padding(

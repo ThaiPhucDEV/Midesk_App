@@ -13,7 +13,6 @@ import 'package:midesk/utils/preference_utils.dart';
 
 class CallBloc extends Bloc<CallBlocEvent, CallBlocState> {
   MiFoneHelper? helper;
-  
 
   CallBloc({required this.helper}) : super(InitState()) {
     MifoneService.init();
@@ -21,22 +20,17 @@ class CallBloc extends Bloc<CallBlocEvent, CallBlocState> {
     on<FetchRegisterEvent>(checkStatusRegister);
   }
 
-  void registerConfig(
-      FetchConfigEvent event, Emitter<CallBlocState> emit) async {
+  void registerConfig(FetchConfigEvent event, Emitter<CallBlocState> emit) async {
     emit(FetchConfigLoading());
     try {
       await FirebaseTokenRepository().fetchUserConfig().then((value) => {
             print("[PRINT VALUE CONFIG]  $value"),
             if (value == null)
-              {
-                print("Can't connection with SIP"),
-                emit(FetchConfigFailure(error: "Can't connection with SIP"))
-              }
+              {print("Can't connection with SIP"), emit(FetchConfigFailure(error: "Can't connection with SIP"))}
             else
               {
                 getConfigSIP(value['data']['encrypted'], emit),
-                PreferenceUtils.setString(
-                    "key-sip", value['data']['encrypted']),
+                PreferenceUtils.setString("key-sip", value['data']['encrypted']),
                 emit(FetchConfigSuccess()),
               },
           });
@@ -46,8 +40,7 @@ class CallBloc extends Bloc<CallBlocEvent, CallBlocState> {
     }
   }
 
-  void checkStatusRegister(
-      FetchRegisterEvent event, Emitter<CallBlocState> emit) {
+  void checkStatusRegister(FetchRegisterEvent event, Emitter<CallBlocState> emit) {
     emit(RegisterCallLoading());
   }
 
@@ -55,6 +48,7 @@ class CallBloc extends Bloc<CallBlocEvent, CallBlocState> {
     String platformDevice = await Common().getPlatform();
     String parseData = DecryptionUtil.DecryptAES(value);
     Map<String, dynamic> decodedData = jsonDecode(parseData);
+    print('decodeData $decodedData');
     String sipProxy = decodedData['pr'];
     String port = decodedData['wss'];
     String ext = decodedData['u'];
@@ -68,7 +62,8 @@ class CallBloc extends Bloc<CallBlocEvent, CallBlocState> {
     print('\n=================================================\n');
     print("TOKEN:::   $token");
     print("DATA PARSE:::   $decodedData");
-    MifoneService.instance.configSettings(sipProxy: sipProxy,
+    MifoneService.instance.configSettings(
+        sipProxy: sipProxy,
         port: port,
         ext: ext,
         password: password,

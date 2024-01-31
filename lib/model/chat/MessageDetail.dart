@@ -200,10 +200,8 @@ class ZaloMessenger extends BaseMessenger {
         item: json['item'] ?? 'text',
         sender: json['sender'] ?? '',
         // avatar: json['avatar'] ??
-        avatar: json['avatar'] ??
-            json['zalo_avatar'] ??
-            // "" ??
-            'https://uat2022.midesk.vn/upload/images/userthumb/no_user_photo-v1.jpg',
+        avatar: json['avatar'] ?? 'https://uat2022.midesk.vn/upload/images/userthumb/no_user_photo-v1.jpg' ?? json['zalo_avatar'],
+        // "" ??,
         channel: json['channel'] ?? '',
         message: json['message'] ?? '',
         image: db,

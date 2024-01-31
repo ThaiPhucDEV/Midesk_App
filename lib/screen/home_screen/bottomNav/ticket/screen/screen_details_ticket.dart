@@ -340,61 +340,52 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       onPressed: () {
                         if (state.isSend) {
                           showDialog(
-                            context: context,
-                            builder: (context) {
-                              return Dialog(
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-                                child: SizedBox(
-                                    height: 175.0,
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Padding(
-                                          padding: const EdgeInsets.all(16.0),
-                                          child: Padding(
-                                            padding: const EdgeInsets.only(left: 4.0, top: 8.0),
-                                            child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                              Align(
-                                                alignment: Alignment.centerLeft,
-                                                child: Text(
-                                                  translation(context).cancel,
-                                                  style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 20),
+                              context: context,
+                              builder: (context) {
+                                return Dialog(
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+                                    child: SizedBox(
+                                        height: 175.0,
+                                        child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Padding(
+                                                padding: const EdgeInsets.all(16.0),
+                                                child: Padding(
+                                                  padding: const EdgeInsets.only(left: 4.0, top: 8.0),
+                                                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                                    Align(
+                                                      alignment: Alignment.centerLeft,
+                                                      child: Text(
+                                                        translation(context).cancel,
+                                                        style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 20),
+                                                      ),
+                                                    ),
+                                                    const SizedBox(height: 15.0),
+                                                    Text(
+                                                      translation(context).alertChangeInformation,
+                                                      style: TextStyleCustom.dynamicLightTextStyle(fontSize: 16),
+                                                    ),
+                                                  ]),
                                                 ),
                                               ),
-                                              const SizedBox(height: 15.0),
-                                              Text(
-                                                translation(context).alertChangeInformation,
-                                                style: TextStyleCustom.dynamicLightTextStyle(fontSize: 16),
-                                              ),
-                                            ]),
-                                          ),
-                                        ),
-                                        Padding(
-                                          padding: const EdgeInsets.only(bottom: 4.0),
-                                          child: Row(
-                                            mainAxisAlignment: MainAxisAlignment.end,
-                                            children: [
-                                              TextButton(
-                                                child: Text(translation(context).cancel),
-                                                onPressed: () {
-                                                  Navigator.of(context).pop();
-                                                },
-                                              ),
-                                              TextButton(
-                                                child: Text("OK"),
-                                                onPressed: () {
-                                                  Navigator.of(context).popUntil((route) => route.isFirst);
-                                                },
-                                              )
-                                            ],
-                                          ),
-                                        )
-                                      ],
-                                    )),
-                              );
-                            },
-                          );
+                                              Padding(
+                                                  padding: const EdgeInsets.only(bottom: 4.0),
+                                                  child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                                                    TextButton(
+                                                        child: Text(translation(context).cancel),
+                                                        onPressed: () {
+                                                          Navigator.of(context).pop();
+                                                        }),
+                                                    TextButton(
+                                                        child: Text("OK"),
+                                                        onPressed: () {
+                                                          Navigator.of(context).popUntil((route) => route.isFirst);
+                                                        })
+                                                  ]))
+                                            ])));
+                              });
                         } else {
                           Navigator.of(context).pop();
                         }
@@ -424,7 +415,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         child: Column(children: [
                                           Container(
                                               width: MediaQuery.of(context).size.width,
-                                              padding: const EdgeInsets.only(left: 3, right: 15.0),
+                                              padding: const EdgeInsets.only(left: 3, right: 0, top: 10.0),
                                               child: Form(
                                                   key: _formKey,
                                                   child: TextFormField(
@@ -464,18 +455,16 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                           fontSize: 15.0,
                                                           color: kBlackColor)))),
                                           Padding(
-                                              padding: const EdgeInsets.symmetric(horizontal: 15),
+                                              padding: const EdgeInsets.only(left: 15.0, right: 0.0),
                                               child: Column(
                                                   crossAxisAlignment: CrossAxisAlignment.start,
                                                   // ignore: prefer_const_literals_to_create_immutables
                                                   children: [
-                                                    const SizedBox(height: 15),
                                                     Row(
-                                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                      children: [
-                                                        Row(
-                                                          mainAxisSize: MainAxisSize.min,
-                                                          children: [
+                                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                                        children: [
+                                                          Row(mainAxisSize: MainAxisSize.min, children: [
                                                             GestureDetector(
                                                                 onTap: (checkDelete)
                                                                     ? () {
@@ -493,27 +482,53 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                       }
                                                                     : null,
                                                                 child: ConstrainedBox(
-                                                                  constraints: const BoxConstraints(maxWidth: 280),
-                                                                  child: Row(
-                                                                      mainAxisSize: MainAxisSize.min,
-                                                                      // crossAxisAlignment: CrossAxisAlignment.start,
-                                                                      children: [
-                                                                        Flexible(
-                                                                          child: Text('${translation(context).by} ',
-                                                                              style: TextStyle(
-                                                                                  color: k9E9E9E, fontSize: textSeemore)),
-                                                                        ),
-                                                                        Flexible(
-                                                                            flex: 2,
-                                                                            child: Text('${state.ticket.requesterInfo.fullname}',
-                                                                                maxLines: 2,
-                                                                                style: TextStyle(
-                                                                                    color: kBlackColor,
-                                                                                    overflow: TextOverflow.ellipsis,
-                                                                                    fontSize: textMedium))),
-                                                                        const SizedBox(width: 5.0),
-                                                                      ]),
-                                                                )),
+                                                                    constraints: const BoxConstraints(maxWidth: 280),
+                                                                    child: Column(
+                                                                        mainAxisSize: MainAxisSize.min,
+                                                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                                                        children: [
+                                                                          Row(
+                                                                              crossAxisAlignment: CrossAxisAlignment.center,
+                                                                              mainAxisSize: MainAxisSize.min,
+                                                                              // crossAxisAlignment: CrossAxisAlignment.start,
+                                                                              children: [
+                                                                                Flexible(
+                                                                                    child: Text('${translation(context).by} ',
+                                                                                        style: const TextStyle(
+                                                                                            color: k9E9E9E, fontSize: 14))),
+                                                                                Padding(
+                                                                                  padding:
+                                                                                      const EdgeInsets.symmetric(horizontal: 4.0),
+                                                                                  child: Container(
+                                                                                      width: 14.0,
+                                                                                      height: 14.0,
+                                                                                      margin: const EdgeInsets.only(right: 4.0),
+                                                                                      decoration: const BoxDecoration(
+                                                                                        color: Colors.white,
+                                                                                        shape: BoxShape.circle,
+                                                                                      ),
+                                                                                      child: FunctionCommon()
+                                                                                          .iconChannel(state.ticket.channel)),
+                                                                                ),
+                                                                                Flexible(
+                                                                                    flex: 3,
+                                                                                    child: Text(
+                                                                                        state.ticket.requesterInfo.fullname,
+                                                                                        maxLines: 2,
+                                                                                        style: TextStyle(
+                                                                                            color: kThemeApp,
+                                                                                            overflow: TextOverflow.ellipsis,
+                                                                                            fontSize: textMedium))),
+                                                                                const SizedBox(width: 5.0),
+                                                                              ]),
+                                                                          Container(height: 2.0),
+                                                                          Text(DateCommon.formatTime(state.ticket.datecreate),
+                                                                              // Text(getDateTime(DateCommon.formatTime(state.ticket.datecreate)),
+                                                                              style:
+                                                                                  TextStyle(fontSize: textTime, color: k9E9E9E))
+                                                                        ])))
+                                                          ]),
+                                                          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                                             GestureDetector(
                                                               onTap: checkDelete
                                                                   ? () async {
@@ -644,63 +659,111 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                       height: 20,
                                                                       child: const Icon(Icons.call,
                                                                           color: Colors.white, size: 12.0)),
-                                                            )
-                                                          ],
-                                                        ),
-                                                        IconButton(
-                                                          icon: Icon(
-                                                            Icons.edit,
-                                                            color: k9E9E9E,
-                                                            size: 15,
-                                                          ),
-                                                          onPressed: (checkDelete)
-                                                              ? () async {
-                                                                  if (checkPerEdit()) {
-                                                                    editRequesterController.clear();
-                                                                    var data2 = DialogAssignee();
-                                                                    data2.buildActionRequest(
-                                                                        state: state,
-                                                                        context: context,
-                                                                        title: translation(context).requester,
-                                                                        textController2: editRequesterController);
-                                                                  }
-                                                                }
-                                                              : null,
-                                                        )
-                                                      ],
-                                                    ),
-                                                    const SizedBox(height: 4.0),
-                                                    Row(
-                                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                      children: [
-                                                        Text(DateCommon.formatTime(state.ticket.datecreate),
-                                                            // Text(getDateTime(DateCommon.formatTime(state.ticket.datecreate)),
-                                                            style: TextStyle(
-                                                              fontSize: textTime,
-                                                              color: k9E9E9E,
-                                                            ))
-                                                      ],
-                                                    ),
-                                                    const SizedBox(
-                                                      height: 5,
-                                                    ),
-                                                    Text('${translation(context).category}*',
-                                                        style: const TextStyle(color: k9E9E9E, fontSize: 13.0)),
+                                                            ),
+                                                            SizedBox(width: 10.0),
+                                                            InkWell(
+                                                                // alignment: Alignment.topCenter,
+                                                                onTap: (checkDelete)
+                                                                    ? () async {
+                                                                        if (checkPerEdit()) {
+                                                                          editRequesterController.clear();
+                                                                          var data2 = DialogAssignee();
+                                                                          data2.buildActionRequest(
+                                                                              state: state,
+                                                                              context: context,
+                                                                              title: translation(context).requester,
+                                                                              textController2: editRequesterController);
+                                                                        }
+                                                                      }
+                                                                    : null,
+                                                                // alignment: Alignment.topCenter,
+
+                                                                child: Container(
+                                                                    alignment: Alignment.topCenter,
+                                                                    width: 50,
+                                                                    height: 40,
+                                                                    child: Icon(Icons.edit, color: k9E9E9E, size: 15)))
+                                                          ])
+                                                        ]),
+                                                    const SizedBox(height: 10.0),
+                                                    Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                                      Text("${translation(context).assignee}*",
+                                                          style: const TextStyle(fontSize: 13, color: k9E9E9E)),
+                                                      const SizedBox(height: 4.0),
+                                                      Row(children: [
+                                                        state.ticket.getTicketAssign.fullname.isNotEmpty
+                                                            ? GestureDetector(
+                                                                onTap: checkDelete
+                                                                    ? () {
+                                                                        if (checkPerEdit()) {
+                                                                          DialogAssignee().dialogAssigneeDetail(
+                                                                              idTicket: widget.id.toString(),
+                                                                              context: context,
+                                                                              state: state,
+                                                                              editingController: textSearchAssigneeController);
+                                                                        }
+                                                                      }
+                                                                    : null,
+                                                                child: SizedBox(
+                                                                    height: 32,
+                                                                    child: InputChip(
+                                                                        deleteIconColor: kWhiteColor,
+                                                                        shape: RoundedRectangleBorder(
+                                                                            borderRadius: BorderRadius.circular(5)),
+                                                                        labelPadding: const EdgeInsets.symmetric(horizontal: 3),
+                                                                        label: Text(
+                                                                          state.ticket.getTicketAssign.fullname,
+                                                                          style: TextStyle(
+                                                                              color: kGreyTextColor, fontSize: textSmall),
+                                                                        ),
+                                                                        onDeleted: checkDelete
+                                                                            ? () {
+                                                                                if (checkPerEdit()) {
+                                                                                  DialogAssignee().dialogAssigneeDetail(
+                                                                                      state: state,
+                                                                                      idTicket: widget.id.toString(),
+                                                                                      context: context,
+                                                                                      editingController:
+                                                                                          textSearchAssigneeController);
+                                                                                }
+                                                                              }
+                                                                            : () {})))
+                                                            : SizedBox(
+                                                                height: 32,
+                                                                child: ElevatedButton(
+                                                                    child: const Text('${"+ ${AppString.textAssign}"}'),
+                                                                    style: ElevatedButton.styleFrom(primary: kBlueColor),
+                                                                    onPressed: () {
+                                                                      DialogAssignee().dialogAssigneeDetail(
+                                                                          idTicket: widget.id.toString(),
+                                                                          state: state,
+                                                                          context: context,
+                                                                          editingController: textSearchAssigneeController);
+                                                                    }))
+                                                      ])
+                                                    ]),
+                                                    const SizedBox(height: 14.0),
                                                     InkWell(
-                                                        onTap: checkDelete
-                                                            ? () async {
-                                                                if (checkPerEdit()) {
-                                                                  if (state.selectedCategories.isNotEmpty) {
-                                                                    _cubit.removeSelectedCategories();
-                                                                  }
-                                                                  handleOneTapCategory(state);
+                                                      onTap: checkDelete
+                                                          ? () async {
+                                                              if (checkPerEdit()) {
+                                                                if (state.selectedCategories.isNotEmpty) {
+                                                                  _cubit.removeSelectedCategories();
                                                                 }
+                                                                handleOneTapCategory(state);
                                                               }
-                                                            : null,
-                                                        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                                                          Expanded(
-                                                              flex: 8,
-                                                              child: Text(
+                                                            }
+                                                          : null,
+                                                      child: Row(
+                                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                        children: [
+                                                          Column(
+                                                            mainAxisSize: MainAxisSize.min,
+                                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                                            children: [
+                                                              Text('${translation(context).category}*',
+                                                                  style: const TextStyle(color: k9E9E9E, fontSize: 13.0)),
+                                                              Text(
                                                                   FunctionCommon.textCategory([
                                                                     if (state.selectedCategories.isNotEmpty)
                                                                       for (var category in state.selectedCategories) category
@@ -721,147 +784,66 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                   ]),
                                                                   style: const TextStyle(fontSize: 14.0),
                                                                   overflow: TextOverflow.ellipsis,
-                                                                  maxLines: 2)),
-                                                          const SizedBox(width: 5),
+                                                                  maxLines: 2),
+                                                            ],
+                                                          ),
                                                           Container(
                                                               width: 45,
                                                               height: 40,
                                                               child: const Icon(Icons.edit, color: k9E9E9E, size: 15))
-                                                        ])),
-                                                    const SizedBox(height: 22),
-                                                    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                                                      Row(children: [
-                                                        // Text(
-                                                        //   "${translation(context).status} ",
-                                                        //   style: const TextStyle(fontSize: 13.0, color: k9E9E9E),
-                                                        // ),
-                                                        GestureDetector(
-                                                            onTap: checkDelete
-                                                                ? () {
-                                                                    if (checkPerEdit()) {
-                                                                      action.showDialogStatusPriority(
-                                                                          context,
-                                                                          translation(context).status,
-                                                                          ActionPriorityChange(
-                                                                            ticket: state.ticket,
-                                                                            status: status,
-                                                                            color: colorStatus,
-                                                                          ));
-                                                                    }
-                                                                  }
-                                                                : null,
-                                                            child: inputChip(state,
-                                                                color: changeColorStatus(state.ticket.status.toString()),
-                                                                label: ItemStatusDetail(
-                                                                    selectedRadioStatus: state.ticket.status.toString()),
-                                                                icon: SizedBox()))
-                                                      ]),
-                                                      Row(children: [
-                                                        // Text(
-                                                        //   "${translation(context).priority} ",
-                                                        //   style: const TextStyle(fontSize: 13.0, color: k9E9E9E),
-                                                        // ),
-                                                        GestureDetector(
-                                                            onTap: checkDelete
-                                                                ? () {
-                                                                    if (checkPerEdit()) {
-                                                                      action.showDialogStatusPriority(
-                                                                          context,
-                                                                          translation(context).priority,
-                                                                          ActionPriorityChange(
-                                                                              ticket: state.ticket, color: colorPriority));
-                                                                    }
-                                                                  }
-                                                                : null,
-                                                            child: inputChip(state,
-                                                                color: changeColorPriority(state.ticket.priority.toString()),
-                                                                label: ItemPriority(
-                                                                    selectedRadioPriority: state.ticket.priority.toString()),
-                                                                icon: state.ticket.priority == 0 || state.ticket.priority == -1
-                                                                    ? const Icon(Icons.add_circle_outline,
-                                                                        size: 15.0, color: k9E9E9E)
-                                                                    : const SizedBox()))
-                                                      ]),
-                                                      Row(children: [
-                                                        // Text(
-                                                        //   "${translation(context).channel} ",
-                                                        //   style: const TextStyle(fontSize: 13.0, color: k9E9E9E),
-                                                        // ),
-                                                        inputChip(state,
-                                                            color: changeColorChannel(state.ticket.channel.toString()),
-                                                            label: ItemChannelDetail(
-                                                                selectedRadioChannel: state.ticket.channel.toString()),
-                                                            icon: const SizedBox())
-                                                      ])
-                                                    ]),
-                                                    const SizedBox(
-                                                      height: 7,
+                                                        ],
+                                                      ),
                                                     ),
+                                                    const SizedBox(height: 14.0),
                                                     Row(
                                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                         crossAxisAlignment: CrossAxisAlignment.end,
                                                         children: [
-                                                          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                                            Text("${translation(context).assignee}*",
-                                                                style: const TextStyle(fontSize: 13, color: k9E9E9E)),
-                                                            const SizedBox(height: 8),
-                                                            Row(children: [
-                                                              state.ticket.getTicketAssign.fullname.isNotEmpty
-                                                                  ? GestureDetector(
-                                                                      onTap: checkDelete
-                                                                          ? () {
-                                                                              if (checkPerEdit()) {
-                                                                                DialogAssignee().dialogAssigneeDetail(
-                                                                                    idTicket: widget.id.toString(),
-                                                                                    context: context,
-                                                                                    state: state,
-                                                                                    editingController:
-                                                                                        textSearchAssigneeController);
-                                                                              }
-                                                                            }
-                                                                          : null,
-                                                                      child: SizedBox(
-                                                                          height: 32,
-                                                                          child: InputChip(
-                                                                              deleteIconColor: kWhiteColor,
-                                                                              shape: RoundedRectangleBorder(
-                                                                                  borderRadius: BorderRadius.circular(5)),
-                                                                              labelPadding:
-                                                                                  const EdgeInsets.symmetric(horizontal: 3),
-                                                                              label: Text(
-                                                                                state.ticket.getTicketAssign.fullname,
-                                                                                style: TextStyle(
-                                                                                    color: kGreyTextColor, fontSize: textSmall),
-                                                                              ),
-                                                                              onDeleted: checkDelete
-                                                                                  ? () {
-                                                                                      if (checkPerEdit()) {
-                                                                                        DialogAssignee().dialogAssigneeDetail(
-                                                                                            state: state,
-                                                                                            idTicket: widget.id.toString(),
-                                                                                            context: context,
-                                                                                            editingController:
-                                                                                                textSearchAssigneeController);
-                                                                                      }
-                                                                                    }
-                                                                                  : () {})))
-                                                                  : SizedBox(
-                                                                      height: 32,
-                                                                      child: ElevatedButton(
-                                                                          child: const Text('${"+ ${AppString.textAssign}"}'),
-                                                                          style: ElevatedButton.styleFrom(primary: kBlueColor),
-                                                                          onPressed: () {
-                                                                            DialogAssignee().dialogAssigneeDetail(
-                                                                                idTicket: widget.id.toString(),
-                                                                                state: state,
-                                                                                context: context,
-                                                                                editingController: textSearchAssigneeController);
-                                                                          }))
-                                                            ])
-                                                          ]),
+                                                          GestureDetector(
+                                                              onTap: checkDelete
+                                                                  ? () {
+                                                                      if (checkPerEdit()) {
+                                                                        action.showDialogStatusPriority(
+                                                                            context,
+                                                                            translation(context).status,
+                                                                            ActionPriorityChange(
+                                                                              ticket: state.ticket,
+                                                                              status: status,
+                                                                              color: colorStatus,
+                                                                            ));
+                                                                      }
+                                                                    }
+                                                                  : null,
+                                                              child: inputChip(state,
+                                                                  title: translation(context).status,
+                                                                  color: changeColorStatus(state.ticket.status.toString()),
+                                                                  label: ItemStatusDetail(
+                                                                      selectedRadioStatus: state.ticket.status.toString()),
+                                                                  icon: SizedBox())),
+                                                          GestureDetector(
+                                                              onTap: checkDelete
+                                                                  ? () {
+                                                                      if (checkPerEdit()) {
+                                                                        action.showDialogStatusPriority(
+                                                                            context,
+                                                                            translation(context).priority,
+                                                                            ActionPriorityChange(
+                                                                                ticket: state.ticket, color: colorPriority));
+                                                                      }
+                                                                    }
+                                                                  : null,
+                                                              child: inputChip(state,
+                                                                  title: translation(context).priority,
+                                                                  color: changeColorPriority(state.ticket.priority.toString()),
+                                                                  label: ItemPriority(
+                                                                      selectedRadioPriority: state.ticket.priority.toString()),
+                                                                  icon: state.ticket.priority == 0 || state.ticket.priority == -1
+                                                                      ? const Icon(Icons.add_circle_outline,
+                                                                          size: 15.0, color: k9E9E9E)
+                                                                      : const SizedBox())),
                                                           InkWell(
                                                               child: Padding(
-                                                                padding: const EdgeInsets.all(4.0),
+                                                                padding: const EdgeInsets.fromLTRB(4.0, 4.0, 14.0, 4.0),
                                                                 child: Text(translation(context).seemore,
                                                                     style: TextStyle(
                                                                         color: Colors.blue,
@@ -928,35 +910,28 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                               horizontal: MediaQuery.of(context).size.width * 0.1,
                                             ),
                                             child: Visibility(
-                                              visible: !state.isVisible,
-                                              child: InkWell(
-                                                onTap: () {
-                                                  // setState(() {
-                                                  //   isVisible = !isVisible;
-                                                  // });
-                                                  _cubit.changeVisible(payload: !state.isVisible);
-                                                },
-                                                child: Stack(children: [
-                                                  Container(
-                                                      decoration: BoxDecoration(
-                                                    color: kWhiteColor,
-                                                    border: Border.all(color: const Color.fromARGB(255, 168, 168, 168)),
-                                                  )),
-                                                  Container(
-                                                    padding: const EdgeInsets.only(left: 10.0, bottom: 5.0, top: 5.0),
-                                                    child: CircleAvatar(
-                                                      radius: 16.0,
-                                                      backgroundColor: kD9D9D9,
-                                                      child: Text(
-                                                        '${state.ticket.getTicketsDetail.length - 2}',
-                                                        style: const TextStyle(fontSize: 13.0, color: Colors.black),
-                                                      ),
-                                                    ),
-                                                  )
-                                                ], alignment: AlignmentDirectional.centerStart),
-                                              ),
-                                            ),
-                                          )
+                                                visible: !state.isVisible,
+                                                child: InkWell(
+                                                    onTap: () {
+                                                      // setState(() {
+                                                      //   isVisible = !isVisible;
+                                                      // });
+                                                      _cubit.changeVisible(payload: !state.isVisible);
+                                                    },
+                                                    child: Stack(alignment: AlignmentDirectional.centerStart, children: [
+                                                      Container(
+                                                          decoration: BoxDecoration(
+                                                        color: kWhiteColor,
+                                                        border: Border.all(color: const Color.fromARGB(255, 168, 168, 168)),
+                                                      )),
+                                                      Container(
+                                                          padding: const EdgeInsets.only(left: 10.0, bottom: 5.0, top: 5.0),
+                                                          child: CircleAvatar(
+                                                              radius: 16.0,
+                                                              backgroundColor: kD9D9D9,
+                                                              child: Text('${state.ticket.getTicketsDetail.length - 2}',
+                                                                  style: const TextStyle(fontSize: 13.0, color: Colors.black))))
+                                                    ]))))
                                         : Container(
                                             color: kWhiteColor,
                                             height: 15.0,
@@ -1097,7 +1072,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   // key: UniqueKey(),
                   children: [
                     Expanded(
-                        flex: 6,
+                        flex: 7,
                         child: Row(children: [
                           Text(state.ticket.ticketId, style: TextStyle(fontWeight: FontWeight.bold, fontSize: textMedium)),
                           for (var i in widget.types) FunctionCommon().buildItem(i)
@@ -1139,28 +1114,29 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         FadeEffect(duration: 1.5.seconds)
                         // ScaleEffect(begin: Offset.zero,end:Offset(1,1),),
                       ]),
-                    Flexible(
+                    Expanded(
+                        flex: 2,
                         child: Stack(children: [
-                      IconButton(
-                          padding: EdgeInsets.zero,
-                          // alignment: Alignment.centerRight,
-                          onPressed: () {
-                            if (_formKey.currentState!.validate()) {
-                              if (state.isSend == true) {
-                                handleSubmited(state);
-                              }
-                            }
-                          },
-                          icon: SvgPicture.asset(AppString.sendIcon, height: 22.0, width: 22.0, color: kWhiteColor)),
-                      if (state.isSend == true)
-                        Positioned(
-                            top: 12.0,
-                            left: 18.0,
-                            child: Container(
-                                decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(10.0)),
-                                height: 8.0,
-                                width: 8.0))
-                    ])),
+                          IconButton(
+                              padding: EdgeInsets.zero,
+                              // alignment: Alignment.centerRight,
+                              onPressed: () {
+                                if (_formKey.currentState!.validate()) {
+                                  if (state.isSend == true) {
+                                    handleSubmited(state);
+                                  }
+                                }
+                              },
+                              icon: SvgPicture.asset(AppString.sendIcon, height: 22.0, width: 22.0, color: kWhiteColor)),
+                          if (state.isSend == true)
+                            Positioned(
+                                top: 12.0,
+                                left: 18.0,
+                                child: Container(
+                                    decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(10.0)),
+                                    height: 8.0,
+                                    width: 8.0))
+                        ])),
                     Expanded(flex: 1, child: BlocProvider.value(value: _cubit, child: _popupMenu(context)))
                   ]));
         });
@@ -1888,253 +1864,172 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
   _popupMenu(BuildContext context) {
     return BlocBuilder<TicketDetailCubit, TicketDetailState>(
-      bloc: _cubit,
-      builder: (context, state) {
-        return PopupMenuButton<int>(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-          itemBuilder: (context) => [
-            if (state.ticket.isDeleted == 0 && checkPerDelete())
-              PopupMenuItem(
-                  onTap: () {
-                    // Navigator.pop(context);
-                    Future(() => showDialog(
-                        context: context,
-                        builder: (BuildContext context) {
-                          return AlertDialog(
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-                            title: Text(translation(context).alertDeleteTicket),
-                            content: SingleChildScrollView(
-                              child: ListBody(children: [
-                                Text(translation(context).alertTitleDeleteTicket),
-                              ]),
-                            ),
-                            actions: [
-                              ElevatedButton(
-                                style: ButtonStyle(
-                                  backgroundColor: MaterialStateProperty.resolveWith((states) {
-                                    // If the button is pressed, return grey, else  green
-                                    // if (states.contains(MaterialState.pressed)) {
-                                    //   return Colors.grey;
-                                    // }
-                                    return Colors.green;
-                                  }),
-                                ),
-                                child: Text(
-                                  translation(context).delete,
-                                  style: const TextStyle(color: Colors.black),
-                                ),
-                                onPressed: () async {
-                                  Navigator.pop(context);
-                                  await _cubit.removeTicket(id: state.ticket.id);
-                                },
-                              ),
-                              ElevatedButton(
-                                style: ButtonStyle(
-                                  backgroundColor: MaterialStateProperty.resolveWith((states) {
-                                    if (states.contains(MaterialState.pressed)) {
-                                      return Colors.green;
-                                    }
-                                    return Colors.grey[200];
-                                  }),
-                                ),
-                                child: Text(
-                                  translation(context).cancel,
-                                  style: const TextStyle(color: Colors.black),
-                                ),
-                                onPressed: () {
-                                  //     datas.remove();
-                                  // setState(() {});
-                                  // });
-                                  Navigator.pop(context);
-                                },
-                              ),
-                            ],
-                          );
-                        }));
-                  },
-                  value: 1,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(FontAwesomeIcons.trash, color: Colors.red, size: 14.0),
-                      const SizedBox(width: 8.0),
-                      Text(translation(context).delete, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500)),
-                    ],
-                  )),
-            PopupMenuItem(
-              onTap: () {
-                Future(
-                  () {
-                    return showGeneralDialog<List<int>>(
-                        context: context,
-                        barrierDismissible: true,
-                        barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-                        barrierColor: Colors.black45,
-                        transitionDuration: const Duration(milliseconds: 200),
-                        pageBuilder: (BuildContext buildContext, Animation animation, Animation secondaryAnimation) {
-                          return BlocProvider.value(value: _cubit, child: buildMerge(context, state));
-                        }).then((value) {
-                      onResetMerge();
-
-                      _cubit.refreshChangeFistItemMerge(data: true);
-                      _cubit.refreshChangeFistItemMerge();
-
-                      // Future.delayed(Duration(seconds: 2), () {
-                      //   _cubit.fetchTicket(refresh: false, id: widget.id
-                      //       .toString());
-                      //   print("reload");
-                      // });
-                    });
-                    // BlocProvider.value(
-                    //     value: _cubit, child: _buildActionMerge(context));
-                  },
-                );
-              },
-              // : () {
-              //     // Future(() {
-              //     //   showDialog(
-              //     //     context: context,
-              //     //     builder: (context) {
-              //     //       return loadingWidget(
-              //     //         title: 'loading',
-              //     //       );
-              //     //     },
-              //     //   );
-              //     //   Future.delayed(const Duration(milliseconds: 500), () {
-              //     //     Navigator.of(context).pop();
-              //     //   });
-              //     // });
-              //   },
-              value: 2,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Image.asset('assets/images/merge.png', width: 14.0, height: 14.0),
-                  const SizedBox(width: 8.0),
-                  Text(
-                    translation(context).merge,
-                    style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
-                  ),
-                ],
-              ),
-            ),
-            if (state.ticket.isDeleted != 1)
-              PopupMenuItem(
-                value: 3,
-                onTap: () {
-                  Future(
-                    () {
-                      return showGeneralDialog<List<int>>(
-                          context: context,
-                          barrierDismissible: true,
-                          barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-                          barrierColor: Colors.black45,
-                          transitionDuration: const Duration(milliseconds: 200),
-                          pageBuilder: (BuildContext buildContext, Animation animation, Animation secondaryAnimation) {
-                            return BlocProvider.value(value: _cubit, child: _buildLink(context));
-                          }).then((value) {
-                        onResetLink();
-                        // _cubit.fetchTicket(refresh: false, id: widget.id.toString());
-                        print("reload");
-                      });
-                      // BlocProvider.value(
-                      //     value: _cubit, child: _buildActionMerge(context));
-                    },
-                  );
-                },
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(FontAwesomeIcons.link, size: 14, color: kBlackColor),
-                    SizedBox(width: 8.0),
-                    Text(
-                      translation(context).link,
-                      style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
-                    ),
+        bloc: _cubit,
+        builder: (context, state) {
+          return PopupMenuButton<int>(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+              itemBuilder: (context) => [
+                    if (state.ticket.isDeleted == 0 && checkPerDelete())
+                      PopupMenuItem(
+                          onTap: () {
+                            // Navigator.pop(context);
+                            Future(() => showDialog(
+                                context: context,
+                                builder: (BuildContext context) {
+                                  return AlertDialog(
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+                                      title: Text(translation(context).alertDeleteTicket),
+                                      content: SingleChildScrollView(
+                                          child: ListBody(children: [Text(translation(context).alertTitleDeleteTicket)])),
+                                      actions: [
+                                        ElevatedButton(
+                                            style: ButtonStyle(backgroundColor: MaterialStateProperty.resolveWith((states) {
+                                              return Colors.green;
+                                            })),
+                                            child: Text(
+                                              translation(context).delete,
+                                              style: const TextStyle(color: Colors.black),
+                                            ),
+                                            onPressed: () async {
+                                              Navigator.pop(context);
+                                              await _cubit.removeTicket(id: state.ticket.id);
+                                            }),
+                                        ElevatedButton(
+                                            style: ButtonStyle(backgroundColor: MaterialStateProperty.resolveWith((states) {
+                                              if (states.contains(MaterialState.pressed)) {
+                                                return Colors.green;
+                                              }
+                                              return Colors.grey[200];
+                                            })),
+                                            child: Text(translation(context).cancel, style: const TextStyle(color: Colors.black)),
+                                            onPressed: () {
+                                              //     datas.remove();
+                                              // setState(() {});
+                                              // });
+                                              Navigator.pop(context);
+                                            })
+                                      ]);
+                                }));
+                          },
+                          value: 1,
+                          child: Row(mainAxisSize: MainAxisSize.min, children: [
+                            const Icon(FontAwesomeIcons.trash, color: Colors.red, size: 14.0),
+                            const SizedBox(width: 8.0),
+                            Text(translation(context).delete,
+                                style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500))
+                          ])),
+                    PopupMenuItem(
+                        onTap: () {
+                          Future(() {
+                            return showGeneralDialog<List<int>>(
+                                context: context,
+                                barrierDismissible: true,
+                                barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+                                barrierColor: Colors.black45,
+                                transitionDuration: const Duration(milliseconds: 200),
+                                pageBuilder: (BuildContext buildContext, Animation animation, Animation secondaryAnimation) {
+                                  return BlocProvider.value(value: _cubit, child: buildMerge(context, state));
+                                }).then((value) {
+                              onResetMerge();
+                              _cubit.refreshChangeFistItemMerge(data: true);
+                              _cubit.refreshChangeFistItemMerge();
+                            });
+                          });
+                        },
+                        value: 2,
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          Image.asset('assets/images/merge.png', width: 14.0, height: 14.0),
+                          const SizedBox(width: 8.0),
+                          Text(translation(context).merge, style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500))
+                        ])),
+                    if (state.ticket.isDeleted != 1)
+                      PopupMenuItem(
+                          value: 3,
+                          onTap: () {
+                            Future(() {
+                              return showGeneralDialog<List<int>>(
+                                  context: context,
+                                  barrierDismissible: true,
+                                  barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+                                  barrierColor: Colors.black45,
+                                  transitionDuration: const Duration(milliseconds: 200),
+                                  pageBuilder: (BuildContext buildContext, Animation animation, Animation secondaryAnimation) {
+                                    return BlocProvider.value(value: _cubit, child: _buildLink(context));
+                                  }).then((value) {
+                                onResetLink();
+                                // _cubit.fetchTicket(refresh: false, id: widget.id.toString());
+                                print("reload");
+                              });
+                              // BlocProvider.value(
+                              //     value: _cubit, child: _buildActionMerge(context));
+                            });
+                          },
+                          child: Row(mainAxisSize: MainAxisSize.min, children: [
+                            Icon(FontAwesomeIcons.link, size: 14, color: kBlackColor),
+                            SizedBox(width: 8.0),
+                            Text(translation(context).link, style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500))
+                          ])),
+                    if (state.ticket.isDeleted == 1)
+                      PopupMenuItem(
+                          onTap: () async {
+                            Future(() => showDialog(
+                                context: context,
+                                builder: (BuildContext contextt) {
+                                  return AlertDialog(
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+                                      title: Text(translation(context).restoreTicket),
+                                      content: SingleChildScrollView(
+                                          child: ListBody(children: [
+                                        Text(translation(context).titleRestoreTicket),
+                                      ])),
+                                      actions: [
+                                        ElevatedButton(
+                                            style: ButtonStyle(backgroundColor: MaterialStateProperty.resolveWith((states) {
+                                              // If the button is pressed, return green, otherwise blue
+                                              // if (states.contains(MaterialState.pressed)) {
+                                              //   return Colors.green;
+                                              // }
+                                              return Colors.green;
+                                            })),
+                                            child: const Text(
+                                              'Ok',
+                                              style: TextStyle(color: Colors.black),
+                                            ),
+                                            onPressed: () async {
+                                              Navigator.pop(context);
+                                              await _cubit.restoreTicket(state.ticket.id).then((value) {
+                                                _cubit.onRestoreTicket();
+                                              });
+                                            }),
+                                        ElevatedButton(
+                                            style: ButtonStyle(backgroundColor: MaterialStateProperty.resolveWith((states) {
+                                              if (states.contains(MaterialState.pressed)) {
+                                                return Colors.green;
+                                              }
+                                              return Colors.grey[200];
+                                            })),
+                                            child: const Text(
+                                              AppString.textCancel,
+                                              style: TextStyle(color: Colors.black),
+                                            ),
+                                            onPressed: () {
+                                              //     datas.remove();
+                                              // setState(() {});
+                                              // });
+                                              Navigator.pop(context);
+                                            })
+                                      ]);
+                                }));
+                          },
+                          value: 2,
+                          child: const Text(
+                            'Restore',
+                            style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
+                          ))
                   ],
-                ),
-              ),
-            if (state.ticket.isDeleted == 1)
-              PopupMenuItem(
-                onTap: () async {
-                  Future(() => showDialog(
-                      context: context,
-                      builder: (BuildContext contextt) {
-                        return AlertDialog(
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-                          title: Text(translation(context).restoreTicket),
-                          content: SingleChildScrollView(
-                            child: ListBody(children: [
-                              Text(translation(context).titleRestoreTicket),
-                            ]),
-                          ),
-                          actions: [
-                            ElevatedButton(
-                              style: ButtonStyle(
-                                backgroundColor: MaterialStateProperty.resolveWith((states) {
-                                  // If the button is pressed, return green, otherwise blue
-                                  // if (states.contains(MaterialState.pressed)) {
-                                  //   return Colors.green;
-                                  // }
-                                  return Colors.green;
-                                }),
-                              ),
-                              child: const Text(
-                                'Ok',
-                                style: TextStyle(color: Colors.black),
-                              ),
-                              onPressed: () async {
-                                Navigator.pop(context);
-                                await _cubit.restoreTicket(state.ticket.id).then((value) {
-                                  _cubit.onRestoreTicket();
-                                });
-                              },
-                            ),
-                            ElevatedButton(
-                              style: ButtonStyle(
-                                backgroundColor: MaterialStateProperty.resolveWith((states) {
-                                  if (states.contains(MaterialState.pressed)) {
-                                    return Colors.green;
-                                  }
-                                  return Colors.grey[200];
-                                }),
-                              ),
-                              child: const Text(
-                                AppString.textCancel,
-                                style: TextStyle(color: Colors.black),
-                              ),
-                              onPressed: () {
-                                //     datas.remove();
-                                // setState(() {});
-                                // });
-                                Navigator.pop(context);
-                              },
-                            ),
-                          ],
-                        );
-                      }));
-                },
-                value: 2,
-                child: const Text(
-                  'Restore',
-                  style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
-                ),
-              ),
-            // if (widget.indexx != null && widget.indexx! % 2 == 0)
-            //   const PopupMenuItem(
-            //     value: 2,
-            //     child: Text(
-            //       AppString.textParentChild,
-            //       style:
-            //           TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
-            //     ),
-            //   )
-          ],
-          icon: const Icon(Icons.more_vert_rounded, color: kWhiteColor),
-          offset: const Offset(40, 50.0),
-        );
-      },
-    );
+              icon: const Icon(Icons.more_vert_rounded, color: kWhiteColor),
+              offset: const Offset(40, 50.0));
+        });
   }
 
   void onResetMerge() {
@@ -2157,6 +2052,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         height: MediaQuery.of(context).size.height * 0.7,
         decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(15.0)), color: kBackGroundParentChild),
         child: DefaultTextStyle(
+            style: const TextStyle(),
             child: Material(
                 shape: const RoundedRectangleBorder(
                   borderRadius: BorderRadius.all(Radius.circular(15.0)),
@@ -2336,8 +2232,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                       )
                                     : Center(child: Text(translation(context).emptyData)))
                           ]));
-                    })),
-            style: const TextStyle()),
+                    }))),
       );
     }));
   }
@@ -2428,247 +2323,242 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     );
   }
 
-  inputChip(TicketDetailState state, {required color, required label, required icon, double? size = 0}) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: size ?? 5),
-      //height: 20,//
-      decoration: BoxDecoration(color: kF4F4F4, borderRadius: BorderRadius.circular(15)),
-      child: Row(
-        children: [
-          label,
-          Padding(
-            padding: const EdgeInsets.only(left: 2),
-            child: icon,
-          )
-        ],
-      ),
+  inputChip(TicketDetailState state, {required color, required label, required icon, double? size = 0, required String title}) {
+    return Column(
+      children: [
+        Text(title, style: const TextStyle(color: k9E9E9E, fontSize: 12.0)),
+        const SizedBox(height: 3.0),
+        Container(
+            padding: EdgeInsets.symmetric(horizontal: size ?? 5),
+            //height: 20,//
+            decoration: BoxDecoration(color: kF4F4F4, borderRadius: BorderRadius.circular(15)),
+            child: Row(children: [label, Padding(padding: const EdgeInsets.only(left: 2), child: icon)]))
+      ],
     );
   }
 
   String? isSelected;
 
   buildBottom() {
-    return BlocBuilder<TicketDetailCubit, TicketDetailState>(
-      builder: (context, state) {
-        return Container(
+    return BlocBuilder<TicketDetailCubit, TicketDetailState>(builder: (context, state) {
+      return Container(
           color: kF4F4F4,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Material(
-                  child: Container(
-                      decoration: const BoxDecoration(border: Border(top: BorderSide(color: kColorBorderLine))),
-                      child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 15),
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                              Row(mainAxisSize: MainAxisSize.min, children: [
-                                offsetPopup(state.classify, context, state),
-                                //expand reply
-                                // Container(
-                                //     width: 30.0,
-                                //     height: 30.0,
-                                //     padding: const EdgeInsets.only(left: 6.0, bottom: 3.0),
-                                //     child: InkResponse(
-                                //         onTap: () {
-                                //           showDialog(
-                                //             context: context,
-                                //             builder: (context) {
-                                //               txtWriteReplyExpandController.text = txtWriteReplyController.text;
-                                //               return Dialog(
-                                //                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
-                                //                   child: ConstrainedBox(
-                                //                       constraints: BoxConstraints(
-                                //                         maxWidth: 300.w,
-                                //                         maxHeight: 420.h,
-                                //                       ),
-                                //                       child: SingleChildScrollView(
-                                //                           child: Container(
-                                //                               padding: const EdgeInsets.all(8.0),
-                                //                               child: Column(
-                                //                                   mainAxisSize: MainAxisSize.min,
-                                //                                   crossAxisAlignment: CrossAxisAlignment.start,
-                                //                                   children: [
-                                //                                     const SizedBox(height: 5.0),
-                                //                                     const Text('\t\t\Write a reply',
-                                //                                         style:
-                                //                                             TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                                //                                     Container(
-                                //                                         padding: const EdgeInsets.symmetric(
-                                //                                             horizontal: 12, vertical: 12.0),
-                                //                                         child: TextFormField(
-                                //                                             keyboardType: TextInputType.multiline,
-                                //                                             maxLines: 10,
-                                //                                             textAlignVertical: const TextAlignVertical(y: -1),
-                                //                                             controller: txtWriteReplyExpandController,
-                                //                                             decoration: InputDecoration(
-                                //                                                 hintText: 'Write a reply...',
-                                //                                                 border: OutlineInputBorder(
-                                //                                                     borderRadius: BorderRadius.circular(8),
-                                //                                                     borderSide: BorderSide(width: 1.0))))),
-                                //                                     Align(
-                                //                                         alignment: Alignment.centerRight,
-                                //                                         child: Row(
-                                //                                           mainAxisSize: MainAxisSize.min,
-                                //                                           children: [
-                                //                                             TextButton(
-                                //                                               child: Text(translation(context).cancel)
-                                //                                               // icon: SvgPicture.asset(
-                                //                                               //   AppString.sendIcon,
-                                //                                               //   height: 22.0,
-                                //                                               //   width: 22.0,
-                                //                                               // )
-                                //                                               ,
-                                //                                               onPressed: () {
-                                //                                                 Navigator.pop(context);
-                                //                                                 _cubit.isSend(valueNew: false);
-                                //                                                 txtWriteReplyExpandController.text = '';
-                                //                                               },
-                                //                                             ),
-                                //                                             TextButton(
-                                //                                                 child: Text('OK'),
-                                //                                                 onPressed: () {
-                                //                                                   if (txtWriteReplyExpandController
-                                //                                                       .text.isEmpty) {
-                                //                                                     _cubit.isSend(valueNew: false);
-                                //                                                   } else {
-                                //                                                     _cubit.isSend(valueNew: true);
-                                //                                                   }
-                                //                                                   Navigator.of(context).pop();
-                                //                                                 }),
-                                //                                           ],
-                                //                                         ))
-                                //                                   ])))));
-                                //             },
-                                //           ).whenComplete(() {
-                                //             txtWriteReplyController.text = txtWriteReplyExpandController.text;
-                                //           });
-                                //         },
-                                //         child: const RotationTransition(
-                                //           turns: AlwaysStoppedAnimation(0 / 360),
-                                //           child: Icon(FontAwesomeIcons.upRightAndDownLeftFromCenter, size: 15, color: kBlueColor),
-                                //         ))),
-                              ]),
-                              if (authPermission.IsAdd('macro'))
-                                Row(mainAxisSize: MainAxisSize.min, children: [
-                                  DropdownButtonHideUnderline(
-                                    child: DropdownButton2(
-                                        offset: const Offset(0.0, 100.0),
-                                        dropdownMaxHeight: 150,
-                                        scrollbarAlwaysShow: true,
-                                        dropdownDecoration:
-                                            const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
-                                        alignment: AlignmentDirectional.center,
-                                        itemPadding: EdgeInsets.zero,
-                                        hint: Align(
-                                          alignment: Alignment.centerRight,
-                                          child: state.macros.isEmpty
-                                              ? Text(translation(context).emptyMacros,
-                                                  textAlign: TextAlign.end,
-                                                  style: const TextStyle(fontSize: 14, color: Colors.grey),
-                                                  overflow: TextOverflow.ellipsis)
-                                              : Text(translation(context).macros,
-                                                  textAlign: TextAlign.end,
-                                                  style: const TextStyle(fontSize: 14, color: Colors.grey),
-                                                  overflow: TextOverflow.ellipsis),
-                                        ),
-                                        value: isSelected,
-                                        items: <DropdownMenuItem>[
-                                          for (var i in state.macros)
-                                            DropdownMenuItem<String>(
-                                                value: i.action.value,
-                                                onTap: () async {
-                                                  await _cubit.changeDataMacro(i);
-                                                  // _cubit.changeTitle(i.action.value);
-                                                  txtWriteReplyController.text =
-                                                      _cubit.changeEdittingAnswer(i.action.value, i.action.type);
-                                                  controller.clear();
-                                                  String replaceData = buildReplaceAll(i.answer, state);
-                                                  controller.insertHtml(replaceData);
-                                                },
-                                                child: SizedBox(
-                                                    width: 120.0,
-                                                    child: Padding(
-                                                        padding: const EdgeInsets.only(left: 8.0),
-                                                        child:
-                                                            Text(i.action.value, maxLines: 2, overflow: TextOverflow.ellipsis))))
-                                        ],
-                                        onChanged: (data) {
-                                          setState(() {
-                                            isSelected = data;
-                                          });
-                                        }),
-                                  ),
-                                  if (state.isSelectMacro)
-                                    IconButton(
-                                        icon: Icon(Icons.highlight_remove_rounded, size: 18.0),
-                                        onPressed: () {
-                                          setState(() {
-                                            isSelected = null;
-                                          });
-                                          _cubit.clearHtml();
-                                          _cubit.resetMacros();
-                                          txtWriteReplyController.text = "";
-                                        })
-                                ])
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Material(
+                child: Container(
+                    decoration: const BoxDecoration(border: Border(top: BorderSide(color: kColorBorderLine))),
+                    child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 15),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                            Row(mainAxisSize: MainAxisSize.min, children: [
+                              offsetPopup(state.classify, context, state),
+                              //expand reply
+                              Container(
+                                  width: 30.0,
+                                  height: 30.0,
+                                  padding: const EdgeInsets.only(left: 6.0, bottom: 3.0),
+                                  child: InkResponse(
+                                      onTap: () {
+                                        showDialog(
+                                          context: context,
+                                          builder: (context) {
+                                            txtWriteReplyExpandController.text = txtWriteReplyController.text;
+                                            return Dialog(
+                                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
+                                                child: ConstrainedBox(
+                                                    constraints: BoxConstraints(
+                                                      maxWidth: 300.w,
+                                                      maxHeight: 420.h,
+                                                    ),
+                                                    child: SingleChildScrollView(
+                                                        child: Container(
+                                                            padding: const EdgeInsets.all(8.0),
+                                                            child: Column(
+                                                                mainAxisSize: MainAxisSize.min,
+                                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                                children: [
+                                                                  const SizedBox(height: 5.0),
+                                                                  const Text('\t\t\Write a reply',
+                                                                      style:
+                                                                          TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                                                                  Container(
+                                                                      padding: const EdgeInsets.symmetric(
+                                                                          horizontal: 12, vertical: 12.0),
+                                                                      child: TextFormField(
+                                                                          autofocus: true,
+                                                                          keyboardType: TextInputType.multiline,
+                                                                          maxLines: 10,
+                                                                          textAlignVertical: const TextAlignVertical(y: -1),
+                                                                          controller: txtWriteReplyExpandController,
+                                                                          decoration: InputDecoration(
+                                                                              hintText: 'Write a reply...',
+                                                                              border: OutlineInputBorder(
+                                                                                  borderRadius: BorderRadius.circular(8),
+                                                                                  borderSide: BorderSide(width: 1.0))))),
+                                                                  Align(
+                                                                      alignment: Alignment.centerRight,
+                                                                      child: Row(
+                                                                        mainAxisSize: MainAxisSize.min,
+                                                                        children: [
+                                                                          TextButton(
+                                                                            child: Text(translation(context).cancel)
+                                                                            // icon: SvgPicture.asset(
+                                                                            //   AppString.sendIcon,
+                                                                            //   height: 22.0,
+                                                                            //   width: 22.0,
+                                                                            // )
+                                                                            ,
+                                                                            onPressed: () {
+                                                                              Navigator.pop(context);
+                                                                              _cubit.isSend(valueNew: false);
+                                                                              txtWriteReplyExpandController.text = '';
+                                                                            },
+                                                                          ),
+                                                                          TextButton(
+                                                                              child: const Text('OK'),
+                                                                              onPressed: () {
+                                                                                (txtWriteReplyExpandController.text.isEmpty)
+                                                                                    ? _cubit.isSend(valueNew: false)
+                                                                                    : _cubit.isSend(valueNew: true);
+                                                                                Navigator.of(context).pop();
+                                                                              }),
+                                                                        ],
+                                                                      ))
+                                                                ])))));
+                                          },
+                                        ).whenComplete(() {
+                                          txtWriteReplyController.text = txtWriteReplyExpandController.text;
+                                          _cubit.changeStateIsShowOption(true);
+                                        });
+                                      },
+                                      child: const RotationTransition(
+                                        turns: AlwaysStoppedAnimation(0 / 360),
+                                        child: Icon(FontAwesomeIcons.upRightAndDownLeftFromCenter, size: 15, color: kBlueColor),
+                                      ))),
                             ]),
-                            Container(
-                                color: kWhiteColor,
-                                child: state.dataMic.action.type == 'public_reply' || state.dataMic.action.type == 'private_reply'
-                                    ? TextFormField(
-                                        enabled: checkDelete ? true : false,
-                                        focusNode: focusNode,
-                                        onTap: checkDelete
-                                            ? () {
-                                                _cubit.changeStateIsShowOption(true);
-                                                if (focusNode.hasFocus == true) {}
-                                              }
-                                            : null,
-                                        onChanged: (text) {
-                                          if (text.isEmpty) {
-                                            _cubit.isSend(valueNew: false);
-                                            _cubit.changeUpdate(isComment: false);
-                                          } else {
-                                            _cubit.isSend(valueNew: true);
-                                            _cubit.changeUpdate(isComment: true);
-                                          }
-                                        },
-                                        controller: txtWriteReplyController,
-                                        minLines: 1,
-                                        maxLines: line,
-                                        decoration: InputDecoration(
-                                          contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-                                          focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.grey[350]!)),
-                                          enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.grey[350]!)),
-                                          hintText: translation(context).writeReply,
-                                          hintStyle: TextStyle(fontSize: textMini, color: kD9D9D9),
-                                          border: InputBorder.none,
-                                        ),
-                                      )
-                                    : GestureDetector(
-                                        onTap: () {
-                                          if (!kIsWeb) {
-                                            controller.clearFocus();
-                                          }
-                                        },
-                                        child: SizedBox(
-                                            height: 280.0,
-                                            child: Zoom(
-                                                maxZoomWidth: 1500,
-                                                maxZoomHeight: 1500,
-                                                initTotalZoomOut: true,
-                                                scrollWeight: 6.0,
-                                                radiusScrollBars: 12.0,
-                                                centerOnScale: true,
-                                                doubleTapZoom: true,
-                                                zoomSensibility: 0.05,
-                                                child: HtmlEditor(
-                                                    controller: controller,
-                                                    htmlEditorOptions: HtmlEditorOptions(
-                                                        hint: 'Your text here...',
-                                                        shouldEnsureVisible: true,
-                                                        initialText: buildReplaceAll(state.dataMic.answer, state)),
-                                                    htmlToolbarOptions: HtmlToolbarOptions(
+                            if (authPermission.IsAdd('macro'))
+                              Row(mainAxisSize: MainAxisSize.min, children: [
+                                DropdownButtonHideUnderline(
+                                  child: DropdownButton2(
+                                      offset: const Offset(0.0, 100.0),
+                                      dropdownMaxHeight: 150,
+                                      scrollbarAlwaysShow: true,
+                                      dropdownDecoration:
+                                          const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
+                                      alignment: AlignmentDirectional.center,
+                                      itemPadding: EdgeInsets.zero,
+                                      hint: Align(
+                                        alignment: Alignment.centerRight,
+                                        child: state.macros.isEmpty
+                                            ? Text(translation(context).emptyMacros,
+                                                textAlign: TextAlign.end,
+                                                style: const TextStyle(fontSize: 14, color: Colors.grey),
+                                                overflow: TextOverflow.ellipsis)
+                                            : Text(translation(context).macros,
+                                                textAlign: TextAlign.end,
+                                                style: const TextStyle(fontSize: 14, color: Colors.grey),
+                                                overflow: TextOverflow.ellipsis),
+                                      ),
+                                      value: isSelected,
+                                      items: <DropdownMenuItem>[
+                                        for (var i in state.macros)
+                                          DropdownMenuItem<String>(
+                                              value: i.action.value,
+                                              onTap: () async {
+                                                focusNode.requestFocus();
+                                                // _cubit.changeTitle(i.action.value);
+                                                txtWriteReplyController.text =
+                                                    _cubit.changeEdittingAnswer(i.action.value, i.action.type);
+                                                await _cubit.changeDataMacro(i);
+                                                txtWriteReplyController.selection = TextSelection.fromPosition(
+                                                    TextPosition(offset: txtWriteReplyController.text.length));
+                                                controller.clear();
+                                                String replaceData = buildReplaceAll(i.answer, state);
+                                                controller.insertHtml(replaceData);
+                                              },
+                                              child: SizedBox(
+                                                  width: 120.0,
+                                                  child: Padding(
+                                                      padding: const EdgeInsets.only(left: 8.0),
+                                                      child: Text(i.action.value, maxLines: 2, overflow: TextOverflow.ellipsis))))
+                                      ],
+                                      onChanged: (data) {
+                                        setState(() {
+                                          isSelected = data;
+                                        });
+                                      }),
+                                ),
+                                if (state.isSelectMacro)
+                                  IconButton(
+                                      icon: Icon(Icons.highlight_remove_rounded, size: 18.0),
+                                      onPressed: () {
+                                        setState(() {
+                                          isSelected = null;
+                                        });
+                                        _cubit.clearHtml();
+                                        _cubit.resetMacros();
+                                        txtWriteReplyController.text = "";
+                                      })
+                              ])
+                          ]),
+                          Container(
+                              color: kWhiteColor,
+                              child: state.dataMic.action.type == 'public_reply' || state.dataMic.action.type == 'private_reply'
+                                  ? TextFormField(
+                                      enabled: checkDelete ? true : false,
+                                      focusNode: focusNode,
+                                      onTap: checkDelete
+                                          ? () {
+                                              _cubit.changeStateIsShowOption(true);
+                                              if (focusNode.hasFocus == true) {}
+                                            }
+                                          : null,
+                                      onChanged: (text) {
+                                        if (text.isEmpty) {
+                                          _cubit.isSend(valueNew: false);
+                                          _cubit.changeUpdate(isComment: false);
+                                        } else {
+                                          _cubit.isSend(valueNew: true);
+                                          _cubit.changeUpdate(isComment: true);
+                                        }
+                                      },
+                                      controller: txtWriteReplyController,
+                                      minLines: 1,
+                                      maxLines: line,
+                                      decoration: InputDecoration(
+                                        contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+                                        focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.grey[350]!)),
+                                        enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.grey[350]!)),
+                                        hintText: translation(context).writeReply,
+                                        hintStyle: TextStyle(fontSize: textMini, color: kD9D9D9),
+                                        border: InputBorder.none,
+                                      ),
+                                    )
+                                  : GestureDetector(
+                                      onTap: () {
+                                        if (!kIsWeb) {
+                                          controller.clearFocus();
+                                        }
+                                      },
+                                      child: SizedBox(
+                                          height: 280.0,
+                                          child: Zoom(
+                                              maxZoomWidth: 1500,
+                                              maxZoomHeight: 1500,
+                                              initTotalZoomOut: true,
+                                              scrollWeight: 6.0,
+                                              radiusScrollBars: 12.0,
+                                              centerOnScale: true,
+                                              doubleTapZoom: true,
+                                              zoomSensibility: 0.05,
+                                              child: HtmlEditor(
+                                                  controller: controller,
+                                                  htmlEditorOptions: HtmlEditorOptions(
+                                                      hint: 'Your text here...',
+                                                      shouldEnsureVisible: true,
+                                                      initialText: buildReplaceAll(state.dataMic.answer, state)),
+                                                  htmlToolbarOptions: HtmlToolbarOptions(
                                                       toolbarItemHeight: 20,
                                                       toolbarPosition: ToolbarPosition.aboveEditor,
                                                       //by default
@@ -2687,231 +2577,162 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                       mediaLinkInsertInterceptor: (String url, InsertFileType type) {
                                                         print(url);
                                                         return true;
-                                                      },
-                                                    ),
-                                                    otherOptions: const OtherOptions(height: 1000),
-                                                    callbacks: Callbacks(onBeforeCommand: (String? currentHtml) {
-                                                      print('html before change is $currentHtml');
-                                                    },
-                                                        //this is commented because it overrides the default Summernote handlers
-                                                        /*onImageLinkInsert: (String? url) {
-                                                              print(url ?? "unknown url");
-                                                            },
-                                                            onImageUpload: (FileUpload file) async {
-                                                              print(file.name);
-                                                              print(file.size);
-                                                              print(file.type);
-                                                              print(file.base64);
-                                                            },*/
-                                                        onImageUploadError:
-                                                            (FileUpload? file, String? base64Str, UploadError error) {
-                                                      print(describeEnum(error));
-                                                      print(base64Str ?? '');
-                                                      if (file != null) {
-                                                        print(file.name);
-                                                        print(file.size);
-                                                        print(file.type);
-                                                      }
-                                                    }, onKeyDown: (int? keyCode) {
-                                                      print('$keyCode key downed');
-                                                      print('current character count: ${controller.characterCount}');
-                                                    }, onKeyUp: (int? keyCode) {
-                                                      print('$keyCode key released');
-                                                    }, onMouseDown: () {
-                                                      print('mouse downed');
-                                                    }, onMouseUp: () {
-                                                      print('mouse released');
-                                                    }, onNavigationRequestMobile: (String url) {
-                                                      print(url);
-                                                      return NavigationActionPolicy.ALLOW;
-                                                    }, onPaste: () {
-                                                      print('pasted into editor');
-                                                    }, onScroll: () {
-                                                      print('editor scrolled');
-                                                    }),
-                                                    plugins: [
-                                                      SummernoteAtMention(
-                                                          getSuggestionsMobile: (String value) {
-                                                            var mentions = <String>['test1', 'test2', 'test3'];
-                                                            return mentions.where((element) => element.contains(value)).toList();
-                                                          },
-                                                          mentionsWeb: ['test1', 'test2', 'test3'],
-                                                          onSelect: (String value) {
-                                                            print(value);
-                                                          })
-                                                    ])))))
-                          ])))),
-              if (state.images.isNotEmpty) //&& _files.isEmpty
-                Padding(
+                                                      }),
+                                                  otherOptions: const OtherOptions(height: 1000),
+                                                  callbacks: Callbacks(onBeforeCommand: (String? currentHtml) {
+                                                    print('html before change is $currentHtml');
+                                                  }),
+                                                  plugins: [
+                                                    SummernoteAtMention(
+                                                        getSuggestionsMobile: (String value) {
+                                                          var mentions = <String>['test1', 'test2', 'test3'];
+                                                          return mentions.where((element) => element.contains(value)).toList();
+                                                        },
+                                                        mentionsWeb: ['test1', 'test2', 'test3'],
+                                                        onSelect: (String value) {
+                                                          print(value);
+                                                        })
+                                                  ])))))
+                        ])))),
+            if (state.images.isNotEmpty) //&& _files.isEmpty
+              Padding(
                   padding: const EdgeInsets.only(left: 15.0, bottom: 3.0, top: 3.0),
-                  child: Text(
-                    '${AppString.textAttachedFiles} ${state.images.length + state.files.length}',
-                    style: const TextStyle(fontSize: 12.0), //+ _files.length
-                  ),
-                ),
-              // _image.isEmpty
-              //     ? Visibility(visible: visibility, child: const SizedBox())
-              state.images.isNotEmpty
-                  ? Container(
-                      color: kF4F4F4,
-                      height: 120.0,
-                      child: GridView.builder(
-                          scrollDirection: Axis.horizontal,
-                          itemCount: state.images.length,
-                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 1,
-                          ),
-                          itemBuilder: (BuildContext contexts, int index) {
-                            return HeroMode(
-                                enabled: false,
-                                child: Hero(
-                                    tag: 'photo',
-                                    child: InkWell(
-                                        onTap: () {
-                                          Navigator.push(context, CupertinoPageRoute(builder: (context) {
-                                            return Scaffold(
-                                                backgroundColor: kBlackColor,
-                                                body: SafeArea(
-                                                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                                  IconButton(
-                                                      onPressed: () {
-                                                        Navigator.pop(context);
-                                                      },
-                                                      icon: const Icon(
-                                                        Icons.keyboard_backspace_rounded,
-                                                        color: kWhiteColor,
-                                                      )),
-                                                  Center(
-                                                      child: HeroMode(
-                                                          enabled: false,
-                                                          child: Hero(
-                                                              tag: 'photo',
-                                                              child: Image.file(File(state.images[index].path),
-                                                                  fit: BoxFit.contain))))
-                                                ])));
-                                          }));
-                                        },
-                                        child: Stack(children: [
-                                          Container(
-                                              margin: const EdgeInsets.only(left: 20.0),
-                                              child: Column(children: [
-                                                Expanded(
-                                                    flex: 5,
-                                                    child: Container(
-                                                        margin: const EdgeInsets.only(right: 4.0),
-                                                        decoration: BoxDecoration(
-                                                            borderRadius: const BorderRadius.all(Radius.circular(15.0)),
-                                                            image: DecorationImage(
-                                                                fit: BoxFit.cover,
-                                                                image: FileImage(File(state.images[index].path)))))),
-                                                Expanded(
-                                                    flex: 1,
-                                                    child: ConstrainedBox(
-                                                        constraints: const BoxConstraints(maxWidth: 100),
-                                                        child: Text(
-                                                            '${File(state.images[index].path).toString().split('/').last}',
-                                                            style: const TextStyle(fontSize: 9.0))))
-                                              ])),
-                                          Positioned(
-                                              left: 95.0,
-                                              child: GestureDetector(
-                                                  onTap: () {
-                                                    // removeImages(contexts, index, state);
-                                                    _cubit.removeImage(index);
-                                                    setState(() {});
-                                                    if (state.images.isEmpty) {
-                                                      _cubit.isSend(valueNew: false);
-                                                    }
-                                                  },
-                                                  child: const Icon(Icons.remove_circle, color: Colors.red)))
-                                        ]))));
-                          }),
-                    )
-                  : const SizedBox(),
-              if (state.files.isNotEmpty)
-                Container(
+                  child: Text('${AppString.textAttachedFiles} ${state.images.length + state.files.length}',
+                      style: const TextStyle(fontSize: 12.0) //+ _files.length
+                      )),
+            // _image.isEmpty
+            //     ? Visibility(visible: visibility, child: const SizedBox())
+            state.images.isNotEmpty
+                ? Container(
+                    color: kF4F4F4,
+                    height: 120.0,
+                    child: GridView.builder(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: state.images.length,
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 1,
+                        ),
+                        itemBuilder: (BuildContext contexts, int index) {
+                          return HeroMode(
+                              enabled: false,
+                              child: Hero(
+                                  tag: 'photo',
+                                  child: InkWell(
+                                      onTap: () {
+                                        Navigator.push(context, CupertinoPageRoute(builder: (context) {
+                                          return Scaffold(
+                                              backgroundColor: kBlackColor,
+                                              body: SafeArea(
+                                                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                                IconButton(
+                                                    onPressed: () {
+                                                      Navigator.pop(context);
+                                                    },
+                                                    icon: const Icon(
+                                                      Icons.keyboard_backspace_rounded,
+                                                      color: kWhiteColor,
+                                                    )),
+                                                Center(
+                                                    child: HeroMode(
+                                                        enabled: false,
+                                                        child: Hero(
+                                                            tag: 'photo',
+                                                            child:
+                                                                Image.file(File(state.images[index].path), fit: BoxFit.contain))))
+                                              ])));
+                                        }));
+                                      },
+                                      child: Stack(children: [
+                                        Container(
+                                            margin: const EdgeInsets.only(left: 20.0),
+                                            child: Column(children: [
+                                              Expanded(
+                                                  flex: 5,
+                                                  child: Container(
+                                                      margin: const EdgeInsets.only(right: 4.0),
+                                                      decoration: BoxDecoration(
+                                                          borderRadius: const BorderRadius.all(Radius.circular(15.0)),
+                                                          image: DecorationImage(
+                                                              fit: BoxFit.cover,
+                                                              image: FileImage(File(state.images[index].path)))))),
+                                              Expanded(
+                                                  flex: 1,
+                                                  child: ConstrainedBox(
+                                                      constraints: const BoxConstraints(maxWidth: 100),
+                                                      child: Text('${File(state.images[index].path).toString().split('/').last}',
+                                                          style: const TextStyle(fontSize: 9.0))))
+                                            ])),
+                                        Positioned(
+                                            left: 95.0,
+                                            child: GestureDetector(
+                                                onTap: () {
+                                                  // removeImages(contexts, index, state);
+                                                  _cubit.removeImage(index);
+                                                  setState(() {});
+                                                  if (state.images.isEmpty) {
+                                                    _cubit.isSend(valueNew: false);
+                                                  }
+                                                },
+                                                child: const Icon(Icons.remove_circle, color: Colors.red)))
+                                      ]))));
+                        }),
+                  )
+                : const SizedBox(),
+            if (state.files.isNotEmpty)
+              Container(
                   padding: const EdgeInsets.only(left: 15.0),
                   height: MediaQuery.of(context).size.height * 0.08,
                   child: GridView.builder(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: state.files.length,
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 1,
-                    ),
-                    itemBuilder: (BuildContext contexts, int index) {
-                      // provider = XFile(state.images![index].path);
+                      scrollDirection: Axis.horizontal,
+                      itemCount: state.files.length,
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 1,
+                      ),
+                      itemBuilder: (BuildContext contexts, int index) {
+                        // provider = XFile(state.images![index].path);
 
-                      return Padding(
-                        padding: const EdgeInsets.only(right: 5.0, top: 5.0),
-                        child: Stack(
-                          children: [
-                            Center(
-                              child: Column(
-                                children: [
-                                  GestureDetector(
-                                      onTap: () {
-                                        OpenFile.open(state.files[index].path);
-                                      },
-                                      child: Column(
-                                        children: [
-                                          result == true
-                                              ? SvgPicture.asset(
-                                                  'assets/icon/pdf-icon.svg',
-                                                  height: 30.0,
-                                                  width: 30.0,
-                                                )
-                                              : SvgPicture.asset(
-                                                  'assets/icon/docx-icon.svg',
-                                                  height: 30.0,
-                                                  width: 30.0,
-                                                ),
-                                          Padding(
-                                            padding: const EdgeInsets.only(left: 5.0),
-                                            child: Container(
+                        return Padding(
+                            padding: const EdgeInsets.only(right: 5.0, top: 5.0),
+                            child: Stack(children: [
+                              Center(
+                                  child: Column(children: [
+                                GestureDetector(
+                                    onTap: () {
+                                      OpenFile.open(state.files[index].path);
+                                    },
+                                    child: Column(children: [
+                                      result == true
+                                          ? SvgPicture.asset('assets/icon/pdf-icon.svg', height: 30.0, width: 30.0)
+                                          : SvgPicture.asset('assets/icon/docx-icon.svg', height: 30.0, width: 30.0),
+                                      Padding(
+                                          padding: const EdgeInsets.only(left: 5.0),
+                                          child: SizedBox(
                                               width: 80,
                                               height: 25,
                                               child: Text('${File(state.files[index].path.split('/').last)}',
                                                   style: const TextStyle(overflow: TextOverflow.ellipsis, fontSize: 8.0),
-                                                  maxLines: 3),
-                                            ),
-                                          )
-                                        ],
-                                      )),
-                                ],
-                              ),
-                            ),
-                            Positioned(
-                              right: 4.0,
-                              child: GestureDetector(
-                                onTap: () {
-                                  _cubit.removeFiles(index);
-                                  setState(() {});
-                                  if (state.files.isEmpty) {
-                                    _cubit.isSend(valueNew: false);
-                                  }
-                                },
-                                child: const Icon(
-                                  size: 18.0,
-                                  Icons.remove_circle,
-                                  color: Colors.red,
-                                ),
-                              ),
-                            )
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              const SizedBox(
-                height: 15,
-              ),
-              if (state.isShowOption) _buildItemsOption(context, state)
-            ],
-          ),
-        );
-      },
-    );
+                                                  maxLines: 3)))
+                                    ]))
+                              ])),
+                              Positioned(
+                                  right: 4.0,
+                                  child: GestureDetector(
+                                      onTap: () {
+                                        _cubit.removeFiles(index);
+                                        setState(() {});
+                                        if (state.files.isEmpty) {
+                                          _cubit.isSend(valueNew: false);
+                                        }
+                                      },
+                                      child: const Icon(size: 18.0, Icons.remove_circle, color: Colors.red)))
+                            ]));
+                      })),
+            const SizedBox(
+              height: 15,
+            ),
+            if (state.isShowOption) _buildItemsOption(context, state)
+          ]));
+    });
   }
 
   //*init value for HTML when create,edit ticket*/
@@ -2930,10 +2751,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         padding: const EdgeInsets.only(left: 8.0, top: 0, bottom: 12),
         child: Row(children: [
           Expanded(
-            flex: 3,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
+              flex: 3,
+              child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
                 Expanded(
                   child: GestureDetector(
                       onTap: () {
@@ -2958,20 +2777,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           color: kGreyTextColor,
                         ))),
                 Expanded(
-                  child: GestureDetector(
-                      onTap: () {
-                        getFile();
-                      },
-                      child: Image.asset(
-                        'assets/images/attachment_4.png',
-                        width: 28.0,
-                        height: 28.0,
-                        color: kGreyTextColor,
-                      )),
-                ),
-              ],
-            ),
-          ),
+                    child: GestureDetector(
+                        onTap: () {
+                          getFile();
+                        },
+                        child: Image.asset('assets/images/attachment_4.png', width: 28.0, height: 28.0, color: kGreyTextColor)))
+              ])),
           Expanded(
               flex: 7,
               child: Container(
