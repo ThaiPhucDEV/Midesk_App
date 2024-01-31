@@ -15,16 +15,17 @@ class ServiceFireBase {
         var dataId = message.data["code"];
         var datatitle = message.data["title"];
         if (route != null) {
-          locator<NavigationService>().navigatorKey.currentState?.pushNamed(
-              '/$route',
-              arguments: ArgDetailTicket(index: 2, id: int.parse(dataId)));
+          locator<NavigationService>()
+              .navigatorKey
+              .currentState
+              ?.pushNamed('/$route', arguments: ArgDetailTicket(index: 2, id: int.parse(dataId)));
         }
       }
     });
 
     //get token
     var token = await FirebaseMessaging.instance.getToken();
-    print('getToken Device:' + token.toString());
+    print('getToken Device:$token');
     //when app foreground // app open
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       print("Message nhận được:  ${message.data}");
@@ -51,20 +52,13 @@ class ServiceFireBase {
         locator<NavigationService>()
             .navigatorKey
             .currentState
-            ?.pushNamed('/$route',
-                arguments: ArgDetailTicket(
-                  index: 2,
-                  id: int.parse(dataid),
-                ));
+            ?.pushNamed('/$route', arguments: ArgDetailTicket(index: 2, id: int.parse(dataid)));
       }
       print('Background Tapped Notification  ${message}');
     });
   }
 
-  void listenToNotification() => LocalNotificationService()
-      .onNotificationClick
-      .stream
-      .listen(onNoticationListener);
+  void listenToNotification() => LocalNotificationService().onNotificationClick.stream.listen(onNoticationListener);
 
   void onNoticationListener(String? payload) {
     if (payload != null && payload.isNotEmpty) {

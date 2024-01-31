@@ -470,7 +470,7 @@ class TicketAPI {
         'priority': priority,
         "status": status,
         'category': category,
-        "private": classifys?.index,
+        "private": classifys?.index, //interal = 1// public =0
         data: idRequester,
         'assign_agent': idAgent,
         'file[]': files

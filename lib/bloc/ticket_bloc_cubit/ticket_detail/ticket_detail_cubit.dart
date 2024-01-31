@@ -62,25 +62,26 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     });
     socketChat.handleLisent(
       (p0) {
-        if (p0['type'] == 'add') {
-          if (p0['view'].values.length > 1) {
-            emit(state.copyWith(isView: true, dataIsView: [p0['view'].values.toString()]));
-          } else if (p0['view'].values.length == 1 || p0['view'].values.toString().isEmpty) {
-            emit(state.copyWith(isView: false));
-          }
-        } else if (p0['type'] == 'remove') {
-          if (p0['view'].values.length > 1) {
-            emit(state.copyWith(dataIsView: [p0['view'].values.toString()]));
-          } else if (p0['view'].values.length <= 1) {
-            emit(state.copyWith(isView: false));
-          }
-        }
+        // if (p0['type'] == 'add') {
+        //   if (p0['view'].values.length > 1) {
+        //     emit(state.copyWith(isView: true, dataIsView: [p0['view'].values.toString()]));
+        //   } else if (p0['view'].values.length == 1 || p0['view'].values.toString().isEmpty) {
+        //     emit(state.copyWith(isView: false));
+        //   }
+        // } else if (p0['type'] == 'remove') {
+        //   if (p0['view'].values.length > 1) {
+        //     emit(state.copyWith(dataIsView: [p0['view'].values.toString()]));
+        //   } else if (p0['view'].values.length <= 1) {
+        //     emit(state.copyWith(isView: false));
+        //   }
+        // }
       },
     );
     socketChat.handleViewAdd({
       "user_id": locator.get<UserLocator>().getUser().data_user.agent_id.toString(),
       "fullname": locator.get<UserLocator>().getUser().data_user.fullname.toString(),
       "ticket_id": state.ticket.id.toString(),
+      "room": 'room_${locator.get<UserLocator>().getGroupId()}',
       "type": "add",
     });
     socketChat.handleUpdate(

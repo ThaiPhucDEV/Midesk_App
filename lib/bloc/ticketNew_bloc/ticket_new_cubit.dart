@@ -204,13 +204,16 @@ class TicketNewCubit extends Cubit<TicketNewState> {
             idTag: idTag,
             idLabel: idLabel)
         .then((value) {
+      print('DATA CREATED ${value['data']['id']}');
+
       socket.connect();
       socket.sendInsertTicket(
           idAssigne: idAssign.toString(),
           createby: locator.get<UserLocator>().getId(),
           groupid: locator.get<UserLocator>().getGroupId(),
           requester: contact.id);
-      emit(state.copyWith(state: StateStatus.submitted));
+      emit(state.copyWith(idTicket: value['data']['id'], state: StateStatus.submitted));
+      print('id created ${state.idTicket}');
     }).onError((AppException error, stackTrace) {
       if (error.errorCode != 200) {
         print('status code2 ' + error.errorCode.toString());
@@ -257,7 +260,8 @@ class TicketNewCubit extends Cubit<TicketNewState> {
           createby: locator.get<UserLocator>().getId(),
           groupid: locator.get<UserLocator>().getGroupId(),
           requester: idRequester);
-      emit(state.copyWith(state: StateStatus.submitted));
+      emit(state.copyWith(idTicket: value['data']['id'], state: StateStatus.submitted));
+      print('id created takeme ${state.idTicket}');
     }).onError((AppException error, stackTrace) {
       if (error.errorCode != 200) {
         print(error.errorCode.toString() + '402');

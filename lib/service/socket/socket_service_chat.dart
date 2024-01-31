@@ -3,14 +3,15 @@ import 'dart:core';
 import 'dart:developer';
 import 'dart:io';
 import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:midesk/constants.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/utils/preference_utils.dart';
+import 'package:mime/mime.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 
 import '../../model/user/user_locator.dart';
@@ -36,6 +37,12 @@ class SocketChat {
     url = value;
     userName = url;
     PreferenceUtils.setString('socketChat', userName ?? "");
+  }
+
+  bool _isImage(String path) {
+    final mimeType = lookupMimeType(path);
+
+    return mimeType!.startsWith('image/');
   }
 
   String? get userId => _socket.id;
@@ -116,21 +123,21 @@ class SocketChat {
   onReStoreTicket(Function(Map<String, dynamic>) onData) {
     _socket.on("RESTORE_TICKET", (data) {
       onData(data);
-      print('RESTORE_TICKET ' + data.toString());
+      print('RESTORE_TICKET $data');
     });
   }
 
   onFollowTicket(Function(Map<String, dynamic>) onData) {
     _socket.on("FOLLOW_TICKET", (data) {
       onData(data);
-      print('FOLLOW_TICKET ' + data.toString());
+      print('FOLLOW_TICKET $data');
     });
   }
 
   void insertTicket(Function(Map<String, dynamic> data) onData) {
     _socket.on("NEW_INSERT_TICKET", (data) {
       onData(data);
-      print('NEW_INSERT_TICKET' + data.toString());
+      print('NEW_INSERT_TICKET$data');
     });
   }
 
@@ -173,7 +180,7 @@ class SocketChat {
   removeTicket(Function(Map<String, dynamic> data) onData) {
     _socket.on("REMOVE_TICKET", (data) {
       onData(data);
-      print('REMOVE_TICKET listen' + data.toString());
+      print('REMOVE_TICKET listen $data');
     });
   }
 
@@ -206,6 +213,7 @@ class SocketChat {
   Future listenMessages(Function(List<ChatMessage>) onData) async {
     _socket.on('NEW_MESSAGE', (value) {
       var json = value as List;
+      print("ON NEW MESSAGE ========================== $value");
       if (json.isEmpty) {
         onData([]);
       } else {
@@ -215,7 +223,7 @@ class SocketChat {
             messages.last.name = i.name;
           }
         }
-        print('data from listenMessages socket New_message ' + messages.last.toString());
+        print('data from listenMessages socket New_message ${messages.last}');
         onData(messages);
       }
     });
@@ -302,10 +310,10 @@ class SocketChat {
         Uint8List imageBytes = await imageFile.readAsBytes();
         String base64String = base64.encode(imageBytes);
         String domain = filePath.path.split('.').last;
-
         img = "data:image/$domain;base64,$base64String";
         log("base64 $img");
-        paramsImageZalo.add({'type': 'image', 'urlImage': img});
+        print("==== IS IMG ===== ${_isImage(filePath.path)}");
+        paramsImageZalo.add({'type': _isImage(filePath.path) ? 'image' : 'file', 'urlImage': img});
       }
       String keyProduct = getKeyProduct();
       // Tạo một buffer từ base64

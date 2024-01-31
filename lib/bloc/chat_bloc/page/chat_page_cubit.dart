@@ -38,8 +38,9 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
           mountedSocket = true;
           var msg = state.newListen.toList();
           msg.insertAll(0, newMessages);
-          emit(state.copyWith(newListen: msg, status: Status.success));
-          emit(state.copyWith(isSended: false));
+          emit(state.copyWith(newListen: msg, status: Status.success, isSended: false));
+          ChatPageCubit.imagesSending = [];
+          // emit(state.copyWith(isSended: false));
         }
         // if (reply == 0) {
         //   emit(state.copyWith(status: Status.success, newMess: true));
@@ -64,6 +65,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       },
     );
   }
+  static List<File> imagesSending = [];
 //declare value
   int chatId = 0;
   bool data = false;
@@ -122,14 +124,17 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   }
 
   void sendMessage(ChatMessage chat, String message) {
-    if (state.isSended == false) {
-      emit(state.copyWith(isSended: true));
-      _socket.sendMessage(chat, message, state.imageList);
-      Future.delayed(const Duration(seconds: 2), () {
-        emit(state.copyWith(isSended: false));
-        emit(state.copyWith(imageList: []));
-      });
-    }
+    // if (state.isSended == false) {
+    emit(state.copyWith(isSended: true));
+    _socket.sendMessage(chat, message, state.imageList);
+    imagesSending = state.imageList;
+    Future.delayed(const Duration(seconds: 0), () {
+      if (message != state.content) {
+        emit(state.copyWith(content: ''));
+      }
+      emit(state.copyWith(imageList: []));
+    });
+    // }
   }
 
   Future fetchTicketClose({required String id}) async {

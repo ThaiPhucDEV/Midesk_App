@@ -28,34 +28,19 @@ class ChatRepository {
         paramss = params;
       } else if (index == 1) {
         //:{{url}}api/v3/comment?page=1&limit=10&search=name<like>facebook&order by =id:desc
-        var params = {
-          "page": page,
-          "limit": 10,
-          "order_by": "id:desc",
-          "search": "name<like>$value"
-        };
+        var params = {"page": page, "limit": 10, "order_by": "id:desc", "search": "name<like>$value"};
         paramss = params;
       } else if (index == 2) {
         //}api/v3/chat?page=1&limit=10&search=channel<=>chat,name<like>Tran
-        var params = {
-          "page": page,
-          "limit": 10,
-          "search": "channel<=>chat,name<like>$value",
-          "message_handle": 1
-        };
+        var params = {"page": page, "limit": 10, "search": "channel<=>chat,name<like>$value", "message_handle": 1};
         paramss = params;
       } else if (index == 3) {
         //api/v3/chat?page=1&limit=&search=name<like>Nguyễn Hằng
-        var params = {
-          "page": page,
-          "limit": 10,
-          "search": "flag<=>1,name<like>$value"
-        };
+        var params = {"page": page, "limit": 10, "search": "flag<=>1,name<like>$value"};
         paramss = params;
       }
-      final response = await apiDioHttpProvider.dioGetRequest(
-          isUrl == true ? ConstantBase.getAllChat : 'v3/comment',
-          params: paramss);
+      final response =
+          await apiDioHttpProvider.dioGetRequest(isUrl == true ? ConstantBase.getAllChat : 'v3/comment', params: paramss);
       return response;
     } on TimeOutException {
       return Future.error(AppString.textInternetFail);
@@ -74,14 +59,12 @@ class ChatRepository {
     try {
       Map<String, dynamic>? params = {
         "page": '$page',
-
         "limit": 10,
         // "limit": '30',
       };
       //{{url}}api/v3/chat/chatdetail-key/3905531048227821508_2724886159161384491?limit=15&order_by=id:desc&page=1
       print(params);
-      var response = await apiDioHttpProvider
-          .dioGetRequest('${ConstantBase.getMessageDetail}$id', params: params);
+      var response = await apiDioHttpProvider.dioGetRequest('${ConstantBase.getMessageDetail}$id', params: params);
       return response;
     } on TimeoutException {
       return Future.error(AppString.textInternetFail);
@@ -106,8 +89,7 @@ class ChatRepository {
       };
       //{{url}}api/v3/chat/chatdetail-key/3905531048227821508_2724886159161384491?limit=15&order_by=id:desc&page=1
       print(params);
-      var response = await apiDioHttpProvider
-          .dioGetRequest('${ConstantBase.getMessageDetail}$id', params: params);
+      var response = await apiDioHttpProvider.dioGetRequest('${ConstantBase.getMessageDetail}$id', params: params);
       return response;
     } on TimeoutException {
       return Future.error(AppString.textInternetFail);
@@ -131,8 +113,7 @@ class ChatRepository {
     };
 
     try {
-      var response =
-          await apiDioHttpProvider.dioGetRequest(url, params: params);
+      var response = await apiDioHttpProvider.dioGetRequest(url, params: params);
       return QuickChat.fromRawJson(response['data']);
     } catch (e) {
       return Future.error(e);
@@ -141,8 +122,7 @@ class ChatRepository {
 
   Future fetchChatUnRead() async {
     try {
-      final response = await apiDioHttpProvider
-          .dioGetRequest('v3/chat', params: {
+      final response = await apiDioHttpProvider.dioGetRequest('v3/chat', params: {
         "page": 1,
         "order_by": "datecreate:desc,id:asc",
         "GetAll": 1,

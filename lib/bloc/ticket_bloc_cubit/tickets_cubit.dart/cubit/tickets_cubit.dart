@@ -164,28 +164,31 @@ class TicketsCubit extends Cubit<TicketsState> {
     );
     socket.onFollowTicket((p0) {}); // {user_id: "1047", ticketid: "5768", groupid: "2", type: "follow", room: "room_2"}
     socket.onReStoreTicket((p0) async {
-      if (locator.get<UserLocator>().getId().toString() != p0['is_restore_creby']) {
+      int idGroup = locator.get<UserLocator>().getGroupId();
+      int idGroupUser = int.tryParse(p0['groupid']) ?? 0;
+      if (idGroup == idGroupUser) {
         emit(state.copyWith(status: StateStatus.notifiSocket));
+        List idTicket = p0['ticketid'] as List;
+        for (String item in idTicket) {
+          await IsarService().restoreTicket(int.parse(item));
+        }
+        fetchTickets(
+            refresh: false,
+            filter: valueFilterSelected,
+            id: id,
+            time: time,
+            status: status,
+            assigneeId: assigneeId,
+            departmentId: departmentId,
+            priority: priority,
+            requesterId: requesterId);
+        getTotalTicketcubit();
       }
-      List idTicket = p0['ticketid'] as List;
-      for (String item in idTicket) {
-        await IsarService().restoreTicket(int.parse(item));
-      }
-      fetchTickets(
-          refresh: false,
-          filter: valueFilterSelected,
-          id: id,
-          time: time,
-          status: status,
-          assigneeId: assigneeId,
-          departmentId: departmentId,
-          priority: priority,
-          requesterId: requesterId);
-      getTotalTicketcubit();
     }); //{is_restore_creby: "1047", ticketid: ["5814"], groupid: "2", room: "room_2"}
     socket.removeTicket(
       (data) async {
-        if (groupId == data['groupid']) {
+        int idGroupUser = int.tryParse(data['groupid']) ?? 0;
+        if (groupId == idGroupUser.toString()) {
           emit(state.copyWith(status: StateStatus.notifiSocket));
           List idTicket = data['ticketid'] as List;
           for (String i in idTicket) {
@@ -208,7 +211,10 @@ class TicketsCubit extends Cubit<TicketsState> {
     );
     socket.listenMessageTicket(
       (newData) async {
+        print('idGroup1 ${groupId}');
+        print('idGroup11 ${newData.first.groupdId}');
         if (groupId == newData.first.groupdId.toString()) {
+          emit(state.copyWith(status: StateStatus.notifiSocket));
           socketEvent = true;
           var idTicket = newData.first.ticketId;
           if (valueFilterSelected != TicketsFilter.yourUnresolved) {
@@ -225,7 +231,6 @@ class TicketsCubit extends Cubit<TicketsState> {
                   priority: priority,
                   requesterId: requesterId)
               .then((value) => fetchTicketsDetail('$idTicket'));
-          emit(state.copyWith(status: StateStatus.notifiSocket));
           getTotalTicketcubit();
         }
       },

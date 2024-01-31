@@ -52,6 +52,7 @@ class TicketNewState {
   int tabLevel = 1;
   List<dynamic> searchedCategories;
   Macros dataMic;
+  int idTicket;
 
   // List<String> micros = [
   //   "Báo giá",
@@ -72,6 +73,7 @@ class TicketNewState {
       this.loadingCategory = false,
       this.isAnswerText = true,
       this.private = 0,
+      this.idTicket = 0,
       this.tabLevel = 1,
       this.files = const [],
       this.contacts = const Contacts.empty(),
@@ -125,6 +127,7 @@ class TicketNewState {
       String? colorTag,
       int? idAgent,
       int? idRequester,
+      int? idTicket,
       String? idCategory,
       String? idTag,
       String? idLabel,
@@ -141,6 +144,7 @@ class TicketNewState {
       List<NestedCategoryItem>? categorys}) {
     return TicketNewState(
         state: state ?? this.state,
+        idTicket: idTicket ?? this.idTicket,
         images: images ?? this.images,
         searchedCategories: searchedCategories ?? this.searchedCategories,
         loadingCategory: loadingCategory ?? this.loadingCategory,
@@ -181,6 +185,6 @@ class TicketNewState {
 
   @override
   String toString() {
-    return 'TicketNewState(state: $state, message: $message, request: $request, categorys: $categorys, category: $category, phone: $phone, contacts: $contacts, dbPriority: $dbPriority, idPriority: $idPriority, tag: $tag, label: $label, idCategory: $idCategory, idLabel: $idLabel, idTag: $idTag, idAgent: $idAgent, labels: $labels, departments: $departments, agents: $agents, department: $department)';
+    return 'TicketNewState(state: $state, idTicket $idTicket,message: $message, request: $request, categorys: $categorys, category: $category, phone: $phone, contacts: $contacts, dbPriority: $dbPriority, idPriority: $idPriority, tag: $tag, label: $label, idCategory: $idCategory, idLabel: $idLabel, idTag: $idTag, idAgent: $idAgent, labels: $labels, departments: $departments, agents: $agents, department: $department)';
   }
 }

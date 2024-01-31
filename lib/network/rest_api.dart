@@ -127,7 +127,10 @@ class DioHttpProvider {
       );
       responseJson = _returnResponse(res);
     } on DioError catch (e) {
-      print(e.error);
+      print('FAILED GET  ' + e.error.toString() ?? "");
+      print("dioGetRequest catch $url + $constantBase + $params");
+      print('FAILED GET API ' + e.response!.statusCode.toString() ?? "");
+      print(e);
       if (e.type == DioErrorType.receiveTimeout || e.type == DioErrorType.connectionTimeout) {
         print('Exception connecttimout or timeout');
         throw TimeOutException(message: "No internet!!! connectimeout or timeout");

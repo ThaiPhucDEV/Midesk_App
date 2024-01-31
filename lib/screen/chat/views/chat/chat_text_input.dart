@@ -1,7 +1,9 @@
 import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -12,17 +14,12 @@ import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:open_file/open_file.dart';
-import 'package:socket_io_client/socket_io_client.dart' as io;
-import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
-import 'package:flutter/cupertino.dart';
-import '../../../../model/chat/ChatMessage.dart';
-import '../../../../model/chat/QuickChat.dart';
-
 import 'package:path/path.dart' as p;
 
+import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
+import '../../../../model/chat/ChatMessage.dart';
+import '../../../../model/chat/QuickChat.dart';
 import '../../../../utils/funtion_common.dart';
-import '../../../home_screen/bottomNav/ticket/item_ticket/item_comment.dart';
-import '../../../home_screen/bottomNav/ticket/item_ticket/item_imagemore.dart';
 
 // ignore: must_be_immutable
 class ChatTextInput extends StatefulWidget {
@@ -226,16 +223,11 @@ class _InputMessage extends State<ChatTextInput> {
                               hintText: translation(context).sendAMessage,
                               border: InputBorder.none,
                               prefixIcon: InkWell(
-                                child: Image.asset(
-                                  'assets/images/attachment_4.png',
-                                  width: 25.0,
-                                  height: 25.0,
-                                  color: kGreyTextColor,
-                                ),
-                                onTap: () {
-                                  showModal(state);
-                                },
-                              ),
+                                  child: Image.asset('assets/images/attachment_4.png',
+                                      width: 25.0, height: 25.0, color: kGreyTextColor),
+                                  onTap: () {
+                                    showModal(state);
+                                  }),
 
                               // ignore: prefer_const_constructors
                               // suffixIcon: IconButton(
@@ -353,14 +345,14 @@ class _InputMessage extends State<ChatTextInput> {
               //     },
               //     title: 'Take a photo',
               //     url: 'assets/images/camera_4.png'),
-              // itemBottomsheet(
-              //     onData: () {
-              //       getFile().whenComplete(() {
-              //         Navigator.pop(context);
-              //       });
-              //     },
-              //     title: 'Select File',
-              //     url: 'assets/images/attachment_4.png'),
+              itemBottomsheet(
+                  onData: () {
+                    getFile().whenComplete(() {
+                      Navigator.pop(context);
+                    });
+                  },
+                  title: 'Select File',
+                  url: 'assets/images/attachment_4.png'),
             ]),
           ),
         );

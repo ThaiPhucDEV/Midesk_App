@@ -212,6 +212,7 @@ class Tickets {
   final GetTicketContact getTicketContact;
   final FirstNotify firstNotify;
   final List<String> types;
+  final String stringCategory;
   Tickets(
       {this.id = -1,
       this.type = '',
@@ -219,6 +220,7 @@ class Tickets {
       this.title = '',
       this.firstNotify = const FirstNotify.empty(),
       this.priority = -1,
+      this.stringCategory = '',
       this.status = '',
       this.assignAgent = -1,
       this.assignTeam = -1,
@@ -236,6 +238,7 @@ class Tickets {
   const Tickets.empty(
       {this.id = 1,
       this.type = '',
+      this.stringCategory = '',
       this.createby = '',
       this.isDeleteDate = -1,
       this.isDeleted = 0,
@@ -264,6 +267,7 @@ class Tickets {
         types: json['typeList'] != null ? (json['typeList'] as List).map((e) => e.toString()).toList() : const [],
         type: json['type'] ?? "",
         title: json['title'] ?? "",
+        stringCategory: json['category_string'] ?? "",
         isDeleteDate: json['is_delete_date'] ?? -1,
         createby: json['createby'] ?? "",
         requesterInfo: (json['requester_info'] != null && json['requester_info'] != '')
@@ -313,7 +317,7 @@ class Tickets {
 
   @override
   String toString() {
-    return 'Tickets(id: $id,requester: $requesterInfo,isDelete $isDeleted, ticketId: $ticketId, title: $title, priority: $priority, status: $status, assignAgent: $assignAgent, assignTeam: $assignTeam, channel: $channel, datecreate: $datecreate, dateupdate: $dateupdate, getTicketsComment: $getTicketsComment, getTicketContact: $getTicketContact)';
+    return 'Tickets(id: $id,Stringcategory $stringCategory,requester: $requesterInfo,isDelete $isDeleted, ticketId: $ticketId, title: $title, priority: $priority, status: $status, assignAgent: $assignAgent, assignTeam: $assignTeam, channel: $channel, datecreate: $datecreate, dateupdate: $dateupdate, getTicketsComment: $getTicketsComment, getTicketContact: $getTicketContact)';
   }
 
   Tickets copyWith(
@@ -328,6 +332,7 @@ class Tickets {
       String? createby,
       int? assignAgent,
       int? assignTeam,
+      String? stringCategory,
       String? channel,
       int? datecreate,
       int? dateupdate,
@@ -338,6 +343,7 @@ class Tickets {
       GetTicketContact? getTicketContact,
       FirstNotify? first}) {
     return Tickets(
+      stringCategory: stringCategory ?? this.stringCategory,
       id: id ?? this.id,
       firstNotify: first ?? this.firstNotify,
       type: type ?? this.type,

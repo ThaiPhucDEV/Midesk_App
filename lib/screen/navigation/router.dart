@@ -36,6 +36,23 @@ class AppRoute {
     var cubit = TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat);
 
     switch (settings.name) {
+      case RoutePaths.screen_chatDetail:
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (context) {
+            ArgChatDetail arg = settings.arguments as ArgChatDetail;
+            return BlocProvider(
+              create: (context) => ChatPageCubit(SocketChat(), ChatRepository(), TicketRepository()),
+              child: ChatPage(
+                  flag: arg.flag,
+                  newChats: arg.newChats,
+                  avatar: arg.chats.avatar,
+                  countNewChat: arg.countNewChat,
+                  chats: arg.chats,
+                  idKey: arg.chats.id_key.toString()),
+            );
+          },
+        );
       case RoutePaths.screen_ticketDetail:
         return MaterialPageRoute(
           settings: settings,
@@ -184,6 +201,7 @@ class RoutePaths {
   static const String screen_home = '/home';
   static const String screen_ticketDetail = '/ticket_detail';
   static const String screen_ticketSeemore = '/ticket_seemore';
+  static const String screen_chatDetail = '/chat_detail';
   static const String screen_messenger = '/messenger';
   static const String screen_contact = '/contact';
   static const String screen_contactProfile = '/contact_profile';

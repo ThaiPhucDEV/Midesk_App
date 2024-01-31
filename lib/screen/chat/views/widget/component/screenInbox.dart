@@ -12,6 +12,8 @@ import 'package:midesk/screen/chat/components/chat_card.dart';
 import 'package:midesk/screen/chat/views/chat/chat_page.dart';
 import '../../../../../lang/l10n/language_constant.dart';
 import '../../../../../service/socket/socket_service_chat.dart';
+import '../../../../navigation/Argument/agrument.dart';
+import '../../../../navigation/router.dart';
 
 class ScreenInbox extends StatefulWidget {
   ScreenInbox({super.key, required this.scrollController, required this.newChats, this.countNewChat = -1});
@@ -90,21 +92,30 @@ class _ScreenInboxState extends State<ScreenInbox> {
   }
 
   void onTap(BuildContext context, ChatState state, int index) {
-    Navigator.push(
-      context,
-      CupertinoPageRoute(
-        builder: (context) => BlocProvider(
-          create: (context) => ChatPageCubit(SocketChat(), ChatRepository(), TicketRepository()),
-          child: ChatPage(
-              flag: state.chats[index].flag,
-              newChats: widget.newChats,
-              avatar: state.chats[index].avatar,
-              countNewChat: widget.countNewChat,
-              chats: state.chats[index],
-              idKey: state.chats[index].id_key.toString()),
-        ),
-      ),
-    ).then((value) {
+    // Navigator.push (
+    //   context,
+    //   CupertinoPageRoute(
+    //     builder: (context) => BlocProvider(
+    //       create: (context) => ChatPageCubit(SocketChat(), ChatRepository(), TicketRepository()),
+    //       child: ChatPage(
+    //           flag: state.chats[index].flag,
+    //           newChats: widget.newChats,
+    //           avatar: state.chats[index].avatar,
+    //           countNewChat: widget.countNewChat,
+    //           chats: state.chats[index],
+    //           idKey: state.chats[index].id_key.toString()),
+    //     ),
+    //   ),
+    // )
+    Navigator.pushNamed(context, RoutePaths.screen_chatDetail,
+            arguments: ArgChatDetail(
+                flag: state.chats[index].flag,
+                newChats: widget.newChats,
+                avatar: state.chats[index].avatar,
+                countNewChat: widget.countNewChat,
+                chats: state.chats[index],
+                idKey: state.chats[index].id_key.toString()))
+        .then((value) {
       _cubit.fetchChats(index: 0, first: false, isBackChat: true);
     });
     print('idkeys ${state.chats[index].id_key}');

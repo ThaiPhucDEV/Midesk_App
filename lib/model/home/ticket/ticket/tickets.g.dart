@@ -97,23 +97,28 @@ const TicketsSchema = CollectionSchema(
       name: r'status',
       type: IsarType.string,
     ),
-    r'ticketId': PropertySchema(
+    r'stringCategory': PropertySchema(
       id: 15,
+      name: r'stringCategory',
+      type: IsarType.string,
+    ),
+    r'ticketId': PropertySchema(
+      id: 16,
       name: r'ticketId',
       type: IsarType.string,
     ),
     r'title': PropertySchema(
-      id: 16,
+      id: 17,
       name: r'title',
       type: IsarType.string,
     ),
     r'type': PropertySchema(
-      id: 17,
+      id: 18,
       name: r'type',
       type: IsarType.string,
     ),
     r'types': PropertySchema(
-      id: 18,
+      id: 19,
       name: r'types',
       type: IsarType.stringList,
     )
@@ -162,6 +167,7 @@ int _ticketsEstimateSize(
       RequesterInfoSchema.estimateSize(
           object.requesterInfo, allOffsets[RequesterInfo]!, allOffsets);
   bytesCount += 3 + object.status.length * 3;
+  bytesCount += 3 + object.stringCategory.length * 3;
   bytesCount += 3 + object.ticketId.length * 3;
   bytesCount += 3 + object.title.length * 3;
   bytesCount += 3 + object.type.length * 3;
@@ -221,10 +227,11 @@ void _ticketsSerialize(
     object.requesterInfo,
   );
   writer.writeString(offsets[14], object.status);
-  writer.writeString(offsets[15], object.ticketId);
-  writer.writeString(offsets[16], object.title);
-  writer.writeString(offsets[17], object.type);
-  writer.writeStringList(offsets[18], object.types);
+  writer.writeString(offsets[15], object.stringCategory);
+  writer.writeString(offsets[16], object.ticketId);
+  writer.writeString(offsets[17], object.title);
+  writer.writeString(offsets[18], object.type);
+  writer.writeStringList(offsets[19], object.types);
 }
 
 Tickets _ticketsDeserialize(
@@ -275,10 +282,11 @@ Tickets _ticketsDeserialize(
         ) ??
         const RequesterInfo.empty(),
     status: reader.readStringOrNull(offsets[14]) ?? '',
-    ticketId: reader.readStringOrNull(offsets[15]) ?? '',
-    title: reader.readStringOrNull(offsets[16]) ?? '',
-    type: reader.readStringOrNull(offsets[17]) ?? '',
-    types: reader.readStringList(offsets[18]) ?? const [],
+    stringCategory: reader.readStringOrNull(offsets[15]) ?? '',
+    ticketId: reader.readStringOrNull(offsets[16]) ?? '',
+    title: reader.readStringOrNull(offsets[17]) ?? '',
+    type: reader.readStringOrNull(offsets[18]) ?? '',
+    types: reader.readStringList(offsets[19]) ?? const [],
   );
   return object;
 }
@@ -352,6 +360,8 @@ P _ticketsDeserializeProp<P>(
     case 17:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 18:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 19:
       return (reader.readStringList(offset) ?? const []) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -1258,6 +1268,140 @@ extension TicketsQueryFilter
     });
   }
 
+  QueryBuilder<Tickets, Tickets, QAfterFilterCondition> stringCategoryEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'stringCategory',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Tickets, Tickets, QAfterFilterCondition>
+      stringCategoryGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'stringCategory',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Tickets, Tickets, QAfterFilterCondition> stringCategoryLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'stringCategory',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Tickets, Tickets, QAfterFilterCondition> stringCategoryBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'stringCategory',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Tickets, Tickets, QAfterFilterCondition>
+      stringCategoryStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'stringCategory',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Tickets, Tickets, QAfterFilterCondition> stringCategoryEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'stringCategory',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Tickets, Tickets, QAfterFilterCondition> stringCategoryContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'stringCategory',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Tickets, Tickets, QAfterFilterCondition> stringCategoryMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'stringCategory',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Tickets, Tickets, QAfterFilterCondition>
+      stringCategoryIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'stringCategory',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Tickets, Tickets, QAfterFilterCondition>
+      stringCategoryIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'stringCategory',
+        value: '',
+      ));
+    });
+  }
+
   QueryBuilder<Tickets, Tickets, QAfterFilterCondition> ticketIdEqualTo(
     String value, {
     bool caseSensitive = true,
@@ -2026,6 +2170,18 @@ extension TicketsQuerySortBy on QueryBuilder<Tickets, Tickets, QSortBy> {
     });
   }
 
+  QueryBuilder<Tickets, Tickets, QAfterSortBy> sortByStringCategory() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'stringCategory', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Tickets, Tickets, QAfterSortBy> sortByStringCategoryDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'stringCategory', Sort.desc);
+    });
+  }
+
   QueryBuilder<Tickets, Tickets, QAfterSortBy> sortByTicketId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'ticketId', Sort.asc);
@@ -2197,6 +2353,18 @@ extension TicketsQuerySortThenBy
     });
   }
 
+  QueryBuilder<Tickets, Tickets, QAfterSortBy> thenByStringCategory() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'stringCategory', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Tickets, Tickets, QAfterSortBy> thenByStringCategoryDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'stringCategory', Sort.desc);
+    });
+  }
+
   QueryBuilder<Tickets, Tickets, QAfterSortBy> thenByTicketId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'ticketId', Sort.asc);
@@ -2296,6 +2464,14 @@ extension TicketsQueryWhereDistinct
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'status', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<Tickets, Tickets, QDistinct> distinctByStringCategory(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'stringCategory',
+          caseSensitive: caseSensitive);
     });
   }
 
@@ -2426,6 +2602,12 @@ extension TicketsQueryProperty
   QueryBuilder<Tickets, String, QQueryOperations> statusProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'status');
+    });
+  }
+
+  QueryBuilder<Tickets, String, QQueryOperations> stringCategoryProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'stringCategory');
     });
   }
 
