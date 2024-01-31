@@ -94,10 +94,9 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
     String platformDevice = await Common().getPlatform();
     String? deviceId = await Common().getId();
     String? deviceName = await Common().getDeviceName();
-
+    var dataUser = locator.get<UserLocator>().getUser().data_user;
     await FirebaseTokenRepository()
-        .insertToken(deviceToken, platformDevice, deviceId!, deviceName!, locator.get<UserLocator>().getUser().data_user.agent_id,
-            locator.get<UserLocator>().getUser().data_user.extension)
+        .insertToken(deviceToken, platformDevice, deviceId!, deviceName!, dataUser.agent_id, dataUser.extension)
         .then((value) => {
               print("[PUSH TOKEN TO SERVER]  ${value.toString()}"),
               PreferenceUtils.setBool("key-PushNotification", true),

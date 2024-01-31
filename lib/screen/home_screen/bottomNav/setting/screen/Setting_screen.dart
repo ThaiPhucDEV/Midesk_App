@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/cupertino.dart';
@@ -34,6 +35,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../../../bloc/chat_bloc/chat_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import '../../../../../main.dart';
 import '../../../../../model/user/user_locator.dart';
 import '../../../../../service/service_location.dart';
 import 'advanced_setting/menu_setting.dart';
@@ -56,6 +58,8 @@ class _SettingScreenState extends State<SettingScreen> {
 
   late int languageIndex;
 
+  final Connectivity connectivity = Connectivity();
+  late StreamSubscription<ConnectivityResult> connectivitySubscription;
   @override
   void initState() {
     getLocale().then((value) {
@@ -65,12 +69,13 @@ class _SettingScreenState extends State<SettingScreen> {
         languageIndex = 0;
       }
     });
+
     // setState(() {});
     // setState(() {
     //   notificationsEnabled = PreferenceUtils.getBool("key-PushNotification")!;
     // });
     _checkLanguageDefauls();
-    super.initState();
+    connectivitySubscription = connectivity.onConnectivityChanged.listen(_updateConnectionStatus);
     // TODO: implement initState
     super.initState();
     cubit = context.read<TicketsCubit>();
@@ -78,6 +83,10 @@ class _SettingScreenState extends State<SettingScreen> {
     _initPackageInfo();
     checkStatus();
     print('HOME SCREEN STATE:  ${MifoneService.instance.getStateRegistered()}');
+  }
+
+  Future<void> _updateConnectionStatus(ConnectivityResult result) async {
+    // setStateinitsate(() {});
   }
 
   // bool notificationsEnabled = true;
@@ -205,7 +214,33 @@ class _SettingScreenState extends State<SettingScreen> {
             elevation: 0,
             centerTitle: true,
             title: Text(translation(context).settings, style: const TextStyle(color: kWhiteColor, fontWeight: FontWeight.w500))),
-        body: _buildBody(context));
+        body: StreamBuilder(
+            stream: Connectivity().onConnectivityChanged,
+            builder: (context, snapshot) {
+              if (snapshot.hasData) {
+                ConnectivityResult? result = snapshot.data;
+                if (result == ConnectivityResult.mobile || result == ConnectivityResult.wifi) {
+                  return _buildBody(context);
+                } else {
+                  return disConnect();
+                }
+              } else {
+                return _buildBody(context);
+              }
+              // return MyApp.checkConnect == 'NO internet' ? disConnect() : ;
+            }));
+  }
+
+  Widget disConnect() {
+    return const Center(
+        child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.wifi_off, size: 50.0),
+        Text('Internet connection lost!'),
+        Text('Check your connection and try again!'),
+      ],
+    ));
   }
 
   Widget inforWidget({required String value1, required dynamic widget}) {

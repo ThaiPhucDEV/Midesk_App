@@ -116,21 +116,21 @@ class SocketChat {
   onReStoreTicket(Function(Map<String, dynamic>) onData) {
     _socket.on("RESTORE_TICKET", (data) {
       onData(data);
-      print('RESTORE_TICKET ' + data.toString());
+      print('RESTORE_TICKET $data');
     });
   }
 
   onFollowTicket(Function(Map<String, dynamic>) onData) {
     _socket.on("FOLLOW_TICKET", (data) {
       onData(data);
-      print('FOLLOW_TICKET ' + data.toString());
+      print('FOLLOW_TICKET $data');
     });
   }
 
   void insertTicket(Function(Map<String, dynamic> data) onData) {
     _socket.on("NEW_INSERT_TICKET", (data) {
       onData(data);
-      print('NEW_INSERT_TICKET' + data.toString());
+      print('NEW_INSERT_TICKET$data');
     });
   }
 
@@ -173,7 +173,7 @@ class SocketChat {
   removeTicket(Function(Map<String, dynamic> data) onData) {
     _socket.on("REMOVE_TICKET", (data) {
       onData(data);
-      print('REMOVE_TICKET listen' + data.toString());
+      print('REMOVE_TICKET listen $data');
     });
   }
 
@@ -302,7 +302,6 @@ class SocketChat {
         Uint8List imageBytes = await imageFile.readAsBytes();
         String base64String = base64.encode(imageBytes);
         String domain = filePath.path.split('.').last;
-
         img = "data:image/$domain;base64,$base64String";
         log("base64 $img");
         paramsImageZalo.add({'type': 'image', 'urlImage': img});

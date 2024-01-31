@@ -30,6 +30,7 @@ class ItemTicket extends StatefulWidget {
       required this.isDeleted,
       required this.title,
       required this.id,
+      required this.stringCategory,
       required this.hasView,
       required this.fullnameAssign,
       required this.ticketId,
@@ -41,6 +42,7 @@ class ItemTicket extends StatefulWidget {
       this.isSelectedData = false})
       : super(key: key);
   String ticket;
+  String stringCategory;
   List<String> types;
   String fullnameContact, title, content, contentSystem, type;
   String status, channel, fullnameAssign;
@@ -143,7 +145,7 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
     return c;
   }
 
-  String mockDataCate = 'Khiếu nại/Thái độ phục vụ/Yêu cầu dịch vụ/Khiếu nại/Thái độ phục vụ/Yêu cầu dịch vụ';
+  // String mockDataCate = 'Khiếu nại/Thái độ phục vụ/Yêu cầu dịch vụ/Khiếu nại/Thái độ phục vụ/Yêu cầu dịch vụ';cate
 
   _buildBody(BuildContext context) {
     return BlocBuilder<TicketsCubit, TicketsState>(builder: (context, state) {
@@ -373,12 +375,14 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
   }
 
   Widget itemCategory() {
-    return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(5.0), border: Border.all(width: 0.3)),
-        child: ConstrainedBox(
-            constraints: BoxConstraints.loose(Size(110.0, 10.0)),
-            child: Text(mockDataCate, style: const TextStyle(fontSize: 8.0), overflow: TextOverflow.ellipsis)));
+    return widget.stringCategory == ""
+        ? const SizedBox()
+        : Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(5.0), border: Border.all(width: 0.3)),
+            child: ConstrainedBox(
+                constraints: BoxConstraints.loose(Size(110.0, 10.0)),
+                child: Text(widget.stringCategory, style: const TextStyle(fontSize: 8.0), overflow: TextOverflow.ellipsis)));
   }
 
   Widget colorPriotiry() {

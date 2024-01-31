@@ -16,6 +16,8 @@ import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/action/actionStatus.dart';
 import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
 import 'package:midesk/model/home/ticket/ticket/newcontact.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/Ticket_screen.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_details_ticket.dart';
 import 'package:midesk/utils/funtion_common.dart';
 import 'package:path/path.dart' as p;
 import 'package:flutter/material.dart';
@@ -36,6 +38,8 @@ import '../../../../../model/home/ticket/ticket/category.dart';
 import '../../../../../model/user/user_locator.dart';
 import '../../../../../service/service_location.dart';
 import '../../../../../utils/app_string.dart';
+import '../../../../navigation/Argument/agrument.dart';
+import '../../../../navigation/router.dart';
 
 enum NewScreen { newticket, ticketprofile }
 
@@ -260,7 +264,17 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         }
 
         if (state.state == StateStatus.submitted) {
-          Navigator.of(context).pop();
+          // Navigator.of(context).pop();
+          Navigator.pushReplacement(
+              context, MaterialPageRoute(builder: (BuildContext context) => DetailTicketScreen(id: state.idTicket, types: []))
+              // RoutePaths.screen_ticketDetail,
+              // arguments: ArgDetailTicket(
+              //   // index: index,
+              //   id: state.idTicket,
+              //   // isDeleted: item.isDeleted,
+              //   // types: item.types
+              // ),
+              );
         }
       }, builder: (context, state) {
         if (state.state == StateStatus.loadingImage) {
@@ -444,11 +458,11 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                           TextSpan(
                                             text: translation(context).assignee,
                                           ),
-                                          // TextSpan(
-                                          //     text: " *",
-                                          //     style: TextStyle(
-                                          //       color: kRedColor,
-                                          //     ))
+                                          const TextSpan(
+                                              text: "*",
+                                              style: TextStyle(
+                                                color: kRedColor,
+                                              ))
                                         ])),
                                       )
                                     : Column(
@@ -854,66 +868,69 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                     child: Text(translation(context).newTicket,
                         style: TextStyle(fontSize: textMedium, fontWeight: FontWeight.bold)))),
             Expanded(
-              child: GestureDetector(
-                child: Container(
-                  //  padding: const EdgeInsets.only(right: 20.0),
-                  alignment: Alignment.centerRight,
-                  child: state.isSend
-                      ? SvgPicture.asset(
-                          AppString.sendIcon,
-                          height: 20.0,
-                          width: 20.0,
-                          color: kWhiteColor,
-                        )
-                      : SvgPicture.asset(
-                          'assets/icon/unsend_icon.svg',
-                          height: 20.0,
-                          color: kWhiteColor,
-                          width: 20.0,
-                        ),
-                ),
-                onTap: () async {
-                  if (edittingAnswer.text.isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(translation(context).alertDataInvalid)));
-                  } else {
-                    String content = '';
-                    if (state.isAnswerText == true) {
-                      content = edittingAnswer.text;
-                    } else {
-                      var dataa = await controller.getText();
-                      content = dataa;
-                    }
-                    NewContact newContact =
-                        NewContact(fullname: state.request, phone: state.phone, email: state.email, id: state.idRequester);
-                    if (_formKey2.currentState!.validate()) {
-                      if (state.checkKindSend == false) {
-                        cubit.createTicket(
-                            contact: newContact,
-                            content: content,
-                            idAssign: state.idAgent,
-                            idCategory: state.idCategory,
-                            idLabel: state.idLabel,
-                            idPriority: state.idPriority,
-                            idTag: state.idTag,
-                            title: edittingTitle.text);
+              child: Stack(
+                children: [
+                  IconButton(
+                    icon: Container(
+                      //  padding: const EdgeInsets.only(right: 20.0),
+                      alignment: Alignment.center,
+                      child: state.isSend
+                          ? SvgPicture.asset(AppString.sendIcon, height: 20.0, width: 20.0, color: kWhiteColor)
+                          : SvgPicture.asset('assets/icon/unsend_icon.svg', height: 20.0, color: kWhiteColor, width: 20.0),
+                    ),
+                    onPressed: () async {
+                      if (edittingAnswer.text.isEmpty) {
+                        ScaffoldMessenger.of(context)
+                            .showSnackBar(SnackBar(content: Text(translation(context).alertDataInvalid)));
+                      } else {
+                        String content = '';
+                        if (state.isAnswerText == true) {
+                          content = edittingAnswer.text;
+                        } else {
+                          var dataa = await controller.getText();
+                          content = dataa;
+                        }
+                        NewContact newContact =
+                            NewContact(fullname: state.request, phone: state.phone, email: state.email, id: state.idRequester);
+                        if (_formKey2.currentState!.validate()) {
+                          if (state.checkKindSend == false) {
+                            cubit.createTicket(
+                                contact: newContact,
+                                content: content,
+                                idAssign: state.idAgent,
+                                idCategory: state.idCategory,
+                                idLabel: state.idLabel,
+                                idPriority: state.idPriority,
+                                idTag: state.idTag,
+                                title: edittingTitle.text);
+                          }
+                        }
+                        if (_formKey2.currentState!.validate()) {
+                          if (state.checkKindSend == true) {
+                            cubit.createTicketTakeMe(
+                                idRequester: locator.get<UserLocator>().getId().toString(),
+                                private: state.private,
+                                content: content,
+                                idAssign: state.idAgent,
+                                idCategory: state.idCategory,
+                                idLabel: state.idLabel,
+                                idPriority: state.idPriority,
+                                idTag: state.idTag,
+                                title: edittingTitle.text);
+                          }
+                        }
                       }
-                    }
-                    if (_formKey2.currentState!.validate()) {
-                      if (state.checkKindSend == true) {
-                        cubit.createTicketTakeMe(
-                            idRequester: locator.get<UserLocator>().getId().toString(),
-                            private: state.private,
-                            content: content,
-                            idAssign: state.idAgent,
-                            idCategory: state.idCategory,
-                            idLabel: state.idLabel,
-                            idPriority: state.idPriority,
-                            idTag: state.idTag,
-                            title: edittingTitle.text);
-                      }
-                    }
-                  }
-                },
+                    },
+                  ),
+                  if (state.isSend == true)
+                    Positioned(
+                        top: 14.0,
+                        left: 22.0,
+                        child: Container(
+                            decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(10.0)),
+                            height: 8.0,
+                            width: 8.0))
+                ],
               ),
             )
           ],

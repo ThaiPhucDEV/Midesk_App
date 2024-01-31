@@ -1,7 +1,12 @@
+import 'dart:async';
+import 'dart:developer';
+
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -92,7 +97,6 @@ List<String> extractNumbers(String input) {
   for (RegExpMatch match in matches) {
     numbers.add(match.group(0)!);
   }
-
   return numbers;
 }
 
@@ -106,6 +110,7 @@ class MyApp extends StatefulWidget {
     state?.setLocale(newLocale);
   }
 
+  static String checkConnect = '';
   @override
   State<StatefulWidget> createState() => _MyAppState();
 }
@@ -138,10 +143,93 @@ class _MyAppState extends State<MyApp> {
     super.didChangeDependencies();
   }
 
+  ConnectivityResult _connectionStatus = ConnectivityResult.none;
+  final Connectivity _connectivity = Connectivity();
+  late StreamSubscription<ConnectivityResult> _connectivitySubscription;
   @override
   void initState() {
     _firebase.init();
+    initConnectivity();
     super.initState();
+    _connectivitySubscription = _connectivity.onConnectivityChanged.listen(_updateConnectionStatus);
+    _connectivitySubscription = Connectivity().onConnectivityChanged.listen((ConnectivityResult event) {
+      if (event == ConnectivityResult.wifi || event == ConnectivityResult.mobile) {
+        _showInternet(false);
+      } else {
+        _showInternet(true);
+      }
+    });
+  }
+
+  Future<void> _updateConnectionStatus(ConnectivityResult result) async {
+    setState(() {
+      if (result == ConnectivityResult.mobile || result == ConnectivityResult.wifi) {
+        MyApp.checkConnect = 'has internet';
+        print('1111');
+      } else {
+        print('11112222');
+        MyApp.checkConnect = "NO internet";
+      }
+    });
+  }
+
+  _showInternet(bool check) async {
+    await Future.delayed(const Duration(milliseconds: 50));
+    // ScaffoldMessenger.of(locator<NavigationService>().navigatorKey.currentContext!)
+    //     .showSnackBar(SnackBar(content: Text(check ? 'Internet connection lost!' : MyApp.checkConnect = "has internet")));
+    // showDialog(
+    //   context: locator<NavigationService>().navigatorKey.currentContext!,
+    //   builder: (context) => AlertDialog(
+    //     title: Text("Không có kết nối mạng"),
+    //     content: Text("Vui lòng kiểm tra kết nối mạng của bạn."),
+    //     actions: [
+    //       TextButton(
+    //         onPressed: () => Navigator.pop(context),
+    //         child: Text("OK"),
+    //       ),
+    //     ],
+    //   ),
+    // );
+  }
+
+  Future<void> initConnectivity() async {
+    late ConnectivityResult result;
+    try {
+      result = await _connectivity.checkConnectivity();
+    } on PlatformException catch (e) {
+      log('Couldn\'t check connectivity status', error: e);
+      return;
+    }
+    if (!mounted) {
+      return Future.value(null);
+    }
+  }
+
+  Future<bool> checkConnection() async {
+    final connectivityResult = await (Connectivity().checkConnectivity());
+    if (connectivityResult == ConnectivityResult.mobile) {
+      return true;
+      // I am connected to a mobile network.
+    } else if (connectivityResult == ConnectivityResult.wifi) {
+      return true;
+    } else {
+      return false;
+    }
+    // I am connected to a wifi network.
+    // } else if (connectivityResult == ConnectivityResult.ethernet) {
+    //   // I am connected to a ethernet network.
+    // } else if (connectivityResult == ConnectivityResult.vpn) {
+    //   // I am connected to a vpn network.
+    //   // Note for iOS and macOS:
+    //   // There is no separate network interface type for [vpn].
+    //   // It returns [other] on any device (also simulator)
+    // } else if (connectivityResult == ConnectivityResult.bluetooth) {
+    //   // I am connected to a bluetooth.
+    // } else if (connectivityResult == ConnectivityResult.other) {
+    //   // I am connected to a network which is not in the above mentioned networks.
+    // } else if (connectivityResult == ConnectivityResult.none) {
+    //   // I am not connected to any network.
+    // }
   }
 
   @override
@@ -181,7 +269,7 @@ class _MyAppState extends State<MyApp> {
               debugShowCheckedModeBanner: false,
               navigatorKey: locator<NavigationService>().navigatorKey,
               theme: ThemeData(
-                textTheme: TextTheme(
+                textTheme: const TextTheme(
                   displayMedium: TextStyle(color: Colors.red),
                   bodyLarge: TextStyle(color: Colors.black),
                 ),

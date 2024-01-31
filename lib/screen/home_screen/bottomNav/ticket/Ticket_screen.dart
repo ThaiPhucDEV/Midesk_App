@@ -75,13 +75,12 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     var data = locator.get<UserLocator>().getUser();
     var id = data.data_user.agent_id;
     authPermission.init(locator.get<UserLocator>().getUserMap());
-
-    _cubit.initSocket();
     authorize.init(locator.get<UserLocator>().getUserMap());
+    _cubit.initSocket();
     print("${locator.get<UserLocator>().getUser()}");
     _cubit.initData(id);
-    _cubit.hideTime(false);
     _cubit.addItemMergesAndClear(isClearMerges: true);
+
     titleTicketPrefe = PreferenceUtils.getString('titleTicketPin') ?? "";
     ticketIdPrefe = PreferenceUtils.getString('ticketId') ?? "";
     deleteTicketPrefe = PreferenceUtils.getInt('deleteTicket') ?? -1;
@@ -815,6 +814,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                 color: kF4F4F4,
                                                 padding: const EdgeInsets.only(top: 0),
                                                 child: ItemTicket(
+                                                  stringCategory: item.stringCategory,
                                                   isDeleted: item.isDeleted,
                                                   indexx: index,
                                                   ticket: item.title,
@@ -949,9 +949,6 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                     RoundedRectangleBorder(borderRadius: BorderRadius.circular(6.0), side: const BorderSide(color: k9E9E9E)))),
             child: Text(translation(context).mergeTicket),
             onPressed: () {
-              // _cubit.onActionMerge().then((value) {
-              //
-              // });
               if (state.ticketMerges.length >= 2) {
                 Navigator.of(context).pop();
                 showDialog(

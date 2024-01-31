@@ -54,3 +54,20 @@ class ArgDetailTicket {
 
   ArgDetailTicket({this.id = 0, this.index = -1, this.isDeleted = 0, this.types = const []});
 }
+
+class ArgChatDetail {
+  ChatMessage chats;
+  String avatar;
+  String idKey;
+  int countNewChat;
+  int flag;
+  List<ChatMessage> newChats;
+
+  ArgChatDetail(
+      {required this.chats,
+      required this.idKey,
+      required this.avatar,
+      required this.flag,
+      this.countNewChat = -1,
+      this.newChats = const []});
+}

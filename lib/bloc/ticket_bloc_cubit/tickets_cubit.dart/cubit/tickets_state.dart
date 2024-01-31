@@ -5,6 +5,7 @@ enum StateStatus {
   loading,
   success,
   failure,
+  timeOutRequest,
   failureToken,
   searchLoading,
   searchSuccess,

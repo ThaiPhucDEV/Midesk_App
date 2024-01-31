@@ -333,12 +333,12 @@ class ChatPageChild extends State<ChatPage> {
 
   Column sendingWidget(ChatsPageState state, String timeCreate, BuildContext context) {
     return Column(mainAxisSize: MainAxisSize.min, children: [
-      // MessageView(
-      //     chat: BaseMessenger()
-      //         .copyWith(message: state.content, reply: 1, name: locator.get<UserLocator>().getUser().data_user.fullname),
-      //     datetime: timeCreate,
-      //     idKey: widget.idKey,
-      //     id: state.chatContact.id),
+      MessageView(
+          chat: BaseMessenger()
+              .copyWith(message: state.content, reply: 1, name: locator.get<UserLocator>().getUser().data_user.fullname),
+          datetime: timeCreate,
+          idKey: widget.idKey,
+          id: state.chatContact.id),
       Padding(
           padding: const EdgeInsets.only(bottom: 5.0, right: 20.0),
           child: Container(
@@ -348,11 +348,13 @@ class ChatPageChild extends State<ChatPage> {
                 Container(
                     decoration: const BoxDecoration(color: kC3C3C3, borderRadius: BorderRadius.all(Radius.circular(12.0))),
                     child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 6.0),
+                        padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 4.0),
                         // child: Text('Sending', style: const TextStyle(fontSize: 9.0)),
                         child: AnimatedTextKit(animatedTexts: [
-                          TyperAnimatedText(translation(context).sending,
-                              textStyle: const TextStyle(fontSize: 9.0), speed: Duration(milliseconds: 150))
+                          TyperAnimatedText(
+                            translation(context).sending,
+                            textStyle: const TextStyle(fontSize: 9.0),
+                          )
                         ])))
               ])))
     ]);
