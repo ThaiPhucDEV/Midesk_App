@@ -125,7 +125,7 @@ class TicketRepository {
       List<XFile>? file,
       required String idTag,
       required String idLabel}) async {
-    await api
+    return await api
         .createTicketAPI(
             title: title,
             contact: contact,
@@ -174,7 +174,7 @@ class TicketRepository {
       List<XFile>? file,
       required String idTag,
       required String idLabel}) async {
-    await api
+    return await api
         .createTicketTakeMeAPI(
             title: title,
             idRequester: idRequester,
@@ -374,6 +374,8 @@ class TicketRepository {
       return Future.error(AppString.textInternetFail);
     } on UnauthorisedException catch (e) {
       return Future.error(e);
+    } catch (e) {
+      print('DATA FETCH TICKET $e');
     }
   }
 
@@ -431,7 +433,7 @@ class TicketRepository {
       required String content,
       required int priority,
       required String status,
-      int? category,
+      required int category,
       ClassifyComment? classifys,
       required List<XFile> files,
       required int idRequester,
@@ -444,7 +446,7 @@ class TicketRepository {
         data.add(file);
       }
       var rs = await api.updateTicketAPI(
-          category: category!,
+          category: category,
           files: data,
           classifys: classifys ?? ClassifyComment.public,
           content: content,
@@ -744,8 +746,6 @@ class TicketRepository {
     } on SyntaxRequestException {
       return Future.error('Phone number can\'t contain characters! ');
     } on ErrorServer {
-      return Future.error('You can not merge the child type ticket');
-    } on ErrorServer2 {
       return Future.error('You can not merge the child type ticket');
     }
   }
