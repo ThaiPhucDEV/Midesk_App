@@ -325,6 +325,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   }
 
   Widget buildCountAction(String nameCount, String? pathSvg, int count, int index, bool isSelected) {
+    Size size = MediaQuery.of(context).size;
     return GestureDetector(
         onTap: () {
           TicketsFilter filters;
@@ -366,7 +367,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
         },
         child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
           Container(
-              width: Platform.isIOS ? 60 : 70,
+              width: size.width * 0.17,
               height: 38,
               padding: const EdgeInsets.symmetric(horizontal: 4),
               decoration: BoxDecoration(

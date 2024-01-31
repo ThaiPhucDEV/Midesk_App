@@ -3,14 +3,15 @@ import 'dart:core';
 import 'dart:developer';
 import 'dart:io';
 import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:midesk/constants.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/utils/preference_utils.dart';
+import 'package:mime/mime.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 
 import '../../model/user/user_locator.dart';
@@ -38,12 +39,20 @@ class SocketChat {
     PreferenceUtils.setString('socketChat', userName ?? "");
   }
 
+  bool _isImage(String path) {
+    final mimeType = lookupMimeType(path);
+
+    return mimeType!.startsWith('image/');
+  }
+
   String? get userId => _socket.id;
 
   String getKeyProduct() {
     String keyUAT = 'mides_uat'; //dev : "" //mides_uat
-    String keyPortal = 'midesk_portal'; //product : https://socket-2021.midesk.vn //midesk_portal
-    String keyOmni = 'midesk_omni'; //omni https://omni-event.midesk.vn //midesk_omni
+    String keyPortal =
+        'midesk_portal'; //product : https://socket-2021.midesk.vn //midesk_portal
+    String keyOmni =
+        'midesk_omni'; //omni https://omni-event.midesk.vn //midesk_omni
     String socketChat = PreferenceUtils.getString('socketChat') ?? '';
     if (socketChat == '') {
       return keyUAT;
@@ -134,7 +143,10 @@ class SocketChat {
     });
   }
 
-  void sendRemoveTicket({required String createby, required String groupid, required int ticketid}) {
+  void sendRemoveTicket(
+      {required String createby,
+      required String groupid,
+      required int ticketid}) {
     try {
       String keyProduct = getKeyProduct();
       var formData = {
@@ -206,6 +218,7 @@ class SocketChat {
   Future listenMessages(Function(List<ChatMessage>) onData) async {
     _socket.on('NEW_MESSAGE', (value) {
       var json = value as List;
+      print("ON NEW MESSAGE ========================== $value");
       if (json.isEmpty) {
         onData([]);
       } else {
@@ -215,7 +228,8 @@ class SocketChat {
             messages.last.name = i.name;
           }
         }
-        print('data from listenMessages socket New_message ' + messages.last.toString());
+        print('data from listenMessages socket New_message ' +
+            messages.last.toString());
         onData(messages);
       }
     });
@@ -263,7 +277,8 @@ class SocketChat {
     });
   }
 
-  void sendInsertTicket({required String idAssigne, createby, groupid, requester, room}) {
+  void sendInsertTicket(
+      {required String idAssigne, createby, groupid, requester, room}) {
     try {
       String keyProduct = getKeyProduct();
       var formData = {
@@ -283,20 +298,24 @@ class SocketChat {
 
   String toHex(Uint8List s) {
     String res = "";
-    for (int i = 0; i < s.length; i++) res += s[i].toRadixString(16).padLeft(2, '0') + " ";
+    for (int i = 0; i < s.length; i++)
+      res += s[i].toRadixString(16).padLeft(2, '0') + " ";
     return res;
   }
 
-  Future sendMessage(ChatMessage chats, String? message, List<File> files) async {
+  Future sendMessage(
+      ChatMessage chats, String? message, List<File> files) async {
     try {
       // _socket.connect();
-      String? fullName = locator.get<UserLocator>().getUser().data_user.fullname;
+      String? fullName =
+          locator.get<UserLocator>().getUser().data_user.fullname;
       int userId = locator.get<UserLocator>().getUser().data_user.agent_id;
       List data = [];
       String img = '';
       List<Map<String, dynamic>> paramsImageZalo = [];
       for (var filePath in files) {
-        var file = await MultipartFile.fromFile(filePath.path, filename: filePath.path.split('/').last);
+        var file = await MultipartFile.fromFile(filePath.path,
+            filename: filePath.path.split('/').last);
         data.add(file);
         File imageFile = File(filePath.path);
         Uint8List imageBytes = await imageFile.readAsBytes();
@@ -305,7 +324,11 @@ class SocketChat {
 
         img = "data:image/$domain;base64,$base64String";
         log("base64 $img");
-        paramsImageZalo.add({'type': 'image', 'urlImage': img});
+        print("==== IS IMG ===== ${_isImage(filePath.path)}");
+        paramsImageZalo.add({
+          'type': _isImage(filePath.path) ? 'image' : 'file',
+          'urlImage': img
+        });
       }
       String keyProduct = getKeyProduct();
       // Tạo một buffer từ base64
@@ -347,8 +370,10 @@ class SocketChat {
         MapEntry("file[]", await MultipartFile.fromFile(file)),
       ]);
     }
-    final res = await locator<DioHttpProvider>().dioPostRequestUploadServer('upload', body: formData);
-    print('===================================== **** OBJECT **** =====================================');
+    final res = await locator<DioHttpProvider>()
+        .dioPostRequestUploadServer('upload', body: formData);
+    print(
+        '===================================== **** OBJECT **** =====================================');
     print(res['data']);
     return res['data'] ?? [];
   }
@@ -391,7 +416,8 @@ class SocketChat {
         (data) => {
               print(data),
             });
-    _socket.on('VIEWING_TICKET', (data) => print('00000000000' + data.toString()));
+    _socket.on(
+        'VIEWING_TICKET', (data) => print('00000000000' + data.toString()));
 
     // ====== đây là các tin nhấn đang có
     // _socket.on(
