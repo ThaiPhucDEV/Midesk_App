@@ -333,50 +333,65 @@ class ChatPageChild extends State<ChatPage> {
 
   sendingWidget(ChatsPageState state, String timeCreate, BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 0.0, right: 10.0),
-      child: Column(
-        children: [
-          Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
-            MessageView(
-                chat: BaseMessenger()
-                    .copyWith(message: state.content, reply: 1, name: locator.get<UserLocator>().getUser().data_user.fullname),
-                datetime: timeCreate,
-                idKey: widget.idKey,
-                id: state.chatContact.id),
-            if (ChatPageCubit.imagesSending.isNotEmpty && state.isSended == true)
-              Container(
-                height: 100,
-                width: 100,
-
-                ///data/user/0/mitek.midesk.omi.build/cache/scaled_1000006511.jpg
-                decoration: BoxDecoration(
-                    borderRadius: const BorderRadius.all(Radius.circular(15.0)),
-                    image: DecorationImage(
-                        fit: BoxFit.cover,
-                        image: FileImage(
-                          File(ChatPageCubit.imagesSending.first.path),
-                        ))),
+      padding: const EdgeInsets.only(right: 10.0),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
+        MessageView(
+            chat: BaseMessenger()
+                .copyWith(message: state.content, reply: 1, name: locator.get<UserLocator>().getUser().data_user.fullname),
+            datetime: timeCreate,
+            idKey: widget.idKey,
+            id: state.chatContact.id),
+        if (ChatPageCubit.imagesSending.isNotEmpty && state.isSended == true)
+          Container(
+            alignment: Alignment.centerRight,
+            width: 350,
+            height: 100,
+            child: GridView.builder(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 1,
               ),
-            SizedBox(height: 8),
-            Container(
-                alignment: Alignment.centerRight,
-                child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                  const SizedBox(),
+              scrollDirection: Axis.horizontal,
+              shrinkWrap: true,
+              itemCount: ChatPageCubit.imagesSending.length,
+              itemBuilder: (context, index) => Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  // for (var item in ChatPageCubit.imagesSending)
                   Container(
-                      decoration: const BoxDecoration(color: kC3C3C3, borderRadius: BorderRadius.all(Radius.circular(12.0))),
-                      child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 4.0),
-                          // child: Text('Sending', style: const TextStyle(fontSize: 9.0)),
-                          child: AnimatedTextKit(animatedTexts: [
-                            TyperAnimatedText(
-                              translation(context).sending,
-                              textStyle: const TextStyle(fontSize: 9.0),
-                            )
-                          ])))
-                ]))
-          ]),
-        ],
-      ),
+                    height: 100,
+                    width: 100,
+
+                    ///data/user/0/mitek.midesk.omi.build/cache/scaled_1000006511.jpg
+                    decoration: BoxDecoration(
+                        borderRadius: const BorderRadius.all(Radius.circular(15.0)),
+                        image: DecorationImage(
+                            fit: BoxFit.cover,
+                            image: FileImage(
+                              File(ChatPageCubit.imagesSending[index].path),
+                            ))),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        SizedBox(height: 8),
+        Container(
+            alignment: Alignment.centerRight,
+            child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              const SizedBox(),
+              Container(
+                  decoration: const BoxDecoration(color: kC3C3C3, borderRadius: BorderRadius.all(Radius.circular(12.0))),
+                  child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 4.0),
+                      // child: Text('Sending', style: const TextStyle(fontSize: 9.0)),
+                      child: AnimatedTextKit(animatedTexts: [
+                        TyperAnimatedText(
+                          translation(context).sending,
+                          textStyle: const TextStyle(fontSize: 9.0),
+                        )
+                      ])))
+            ]))
+      ]),
     );
   }
 

@@ -63,50 +63,55 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                       fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w400))
             ]),
           Expanded(
-              child: ListView.builder(
-                  itemCount: menuItems.length,
-                  itemBuilder: (BuildContext context, int index) {
-                    var item = menuItems[index];
-                    bool next_arrow = menuItems[index].children.isNotEmpty ? false : true;
-                    return GestureDetector(
-                        onTap: () {
-                          var item = menuItems[index];
-                          if (item.children.isNotEmpty) {
-                            bloc is TicketNewCubit || bloc is CloseChatCubit
-                                ? bloc.onTapCategoryCubit(item.name, item.id.toString())
-                                : bloc.selectCategory(item.name);
+              child: menuItems.isNotEmpty
+                  ? ListView.builder(
+                      itemCount: menuItems.length,
+                      itemBuilder: (BuildContext context, int index) {
+                        var item = menuItems[index];
+                        bool next_arrow = menuItems[index].children.isNotEmpty ? false : true;
+                        return GestureDetector(
+                            onTap: () {
+                              var item = menuItems[index];
+                              if (item.children.isNotEmpty) {
+                                bloc is TicketNewCubit || bloc is CloseChatCubit
+                                    ? bloc.onTapCategoryCubit(item.name, item.id.toString())
+                                    : bloc.selectCategory(item.name);
 
-                            updateMenu(item.children);
-                          } else {
-                            if (widget.state is TicketNewState || widget.state is CloseChatState) {
-                              listCategorySelected.add(item.name);
-                              bloc.onTapCategoryCubit(item.name, item.id.toString());
-                              bloc
-                                  .changeCategory(data: item.name, idcate: item.id.toString())
-                                  .whenComplete(() => Navigator.of(context).pop());
-                              bloc.onTapCategoryCubit(item.name, item.id.toString());
-                            } else {
-                              bloc.isSend(valueNew: true);
-                              bloc.changeIdCategory(item.id);
-                              bloc.selectCategory(item.name);
+                                updateMenu(item.children);
+                              } else {
+                                if (widget.state is TicketNewState || widget.state is CloseChatState) {
+                                  listCategorySelected.add(item.name);
+                                  bloc.onTapCategoryCubit(item.name, item.id.toString());
+                                  bloc
+                                      .changeCategory(data: item.name, idcate: item.id.toString())
+                                      .whenComplete(() => Navigator.of(context).pop());
+                                  bloc.onTapCategoryCubit(item.name, item.id.toString());
+                                } else {
+                                  bloc.isSend(valueNew: true);
+                                  bloc.changeIdCategory(item.id);
+                                  bloc.selectCategory(item.name);
 
-                              Navigator.of(context).pop();
-                            }
-                          }
-                        },
-                        child: Container(
-                            margin: const EdgeInsets.symmetric(vertical: 4.0),
-                            color: Colors.white,
-                            child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                                child: Text(item.name),
-                              ),
-                              IconButton(
-                                  onPressed: () {},
-                                  icon: next_arrow ? const SizedBox() : const Icon(Icons.arrow_right, size: 25.0))
-                            ])));
-                  }))
+                                  Navigator.of(context).pop();
+                                }
+                              }
+                            },
+                            child: Container(
+                                margin: const EdgeInsets.symmetric(vertical: 4.0),
+                                color: Colors.white,
+                                child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                                    child: Text(item.name),
+                                  ),
+                                  IconButton(
+                                      onPressed: () {},
+                                      icon: next_arrow ? const SizedBox() : const Icon(Icons.arrow_right, size: 25.0))
+                                ])));
+                      })
+                  : Center(
+                      child: Text(translation(context).emptyData,
+                          style: TextStyleCustom.dynamicLightTextStyle(
+                              fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300))))
         ]));
   }
 
