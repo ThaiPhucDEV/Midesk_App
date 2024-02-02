@@ -120,8 +120,11 @@ class TicketAPI {
       bool isLoadMore = false,
       int limit = 10,
       int? datecreate,
+        String? valueChannel,
+        String? ticketId,
       String? priority,
       String? status,
+        bool isFilterAdvance = false,
       String? requesterId,
       String? departmentId,
       String? assigneeId,
@@ -136,29 +139,32 @@ class TicketAPI {
       'sub_field': 'field:detail,field:contact,field:creator,field:assign'
     };
 
-    bool isFilterAdvance = false;
     params['search'] = '';
     params['search_or'] = '';
     if (status != null) {
-      isFilterAdvance = true;
       params['search_or'] = 'status<like>${status.toLowerCase()},';
     }
     if (departmentId != null) {
-      isFilterAdvance = true;
       params['search'] += 'assign_team<=>$departmentId,';
     }
     if (requesterId != null) {
-      isFilterAdvance = true;
       params['search'] += 'requester<=>$requesterId,';
     }
     if (assigneeId != null) {
-      isFilterAdvance = true;
       params['search'] += 'assign_agent<=>$assigneeId,';
     } else {
       assigneeId = locator.get<UserLocator>().getUser().data_user.agent_id.toString();
     }
+
+    if(valueChannel!=null){
+      params['search'] += 'channel<=>$valueChannel,';
+    }
+
+    if(ticketId!=null){
+      params['search'] += 'ticket_id<=>$ticketId,';
+    }
+
     if (priority != null) {
-      isFilterAdvance = true;
       String idPri = "";
       switch (priority) {
         case "Urgent":
@@ -225,7 +231,7 @@ class TicketAPI {
           'search_or': 'status<like>pending,status<like>open,status<like>new'
         };
         url = 'v2/getall/ticket';
-        params.addAll(params2);
+        if (!isFilterAdvance) params.addAll(params2);
         break;
       case TicketsFilter.pending: //{{url}}api/v2/pending/ticket?page=2&limit=1
         params2 = {'order_by': 'id:desc', "search_or": (isLoadMore) ? valueSearchOrLoadMore : null};
@@ -288,6 +294,7 @@ class TicketAPI {
     print('[PARAM]: $params');
     try {
       params.addAll(subfield);
+      print("IS FILTER ADV: $isFilterAdvance");
       var res = await _apiDioHttpProvider.dioGetRequest((isFilterAdvance) ? ConstantBase.filterTicketAPI : url, params: params);
 
       print('result fetch ticket $res');

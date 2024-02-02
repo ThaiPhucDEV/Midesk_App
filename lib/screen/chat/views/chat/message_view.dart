@@ -175,17 +175,17 @@ class MessageView extends StatelessWidget {
       return Column(mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
           for (var item in chatMessage.image)
-            // DocsMessage(
-            //   fileName: "Tai-lieu-pm.file",
-            //   // fileName: item.split('/').last,
-            //   message: chatMessage,
-            //   isSender: _isSenderMe(chatMessage.reply),
-            // )
-            ImageMessage(
-              image: item,
-              name: chatMessage.name,
-              sender: isSendByUser,
+            DocsMessage(
+              // fileName: "Tai-lieu-pm.file",
+              fileName: item.split('/').last,
+              message: chatMessage,
+              isSender: _isSenderMe(chatMessage.reply),
             )
+            // ImageMessage(
+            //   image: item,
+            //   name: chatMessage.name,
+            //   sender: isSendByUser,
+            // )
           // fc.iconFile(item.split('.').last, item)
         ]),
         const SizedBox(height: 6.0),

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:math';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -18,11 +17,9 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/component/show_hidden
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_merge.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/preference_utils.dart';
-import '../../../../accessories/size/scale_size.dart';
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../components/text_customize.dart';
 import '../../../../libs/auths/authorize.dart';
@@ -1206,6 +1203,9 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   String? _valuepriority;
   String? _valueChannel;
 
+  TextEditingController controllerIdFilterAdvance = TextEditingController();
+  TextEditingController controllerIdFilterModule = TextEditingController();
+
   showDialogFilter() {
     showDialog(
         context: context,
@@ -1233,7 +1233,18 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                 child: Text(translation(context).filter,
                                     style: TextStyle(fontSize: textLarge, fontWeight: FontWeight.w500)),
                               ),
-                              _paddingdropdown(
+                              _paddingDropDown(widget: TextField(
+                                controller: controllerIdFilterAdvance,
+                                decoration: InputDecoration(
+                                  contentPadding: const EdgeInsets.symmetric(vertical: 4,horizontal: 12),
+                                  hintText: "Id ticket",
+                                  border: InputBorder.none,
+                                  hintStyle: TextStyle(
+                                      fontWeight: FontWeight.w500, color: Colors.grey, fontSize: textMini,
+                                  ),
+                                ),
+                              ),),
+                              _paddingDropDown(
                                   widget: StatefulBuilder(
                                       builder: (context, setState) => Row(children: [
                                             DropdownButtonHideUnderline(
@@ -1299,7 +1310,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                         margin: const EdgeInsets.only(right: 8),
                                                         child: const Icon(Icons.highlight_remove_outlined))))
                                           ]))),
-                              _paddingdropdown(
+                              _paddingDropDown(
                                 widget: StatefulBuilder(
                                   builder: (context, setState) => Row(
                                     children: [
@@ -1532,7 +1543,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                   ),
                                 ),
                               ),
-                              _paddingdropdown(
+                              _paddingDropDown(
                                 widget: StatefulBuilder(
                                   builder: (context, setState) => Row(
                                     children: [
@@ -1607,84 +1618,83 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                   ),
                                 ),
                               ),
-                              //SORT BY CHANNEL
-                              // _paddingdropdown(
-                              //   widget: StatefulBuilder(
-                              //     builder: (context, setState) => Row(
-                              //       children: [
-                              //         DropdownButtonHideUnderline(
-                              //           child: DropdownButton2(
-                              //             dropdownMaxHeight: 200.0,
-                              //             scrollbarAlwaysShow: true,
-                              //             iconSize: 0,
-                              //             hint: Text(
-                              //               translation(context).channel,
-                              //               style: TextStyle(color: Colors.grey, fontWeight: FontWeight.w500, fontSize: textMini),
-                              //             ),
-                              //             dropdownDecoration: BoxDecoration(
-                              //               borderRadius: BorderRadius.circular(5),
-                              //             ),
-                              //             isExpanded: false,
-                              //             value: _valueChannel,
-                              //             onChanged: (newValue) {
-                              //               setState(() {
-                              //                 _valueChannel = newValue.toString();
-                              //                 _cubit.priority = _valuepriority;
-                              //               });
-                              //             },
-                              //             items: channels.map<DropdownMenuItem<String>>((value) {
-                              //               return DropdownMenuItem(
-                              //                 value: value,
-                              //                 child: Container(
-                              //                     height: 32,
-                              //                     width: 200,
-                              //                     color: Colors.white,
-                              //                     margin: const EdgeInsets.only(bottom: 4),
-                              //                     padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-                              //                     child: Row(
-                              //                       mainAxisAlignment: MainAxisAlignment.start,
-                              //                       children: [
-                              //                         Text(
-                              //                           value,
-                              //                           style: const TextStyle(fontSize: 12),
-                              //                         ),
-                              //                         const Spacer(),
-                              //                         Container(
-                              //                           width: 15,
-                              //                           height: 15,
-                              //                           color: (value == "Facebook")
-                              //                               ? colorPriority[0]
-                              //                               : (value == "Zalo")
-                              //                                   ? colorPriority[1]
-                              //                                   : (value == "Web")
-                              //                                       ? colorPriority[2]
-                              //                                       : colorPriority[3],
-                              //                         )
-                              //                       ],
-                              //                     )),
-                              //               );
-                              //             }).toList(),
-                              //           ),
-                              //         ),
-                              //         const Spacer(),
-                              //         Visibility(
-                              //           visible: _valueChannel != null,
-                              //           child: GestureDetector(
-                              //             onTap: () {
-                              //               setState(() {
-                              //                 _valueChannel = null;
-                              //               });
-                              //             },
-                              //             child: Container(
-                              //               margin: const EdgeInsets.only(right: 8),
-                              //               child: const Icon(Icons.highlight_remove_outlined),
-                              //             ),
-                              //           ),
-                              //         )
-                              //       ],
-                              //     ),
-                              //   ),
-                              // ),
+                              _paddingDropDown(
+                                widget: StatefulBuilder(
+                                  builder: (context, setState) => Row(
+                                    children: [
+                                      DropdownButtonHideUnderline(
+                                        child: DropdownButton2(
+                                          dropdownMaxHeight: 200.0,
+                                          scrollbarAlwaysShow: true,
+                                          iconSize: 0,
+                                          hint: Text(
+                                            translation(context).channel,
+                                            style: TextStyle(color: Colors.grey, fontWeight: FontWeight.w500, fontSize: textMini),
+                                          ),
+                                          dropdownDecoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(5),
+                                          ),
+                                          isExpanded: false,
+                                          value: _valueChannel,
+                                          onChanged: (newValue) {
+                                            setState(() {
+                                              _valueChannel = newValue.toString();
+                                              _cubit.priority = _valuepriority;
+                                            });
+                                          },
+                                          items: channels.map<DropdownMenuItem<String>>((value) {
+                                            return DropdownMenuItem(
+                                              value: value,
+                                              child: Container(
+                                                  height: 32,
+                                                  width: 200,
+                                                  color: Colors.white,
+                                                  margin: const EdgeInsets.only(bottom: 4),
+                                                  padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                                                  child: Row(
+                                                    mainAxisAlignment: MainAxisAlignment.start,
+                                                    children: [
+                                                      Text(
+                                                        value,
+                                                        style: const TextStyle(fontSize: 12),
+                                                      ),
+                                                      const Spacer(),
+                                                      Container(
+                                                        width: 15,
+                                                        height: 15,
+                                                        color: (value == "Facebook")
+                                                            ? colorPriority[0]
+                                                            : (value == "Zalo")
+                                                                ? colorPriority[1]
+                                                                : (value == "Web")
+                                                                    ? colorPriority[2]
+                                                                    : colorPriority[3],
+                                                      )
+                                                    ],
+                                                  )),
+                                            );
+                                          }).toList(),
+                                        ),
+                                      ),
+                                      const Spacer(),
+                                      Visibility(
+                                        visible: _valueChannel != null,
+                                        child: GestureDetector(
+                                          onTap: () {
+                                            setState(() {
+                                              _valueChannel = null;
+                                            });
+                                          },
+                                          child: Container(
+                                            margin: const EdgeInsets.only(right: 8),
+                                            child: const Icon(Icons.highlight_remove_outlined),
+                                          ),
+                                        ),
+                                      )
+                                    ],
+                                  ),
+                                ),
+                              ),
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: [
@@ -1707,37 +1717,23 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                           colorbutton: Colors.grey.shade200)),
                                   ElevatedButton(
                                     onPressed: () {
-                                      if (_valueChannel != null) {
-                                        _cubit.changeTicketFilter(
-                                            refresh: false,
-                                            filters: TicketsCubit.valueFilterSelected,
-                                            time: _valueTime,
-                                            selectChannel: true,
-                                            userMap: locator.get<UserLocator>().getUser(),
-                                            status: _valuestatus,
-                                            id: locator.get<UserLocator>().getId(),
-                                            dataChannel: _valueChannel,
-                                            assigneeId: idAssigneeSelected,
-                                            departmentId: (_valueDepartmentSelected != null)
-                                                ? _valueDepartmentSelected['team_id'].toString()
-                                                : null,
-                                            priority: _valuepriority,
-                                            requesterId: idRequesterSelected);
-                                      } else {
-                                        _cubit.filter(
-                                          filter: TicketsCubit.valueFilterSelected,
+                                      String idFilterAdv = controllerIdFilterAdvance.text;
+                                      _cubit.changeTicketFilter(
+                                          refresh: false,
+                                          filters: TicketsCubit.valueFilterSelected,
                                           time: _valueTime,
-                                          priority: _valuepriority,
-                                          status: statusList.toList(),
-                                          requesterId: (idRequesterSelected != null) ? idRequesterSelected : null,
-                                          assignAgents:
-                                              (idAssigneeSelected != null) ? idAssigneeSelected.toString() : _valueassignee,
+                                          userMap: locator.get<UserLocator>().getUser(),
+                                          status: _valuestatus,
+                                          id: locator.get<UserLocator>().getId(),
+                                          dataChannel: _valueChannel?.toLowerCase(),
+                                          isFilterAdvance: true,
+                                          assigneeId: idAssigneeSelected,
+                                          idTicket: (idFilterAdv.isEmpty) ? null : idFilterAdv,
                                           departmentId: (_valueDepartmentSelected != null)
                                               ? _valueDepartmentSelected['team_id'].toString()
                                               : null,
-                                        );
-                                      }
-
+                                          priority: _valuepriority,
+                                          requesterId: idRequesterSelected);
                                       _cubit.hideTime(true);
                                       Navigator.pop(context);
                                     },
@@ -1768,10 +1764,6 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
             ),
           );
         });
-  }
-
-  printInf() {
-    print('setSsssstate:::');
   }
 
   List<Color> colorPriority = [kUrgentPriority, kHighPriority, kNormalPriority, kLowPriority];
@@ -2109,14 +2101,15 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     );
   }
 
-  _paddingdropdown({required widget}) {
+  Widget _paddingDropDown({required widget}) {
     return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
-        child: Container(
-            height: 50,
-            decoration: BoxDecoration(
-                color: Colors.white, border: Border.all(width: 1, color: Colors.white), borderRadius: BorderRadius.circular(5)),
-            child: widget));
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
+      child: Container(
+          height: 50,
+          decoration: BoxDecoration(
+              color: Colors.white, border: Border.all(width: 1, color: Colors.white), borderRadius: BorderRadius.circular(5)),
+          child: widget,),
+    );
   }
 
   String? ticketbegin;
