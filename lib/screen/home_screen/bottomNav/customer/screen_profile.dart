@@ -589,11 +589,13 @@ class _ScreenProfileState extends State<ScreenProfile> {
 
   _buildItemPhone(BuildContext context, {required String number, required ContactsState state, required int index}) {
     String showPhone = '';
+    int? lengthPhone;
     if (number.length <= 8) {
       showPhone = number;
     } else {
-      String newPhone = number.substring(3, 7);
-      showPhone = number.replaceAll(newPhone, '****');
+      lengthPhone = showPhone.length;
+      // String newPhone = number.substring(3, 7);
+      showPhone = number.replaceRange(3, 7, '*' * 6);
     }
 
     return Row(
