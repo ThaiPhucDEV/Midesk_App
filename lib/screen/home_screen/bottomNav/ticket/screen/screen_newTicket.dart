@@ -240,8 +240,11 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
           ScaffoldMessenger.of(context)
               .showSnackBar(SnackBar(backgroundColor: kThemeApp, content: Text(translation(context).createRequesterSuccess)));
         } else if (state.state == StateStatus.createRequesterFailed) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(backgroundColor: kThemeApp, content: Text(translation(context).createRequesterFailed)));
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              backgroundColor: kRedColor,
+              content: state.message == "exists"
+                  ? Text(translation(context).existsData)
+                  : Text(translation(context).createRequesterFailed)));
         }
         if (state.state == StateStatus.failure) {
           showDialog(
@@ -2097,8 +2100,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                   padding: const EdgeInsets.only(right: 14.0),
                   alignment: Alignment.centerRight,
                   child: Stack(children: [
-                    InkWell(
-                        onTap: () async {
+                    IconButton(
+                        onPressed: () async {
                           if (edittingAnswer.text.isEmpty) {
                             ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                               content: Text(translation(context).alertDataInvalid),
@@ -2143,11 +2146,12 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                             }
                           }
                         },
-                        child: SvgPicture.asset(AppString.sendIcon,
+                        icon: SvgPicture.asset(AppString.sendIcon,
                             height: 22.0, width: 22.0, color: (state.isSend == true) ? Colors.blue : kGreyTextColor)),
                     if (state.isSend == true)
                       Positioned(
-                          left: 9.0,
+                          left: 22.0,
+                          top: 13.0,
                           child: Container(
                               decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(10.0)),
                               height: 8.0,

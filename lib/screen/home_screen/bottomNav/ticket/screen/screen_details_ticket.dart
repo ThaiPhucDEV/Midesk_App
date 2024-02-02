@@ -2339,7 +2339,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   buildBottom() {
     return BlocBuilder<TicketDetailCubit, TicketDetailState>(builder: (context, state) {
       return Container(
-          height: expandText && state.images.isNotEmpty ? 420 : null,
+          height: expandText && state.images.isNotEmpty ? 380 : null,
           color: kF4F4F4,
           child: SingleChildScrollView(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -2451,6 +2451,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                               }
                                             : null,
                                         onChanged: (text) {
+                                          print('CHANGEE $text');
                                           if (text.isEmpty) {
                                             _cubit.isSend(valueNew: false);
                                             _cubit.changeUpdate(isComment: false);
@@ -2460,8 +2461,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                           }
                                         },
                                         controller: txtWriteReplyController,
-                                        minLines: expandText ? 15 : 1,
-                                        maxLines: expandText ? 15 : 4,
+                                        minLines: expandText ? 8 : 1,
+                                        maxLines: expandText ? 8 : 4,
                                         decoration: InputDecoration(
                                           contentPadding: const EdgeInsets.symmetric(horizontal: 10),
                                           focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.grey[350]!)),
@@ -2870,6 +2871,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     _cubit.changeVisible(payload: true);
     setState(() {
       isSelected = null;
+      expandText = false;
     });
   }
 

@@ -107,73 +107,62 @@ class _InputMessage extends State<ChatTextInput> {
     return BlocBuilder<ChatPageCubit, ChatsPageState>(builder: (context, state) {
       // if (state.status == Status.success) {
       return Stack(children: [
-        WillPopScope(
-            onWillPop: () {
-              if (showEmoji) {
-                setState(() {
-                  showEmoji = false;
-                });
-              } else {
-                Navigator.pop(context);
-              }
-              return Future.value(false);
-            },
-            child: Column(children: [
-              // state.imageList.isEmpty
-              //     ? const Text('ss')
-              //     : const Padding(padding: EdgeInsets.only(left: 5.0, bottom: 3.0), child: SizedBox()),
-              state.imageList.isEmpty
-                  ? const SizedBox()
-                  : Container(
-                      padding: const EdgeInsets.all(8.0),
-                      color: Colors.white,
-                      child: SizedBox(
-                          height: 120.0,
-                          child: GridView.builder(
-                              scrollDirection: Axis.horizontal,
-                              itemCount: state.imageList.length,
-                              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 1,
-                              ),
-                              itemBuilder: (BuildContext contexts, int index) {
-                                //OpenFile.open("/sdcard/example.txt");
-                                var item = state.imageList[index].path;
-                                return HeroMode(
-                                    enabled: false,
-                                    child: Hero(
-                                        tag: 'photo',
-                                        child: InkWell(
-                                            onTap: () {
-                                              if (item.split('/').last.contains('png') || item.split('/').last.contains('jpg')) {
-                                                Navigator.push(context, CupertinoPageRoute(builder: (context) {
-                                                  return Scaffold(
-                                                      backgroundColor: Colors.black,
-                                                      appBar: AppBar(
-                                                        title: Text(item.split('/').last),
-                                                      ),
-                                                      body: SafeArea(
-                                                          child: SingleChildScrollView(
-                                                              child: HeroMode(
-                                                                  enabled: false,
-                                                                  child: Hero(
-                                                                      tag: 'photo',
-                                                                      child: Column(children: [
-                                                                        Image.file(File(item), fit: BoxFit.contain)
-                                                                      ]))))));
-                                                }));
-                                              } else {
-                                                OpenFile.open(item);
-                                              }
-                                            },
-                                            child: Stack(children: [
-                                              Container(
-                                                  alignment: Alignment.center,
-                                                  padding: const EdgeInsets.only(right: 5.0),
-                                                  child: Column(children: [
-                                                    Expanded(
-                                                      flex: 5,
-                                                      child: item.split('/').last.contains('png') ||
-                                                              item.split('/').last.contains('jpg')
+        Column(children: [
+          // state.imageList.isEmpty
+          //     ? const Text('ss')
+          //     : const Padding(padding: EdgeInsets.only(left: 5.0, bottom: 3.0), child: SizedBox()),
+          state.imageList.isEmpty
+              ? const SizedBox()
+              : Container(
+                  padding: const EdgeInsets.all(8.0),
+                  color: Colors.white,
+                  child: SizedBox(
+                      height: 120.0,
+                      child: GridView.builder(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: state.imageList.length,
+                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 1,
+                          ),
+                          itemBuilder: (BuildContext contexts, int index) {
+                            //OpenFile.open("/sdcard/example.txt");
+                            var item = state.imageList[index].path;
+                            return HeroMode(
+                                enabled: false,
+                                child: Hero(
+                                    tag: 'photo',
+                                    child: InkWell(
+                                        onTap: () {
+                                          if (item.split('/').last.contains('png') || item.split('/').last.contains('jpg')) {
+                                            Navigator.push(context, CupertinoPageRoute(builder: (context) {
+                                              return Scaffold(
+                                                  backgroundColor: Colors.black,
+                                                  appBar: AppBar(
+                                                    title: Text(item.split('/').last),
+                                                  ),
+                                                  body: SafeArea(
+                                                      child: SingleChildScrollView(
+                                                          child: HeroMode(
+                                                              enabled: false,
+                                                              child: Hero(
+                                                                  tag: 'photo',
+                                                                  child: Column(children: [
+                                                                    Image.file(File(item), fit: BoxFit.contain)
+                                                                  ]))))));
+                                            }));
+                                          } else {
+                                            OpenFile.open(item);
+                                          }
+                                        },
+                                        child: Stack(children: [
+                                          Container(
+                                              alignment: Alignment.center,
+                                              padding: const EdgeInsets.only(right: 5.0),
+                                              child: Column(children: [
+                                                Expanded(
+                                                  flex: 5,
+                                                  child:
+                                                      item.split('/').last.contains('png') || item.split('/').last.contains('jpg')
                                                           ? Container(
                                                               decoration: BoxDecoration(
                                                                   borderRadius: const BorderRadius.all(Radius.circular(15.0)),
@@ -184,110 +173,110 @@ class _InputMessage extends State<ChatTextInput> {
                                                                       ))),
                                                             )
                                                           : FunctionCommon().iconFile(item.split('/').last.split('.').last, ""),
-                                                    ),
-                                                    Expanded(
-                                                        flex: 1,
-                                                        child: ConstrainedBox(
-                                                            constraints: const BoxConstraints(maxWidth: 100),
-                                                            child: Text(
-                                                              File(state.imageList[index].path).toString().split('/').last,
-                                                              style: const TextStyle(fontSize: 9.0),
-                                                            )))
-                                                  ])),
-                                              Positioned(
-                                                  width: 20.0,
-                                                  right: 4.0,
-                                                  child: GestureDetector(
-                                                      onTap: () {
-                                                        cubit.removeImages(index);
-                                                      },
-                                                      child: const Icon(
-                                                        Icons.remove_circle,
-                                                        color: Colors.red,
-                                                      )))
-                                            ]))));
-                              }))),
-              Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 5),
-                  color: Colors.white,
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: <Widget>[
-                    // const SizedBox(width: 15.0),
-                    Flexible(
-                        child: TextField(
-                            onTap: () {
-                              cubit.changeStateNewMess(false);
-                            },
-                            maxLines: 6,
-                            minLines: 1,
-                            decoration: InputDecoration(
-                              hintText: translation(context).sendAMessage,
-                              border: InputBorder.none,
-                              prefixIcon: InkWell(
-                                  child: Image.asset('assets/images/attachment_4.png',
-                                      width: 25.0, height: 25.0, color: kGreyTextColor),
-                                  onTap: () {
-                                    showModal(state);
-                                  }),
+                                                ),
+                                                Expanded(
+                                                    flex: 1,
+                                                    child: ConstrainedBox(
+                                                        constraints: const BoxConstraints(maxWidth: 100),
+                                                        child: Text(
+                                                          File(state.imageList[index].path).toString().split('/').last,
+                                                          style: const TextStyle(fontSize: 9.0),
+                                                        )))
+                                              ])),
+                                          Positioned(
+                                              width: 20.0,
+                                              right: 4.0,
+                                              child: GestureDetector(
+                                                  onTap: () {
+                                                    cubit.removeImages(index);
+                                                  },
+                                                  child: const Icon(
+                                                    Icons.remove_circle,
+                                                    color: Colors.red,
+                                                  )))
+                                        ]))));
+                          }))),
+          Container(
+              padding: const EdgeInsets.symmetric(horizontal: 5),
+              color: Colors.white,
+              child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: <Widget>[
+                // const SizedBox(width: 15.0),
+                Flexible(
+                    child: TextField(
+                        onTap: () {
+                          cubit.changeStateNewMess(false);
+                        },
+                        maxLines: 6,
+                        minLines: 1,
+                        decoration: InputDecoration(
+                          hintText: translation(context).sendAMessage,
+                          border: InputBorder.none,
+                          prefixIcon: InkWell(
+                              child:
+                                  Image.asset('assets/images/attachment_4.png', width: 25.0, height: 25.0, color: kGreyTextColor),
+                              onTap: () {
+                                showModal(state);
+                              }),
 
-                              // ignore: prefer_const_constructors
-                              // suffixIcon: IconButton(
-                              //   icon: _emojiIcon,
-                              //   onPressed: () {
-                              //     FocusScope.of(context).unfocus();
-                              //     focusNode.canRequestFocus = false;
-                              //     setState(() {
-                              //       showEmoji = !showEmoji;
-                              //       _emojiIcon = const Icon(
-                              //           FontAwesomeIcons.keyboard);
-                              //     });
-                              //   },
-                              // ),
-                            ),
-                            keyboardType: TextInputType.text,
-                            textInputAction: TextInputAction.send,
-                            autofocus: false,
-                            controller: textController,
-                            onSubmitted: (value) {
-                              if (textController.text.isNotEmpty || state.imageList.isNotEmpty) {
-                                widget.onChatSubmitted(textController.text);
-                                textController.text = '';
-                              }
-                            },
-                            onChanged: (text) {
-                              cubit.changeContent(text);
-                            },
-                            textCapitalization: TextCapitalization.sentences)),
-                    Row(mainAxisSize: MainAxisSize.min, children: [
-                      IconButton(
-                          icon: _emojiIcon,
-                          onPressed: () {
-                            FocusScope.of(context).unfocus();
-                            focusNode.canRequestFocus = false;
-                            setState(() {
-                              showEmoji = !showEmoji;
-                              _emojiIcon = const Icon(FontAwesomeIcons.keyboard);
-                            });
-                          }),
-                      IconButton(
-                          icon: const Icon(Icons.send),
-                          iconSize: 25,
-                          color: Theme.of(context).primaryColor,
-                          onPressed: () {
-                            // //socket?.sendMessage(widget.chats, textController.text);
-                            // if (textController.text.isNotEmpty || state.imageList.isNotEmpty) {
-                            //   widget.onChatSubmitted(textController.text);
-                            // }
+                          // ignore: prefer_const_constructors
+                          // suffixIcon: IconButton(
+                          //   icon: _emojiIcon,
+                          //   onPressed: () {
+                          //     FocusScope.of(context).unfocus();
+                          //     focusNode.canRequestFocus = false;
+                          //     setState(() {
+                          //       showEmoji = !showEmoji;
+                          //       _emojiIcon = const Icon(
+                          //           FontAwesomeIcons.keyboard);
+                          //     });
+                          //   },
+                          // ),
+                        ),
+                        keyboardType: TextInputType.text,
+                        textInputAction: TextInputAction.send,
+                        autofocus: false,
+                        controller: textController,
+                        onSubmitted: (value) {
+                          if (textController.text.isNotEmpty || state.imageList.isNotEmpty) {
+                            widget.onChatSubmitted(textController.text);
+                            textController.text = '';
+                          }
+                        },
+                        onChanged: (text) {
+                          cubit.changeContent(text);
+                        },
+                        textCapitalization: TextCapitalization.sentences)),
+                Row(mainAxisSize: MainAxisSize.min, children: [
+                  IconButton(
+                      icon: _emojiIcon,
+                      onPressed: () {
+                        FocusScope.of(context).unfocus();
+                        focusNode.canRequestFocus = false;
+                        setState(() {
+                          showEmoji = !showEmoji;
+                          _emojiIcon = const Icon(FontAwesomeIcons.keyboard);
+                        });
+                      }),
+                  IconButton(
+                      icon: const Icon(Icons.send),
+                      iconSize: 25,
+                      color: Theme.of(context).primaryColor,
+                      onPressed: () {
+                        // //socket?.sendMessage(widget.chats, textController.text);
+                        // if (textController.text.isNotEmpty || state.imageList.isNotEmpty) {
+                        //   widget.onChatSubmitted(textController.text);
+                        // }
 
-                            if (textController.text.isNotEmpty || state.imageList.isNotEmpty) {
-                              widget.onChatSubmitted(textController.text);
-                              textController.text = '';
-                            }
-                            focusNode.requestFocus();
-                          })
-                    ])
-                  ])),
-              showEmoji ? showEmojiPicker() : const SizedBox()
-            ]))
+                        if (textController.text.isNotEmpty || state.imageList.isNotEmpty) {
+                          widget.onChatSubmitted(textController.text);
+                          textController.text = '';
+                        }
+                        focusNode.requestFocus();
+                      })
+                ])
+              ])),
+          showEmoji ? showEmojiPicker() : const SizedBox()
+        ])
       ]);
     }
         // return const CircularProgressIndicator();

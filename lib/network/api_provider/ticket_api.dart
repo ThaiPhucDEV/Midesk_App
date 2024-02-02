@@ -341,7 +341,7 @@ class TicketAPI {
       // "contact": db
     };
     try {
-      await _apiDioHttpProvider.dioPostRequest('v2/contact', body: body);
+      return await _apiDioHttpProvider.dioPostRequest('v2/contact', body: body);
     } on AppException catch (e) {
       return Future.error(e);
     }

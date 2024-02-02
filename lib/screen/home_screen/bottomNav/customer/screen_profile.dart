@@ -291,6 +291,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
             _buildItemListToObject(index: index, title: AppString.textEmail, context, content: e, state: state, isCenter: true),
       );
     }).toList();
+
     var itemEmail = state.contact.email.map((e) {
       int index = state.contact.email.indexOf(e);
       return _buildItemListToObject(index: index, title: AppString.textEmail, context, content: e, state: state);
@@ -366,6 +367,21 @@ class _ScreenProfileState extends State<ScreenProfile> {
         //       state.contact.fullname.toString(),
         //       style: TextStyle(fontWeight: FontWeight.w500),
         //     )),
+        Container(
+          padding: const EdgeInsets.all(10.0),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+              flex: 2,
+              child: Text('Mã liên hệ', style: const TextStyle(fontWeight: FontWeight.bold)),
+            ),
+            Expanded(
+                flex: 7,
+                child: Container(
+                    padding: EdgeInsets.only(left: 5.0),
+                    alignment: Alignment.centerLeft,
+                    child: Padding(padding: const EdgeInsets.only(left: 15.0), child: Text(state.contact.contactId)))),
+          ]),
+        ),
         _buildItemCompanyEmail(
             '${translation(context).company}:',
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [...dataCompany]),
@@ -408,9 +424,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
 
         _buildItem(
             '${AppString.textFacebook}:',
-            SelectableText(
-              state.contact.facebookName.toString(),
-            ),
+            SelectableText(state.contact.facebookName),
             dialogEdit(context, title: AppString.textFacebook, controller: facebookController, submit: () {
               cubit.updatePositionAddress(facebook: facebookController.text);
             },
@@ -536,6 +550,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
               await event();
             },
             child: const Icon(Icons.highlight_remove, color: Colors.grey, size: 20)),
+        const SizedBox(width: 8.0),
         const Padding(
           padding: EdgeInsets.only(left: 4.0),
           child: Icon(Icons.edit, color: Colors.grey, size: 15),
@@ -588,7 +603,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
       children: [
         SizedBox(
             width: 100.0,
-            child: SelectableText(authPermission.IsView('hide_phone') ? showPhone : number,
+            child: SelectableText(authPermission.IsView('hide_phone') ? '\t' + showPhone : number,
                 style: const TextStyle(fontSize: 13, overflow: TextOverflow.ellipsis))),
         GestureDetector(
             onTap: () {
@@ -628,27 +643,27 @@ class _ScreenProfileState extends State<ScreenProfile> {
                     });
               },
               child: const Icon(Icons.maps_ugc, color: kThemeApp)),
-        (state.isEdit == true)
-            ? Row(
-                children: [
-                  dialogEditItems(context, index: index, content: number, title: translation(context).phone, submit: () {
-                    // print('NUMBBER $number');
-                    cubit.updatePhoneEmail(id: state.contact.id, indexPhone: index);
-                  }),
-                  const SizedBox(width: 5.0),
-                  GestureDetector(
-                    child: const Icon(Icons.highlight_remove_rounded, color: Colors.grey, size: 20),
-                    onTap: () {
-                      cubit.deletePhone(index);
-                    },
-                  ),
-                  // dialogEditItems(context,
-                  //     title: AppString.textPhone, content: "", submit: () {
-                  //   cubit.createNewPhone(id: widget.id);
-                  // }, icon: Icon(null))
-                ],
-              )
-            : const SizedBox()
+        // (state.isEdit == true)
+        // ? Row(
+        //     children: [
+        //       dialogEditItems(context, index: index, content: number, title: translation(context).phone, submit: () {
+        //         // print('NUMBBER $number');
+        //         cubit.updatePhoneEmail(id: state.contact.id, indexPhone: index);
+        //       }),
+        //       const SizedBox(width: 5.0),
+        //       GestureDetector(
+        //         child: const Icon(Icons.highlight_remove_rounded, color: Colors.grey, size: 20),
+        //         onTap: () {
+        //           cubit.deletePhone(index);
+        //         },
+        //       ),
+        //       // dialogEditItems(context,
+        //       //     title: AppString.textPhone, content: "", submit: () {
+        //       //   cubit.createNewPhone(id: widget.id);
+        //       // }, icon: Icon(null))
+        //     ],
+        //   )
+        // : const SizedBox()
       ],
     );
   }
@@ -756,34 +771,32 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 alignment: isCenter ? Alignment.center : Alignment.centerLeft,
                 padding: const EdgeInsets.only(bottom: 8.0, left: 0),
                 child: SelectableText(
-                  authPermission.IsView('hide_contact') ? value2 : content,
+                  content,
                   style: const TextStyle(fontSize: 13),
                 ),
               ),
             ),
             if (state.isEdit == true)
-              Row(
-                children: [
-                  if (title != "Company")
-                    dialogEditItems(
-                      context,
-                      index: index,
-                      title: title,
-                      content: content,
-                      submit: () {
-                        switch (title) {
-                          case 'Email':
-                            cubit.updatePhoneEmail(id: state.contact.id, indexEmail: index);
-                            break;
-                          case 'Position':
-                            print('=Position=');
-                            break;
-                        }
-                      },
-                    ),
-                  const SizedBox(
-                    width: 5.0,
+              Row(children: [
+                if (title != "Company" && title != 'Email')
+                  dialogEditItems(
+                    context,
+                    index: index,
+                    title: title,
+                    content: content,
+                    submit: () {
+                      switch (title) {
+                        case 'Email':
+                          cubit.updatePhoneEmail(id: state.contact.id, indexEmail: index);
+                          break;
+                        case 'Position':
+                          print('=Position=');
+                          break;
+                      }
+                    },
                   ),
+                const SizedBox(width: 5.0),
+                if (title != 'Email')
                   InkWell(
                     child: const Icon(Icons.highlight_remove_rounded, color: Colors.grey, size: 20),
                     onTap: () {
@@ -795,17 +808,17 @@ class _ScreenProfileState extends State<ScreenProfile> {
                       }
                     },
                   ),
-                  (title == "Company")
-                      ? createNewCompany(context)
-                      : dialogEditItems(context, title: AppString.textEmail, content: "", submit: () {
-                          if (title == "Email") {
-                            cubit.createNewEmail(id: widget.id);
-                          }
-                        }, icon: iconAdd()),
-                ],
-              )
+                const SizedBox(width: 8.0),
+                (title == "Company")
+                    ? createNewCompany(context)
+                    : dialogEditItems(context, title: AppString.textEmail, content: "", submit: () {
+                        if (title == "Email") {
+                          cubit.createNewEmail(id: widget.id);
+                        }
+                      }, icon: iconAdd())
+              ])
           ],
-        ),
+        )
       ],
     );
   }
