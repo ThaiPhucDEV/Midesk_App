@@ -72,7 +72,7 @@ class TicketNewState {
       this.isSend = false,
       this.loadingCategory = false,
       this.isAnswerText = true,
-      this.private = 0,
+      this.private = 1,
       this.idTicket = 0,
       this.tabLevel = 1,
       this.files = const [],

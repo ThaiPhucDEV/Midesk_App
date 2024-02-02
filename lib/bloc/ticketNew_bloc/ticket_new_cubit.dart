@@ -137,8 +137,9 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     emit(state.copyWith(files: dataImage, state: StateStatus.success));
   }
 
-  changePrivate({int data = 0}) {
-    emit(state.copyWith(private: state.private = data));
+  changePrivate({int data = 1}) {
+    emit(state.copyWith(private: data));
+    print('data private ${state.private}');
   }
 
   loadingImageCamera({required XFile imagePatch}) async {
@@ -180,6 +181,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
       required int idAssign,
       required String content,
       required int idPriority,
+      required int private,
       required String idCategory,
       required String idTag,
       required String idLabel}) async {
@@ -197,7 +199,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
             idAssign: idAssign,
             content: content,
             file: db,
-            private: state.private,
+            private: private,
             // images: dataImage,
             idPriority: idPriority,
             idCategory: idCategory,

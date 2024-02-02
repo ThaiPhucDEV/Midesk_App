@@ -310,7 +310,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
         .toList();
 
     return Container(
-      padding: const EdgeInsets.all(15.0),
+      padding: const EdgeInsets.all(10.0),
       child: Column(children: [
         Container(
           padding: const EdgeInsets.only(top: 20.0, bottom: 20.0),
@@ -325,7 +325,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 ),
         ),
         Text(
-          state.contact.fullname,
+          state.contact.fullname.replaceAll(state.contact.fullname, '*' * state.contact.fullname.length),
           style: TextStyle(fontSize: textLarge, fontWeight: FontWeight.w500),
           textAlign: TextAlign.center,
         ),
@@ -589,13 +589,11 @@ class _ScreenProfileState extends State<ScreenProfile> {
 
   _buildItemPhone(BuildContext context, {required String number, required ContactsState state, required int index}) {
     String showPhone = '';
-    int? lengthPhone;
     if (number.length <= 8) {
-      showPhone = number;
+      showPhone = number.replaceRange(3, 5, '*' * 5);
     } else {
-      lengthPhone = showPhone.length;
       // String newPhone = number.substring(3, 7);
-      showPhone = number.replaceRange(3, 7, '*' * 6);
+      showPhone = number.replaceRange(3, 7, '*' * 5);
     }
 
     return Row(
@@ -605,7 +603,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
       children: [
         SizedBox(
             width: 100.0,
-            child: SelectableText(authPermission.IsView('hide_phone') ? '\t' + showPhone : number,
+            child: SelectableText(authPermission.IsView('hide_phone') ? showPhone : number,
                 style: const TextStyle(fontSize: 13, overflow: TextOverflow.ellipsis))),
         GestureDetector(
             onTap: () {
@@ -746,7 +744,6 @@ class _ScreenProfileState extends State<ScreenProfile> {
         }));
   }
 
-  var ds = ['-Branch NameName-', 'agaha', 'dasdasd', 'dasdsd '];
   _buildItemListToObject(BuildContext context,
       {required String content,
       int? idCompany = 0,
@@ -754,13 +751,11 @@ class _ScreenProfileState extends State<ScreenProfile> {
       required int index,
       required ContactsState state,
       bool isCenter = false}) {
-    String value2 = '';
+    String showEmail = '';
     if (content.length <= 13) {
-      String value = content.substring(1, 2);
-      value2 = content.replaceAll(value, '****');
+      showEmail = content.replaceRange(2, 3, '*' * 5);
     } else {
-      String value = content.substring(2, 5);
-      value2 = content.replaceAll(value, '****');
+      showEmail = content.replaceRange(3, 11, '*' * 5);
     }
     return Column(
       children: [
@@ -773,7 +768,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 alignment: isCenter ? Alignment.center : Alignment.centerLeft,
                 padding: const EdgeInsets.only(bottom: 8.0, left: 0),
                 child: SelectableText(
-                  content,
+                  authPermission.IsView('hide_contact') ? showEmail : content,
                   style: const TextStyle(fontSize: 13),
                 ),
               ),
@@ -792,7 +787,6 @@ class _ScreenProfileState extends State<ScreenProfile> {
                           cubit.updatePhoneEmail(id: state.contact.id, indexEmail: index);
                           break;
                         case 'Position':
-                          print('=Position=');
                           break;
                       }
                     },

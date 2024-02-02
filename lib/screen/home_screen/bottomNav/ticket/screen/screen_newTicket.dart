@@ -898,6 +898,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                             cubit.createTicket(
                                 contact: newContact,
                                 content: content,
+                                private: state.private,
                                 idAssign: state.idAgent,
                                 idCategory: state.idCategory,
                                 idLabel: state.idLabel,
@@ -1780,7 +1781,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                   .toList(),
               value: selectedValue,
               onChanged: (value) {
-                int data = (value == "Internal Note") ? 0 : 1;
+                int data = (value == "Internal Note") ? 1 : 0;
                 setState(() {
                   selectedValue = value.toString();
                   cubit.changePrivate(data: data);
@@ -2121,6 +2122,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                               if (state.checkKindSend == false) {
                                 cubit.createTicket(
                                     contact: newContact,
+                                    private: state.private,
                                     content: content,
                                     idAssign: state.idAgent,
                                     idCategory: state.idCategory,

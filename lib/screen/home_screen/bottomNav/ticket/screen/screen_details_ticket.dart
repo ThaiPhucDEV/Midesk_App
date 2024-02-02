@@ -2687,7 +2687,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
   _buildItemsOption(BuildContext context, TicketDetailState state) {
     return Padding(
-        padding: const EdgeInsets.only(left: 8.0, top: 0, bottom: 12),
+        padding: const EdgeInsets.only(left: 0, bottom: 0),
         child: Row(children: [
           Expanded(
               flex: 3,
@@ -2728,8 +2728,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   padding: const EdgeInsets.only(right: 14.0),
                   alignment: Alignment.centerRight,
                   child: Stack(children: [
-                    InkWell(
-                        onTap: () {
+                    IconButton(
+                        onPressed: () {
                           if (_formKey.currentState!.validate()) {
                             // _cubit.changeUpdate(isComment: true);
                             if (state.isSend == true) {
@@ -2737,7 +2737,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             }
                           }
                         },
-                        child: SvgPicture.asset(
+                        icon: SvgPicture.asset(
                           AppString.sendIcon,
                           height: 22.0,
                           width: 22.0,

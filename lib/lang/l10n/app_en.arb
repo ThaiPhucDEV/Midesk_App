@@ -63,7 +63,7 @@
     "inbox": "Inbox",
     "comment": "Comment",
     "solvedInbox": "Solved",
-    "emptyData": "Empty data!",
+    "emptyData": "\t\t\tEmpty data\nPlease try again!",
     "noChatLoad": "No chat to load!",
     "language": "Language",
     "filter": "Advanced Filters",
