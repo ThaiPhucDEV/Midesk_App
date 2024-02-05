@@ -1,8 +1,10 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
+import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
@@ -38,7 +40,6 @@ class MessageView extends StatelessWidget {
       ));
     }
     bool isSendByUser = _isSenderMe(chat.reply);
-
     return GestureDetector(
         onLongPress: () {
           //FocusScope.of(context).unfocus();
@@ -130,25 +131,35 @@ class MessageView extends StatelessWidget {
     }
   }
 
-  buildContentMessage(BaseMessenger chatMessage, bool isSendByUser, int id, String datetime) {
+  bool isImage({required String fileName}){
+    String ext = fileName.split('.').last;
+    if(ext == 'jpg' || ext == 'png' || ext == 'jpeg') {
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+
+  Widget buildContentMessage(BaseMessenger chatMessage, bool isSendByUser, int id, String datetime) {
     if (chatMessage.image.isNotEmpty && chatMessage.link == '' && chatMessage.image.first != ''
-        //|| chatMessage.link != 'null link'
         ) {
       print("BUILD MESSAGE IMGGGG-----------------------------------------------------");
       return Column(mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
           for (var item in chatMessage.image)
-            // DocsMessage(
-            //   // fileName: "Tai-lieu-pm.file",
-            //   fileName: item.split('/').last,
-            //   message: chatMessage,
-            //   isSender: _isSenderMe(chatMessage.reply),
-            // )
-            ImageMessage(
-              image: item,
-              name: chatMessage.name,
-              sender: isSendByUser,
+            (isImage(fileName: item.split('/').last)) ?
+              ImageMessage(
+                image: item,
+                name: chatMessage.name,
+                sender: isSendByUser,
+              ) : DocsMessage(
+              // fileName: "Tai-lieu-pm.file",
+              fileName: chatMessage.photo,
+              message: chatMessage,
+              isSender: _isSenderMe(chatMessage.reply),
             )
+
           // fc.iconFile(item.split('.').last, item)
         ]),
         const SizedBox(height: 6.0),
