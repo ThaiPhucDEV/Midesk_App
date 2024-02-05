@@ -70,7 +70,9 @@ class SocketChat {
     String fullName = dataUser.data_user.fullname;
     print('extension ${dataUser.data_user.extension}');
     String ext = dataUser.data_user.extension;
-    int extension = (ext) != "" ? int.parse(dataUser.data_user.extension) : 0;
+    print('dat09 $ext');
+    int extension = (ext) == "" || (ext) == 'Empty Extension' ? 0 : int.parse(dataUser.data_user.extension);
+    print('dat092 $extension');
     String room = dataUser.data_user.groupId.toString();
     String level = dataUser.data_user.level;
     print('productKey $productKey');

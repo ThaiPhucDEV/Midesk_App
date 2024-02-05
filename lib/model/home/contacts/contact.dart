@@ -13,6 +13,7 @@ class Contact {
   final String firstname;
   final String lastname;
   final String fullname;
+  final String contactId;
   final List<String> phone;
   final List<String> email;
   final String address;
@@ -35,6 +36,7 @@ class Contact {
       {this.firstname = '',
       this.id = 0,
       this.dateCreate = 0,
+      this.contactId = '',
       this.createByUpdate = '',
       this.lastname = '',
       this.fullname = '',
@@ -58,6 +60,7 @@ class Contact {
       this.id = 0,
       this.dateCreate = 0,
       this.createByUpdate = '',
+      this.contactId = '',
       this.lastname = '',
       this.fullname = '',
       this.phone = const [],
@@ -76,15 +79,12 @@ class Contact {
       this.getAllTag = const []});
 
   factory Contact.fromJson(Map<dynamic, dynamic> json) {
-    List<String> phoneData = json['phone'] == null
-        ? const []
-        : (json['phone'] as List).map((e) => e.toString()).toList();
-    List<String> emailData = json['email'] == null
-        ? const []
-        : (json['email'] as List).map((e) => e.toString()).toList();
+    List<String> phoneData = json['phone'] == null ? const [] : (json['phone'] as List).map((e) => e.toString()).toList();
+    List<String> emailData = json['email'] == null ? const [] : (json['email'] as List).map((e) => e.toString()).toList();
 
     var data = Contact(
         firstname: json['firstname'] ?? "",
+        contactId: json['contact_id'] ?? "",
         lastname: json['lastname'] ?? "",
         id: json['id'] ?? 0,
         createByUpdate: json['creby_update'] ?? '',
@@ -102,20 +102,12 @@ class Contact {
         groupTitle: json['group_title'] ?? "",
         groupColor: json['group_color'] ?? "",
         getAssginAgent: (json['get_assgin_agent'] != null)
-            ? (json['get_assgin_agent'] as List)
-                .map((e) => GetAssginAgent.fromJson(e))
-                .toList()
+            ? (json['get_assgin_agent'] as List).map((e) => GetAssginAgent.fromJson(e)).toList()
             : [],
-        getCustomer: (json['get_customer'] != null)
-            ? (json['get_customer'] as List)
-                .map((e) => GetCustomer.fromJson(e))
-                .toList()
-            : [],
-        getAllTag: (json['get_all_tag'] != null)
-            ? (json['get_all_tag'] as List)
-                .map((e) => TagsContact.fromJson(e))
-                .toList()
-            : []);
+        getCustomer:
+            (json['get_customer'] != null) ? (json['get_customer'] as List).map((e) => GetCustomer.fromJson(e)).toList() : [],
+        getAllTag:
+            (json['get_all_tag'] != null) ? (json['get_all_tag'] as List).map((e) => TagsContact.fromJson(e)).toList() : []);
     return data;
   }
 
@@ -132,6 +124,7 @@ class Contact {
     List<String>? phone,
     List<String>? email,
     String? address,
+    String? contactId,
     String? birthday,
     String? facebookName,
     String? zaloName,
@@ -149,6 +142,7 @@ class Contact {
     return Contact(
       id: id ?? this.id,
       firstname: firstname ?? this.firstname,
+      contactId: contactId ?? this.contactId,
       lastname: lastname ?? this.lastname,
       fullname: fullname ?? this.fullname,
       phone: phone ?? this.phone,
@@ -254,27 +248,17 @@ class MainSMS {
   final List<BranchSMS> branchs;
   final List<SMS> sms;
   final List<TypeSend> typeSends;
-  MainSMS(
-      {this.branchs = const [],
-      this.sms = const [],
-      this.typeSends = const []});
-  const MainSMS.empty(
-      {this.branchs = const [],
-      this.sms = const [],
-      this.typeSends = const []});
+  MainSMS({this.branchs = const [], this.sms = const [], this.typeSends = const []});
+  const MainSMS.empty({this.branchs = const [], this.sms = const [], this.typeSends = const []});
   factory MainSMS.fromJson(Map<String, dynamic> json) {
     return MainSMS(
-        typeSends: (json['type_send'] as List)
-            .map((e) => TypeSend.fromJson(e))
-            .toList(),
-        branchs:
-            (json['brand'] as List).map((e) => BranchSMS.fromJson(e)).toList(),
+        typeSends: (json['type_send'] as List).map((e) => TypeSend.fromJson(e)).toList(),
+        branchs: (json['brand'] as List).map((e) => BranchSMS.fromJson(e)).toList(),
         sms: (json['template'] as List).map((e) => SMS.fromJson(e)).toList());
   }
 
   @override
-  String toString() =>
-      'MainSMS(branchs: $branchs, sms: $sms ,typeSend $typeSends)';
+  String toString() => 'MainSMS(branchs: $branchs, sms: $sms ,typeSend $typeSends)';
 }
 
 class BranchSMS {
@@ -287,8 +271,7 @@ class BranchSMS {
   }
 
   @override
-  String toString() =>
-      'BranchSMS(branchName: $branchName, branchType: $branchType)';
+  String toString() => 'BranchSMS(branchName: $branchName, branchType: $branchType)';
 }
 
 class FieldsZNS extends Equatable {
@@ -297,25 +280,15 @@ class FieldsZNS extends Equatable {
   final String content;
   final String templateId;
 
-  const FieldsZNS.empty(
-      {this.title = '',
-      this.listParams = const [],
-      this.content = '',
-      this.templateId = ''});
-  const FieldsZNS(
-      {this.title = '',
-      this.listParams = const [],
-      this.content = '',
-      this.templateId = ''});
+  const FieldsZNS.empty({this.title = '', this.listParams = const [], this.content = '', this.templateId = ''});
+  const FieldsZNS({this.title = '', this.listParams = const [], this.content = '', this.templateId = ''});
 
   factory FieldsZNS.fromJson(Map<String, dynamic> json) {
     return FieldsZNS(
         content: json['content'] ?? "",
         templateId: json['template_id'] ?? "",
         title: json['template_name'] ?? "",
-        listParams: (json['list_params'] as List)
-            .map((e) => FieldData.fromJson(e))
-            .toList());
+        listParams: (json['list_params'] as List).map((e) => FieldData.fromJson(e)).toList());
   }
 
   @override
@@ -364,6 +337,5 @@ class FieldData extends Equatable {
   List<Object?> get props => [hint];
 
   @override
-  String toString() =>
-      'FieldData(  hint: $hint , controller ${controllerText.text})';
+  String toString() => 'FieldData(  hint: $hint , controller ${controllerText.text})';
 }

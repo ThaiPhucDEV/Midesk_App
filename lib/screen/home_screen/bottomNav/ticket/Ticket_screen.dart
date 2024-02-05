@@ -318,6 +318,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     idAssigneeSelected = null;
     _valuepriority = null;
     _cubit.agents = [];
+    _valueChannel = null;
+    controllerIdFilterAdvance.text = '';
   }
 
   Widget buildCountAction(String nameCount, String? pathSvg, int count, int index, bool isSelected) {
@@ -1233,17 +1235,21 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                 child: Text(translation(context).filter,
                                     style: TextStyle(fontSize: textLarge, fontWeight: FontWeight.w500)),
                               ),
-                              _paddingDropDown(widget: TextField(
-                                controller: controllerIdFilterAdvance,
-                                decoration: InputDecoration(
-                                  contentPadding: const EdgeInsets.symmetric(vertical: 4,horizontal: 12),
-                                  hintText: "Id ticket",
-                                  border: InputBorder.none,
-                                  hintStyle: TextStyle(
-                                      fontWeight: FontWeight.w500, color: Colors.grey, fontSize: textMini,
+                              _paddingDropDown(
+                                widget: TextField(
+                                  controller: controllerIdFilterAdvance,
+                                  decoration: InputDecoration(
+                                    contentPadding: const EdgeInsets.symmetric(vertical: 4, horizontal: 12),
+                                    hintText: "By id ticket",
+                                    border: InputBorder.none,
+                                    hintStyle: TextStyle(
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.grey,
+                                      fontSize: textMini,
+                                    ),
                                   ),
                                 ),
-                              ),),
+                              ),
                               _paddingDropDown(
                                   widget: StatefulBuilder(
                                       builder: (context, setState) => Row(children: [
@@ -2105,10 +2111,11 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
       child: Container(
-          height: 50,
-          decoration: BoxDecoration(
-              color: Colors.white, border: Border.all(width: 1, color: Colors.white), borderRadius: BorderRadius.circular(5)),
-          child: widget,),
+        height: 50,
+        decoration: BoxDecoration(
+            color: Colors.white, border: Border.all(width: 1, color: Colors.white), borderRadius: BorderRadius.circular(5)),
+        child: widget,
+      ),
     );
   }
 

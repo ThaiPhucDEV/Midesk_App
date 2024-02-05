@@ -29,19 +29,16 @@ class ItemContact extends StatelessWidget {
     if (phone.length <= 8) {
       showPhone = phone;
     } else {
-      String newPhone = phone.substring(3, 7);
-      showPhone = phone.replaceAll(newPhone, '****');
+      showPhone = phone.replaceRange(3, 7, '*' * 5);
     }
     //
     String? showEmail;
     if (email == '') {
       showEmail = '';
     } else if (name.length <= 13) {
-      String value = name.substring(1, 2);
-      showEmail = name.replaceAll(value, '****');
+      showEmail = name.replaceRange(1, 2, '*' * 5);
     } else {
-      String value = name.substring(2, 5);
-      showEmail = name.replaceAll(value, '****');
+      showEmail = name.replaceRange(2, 5, '*' * 5);
     }
     return Container(
         padding: const EdgeInsets.symmetric(horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.55),

@@ -120,11 +120,11 @@ class TicketAPI {
       bool isLoadMore = false,
       int limit = 10,
       int? datecreate,
-        String? valueChannel,
-        String? ticketId,
+      String? valueChannel,
+      String? ticketId,
       String? priority,
       String? status,
-        bool isFilterAdvance = false,
+      bool isFilterAdvance = false,
       String? requesterId,
       String? departmentId,
       String? assigneeId,
@@ -156,11 +156,11 @@ class TicketAPI {
       assigneeId = locator.get<UserLocator>().getUser().data_user.agent_id.toString();
     }
 
-    if(valueChannel!=null){
+    if (valueChannel != null) {
       params['search'] += 'channel<=>$valueChannel,';
     }
 
-    if(ticketId!=null){
+    if (ticketId != null) {
       params['search'] += 'ticket_id<=>$ticketId,';
     }
 
@@ -348,7 +348,7 @@ class TicketAPI {
       // "contact": db
     };
     try {
-      await _apiDioHttpProvider.dioPostRequest('v2/contact', body: body);
+      return await _apiDioHttpProvider.dioPostRequest('v2/contact', body: body);
     } on AppException catch (e) {
       return Future.error(e);
     }
@@ -790,6 +790,7 @@ class TicketAPI {
       var file = await MultipartFile.fromFile(filePath.path, filename: filePath.path.split('/').last);
       dataImage.add(file);
     }
+    print('PRIVATEE $private');
     var formData = FormData.fromMap({
       'title': title,
       'content': content,

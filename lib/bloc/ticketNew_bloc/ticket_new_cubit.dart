@@ -137,8 +137,9 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     emit(state.copyWith(files: dataImage, state: StateStatus.success));
   }
 
-  changePrivate({int data = 0}) {
-    emit(state.copyWith(private: state.private = data));
+  changePrivate({int data = 1}) {
+    emit(state.copyWith(private: data));
+    print('data private ${state.private}');
   }
 
   loadingImageCamera({required XFile imagePatch}) async {
@@ -180,6 +181,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
       required int idAssign,
       required String content,
       required int idPriority,
+      required int private,
       required String idCategory,
       required String idTag,
       required String idLabel}) async {
@@ -197,7 +199,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
             idAssign: idAssign,
             content: content,
             file: db,
-            private: state.private,
+            private: private,
             // images: dataImage,
             idPriority: idPriority,
             idCategory: idCategory,
@@ -357,15 +359,20 @@ class TicketNewCubit extends Cubit<TicketNewState> {
 
   Future createRequester(DataContacts contact) async {
     await ticketRepo.createRequesterRepo(contact).then((value) async {
-      emit(state.copyWith(state: StateStatus.createRequesterSuccess));
-      var data = await ticketRepo.searchContactsRepo(contact.phone);
-      for (var item in data.data) {
-        if (item.phone == contact.phone) {
-          emit(state.copyWith(contacts: data, state: StateStatus.success, request: item.fullname, phone: item.phone));
-        } else {
-          emit(
-              state.copyWith(contacts: data, state: StateStatus.createRequesterFailed, message: 'Cant find ${contact.fullname}'));
+      String mess = value['message'] as String;
+      if (!mess.contains('exists')) {
+        emit(state.copyWith(state: StateStatus.createRequesterSuccess));
+        var data = await ticketRepo.searchContactsRepo(contact.phone);
+        for (var item in data.data) {
+          if (item.phone == contact.phone) {
+            emit(state.copyWith(contacts: data, state: StateStatus.success, request: item.fullname, phone: item.phone));
+          } else {
+            emit(state.copyWith(
+                contacts: data, state: StateStatus.createRequesterFailed, message: 'Cant find ${contact.fullname}'));
+          }
         }
+      } else {
+        emit(state.copyWith(state: StateStatus.createRequesterFailed, message: 'exists'));
       }
     }).onError((String error, stackTrace) {
       emit(state.copyWith(state: StateStatus.failure, message: error));

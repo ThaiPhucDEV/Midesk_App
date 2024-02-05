@@ -161,18 +161,18 @@ class _InputMessage extends State<ChatTextInput> {
                                               child: Column(children: [
                                                 Expanded(
                                                   flex: 5,
-                                                  child: item.split('/').last.contains('png') ||
-                                                          item.split('/').last.contains('jpg')
-                                                      ? Container(
-                                                          decoration: BoxDecoration(
-                                                              borderRadius: const BorderRadius.all(Radius.circular(15.0)),
-                                                              image: DecorationImage(
-                                                                  fit: BoxFit.cover,
-                                                                  image: FileImage(
-                                                                    File(state.imageList[index].path),
-                                                                  ))),
-                                                        )
-                                                      : FunctionCommon().iconFile(item.split('/').last.split('.').last, ""),
+                                                  child:
+                                                      item.split('/').last.contains('png') || item.split('/').last.contains('jpg')
+                                                          ? Container(
+                                                              decoration: BoxDecoration(
+                                                                  borderRadius: const BorderRadius.all(Radius.circular(15.0)),
+                                                                  image: DecorationImage(
+                                                                      fit: BoxFit.cover,
+                                                                      image: FileImage(
+                                                                        File(state.imageList[index].path),
+                                                                      ))),
+                                                            )
+                                                          : FunctionCommon().iconFile(item.split('/').last.split('.').last, ""),
                                                 ),
                                                 Expanded(
                                                     flex: 1,
@@ -212,8 +212,8 @@ class _InputMessage extends State<ChatTextInput> {
                           hintText: translation(context).sendAMessage,
                           border: InputBorder.none,
                           prefixIcon: InkWell(
-                              child: Image.asset('assets/images/attachment_4.png',
-                                  width: 25.0, height: 25.0, color: kGreyTextColor),
+                              child:
+                                  Image.asset('assets/images/attachment_4.png', width: 25.0, height: 25.0, color: kGreyTextColor),
                               onTap: () {
                                 showModal(state);
                               }),
@@ -254,7 +254,7 @@ class _InputMessage extends State<ChatTextInput> {
                         focusNode.canRequestFocus = false;
                         setState(() {
                           showEmoji = !showEmoji;
-                          _emojiIcon = const Icon(FontAwesomeIcons.keyboard);
+                          _emojiIcon = Icon((!showEmoji) ? FontAwesomeIcons.smileWink : FontAwesomeIcons.keyboard);
                         });
                       }),
                   IconButton(

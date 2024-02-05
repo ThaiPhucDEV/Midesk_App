@@ -32,11 +32,8 @@ class NestedMenuItem {
     return NestedMenuItem(
         id: json['id'],
         name: json['name'],
-        children: (json['childs'] == null)
-            ? []
-            : (json['childs'] as List<dynamic>)
-                .map((e) => NestedMenuItem.fromJson(e))
-                .toList());
+        children:
+            (json['childs'] == null) ? [] : (json['childs'] as List<dynamic>).map((e) => NestedMenuItem.fromJson(e)).toList());
   }
 }
 
@@ -82,10 +79,8 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
               SizedBox(),
               Text(
                 translation(context).suggest,
-                style: TextStyleCustom.dynamicLightTextStyle(
-                    fontStyle: FontStyle.italic,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w400),
+                style:
+                    TextStyleCustom.dynamicLightTextStyle(fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w400),
               ),
             ],
           ),
@@ -94,8 +89,7 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
             itemCount: menuItems.length,
             itemBuilder: (BuildContext context, int index) {
               var item = menuItems[index];
-              bool next_arrow =
-                  menuItems[index].children.isNotEmpty ? false : true;
+              bool next_arrow = menuItems[index].children.isNotEmpty ? false : true;
               return GestureDetector(
                 onTap: () {
                   if (item.children.isNotEmpty) {
@@ -232,27 +226,22 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
                           child: Text(
                             translation(context).textSearchFailNameContact,
                             style: TextStyleCustom.dynamicLightTextStyle(
-                                fontStyle: FontStyle.italic,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w300),
+                                fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
                           ),
                         ),
                       if (currentMenuItems.isEmpty)
                         Expanded(
                           child: Center(
                             child: Text(
-                              translation(context).textSearchFailNameContact,
+                              translation(context).emptyData,
                               style: TextStyleCustom.dynamicLightTextStyle(
-                                  fontStyle: FontStyle.italic,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w300),
+                                  fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
                             ),
                           ),
                         ),
                       Expanded(
                         child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 15.0, vertical: 8.0),
+                            padding: const EdgeInsets.symmetric(horizontal: 15.0, vertical: 8.0),
                             child: buildMenu(currentMenuItems)),
                       )
                     ])))));
@@ -261,14 +250,12 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
   void hanldeSearch() {
     String query = controller.text.toLowerCase();
     for (var i = 0; i < AdvancedSearch.vietnamese.length; ++i) {
-      query = query.replaceAll(
-          AdvancedSearch.vietnameseRegex[i], AdvancedSearch.vietnamese[i]);
+      query = query.replaceAll(AdvancedSearch.vietnameseRegex[i], AdvancedSearch.vietnamese[i]);
     }
     for (var element in currentMenuItems) {
       var data = element.name.toLowerCase();
       for (var i = 0; i < AdvancedSearch.vietnamese.length; ++i) {
-        data = data.replaceAll(
-            AdvancedSearch.vietnameseRegex[i], AdvancedSearch.vietnamese[i]);
+        data = data.replaceAll(AdvancedSearch.vietnameseRegex[i], AdvancedSearch.vietnamese[i]);
       }
 
       if (data.contains(query)) {
