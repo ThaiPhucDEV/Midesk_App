@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/screen/chat/views/chat/close_chat/widget/subject_textFied.dart';
 import 'package:midesk/service/service_location.dart';
 
+import '../components/text_customize.dart';
 import '../lang/l10n/language_constant.dart';
 
 class FunctionCommon {
@@ -173,21 +175,66 @@ class FunctionCommon {
     return "";
   }
 
+  dialogChangeData() {
+    showDialog(
+        context: locator.get<NavigationService>().navigatorKey.currentContext!,
+        builder: (context) {
+          return Dialog(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+              child: SizedBox(
+                  height: 175.0,
+                  child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                    Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 4.0, top: 8.0),
+                        child: Column(mainAxisSize: MainAxisSize.min, children: [
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              translation(context).cancel,
+                              style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 20),
+                            ),
+                          ),
+                          const SizedBox(height: 15.0),
+                          Text(
+                            translation(context).alertChangeInformation,
+                            style: TextStyleCustom.dynamicLightTextStyle(fontSize: 16),
+                          ),
+                        ]),
+                      ),
+                    ),
+                    Padding(
+                        padding: const EdgeInsets.only(bottom: 4.0),
+                        child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                          TextButton(
+                              child: Text(translation(context).cancel),
+                              onPressed: () {
+                                Navigator.of(context).pop();
+                              }),
+                          TextButton(
+                              child: Text("OK"),
+                              onPressed: () {
+                                Navigator.of(context).popUntil((route) => route.isFirst);
+                              })
+                        ]))
+                  ])));
+        });
+  }
+
   buildItem(String type) {
     return type != ""
         ? Container(
             padding: const EdgeInsets.only(left: 0.0, right: 5.0),
             child: Container(
-                decoration:
-                    BoxDecoration(border: Border.all(width: 0.3), borderRadius: const BorderRadius.all(Radius.circular(4.0))),
+                decoration: BoxDecoration(border: Border.all(width: 0.3), borderRadius: const BorderRadius.all(Radius.circular(4.0))),
                 child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 2.0, vertical: 2.0),
                     child: Row(children: [
                       SvgPicture.asset('assets/icon/share-icon.svg', height: 10.0, width: 10.0),
                       Padding(
                           padding: const EdgeInsets.only(left: 2.0),
-                          child: Text(buildItemChaCon(type).toUpperCase(),
-                              style: const TextStyle(fontSize: 8.0, color: Colors.black)))
+                          child: Text(buildItemChaCon(type).toUpperCase(), style: const TextStyle(fontSize: 8.0, color: Colors.black)))
                     ]))))
         : const SizedBox();
   }

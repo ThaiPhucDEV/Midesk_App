@@ -48,6 +48,21 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     return;
   }
 
+  void resetField({String? pri, String? tag, String? label, List<String>? category}) {
+    if (state.tag == '') {
+      emit(state.copyWith(idTag: ''));
+    } else if (state.idPriority == 0) {
+      emit(state.copyWith(dbPriorityNumber: 0));
+    } else if (state.label == '') {
+      emit(state.copyWith(idLabel: ''));
+    } else if (state.onTapCategory.isEmpty) {
+      emit(state.copyWith(idCategory: ''));
+    }
+    print('id data label,tag,priority: ${state.idLabel} ${state.idPriority}  ${state.idLabel}');
+    emit(state.copyWith(
+        dbPriority: pri ?? state.dbPriority, tag: tag ?? state.tag, label: label ?? state.label, onTapCategory: category ?? state.onTapCategory));
+  }
+
   void clearHtml() {
     emit(state.copyWith(isSend: false, dataMic: state.dataMic.copyWith(action: ActionMacro(type: 'public_reply'))));
   }
@@ -367,8 +382,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
           if (item.phone == contact.phone) {
             emit(state.copyWith(contacts: data, state: StateStatus.success, request: item.fullname, phone: item.phone));
           } else {
-            emit(state.copyWith(
-                contacts: data, state: StateStatus.createRequesterFailed, message: 'Cant find ${contact.fullname}'));
+            emit(state.copyWith(contacts: data, state: StateStatus.createRequesterFailed, message: 'Cant find ${contact.fullname}'));
           }
         }
       } else {
@@ -401,6 +415,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   //-get category
   Future getCategorysCubit({int idParent = 0, String data = ''}) async {
     var readData = await CategorySerivce().readFile();
+    print('data read file ${readData}');
     if (readData.isEmpty) {
       return await ticketRepo.getCategorys(idParent: idParent).then((value) async {
         List<NestedCategoryItem> data = value;
