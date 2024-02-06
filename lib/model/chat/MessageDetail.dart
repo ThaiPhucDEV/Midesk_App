@@ -37,6 +37,7 @@ class BaseMessenger {
   int groupid;
   String pageId;
   String keyId;
+  String photo;
   String idKey;
   int userId;
   String createdBy;
@@ -55,6 +56,7 @@ class BaseMessenger {
       this.link = '',
       this.message = '',
       this.item = '',
+        this.photo = '',
       this.avatar = '',
       this.datecreate = 0,
       this.idKey = '',
@@ -72,6 +74,7 @@ class BaseMessenger {
   BaseMessenger(
       {this.channel = '',
       this.message = '',
+        this.photo = '',
       this.image = const [],
       this.item = '',
       this.avatar = '',
@@ -180,6 +183,7 @@ class ZaloMessenger extends BaseMessenger {
     required super.groupid,
     required super.pageId,
     required super.image,
+    required super.photo,
     required super.id,
     required super.idKey,
     required super.keyId,
@@ -205,6 +209,7 @@ class ZaloMessenger extends BaseMessenger {
         channel: json['channel'] ?? '',
         message: json['message'] ?? '',
         image: db,
+        photo: json['photo'] ?? '',
         reply: json['reply'] ?? 0,
         replyby: json['replyby'] ?? 0,
         name: json['name'] ?? '',
@@ -229,6 +234,7 @@ class FacebookMessenger extends BaseMessenger {
     required super.sender,
     required super.datecreate,
     required super.channel,
+    required super.photo,
     required super.name,
     required super.id,
     required super.idKey,
@@ -247,6 +253,7 @@ class FacebookMessenger extends BaseMessenger {
     return FacebookMessenger(
       item: json['item'] ?? '',
       idKey: json['id_key'] ?? '',
+      photo: json['photo'] ?? '',
       avatar: json['avatar'] ?? '',
       sender: json['sender'] ?? '',
       datecreate: json['datecreate'] is int

@@ -214,8 +214,8 @@ class SocketChat {
 //onData name function
   Future listenMessages(Function(List<ChatMessage>) onData) async {
     _socket.on('NEW_MESSAGE', (value) {
-      var json = value as List;
       print("ON NEW MESSAGE ========================== $value");
+      var json = value as List;
       if (json.isEmpty) {
         onData([]);
       } else {
@@ -233,6 +233,7 @@ class SocketChat {
 
   listenMessage(Function(List<BaseMessenger>) onData) {
     _socket.on('NEW_MESSAGE', (value) {
+      print("ON NEW MESSAGE: ${value.toString()}");
       var json = value as List;
       log('listenMessage NEW_MESSAGE BaseMessenger :' + value.toString());
       if (json.isEmpty) {
