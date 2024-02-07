@@ -277,5 +277,6 @@
     "alertChangeInformation":"Thông tin thay đổi chưa được lưu, bạn có thật sự muốn thoát không?",
     "createRequesterSuccess":"Tạo người yêu cầu thành công!",
     "createRequesterFailed":"Tạo người yêu cầu thất bại!",
-                                                            "codeContact":"Mã liên hệ"
+    "codeContact":"Mã liên hệ",
+    "searchByIdTicket":"Tìm theo ID phiếu"
 }

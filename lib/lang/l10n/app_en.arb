@@ -277,5 +277,6 @@
     "alertChangeInformation":"Change information has not been saved, do you really want to exit?",
     "createRequesterSuccess":"Requester creation was successful!",
     "createRequesterFailed":"Requester creation failed!",
-    "codeContact":"Contact code"
+    "codeContact":"Contact code",
+    "searchByIdTicket":"Search by ID ticket"
 }
