@@ -63,7 +63,7 @@
     "inbox": "Inbox",
     "comment": "Comment",
     "solvedInbox": "Solved",
-    "emptyData": "\t\t\tEmpty data\nPlease try again!",
+    "emptyData": "\t\t\tNo data yet\nPlease try again!",
     "noChatLoad": "No chat to load!",
     "language": "Language",
     "filter": "Advanced Filters",
@@ -276,5 +276,7 @@
     },
     "alertChangeInformation":"Change information has not been saved, do you really want to exit?",
     "createRequesterSuccess":"Requester creation was successful!",
-    "createRequesterFailed":"Requester creation failed!"
+    "createRequesterFailed":"Requester creation failed!",
+    "codeContact":"Contact code",
+    "searchByIdTicket":"Search by ID ticket"
 }

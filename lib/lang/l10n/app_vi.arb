@@ -63,7 +63,7 @@
     "inbox": "Inbox",
     "comment": "Bình luận",
     "solvedInbox": "Đã xử lý",
-    "emptyData": "Không có dữ liệu\n Xin thử lại sau ! ",
+    "emptyData": "\t\tChưa có dữ liệu\nXin hãy thử lại sau ! ",
     "noChatLoad": "Không có dữ liệu để hiển thị!",
     "language": "Ngôn ngữ",
     "filter": "Lọc nâng cao",
@@ -93,7 +93,7 @@
     "closeChat": "Đóng cuộc trò chuyện",
     "ticketHistory": "Lịch sử phiếu",
     "create": "Tạo mới",
-    "alertCloseChat": "Bạn có muốn đóng phiếu và tạo mới phiếu này không?",
+    "alertCloseChat": "Bạn có muốn đóng chat và tạo mới phiếu này không?",
     "subject": "Tiêu đề",
     "urgent": "Khẩn cấp",
     "low": "Thấp",
@@ -276,5 +276,7 @@
     },
     "alertChangeInformation":"Thông tin thay đổi chưa được lưu, bạn có thật sự muốn thoát không?",
     "createRequesterSuccess":"Tạo người yêu cầu thành công!",
-    "createRequesterFailed":"Tạo người yêu cầu thất bại!"
+    "createRequesterFailed":"Tạo người yêu cầu thất bại!",
+    "codeContact":"Mã liên hệ",
+    "searchByIdTicket":"Tìm theo ID phiếu"
 }

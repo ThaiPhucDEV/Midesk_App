@@ -18,6 +18,16 @@ class CategorySerivce implements ReadWriteService<NestedCategoryItem> {
     return File('$path/category.txt');
   }
 
+  Future<int> deleteFile() async {
+    try {
+      final file = await _localFile;
+      await file.delete();
+    } catch (e) {
+      return 0;
+    }
+    return 0;
+  }
+
   @override
   Future<String> get _localPath async {
     final directory = await getApplicationDocumentsDirectory();

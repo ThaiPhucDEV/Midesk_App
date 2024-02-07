@@ -10,6 +10,7 @@ import 'package:midesk/service/file_local_txt/read_write_label.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import '../../screen/assistant/login_form.dart';
+import '../../service/file_local_txt/read_write_category.dart';
 import '../../service/file_local_txt/read_write_tag.dart';
 
 class LoginBloc extends Bloc<LoginEvent, LoginState> {
@@ -32,8 +33,8 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     print('key: $key');
     Map<String, String> mapData = {"key": key};
     try {
-      var responseAuth = (await dio.Dio(dio.BaseOptions(baseUrl: "https://webapp-api-dev.micxm.vn/"))
-          .post("user/middleware/auth?code=Prd2023%23", data: mapData));
+      var responseAuth =
+          (await dio.Dio(dio.BaseOptions(baseUrl: "https://webapp-api-dev.micxm.vn/")).post("user/middleware/auth?code=Prd2023%23", data: mapData));
       if ((responseAuth.data["status"] as bool)) {
         String url = responseAuth.data!['data']['url'];
         String socketUrl = responseAuth.data!['data']['socket_url'];
@@ -70,6 +71,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
         print('DEBUGAUTHENKEY12: $key');
 
         await LabelSerivce().deleteFile();
+        await CategorySerivce().deleteFile();
         await TagService().deleteFile();
 
         await ticketRepository.getLabels().then((value) async {

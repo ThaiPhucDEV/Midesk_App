@@ -146,21 +146,18 @@ class _ItemCommentState extends State<ItemComment> {
                     child: Row(children: [
                       widget.image == ""
                           ? ClipOval(child: CircleAvatar(child: Image.asset('assets/images/userunknow.png')))
-                          : SizedBox(
-                              child: CustomizeAvatar(heigth: 40.0, image: widget.image, width: 40.0), height: 40.0, width: 40.0),
+                          : SizedBox(child: CustomizeAvatar(heigth: 40.0, image: widget.image, width: 40.0), height: 40.0, width: 40.0),
                       const SizedBox(width: 10.0),
                       Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                         SizedBox(width: 170, child: Text(widget.name, overflow: TextOverflow.ellipsis, maxLines: 2)),
                         Padding(
                           padding: const EdgeInsets.only(top: 4.0),
-                          child: Text(
-                              DateMonthLanguage.getTitle(TranslateMinHours.getMonth(DateCommon.formatTime(widget.date))) + datee,
+                          child: Text(DateMonthLanguage.getTitle(TranslateMinHours.getMonth(DateCommon.formatTime(widget.date))) + datee,
                               style: const TextStyle(fontSize: 13.0, color: kDateTime)),
                         )
                       ])
                     ])),
-                IconButton(
-                    onPressed: () => Navigator.of(context).pop(), icon: const Icon(Icons.highlight_remove, color: Colors.grey))
+                IconButton(onPressed: () => Navigator.of(context).pop(), icon: const Icon(Icons.highlight_remove, color: Colors.grey))
               ]),
               const Divider(color: kBlackColor),
               Expanded(
@@ -400,22 +397,16 @@ class _ItemCommentState extends State<ItemComment> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     widget.image == ""
-                        ? ClipOval(
-                            child: CircleAvatar(child: Image.asset('assets/images/userunknow.png')),
-                          )
-                        : SizedBox(
-                            child: CustomizeAvatar(heigth: 40.0, image: widget.image, width: 40.0), height: 40.0, width: 40.0),
+                        ? ClipOval(child: CircleAvatar(child: Image.asset('assets/images/userunknow.png')))
+                        : SizedBox(child: CustomizeAvatar(heigth: 40.0, image: widget.image, width: 40.0), height: 40.0, width: 40.0),
                     Container(
                         padding: const EdgeInsets.only(left: 13.0),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Container(
                               width: MediaQuery.of(context).size.width * 0.5,
                               padding: const EdgeInsets.only(bottom: 5.0),
-                              child: Text(
-                                  widget.name.toString() == "Unknow" ? translation(context).unknow : widget.name.toString(),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(fontSize: textMedium))),
+                              child: Text(widget.name.toString() == "Unknow" ? translation(context).unknow : widget.name.toString(),
+                                  maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: textMedium))),
                           Text(DateMonthLanguage.getTitle(TranslateMinHours.getMonth(DateCommon.formatTime(widget.date))) + date,
                               style: const TextStyle(fontSize: 13.0, color: kDateTime))
                         ]))
@@ -467,16 +458,14 @@ class _ItemCommentState extends State<ItemComment> {
                                 )
                             // : Text(widget.title + '\naaa');
                             : HtmlWidget(widget.title.toString().replaceAll('\n', '<br>'), onTapUrl: (p0) {
-                                Navigator.push(
-                                    context, CupertinoPageRoute(builder: (context) => ScreenWebView(url: p0, title: p0)));
+                                Navigator.push(context, CupertinoPageRoute(builder: (context) => ScreenWebView(url: p0, title: p0)));
                                 return true;
                               });
                   })),
               widget.file?.length != 0
                   ? Padding(
                       padding: const EdgeInsets.only(bottom: 5.0),
-                      child: Text(translation(context).attachments,
-                          style: const TextStyle(fontSize: 12.0, fontWeight: FontWeight.w300)))
+                      child: Text(translation(context).attachments, style: const TextStyle(fontSize: 12.0, fontWeight: FontWeight.w300)))
                   : const SizedBox(),
               if (widget.file?.length != 0)
                 SizedBox(
@@ -580,9 +569,8 @@ Future<File?> downloadFile(String url, String name) async {
   final appStorage = await getApplicationDocumentsDirectory();
   final file = File('${appStorage.path}/$name');
   try {
-    final response = await Dio().get(url,
-        options:
-            Options(responseType: ResponseType.bytes, followRedirects: false, receiveTimeout: const Duration(milliseconds: 0)));
+    final response = await Dio()
+        .get(url, options: Options(responseType: ResponseType.bytes, followRedirects: false, receiveTimeout: const Duration(milliseconds: 0)));
     final raf = file.openSync(mode: FileMode.write);
     raf.writeFromSync(response.data);
     await raf.close();

@@ -67,11 +67,11 @@ class ItemContact extends StatelessWidget {
                               email == "" ? translation(context).noEmail : email,
                               style: const TextStyle(color: Colors.grey, fontSize: 13.0),
                             ),
-                      authPermission.IsView('hide_phone')
-                          ? Text(phone == "No phone" ? translation(context).noPhone : showPhone,
-                              style: const TextStyle(color: Colors.grey, fontSize: 13.0), maxLines: 1)
-                          : Text(phone == "No phone" ? translation(context).noPhone : phone,
-                              style: const TextStyle(color: Colors.grey, fontSize: 13.0), maxLines: 1)
+                      // authPermission.IsView('hide_phone')
+                      //     ? Text(phone == "No phone" ? translation(context).noPhone : showPhone,
+                      //         style: const TextStyle(color: Colors.grey, fontSize: 13.0), maxLines: 1)
+                      Text(phone == "No phone" ? translation(context).noPhone : phone,
+                          style: const TextStyle(color: Colors.grey, fontSize: 13.0), maxLines: 1)
                     ]))),
             Text(date1, textAlign: TextAlign.end, style: const TextStyle(color: Colors.grey))
           ])
