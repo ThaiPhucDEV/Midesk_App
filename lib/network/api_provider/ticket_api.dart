@@ -27,12 +27,7 @@ class TicketAPI {
       FilterTicketStatus filterTicketStatus = FilterTicketStatus.statusDefault,
       required int id}) async {
     try {
-      var param = {
-        'page': page,
-        'order_by': "id:desc",
-        'datetime': filterTimeFilter.time,
-        'search': 'status<like>${filterTicketStatus.status}'
-      };
+      var param = {'page': page, 'order_by': "id:desc", 'datetime': filterTimeFilter.time, 'search': 'status<like>${filterTicketStatus.status}'};
       var res = await _apiDioHttpProvider.dioGetRequest('${ConstantBase.filterTicketsContactApi}$id', params: param);
       if (res != null) {
         return res;
@@ -240,11 +235,7 @@ class TicketAPI {
         if (!isFilterAdvance) params.addAll(params2);
         break;
       case TicketsFilter.ticketSolved:
-        params2 = {
-          'order_by': 'id:desc,groupid:desc',
-          'field': 'tag',
-          'search_or': (isLoadMore) ? valueSearchOrLoadMore : 'status<like>solved'
-        };
+        params2 = {'order_by': 'id:desc,groupid:desc', 'field': 'tag', 'search_or': (isLoadMore) ? valueSearchOrLoadMore : 'status<like>solved'};
 
         url = 'v2/solved/ticket';
         if (!isFilterAdvance) params.addAll(params2);
@@ -530,8 +521,7 @@ class TicketAPI {
   Future<Map<String, dynamic>> getTicketDetail(String id) async {
     try {
       // var res = await _apiDioHttpProvider.dioGetRequestWithV2('${ConstantBase.getTicketDetail}$id');
-      var res = await _apiDioHttpProvider
-          .dioGetRequest('${ConstantBase.getTicketDetail}$id?notification=1'); //add notifi for Be check hasview
+      var res = await _apiDioHttpProvider.dioGetRequest('${ConstantBase.getTicketDetail}$id?notification=1'); //add notifi for Be check hasview
       return res;
     } on AppException catch (e) {
       return Future.error(e);
@@ -664,6 +654,7 @@ class TicketAPI {
     Map<String, dynamic> params = {"page": 1, "limit": 13, "search": "parent<=>$parent"};
     try {
       var result = await _apiDioHttpProvider.dioGetRequest(ConstantBase.getLabels, params: params);
+      print('value of labels $result');
       return result;
     } on AppException catch (e) {
       return Future.error(e);

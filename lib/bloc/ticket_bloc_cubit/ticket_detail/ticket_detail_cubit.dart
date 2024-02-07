@@ -653,7 +653,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         List<NestedMenuItem> data = value;
         await LabelSerivce().writeFile(data);
         var readData = await LabelSerivce().readFile();
-        emit(state.copyWith(ticketStatus: StatusDetail.success));
+        emit(state.copyWith(ticketStatus: StatusDetail.success, labels: readData));
         return readData;
       });
     } else {

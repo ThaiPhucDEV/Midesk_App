@@ -128,54 +128,53 @@ class _ScreenProfileState extends State<ScreenProfile> {
   @override
   Widget build(BuildContext context) {
     print("size ${MediaQuery.of(context).size.width}");
-    return BlocConsumer<ContactsCubit, ContactsState>(
-      listener: (context, state) {
-        if (state.status == StateContact.actionSuccess) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              padding: const EdgeInsets.all(4.0),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-              content: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Lottie.asset('assets/lottie/checked.json', animate: true, height: 45.0, width: 45.0),
-                  Text(FunctionCommon.getAlert(state.message))
-                ],
-              ),
-              behavior: SnackBarBehavior.floating,
-              backgroundColor: kThemeApp));
-        }
-        if (state.status == StateContact.actionFailure) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-              padding: const EdgeInsets.all(4.0),
-              content: Row(
-                children: [const SizedBox(width: 8.0), Text(FunctionCommon.getAlert((state.message))), const SizedBox(height: 40.0)],
-              ),
-              behavior: SnackBarBehavior.floating,
-              backgroundColor: Colors.red));
-        }
-      },
-      builder: (context, state) {
-        if (state.status == StateContact.loading) {
-          return LoadingShimmer.loadingShimmer(type: TypeLoading.profileContact, typeScr: widget.type);
-        }
-        if (state.status == StateContact.failure) {
-          return Center(
-            child: Text('${FunctionCommon.getAlert((state.message))},Try again!'),
-          );
-        }
-        companyController.text = state.contact.getCustomer.map((e) => (e.fullname)).join(", ");
-        positionController.text = state.contact.position;
-        phoneController.text = state.contact.phone.join(", ");
-        emailController.text = state.contact.email.map((e) => (e)).join(", ");
-        facebookController.text = state.contact.facebookName;
-        zaloController.text = state.contact.zaloName;
-        addressController.text = state.contact.address;
-        relationshipController.text = state.contact.relationTitle;
-        groupController.text = state.contact.groupTitle;
-        tagController.text = state.contact.getAllTag.map((e) => (e.name)).join(", ");
-        ownerController.text = state.contact.getAssginAgent.map((e) => (e.fullname)).toString();
-        return Scaffold(
+    // authPermission.IsHidePhone('config_hide');
+    return BlocConsumer<ContactsCubit, ContactsState>(listener: (context, state) {
+      if (state.status == StateContact.actionSuccess) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            padding: const EdgeInsets.all(4.0),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+            content: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Lottie.asset('assets/lottie/checked.json', animate: true, height: 45.0, width: 45.0),
+                Text(FunctionCommon.getAlert(state.message))
+              ],
+            ),
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: kThemeApp));
+      }
+      if (state.status == StateContact.actionFailure) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+            padding: const EdgeInsets.all(4.0),
+            content: Row(
+              children: [const SizedBox(width: 8.0), Text(FunctionCommon.getAlert((state.message))), const SizedBox(height: 40.0)],
+            ),
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: Colors.red));
+      }
+    }, builder: (context, state) {
+      if (state.status == StateContact.loading) {
+        return LoadingShimmer.loadingShimmer(type: TypeLoading.profileContact, typeScr: widget.type);
+      }
+      if (state.status == StateContact.failure) {
+        return Center(
+          child: Text('${FunctionCommon.getAlert((state.message))},Try again!'),
+        );
+      }
+      companyController.text = state.contact.getCustomer.map((e) => (e.fullname)).join(", ");
+      positionController.text = state.contact.position;
+      phoneController.text = state.contact.phone.join(", ");
+      emailController.text = state.contact.email.map((e) => (e)).join(", ");
+      facebookController.text = state.contact.facebookName;
+      zaloController.text = state.contact.zaloName;
+      addressController.text = state.contact.address;
+      relationshipController.text = state.contact.relationTitle;
+      groupController.text = state.contact.groupTitle;
+      tagController.text = state.contact.getAllTag.map((e) => (e.name)).join(", ");
+      ownerController.text = state.contact.getAssginAgent.map((e) => (e.fullname)).toString();
+      return Scaffold(
           appBar: widget.type == TypeScreen.fromChat
               ? AppBar(
                   actions: [
@@ -220,12 +219,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
                   centerTitle: true,
                 )
               : null,
-          body: SingleChildScrollView(
-            child: _buildBody(context, state),
-          ),
-        );
-      },
-    );
+          body: SingleChildScrollView(child: _buildBody(context, state)));
+    });
   }
 
   itemTags(String title, dynamic color, ContactsState state, String titleItem, {int? id}) {
@@ -306,27 +301,15 @@ class _ScreenProfileState extends State<ScreenProfile> {
       padding: const EdgeInsets.all(10.0),
       child: Column(children: [
         Container(
-          padding: const EdgeInsets.only(top: 20.0, bottom: 20.0),
-          child: !(widget.image.contains('https'))
-              ? const CircleAvatar(
-                  radius: 40.0,
-                  backgroundImage: AssetImage("assets/images/userunknow.png"),
-                )
-              : CircleAvatar(
-                  radius: 40.0,
-                  backgroundImage: CachedNetworkImageProvider(widget.image),
-                ),
-        ),
-        Text(
-          state.contact.fullname,
-          // state.contact.fullname.replaceAll(state.contact.fullname, '*' * state.contact.fullname.length),
-          style: TextStyle(fontSize: textLarge, fontWeight: FontWeight.w500),
-          textAlign: TextAlign.center,
-        ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [...itemEmailCenter],
-        ),
+            padding: const EdgeInsets.only(top: 20.0, bottom: 20.0),
+            child: !(widget.image.contains('https'))
+                ? const CircleAvatar(radius: 40.0, backgroundImage: AssetImage("assets/images/userunknow.png"))
+                : CircleAvatar(radius: 40.0, backgroundImage: CachedNetworkImageProvider(widget.image))),
+        Text(state.contact.fullname,
+            // state.contact.fullname.replaceAll(state.contact.fullname, '*' * state.contact.fullname.length),
+            style: TextStyle(fontSize: textLarge, fontWeight: FontWeight.w500),
+            textAlign: TextAlign.center),
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [...itemEmailCenter]),
         const SizedBox(height: 5),
         InkWell(
           onTap: () {
@@ -365,15 +348,12 @@ class _ScreenProfileState extends State<ScreenProfile> {
           padding: const EdgeInsets.all(10.0),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(
-              flex: 2,
-              child: Text('Mã liên hệ', style: const TextStyle(fontWeight: FontWeight.bold)),
+              flex: 3,
+              // width: 150,
+              // flex: 2,
+              child: Text("${translation(context).codeContact} :", style: const TextStyle(fontWeight: FontWeight.bold)),
             ),
-            Expanded(
-                flex: 7,
-                child: Container(
-                    padding: EdgeInsets.only(left: 5.0),
-                    alignment: Alignment.centerLeft,
-                    child: Padding(padding: const EdgeInsets.only(left: 15.0), child: Text(state.contact.contactId)))),
+            Expanded(flex: 7, child: Container(alignment: Alignment.centerLeft, child: Text(state.contact.contactId))),
           ]),
         ),
         _buildItemCompanyEmail('${translation(context).company}:', Column(crossAxisAlignment: CrossAxisAlignment.start, children: [...dataCompany]),
@@ -601,8 +581,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
         SizedBox(
             width: 100.0,
             // child: SelectableText(
-            child: SelectableText(authPermission.IsView('hide_phone') ? showPhone : number,
-                style: const TextStyle(fontSize: 13, overflow: TextOverflow.ellipsis))),
+            // child: SelectableText(authPermission.IsView('hide_phone') ? showPhone : number,
+            child: SelectableText(number, style: const TextStyle(fontSize: 13, overflow: TextOverflow.ellipsis))),
         GestureDetector(
             onTap: () {
               if (!isValidPhoneNumber(number)) {

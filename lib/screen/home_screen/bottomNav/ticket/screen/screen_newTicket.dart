@@ -336,10 +336,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                   controller: edittingTitle,
                   onChanged: (value) {
                     edittingTitle.text;
-                    if (value.isNotEmpty) {
-                      cubit.isSend(true);
-                    } else {
+                    if (value.isEmpty && edittingAnswer.text.isEmpty) {
                       cubit.isSend(false);
+                    } else {
+                      cubit.isSend(true);
                     }
                   },
                   minLines: 1,
@@ -350,6 +350,15 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                     }
                   },
                   decoration: InputDecoration(
+                    suffixIcon: edittingTitle.text.isNotEmpty
+                        ? IconButton(
+                            iconSize: 18.0,
+                            icon: Icon(Icons.highlight_off_outlined),
+                            onPressed: () {
+                              edittingTitle.clear();
+                              setState(() {});
+                            })
+                        : null,
                     focusedBorder: UnderlineInputBorder(borderSide: new BorderSide(color: Colors.grey[350]!)),
                     enabledBorder: UnderlineInputBorder(borderSide: new BorderSide(color: Colors.grey[350]!)),
                     hintText: translation(context).textWriteSubject,
@@ -619,10 +628,11 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
 
   IconButton buildRemoveAction({required Function event}) {
     return IconButton(
-        // padding: EdgeInsets.zero,
-        // alignment: Alignment.topLeft,
+        padding: const EdgeInsets.only(top: 4.0),
+        alignment: Alignment.topLeft,
         onPressed: () => event(),
         icon: const Icon(
+          size: 18.0,
           Icons.highlight_remove_rounded,
           color: Colors.grey,
         ));
@@ -817,7 +827,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
 
   Container ItemLine(BuildContext context, {required title, required widget}) {
     return Container(
-      padding: const EdgeInsets.only(bottom: 10.0, top: 10.0),
+      padding: const EdgeInsets.only(bottom: 20.0),
       // width: MediaQuery.of(context).size.width * 0.7,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -837,7 +847,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
 
   itemRow(BuildContext context, {required title, required widget, required color, bool isTag = false, required TicketNewState state}) {
     return Container(
-      padding: const EdgeInsets.only(bottom: 10.0, top: 10.0),
+      padding: const EdgeInsets.only(bottom: 20.0),
       // width: MediaQuery.of(context).size.width - 100,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -1864,7 +1874,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                 child: state.dataMic.action.type == 'public_reply' || state.dataMic.action.type == 'private_reply'
                     ? TextFormField(
                         onChanged: (value) {
-                          if (value.isEmpty) {
+                          if (value.isEmpty && edittingTitle.text.isEmpty) {
                             cubit.isSend(false);
                           } else {
                             cubit.isSend(true);
