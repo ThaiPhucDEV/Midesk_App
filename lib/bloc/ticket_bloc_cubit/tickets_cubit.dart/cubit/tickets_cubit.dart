@@ -95,14 +95,6 @@ class TicketsCubit extends Cubit<TicketsState> {
     }
   }
 
-  Future<void> selectAgent() async {
-    emit(state.copyWith(status: StateStatus.onChooseAgent));
-  }
-
-  Future<void> removeAgent() async {
-    emit(state.copyWith(status: StateStatus.onRemoveAgent));
-  }
-
   bool socketEvent = false;
   List dataTotal = [];
 
@@ -1175,5 +1167,9 @@ class TicketsCubit extends Cubit<TicketsState> {
     if (isClearMerges ?? false) {
       emit(state.copyWith(ticketMerges: [], mergesSelected: [], listMerges: [], status: StateStatus.success));
     }
+  }
+
+  void onChangeValueDropdown() {
+    emit(state.copyWith(status: StateStatus.success));
   }
 }
