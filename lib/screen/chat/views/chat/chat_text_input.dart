@@ -170,7 +170,8 @@ class _InputMessage extends State<ChatTextInput> {
                                                                       fit: BoxFit.cover,
                                                                       image: FileImage(
                                                                         File(state.imageList[index].path),
-                                                                      ))),
+                                                                      ))
+                                                              ),
                                                             )
                                                           : FunctionCommon().iconFile(item.split('/').last.split('.').last, ""),
                                                 ),

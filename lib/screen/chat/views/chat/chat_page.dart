@@ -35,6 +35,7 @@ import 'close_chat/screen_close_chat.dart';
 import 'message_view.dart';
 import 'chat_text_input.dart';
 import '../../../../model/chat/QuickChat.dart';
+import 'package:mime/mime.dart';
 
 // ignore: must_be_immutable
 class ChatPage extends StatefulWidget {
@@ -276,8 +277,18 @@ class ChatPageChild extends State<ChatPage> {
             height: 20.0,
             child: const CircularProgressIndicator(color: kThemeApp)));
   }
+  bool _isImage(String path) {
+    final mimeType = lookupMimeType(path);
 
+    return mimeType!.startsWith('image/');
+  }
   sendingWidget(ChatsPageState state, String timeCreate, BuildContext context) {
+    print('SENDING WIDGET CALLED');
+    Size size = MediaQuery.of(context).size;
+    bool isImg = false;
+    if(ChatPageCubit.imagesSending.isNotEmpty && state.isSended) {
+      isImg = _isImage(ChatPageCubit.imagesSending[0].path);
+    }
     return Padding(
       padding: const EdgeInsets.only(right: 10.0),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -287,40 +298,25 @@ class ChatPageChild extends State<ChatPage> {
             datetime: timeCreate,
             idKey: widget.idKey,
             id: state.chatContact.id),
-        if (ChatPageCubit.imagesSending.isNotEmpty && state.isSended == true)
+        if (ChatPageCubit.imagesSending.isNotEmpty && state.isSended)
           Container(
-            alignment: Alignment.centerRight,
-            width: 350,
-            height: 100,
-            child: GridView.builder(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 1,
-              ),
-              scrollDirection: Axis.horizontal,
-              shrinkWrap: true,
-              itemCount: ChatPageCubit.imagesSending.length,
-              itemBuilder: (context, index) => Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  // for (var item in ChatPageCubit.imagesSending)
-                  Container(
-                    height: 100,
-                    width: 100,
-
-                    ///data/user/0/mitek.midesk.omi.build/cache/scaled_1000006511.jpg
-                    decoration: BoxDecoration(
-                        borderRadius: const BorderRadius.all(Radius.circular(15.0)),
-                        image: DecorationImage(
-                            fit: BoxFit.cover,
-                            image: FileImage(
-                              File(ChatPageCubit.imagesSending[index].path),
-                            ))),
-                  ),
-                ],
-              ),
-            ),
+            width: (isImg) ? 100: 350,
+            height: isImg ? 100 : null,
+            alignment: Alignment.bottomRight,
+            ///data/user/0/mitek.midesk.omi.build/cache/scaled_1000006511.jpg
+            decoration: BoxDecoration(
+                borderRadius: const BorderRadius.all(Radius.circular(15.0)),
+                image: DecorationImage(
+                    fit: BoxFit.cover,
+                    image: FileImage(
+                      File(ChatPageCubit.imagesSending[0].path),
+                    ))),
+            child: isImg
+                ? null
+                : DocsMessage(message: BaseMessenger()
+                .copyWith(message: state.content, reply: 1, name: locator.get<UserLocator>().getUser().data_user.fullname), isSender: true, fileName: ChatPageCubit.imagesSending[0].path.split('/').last),
           ),
-        SizedBox(height: 8),
+        const SizedBox(height: 8),
         Container(
             alignment: Alignment.centerRight,
             child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
