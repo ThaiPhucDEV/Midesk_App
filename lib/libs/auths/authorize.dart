@@ -22,14 +22,15 @@ class Authorize {
     return temp?.any((element) => element.toLowerCase() == "view") ?? false;
   }
 
-  ContactHide IsHidePhone(String key) {
+  ContactHide IsHidePhoneEmail(String key) {
     //config hide
-    var temp = _permission[key]['contact'];
+    var temp = _permission[key];
     print('data contact hide $temp');
     if (temp != null) {
-      return ContactHide(fullname: temp, phone: temp, email: temp);
+      var value = temp['contact'];
+      return ContactHide.fromJson(value);
     } else {
-      return ContactHide.empty();
+      return const ContactHide.empty();
     }
   }
 
@@ -65,12 +66,12 @@ class Authorize {
 }
 
 class DataReplace {
-  final String start;
-  final String replace;
+  final int start;
+  final int replace;
   const DataReplace(this.start, this.replace);
-  const DataReplace.empty({this.start = '', this.replace = ''});
+  const DataReplace.empty({this.start = -1, this.replace = -1});
   factory DataReplace.fromJson(Map<String, dynamic> json) {
-    return DataReplace(json['start'] ?? '', json['replace'] ?? "");
+    return DataReplace(json['start'] ?? -1, json['replace'] ?? -1);
   }
 }
 
@@ -81,6 +82,9 @@ class ContactHide {
   ContactHide({this.fullname = '', this.phone = const DataReplace.empty(), this.email = const DataReplace.empty()});
   const ContactHide.empty({this.fullname = '', this.phone = const DataReplace.empty(), this.email = const DataReplace.empty()});
   factory ContactHide.fromJson(Map<String, dynamic> json) {
-    return ContactHide(fullname: json['fullname'] ?? "", phone: json['phone'] ?? DataReplace.empty(), email: json['email'] ?? DataReplace.empty());
+    return ContactHide(
+        fullname: json['fullname'] ?? "",
+        phone: DataReplace.fromJson(json['phone']) ?? DataReplace.empty(),
+        email: DataReplace.fromJson(json['email']) ?? DataReplace.empty());
   }
 }

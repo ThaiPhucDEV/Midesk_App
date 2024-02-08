@@ -5,12 +5,7 @@ class Contacts {
   const Contacts.empty({this.data = const []});
 
   factory Contacts.fromJson(Map<dynamic, dynamic> json) {
-    return Contacts(
-        data: json['data'] != null
-            ? (json['data'] as List)
-                .map((e) => DataContacts.fromJson(e))
-                .toList()
-            : []);
+    return Contacts(data: json['data'] != null ? (json['data'] as List).map((e) => DataContacts.fromJson(e)).toList() : []);
   }
 
   Map<String, dynamic> toJson() {
@@ -60,7 +55,7 @@ class DataContacts {
     this.honor = ' ',
     this.firstname = ' ',
     this.lastname = ' ',
-    this.phone = ' ',
+    this.phone = '',
     this.fullname = 'Requester',
     this.avatar = ' ',
     this.email = '',
@@ -84,16 +79,13 @@ class DataContacts {
   factory DataContacts.fromJson(Map<String, dynamic> json) {
     return DataContacts(
         id: json['id'] ?? -1,
-        email:
-            (json['email'] == null || json['email'] == "") ? "" : json['email'],
+        email: (json['email'] == null || json['email'] == "") ? "" : json['email'],
         groupid: json['groupid'] ?? -1,
         contactId: json['contact_id'] ?? "",
         honor: json['honor'] ?? "",
         firstname: json['firstname'] ?? "",
         lastname: json['lastname'] ?? "",
-        fullname: (json['fullname'] == null || json['fullname'] == " ")
-            ? "No name"
-            : json['fullname'],
+        fullname: (json['fullname'] == null || json['fullname'] == " ") ? "No name" : json['fullname'],
         avatar: json['avatar'] ?? "",
         address: json['address'] ?? "",
         phone: json['phone'] ?? "",

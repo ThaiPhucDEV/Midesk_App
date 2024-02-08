@@ -562,16 +562,11 @@ class _ScreenProfileState extends State<ScreenProfile> {
     }
   };
   _buildItemPhone(BuildContext context, {required String number, required ContactsState state, required int index}) {
-    String showPhone = '';
-    int start = fakeDataPhone['config_hide']['contact']['phone']['start'] as int;
-    int replace = fakeDataPhone['config_hide']['contact']['phone']['replace'] as int;
-
-    // if (number.length <= 8) {
-    showPhone = number.replaceRange(start, replace, '*' * number.length);
-    // } else {
-    //   // String newPhone = number.substring(3, 7);
-    //   showPhone = number.replaceRange(3, 7, '*' * 5);
-    // }
+    //condition hide information
+    ContactHide data = authPermission.IsHidePhoneEmail('config_hide'); //['config_hide']['contact']['phone']['start'] as int;
+    if (data.fullname != '') {
+      number = number.replaceRange(data.phone.start, data.phone.replace, '*' * data.phone.replace);
+    }
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -723,11 +718,9 @@ class _ScreenProfileState extends State<ScreenProfile> {
   // Map<String, dynamic> fakeDataEmail = {'config_hide':{'contact':}};
   _buildItemListToObject(BuildContext context,
       {required String content, int? idCompany = 0, required String title, required int index, required ContactsState state, bool isCenter = false}) {
-    String showEmail = '';
-    if (content.length <= 13) {
-      showEmail = content.replaceRange(2, 3, '*' * 5);
-    } else {
-      showEmail = content.replaceRange(3, 8, '*' * 5);
+    ContactHide data = authPermission.IsHidePhoneEmail('config_hide'); //['config_hide']['contact']['phone']['start'] as int;
+    if (data.fullname != '') {
+      content = content.replaceRange(data.email.start, data.email.replace, '*' * data.email.replace);
     }
     return Column(
       children: [

@@ -26,19 +26,12 @@ class ItemContact extends StatelessWidget {
     // String dataDate = DateMonthLanguage.getTitle(
     // TranslateMinHours.getMonth(DateCommon.formatTime(date)));
     String showPhone = '';
-    if (phone.length <= 8) {
-      showPhone = phone;
-    } else {
-      showPhone = phone.replaceRange(3, 7, '*' * 5);
+    ContactHide data = authPermission.IsHidePhoneEmail('config_hide'); //['config_hide']['contact']['phone']['start'] as int;
+    if (data.fullname != '' && email != '') {
+      email = email.replaceRange(data.email.start, data.email.replace, '*' * data.email.replace);
     }
-    //
-    String? showEmail;
-    if (email == '') {
-      showEmail = '';
-    } else if (name.length <= 13) {
-      showEmail = name.replaceRange(1, 2, '*' * 5);
-    } else {
-      showEmail = name.replaceRange(2, 5, '*' * 5);
+    if (data.fullname != '' && phone != 'No phone') {
+      phone = phone.replaceRange(data.phone.start, data.phone.replace, '*' * data.phone.replace);
     }
     return Container(
         padding: const EdgeInsets.symmetric(horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.55),
@@ -58,15 +51,11 @@ class ItemContact extends StatelessWidget {
                         name,
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      authPermission.IsView('hide_contact')
-                          ? Text(
-                              email == "" ? translation(context).noEmail : showEmail,
-                              style: const TextStyle(color: Colors.grey, fontSize: 13.0),
-                            )
-                          : Text(
-                              email == "" ? translation(context).noEmail : email,
-                              style: const TextStyle(color: Colors.grey, fontSize: 13.0),
-                            ),
+                      Text(
+                        email == "" ? translation(context).noEmail : email,
+                        style: const TextStyle(color: Colors.grey, fontSize: 13.0),
+                      ),
+
                       // authPermission.IsView('hide_phone')
                       //     ? Text(phone == "No phone" ? translation(context).noPhone : showPhone,
                       //         style: const TextStyle(color: Colors.grey, fontSize: 13.0), maxLines: 1)
