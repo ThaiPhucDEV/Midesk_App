@@ -313,6 +313,10 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   List departments = [];
 
+  bool isLoadMore = false;
+
+  int page = 1;
+
 /*-----tickets------*/
   void loadmoreTicket({
     TicketsFilter? filter,
@@ -323,63 +327,62 @@ class TicketsCubit extends Cubit<TicketsState> {
     String? assignAgents,
     String? departmentId,
   }) async {
-    bool isLoadmored = false;
-    if (isLoadmored == false) {
-      try {
-        emit(state.copyWith(canLoadmore: true));
-        if (state.canLoadmore == false) return;
-        emit(state.copyWith(page: state.page + 1));
-        String? startDate;
-        String? endDate;
-        if (time != null) {
-          DateTime endDateObj = DateTime.now();
-          DateTime? startDateObj;
-          switch (time) {
-            case "Today":
-              startDateObj = endDateObj;
-              break;
-            case "1 week":
-              startDateObj = endDateObj.subtract(const Duration(days: 6));
-              break;
-            case "1 month":
-              startDateObj = endDateObj.subtract(const Duration(days: 29));
-              break;
-          }
-          startDate = "${startDateObj!.day}/${startDateObj.month}/${startDateObj.year}";
-          endDate = "${endDateObj.day}/${endDateObj.month}/${endDateObj.year}";
+    isLoadMore = true;
+    page++;
+    print("Current page: $page");
+    try {
+      emit(state.copyWith(canLoadmore: true));
+      if (state.canLoadmore == false) return;
+      emit(state.copyWith(page: state.page + 1));
+      String? startDate;
+      String? endDate;
+      if (time != null) {
+        DateTime endDateObj = DateTime.now();
+        DateTime? startDateObj;
+        switch (time) {
+          case "Today":
+            startDateObj = endDateObj;
+            break;
+          case "1 week":
+            startDateObj = endDateObj.subtract(const Duration(days: 6));
+            break;
+          case "1 month":
+            startDateObj = endDateObj.subtract(const Duration(days: 29));
+            break;
         }
-        int dateCreate = state.tickets.last.datecreate;
-        // int inputDate = state.page;
-
-        var data = await repository.fetchTicketsRepo(
-            isLoadMore: true,
-            departmentId: departmentId,
-            priority: priority,
-            requesterId: requesterId,
-            status: status,
-            idAssign: assignAgents,
-            filter: state.filter,
-            datecreate: dateCreate,
-            date: (startDate != null) ? "$startDate<=>$endDate" : null);
-        isLoadmored = true;
-        print('====isLoadmored====1 $isLoadmored');
-        List<Tickets> dataNew = data['data']['data'] != null ? (data['data']['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() : [];
-        IsarService().saveAllTickets(dataNew);
-
-        int lengthTotal = data['data']['total'] ?? 0;
-        int lengthTo = data['data']['to'] ?? lengthTotal;
-
-        emit(state.copyWith(
-            canLoadmore: true, page: state.page, tickets: [...state.tickets, ...dataNew], status: StateStatus.success, filter: state.filter));
-        if (lengthTo == lengthTotal) {
-          emit(state.copyWith(canLoadmore: false));
-        } else {
-          emit(state.copyWith(canLoadmore: true));
-        }
-      } finally {
-        isLoadmored = false;
-        print('====isLoadmored==== finally $isLoadmored');
+        startDate = "${startDateObj!.day}/${startDateObj.month}/${startDateObj.year}";
+        endDate = "${endDateObj.day}/${endDateObj.month}/${endDateObj.year}";
       }
+      int dateCreate = state.tickets.last.datecreate;
+      // int inputDate = state.page;
+      var data = await repository.fetchTicketsRepo(
+          isLoadMore: isLoadMore,
+          page: page,
+          departmentId: departmentId,
+          priority: priority,
+          isFilterAdvance: isFilterAdvance,
+          requesterId: requesterId,
+          status: status,
+          idAssign: assignAgents,
+          filter: state.filter,
+          datecreate: dateCreate,
+          date: (startDate != null) ? "$startDate<=>$endDate" : null);
+      List<Tickets> dataNew = data['data']['data'] != null ? (data['data']['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() : [];
+      IsarService().saveAllTickets(dataNew);
+
+      int lengthTotal = data['data']['total'] ?? 0;
+      int lengthTo = data['data']['to'] ?? lengthTotal;
+
+      emit(state.copyWith(
+          canLoadmore: true, page: state.page, tickets: [...state.tickets, ...dataNew], status: StateStatus.success, filter: state.filter));
+      if (lengthTo == lengthTotal) {
+        emit(state.copyWith(canLoadmore: false));
+      } else {
+        emit(state.copyWith(canLoadmore: true));
+      }
+    } finally {
+      // isLoadMore = false;
+      // print('====isLoadmored==== finally $isLoadMore');
     }
   }
 
@@ -485,6 +488,8 @@ class TicketsCubit extends Cubit<TicketsState> {
   String? priority;
   int selectIndex = 0;
 
+  bool isFilterAdvance = false;
+
   Future<void> changeTicketFilter(
       {TicketsFilter? filters,
       int? id,
@@ -499,7 +504,9 @@ class TicketsCubit extends Cubit<TicketsState> {
       String? dataChannel,
       String? idTicket,
       bool? refresh}) async {
+    page = 1;
     this.id = id;
+    this.isFilterAdvance = isFilterAdvance;
     timer = time;
     this.status = status;
     this.requesterId = requesterId;
@@ -533,7 +540,7 @@ class TicketsCubit extends Cubit<TicketsState> {
         time: time,
         status: status,
         valueChannel: dataChannel,
-        isFilterAdvance: isFilterAdvance,
+        isFilterAdvance: this.isFilterAdvance,
         ticketId: idTicket,
         assigneeId: assigneeId,
         departmentId: departmentId,
