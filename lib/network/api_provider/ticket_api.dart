@@ -114,6 +114,7 @@ class TicketAPI {
       {TicketsFilter? filter,
       bool isLoadMore = false,
       int limit = 10,
+        int page = 1,
       int? datecreate,
       String? valueChannel,
       String? ticketId,
@@ -128,7 +129,7 @@ class TicketAPI {
 
     Map<String, dynamic> params = {
       'datecreate_asc': datecreate,
-      // 'page': datecreate,
+      'page': page,
       'limit': limit,
       'order_by': "id:desc",
       'sub_field': 'field:detail,field:contact,field:creator,field:assign'
@@ -288,7 +289,7 @@ class TicketAPI {
       print("IS FILTER ADV: $isFilterAdvance");
       var res = await _apiDioHttpProvider.dioGetRequest((isFilterAdvance) ? ConstantBase.filterTicketAPI : url, params: params);
 
-      print('result fetch ticket $res');
+      // print('result fetch ticket $res');
       return res;
     } catch (e) {
       print('this is bug change ticket & ticket filter: $e');

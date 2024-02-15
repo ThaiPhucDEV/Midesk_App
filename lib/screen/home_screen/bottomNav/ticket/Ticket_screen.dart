@@ -98,18 +98,16 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   }
 
   void _scrollListener() {
-    if (mounted) {
-      if (widget.scrollController!.position.pixels == widget.scrollController!.position.maxScrollExtent) {
-        var data = locator.get<UserLocator>().getUser();
-        _cubit.loadmoreTicket(
-            assignAgents: idAssigneeSelected,
-            time: _valueTime,
-            requesterId: idRequesterSelected,
-            priority: _valuepriority,
-            departmentId: _valueDepartmentSelected,
-            status: _valuestatus,
-            filter: TicketsCubit.valueFilterSelected);
-      }
+    if (widget.scrollController!.position.pixels >= widget.scrollController!.position.maxScrollExtent) {
+      var data = locator.get<UserLocator>().getUser();
+      _cubit.loadmoreTicket(
+          assignAgents: idAssigneeSelected,
+          time: _valueTime,
+          requesterId: idRequesterSelected,
+          priority: _valuepriority,
+          departmentId: _valueDepartmentSelected,
+          status: _valuestatus,
+          filter: TicketsCubit.valueFilterSelected);
     }
   }
 
@@ -1387,7 +1385,6 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                       child: Column(children: [
                                         InkWell(
                                             onTap: () async {
-                                              print("TAPPED CHOOSEN AGENTTTTT");
                                               if (type == AGENT_ASSIGNEE) {
                                                 idAssigneeSelected = (agents[index]['id']).toString();
                                                 _cubit.assigneeId = idAssigneeSelected;
@@ -1538,16 +1535,16 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
       onPressed: () {
         onpressed();
       },
+      style: ElevatedButton.styleFrom(
+        shape: const StadiumBorder(),
+        primary: colorbutton,
+      ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 5),
         child: Text(
           text,
           style: TextStyle(color: colortext, fontWeight: FontWeight.w500),
         ),
-      ),
-      style: ElevatedButton.styleFrom(
-        shape: const StadiumBorder(),
-        primary: colorbutton,
       ),
     );
   }
@@ -1609,7 +1606,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                       },
                       child: const Icon(Icons.highlight_remove_outlined),
                     ),
-                  )
+                  ),
+                  const SizedBox(width: 5),
                 ],
               ),
             ),
