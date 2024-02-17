@@ -346,6 +346,7 @@ class TicketRepository {
       {required TicketsFilter filter,
       bool isLoadMore = false,
       required int datecreate,
+        int page = 1,
       String? idAssign,
       String? valueChannel,
       String? ticketId,
@@ -358,6 +359,7 @@ class TicketRepository {
     try {
       var result = await api.filterTicket(
           filter: filter,
+          page: page,
           isLoadMore: isLoadMore,
           assigneeId: idAssign,
           datecreate: datecreate,
