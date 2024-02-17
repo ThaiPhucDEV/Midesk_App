@@ -529,7 +529,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                 color: state.dbPriority)),
                                   ),
                                 ),
-                                if (state.dbPriority != '') buildRemoveAction(event: () => cubit.resetField(pri: ''))
+                                if (state.dbPriority != '') buildRemoveAction(event: () => cubit.resetField(pri: 0))
                               ]),
                               Row(
                                 children: [
