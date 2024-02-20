@@ -26,11 +26,11 @@ class ItemContact extends StatelessWidget {
     // String dataDate = DateMonthLanguage.getTitle(
     // TranslateMinHours.getMonth(DateCommon.formatTime(date)));
     String showPhone = '';
-    ContactHide data = authPermission.IsHidePhoneEmail('config_hide'); //['config_hide']['contact']['phone']['start'] as int;
-    if (data.fullname != '' && email != '') {
+    ContactHide data = authPermission.hideInformation('config_hide'); //['config_hide']['contact']['phone']['start'] as int;
+    if (data.email != const DataReplace.empty() && email != '') {
       email = email.replaceRange(data.email.start, data.email.replace, '*' * data.email.replace);
     }
-    if (data.fullname != '' && phone != 'No phone') {
+    if (data.phone != const DataReplace.empty() && phone != 'No phone') {
       phone = phone.replaceRange(data.phone.start, data.phone.replace, '*' * data.phone.replace);
     }
     return Container(

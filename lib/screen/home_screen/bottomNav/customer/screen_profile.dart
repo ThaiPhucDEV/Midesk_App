@@ -149,7 +149,11 @@ class _ScreenProfileState extends State<ScreenProfile> {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
             padding: const EdgeInsets.all(4.0),
             content: Row(
-              children: [const SizedBox(width: 8.0), Text(FunctionCommon.getAlert((state.message))), const SizedBox(height: 40.0)],
+              children: [
+                const SizedBox(width: 8.0),
+                Text(FunctionCommon.getAlert((state.message))),
+                const SizedBox(height: 40.0)
+              ],
             ),
             behavior: SnackBarBehavior.floating,
             backgroundColor: Colors.red));
@@ -264,19 +268,22 @@ class _ScreenProfileState extends State<ScreenProfile> {
   _buildBody(BuildContext context, ContactsState state) {
     var dataCompany = state.contact.getCustomer.map((e) {
       int index = state.contact.getCustomer.indexOf(e);
-      return _buildItemListToObject(title: AppString.textCompany, context, content: e.fullname, idCompany: e.id, index: index, state: state);
+      return _buildItemListToObject(
+          title: AppString.textCompany, context, content: e.fullname, idCompany: e.id, index: index, state: state);
     }).toList();
     //map data to widget
     var itemPhone = state.contact.phone.map((e) {
       int index = state.contact.phone.indexOf(e);
       return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 0), child: _buildItemPhone(context, number: e, state: state, index: index));
+          padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 0),
+          child: _buildItemPhone(context, number: e, state: state, index: index));
     }).toList();
     var itemEmailCenter = state.contact.email.map((e) {
       int index = state.contact.email.indexOf(e);
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
-        child: _buildItemListToObject(index: index, title: AppString.textEmail, context, content: e, state: state, isCenter: true),
+        child:
+            _buildItemListToObject(index: index, title: AppString.textEmail, context, content: e, state: state, isCenter: true),
       );
     }).toList();
 
@@ -356,8 +363,11 @@ class _ScreenProfileState extends State<ScreenProfile> {
             Expanded(flex: 7, child: Container(alignment: Alignment.centerLeft, child: Text(state.contact.contactId))),
           ]),
         ),
-        _buildItemCompanyEmail('${translation(context).company}:', Column(crossAxisAlignment: CrossAxisAlignment.start, children: [...dataCompany]),
-            dataCompany.isEmpty ? createNewCompany(context) : const SizedBox(), state),
+        _buildItemCompanyEmail(
+            '${translation(context).company}:',
+            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [...dataCompany]),
+            dataCompany.isEmpty ? createNewCompany(context) : const SizedBox(),
+            state),
 
         // : _buildItem(
         //     '${AppString.textCompany}:',
@@ -444,7 +454,9 @@ class _ScreenProfileState extends State<ScreenProfile> {
         (state.contact.relationTitle != "")
             ? _buildItem(
                 '${translation(context).relationship}:',
-                Wrap(children: [itemTags('${state.contact.relationTitle} ', state.contact.relationColor.HexToColor(), state, "Relationship")]),
+                Wrap(children: [
+                  itemTags('${state.contact.relationTitle} ', state.contact.relationColor.HexToColor(), state, "Relationship")
+                ]),
                 dialogRelation(context, state, title: translation(context).relationship, submit: () async {
                   print('have data relation');
                   // await cubit.addRelationship(
@@ -504,8 +516,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
               title: translation(context).owner,
             ),
             state),
-        _buildItem("${translation(context).createdtime}:", SelectableText(DateCommon.convertTimeStampToHumanDate(state.contact.dateCreate)),
-            const SizedBox(), state),
+        _buildItem("${translation(context).createdtime}:",
+            SelectableText(DateCommon.convertTimeStampToHumanDate(state.contact.dateCreate)), const SizedBox(), state),
         _buildItem("${translation(context).createdby}:", SelectableText(state.contact.createByUpdate), const SizedBox(), state)
       ]),
     );
@@ -539,15 +551,18 @@ class _ScreenProfileState extends State<ScreenProfile> {
             decoration: BoxDecoration(color: color, borderRadius: const BorderRadius.all(Radius.circular(12.0))),
             padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 10.0),
             child: Row(children: [
-              Expanded(child: Text(title, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kWhiteColor))),
+              Expanded(
+                  child: Text(title,
+                      textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: const TextStyle(color: kWhiteColor))),
               state.isEdit == false
                   ? const SizedBox()
                   : GestureDetector(
                       onTap: () async {
                         await cubit.removeAddPosGroupRela(id: state.contact.id, deleteGroup: 1);
                       },
-                      child:
-                          const Padding(padding: EdgeInsets.only(left: 4.0), child: Icon(Icons.highlight_remove_sharp, size: 15, color: kWhiteColor)))
+                      child: const Padding(
+                          padding: EdgeInsets.only(left: 4.0),
+                          child: Icon(Icons.highlight_remove_sharp, size: 15, color: kWhiteColor)))
             ])));
   }
 
@@ -563,8 +578,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
   };
   _buildItemPhone(BuildContext context, {required String number, required ContactsState state, required int index}) {
     //condition hide information
-    ContactHide data = authPermission.IsHidePhoneEmail('config_hide'); //['config_hide']['contact']['phone']['start'] as int;
-    if (data.fullname != '') {
+    ContactHide data = authPermission.hideInformation('config_hide'); //['config_hide']['contact']['phone']['start'] as int;
+    if (data.phone != const DataReplace.empty()) {
       number = number.replaceRange(data.phone.start, data.phone.replace, '*' * data.phone.replace);
     }
 
@@ -651,14 +666,15 @@ class _ScreenProfileState extends State<ScreenProfile> {
               const Text(''),
               Padding(
                   padding: const EdgeInsets.only(right: 8.0),
-                  child: GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.highlight_remove_sharp, color: Colors.red)))
+                  child: GestureDetector(
+                      onTap: () => Navigator.pop(context), child: const Icon(Icons.highlight_remove_sharp, color: Colors.red)))
             ]),
             Text(translation(context).pleaseSelectAnOption, style: const TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold)),
             const SizedBox(height: 10.0),
             TextButton(
                 style: ButtonStyle(
-                    shape: MaterialStateProperty.all<RoundedRectangleBorder>(
-                        RoundedRectangleBorder(borderRadius: BorderRadius.circular(6.0), side: const BorderSide(color: k9E9E9E)))),
+                    shape: MaterialStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(6.0), side: const BorderSide(color: k9E9E9E)))),
                 child: const Text('SMS', style: TextStyle(color: kThemeApp)),
                 onPressed: () {
                   Navigator.pop(context);
@@ -678,15 +694,16 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 }),
             TextButton(
                 style: ButtonStyle(
-                    shape: MaterialStateProperty.all<RoundedRectangleBorder>(
-                        RoundedRectangleBorder(borderRadius: BorderRadius.circular(6.0), side: const BorderSide(color: k9E9E9E)))),
+                    shape: MaterialStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(6.0), side: const BorderSide(color: k9E9E9E)))),
                 onPressed: state.fieldOA.key.isEmpty
                     ? () {}
                     : () {
                         Navigator.of(context).pop();
                         showModalBottomSheet(
                                 shape: const RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.only(topLeft: Radius.circular(20.0), topRight: Radius.circular(20.0))),
+                                    borderRadius:
+                                        BorderRadius.only(topLeft: Radius.circular(20.0), topRight: Radius.circular(20.0))),
                                 isDismissible: false,
                                 isScrollControlled: true,
                                 builder: (context) {
@@ -717,9 +734,14 @@ class _ScreenProfileState extends State<ScreenProfile> {
 
   // Map<String, dynamic> fakeDataEmail = {'config_hide':{'contact':}};
   _buildItemListToObject(BuildContext context,
-      {required String content, int? idCompany = 0, required String title, required int index, required ContactsState state, bool isCenter = false}) {
-    ContactHide data = authPermission.IsHidePhoneEmail('config_hide'); //['config_hide']['contact']['phone']['start'] as int;
-    if (data.fullname != '') {
+      {required String content,
+      int? idCompany = 0,
+      required String title,
+      required int index,
+      required ContactsState state,
+      bool isCenter = false}) {
+    ContactHide data = authPermission.hideInformation('config_hide'); //['config_hide']['contact']['phone']['start'] as int;
+    if (data.email != const DataReplace.empty()) {
       content = content.replaceRange(data.email.start, data.email.replace, '*' * data.email.replace);
     }
     return Column(
@@ -804,43 +826,49 @@ class _ScreenProfileState extends State<ScreenProfile> {
                         child: Form(
                             key: _formkey,
                             child: SingleChildScrollView(
-                                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 12.0),
-                                child: Text(
-                                  translation(context).addnew,
-                                  style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 20),
-                                ),
-                              ),
-                              textFieldCreateCompany(title: translation(context).namest, controller: nameCompanyCtroller),
-                              textFieldCreateCompany(title: translation(context).phone, type: TextInputType.number, controller: phoneCompanyCtroller),
-                              textFieldCreateCompany(title: "Email", controller: emailCompanyCtroller),
-                              textFieldCreateCompany(title: translation(context).address, controller: addressCompanyCtroller),
-                              const SizedBox(
-                                height: 10,
-                              ),
-                              Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                                TextButton(
-                                    child: Text(translation(context).cancel.toUpperCase()),
-                                    onPressed: () {
-                                      Navigator.pop(context);
-                                    }),
-                                TextButton(
-                                    child: Text(translation(context).submit.toUpperCase()),
-                                    onPressed: () {
-                                      if (_formkey.currentState!.validate()) {
-                                        Navigator.pop(context);
-                                        cubit.createCompany(
-                                            textName: nameCompanyCtroller.text,
-                                            textPhone: phoneCompanyCtroller.text,
-                                            textEmail: emailCompanyCtroller.text,
-                                            textAddress: addressCompanyCtroller.text,
-                                            id: widget.id);
-                                        // ignore: use_build_context_synchronously
-                                      }
-                                    })
-                              ])
-                            ])))));
+                                child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 12.0),
+                                    child: Text(
+                                      translation(context).addnew,
+                                      style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 20),
+                                    ),
+                                  ),
+                                  textFieldCreateCompany(title: translation(context).namest, controller: nameCompanyCtroller),
+                                  textFieldCreateCompany(
+                                      title: translation(context).phone,
+                                      type: TextInputType.number,
+                                      controller: phoneCompanyCtroller),
+                                  textFieldCreateCompany(title: "Email", controller: emailCompanyCtroller),
+                                  textFieldCreateCompany(title: translation(context).address, controller: addressCompanyCtroller),
+                                  const SizedBox(
+                                    height: 10,
+                                  ),
+                                  Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                                    TextButton(
+                                        child: Text(translation(context).cancel.toUpperCase()),
+                                        onPressed: () {
+                                          Navigator.pop(context);
+                                        }),
+                                    TextButton(
+                                        child: Text(translation(context).submit.toUpperCase()),
+                                        onPressed: () {
+                                          if (_formkey.currentState!.validate()) {
+                                            Navigator.pop(context);
+                                            cubit.createCompany(
+                                                textName: nameCompanyCtroller.text,
+                                                textPhone: phoneCompanyCtroller.text,
+                                                textEmail: emailCompanyCtroller.text,
+                                                textAddress: addressCompanyCtroller.text,
+                                                id: widget.id);
+                                            // ignore: use_build_context_synchronously
+                                          }
+                                        })
+                                  ])
+                                ])))));
               },
               context: context);
         });
@@ -856,7 +884,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
           if (value!.isEmpty && title == translation(context).namest || value.isEmpty && title == translation(context).phone) {
             return translation(context).alertEmpty;
           }
-          if (title == translation(context).phone && value.length < 8 || title == translation(context).phone && value.length > 15) {
+          if (title == translation(context).phone && value.length < 8 ||
+              title == translation(context).phone && value.length > 15) {
             return translation(context).alertlengthPhone;
           }
           if (title == translation(context).phone) {
@@ -887,9 +916,11 @@ class _ScreenProfileState extends State<ScreenProfile> {
                     ],
                   )
                 : Text(title),
-            enabledBorder: const OutlineInputBorder(borderSide: BorderSide(color: Colors.grey), borderRadius: BorderRadius.all(Radius.circular(8))),
+            enabledBorder: const OutlineInputBorder(
+                borderSide: BorderSide(color: Colors.grey), borderRadius: BorderRadius.all(Radius.circular(8))),
             isDense: true,
-            focusedBorder: const OutlineInputBorder(borderSide: BorderSide(color: Colors.grey), borderRadius: BorderRadius.all(Radius.circular(8)))),
+            focusedBorder: const OutlineInputBorder(
+                borderSide: BorderSide(color: Colors.grey), borderRadius: BorderRadius.all(Radius.circular(8)))),
       ),
     );
   }
@@ -905,7 +936,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
         Expanded(
             flex: state.isEdit != true ? 6 : 5,
             child: Container(
-                alignment: Alignment.centerLeft, child: Padding(padding: const EdgeInsets.only(left: 15.0), child: widget ?? const Text('-')))),
+                alignment: Alignment.centerLeft,
+                child: Padding(padding: const EdgeInsets.only(left: 15.0), child: widget ?? const Text('-')))),
         if (state.isEdit == true) widget2
       ]),
     );
@@ -924,7 +956,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
         Expanded(
             flex: state.isEdit != true ? 5 : 5,
             child: Container(
-                alignment: Alignment.centerLeft, child: Padding(padding: const EdgeInsets.only(left: 0.0), child: widget ?? const Text('-')))),
+                alignment: Alignment.centerLeft,
+                child: Padding(padding: const EdgeInsets.only(left: 0.0), child: widget ?? const Text('-')))),
         if (state.isEdit == true) widget2
       ]),
     );
@@ -941,7 +974,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
         Expanded(
             flex: state.isEdit != true ? 5 : 5,
             child: Container(
-                alignment: Alignment.centerLeft, child: Padding(padding: const EdgeInsets.only(left: 0.0), child: widget ?? const Text('-')))),
+                alignment: Alignment.centerLeft,
+                child: Padding(padding: const EdgeInsets.only(left: 0.0), child: widget ?? const Text('-')))),
         if (state.isEdit == true)
           Container(
             child: widget2,
@@ -1048,7 +1082,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
     return dd;
   }
 
-  dialogEditItems(BuildContext context, {required String title, required String content, required Function submit, int? index, Icon? icon}) {
+  dialogEditItems(BuildContext context,
+      {required String title, required String content, required Function submit, int? index, Icon? icon}) {
     return GestureDetector(
       onTap: () => showDialog(
           context: context,
@@ -1070,7 +1105,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
                       return translation(context).alertEmailFormat;
                     } else if (title == "Email" && !value.contains("@")) {
                       return translation(context).alertEmailContain;
-                    } else if (title == translation(context).phone && value.length < 8 || title == translation(context).phone && value.length > 15) {
+                    } else if (title == translation(context).phone && value.length < 8 ||
+                        title == translation(context).phone && value.length > 15) {
                       return translation(context).alertlengthPhone;
                     }
                     if (title == translation(context).phone) {
@@ -1310,7 +1346,10 @@ class _ScreenProfileState extends State<ScreenProfile> {
                   padding: const EdgeInsets.all(10.0),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [Text(item.group_name), Container(color: item.color.toString().HexToColor(), height: 20.0, width: 20.0)],
+                    children: [
+                      Text(item.group_name),
+                      Container(color: item.color.toString().HexToColor(), height: 20.0, width: 20.0)
+                    ],
                   )),
             ),
         ],
@@ -1422,7 +1461,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
                             },
                             child: Container(
                                 margin: const EdgeInsets.symmetric(vertical: 6.0),
-                                decoration: BoxDecoration(borderRadius: const BorderRadius.all(Radius.circular(8.0)), color: Colors.blue[50]),
+                                decoration: BoxDecoration(
+                                    borderRadius: const BorderRadius.all(Radius.circular(8.0)), color: Colors.blue[50]),
                                 child: Row(children: [
                                   const SizedBox(width: 12.0),
                                   CircleAvatar(
@@ -1431,7 +1471,9 @@ class _ScreenProfileState extends State<ScreenProfile> {
                                     child: Text(item['fullname'][0]),
                                   ),
                                   const SizedBox(width: 6.0),
-                                  Expanded(child: Container(padding: const EdgeInsets.all(10.0), child: Text(item['fullname'] ?? "nulls")))
+                                  Expanded(
+                                      child: Container(
+                                          padding: const EdgeInsets.all(10.0), child: Text(item['fullname'] ?? "nulls")))
                                 ])))
                     ]))
                   ])),

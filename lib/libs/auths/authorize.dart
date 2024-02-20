@@ -22,10 +22,9 @@ class Authorize {
     return temp?.any((element) => element.toLowerCase() == "view") ?? false;
   }
 
-  ContactHide IsHidePhoneEmail(String key) {
+  ContactHide hideInformation(String key) {
     //config hide
     var temp = _permission[key];
-    print('data contact hide $temp');
     if (temp != null) {
       var value = temp['contact'];
       return ContactHide.fromJson(value);
@@ -84,7 +83,7 @@ class ContactHide {
   factory ContactHide.fromJson(Map<String, dynamic> json) {
     return ContactHide(
         fullname: json['fullname'] ?? "",
-        phone: DataReplace.fromJson(json['phone']) ?? DataReplace.empty(),
-        email: DataReplace.fromJson(json['email']) ?? DataReplace.empty());
+        phone: json['phone'] != null ? DataReplace.fromJson(json['phone']) : const DataReplace.empty(),
+        email: json['email'] != null ? DataReplace.fromJson(json['email']) : const DataReplace.empty());
   }
 }

@@ -47,7 +47,8 @@ class ItemComment extends StatefulWidget {
       required this.private,
       required this.image})
       : super(key: key);
-  dynamic name, title, date, image;
+  dynamic name, date, image;
+  String title;
   int private;
   String audio;
   List<dynamic> tag_content;
@@ -116,18 +117,6 @@ class _ItemCommentState extends State<ItemComment> {
     }
   }
 
-  List<String> extractNumbers(String input) {
-    RegExp regex = RegExp(r'\b\d+\b');
-    Iterable<RegExpMatch> matches = regex.allMatches(input);
-
-    List<String> numbers = [];
-    for (RegExpMatch match in matches) {
-      numbers.add(match.group(0)!);
-    }
-
-    return numbers;
-  }
-
   void _handleURLButtonPress(String title) {
     String datee = DateCommon.formatTime(widget.date).substring(3);
     showModalBottomSheet(
@@ -146,18 +135,21 @@ class _ItemCommentState extends State<ItemComment> {
                     child: Row(children: [
                       widget.image == ""
                           ? ClipOval(child: CircleAvatar(child: Image.asset('assets/images/userunknow.png')))
-                          : SizedBox(child: CustomizeAvatar(heigth: 40.0, image: widget.image, width: 40.0), height: 40.0, width: 40.0),
+                          : SizedBox(
+                              child: CustomizeAvatar(heigth: 40.0, image: widget.image, width: 40.0), height: 40.0, width: 40.0),
                       const SizedBox(width: 10.0),
                       Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                         SizedBox(width: 170, child: Text(widget.name, overflow: TextOverflow.ellipsis, maxLines: 2)),
                         Padding(
                           padding: const EdgeInsets.only(top: 4.0),
-                          child: Text(DateMonthLanguage.getTitle(TranslateMinHours.getMonth(DateCommon.formatTime(widget.date))) + datee,
+                          child: Text(
+                              DateMonthLanguage.getTitle(TranslateMinHours.getMonth(DateCommon.formatTime(widget.date))) + datee,
                               style: const TextStyle(fontSize: 13.0, color: kDateTime)),
                         )
                       ])
                     ])),
-                IconButton(onPressed: () => Navigator.of(context).pop(), icon: const Icon(Icons.highlight_remove, color: Colors.grey))
+                IconButton(
+                    onPressed: () => Navigator.of(context).pop(), icon: const Icon(Icons.highlight_remove, color: Colors.grey))
               ]),
               const Divider(color: kBlackColor),
               Expanded(
@@ -230,12 +222,31 @@ class _ItemCommentState extends State<ItemComment> {
     return valueParse ?? text.toString();
   }
 
+  List<String> extractNumbers(String input) {
+    RegExp regex = RegExp(r'\b\d+\b');
+    Iterable<RegExpMatch> matches = regex.allMatches(input);
+
+    List<String> numbers = [];
+    for (RegExpMatch match in matches) {
+      numbers.add(match.group(0)!);
+    }
+    return numbers;
+  }
+
   Widget buildContextIOS(String audio, List<dynamic> tag_content) {
     List<String> numbers = extractNumbers(widget.title);
+    for (var i in numbers) {
+      print('data $i \n');
+    }
     content2 = numbers[2];
     content3 = numbers[3];
-    content4 = "${numbers[4]}:${numbers[5]}:${numbers[6]}";
+    content4 = widget.title.isNotEmpty || widget.title != null
+        ? widget.title.contains('Queue')
+            ? "${numbers[5]}:${numbers[6]}:${numbers[7]}"
+            : "${numbers[4]}:${numbers[5]}:${numbers[6]}"
+        : "";
     content6 = widget.title.split('<b>').last.replaceAll('</div>', '').replaceAll('</b>', '');
+
     return audio.contains('null')
         ? const SizedBox()
         : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -398,15 +409,19 @@ class _ItemCommentState extends State<ItemComment> {
                   children: [
                     widget.image == ""
                         ? ClipOval(child: CircleAvatar(child: Image.asset('assets/images/userunknow.png')))
-                        : SizedBox(child: CustomizeAvatar(heigth: 40.0, image: widget.image, width: 40.0), height: 40.0, width: 40.0),
+                        : SizedBox(
+                            child: CustomizeAvatar(heigth: 40.0, image: widget.image, width: 40.0), height: 40.0, width: 40.0),
                     Container(
                         padding: const EdgeInsets.only(left: 13.0),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Container(
                               width: MediaQuery.of(context).size.width * 0.5,
                               padding: const EdgeInsets.only(bottom: 5.0),
-                              child: Text(widget.name.toString() == "Unknow" ? translation(context).unknow : widget.name.toString(),
-                                  maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: textMedium))),
+                              child: Text(
+                                  widget.name.toString() == "Unknow" ? translation(context).unknow : widget.name.toString(),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(fontSize: textMedium))),
                           Text(DateMonthLanguage.getTitle(TranslateMinHours.getMonth(DateCommon.formatTime(widget.date))) + date,
                               style: const TextStyle(fontSize: 13.0, color: kDateTime))
                         ]))
@@ -458,14 +473,16 @@ class _ItemCommentState extends State<ItemComment> {
                                 )
                             // : Text(widget.title + '\naaa');
                             : HtmlWidget(widget.title.toString().replaceAll('\n', '<br>'), onTapUrl: (p0) {
-                                Navigator.push(context, CupertinoPageRoute(builder: (context) => ScreenWebView(url: p0, title: p0)));
+                                Navigator.push(
+                                    context, CupertinoPageRoute(builder: (context) => ScreenWebView(url: p0, title: p0)));
                                 return true;
                               });
                   })),
               widget.file?.length != 0
                   ? Padding(
                       padding: const EdgeInsets.only(bottom: 5.0),
-                      child: Text(translation(context).attachments, style: const TextStyle(fontSize: 12.0, fontWeight: FontWeight.w300)))
+                      child: Text(translation(context).attachments,
+                          style: const TextStyle(fontSize: 12.0, fontWeight: FontWeight.w300)))
                   : const SizedBox(),
               if (widget.file?.length != 0)
                 SizedBox(
@@ -569,8 +586,9 @@ Future<File?> downloadFile(String url, String name) async {
   final appStorage = await getApplicationDocumentsDirectory();
   final file = File('${appStorage.path}/$name');
   try {
-    final response = await Dio()
-        .get(url, options: Options(responseType: ResponseType.bytes, followRedirects: false, receiveTimeout: const Duration(milliseconds: 0)));
+    final response = await Dio().get(url,
+        options:
+            Options(responseType: ResponseType.bytes, followRedirects: false, receiveTimeout: const Duration(milliseconds: 0)));
     final raf = file.openSync(mode: FileMode.write);
     raf.writeFromSync(response.data);
     await raf.close();

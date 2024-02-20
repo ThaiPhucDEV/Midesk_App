@@ -8,17 +8,23 @@ import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.
 import '../../../../../utils/app_string.dart';
 
 class buildItemsOption extends StatefulWidget {
-  buildItemsOption({super.key, required this.handleSubmited, required this.getFile, required this.loadingImage, required this.getImageFromCamera});
-  Function handleSubmited;
-  Function getFile;
-  Function loadingImage;
-  Function getImageFromCamera;
+  buildItemsOption(
+      {super.key,
+      required this.handleSubmited,
+      required this.keyForm,
+      required this.getFile,
+      required this.loadingImage,
+      required this.getImageFromCamera});
+  Function() handleSubmited;
+  Function() getFile;
+  Function() loadingImage;
+  Function() getImageFromCamera;
+  GlobalKey<FormState> keyForm;
   @override
   State<buildItemsOption> createState() => _buildItemsOptionState();
 }
 
 class _buildItemsOptionState extends State<buildItemsOption> {
-  final _formKey = GlobalKey<FormState>();
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<TicketDetailCubit, TicketDetailState>(
@@ -66,10 +72,10 @@ class _buildItemsOptionState extends State<buildItemsOption> {
                     child: Stack(children: [
                       IconButton(
                           onPressed: () {
-                            if (_formKey.currentState!.validate()) {
-                              // _cubit.changeUpdate(isComment: true);
+                            if (widget.keyForm.currentState!.validate()) {
+                              //  _cubit.changeUpdate(isComment: true);
                               if (state.isSend == true) {
-                                widget.handleSubmited(state);
+                                widget.handleSubmited();
                               }
                             }
                           },
@@ -84,7 +90,9 @@ class _buildItemsOptionState extends State<buildItemsOption> {
                             top: 12.0,
                             left: 18.0,
                             child: Container(
-                                decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(10.0)), height: 8.0, width: 8.0))
+                                decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(10.0)),
+                                height: 8.0,
+                                width: 8.0))
                     ])))
           ])),
     );

@@ -163,6 +163,7 @@ class TicketsState extends Equatable {
   bool hideTime = false;
   final String message;
   final List<Tickets> tickets;
+  final List<DataChannel> channels;
   final List<dynamic> agents;
   final String agent;
   final int idDepartment;
@@ -203,6 +204,7 @@ class TicketsState extends Equatable {
   Datas2 itemSelected;
   TicketsState(
       {this.status = StateStatus.init,
+      this.channels = const [],
       this.dataTotal = const [],
       this.listMerges = const [],
       this.mergesSelected = const [],
@@ -254,6 +256,7 @@ class TicketsState extends Equatable {
         lengthMerge,
         ticketMerges,
         listMerges,
+        channels,
         mergesSelected,
         itemSelected,
         contacts,
@@ -291,6 +294,7 @@ class TicketsState extends Equatable {
       List<dynamic>? dataTotal,
       String? department,
       List<dynamic>? departments,
+      List<DataChannel>? channels,
       List<Tickets>? ticketMerges,
       bool? lengthMerge,
       String? agent,
@@ -328,6 +332,7 @@ class TicketsState extends Equatable {
       filterTimeTicketContact: filterTimeTicketContact ?? this.filterTimeTicketContact,
       firstFl: firstFl ?? this.firstFl,
       firstYour: firstYour ?? this.firstYour,
+      channels: channels ?? this.channels,
       itemSelected: itemSelected ?? this.itemSelected,
       listMerges: listMerges ?? this.listMerges,
       mergesSelected: mergesSelected ?? this.mergesSelected,
@@ -368,6 +373,6 @@ class TicketsState extends Equatable {
 
   @override
   String toString() {
-    return 'TicketsState(status: $status, message: $message, tickets: $tickets, agents: $agents, agent: $agent, idDepartment: $idDepartment, idAgent: $idAgent, dataTotal: $dataTotal, department: $department, departments: $departments, filterTimeTicketContact: $filterTimeTicketContact, filter: $filter, contacts: $contacts, filterTicketStatus: $filterTicketStatus)';
+    return 'TicketsState(status: $status,channels:$channels , message: $message, tickets: $tickets, agents: $agents, agent: $agent, idDepartment: $idDepartment, idAgent: $idAgent, dataTotal: $dataTotal, department: $department, departments: $departments, filterTimeTicketContact: $filterTimeTicketContact, filter: $filter, contacts: $contacts, filterTicketStatus: $filterTicketStatus)';
   }
 }
