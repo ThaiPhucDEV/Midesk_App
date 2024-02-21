@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/cupertino.dart';
@@ -12,6 +13,7 @@ import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
+import 'package:midesk/model/home/contacts/contacts.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/show_hidden_bottombar.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_merge.dart';
@@ -19,11 +21,11 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_tick
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/preference_utils.dart';
+
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../components/text_customize.dart';
 import '../../../../libs/auths/authorize.dart';
 import '../../../../model/home/contacts/ticket_contact.dart';
-import '../../../../model/home/ticket/ticket/channel1.dart';
 import '../../../../model/user/user_locator.dart';
 import '../../../../service/service_location.dart';
 import '../../../../utils/funtion_common.dart';
@@ -364,7 +366,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                         pathSvg,
                         width: 18,
                         height: 18,
-                        color: isSelected ? kWhiteColor : null,
+                        color: _cubit.isFilterAdvance
+                            ? null : isSelected ? kWhiteColor : null,
                       )
                     : const SizedBox(),
                 const Padding(padding: EdgeInsets.only(right: 4)),
@@ -1063,10 +1066,26 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                   _paddingDropDown(
                                     widget: TextField(
                                       controller: controllerIdFilterAdvance,
+                                      onChanged: (string){
+                                        setState((){});
+                                      },
+                                      style: TextStyle(
+                                        color: Colors.black,
+                                        fontSize: textSmall,
+                                      ),
+                                      textAlignVertical: TextAlignVertical.center,
                                       decoration: InputDecoration(
-                                        contentPadding: const EdgeInsets.symmetric(vertical: 4, horizontal: 12),
+                                        contentPadding: const EdgeInsets.symmetric(horizontal: 12,vertical: 4),
                                         hintText: ' ${translation(context).searchByIdTicket}',
                                         border: InputBorder.none,
+                                        suffixIcon: (controllerIdFilterAdvance.text.isNotEmpty) ? GestureDetector(
+                                            onTap: (){
+                                              setState((){
+                                                controllerIdFilterAdvance.text = "";
+                                              });
+                                            },
+                                            child: const Icon(Icons.highlight_remove,color: Colors.black,)
+                                        ): const Icon(null),
                                         hintStyle: TextStyle(
                                           fontWeight: FontWeight.w500,
                                           color: Colors.grey,
@@ -1356,6 +1375,14 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   static const int AGENT_ASSIGNEE = 0;
 
   Future<void> showDialogSearchAgent(BuildContext contextParams, TextEditingController controller, int type) async {
+    if (_valueDepartmentSelected == null) {
+      if(type == AGENT_ASSIGNEE) {
+        print("CALLED ASSIGNEEEEEEEEEEE=========================");
+        _cubit.fetchAgentByName("");
+      } else {
+        _cubit.fetchRequester();
+      }
+    }
     await showDialog(
         barrierColor: Colors.transparent,
         context: contextParams,
@@ -1433,7 +1460,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                     ),
                     BlocBuilder<TicketsCubit, TicketsState>(builder: (contextBuilder, state) {
                       if (state.status == StateStatus.searchSuccess) {
-                        List<dynamic> agents = state.searchedAgents;
+                        List<DataContacts> agents = state.searchedAgents;
                         if (agents.isEmpty) {
                           return const Center(
                             child: Padding(
@@ -1457,16 +1484,16 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                         InkWell(
                                             onTap: () async {
                                               if (type == AGENT_ASSIGNEE) {
-                                                idAssigneeSelected = (agents[index]['id']).toString();
+                                                idAssigneeSelected = (agents[index].id).toString();
                                                 _cubit.assigneeId = idAssigneeSelected;
                                                 print('id assignee: $idAssigneeSelected');
-                                                _nameAssigneeSelected = agents[index]['fullname'];
+                                                _nameAssigneeSelected = agents[index].fullname;
                                               } else {
-                                                idRequesterSelected = (agents[index]['id']).toString();
+                                                idRequesterSelected = (agents[index].id).toString();
                                                 _cubit.requesterId = idRequesterSelected;
                                                 print('id requester: $idRequesterSelected');
 
-                                                _nameRequesterSelected = agents[index]['fullname'];
+                                                _nameRequesterSelected = agents[index].fullname;
                                               }
                                               controller.text = "";
                                               Navigator.pop(context);
@@ -1479,7 +1506,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                     mainAxisAlignment: MainAxisAlignment.start,
                                                     crossAxisAlignment: CrossAxisAlignment.center,
                                                     children: [
-                                                      (agents[index]['picture'] != null && agents[index]['picture'] != "")
+                                                      (agents[index].avatar != null && agents[index].avatar != "")
                                                           ? Container(
                                                               margin: const EdgeInsets.only(right: 8),
                                                               height: 30,
@@ -1495,11 +1522,11 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                           mainAxisAlignment: MainAxisAlignment.center,
                                                           children: [
                                                             Text(
-                                                              agents[index]["fullname"],
+                                                              agents[index].fullname,
                                                               style: const TextStyle(color: Colors.black, fontSize: 12),
                                                             ),
                                                             const Padding(padding: EdgeInsets.only(bottom: 4)),
-                                                            Text(agents[index]["email"],
+                                                            Text(agents[index].email,
                                                                 style: const TextStyle(color: Colors.black, fontSize: 12))
                                                           ])
                                                     ]))),
@@ -1524,11 +1551,11 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                       InkWell(
                                         onTap: () async {
                                           if (type == AGENT_ASSIGNEE) {
-                                            idAssigneeSelected = (_cubit.agents[index]['id']).toString();
-                                            _nameAssigneeSelected = _cubit.agents[index]['fullname'];
+                                            idAssigneeSelected = (_cubit.agents[index].id).toString();
+                                            _nameAssigneeSelected = _cubit.agents[index].fullname;
                                           } else {
-                                            idRequesterSelected = (_cubit.agents[index]['id']).toString();
-                                            _nameRequesterSelected = _cubit.agents[index]['fullname'];
+                                            idRequesterSelected = (_cubit.agents[index].id).toString();
+                                            _nameRequesterSelected = _cubit.agents[index].fullname;
                                           }
                                           controller.text = "";
                                           Navigator.pop(context);
@@ -1540,7 +1567,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                             mainAxisAlignment: MainAxisAlignment.start,
                                             crossAxisAlignment: CrossAxisAlignment.center,
                                             children: [
-                                              (_cubit.agents[index]['picture'] != null && _cubit.agents[index]['picture'] != "")
+                                              (_cubit.agents[index].avatar !=null && _cubit.agents[index].avatar != "")
                                                   ? Container(
                                                       margin: const EdgeInsets.only(right: 8),
                                                       height: 30,
@@ -1556,12 +1583,12 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                 mainAxisAlignment: MainAxisAlignment.center,
                                                 children: [
                                                   Text(
-                                                    _cubit.agents[index]["fullname"],
+                                                    _cubit.agents[index].fullname,
                                                     style: const TextStyle(color: Colors.black, fontSize: 12),
                                                   ),
-                                                  const Padding(padding: EdgeInsets.only(bottom: 4)),
+                                                  const SizedBox(width: 4,),
                                                   Text(
-                                                    _cubit.agents[index]["email"],
+                                                    _cubit.agents[index].email,
                                                     style: const TextStyle(color: Colors.black, fontSize: 12),
                                                   ),
                                                 ],
@@ -1586,9 +1613,6 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                 ),
               ));
         });
-    if (_valueDepartmentSelected == null) {
-      _cubit.fetchAgentByName("");
-    }
   }
 
   _dialog({required color, required widget}) {
@@ -1727,7 +1751,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
               onTap: () {
                 onClear();
               },
-              child: Container(margin: const EdgeInsets.only(right: 8), child: const Icon(Icons.highlight_remove_outlined))))
+              child: Container(margin: const EdgeInsets.only(right: 12), child: const Icon(Icons.highlight_remove_outlined))))
     ]));
   }
 }
