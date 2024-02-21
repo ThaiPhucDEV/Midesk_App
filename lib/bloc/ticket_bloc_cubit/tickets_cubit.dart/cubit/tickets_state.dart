@@ -168,7 +168,7 @@ class TicketsState extends Equatable {
   final String agent;
   final int idDepartment;
   int? idAgent;
-  List<dynamic> searchedAgents = [];
+  List<DataContacts> searchedAgents = [];
   final List<dynamic> dataTotal;
   final String? department;
   List<dynamic> departments;

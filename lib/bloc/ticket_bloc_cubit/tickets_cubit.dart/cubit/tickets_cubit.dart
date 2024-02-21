@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:isar/isar.dart';
+import 'package:midesk/model/home/contacts/contacts.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket/channel1.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
@@ -52,9 +53,9 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   Future<void> searchLocalAgent(String name) async {
     emit(state.copyWith(status: StateStatus.searchLoading));
-    List<dynamic> tmp = [];
+    List<DataContacts> tmp = [];
     for (var element in agents) {
-      if (TiengViet.parse(element['fullname'].toString()).toLowerCase().contains(TiengViet.parse(name.toLowerCase()))) {
+      if (TiengViet.parse(element.fullname.toString()).toLowerCase().contains(TiengViet.parse(name.toLowerCase()))) {
         tmp.add(element);
       }
     }
@@ -82,15 +83,22 @@ class TicketsCubit extends Cubit<TicketsState> {
       emit(state.copyWith(status: StateStatus.mergeFailed, message: error));
     });
   }
+  Future<void> fetchRequester() async {
+    emit(state.copyWith(status: StateStatus.searchLoading));
+    var data = await repository.fetchRequester();
+    agents = data.data;
+    emit(TicketsState(searchedAgents: data.data, status: StateStatus.success));
+  }
 
   Future<void> fetchAgentByName(String name) async {
     emit(state.copyWith(status: StateStatus.searchLoading));
     try {
       agents = await repository.fetchAgentByNameRepo(name);
-      print('DATa AGENT SEARCHED: $agents');
+      print('DATA AGENT SEARCHED: $agents');
       state.searchedAgents = agents;
       emit(TicketsState(status: StateStatus.searchSuccess, searchedAgents: agents));
     } catch (e) {
+      print(e);
       state.searchedAgents = [];
       emit(TicketsState(status: StateStatus.searchSuccess, searchedAgents: state.searchedAgents));
     }
@@ -920,7 +928,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     emit(state.copyWith(tickets: value, status: StateStatus.success));
   }
 
-  List<dynamic> agents = [];
+  List<DataContacts> agents = [];
 
   Future fetchAgentByDepartmentsCubit({required int id}) async {
     var data = await repository.fetchAgentByDepartmentRepo(id: id);
