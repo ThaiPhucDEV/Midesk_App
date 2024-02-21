@@ -568,18 +568,29 @@ class TicketRepository {
     }
   }
 
-  Future<List<dynamic>> fetchAgentByNameRepo(String name) async {
+  Future<List<DataContacts>> fetchAgentByNameRepo(String name) async {
     final response = await api.fetchAgentByNameApi(name);
-    return response['data']['data'];
+    List<dynamic> listRaw = response['data']['data'];
+    print(listRaw);
+    List<DataContacts> data = [];
+    for(int i=0;i<listRaw.length;++i){
+      data.add(DataContacts.fromJson(listRaw[i]));
+    }
+    return data;
   }
 
   //-- get agent by department --//
-  Future fetchAgentByDepartmentRepo({required int id}) async {
+  Future<List<DataContacts>> fetchAgentByDepartmentRepo({required int id}) async {
     try {
-      var response = await api.fetchAgentByDepartmentApi(id: id);
-      return response['data'];
+      List<dynamic> response = await api.fetchAgentByDepartmentApi(id: id);
+      List<DataContacts> data = [];
+      for(int i=0;i<response.length;++i){
+        data.add(response[i]);
+      }
+      return data;
     } on AppException catch (e) {
       Future.error(e.toString());
+      return [];
     }
   }
 

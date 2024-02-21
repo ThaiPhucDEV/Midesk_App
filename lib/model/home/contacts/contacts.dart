@@ -40,7 +40,7 @@ class DataContacts {
   final String firstname;
   final String lastname;
   final String fullname;
-  final String avatar;
+  final String? avatar;
   final String phone;
   final String email;
   final String address;
