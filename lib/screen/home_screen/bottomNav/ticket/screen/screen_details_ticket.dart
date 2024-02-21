@@ -9,7 +9,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -22,14 +21,13 @@ import 'package:midesk/action/actionPriotiry.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/libs/widgets/nested_category_dialog.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
-import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_profile.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_channel.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_comment.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_merge.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status_detail.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/ticket_detail_component/buildItemsOption.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/ticket_detail_component/buildLink.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/service/mifone_service.dart';
 import 'package:midesk/utils/changeColorItem.dart';
@@ -47,17 +45,16 @@ import '../../../../../libs/src_action_sheets/bottom_sheet_action.dart';
 import '../../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
 import '../../../../../libs/src_action_sheets/cancel_action.dart';
 import '../../../../../model/home/ticket/ticket/category.dart';
-import '../../../../../model/home/ticket/ticket/macros.dart';
 import '../../../../../model/user/user_locator.dart';
 import '../../../../../service/service_location.dart';
 import '../../../../../utils/app_string.dart';
-import '../../../../../utils/preference_utils.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import '../../../../navigation/Argument/agrument.dart';
 import 'package:midesk/utils/funtion_common.dart';
 import '../component/alertRemoveTicket.dart';
 import '../component/shimmer.dart';
 import '../../../../../utils/datemonth_language.dart';
+import '../ticket_detail_component/buildMerge.dart';
 
 // ignore: must_be_immutable
 class DetailTicketScreen extends StatefulWidget {
@@ -86,6 +83,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   TextEditingController editRequesterController = TextEditingController();
   TextEditingController txtSearchCategory = TextEditingController();
   TextEditingController txtSewPhoneController = TextEditingController();
+  //declare variable
+  final ValueNotifier<List<Datas2>> merges = ValueNotifier<List<Datas2>>([]);
+  final ValueNotifier<Datas2> selected = ValueNotifier<Datas2>(const Datas2.empty());
+  final ValueNotifier<List<Datas2>> links = ValueNotifier<List<Datas2>>([]);
+  final ValueNotifier<Datas2> selectedLink = ValueNotifier<Datas2>(const Datas2.empty());
+
   List<dynamic>? dataImages;
   final auth = Authorize();
   FocusNode focusNode = FocusNode();
@@ -98,9 +101,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   bool visibility = true;
   Object? selectedRadioPriority;
   final key = GlobalKey<ScaffoldState>();
-
   final ScrollController verticalScroll = ScrollController();
-  final ScrollController verticalScroll1 = ScrollController();
   final List<String> items = [AppString.textPublicReply, AppString.textInternalReply];
   String dropdownValue = AppString.textInternalReply;
   dynamic index;
@@ -124,7 +125,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   final priority = [1, 2, 3, 4];
 
   List<Color> colorStatus = [kNewStatus, kOpenStatus, kPendingStatus, kSolvedStatus];
-  final _formKey = GlobalKey<FormState>();
+  final formKey = GlobalKey<FormState>();
   final _formKey2 = GlobalKey<FormState>();
 
   final HtmlEditorController controller = HtmlEditorController();
@@ -144,7 +145,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     //_cubit.fetchTicket(id: "7558");
     _cubit.changeStateIsShowOption(false);
     focusNode.addListener(() {
-      debugPrint("Focus: ${focusNode.hasFocus.toString()}");
+      // debugPrint("Focus: ${focusNode.hasFocus.toString()}");
       if (!focusNode.hasFocus) {
         _cubit.changeStateIsShowOption(true);
       } else {}
@@ -163,22 +164,16 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   @override
   Widget buildAppBar({required String title, required Widget body}) {
     return Scaffold(
-      appBar: AppBar(
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.keyboard_backspace_rounded),
-          onPressed: () {
-            Navigator.pop(context);
-          },
-        ),
-        title: Text(
-          title,
-          style: const TextStyle(fontSize: 14.0),
-        ),
-        centerTitle: true,
-      ),
-      body: body,
-    );
+        appBar: AppBar(
+            elevation: 0,
+            leading: IconButton(
+                icon: const Icon(Icons.keyboard_backspace_rounded),
+                onPressed: () {
+                  Navigator.pop(context);
+                }),
+            title: Text(title, style: const TextStyle(fontSize: 14.0)),
+            centerTitle: true),
+        body: body);
   }
 
   String getDateTime(String data) {
@@ -190,8 +185,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     // newData  ;
     return newData;
   }
-
-  bool isMerge = false;
 
   @override
   Widget build(BuildContext context) {
@@ -241,7 +234,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 return Scaffold(
                     appBar: AppBar(
                       elevation: 0,
-                      title: Text('${translation(context).loading}...', style: const TextStyle(fontSize: 15.0, color: kWhiteColor)),
+                      title:
+                          Text('${translation(context).loading}...', style: const TextStyle(fontSize: 15.0, color: kWhiteColor)),
                       centerTitle: true,
                     ),
                     body: LoadingShimmer.loadingShimmer(type: TypeLoading.tickdetail));
@@ -275,8 +269,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               width: 300,
                               child: Dialog(
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
-                                  child:
-                                      Padding(padding: const EdgeInsets.only(top: 22.0), child: ItemLoading(title: translation(context).loading))))))
+                                  child: Padding(
+                                      padding: const EdgeInsets.only(top: 22.0),
+                                      child: ItemLoading(title: translation(context).loading))))))
                 ]);
               }
               return buildSuccess(context);
@@ -309,12 +304,16 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         bloc: _cubit,
         listener: (context, state) {
           if (state.ticketStatus == StatusDetail.createFailed) {
-            ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(FunctionCommon.getAlert(state.mess)), behavior: SnackBarBehavior.floating, backgroundColor: Colors.red));
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                content: Text(FunctionCommon.getAlert(state.mess)),
+                behavior: SnackBarBehavior.floating,
+                backgroundColor: Colors.red));
           }
           if (state.ticketStatus == StatusDetail.createSuccess) {
-            ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(FunctionCommon.getAlert(state.mess)), behavior: SnackBarBehavior.floating, backgroundColor: Colors.green));
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                content: Text(FunctionCommon.getAlert(state.mess)),
+                behavior: SnackBarBehavior.floating,
+                backgroundColor: Colors.green));
           }
         },
         builder: (context, state) {
@@ -362,7 +361,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                               width: MediaQuery.of(context).size.width,
                                               padding: const EdgeInsets.only(left: 3, right: 0, top: 10.0),
                                               child: Form(
-                                                  key: _formKey,
+                                                  key: formKey,
                                                   child: TextFormField(
                                                       key: UniqueKey(),
                                                       onTap: checkDelete
@@ -385,15 +384,14 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                       initialValue: state.ticket.title,
                                                       readOnly: true,
                                                       decoration: const InputDecoration(
-                                                        border: InputBorder.none,
-                                                        suffixIcon: Icon(
-                                                          Icons.edit,
-                                                          size: 15,
-                                                          color: k9E9E9E,
-                                                        ),
-                                                        fillColor: kF4F4F4,
-                                                        filled: true,
-                                                      ),
+                                                          border: InputBorder.none,
+                                                          suffixIcon: Icon(
+                                                            Icons.edit,
+                                                            size: 15,
+                                                            color: k9E9E9E,
+                                                          ),
+                                                          fillColor: kF4F4F4,
+                                                          filled: true),
                                                       style: const TextStyle(
                                                           fontWeight: FontWeight.w900,
                                                           overflow: TextOverflow.ellipsis,
@@ -417,9 +415,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                             contactType: state.ticket.requesterType,
                                                                             id: state.ticket.requester,
                                                                             tContact: TypeContact.fromMain);
-                                                                        Navigator.pushNamed(context, RoutePaths.screen_inforContact, arguments: data)
+                                                                        Navigator.pushNamed(
+                                                                                context, RoutePaths.screen_inforContact,
+                                                                                arguments: data)
                                                                             .whenComplete(() {
-                                                                          _cubit.fetchTicket(refresh: false, id: widget.id.toString());
+                                                                          _cubit.fetchTicket(
+                                                                              refresh: false, id: widget.id.toString());
                                                                         });
                                                                       }
                                                                     : null,
@@ -436,9 +437,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                               children: [
                                                                                 Flexible(
                                                                                     child: Text('${translation(context).by} ',
-                                                                                        style: const TextStyle(color: k9E9E9E, fontSize: 14))),
+                                                                                        style: const TextStyle(
+                                                                                            color: k9E9E9E, fontSize: 14))),
                                                                                 Padding(
-                                                                                  padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                                                                  padding:
+                                                                                      const EdgeInsets.symmetric(horizontal: 4.0),
                                                                                   child: Container(
                                                                                       width: 14.0,
                                                                                       height: 14.0,
@@ -447,11 +450,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                                         color: Colors.white,
                                                                                         shape: BoxShape.circle,
                                                                                       ),
-                                                                                      child: FunctionCommon().iconChannel(state.ticket.channel)),
+                                                                                      child: FunctionCommon()
+                                                                                          .iconChannel(state.ticket.channel)),
                                                                                 ),
                                                                                 Flexible(
                                                                                     flex: 3,
-                                                                                    child: Text(state.ticket.requesterInfo.fullname,
+                                                                                    child: Text(
+                                                                                        state.ticket.requesterInfo.fullname,
                                                                                         maxLines: 2,
                                                                                         style: TextStyle(
                                                                                             color: kThemeApp,
@@ -462,7 +467,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                           Container(height: 2.0),
                                                                           Text(DateCommon.formatTime(state.ticket.datecreate),
                                                                               // Text(getDateTime(DateCommon.formatTime(state.ticket.datecreate)),
-                                                                              style: TextStyle(fontSize: textTime, color: k9E9E9E))
+                                                                              style:
+                                                                                  TextStyle(fontSize: textTime, color: k9E9E9E))
                                                                         ])))
                                                           ]),
                                                           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -476,91 +482,134 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                               builder: (context) {
                                                                                 txtSewPhoneController.text = '';
                                                                                 return Dialog(
-                                                                                  shape: const RoundedRectangleBorder(
-                                                                                      borderRadius: BorderRadius.all(Radius.circular(10.0))),
-                                                                                  child: Container(
-                                                                                      padding: const EdgeInsets.fromLTRB(25, 20, 25, 10),
-                                                                                      child: Form(
-                                                                                        key: _formKey2,
-                                                                                        child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                                                                          Text(translation(context).addPhoneNumber,
-                                                                                              style:
-                                                                                                  TextStyleCustom.dynamicBoldTextStyle(fontSize: 16)),
-                                                                                          const SizedBox(height: 20),
-                                                                                          TextFormField(
-                                                                                            keyboardType: TextInputType.number,
-                                                                                            validator: (value) {
-                                                                                              if (value!.isEmpty || value == '') {
-                                                                                                return translation(context).alertEmpty;
-                                                                                              }
-                                                                                              bool hasNonNumeric = containsNonNumeric(value);
-                                                                                              if (hasNonNumeric == true) {
-                                                                                                return translation(context).alertContainCharacter;
-                                                                                              } else if (value.length < 8 || value.length > 15) {
-                                                                                                return translation(context).alertlengthPhone;
-                                                                                              }
-                                                                                            },
-                                                                                            controller: txtSewPhoneController,
-                                                                                            decoration: InputDecoration(
-                                                                                              isDense: true,
-                                                                                              label: Text(translation(context).phone),
-                                                                                              border: const OutlineInputBorder(
-                                                                                                  borderRadius:
-                                                                                                      BorderRadius.all(Radius.circular(15))),
-                                                                                            ),
-                                                                                          ),
-                                                                                          Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                                                                                            TextButton(
-                                                                                                child: Text(translation(context).submit),
-                                                                                                onPressed: () {
-                                                                                                  if (_formKey2.currentState!.validate()) {
-                                                                                                    _cubit
-                                                                                                        .createPhoneContact(
-                                                                                                            txtSewPhoneController.text,
-                                                                                                            state.ticket.requester)
-                                                                                                        .then((value) {
-                                                                                                      // _cubit.changeStatePhone(txtSewPhoneController.text);
-                                                                                                      Navigator.pop(context);
-                                                                                                      // ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Create phone successfully'), behavior: SnackBarBehavior.floating, backgroundColor: Colors.green));
-                                                                                                    });
-                                                                                                    // Navigator.pop(context);
-                                                                                                    // Navigator.pop(context);
-                                                                                                  }
-                                                                                                }),
-                                                                                            TextButton(
-                                                                                              child: Text(translation(context).cancel),
-                                                                                              onPressed: () {
-                                                                                                Navigator.pop(context);
-                                                                                              },
-                                                                                            )
-                                                                                          ])
-                                                                                        ]),
-                                                                                      )),
-                                                                                );
+                                                                                    shape: const RoundedRectangleBorder(
+                                                                                        borderRadius: BorderRadius.all(
+                                                                                            Radius.circular(10.0))),
+                                                                                    child: Container(
+                                                                                        padding: const EdgeInsets.fromLTRB(
+                                                                                            25, 20, 25, 10),
+                                                                                        child: Form(
+                                                                                            key: _formKey2,
+                                                                                            child: Column(
+                                                                                                mainAxisSize: MainAxisSize.min,
+                                                                                                children: [
+                                                                                                  Text(
+                                                                                                      translation(context)
+                                                                                                          .addPhoneNumber,
+                                                                                                      style: TextStyleCustom
+                                                                                                          .dynamicBoldTextStyle(
+                                                                                                              fontSize: 16)),
+                                                                                                  const SizedBox(height: 20),
+                                                                                                  TextFormField(
+                                                                                                    keyboardType:
+                                                                                                        TextInputType.number,
+                                                                                                    validator: (value) {
+                                                                                                      if (value!.isEmpty ||
+                                                                                                          value == '') {
+                                                                                                        return translation(
+                                                                                                                context)
+                                                                                                            .alertEmpty;
+                                                                                                      }
+                                                                                                      bool hasNonNumeric =
+                                                                                                          containsNonNumeric(
+                                                                                                              value);
+                                                                                                      if (hasNonNumeric == true) {
+                                                                                                        return translation(
+                                                                                                                context)
+                                                                                                            .alertContainCharacter;
+                                                                                                      } else if (value.length <
+                                                                                                              8 ||
+                                                                                                          value.length > 15) {
+                                                                                                        return translation(
+                                                                                                                context)
+                                                                                                            .alertlengthPhone;
+                                                                                                      }
+                                                                                                    },
+                                                                                                    controller:
+                                                                                                        txtSewPhoneController,
+                                                                                                    decoration: InputDecoration(
+                                                                                                      isDense: true,
+                                                                                                      label: Text(
+                                                                                                          translation(context)
+                                                                                                              .phone),
+                                                                                                      border: const OutlineInputBorder(
+                                                                                                          borderRadius:
+                                                                                                              BorderRadius.all(
+                                                                                                                  Radius.circular(
+                                                                                                                      15))),
+                                                                                                    ),
+                                                                                                  ),
+                                                                                                  Row(
+                                                                                                      mainAxisAlignment:
+                                                                                                          MainAxisAlignment.end,
+                                                                                                      children: [
+                                                                                                        TextButton(
+                                                                                                            child: Text(
+                                                                                                                translation(
+                                                                                                                        context)
+                                                                                                                    .submit),
+                                                                                                            onPressed: () {
+                                                                                                              if (_formKey2
+                                                                                                                  .currentState!
+                                                                                                                  .validate()) {
+                                                                                                                _cubit
+                                                                                                                    .createPhoneContact(
+                                                                                                                        txtSewPhoneController
+                                                                                                                            .text,
+                                                                                                                        state
+                                                                                                                            .ticket
+                                                                                                                            .requester)
+                                                                                                                    .then(
+                                                                                                                        (value) {
+                                                                                                                  // _cubit.changeStatePhone(txtSewPhoneController.text);
+                                                                                                                  Navigator.pop(
+                                                                                                                      context);
+                                                                                                                  // ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Create phone successfully'), behavior: SnackBarBehavior.floating, backgroundColor: Colors.green));
+                                                                                                                });
+                                                                                                                // Navigator.pop(context);
+                                                                                                                // Navigator.pop(context);
+                                                                                                              }
+                                                                                                            }),
+                                                                                                        TextButton(
+                                                                                                            child: Text(
+                                                                                                                translation(
+                                                                                                                        context)
+                                                                                                                    .cancel),
+                                                                                                            onPressed: () {
+                                                                                                              Navigator.pop(
+                                                                                                                  context);
+                                                                                                            })
+                                                                                                      ])
+                                                                                                ]))));
                                                                               },
                                                                               context: context);
                                                                         } else {
-                                                                          customSnackBar(context, state.ticket.requesterInfo.phone);
+                                                                          customSnackBar(
+                                                                              context, state.ticket.requesterInfo.phone);
                                                                         }
                                                                       } else {
                                                                         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                                                                            content: Text(translation(context).checkCallRegisterFailed),
+                                                                            content: Text(
+                                                                                translation(context).checkCallRegisterFailed),
                                                                             behavior: SnackBarBehavior.floating,
                                                                             backgroundColor: Colors.red));
                                                                       }
                                                                     }
                                                                   : null,
-                                                              child: state.ticket.requesterInfo.phone.isEmpty && state.ticket.requesterType == 'agent'
+                                                              child: state.ticket.requesterInfo.phone.isEmpty &&
+                                                                      state.ticket.requesterType == 'agent'
                                                                   ? const SizedBox()
                                                                   : Container(
                                                                       decoration: BoxDecoration(
                                                                           color: state.ticket.requesterInfo.phone.isNotEmpty
                                                                               ? Colors.green
                                                                               : Colors.grey,
-                                                                          borderRadius: const BorderRadius.all(Radius.circular(25.0))),
+                                                                          borderRadius:
+                                                                              const BorderRadius.all(Radius.circular(25.0))),
                                                                       width: 20,
                                                                       height: 20,
-                                                                      child: const Icon(Icons.call, color: Colors.white, size: 12.0)),
+                                                                      child: const Icon(Icons.call,
+                                                                          color: Colors.white, size: 12.0)),
                                                             ),
                                                             SizedBox(width: 10.0),
                                                             InkWell(
@@ -589,7 +638,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                         ]),
                                                     const SizedBox(height: 10.0),
                                                     Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                                      Text("${translation(context).assignee}*", style: const TextStyle(fontSize: 13, color: k9E9E9E)),
+                                                      Text("${translation(context).assignee}*",
+                                                          style: const TextStyle(fontSize: 13, color: k9E9E9E)),
                                                       const SizedBox(height: 4.0),
                                                       Row(children: [
                                                         state.ticket.getTicketAssign.fullname.isNotEmpty
@@ -609,11 +659,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                     height: 32,
                                                                     child: InputChip(
                                                                         deleteIconColor: kWhiteColor,
-                                                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                                                                        shape: RoundedRectangleBorder(
+                                                                            borderRadius: BorderRadius.circular(5)),
                                                                         labelPadding: const EdgeInsets.symmetric(horizontal: 3),
                                                                         label: Text(
                                                                           state.ticket.getTicketAssign.fullname,
-                                                                          style: TextStyle(color: kGreyTextColor, fontSize: textSmall),
+                                                                          style: TextStyle(
+                                                                              color: kGreyTextColor, fontSize: textSmall),
                                                                         ),
                                                                         onDeleted: checkDelete
                                                                             ? () {
@@ -622,7 +674,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                                       state: state,
                                                                                       idTicket: widget.id.toString(),
                                                                                       context: context,
-                                                                                      editingController: textSearchAssigneeController);
+                                                                                      editingController:
+                                                                                          textSearchAssigneeController);
                                                                                 }
                                                                               }
                                                                             : () {})))
@@ -666,12 +719,17 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                     if (state.selectedCategories.isNotEmpty)
                                                                       for (var category in state.selectedCategories) category
                                                                     else ...[
-                                                                      if (state.ticket.getTicketCategory.childrenLevel1.name == '') '-',
-                                                                      if (state.ticket.getTicketCategory.childrenLevel1.name.isNotEmpty)
+                                                                      if (state.ticket.getTicketCategory.childrenLevel1.name ==
+                                                                          '')
+                                                                        '-',
+                                                                      if (state.ticket.getTicketCategory.childrenLevel1.name
+                                                                          .isNotEmpty)
                                                                         state.ticket.getTicketCategory.childrenLevel1.name,
-                                                                      if (state.ticket.getTicketCategory.childrenLevel2.name.isNotEmpty)
+                                                                      if (state.ticket.getTicketCategory.childrenLevel2.name
+                                                                          .isNotEmpty)
                                                                         state.ticket.getTicketCategory.childrenLevel2.name,
-                                                                      if (state.ticket.getTicketCategory.childrenLevel3.name.isNotEmpty)
+                                                                      if (state.ticket.getTicketCategory.childrenLevel3.name
+                                                                          .isNotEmpty)
                                                                         state.ticket.getTicketCategory.childrenLevel3.name
                                                                     ]
                                                                   ]),
@@ -680,7 +738,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                   maxLines: 2),
                                                             ],
                                                           ),
-                                                          Container(width: 45, height: 40, child: const Icon(Icons.edit, color: k9E9E9E, size: 15))
+                                                          Container(
+                                                              width: 45,
+                                                              height: 40,
+                                                              child: const Icon(Icons.edit, color: k9E9E9E, size: 15))
                                                         ],
                                                       ),
                                                     ),
@@ -707,30 +768,38 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                               child: inputChip(state,
                                                                   title: translation(context).status,
                                                                   color: changeColorStatus(state.ticket.status.toString()),
-                                                                  label: ItemStatusDetail(selectedRadioStatus: state.ticket.status.toString()),
+                                                                  label: ItemStatusDetail(
+                                                                      selectedRadioStatus: state.ticket.status.toString()),
                                                                   icon: SizedBox())),
                                                           GestureDetector(
                                                               onTap: checkDelete
                                                                   ? () {
                                                                       if (checkPerEdit()) {
-                                                                        action.showDialogStatusPriority(context, translation(context).priority,
-                                                                            ActionPriorityChange(ticket: state.ticket, color: colorPriority));
+                                                                        action.showDialogStatusPriority(
+                                                                            context,
+                                                                            translation(context).priority,
+                                                                            ActionPriorityChange(
+                                                                                ticket: state.ticket, color: colorPriority));
                                                                       }
                                                                     }
                                                                   : null,
                                                               child: inputChip(state,
                                                                   title: translation(context).priority,
                                                                   color: changeColorPriority(state.ticket.priority.toString()),
-                                                                  label: ItemPriority(selectedRadioPriority: state.ticket.priority.toString()),
+                                                                  label: ItemPriority(
+                                                                      selectedRadioPriority: state.ticket.priority.toString()),
                                                                   icon: state.ticket.priority == 0 || state.ticket.priority == -1
-                                                                      ? const Icon(Icons.add_circle_outline, size: 15.0, color: k9E9E9E)
+                                                                      ? const Icon(Icons.add_circle_outline,
+                                                                          size: 15.0, color: k9E9E9E)
                                                                       : const SizedBox())),
                                                           InkWell(
                                                               child: Padding(
                                                                 padding: const EdgeInsets.fromLTRB(4.0, 4.0, 14.0, 4.0),
                                                                 child: Text(translation(context).seemore,
                                                                     style: TextStyle(
-                                                                        color: Colors.blue, fontSize: textSeemore, fontWeight: FontWeight.w500)),
+                                                                        color: Colors.blue,
+                                                                        fontSize: textSeemore,
+                                                                        fontWeight: FontWeight.w500)),
                                                               ),
                                                               onTap: () {
                                                                 ArgSeemore argument = ArgSeemore(
@@ -739,9 +808,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                     label: state.ticket.getTicketLabel.name,
                                                                     is_isdelete: state.ticket.isDeleted,
                                                                     tag: state.ticket.tags);
-                                                                Navigator.pushNamed(context, RoutePaths.screen_ticketSeemore, arguments: argument)
+                                                                Navigator.pushNamed(context, RoutePaths.screen_ticketSeemore,
+                                                                        arguments: argument)
                                                                     .then((data) async {
-                                                                  await _cubit.fetchTicket(refresh: false, id: widget.id.toString());
+                                                                  await _cubit.fetchTicket(
+                                                                      refresh: false, id: widget.id.toString());
                                                                 });
 
                                                                 // Navigator.push(
@@ -841,7 +912,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                             private: item.private,
                                                             name: item.getTicketCreator.fullname.toString(),
                                                             title: item.content.toString(),
-                                                            image: item.getTicketCreator != null ? item.getTicketCreator.path.toString() : "",
+                                                            image: item.getTicketCreator != null
+                                                                ? item.getTicketCreator.path.toString()
+                                                                : "",
                                                             file: item.attaments,
                                                             audio: item.audio,
                                                             tag_content: item.tag_content),
@@ -895,7 +968,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                   size: 18.0,
                                                 ),
                                               ),
-                                            ).animate(effects: [FadeEffect(duration: 1000.milliseconds)])
+                                            ).animate(
+                                              effects: [FadeEffect(duration: 1000.milliseconds)],
+                                            )
                                           ],
                                         )))
                               ])),
@@ -918,7 +993,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 onPressed: () {
                                   _cubit.closeAlert();
                                 }),
-                            TextButton(child: Text(translation(context).update), onPressed: () => [_cubit.actionAlertUpdate(), _cubit.closeAlert()])
+                            TextButton(
+                                child: Text(translation(context).update),
+                                onPressed: () => [_cubit.actionAlertUpdate(), _cubit.closeAlert()])
                           ],
                           content: SizedBox(child: Text(translation(context).alertTitleUpdateTicket))))),
           ]);
@@ -951,14 +1028,19 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         flex: 7,
                         child: Row(children: [
                           Text(state.ticket.ticketId, style: TextStyle(fontWeight: FontWeight.bold, fontSize: textMedium)),
-                          for (var i in widget.types) FunctionCommon().buildItem(i)
+                          for (var i in widget.types)
+                            Padding(child: FunctionCommon().buildItem(i), padding: const EdgeInsets.only(left: 5.0))
                         ])),
                     if (state.isView == true)
                       Expanded(
                           flex: 2,
                           child: GestureDetector(
                             child: const RippleAnimation(
-                                color: Colors.redAccent, repeat: true, ripplesCount: 2, minRadius: 13.0, child: Icon(Icons.remove_red_eye_sharp)),
+                                color: Colors.redAccent,
+                                repeat: true,
+                                ripplesCount: 2,
+                                minRadius: 13.0,
+                                child: Icon(Icons.remove_red_eye_sharp)),
                             onTap: () {
                               showDialog(
                                   context: context,
@@ -993,7 +1075,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               padding: EdgeInsets.zero,
                               // alignment: Alignment.centerRight,
                               onPressed: () {
-                                if (_formKey.currentState!.validate()) {
+                                if (formKey.currentState!.validate()) {
                                   if (state.isSend == true) {
                                     handleSubmited(state);
                                   }
@@ -1005,544 +1087,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 top: 12.0,
                                 left: 18.0,
                                 child: Container(
-                                    decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(10.0)), height: 8.0, width: 8.0))
+                                    decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(10.0)),
+                                    height: 8.0,
+                                    width: 8.0))
                         ])),
                     Expanded(flex: 1, child: BlocProvider.value(value: _cubit, child: _popupMenu(context)))
                   ]));
         });
-  }
-
-  _buildActionCon(BuildContext context) {
-    return showGeneralDialog(
-        context: context,
-        barrierDismissible: true,
-        barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-        barrierColor: Colors.black45,
-        transitionDuration: const Duration(milliseconds: 200),
-        pageBuilder: (BuildContext buildContext, Animation animation, Animation secondaryAnimation) {
-          return Center(
-            child: Container(
-              decoration: const BoxDecoration(
-                borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                color: kBackGroundParentChild,
-              ),
-              width: MediaQuery.of(context).size.width - 40,
-              height: MediaQuery.of(context).size.height * 0.53,
-              padding: const EdgeInsets.all(20),
-              child: DefaultTextStyle(
-                style: const TextStyle(),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildItemParentChild(context),
-                    Expanded(
-                      child: SingleChildScrollView(
-                        child: Column(children: [
-                          index != null && index! % 3 == 0
-                              ? GestureDetector(
-                                  child: _buildConTicket('Solved', '#1445', '55 minutes ago', 'Cuộc gọi nhỡ tờ số điện thoại 0987132111',
-                                      'Chỉ định xử lí:', 'Mặc định/Nguyễn Hằng', kSolvedStatus),
-                                  onTap: () {
-                                    Navigator.pop(context);
-                                    // ScaffoldMessenger.of(context).showSnackBar(
-                                    //     const SnackBar(
-                                    //         content:
-                                    //             Text('Hello i am Snackbar')));
-                                  },
-                                )
-                              : Column(children: [
-                                  _buildConTicket('Open', '#1992', '31 minutes ago', 'Tư vấn chăm sóc khách hàng', 'Chỉ định xử lí:',
-                                      'Mặc định/Ngọc Thùy', kOpenStatus),
-                                  _buildConTicket(
-                                      'Pending',
-                                      '#1992',
-                                      '44 minutes ago',
-                                      'Chăm sóc khách hàng của doanh nghiệp và dịch vụ, vexere ,tân cảng và một số doanh nghiệp khác',
-                                      'Chỉ định xử lí:',
-                                      'Mặc định/Hiếu Hồ',
-                                      kPendingStatus),
-                                  _buildConTicket('Open', '#1992', '28 minutes ago', 'Tư vấn chăm sóc khách hàng', 'Chỉ định xử lí:',
-                                      'Mặc định/Ngọc Thùy', kOpenStatus)
-                                ]),
-                        ]),
-                      ),
-                    )
-                  ],
-                ),
-              ),
-            ),
-          );
-        });
-  }
-
-  _buildConTicket(String status, String id, String minutes, String title, String action, String nameAssignee, Color color) {
-    return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5.0),
-        child: Container(
-            decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0)), color: kE7E7E7),
-            child: Padding(
-                padding: const EdgeInsets.all(15.0),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [
-                    Container(
-                      width: MediaQuery.of(context).size.width * 0.135,
-                      color: color,
-                      child: Center(child: Text(status, style: TextStyle(color: Colors.white, fontSize: textMiniSmall))),
-                      padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 2.0),
-                    ),
-                    Padding(
-                        padding: const EdgeInsets.only(left: 8.0),
-                        child: DefaultTextStyle(
-                            style: const TextStyle(), child: Text(id, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black)))),
-                    Padding(
-                        padding: const EdgeInsets.only(left: 12.0),
-                        child: DefaultTextStyle(
-                            style: const TextStyle(),
-                            child: Text(minutes, style: const TextStyle(fontStyle: FontStyle.italic, fontSize: 12.0, color: kAppBar))))
-                  ]),
-                  Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 10.0),
-                      child: DefaultTextStyle(
-                          style: const TextStyle(),
-                          child: Text(title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.w500, color: k009C50)))),
-                  Row(children: [
-                    Padding(
-                        padding: const EdgeInsets.only(right: 10.0),
-                        child: DefaultTextStyle(style: const TextStyle(), child: Text(action, style: const TextStyle(color: kAppBar)))),
-                    DefaultTextStyle(
-                        style: const TextStyle(), child: Text(nameAssignee, style: const TextStyle(fontWeight: FontWeight.w500, color: k242424)))
-                  ])
-                ]))));
-  }
-
-  final ValueNotifier<List<Datas2>> merges = ValueNotifier<List<Datas2>>([]);
-  final ValueNotifier<Datas2> selected = ValueNotifier<Datas2>(const Datas2.empty());
-  final ValueNotifier<List<Datas2>> links = ValueNotifier<List<Datas2>>([]);
-  final ValueNotifier<Datas2> selectedLink = ValueNotifier<Datas2>(const Datas2.empty());
-
-  Widget buildMerge(BuildContext context, TicketDetailState state) {
-    return BlocBuilder<TicketDetailCubit, TicketDetailState>(builder: (context, state) {
-      return StatefulBuilder(builder: (context, setState) {
-        return ValueListenableBuilder(
-            valueListenable: merges,
-            builder: (context, value, child) {
-              print("values $value");
-              return Center(
-                  child: Container(
-                      decoration: const BoxDecoration(
-                        borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                        color: kBackGroundParentChild,
-                      ),
-                      width: MediaQuery.of(context).size.width - 40,
-                      height: MediaQuery.of(context).size.height * 0.7,
-                      padding: const EdgeInsets.all(20),
-                      child: DefaultTextStyle(
-                          style: const TextStyle(),
-                          child: Material(
-                              child: Container(
-                                  color: kBackGroundParentChild,
-                                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Expanded(
-                                          child: Align(
-                                            alignment: Alignment.centerLeft,
-                                            child: IconButton(
-                                                icon: const Icon(Icons.keyboard_backspace_rounded),
-                                                onPressed: () {
-                                                  Navigator.pop(context);
-                                                }),
-                                          ),
-                                        ),
-                                        Flexible(
-                                          flex: 2,
-                                          child: Text("${translation(context).mergeTicket} ${state.ticket.ticketId}",
-                                              textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w500, fontSize: textMedium)),
-                                        ),
-                                        merges.value.length > 1
-                                            ? Expanded(
-                                                child: Align(
-                                                  alignment: Alignment.centerRight,
-                                                  child: TextButton(
-                                                      child: Text(translation(context).merge,
-                                                          style: const TextStyle(
-                                                              fontSize: 16.0, decoration: TextDecoration.underline, color: kBlueColor),
-                                                          textAlign: TextAlign.center),
-                                                      onPressed: () {
-                                                        if (selected.value.id == 0) {
-                                                          _cubit.alertSelectMerge(false);
-                                                        } else {
-                                                          if (merges.value.length >= 2) {
-                                                            _cubit.changeSizeTicketMerge(true);
-                                                            showDialog(
-                                                              context: context,
-                                                              barrierDismissible: false,
-                                                              builder: (context) {
-                                                                return buildDialogMerge(value, context, state);
-                                                              },
-                                                            ).then((value) {
-                                                              // Navigator.of(context)
-                                                              //     .pop();
-                                                            });
-                                                          } else {
-                                                            _cubit.changeSizeTicketMerge(false);
-                                                          }
-                                                        }
-                                                      }).animate(
-                                                    effects: [
-                                                      FadeEffect(duration: 1.0.seconds),
-                                                      // ScaleEffect(begin: Offset.zero,end:Offset(1,1),),
-                                                    ],
-                                                  ),
-                                                ),
-                                              )
-                                            : Expanded(child: SizedBox())
-                                      ],
-                                    ),
-                                    // Padding(
-                                    //   padding:
-                                    //       const EdgeInsets.only(top: 10.0),
-                                    //   child: Row(
-                                    //     children: [
-                                    //       Container(
-                                    //         width: 140.0,
-                                    //         margin:
-                                    //             const EdgeInsets.symmetric(
-                                    //                 vertical: 5.0),
-                                    //         decoration: BoxDecoration(
-                                    //             border: Border.all(
-                                    //                 color: Colors.black,
-                                    //                 width: 1.0)),
-                                    //         child:
-                                    //             DropdownButtonHideUnderline(
-                                    //                 child: DropdownButton2(
-                                    //           hint: Padding(
-                                    //             padding:
-                                    //                 const EdgeInsets.only(
-                                    //                     left: 5.0),
-                                    //             child: Text(
-                                    //               AppString.textRequester,
-                                    //               style: TextStyle(
-                                    //                 fontSize: 12.0,
-                                    //                 color: Theme.of(context)
-                                    //                     .hintColor,
-                                    //               ),
-                                    //             ),
-                                    //           ),
-                                    //           items: itemsRequester
-                                    //               .map((itemm) =>
-                                    //                   DropdownMenuItem<
-                                    //                       String>(
-                                    //                     value: itemm,
-                                    //                     child: SizedBox(
-                                    //                       width: MediaQuery.of(
-                                    //                                   context)
-                                    //                               .size
-                                    //                               .width *
-                                    //                           0.15,
-                                    //                       child: Text(
-                                    //                         itemm,
-                                    //                         style:
-                                    //                             const TextStyle(
-                                    //                           fontSize:
-                                    //                               13.0,
-                                    //                         ),
-                                    //                       ),
-                                    //                     ),
-                                    //                   ))
-                                    //               .toList(),
-                                    //           value: selectedValue,
-                                    //           onChanged: (value) {
-                                    //             setState(() {
-                                    //               selectedValue =
-                                    //                   value as String;
-                                    //             });
-                                    //           },
-                                    //           buttonHeight: 25.0,
-                                    //           itemHeight: 35.0,
-                                    //         )),
-                                    //       ),
-                                    //       Container(
-                                    //         width: 180.0,
-                                    //         margin: const EdgeInsets.only(
-                                    //             bottom: 5.0,
-                                    //             top: 5.0,
-                                    //             left: 5.0),
-                                    //         decoration: BoxDecoration(
-                                    //             border: Border.all(
-                                    //                 color: Colors.black,
-                                    //                 width: 1.0)),
-                                    //         child:
-                                    //             DropdownButtonHideUnderline(
-                                    //                 child: DropdownButton2(
-                                    //           hint: Container(
-                                    //             padding:
-                                    //                 const EdgeInsets.only(
-                                    //                     left: 0),
-                                    //             child: Text(
-                                    //               'Nguyễn Thị Thu Thảo',
-                                    //               overflow:
-                                    //                   TextOverflow.ellipsis,
-                                    //               style: TextStyle(
-                                    //                 fontSize: 12.0,
-                                    //                 color: Theme.of(context)
-                                    //                     .hintColor,
-                                    //               ),
-                                    //             ),
-                                    //           ),
-                                    //           items: itemsName
-                                    //               .map((itemm) =>
-                                    //                   DropdownMenuItem<
-                                    //                       String>(
-                                    //                     value: itemm,
-                                    //                     child: SizedBox(
-                                    //                       width: MediaQuery.of(
-                                    //                                   context)
-                                    //                               .size
-                                    //                               .width *
-                                    //                           0.28,
-                                    //                       child: Text(
-                                    //                         itemm,
-                                    //                         style:
-                                    //                             const TextStyle(
-                                    //                           fontSize:
-                                    //                               13.0,
-                                    //                         ),
-                                    //                       ),
-                                    //                     ),
-                                    //                   ))
-                                    //               .toList(),
-                                    //           value: selectedValue,
-                                    //           onChanged: (value) {
-                                    //             setState(() {
-                                    //               selectedValue =
-                                    //                   value as String;
-                                    //             });
-                                    //           },
-                                    //           buttonHeight: 25.0,
-                                    //           itemHeight: 45.0,
-                                    //         )),
-                                    //       ),
-                                    //     ],
-                                    //   ),
-                                    // ),
-                                    const Padding(
-                                      padding: EdgeInsets.symmetric(horizontal: 15.0),
-                                      child: Divider(thickness: 1.0, color: Colors.black),
-                                    ),
-                                    SizedBox(
-                                        height: 30.0,
-                                        child: Row(
-                                          children: [
-                                            Checkbox(
-                                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4.0)),
-                                              side: const BorderSide(color: Colors.grey),
-                                              checkColor: Colors.white,
-                                              value: checkboxContent,
-                                              activeColor: Colors.green,
-                                              // activeColor: Colors.white,
-                                              onChanged: (data) {
-                                                setState(() {
-                                                  checkboxContent = data!;
-                                                  print("CHECKBOX $checkboxContent");
-                                                });
-                                              },
-                                            ),
-                                            Text(translation(context).getAllContentOfTicket, style: const TextStyle(fontWeight: FontWeight.w500)),
-                                          ],
-                                        )),
-                                    SizedBox(
-                                      height: 30.0,
-                                      child: Row(
-                                        children: [
-                                          Checkbox(
-                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4.0)),
-                                            side: const BorderSide(color: Colors.grey),
-                                            checkColor: Colors.white,
-                                            value: checkboxEvent,
-                                            activeColor: Colors.green,
-                                            onChanged: (data) {
-                                              setState(() {
-                                                checkboxEvent = data!;
-                                                print("checkboxEvent$checkboxEvent");
-                                              });
-                                            },
-                                          ),
-                                          Text(translation(context).getAllEventOfTicket, style: const TextStyle(fontWeight: FontWeight.w500)),
-                                        ],
-                                      ),
-                                    ),
-                                    value.isNotEmpty
-                                        ? Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                                            // InputChip(
-                                            // onDeleted: () {},
-                                            // onPressed: () {},
-                                            // label:
-                                            if (state.alertSelectMerge == false)
-                                              Padding(
-                                                  padding: const EdgeInsets.symmetric(vertical: 8.0),
-                                                  child: RichText(
-                                                      text: TextSpan(
-                                                          text: '* ',
-                                                          style: const TextStyle(fontWeight: FontWeight.bold, color: kredAccent),
-                                                          children: <TextSpan>[
-                                                        TextSpan(
-                                                            text: translation(context).alertSelectMainTicket,
-                                                            style: TextStyle(
-                                                                fontWeight: FontWeight.bold,
-                                                                color: state.alertSelectMerge == true ? kBlackColor : kRedColor))
-                                                      ]))),
-                                            // if (state
-                                            //         .alertSelectMerge ==
-                                            //     false)
-                                            //   const Row(
-                                            //     mainAxisSize:
-                                            //         MainAxisSize.min,
-                                            //     children: [
-                                            //       Icon(
-                                            //         size: 18,
-                                            //         Icons
-                                            //             .warning_rounded,
-                                            //         color: kRedColor,
-                                            //       ),
-                                            //       Text(
-                                            //           "\tXin hãy chọn 1 phiếu chính",
-                                            //           style: TextStyle(
-                                            //               fontWeight:
-                                            //                   FontWeight
-                                            //                       .bold,
-                                            //               color:
-                                            //                   kRedColor))
-                                            //     ],
-                                            //   ),
-                                            // child: Text(
-                                            //     "Chọn phiếu chính",
-                                            //     style: TextStyle(
-                                            //         fontWeight:
-                                            //             FontWeight
-                                            //                 .w500))),
-                                            // backgroundColor: Colors.green[100],
-                                            // )
-                                            // ,
-                                            // state.sizeTicketMerge == true
-                                            //     ? const SizedBox()
-                                            //     : Text('\t\t${translation(context).selectOneTicket}', style: const TextStyle(color: kredAccent)),
-                                            Container(
-                                              alignment: Alignment.centerLeft,
-                                              child: ValueListenableBuilder(
-                                                  valueListenable: selected,
-                                                  builder: (context, values, child) {
-                                                    return Wrap(children: [
-                                                      for (var i in value)
-                                                        Padding(
-                                                            padding: const EdgeInsets.only(right: 8.0),
-                                                            child: InputChip(
-                                                                    selectedColor: kThemeApp,
-                                                                    label: Text('${i.ticketId}'),
-                                                                    onPressed: () {
-                                                                      selected.value = i;
-                                                                      _cubit.alertSelectMerge(true);
-                                                                    },
-                                                                    selected: values == i)
-                                                                .animate(effects: [FadeEffect(duration: 300.ms)]))
-                                                    ]);
-                                                  }),
-                                            ),
-                                          ])
-                                        : Padding(
-                                            padding: const EdgeInsets.symmetric(vertical: 8.0),
-                                            child: Text(translation(context).alertSelectMainTicketInList,
-                                                style: const TextStyle(fontWeight: FontWeight.w500)),
-                                          ),
-                                    Flexible(
-                                        child: (state.tickets != const Datas1.empty())
-                                            ? ListView.builder(
-                                                padding: EdgeInsets.zero,
-                                                itemBuilder: (context, index) {
-                                                  var indexes = state.tickets.data[index];
-                                                  // return Text(state.tickets.data[index].title);
-                                                  return ItemMerge(
-                                                      data: indexes,
-                                                      selected: value.contains(indexes),
-                                                      onTap: () {
-                                                        handleActionMerge(merges, indexes, value, state);
-                                                        merges.value.length >= 2
-                                                            ? _cubit.changeSizeTicketMerge(true)
-                                                            : _cubit.changeSizeTicketMerge(false);
-                                                      });
-                                                },
-                                                itemCount: state.tickets.data.length,
-                                                shrinkWrap: true,
-                                              )
-                                            : Center(child: Text(translation(context).emptyData)))
-                                  ]))))));
-            });
-      });
-    });
-  }
-
-  AlertDialog buildDialogMerge(List<Datas2> value, BuildContext context, TicketDetailState state) {
-    return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-      title: Text(translation(context).mergeTicket),
-      content: Text(translation(context).alertMergeTicket),
-      actions: [
-        TextButton(
-            child: Text(translation(context).submit),
-            onPressed: () async {
-              _cubit.onMergeTicket(value, checkboxContent, checkboxEvent, selected.value).then((value) {
-                Navigator.of(context).pop();
-                if (state.ticket.id == selected.value.id) {
-                  Navigator.of(context).pop();
-                  _cubit.fetchTicket(refresh: false, id: widget.id.toString());
-                } else {
-                  Navigator.of(context).pop();
-                  Navigator.of(context).pop();
-                }
-                FocusScope.of(context).unfocus();
-              }).onError((error, stackTrace) {
-                Navigator.of(context).pop();
-                Navigator.of(context).pop();
-              });
-            }),
-        TextButton(
-            child: Text(translation(context).cancel),
-            onPressed: () {
-              Navigator.of(context).pop();
-            })
-      ],
-    );
-  }
-
-  handleActionMerge(ValueNotifier<List<Datas2>> dataInt, Datas2 indexs, List<Datas2> value, TicketDetailState state) {
-    var list = dataInt.value.toList();
-    String idTicket = state.ticket.ticketId.replaceAll("#", "");
-    int idTickets = int.parse(idTicket);
-
-    if (value.contains(indexs)) {
-      list.remove(indexs);
-      if (selected.value == indexs) {
-        selected.value = const Datas2.empty();
-        // _cubit.alertSelectMerge(false);
-      }
-      print('ID select remove ${indexs}');
-    } else {
-      list.add(indexs);
-      _cubit.alertSelectMerge(true);
-      print('ID select add ${indexs}');
-    }
-    dataInt.value = list;
-    for (var i in list) {
-      if (i.ticketId == idTickets) {
-        (selected.value = i);
-        _cubit.alertSelectMerge(true);
-      }
-    }
-    print("ID list $list");
   }
 
   onTapInputLink(ValueNotifier<List<Datas2>> dataInt, Datas2 indexs, List<Datas2> value, TicketDetailState state) {
@@ -1578,46 +1129,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     }
     dataInt.value = list;
     print("ID list $list");
-  }
-
-  _buildItemParentChild(BuildContext context) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(
-        AppString.textParentChildRelationship,
-        style: TextStyle(
-          color: Colors.black,
-          decoration: TextDecoration.none,
-          fontWeight: FontWeight.bold,
-          fontSize: textLarge,
-        ),
-      ),
-      const Divider(
-        color: Colors.black,
-        thickness: 1.0,
-      ),
-      Padding(
-        padding: const EdgeInsets.only(bottom: 8.0, top: 5.0),
-        child: index != null && index! % 3 == 0
-            ? Text(
-                AppString.textParentticket,
-                style: TextStyle(
-                  color: Colors.black,
-                  fontSize: textMedium,
-                  fontWeight: FontWeight.w500,
-                  decoration: TextDecoration.none,
-                ),
-              )
-            : Text(
-                '3 Child ticket',
-                style: TextStyle(
-                  color: Colors.black,
-                  fontSize: textMedium,
-                  fontWeight: FontWeight.w500,
-                  decoration: TextDecoration.none,
-                ),
-              ),
-      ),
-    ]);
   }
 
   _dialogtextformfield(BuildContext context, TicketDetailState state) {
@@ -1671,8 +1182,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           //     data: edittitleController.text, id: state.ticket.id);
                           Navigator.pop(context);
                         },
-                        child:
-                            Text(translation(context).submit, style: TextStyle(color: kBlueColor, fontWeight: FontWeight.bold, fontSize: textSmall))))
+                        child: Text(translation(context).submit,
+                            style: TextStyle(color: kBlueColor, fontWeight: FontWeight.bold, fontSize: textSmall))))
               ]);
         });
   }
@@ -1729,7 +1240,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   return AlertDialog(
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
                                       title: Text(translation(context).alertDeleteTicket),
-                                      content: SingleChildScrollView(child: ListBody(children: [Text(translation(context).alertTitleDeleteTicket)])),
+                                      content: SingleChildScrollView(
+                                          child: ListBody(children: [Text(translation(context).alertTitleDeleteTicket)])),
                                       actions: [
                                         ElevatedButton(
                                             style: ButtonStyle(backgroundColor: MaterialStateProperty.resolveWith((states) {
@@ -1764,7 +1276,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
                             const Icon(FontAwesomeIcons.trash, color: Colors.red, size: 14.0),
                             const SizedBox(width: 8.0),
-                            Text(translation(context).delete, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500))
+                            Text(translation(context).delete,
+                                style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500))
                           ])),
                     if (state.ticket.isDeleted != 1)
                       PopupMenuItem(
@@ -1777,7 +1290,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   barrierColor: Colors.black45,
                                   transitionDuration: const Duration(milliseconds: 200),
                                   pageBuilder: (BuildContext buildContext, Animation animation, Animation secondaryAnimation) {
-                                    return BlocProvider.value(value: _cubit, child: buildMerge(context, state));
+                                    return BlocProvider.value(
+                                        value: _cubit,
+                                        child: buildMerge(
+                                          id: widget.id.toString(),
+                                        ));
                                   }).then((value) {
                                 onResetMerge();
                                 _cubit.refreshChangeFistItemMerge(data: true);
@@ -1803,7 +1320,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   barrierColor: Colors.black45,
                                   transitionDuration: const Duration(milliseconds: 200),
                                   pageBuilder: (BuildContext buildContext, Animation animation, Animation secondaryAnimation) {
-                                    return BlocProvider.value(value: _cubit, child: _buildLink(context));
+                                    return BlocProvider.value(
+                                        value: _cubit,
+                                        child: buildLink(
+                                          id: widget.id.toString(),
+                                        ));
                                   }).then((value) {
                                 onResetLink();
                                 // _cubit.fetchTicket(refresh: false, id: widget.id.toString());
@@ -1893,195 +1414,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     selectedLink.value = const Datas2.empty();
   }
 
-  Widget _buildLink(BuildContext context) {
-    return Center(child: BlocBuilder<TicketDetailCubit, TicketDetailState>(builder: (context, state) {
-      return Container(
-        margin: const EdgeInsets.only(top: 10),
-        width: MediaQuery.of(context).size.width - 40,
-        height: MediaQuery.of(context).size.height * 0.7,
-        decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(15.0)), color: kBackGroundParentChild),
-        child: DefaultTextStyle(
-            style: const TextStyle(),
-            child: Material(
-                shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                ),
-                child: ValueListenableBuilder(
-                    valueListenable: links,
-                    builder: (context, value, child) {
-                      return Padding(
-                          padding: const EdgeInsets.only(top: 12.0),
-                          child: Column(children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceAround,
-                              children: [
-                                Expanded(
-                                    child:
-                                        Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: () {}, child: Icon(Icons.arrow_back)))),
-                                Expanded(
-                                  flex: 2,
-                                  child: Text("${translation(context).linkTicket} ${state.ticket.ticketId}",
-                                      textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w500, fontSize: textMedium)),
-                                ),
-                                Expanded(
-                                  child: Align(
-                                    alignment: Alignment.centerRight,
-                                    child: TextButton(
-                                        onPressed: () {
-                                          if (links.value.isNotEmpty) {
-                                            showDialog(
-                                              context: context,
-                                              barrierDismissible: false,
-                                              builder: (context) {
-                                                return AlertDialog(
-                                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-                                                  title: Text(translation(context).linkTicket),
-                                                  content: Text(translation(context).alertLinkTicket),
-                                                  actions: [
-                                                    TextButton(
-                                                        child: Text(translation(context).cancel),
-                                                        onPressed: () {
-                                                          Navigator.of(context).pop();
-                                                        }),
-                                                    TextButton(
-                                                        child: Text(translation(context).submit),
-                                                        onPressed: () async {
-                                                          if (links.value.isNotEmpty) {
-                                                            _cubit.onLinkTicket(value, state.ticket.id);
-                                                            Navigator.of(context).pop();
-                                                          }
-                                                          _cubit.fetchTicket(refresh: false, id: widget.id.toString());
-                                                          Navigator.of(context).pop();
-                                                        }),
-                                                  ],
-                                                );
-                                              },
-                                            ).then((value) {
-                                              // _cubit.alertSelectMerge(false);
-                                              // Navigator.of(context)
-                                              //     .pop();
-                                            });
-                                          }
-                                        },
-                                        child: links.value.isNotEmpty
-                                            ? const Text("Link",
-                                                    style: TextStyle(fontSize: 16.0, decoration: TextDecoration.underline, color: kBlueColor))
-                                                .animate(effects: [FadeEffect(duration: 1.0.seconds)])
-                                            : Text('')),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const Divider(
-                              indent: 20,
-                              endIndent: 20,
-                              color: Colors.black,
-                            ),
-                            // Row(mainAxisSize: MainAxisSize.min, children: [
-                            //   Container(
-                            //     width: 140.0,
-                            //     height: 30,
-                            //     margin: const EdgeInsets.symmetric(vertical: 5.0),
-                            //     decoration:
-                            //         BoxDecoration(border: Border.all(color: kBlackColor, width: 0.5), borderRadius: BorderRadius.circular(12.0)),
-                            //     child: DropdownButtonHideUnderline(
-                            //         child: DropdownButton2(
-                            //       hint: Padding(
-                            //           padding: const EdgeInsets.only(left: 5.0),
-                            //           child: Text(AppString.textRequester, style: TextStyle(fontSize: 12.0, color: Theme.of(context).hintColor))),
-                            //       items: itemsRequester
-                            //           .map((itemm) => DropdownMenuItem<String>(
-                            //               value: itemm,
-                            //               child: SizedBox(
-                            //                   width: MediaQuery.of(context).size.width * 0.15,
-                            //                   child: Text(itemm, style: const TextStyle(fontSize: 13.0)))))
-                            //           .toList(),
-                            //       value: selectedValue,
-                            //       onChanged: (value) {
-                            //         setState(() {
-                            //           selectedValue = value as String;
-                            //         });
-                            //       },
-                            //       buttonHeight: 25.0,
-                            //       itemHeight: 35.0,
-                            //     )),
-                            //   ),
-                            //   Container(
-                            //       width: 180.0,
-                            //       height: 30,
-                            //       margin: const EdgeInsets.only(bottom: 5.0, top: 5.0, left: 5.0),
-                            //       child: TextFormField(
-                            //           decoration: InputDecoration(
-                            //               hintText: "search...",
-                            //               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.0)),
-                            //               contentPadding: const EdgeInsets.only(left: 8.0))))
-                            // ]),
-                            Container(
-                              alignment: Alignment.centerLeft,
-                              padding: const EdgeInsets.only(left: 14.0),
-                              child: ValueListenableBuilder(
-                                  valueListenable: selectedLink,
-                                  builder: (context, values, child) {
-                                    return Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        (links.value.isEmpty)
-                                            ? Row(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  const Icon(size: 18, Icons.warning_rounded, color: kRedColor),
-                                                  Padding(
-                                                    padding: const EdgeInsets.symmetric(vertical: 8.0),
-                                                    child: Text("\t${translation(context).alertSelectTicket}",
-                                                        style: const TextStyle(fontWeight: FontWeight.bold, color: kRedColor)),
-                                                  )
-                                                ],
-                                              )
-                                            : Padding(
-                                                padding: const EdgeInsets.symmetric(vertical: 8.0),
-                                                child: Text("\t${translation(context).links} :", style: const TextStyle(fontWeight: FontWeight.bold)),
-                                              ),
-                                        Wrap(children: [
-                                          for (var i in value)
-                                            Padding(
-                                                padding: const EdgeInsets.only(right: 8.0),
-                                                child: InputChip(
-                                                  selectedColor: kThemeApp,
-                                                  label: Text(i.ticketId.toString()),
-                                                  onPressed: () {
-                                                    // merges.value.remove(i);
-                                                    // selected.value = i;
-                                                    onTapInputLink(links, i, value, state);
-                                                  },
-                                                ))
-                                        ]),
-                                      ],
-                                    );
-                                  }),
-                            ),
-                            Flexible(
-                                child: (state.dataLinks.isNotEmpty)
-                                    ? ListView.builder(
-                                        padding: EdgeInsets.zero,
-                                        shrinkWrap: true,
-                                        itemBuilder: (context, index) {
-                                          var item = state.dataLinks[index];
-                                          return Container(
-                                              margin: const EdgeInsets.symmetric(horizontal: 16.0),
-                                              child: ItemMerge(
-                                                  data: item,
-                                                  selected: value.contains(item),
-                                                  onTap: () => handleActionLink(links, item, value, state)));
-                                        },
-                                        itemCount: state.dataLinks.length,
-                                      )
-                                    : Center(child: Text(translation(context).emptyData)))
-                          ]));
-                    }))),
-      );
-    }));
-  }
-
   Future loadingImage() async {
     List<XFile>? dataImage = await ImagePicker.platform.getMultiImage(
       maxHeight: 800,
@@ -2123,8 +1455,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   }
 
   Future getFile() async {
-    FilePickerResult? rs =
-        await FilePicker.platform.pickFiles(allowMultiple: true, type: FileType.custom, allowedExtensions: ['docx', 'pdf', 'xlsx', 'pptx', 'ppt']);
+    FilePickerResult? rs = await FilePicker.platform
+        .pickFiles(allowMultiple: true, type: FileType.custom, allowedExtensions: ['docx', 'pdf', 'xlsx', 'pptx', 'ppt']);
 
     var path = rs.toString();
     final extension = p.extension(path);
@@ -2224,7 +1556,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         offset: const Offset(0.0, 100.0),
                                         dropdownMaxHeight: 150,
                                         scrollbarAlwaysShow: true,
-                                        dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
+                                        dropdownDecoration:
+                                            const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
                                         alignment: AlignmentDirectional.center,
                                         itemPadding: EdgeInsets.zero,
                                         hint: Align(
@@ -2247,10 +1580,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                 onTap: () async {
                                                   focusNode.requestFocus();
                                                   // _cubit.changeTitle(i.action.value);
-                                                  txtWriteReplyController.text = _cubit.changeEdittingAnswer(i.action.value, i.action.type);
+                                                  txtWriteReplyController.text =
+                                                      _cubit.changeEdittingAnswer(i.action.value, i.action.type);
                                                   await _cubit.changeDataMacro(i);
-                                                  txtWriteReplyController.selection =
-                                                      TextSelection.fromPosition(TextPosition(offset: txtWriteReplyController.text.length));
+                                                  txtWriteReplyController.selection = TextSelection.fromPosition(
+                                                      TextPosition(offset: txtWriteReplyController.text.length));
                                                   controller.clear();
                                                   String replaceData = buildReplaceAll(i.answer, state);
                                                   controller.insertHtml(replaceData);
@@ -2259,7 +1593,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                     width: 120.0,
                                                     child: Padding(
                                                         padding: const EdgeInsets.only(left: 8.0),
-                                                        child: Text(i.action.value, maxLines: 2, overflow: TextOverflow.ellipsis))))
+                                                        child:
+                                                            Text(i.action.value, maxLines: 2, overflow: TextOverflow.ellipsis))))
                                         ],
                                         onChanged: (data) {
                                           setState(() {
@@ -2347,11 +1682,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                         toolbarType: ToolbarType.nativeScrollable,
                                                         //by default
                                                         onButtonPressed: (ButtonType type, bool? status, Function? updateStatus) {
-                                                          print("button '${describeEnum(type)}' pressed, the current selected status is $status");
+                                                          print(
+                                                              "button '${describeEnum(type)}' pressed, the current selected status is $status");
                                                           return true;
                                                         },
-                                                        onDropdownChanged:
-                                                            (DropdownType type, dynamic changed, Function(dynamic)? updateSelectedItem) {
+                                                        onDropdownChanged: (DropdownType type, dynamic changed,
+                                                            Function(dynamic)? updateSelectedItem) {
                                                           print("dropdown '${describeEnum(type)}' changed to $changed");
                                                           return true;
                                                         },
@@ -2417,7 +1753,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                       child: HeroMode(
                                                           enabled: false,
                                                           child: Hero(
-                                                              tag: 'photo', child: Image.file(File(state.images[index].path), fit: BoxFit.contain))))
+                                                              tag: 'photo',
+                                                              child: Image.file(File(state.images[index].path),
+                                                                  fit: BoxFit.contain))))
                                                 ])));
                                           }));
                                         },
@@ -2432,7 +1770,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                         decoration: BoxDecoration(
                                                             borderRadius: const BorderRadius.all(Radius.circular(15.0)),
                                                             image: DecorationImage(
-                                                                fit: BoxFit.cover, image: FileImage(File(state.images[index].path)))))),
+                                                                fit: BoxFit.cover,
+                                                                image: FileImage(File(state.images[index].path)))))),
                                                 Expanded(
                                                     flex: 1,
                                                     child: ConstrainedBox(
@@ -2488,7 +1827,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                 width: 80,
                                                 height: 25,
                                                 child: Text('${File(state.files[index].path.split('/').last)}',
-                                                    style: const TextStyle(overflow: TextOverflow.ellipsis, fontSize: 8.0), maxLines: 3)))
+                                                    style: const TextStyle(overflow: TextOverflow.ellipsis, fontSize: 8.0),
+                                                    maxLines: 3)))
                                       ]))
                                 ])),
                                 Positioned(
@@ -2507,7 +1847,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               const SizedBox(
                 height: 15,
               ),
-              if (state.isShowOption) _buildItemsOption(context, state)
+              if (state.isShowOption)
+                buildItemsOption(
+                    keyForm: formKey,
+                    handleSubmited: () => handleSubmited(state),
+                    getFile: () => getFile(),
+                    loadingImage: () => loadingImage(),
+                    getImageFromCamera: () => getImageFromCamera())
             ]),
           ));
     });
@@ -2517,76 +1863,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   String buildReplaceAll(String data, TicketDetailState state) {
     return data
         .replaceAll("[HO_TEN_KH]", " ${state.ticket.requesterInfo.fullname.toUpperCase()}")
-        .replaceAll("[SO_DIEN_THOAI_LH]", state.ticket.requesterInfo.phone == "" ? """<i>Thêm sdt</i>""" : " ${state.ticket.requesterInfo.phone}")
-        .replaceAll("[EMAIL_LH]", " ${state.ticket.requesterInfo.email == "" ? """<i>Thêm email</i>""" : state.ticket.requesterInfo.email}")
+        .replaceAll("[SO_DIEN_THOAI_LH]",
+            state.ticket.requesterInfo.phone == "" ? """<i>Thêm sdt</i>""" : " ${state.ticket.requesterInfo.phone}")
+        .replaceAll("[EMAIL_LH]",
+            " ${state.ticket.requesterInfo.email == "" ? """<i>Thêm email</i>""" : state.ticket.requesterInfo.email}")
         .replaceAll("[HO_TEN_LH]", ' ${state.ticket.requesterInfo.fullname.toUpperCase()}');
-  }
-
-  _buildItemsOption(BuildContext context, TicketDetailState state) {
-    return Padding(
-        padding: const EdgeInsets.only(left: 0, bottom: 0),
-        child: Row(children: [
-          Expanded(
-              flex: 3,
-              child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
-                Expanded(
-                  child: GestureDetector(
-                      onTap: () {
-                        loadingImage();
-                      },
-                      child: Image.asset(
-                        'assets/images/gallery_4.png',
-                        width: 22.0,
-                        height: 22.0,
-                        color: kGreyTextColor,
-                      )),
-                ),
-                Expanded(
-                    child: GestureDetector(
-                        onTap: () {
-                          getImageFromCamera();
-                        },
-                        child: Image.asset(
-                          'assets/images/camera_4.png',
-                          width: 22.0,
-                          height: 22.0,
-                          color: kGreyTextColor,
-                        ))),
-                Expanded(
-                    child: GestureDetector(
-                        onTap: () {
-                          getFile();
-                        },
-                        child: Image.asset('assets/images/attachment_4.png', width: 28.0, height: 28.0, color: kGreyTextColor)))
-              ])),
-          Expanded(
-              flex: 7,
-              child: Container(
-                  padding: const EdgeInsets.only(right: 14.0),
-                  alignment: Alignment.centerRight,
-                  child: Stack(children: [
-                    IconButton(
-                        onPressed: () {
-                          if (_formKey.currentState!.validate()) {
-                            // _cubit.changeUpdate(isComment: true);
-                            if (state.isSend == true) {
-                              handleSubmited(state);
-                            }
-                          }
-                        },
-                        icon: SvgPicture.asset(
-                          AppString.sendIcon,
-                          height: 22.0,
-                          width: 22.0,
-                          color: (state.isSend == true) ? Colors.blue : kGreyTextColor,
-                        )),
-                    if (state.isSend == true)
-                      Positioned(
-                          left: 9.0,
-                          child: Container(
-                              decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(10.0)), height: 8.0, width: 8.0))
-                  ])))
-        ]));
   }
 
   customSnackBar(BuildContext context, String phone) {
@@ -2710,12 +1991,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     });
   }
 
-  dropdownCallback(String? selectedValue) {
-    setState(() {
-      dropdownValue = selectedValue!.toString();
-    });
-  }
-
   offsetPopup(
     ClassifyComment classifyComment,
     BuildContext context,
@@ -2737,7 +2012,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           value: classifyComment,
           items: ClassifyComment.values
               .map((item) => DropdownMenuItem(
-                  value: item, child: Text(FunctionCommon.getInternal(item.classify), style: const TextStyle(fontSize: 12, color: Colors.blue))))
+                  value: item,
+                  child:
+                      Text(FunctionCommon.getInternal(item.classify), style: const TextStyle(fontSize: 12, color: Colors.blue))))
               .toList(),
           onChanged: (value) {
             if (value != null) {
@@ -2753,25 +2030,5 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   void debouncing({required Function() function}) {
     timer?.cancel();
     timer = Timer(const Duration(milliseconds: 1000), function);
-  }
-}
-
-class TextEditingControllerHelper {
-  static insertText(TextEditingController controller, String textToInsert) {
-    final selection = controller.selection;
-    final cursorPosition = selection.base.offset;
-    if (cursorPosition < 0) {
-      controller.text += textToInsert;
-      return;
-    }
-
-    final text = controller.text;
-    final newText = text.replaceRange(selection.start, selection.end, textToInsert);
-    controller.value = controller.value.copyWith(
-      text: newText,
-      selection: TextSelection.collapsed(
-        offset: selection.baseOffset + textToInsert.length,
-      ),
-    );
   }
 }

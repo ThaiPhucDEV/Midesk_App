@@ -58,6 +58,8 @@ class FunctionCommon {
       return Image.asset('assets/images/zalo_icon.png');
     } else if (channel == "web") {
       return Icon(FontAwesomeIcons.chrome, size: 14.0, color: Colors.green.withOpacity(0.7));
+    } else if (channel == "instagram") {
+      return Icon(FontAwesomeIcons.instagram, size: 14.0, color: Colors.red.withOpacity(0.7));
     } else if (channel == "chat") {
       return SvgPicture.asset('assets/icon/livechat.svg', color: Colors.blue.withOpacity(0.6));
     } else if (channel == "api") {
@@ -227,14 +229,16 @@ class FunctionCommon {
         ? Container(
             padding: const EdgeInsets.only(left: 0.0, right: 5.0),
             child: Container(
-                decoration: BoxDecoration(border: Border.all(width: 0.3), borderRadius: const BorderRadius.all(Radius.circular(4.0))),
+                decoration:
+                    BoxDecoration(border: Border.all(width: 0.3), borderRadius: const BorderRadius.all(Radius.circular(4.0))),
                 child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 2.0, vertical: 2.0),
                     child: Row(children: [
                       SvgPicture.asset('assets/icon/share-icon.svg', height: 10.0, width: 10.0),
                       Padding(
                           padding: const EdgeInsets.only(left: 2.0),
-                          child: Text(buildItemChaCon(type).toUpperCase(), style: const TextStyle(fontSize: 8.0, color: Colors.black)))
+                          child: Text(buildItemChaCon(type).toUpperCase(),
+                              style: const TextStyle(fontSize: 8.0, color: Colors.black)))
                     ]))))
         : const SizedBox();
   }

@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
+import 'package:midesk/model/home/ticket/ticket/channel1.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket/tickets.dart';
 import 'package:midesk/network/api_provider/ticket_api.dart';
@@ -41,6 +42,13 @@ class TicketRepository {
 
   fetchIdFollow(int id) async {
     return await api.fetchIdFollow(id);
+  }
+
+  Future fetchChannels() async {
+    var rs = await api.fetchChannels();
+    var kq = (rs['data']['data'] as List).map((e) => DataChannel.fromJson(e)).toList();
+    // print('value channel $kq');
+    return kq;
   }
 
   Future<dynamic> getTicketFilter(TicketsFilter? filter, String? startDate, String? endDate, String? priority,
@@ -346,13 +354,13 @@ class TicketRepository {
       {required TicketsFilter filter,
       bool isLoadMore = false,
       required int datecreate,
-        int page = 1,
+      int page = 1,
       String? idAssign,
       String? valueChannel,
       String? ticketId,
       String? priority,
       String? status,
-        bool isFilterAdvance = false,
+      bool isFilterAdvance = false,
       String? requesterId,
       String? departmentId,
       String? date}) async {

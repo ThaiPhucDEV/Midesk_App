@@ -272,288 +272,291 @@ class LoginFormState extends State<LoginForm> {
               key: _formKey,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(8.0, 0, 8.0, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(left: 8.0),
-                      child: Image.asset(
-                        logoMideskLogin,
-                        width: MediaQuery.of(context).size.width / 5,
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(8.0, 20.0, 0, 0),
-                      child: Text(
-                        translation(context).hello,
-                        style: const TextStyle(fontSize: 40, fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(10.0, 10.0, 0, 20.0),
-                      child: Text(
-                        translation(context).welcome,
-                        style: const TextStyle(fontSize: 30, fontWeight: FontWeight.normal),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
-                      child: TextField(
-                        onChanged: (data) {
-                          PreferenceUtils.setString("email", data);
-                        },
-                        controller: Urtext,
-                        decoration: InputDecoration(
-                          errorText: _isUserError! ? translation(context).alertEmpty : null,
-                          labelText: translation(context).userName,
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(left: 8.0),
+                        child: Image.asset(
+                          logoMideskLogin,
+                          width: MediaQuery.of(context).size.width / 5,
                         ),
                       ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(10.0, 10.0, 10.0, 0),
-                      child: Stack(
-                        alignment: AlignmentDirectional.centerEnd,
-                        children: <Widget>[
-                          TextField(
-                            onChanged: (value) {
-                              PreferenceUtils.setString("password", value);
-                              // var _remeberMe =
-                              //     PreferenceUtils.getBool("remember_me") ?? false;
-                              // if (_remeberMe) {
-                              //   setState(() {
-                              //     _isChecked = true;
-                              //   });
-                              // }
-                            },
-                            controller: Passkeys,
-                            obscureText: showpassword,
-                            decoration: InputDecoration(
-                              errorText: _isPassError! ? translation(context).alertEmpty : null,
-                              labelText: translation(context).password,
-                            ),
-                          ),
-                          TextButton(
-                              onPressed: () {
-                                setState(() {
-                                  showpassword = !showpassword;
-                                });
-                              },
-                              child: Icon(
-                                showpassword ? Icons.visibility : Icons.visibility_off,
-                                color: const Color.fromARGB(255, 11, 147, 115),
-                                size: 25,
-                              )),
-                        ],
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(8.0, 20.0, 0, 0),
+                        child: Text(
+                          translation(context).hello,
+                          style: const TextStyle(fontSize: 40, fontWeight: FontWeight.bold),
+                        ),
                       ),
-                    ),
-
-                    /////////////AUTHEN FIELD
-                    Visibility(
-                      visible: isCustomDomain,
-                      child: Padding(
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(10.0, 10.0, 0, 20.0),
+                        child: Text(
+                          translation(context).welcome,
+                          style: const TextStyle(fontSize: 30, fontWeight: FontWeight.normal),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
+                        child: TextField(
+                          onChanged: (data) {
+                            PreferenceUtils.setString("email", data);
+                          },
+                          controller: Urtext,
+                          decoration: InputDecoration(
+                            errorText: _isUserError! ? translation(context).alertEmpty : null,
+                            labelText: translation(context).userName,
+                          ),
+                        ),
+                      ),
+                      Padding(
                         padding: const EdgeInsets.fromLTRB(10.0, 10.0, 10.0, 0),
                         child: Stack(
                           alignment: AlignmentDirectional.centerEnd,
                           children: <Widget>[
                             TextField(
-                              controller: customDomainController,
-                              decoration: const InputDecoration(
-                                labelText: "Key",
-                                hintText: "Key",
-                                // suffixIcon: Icon(Icons.key)
+                              onChanged: (value) {
+                                PreferenceUtils.setString("password", value);
+                                // var _remeberMe =
+                                //     PreferenceUtils.getBool("remember_me") ?? false;
+                                // if (_remeberMe) {
+                                //   setState(() {
+                                //     _isChecked = true;
+                                //   });
+                                // }
+                              },
+                              controller: Passkeys,
+                              obscureText: showpassword,
+                              decoration: InputDecoration(
+                                errorText: _isPassError! ? translation(context).alertEmpty : null,
+                                labelText: translation(context).password,
                               ),
                             ),
+                            TextButton(
+                                onPressed: () {
+                                  setState(() {
+                                    showpassword = !showpassword;
+                                  });
+                                },
+                                child: Icon(
+                                  showpassword ? Icons.visibility : Icons.visibility_off,
+                                  color: const Color.fromARGB(255, 11, 147, 115),
+                                  size: 25,
+                                )),
                           ],
                         ),
                       ),
-                    ),
 
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(10.0, 40.0, 10.0, 10.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          SizedBox(
-                              height: 45,
-                              child: state is LoginLoading
-                                  ? const Column(
-                                      crossAxisAlignment: CrossAxisAlignment.center,
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: <Widget>[
-                                        Center(
-                                            child: Column(
-                                          mainAxisAlignment: MainAxisAlignment.center,
-                                          children: [
-                                            SizedBox(
-                                              height: 25.0,
-                                              width: 25.0,
-                                              child: CupertinoActivityIndicator(),
-                                            )
-                                          ],
-                                        ))
-                                      ],
-                                    )
-                                  : ElevatedButton(
-                                      style: ButtonStyle(
-                                          backgroundColor:
-                                              MaterialStateProperty.all<Color>(const Color.fromARGB(255, 11, 147, 115)),
-                                          shape: MaterialStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(
-                                              borderRadius: BorderRadius.circular(16.0), side: BorderSide(color: kThemeApp)))),
-                                      onPressed: _onLoginButtonPressed,
-                                      child: Text(translation(context).login.toUpperCase(),
-                                          style: const TextStyle(
-                                              fontSize: 12.0, fontWeight: FontWeight.bold, color: Colors.white)))),
-                          Container(
-                              padding: const EdgeInsets.only(top: 20.0),
-                              child: DropdownButtonHideUnderline(
-                                  child: DropdownButtonFormField2(
-                                      buttonPadding: EdgeInsets.zero,
-                                      offset: const Offset(0.0, -10),
-                                      decoration: InputDecoration(
-                                        labelText: translation(context).selectLanguage,
-                                        contentPadding: const EdgeInsets.all(8.0),
-                                        isDense: true,
-                                        border: OutlineInputBorder(
-                                          borderSide: const BorderSide(color: Colors.red, width: 2.0),
-                                          borderRadius: BorderRadius.circular(10.0),
-                                        ),
-                                      ),
-                                      dropdownDecoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(10),
-                                        color: kF4F4F4,
-                                      ),
-                                      value: dropdownvalue,
-                                      icon: const Padding(
-                                        padding: EdgeInsets.only(right: 0.0),
-                                        child: Icon(Icons.keyboard_arrow_down, color: kBlackColor),
-                                      ),
-                                      items: items.map((String data) {
-                                        return DropdownMenuItem(
-                                          value: data,
-                                          child: Row(
+                      /////////////AUTHEN FIELD
+                      Visibility(
+                        visible: isCustomDomain,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(10.0, 10.0, 10.0, 0),
+                          child: Stack(
+                            alignment: AlignmentDirectional.centerEnd,
+                            children: <Widget>[
+                              TextField(
+                                controller: customDomainController,
+                                decoration: const InputDecoration(
+                                  labelText: "Key",
+                                  hintText: "Key",
+                                  // suffixIcon: Icon(Icons.key)
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(10.0, 40.0, 10.0, 10.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            SizedBox(
+                                height: 45,
+                                child: state is LoginLoading
+                                    ? const Column(
+                                        crossAxisAlignment: CrossAxisAlignment.center,
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: <Widget>[
+                                          Center(
+                                              child: Column(
+                                            mainAxisAlignment: MainAxisAlignment.center,
                                             children: [
-                                              Text(data),
-                                              // Checkbox(
-                                              //   value: newValueLanguage == dropdownvalue,
-                                              //   onChanged: (data) {},
-                                              //   tristate: true,
-                                              // )
+                                              SizedBox(
+                                                height: 25.0,
+                                                width: 25.0,
+                                                child: CupertinoActivityIndicator(),
+                                              )
                                             ],
+                                          ))
+                                        ],
+                                      )
+                                    : ElevatedButton(
+                                        style: ButtonStyle(
+                                            backgroundColor:
+                                                MaterialStateProperty.all<Color>(const Color.fromARGB(255, 11, 147, 115)),
+                                            shape: MaterialStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(
+                                                borderRadius: BorderRadius.circular(16.0), side: BorderSide(color: kThemeApp)))),
+                                        onPressed: _onLoginButtonPressed,
+                                        child: Text(translation(context).login.toUpperCase(),
+                                            style: const TextStyle(
+                                                fontSize: 12.0, fontWeight: FontWeight.bold, color: Colors.white)))),
+                            Container(
+                                padding: const EdgeInsets.only(top: 20.0),
+                                child: DropdownButtonHideUnderline(
+                                    child: DropdownButtonFormField2(
+                                        buttonPadding: EdgeInsets.zero,
+                                        offset: const Offset(0.0, -10),
+                                        decoration: InputDecoration(
+                                          labelText: translation(context).selectLanguage,
+                                          contentPadding: const EdgeInsets.all(8.0),
+                                          isDense: true,
+                                          border: OutlineInputBorder(
+                                            borderSide: const BorderSide(color: Colors.red, width: 2.0),
+                                            borderRadius: BorderRadius.circular(10.0),
                                           ),
-                                        );
-                                      }).toList(),
-                                      onChanged: (String? newValue) {
-                                        if (newValue == "Việt Nam") {
-                                          changeLanguages(1, "vi");
-                                        } else {
-                                          changeLanguages(2, "en");
-                                        }
-                                      }))),
+                                        ),
+                                        dropdownDecoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(10),
+                                          color: kF4F4F4,
+                                        ),
+                                        value: dropdownvalue,
+                                        icon: const Padding(
+                                          padding: EdgeInsets.only(right: 0.0),
+                                          child: Icon(Icons.keyboard_arrow_down, color: kBlackColor),
+                                        ),
+                                        items: items.map((String data) {
+                                          return DropdownMenuItem(
+                                            value: data,
+                                            child: Row(
+                                              children: [
+                                                Text(data),
+                                                // Checkbox(
+                                                //   value: newValueLanguage == dropdownvalue,
+                                                //   onChanged: (data) {},
+                                                //   tristate: true,
+                                                // )
+                                              ],
+                                            ),
+                                          );
+                                        }).toList(),
+                                        onChanged: (String? newValue) {
+                                          if (newValue == "Việt Nam") {
+                                            changeLanguages(1, "vi");
+                                          } else {
+                                            changeLanguages(2, "en");
+                                          }
+                                        }))),
+                          ],
+                        ),
+                      ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            children: [
+                              Checkbox(
+                                checkColor: Colors.white,
+                                value: _isChecked,
+                                shape: const CircleBorder(),
+                                onChanged: (bool? value) {
+                                  _handleRemeberme(value!);
+                                },
+                              ),
+                              Text(translation(context).remember)
+                            ],
+                          ),
                         ],
                       ),
-                    ),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            Checkbox(
-                              checkColor: Colors.white,
-                              value: _isChecked,
-                              shape: const CircleBorder(),
-                              onChanged: (bool? value) {
-                                _handleRemeberme(value!);
-                              },
-                            ),
-                            Text(translation(context).remember)
-                          ],
-                        ),
-                      ],
-                    ),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Checkbox(
-                          checkColor: Colors.white,
-                          value: isCustomDomain,
-                          shape: const CircleBorder(),
-                          onChanged: (value) {
-                            if (value != null) {
-                              setState(() {
-                                isCustomDomain = value;
-                                initDomain();
-                              });
-                              scrollBottom();
-                              BlocProvider.of<LoginBloc>(context).add(ToggleCustomDomainEvent(value));
-                            }
-                          },
-                        ),
-                        Text(translation(context).customDomain),
-                      ],
-                    )
-                    // BlocBuilder<LoginBloc, LoginState>(
-                    //   buildWhen: (prev, curr) {
-                    //     return curr is ToggleCustomDomainState;
-                    //   },
-                    //   builder: (context, state) {
-                    //     print(
-                    //         'DEBUG TOGGLE:from WHEN BUILD TYPE: ${state.runtimeType}');
-                    //     if (state is ToggleCustomDomainState) {
-                    //       print(
-                    //           'DEBUG TOGGLE: from WHEN BUILD: ${state.isCustomDomain}');
-                    //       return Row(
-                    //         crossAxisAlignment: CrossAxisAlignment.center,
-                    //         children: [
-                    //           Checkbox(
-                    //             checkColor: Colors.white,
-                    //             value: isCustomDomain,
-                    //             shape: const CircleBorder(),
-                    //             onChanged: (value) {
-                    //               setState(() {
-                    //                 isCustomDomain = !value;
-                    //               });
-                    //             },
-                    //           ),
-                    //           const Text("Use custom domain"),
-                    //         ],
-                    //       );
-                    //     }
-                    //     return Text('ss');
-                    //   },
-                    // ),
-                    // Padding(
-                    //   padding: EdgeInsets.all(8.0),
-                    //   child: SizedBox(
-                    //     width: double.infinity,
-                    //     child: Center(
-                    //         child: Text(
-                    //       translation(context).iHaveAccount,
-                    //     )),
-                    //   ),
-                    // ),
-                    // SizedBox(
-                    //     width: double.infinity,
-                    //     child: Row(
-                    //       mainAxisAlignment: MainAxisAlignment.center,
-                    //       children: [
-                    //         Image.asset(
-                    //           unnamed,
-                    //           width: 30,
-                    //           height: 30,
-                    //         ),
-                    //         TextButton(
-                    //             onPressed: () {
-                    //               Navigator.push(
-                    //                   context,
-                    //                   CupertinoPageRoute(
-                    //                       builder: (context) => CameraQRCode()));
-                    //             },
-                    //             child: Text(translation(context).loginByQR))
-                    //       ],
-                    //     )),
-                  ],
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Checkbox(
+                            checkColor: Colors.white,
+                            value: isCustomDomain,
+                            shape: const CircleBorder(),
+                            onChanged: (value) {
+                              if (value != null) {
+                                setState(() {
+                                  isCustomDomain = value;
+                                  initDomain();
+                                });
+                                scrollBottom();
+                                BlocProvider.of<LoginBloc>(context).add(ToggleCustomDomainEvent(value));
+                              }
+                            },
+                          ),
+                          Text(translation(context).customDomain),
+                        ],
+                      )
+                      // BlocBuilder<LoginBloc, LoginState>(
+                      //   buildWhen: (prev, curr) {
+                      //     return curr is ToggleCustomDomainState;
+                      //   },
+                      //   builder: (context, state) {
+                      //     print(
+                      //         'DEBUG TOGGLE:from WHEN BUILD TYPE: ${state.runtimeType}');
+                      //     if (state is ToggleCustomDomainState) {
+                      //       print(
+                      //           'DEBUG TOGGLE: from WHEN BUILD: ${state.isCustomDomain}');
+                      //       return Row(
+                      //         crossAxisAlignment: CrossAxisAlignment.center,
+                      //         children: [
+                      //           Checkbox(
+                      //             checkColor: Colors.white,
+                      //             value: isCustomDomain,
+                      //             shape: const CircleBorder(),
+                      //             onChanged: (value) {
+                      //               setState(() {
+                      //                 isCustomDomain = !value;
+                      //               });
+                      //             },
+                      //           ),
+                      //           const Text("Use custom domain"),
+                      //         ],
+                      //       );
+                      //     }
+                      //     return Text('ss');
+                      //   },
+                      // ),
+                      // Padding(
+                      //   padding: EdgeInsets.all(8.0),
+                      //   child: SizedBox(
+                      //     width: double.infinity,
+                      //     child: Center(
+                      //         child: Text(
+                      //       translation(context).iHaveAccount,
+                      //     )),
+                      //   ),
+                      // ),
+                      // SizedBox(
+                      //     width: double.infinity,
+                      //     child: Row(
+                      //       mainAxisAlignment: MainAxisAlignment.center,
+                      //       children: [
+                      //         Image.asset(
+                      //           unnamed,
+                      //           width: 30,
+                      //           height: 30,
+                      //         ),
+                      //         TextButton(
+                      //             onPressed: () {
+                      //               Navigator.push(
+                      //                   context,
+                      //                   CupertinoPageRoute(
+                      //                       builder: (context) => CameraQRCode()));
+                      //             },
+                      //             child: Text(translation(context).loginByQR))
+                      //       ],
+                      //     )),
+                      ,
+                    ],
+                  ),
                 ),
               )),
         ),

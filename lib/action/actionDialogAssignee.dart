@@ -12,6 +12,7 @@ import '../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../components/text_customize.dart';
 import '../lang/l10n/language_constant.dart';
+import '../libs/auths/authorize.dart';
 import '../model/user/user_locator.dart';
 import '../service/service_location.dart';
 import '../utils/app_string.dart';
@@ -291,6 +292,9 @@ class DialogAssignee {
     // state.loading = true;
     cubitDetails.fetchRequester().then((value) => cubitDetails.setLoading(false));
 
+    final authPermission = Authorize();
+    authPermission.init(locator.get<UserLocator>().getUserMap());
+    ContactHide contactHide = authPermission.hideInformation('config_hide');
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -342,79 +346,72 @@ class DialogAssignee {
                               ),
                             ),
                           ),
-                          BlocBuilder<TicketDetailCubit, TicketDetailState>(
-                            builder: (context, state) {
-                              if (state.loading) {
-                                return SizedBox(
-                                  height: 400,
-                                  child: Center(child: CircularProgressIndicator()),
-                                );
-                              }
+                          BlocBuilder<TicketDetailCubit, TicketDetailState>(builder: (context, state) {
+                            if (state.loading) {
+                              return const SizedBox(height: 400, child: Center(child: CircularProgressIndicator()));
+                            }
 
-                              if (state.ticketStatus == StatusDetail.success) {
-                                return SizedBox(
+                            if (state.ticketStatus == StatusDetail.success) {
+                              return SizedBox(
                                   height: 400,
                                   child: ListView.builder(
-                                    padding: EdgeInsets.zero,
-                                    itemBuilder: (context, index) {
-                                      return Card(
-                                        child: ListTile(
-                                          onTap: () {
-                                            cubitDetails
-                                                .changeRequest(
-                                                    ticket: state.ticket,
-                                                    name: state.contacts.data[index].fullname,
-                                                    idAgent: state.contacts.data[index].id)
-                                                .whenComplete(() {
-                                              cubitDetails.changeIdRequester(idRequest: state.contacts.data[index].id);
+                                      padding: EdgeInsets.zero,
+                                      itemBuilder: (context, index) {
+                                        return Card(
+                                            child: ListTile(
+                                                onTap: () {
+                                                  cubitDetails
+                                                      .changeRequest(
+                                                          ticket: state.ticket,
+                                                          name: state.contacts.data[index].fullname,
+                                                          idAgent: state.contacts.data[index].id)
+                                                      .whenComplete(() {
+                                                    cubitDetails.changeIdRequester(idRequest: state.contacts.data[index].id);
 
-                                              return cubitDetails.isSend(valueNew: true, isRequester: true);
-                                            });
-                                            Navigator.pop(context);
-                                          },
-                                          title: Text(
-                                            state.contacts.data[index].fullname,
-                                            style: const TextStyle(
-                                              color: kAppBar,
-                                              fontSize: 16.0,
-                                            ),
-                                            maxLines: 2,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                          leading: CircleAvatar(
-                                            backgroundColor: Colors.blue,
-                                            child: (state.contacts.data[index].fullname != '')
-                                                ? Text(state.contacts.data[index].fullname[0].toString())
-                                                : const Text('1'),
-                                          ),
-                                          subtitle: state.contacts.data[index].email == ""
-                                              ? Text(translation(context).noEmail)
-                                              : Text(
-                                                  state.contacts.data[index].email,
+                                                    return cubitDetails.isSend(valueNew: true, isRequester: true);
+                                                  });
+                                                  Navigator.pop(context);
+                                                },
+                                                title: Text(
+                                                  state.contacts.data[index].fullname,
+                                                  style: const TextStyle(
+                                                    color: kAppBar,
+                                                    fontSize: 16.0,
+                                                  ),
                                                   maxLines: 2,
                                                   overflow: TextOverflow.ellipsis,
                                                 ),
-                                        ),
-                                      );
-                                    },
-                                    itemCount: state.contacts.data.length,
-                                    shrinkWrap: true,
-                                  ),
-                                );
-                              }
-                              if (state.ticketStatus == StatusDetail.failureSearch) {
-                                return SizedBox(
-                                    height: 400.0,
-                                    child: Center(
-                                        child: Text(
-                                      state.mess,
-                                      style: TextStyleCustom.dynamicLightTextStyle(
-                                          fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
-                                    )));
-                              }
-                              return const SizedBox(height: 400.0, child: Center(child: CircularProgressIndicator()));
-                            },
-                          ),
+                                                leading: CircleAvatar(
+                                                    backgroundColor: Colors.blue,
+                                                    child: (state.contacts.data[index].fullname != '')
+                                                        ? Text(state.contacts.data[index].fullname[0].toString())
+                                                        : const Text('1')),
+                                                subtitle: state.contacts.data[index].email == ""
+                                                    ? Text(translation(context).noEmail)
+                                                    : contactHide.email != const DataReplace.empty()
+                                                        ? Text(
+                                                            state.contacts.data[index].email.toString().replaceRange(
+                                                                contactHide.email.start,
+                                                                contactHide.email.replace,
+                                                                '*' * contactHide.email.replace),
+                                                            maxLines: 2,
+                                                            overflow: TextOverflow.ellipsis)
+                                                        : Text(state.contacts.data[index].email,
+                                                            maxLines: 2, overflow: TextOverflow.ellipsis)));
+                                      },
+                                      itemCount: state.contacts.data.length,
+                                      shrinkWrap: true));
+                            }
+                            if (state.ticketStatus == StatusDetail.failureSearch) {
+                              return SizedBox(
+                                  height: 400.0,
+                                  child: Center(
+                                      child: Text(state.mess,
+                                          style: TextStyleCustom.dynamicLightTextStyle(
+                                              fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300))));
+                            }
+                            return const SizedBox(height: 400.0, child: Center(child: CircularProgressIndicator()));
+                          }),
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 8.0),
                             child: Row(
@@ -613,6 +610,11 @@ class DialogAssignee {
     bool check = true;
     cubitDetails.fetchAgentByDepartmentsCubit(id: id).then((value) => check = false);
 
+    //init ContactHide
+    final authPermission = Authorize();
+    authPermission.init(locator.get<UserLocator>().getUserMap());
+    ContactHide data = authPermission.hideInformation('config_hide'); //['config_hide']['contact']['phone']['start'] as int;
+
     showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -682,43 +684,48 @@ class DialogAssignee {
                                             ? const Text('Empty data')
                                             : Card(
                                                 child: ListTile(
-                                                  onTap: () {
-                                                    // cubitDetails
-                                                    //     .updateAssignAgent(
-                                                    //         id: int.parse(idTicket),
-                                                    //         idAgent: state
-                                                    //             .agents[index]['id'])
-                                                    // .whenComplete(() =>
-                                                    cubitDetails.changeIdAgent(
-                                                      idAgent: state.agents[index]['id'],
-                                                    );
-                                                    cubitDetails.changeName(
-                                                        ticket: state.ticket, name: state.agents[index]['fullname']);
+                                                    onTap: () {
+                                                      // cubitDetails
+                                                      //     .updateAssignAgent(
+                                                      //         id: int.parse(idTicket),
+                                                      //         idAgent: state
+                                                      //             .agents[index]['id'])
+                                                      // .whenComplete(() =>
+                                                      cubitDetails.changeIdAgent(
+                                                        idAgent: state.agents[index]['id'],
+                                                      );
+                                                      cubitDetails.changeName(
+                                                          ticket: state.ticket, name: state.agents[index]['fullname']);
 
-                                                    cubitDetails.isSend(valueNew: true);
-                                                    cubitDetails.isAssigne(payload: true);
+                                                      cubitDetails.isSend(valueNew: true);
+                                                      cubitDetails.isAssigne(payload: true);
 
-                                                    // );
-                                                    Navigator.pop(context);
-                                                  },
-                                                  title: Text(
-                                                    state.agents[index]['fullname'] ?? "null name",
-                                                    style: TextStyle(
-                                                      color: '#69BC86'.HexToColor(),
-                                                      fontSize: 16.0,
+                                                      // );
+                                                      Navigator.pop(context);
+                                                    },
+                                                    title: Text(
+                                                      state.agents[index]['fullname'] ?? "null name",
+                                                      style: TextStyle(
+                                                        color: '#69BC86'.HexToColor(),
+                                                        fontSize: 16.0,
+                                                      ),
+                                                      maxLines: 2,
+                                                      overflow: TextOverflow.ellipsis,
                                                     ),
-                                                    maxLines: 2,
-                                                    overflow: TextOverflow.ellipsis,
-                                                  ),
-                                                  leading: CircleAvatar(
-                                                      backgroundColor: Colors.red,
-                                                      child: Text(state.agents[index]['fullname'][0])),
-                                                  subtitle: Text(
-                                                    state.agents[index]['email'] ?? "null email",
-                                                    maxLines: 2,
-                                                    overflow: TextOverflow.ellipsis,
-                                                  ),
-                                                ),
+                                                    leading: CircleAvatar(
+                                                        backgroundColor: Colors.red,
+                                                        child: Text(state.agents[index]['fullname'][0])),
+                                                    subtitle:
+                                                        // data.email == const DataReplace.empty()
+                                                        //     ?
+                                                        Text(
+                                                      state.agents[index]['email'] ?? "null email",
+                                                      maxLines: 2,
+                                                      overflow: TextOverflow.ellipsis,
+                                                    )
+                                                    // : Text(state.agents[index]['email'].toString().replaceRange(
+                                                    //     data.phone.start, data.phone.replace, '*' * data.phone.replace)),
+                                                    ),
                                               );
                                       },
                                       itemCount: state.agents.length,
