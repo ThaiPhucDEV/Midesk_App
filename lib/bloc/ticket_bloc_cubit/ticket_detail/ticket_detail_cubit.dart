@@ -230,10 +230,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   init(String id) async {
     await Future.wait([
-      this.fetchTicket(id: id),
-      this.fetchRequester(),
+      fetchTicket(id: id),
+      fetchRequester(),
       // this.getCategorysCubit(),
-      this.fetchDepartmentsCubit(),
+      fetchDepartmentsCubit(),
     ]).then((value) {
       emit(state.copyWith(ticketStatus: StatusDetail.success));
     }).onError((error, stackTrace) {
@@ -504,7 +504,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         // await IsarService().updateDeleteTicket(id);
         socketChat.connect();
         socketChat.sendRemoveTicket(
-            createby: locator.get<UserLocator>().getId().toString(), groupid: locator.get<UserLocator>().getGroupId().toString(), ticketid: id);
+            createby: locator.get<UserLocator>().getId().toString(),
+            groupid: locator.get<UserLocator>().getGroupId().toString(),
+            ticketid: id);
         emit(state.copyWith(ticketStatus: StatusDetail.removeSuccess));
       }
     }).onError((String error, stackTrace) {
@@ -537,7 +539,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   //classify comment
-  Future classifyCommentCubit({required ClassifyComment classifyComment, required String content, required String id, required int idTicket}) async {
+  Future classifyCommentCubit(
+      {required ClassifyComment classifyComment, required String content, required String id, required int idTicket}) async {
     emit(state.copyWith(ticketStatus: StatusDetail.loadingImage));
     await ticketRepo
         .classComment(classifyComment: classifyComment, content: content, idTicket: idTicket)
@@ -557,7 +560,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   updateStatusPriority({String? dataStatus, int? dataPriority}) {
     emit(state.copyWith(
-        ticketStatus: StatusDetail.success, dataStatus: dataStatus ?? state.dataStatus, dataPriority: dataPriority ?? state.dataPriority));
+        ticketStatus: StatusDetail.success,
+        dataStatus: dataStatus ?? state.dataStatus,
+        dataPriority: dataPriority ?? state.dataPriority));
   }
 
   changeIdCategory(int category) {
@@ -771,7 +776,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   clearHtml() {
     emit(state.copyWith(
-        isSend: false, isAnswerText: true, isSelectMacro: false, dataMic: state.dataMic.copyWith(action: ActionMacro(type: 'public_reply'))));
+        isSend: false,
+        isAnswerText: true,
+        isSelectMacro: false,
+        dataMic: state.dataMic.copyWith(action: ActionMacro(type: 'public_reply'))));
   }
 
   alertSelectMerge(bool data) {
@@ -884,7 +892,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
 // update label
-  Future updateLabelTicketCubit({String? title, required int id, int? idLabel, String label = '', int? idRequester, required String newName}) async {
+  Future updateLabelTicketCubit(
+      {String? title, required int id, int? idLabel, String label = '', int? idRequester, required String newName}) async {
     emit(state.copyWith(ticketStatus: StatusDetail.loadingImage));
     bool check = label.contains(newName);
     print('====================  ${newName}');

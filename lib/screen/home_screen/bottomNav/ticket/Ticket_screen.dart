@@ -109,16 +109,18 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   }
 
   void _scrollListener() {
-    if (widget.scrollController!.position.pixels >= widget.scrollController!.position.maxScrollExtent) {
-      var data = locator.get<UserLocator>().getUser();
-      _cubit.loadmoreTicket(
-          assignAgents: idAssigneeSelected,
-          time: _valueTime,
-          requesterId: idRequesterSelected,
-          priority: _valuepriority,
-          departmentId: _valueDepartmentSelected,
-          status: _valuestatus,
-          filter: TicketsCubit.valueFilterSelected);
+    if (mounted) {
+      if (widget.scrollController!.position.pixels == widget.scrollController!.position.maxScrollExtent) {
+        var data = locator.get<UserLocator>().getUser();
+        _cubit.loadmoreTicket(
+            assignAgents: idAssigneeSelected,
+            time: _valueTime,
+            requesterId: idRequesterSelected,
+            priority: _valuepriority,
+            departmentId: _valueDepartmentSelected,
+            status: _valuestatus,
+            filter: TicketsCubit.valueFilterSelected);
+      }
     }
   }
 
@@ -219,7 +221,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
             if (state.status == StateStatus.failure) {
               return Center(
                   child: Text(
-                state.message,
+                state.message + "timeout",
                 style:
                     TextStyleCustom.dynamicLightTextStyle(fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
               ));
@@ -397,6 +399,22 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                     fontSize: 9.0)),
           )
         ]));
+  }
+
+  bool _handleScrollNotification(ScrollNotification notification) {
+    if (notification is ScrollEndNotification) {
+      if (widget.scrollController?.position.extentAfter == 0) {
+        _cubit.loadmoreTicket(
+            assignAgents: idAssigneeSelected,
+            time: _valueTime,
+            requesterId: idRequesterSelected,
+            priority: _valuepriority,
+            departmentId: _valueDepartmentSelected,
+            status: _valuestatus,
+            filter: TicketsCubit.valueFilterSelected);
+      }
+    }
+    return false;
   }
 
   buildBody() {

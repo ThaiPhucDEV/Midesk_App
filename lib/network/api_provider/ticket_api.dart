@@ -141,7 +141,7 @@ class TicketAPI {
 
     Map<String, dynamic> params = {
       'datecreate_asc': datecreate,
-      'page': page,
+      // 'page': page,
       'limit': limit,
       'order_by': "id:desc",
       'sub_field': 'field:detail,field:contact,field:creator,field:assign'
