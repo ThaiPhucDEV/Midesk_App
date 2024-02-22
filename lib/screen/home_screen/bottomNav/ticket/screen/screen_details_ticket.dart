@@ -32,6 +32,7 @@ import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/service/mifone_service.dart';
 import 'package:midesk/utils/changeColorItem.dart';
 import 'package:midesk/utils/date_common.dart';
+import 'package:midesk/utils/translateError.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path/path.dart' as p;
 import 'package:simple_ripple_animation/simple_ripple_animation.dart';
@@ -139,7 +140,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     editRequesterController = TextEditingController();
     _cubit = context.read<TicketDetailCubit>();
     _cubit.fetchTicket(id: widget.id.toString(), refresh: true);
-    _cubit.getMacros();
+    // _cubit.getMacros();
     locator.get<UserLocator>().setRemoveRestore = RemoveRestore.normal;
     locator.get<UserLocator>().getRemoveRestore;
     //_cubit.fetchTicket(id: "7558");
@@ -247,6 +248,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     ),
                     title: "FAILURE!");
               }
+
               if (state.ticketStatus == StatusDetail.failureSearch) {
                 return buildSuccess(context);
               }
@@ -274,7 +276,17 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                       child: ItemLoading(title: translation(context).loading))))))
                 ]);
               }
-              return buildSuccess(context);
+              return buildAppBar(
+                  body: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(TranslateError.changeLanguageError(state.mess)),
+                        IconButton(icon: Icon(Icons.refresh), onPressed: () {})
+                      ],
+                    ),
+                  ),
+                  title: 'Failed');
             }));
   }
 
@@ -998,6 +1010,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 onPressed: () => [_cubit.actionAlertUpdate(), _cubit.closeAlert()])
                           ],
                           content: SizedBox(child: Text(translation(context).alertTitleUpdateTicket))))),
+            if (state.ticketStatus == StatusDetail.timeOutRequest)
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [Text(state.mess), RefreshIndicator(child: Icon(Icons.refresh), onRefresh: () async {})],
+              )
           ]);
         });
   }

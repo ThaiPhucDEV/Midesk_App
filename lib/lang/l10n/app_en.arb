@@ -195,6 +195,8 @@
     "newContact": "New Contact",
     "fullname": "Full Name",
     "pageNotFound": "Page not found",
+    "timeoutRequest": "This request takes too long to process, it is timed out by the server, please try again!",
+    "manyRequestException": "Many requests to the server, please try again!",
     "duplicates": "Duplicates",
     "manyRequest": "Many requester to server",
     "notifiLanguage": "You are using {language}, please select again!",

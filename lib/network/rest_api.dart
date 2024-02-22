@@ -28,8 +28,8 @@ class DioHttpProvider {
     dio = Dio(BaseOptions(
       headers: {'Accept': 'application/json', 'Content-Type': 'application/json'},
       receiveDataWhenStatusError: true,
-      connectTimeout: const Duration(seconds: 10),
-      receiveTimeout: const Duration(seconds: 10),
+      connectTimeout: const Duration(seconds: 8),
+      receiveTimeout: const Duration(seconds: 8),
       baseUrl: url,
     ));
     dio!.interceptors.clear();
@@ -230,6 +230,8 @@ class DioHttpProvider {
       switch (response.statusCode) {
         case 200:
           return response.data;
+        // throw ManyRequestException(errorCode: 429, message: 'Log ManyRequestException ${response.data}');
+
         case 201:
           return response.data;
         case 400:
@@ -245,7 +247,7 @@ class DioHttpProvider {
         case 422:
           throw SyntaxRequestException(errorCode: 422, message: response.data.toString());
         case 429:
-          throw ManyRequestException(errorCode: 429, message: response.data.toString());
+          throw ManyRequestException(errorCode: 429, message: 'Log ManyRequestException ${response.data}');
         case 409:
           throw ExistsException(errorCode: 409, message: "data fail " + response.data.toString());
 

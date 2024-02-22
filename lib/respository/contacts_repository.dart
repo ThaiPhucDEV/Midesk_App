@@ -21,15 +21,18 @@ class ContactsRepo {
     try {
       var rs = await api.getRawFetchcontacts(page: page, search: search);
       return rs;
-    } on TimeOutException {
-      return Future.error(AppString.textInternetFail);
-    } on PageNotFoundException {
-      return Future.error('Page not found');
-    } on ManyRequestException {
-      return Future.error('Many requester to Server');
-    } on BadRequestException {
-      return Future.error("Bad Request");
+    } on AppException catch (e) {
+      return Future.error(e);
     }
+    // on TimeOutException {
+    //   return Future.error(AppString.textInternetFail);
+    // } on PageNotFoundException {
+    //   return Future.error('Page not found');
+    // } on ManyRequestException {
+    //   return Future.error('Many requester to Server');
+    // } on BadRequestException {
+    //   return Future.error("Bad Request");
+    // }
   }
 
   //create contact
@@ -37,18 +40,26 @@ class ContactsRepo {
     try {
       var data = await api.createContactAPI(contact: contact);
       return data;
-    } on TimeOutException {
-      return Future.error(AppString.textInternetFail);
-    } on BadRequestException {
-      return Future.error('Data already exists!');
-    } on ManyRequestException {
-      return Future.error('Many requester to server');
-    } on PageNotFoundException {
-      return Future.error("Page not found");
-    } on SyntaxRequestException {
-      return Future.error('Phone number can\'t contain characters! ');
+    } on AppException catch (error) {
+      return Future.error(error);
     }
   }
+  // Future createContactRepo({required DataContacts contact}) async {
+  //   try {
+  //     var data = await api.createContactAPI(contact: contact);
+  //     return data;
+  //   } on TimeOutException {
+  //     throw TimeOutException(message: 'failedd');
+  //   } on BadRequestException {
+  //     return Future.error('Data already exists!');
+  //   } on ManyRequestException {
+  //     return Future.error('Many requester to server');
+  //   } on PageNotFoundException {
+  //     return Future.error("Page not found");
+  //   } on SyntaxRequestException {
+  //     return Future.error('Phone number can\'t contain characters! ');
+  //   }
+  // }
 
   Future searchContactsRepo(String data) async {
     try {
@@ -98,9 +109,7 @@ class ContactsRepo {
       // var ks = data['data']['data'].map((e) {
       //   Relationship.fromRawJson(e);
       // }).toList();
-      List<Relation> rs = (data['data']['data'] as List)
-          .map((e) => Relation.fromRawJson(e))
-          .toList();
+      List<Relation> rs = (data['data']['data'] as List).map((e) => Relation.fromRawJson(e)).toList();
       return rs;
     } catch (e) {
       print(e.toString());
@@ -114,8 +123,7 @@ class ContactsRepo {
       // var ks = data['data']['data'].map((e) {
       //   Relationship.fromRawJson(e);
       // }).toList();
-      List<Tags> rs =
-          (data['data']['data'] as List).map((e) => Tags.fromJson(e)).toList();
+      List<Tags> rs = (data['data']['data'] as List).map((e) => Tags.fromJson(e)).toList();
       return rs;
     } catch (e) {
       print(e.toString());
@@ -143,9 +151,7 @@ class ContactsRepo {
       // var ks = data['data']['data'].map((e) {
       //   Relationship.fromRawJson(e);
       // }).toList();
-      List<Group> rs = (data['data']['data'] as List)
-          .map((e) => Group.fromRawJson(e))
-          .toList();
+      List<Group> rs = (data['data']['data'] as List).map((e) => Group.fromRawJson(e)).toList();
       return rs;
     } catch (e) {
       print(e.toString());
@@ -157,12 +163,11 @@ class ContactsRepo {
     await api.updateContact();
   }
 
-  Future updatePhoneEmail(String? phone, String? email, int id, int? indexEmail,
-      int? indexPhone, int? idTag, int? idAssign) async{
+  Future updatePhoneEmail(
+      String? phone, String? email, int id, int? indexEmail, int? indexPhone, int? idTag, int? idAssign) async {
     print('id of Tag $idTag');
     try {
-      return await api.updatePhoneEmail(
-          phone, email, id, indexEmail, indexPhone, idTag, idAssign);
+      return await api.updatePhoneEmail(phone, email, id, indexEmail, indexPhone, idTag, idAssign);
     } on TimeOutException {
       return Future.error(AppString.textInternetFail);
     } on BadRequestException {
@@ -172,11 +177,9 @@ class ContactsRepo {
     } on ManyRequestException {
       return Future.error('Many requester to server');
     } on ExistsException {
-
       return Future.error('duplicate');
     } on SyntaxRequestException {
-      return Future.error(
-          'Character length error! Characters must be more than 6');
+      return Future.error('Character length error! Characters must be more than 6');
     }
   }
 
@@ -192,15 +195,13 @@ class ContactsRepo {
     } on ExistsException {
       return Future.error('Data already exists!');
     } on SyntaxRequestException {
-      return Future.error(
-          'Character length error! Characters must be more than 6');
+      return Future.error('Character length error! Characters must be more than 6');
     } on PageNotFoundException {
       return Future.error('Please check again');
     }
   }
 
-  Future sendSMS(BranchSMS branch, TypeSend typeSend, String name,
-      String number, String content, String idContact) async {
+  Future sendSMS(BranchSMS branch, TypeSend typeSend, String name, String number, String content, String idContact) async {
     try {
       await api.sendSMS(branch, typeSend, name, number, content, idContact);
     } on TimeOutException {
@@ -221,8 +222,7 @@ class ContactsRepo {
   Future<List<FieldsOA>> getOaZNS() async {
     try {
       var data = await api.getOaZNS();
-      var main =
-          (data['data'] as List).map((e) => FieldsOA.fromJson(e)).toList();
+      var main = (data['data'] as List).map((e) => FieldsOA.fromJson(e)).toList();
       return main;
     } on TimeOutException {
       return Future.error(AppString.textInternetFail);
@@ -239,8 +239,7 @@ class ContactsRepo {
     } on ManyRequestException {
       return Future.error('Many requester to server');
     } on SyntaxRequestException {
-      return Future.error(
-          'Character length error! Characters must be more than 6');
+      return Future.error('Character length error! Characters must be more than 6');
     } on PageNotFoundException {
       return Future.error('Please check again');
     }
@@ -258,8 +257,7 @@ class ContactsRepo {
     } on PageNotFoundException {
       return Future.error("Failed");
     } on SyntaxRequestException {
-      return Future.error(
-          'Character length error! Characters must be more than 6');
+      return Future.error('Character length error! Characters must be more than 6');
     }
   }
 
@@ -275,24 +273,15 @@ class ContactsRepo {
     } on PageNotFoundException {
       return Future.error(AppString.textSearchFailNameContact);
     } on SyntaxRequestException {
-      return Future.error(
-          'Character length error! Characters must be more than 6');
+      return Future.error('Character length error! Characters must be more than 6');
     }
   }
 
   Future createCompany(
-      {required textName,
-      required String textPhone,
-      String? textEmail,
-      String? textAddress,
-      required int id}) async {
+      {required textName, required String textPhone, String? textEmail, String? textAddress, required int id}) async {
     try {
       var data = await api.createCompany(
-          textName: textName,
-          text2: textPhone,
-          textEmail: textEmail ?? "",
-          textAddress: textAddress ?? "",
-          id: id);
+          textName: textName, text2: textPhone, textEmail: textEmail ?? "", textAddress: textAddress ?? "", id: id);
       return data;
     } on TimeOutException {
       return Future.error(AppString.textInternetFail);
@@ -303,8 +292,7 @@ class ContactsRepo {
     } on PageNotFoundException {
       return Future.error('Please check again!');
     } on SyntaxRequestException {
-      return Future.error(
-          'Character length error! Characters must be more than 6');
+      return Future.error('Character length error! Characters must be more than 6');
     }
   }
 
@@ -312,11 +300,9 @@ class ContactsRepo {
     await api.deleteCompany(idContact, idCompany);
   }
 
-  Future updatePositionAdress(
-      String email, position, facebook, zalo, int id) async {
+  Future updatePositionAdress(String email, position, facebook, zalo, int id) async {
     try {
-      var data =
-          await api.updatePositionAdress(email, position, facebook, zalo, id);
+      var data = await api.updatePositionAdress(email, position, facebook, zalo, id);
       print("update fb $data ");
     } on TimeOutException {
       return Future.error(AppString.textInternetFail);
@@ -327,16 +313,14 @@ class ContactsRepo {
     } on PageNotFoundException {
       return Future.error(AppString.textSearchFailNameContact);
     } on SyntaxRequestException {
-      return Future.error(
-          'Character length error! Characters must be more than 6');
+      return Future.error('Character length error! Characters must be more than 6');
     }
   }
 
-  Future removeAddPosGroupRelaRepo(int id, int? deleteAdd, int? deletePos,
-      int? deleteGroup, int? deleteRela, int? facebook, int? zalo) async {
+  Future removeAddPosGroupRelaRepo(
+      int id, int? deleteAdd, int? deletePos, int? deleteGroup, int? deleteRela, int? facebook, int? zalo) async {
     try {
-      await api.removeAddPosGroupRela(
-          id, deleteAdd, deletePos, deleteGroup, deleteRela, facebook, zalo);
+      await api.removeAddPosGroupRela(id, deleteAdd, deletePos, deleteGroup, deleteRela, facebook, zalo);
     } on TimeOutException {
       return Future.error(AppString.textInternetFail);
     } on BadRequestException catch (e) {
@@ -346,8 +330,7 @@ class ContactsRepo {
     } on PageNotFoundException {
       return Future.error(AppString.textSearchFailNameContact);
     } on SyntaxRequestException {
-      return Future.error(
-          'Character length error! Characters must be more than 6');
+      return Future.error('Character length error! Characters must be more than 6');
     }
   }
 
@@ -363,8 +346,7 @@ class ContactsRepo {
     } on PageNotFoundException {
       return Future.error(AppString.textSearchFailNameContact);
     } on SyntaxRequestException {
-      return Future.error(
-          'Character length error! Characters must be more than 6');
+      return Future.error('Character length error! Characters must be more than 6');
     }
   }
 
@@ -380,8 +362,7 @@ class ContactsRepo {
     } on PageNotFoundException {
       return Future.error(AppString.textSearchFailNameContact);
     } on SyntaxRequestException {
-      return Future.error(
-          'Character length error! Characters must be more than 6');
+      return Future.error('Character length error! Characters must be more than 6');
     }
   }
 
@@ -397,8 +378,7 @@ class ContactsRepo {
     } on PageNotFoundException {
       return Future.error(AppString.textSearchFailNameContact);
     } on SyntaxRequestException {
-      return Future.error(
-          'Character length error! Characters must be more than 6');
+      return Future.error('Character length error! Characters must be more than 6');
     }
   }
 
@@ -410,13 +390,7 @@ class ContactsRepo {
       required String oaId,
       required String templateId}) async {
     try {
-      await api.sendZNS(
-          fields: fields,
-          idContact: idContact,
-          name: name,
-          oaId: oaId,
-          phone: phone,
-          templateId: templateId);
+      await api.sendZNS(fields: fields, idContact: idContact, name: name, oaId: oaId, phone: phone, templateId: templateId);
     } on TimeOutException {
       return Future.error("Failed");
     }
@@ -434,8 +408,7 @@ class ContactsRepo {
     } on PageNotFoundException {
       return Future.error(AppString.textSearchFailNameContact);
     } on SyntaxRequestException {
-      return Future.error(
-          'Character length error! Characters must be more than 6');
+      return Future.error('Character length error! Characters must be more than 6');
     }
   }
 }

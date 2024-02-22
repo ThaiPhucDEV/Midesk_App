@@ -1,4 +1,4 @@
-enum StateNewContact { init, loading, success, failure, submited }
+enum StateNewContact { init, loading, success, failure, failuree, submited }
 
 class ContactNewState {
   final String message;

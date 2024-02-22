@@ -29,6 +29,7 @@ enum StatusDetail {
   loadingDataCategory,
   exitsTagLabel,
   updateTagLabelFail,
+  timeOutRequest,
   failure,
   failureSearch,
   loadingImage,

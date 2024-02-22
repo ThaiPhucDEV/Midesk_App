@@ -123,7 +123,15 @@ class _ContactScreenState extends State<ContactScreen> {
                 },
                 child: const Icon(Icons.add))
             : null,
-        body: BlocBuilder<ContactsCubit, ContactsState>(builder: (context, state) {
+        body: BlocConsumer<ContactsCubit, ContactsState>(listener: (context, state) {
+          if (state.status == StateContact.timeOutRequest) {
+            showDialog(
+                context: context,
+                builder: (context) => const AlertDialog(
+                      title: Text('tiomout'),
+                    ));
+          }
+        }, builder: (context, state) {
           return SafeArea(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             // Container(
@@ -262,7 +270,7 @@ class _ContactScreenState extends State<ContactScreen> {
                   },
                   itemCount: state.contacts.length + 1)
               : EmptyData(),
-        )
+        ),
         // if (state.status == StateStatusContact.loading)
         //   LoadingWidget(title: AppString.textLoadingWait)
       ]);

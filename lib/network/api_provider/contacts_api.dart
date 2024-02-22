@@ -30,11 +30,18 @@ class ContactAPI {
       'email': contact.email,
       'address': contact.address
     };
+    //case 1
+    // await _apiDioHttpProvider.dioPostRequest(ConstantBase.getAllContact, body: body).onError((AppException error, stackTrace) {
+    //   print('bugg ' + error.toString());
+    //   return Future.error(error);
+    // });
+
+    //case 2
     try {
-      // await _apiDioHttpProvider.dioPostRequest(url, body: body);
       await _apiDioHttpProvider.dioPostRequest(ConstantBase.getAllContact, body: body);
-    } on AppException catch (e) {
-      print('bugg ' + e.toString());
+    } catch (e) {
+      // } on AppException catch(e){
+      print('bug createContactAPI $e');
       return Future.error(e);
     }
   }

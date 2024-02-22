@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:developer';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:isar/isar.dart';
 import 'package:midesk/model/home/contacts/contacts.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
@@ -83,6 +84,7 @@ class TicketsCubit extends Cubit<TicketsState> {
       emit(state.copyWith(status: StateStatus.mergeFailed, message: error));
     });
   }
+
   Future<void> fetchRequester() async {
     emit(state.copyWith(status: StateStatus.searchLoading));
     var data = await repository.fetchRequester();
@@ -395,7 +397,8 @@ class TicketsCubit extends Cubit<TicketsState> {
       } else {
         emit(state.copyWith(canLoadmore: true));
       }
-    } finally {
+    } on AppException catch (e) {
+      tryCatchError(e);
       // isLoadMore = false;
       // print('====isLoadmored==== finally $isLoadMore');
     }
@@ -424,20 +427,22 @@ class TicketsCubit extends Cubit<TicketsState> {
   }
 
   Future getTotalTicketcubit() async {
-    await repository.getTotalTicketRepo().then((value) async {
-      print('===GET COUNT TICKET===');
-      List<dynamic> dataCount = value['data']['data2'];
-      unsolvedCount = dataCount[0]['MyUnsolved'] as int;
-      unsolvedDepartment = dataCount[1]['UnsolvedTeam'] as int;
-      notAssignCount = dataCount[2]['ticketUnassinged'] as int;
-      pendingCount = dataCount[3]['PendingTickets'] as int;
-      solvedCount = dataCount[4]['ticketSolved'] as int;
-      emit(state.copyWith(status: StateStatus.success, dataTotal: dataCount));
-      dataTotal = dataCount;
-      print('${state.dataTotal}');
-    }).onError((String error, stackTrace) {
-      emit(state.copyWith(status: StateStatus.failure, message: error));
-    });
+    try {
+      await repository.getTotalTicketRepo().then((value) async {
+        print('===GET COUNT TICKET===');
+        List<dynamic> dataCount = value['data']['data2'];
+        unsolvedCount = dataCount[0]['MyUnsolved'] as int;
+        unsolvedDepartment = dataCount[1]['UnsolvedTeam'] as int;
+        notAssignCount = dataCount[2]['ticketUnassinged'] as int;
+        pendingCount = dataCount[3]['PendingTickets'] as int;
+        solvedCount = dataCount[4]['ticketSolved'] as int;
+        emit(state.copyWith(status: StateStatus.success, dataTotal: dataCount));
+        dataTotal = dataCount;
+        print('${state.dataTotal}');
+      });
+    } on AppException catch (error) {
+      tryCatchError(error);
+    }
   }
 
   addItemToPin(Tickets ticket) {
@@ -468,9 +473,9 @@ class TicketsCubit extends Cubit<TicketsState> {
         userMap: locator.get<UserLocator>().getUser(),
         assigneeId: id.toString(),
         filters: TicketsFilter.yourUnresolved);
-    getTotalTicketcubit();
     fetchDepartmentsCubit();
     fetchIdFollow();
+    await getTotalTicketcubit();
   }
 
   changeStateFirst(
@@ -947,28 +952,38 @@ class TicketsCubit extends Cubit<TicketsState> {
   }
 
   Future fetchDepartmentsCubit() async {
-    await repository.fetchDepartmentsRepo().then((value) {
-      departments = value;
-      print('DEPARTMENTSSSSS: ${state.departments}');
-      emit(state.copyWith(status: StateStatus.success, departments: value));
-    }).onError((String error, stackTrace) {
-      emit(state.copyWith(status: StateStatus.failure, message: error));
-    }).onError((UnauthorisedException error, stackTrace) {
-      emit(state.copyWith(status: StateStatus.failureToken, message: 'Please refresh layout !'));
-    });
+    try {
+      await repository.fetchDepartmentsRepo().then((value) {
+        departments = value;
+        print('DEPARTMENTSSSSS: ${state.departments}');
+        emit(state.copyWith(status: StateStatus.success, departments: value));
+      }).onError((String error, stackTrace) {
+        emit(state.copyWith(status: StateStatus.failure, message: error));
+      }).onError((UnauthorisedException error, stackTrace) {
+        emit(state.copyWith(status: StateStatus.failureToken, message: 'Please refresh layout !'));
+      });
+    } on AppException catch (error) {
+      tryCatchError(error);
+    }
   }
 
   Future fetchIdFollow() async {
-    var data = locator.get<UserLocator>().getUser();
-    var idUser = data.data_user.agent_id;
-    var result = await repository.fetchIdFollow(idUser);
-    List<DataChannel> channels = await repository.fetchChannels();
-
-    idFollows.clear();
-    for (var i in result['data']) {
-      idFollows.add(i);
+    try {
+      var data = locator.get<UserLocator>().getUser();
+      var idUser = data.data_user.agent_id;
+      var result = await repository.fetchIdFollow(idUser);
+      List<DataChannel> channels = await repository.fetchChannels();
+      idFollows.clear();
+      for (var i in result['data']) {
+        idFollows.add(i);
+      }
+      emit(state.copyWith(channels: channels));
+    } on AppException catch (e) {
+      tryCatchError(e);
+      // if (e is TimeOutException) {
+      //   emit(state.copyWith(status: StateStatus.timeOutRequest, message: 'TimeOutException'));
+      // }
     }
-    emit(state.copyWith(channels: channels));
   }
 
   Future<void> fetchTickets(
@@ -1009,50 +1024,81 @@ class TicketsCubit extends Cubit<TicketsState> {
       startDate = "${startDateObj!.day}/${startDateObj.month}/${startDateObj.year}";
       endDate = "${endDateObj.day}/${endDateObj.month}/${endDateObj.year}";
     }
-    await repository
-        .fetchTicketsRepo(
-            departmentId: departmentId,
-            isFilterAdvance: isFilterAdvance,
-            priority: priority,
-            requesterId: requesterId,
-            status: status,
-            valueChannel: valueChannel,
-            ticketId: ticketId,
-            idAssign: assigneeId,
-            filter: filter ?? TicketsFilter.yourUnresolved,
-            datecreate: 0,
-            // datecreate: state.page,
-            date: (startDate != null) ? "$startDate<=>$endDate" : null)
-        .then((value) {
-      List<Tickets>? data2 =
-          value['data']['data'] != null ? (value['data']['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() : [];
-      IsarService().saveAllTickets(data2);
-      int lengthTo = value['data']['to'] ?? value['data']['total'];
-      int lengthTotal = value['data']['total'];
-      if (lengthTo == lengthTotal) {
-        emit(state.copyWith(canLoadmore: false));
-      } else {
-        emit(state.copyWith(canLoadmore: true));
-      }
-      // var data1 = data2.first
-      //     .copyWith(first: data2.first.firstNotify.copyWith(hasView: true));
-      // data2.removeWhere(
-      //   (element) => element.ticketId == data1.ticketId,
-      // );
-      // data2.insert(0, data1);
-      emit(state.copyWith(tickets: data2, status: StateStatus.success, filter: state.filter));
-      // for (Tickets item in data2) {
-      //   if (item.ticketId.contains(state.isPinTicket.ticketId)) {
-      //     state.isPinTicket = item;
-      //     emit(state.copyWith(isPinTicket: item));
-      //   }
+    try {
+      await repository
+          .fetchTicketsRepo(
+              departmentId: departmentId,
+              isFilterAdvance: isFilterAdvance,
+              priority: priority,
+              requesterId: requesterId,
+              status: status,
+              valueChannel: valueChannel,
+              ticketId: ticketId,
+              idAssign: assigneeId,
+              filter: filter ?? TicketsFilter.yourUnresolved,
+              datecreate: 0,
+              // datecreate: state.page,
+              date: (startDate != null) ? "$startDate<=>$endDate" : null)
+          .then((value) {
+        List<Tickets>? data2 =
+            value['data']['data'] != null ? (value['data']['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() : [];
+        IsarService().saveAllTickets(data2);
+        int lengthTo = value['data']['to'] ?? value['data']['total'];
+        int lengthTotal = value['data']['total'];
+        if (lengthTo == lengthTotal) {
+          emit(state.copyWith(canLoadmore: false));
+        } else {
+          emit(state.copyWith(canLoadmore: true));
+        }
+        // var data1 = data2.first
+        //     .copyWith(first: data2.first.firstNotify.copyWith(hasView: true));
+        // data2.removeWhere(
+        //   (element) => element.ticketId == data1.ticketId,
+        // );
+        // data2.insert(0, data1);
+        emit(state.copyWith(tickets: data2, status: StateStatus.success, filter: state.filter));
+        // for (Tickets item in data2) {
+        //   if (item.ticketId.contains(state.isPinTicket.ticketId)) {
+        //     state.isPinTicket = item;
+        //     emit(state.copyWith(isPinTicket: item));
+        //   }
+        // }
+        // emit(state.copyWith(isPinTicket: state.isPinTicket));
+      }).onError((String error, stackTrace) {
+        emit(state.copyWith(status: StateStatus.failure, message: error));
+      }).onError((UnauthorisedException error, stackTrace) {
+        emit(state.copyWith(status: StateStatus.failureToken, message: 'Please refresh layout !'));
+      });
+      // on PageNotFoundException {
+      //   return Future.error('Page not found');
+      // } on ManyRequestException {
+      //   return Future.error('Many requester to Server');
+      // } on BadRequestException {
+      //   return Future.error("Bad Request");
+      // } on TimeOutException {
+      //   return Future.error(AppString.textInternetFail);
+      // } on UnauthorisedException catch (e) {
+      //   return Future.error(e);
+      // } catch (e) {
+      //   print('DATA FETCH TICKET $e');
       // }
-      // emit(state.copyWith(isPinTicket: state.isPinTicket));
-    }).onError((String error, stackTrace) {
-      emit(state.copyWith(status: StateStatus.failure, message: error));
-    }).onError((UnauthorisedException error, stackTrace) {
-      emit(state.copyWith(status: StateStatus.failureToken, message: 'Please refresh layout !'));
-    });
+    } on AppException catch (e) {
+      tryCatchError(e);
+    }
+  }
+
+  void tryCatchError(AppException e) {
+    if (e is TimeOutException) {
+      emit(state.copyWith(status: StateStatus.timeOutRequest, message: 'TimeOutException'));
+    } else if (e is PageNotFoundException) {
+      emit(state.copyWith(status: StateStatus.timeOutRequest, message: 'PageNotFoundException'));
+    } else if (e is ManyRequestException) {
+      emit(state.copyWith(status: StateStatus.timeOutRequest, message: 'ManyRequestException'));
+    } else if (e is UnauthorisedException) {
+      emit(state.copyWith(status: StateStatus.timeOutRequest, message: 'UnauthorisedException'));
+    } else if (e is BadRequestException) {
+      emit(state.copyWith(status: StateStatus.timeOutRequest, message: 'BadRequestException'));
+    }
   }
 
   changeFilter({FilterTicketStatus? filterTicketStatus, FilterTimeTicketContact? filterTimeTicketContact}) {

@@ -193,6 +193,8 @@
     "updateTicketFromServer": "Đang cập nhật phiếu từ máy chủ",
     "unknow": "Không xác định",
     "pageNotFound": "Không tìm thấy trang",
+    "timeoutRequest": "Yêu cầu này mất quá nhiều thời gian để xử lý, máy chủ đã hết thời gian chờ, vui lòng thử lại sau!",
+    "manyRequestException": "Máy chủ bị quá tải, vui lòng thử lại sau!",
     "duplicates": "Dữ liệu đã tồn tại",
     "manyRequest": "Máy chủ bị quá tải",
     "emptyUsername": "Vui lòng nhập tài khoản!",
@@ -228,7 +230,7 @@
     "chooseTicket":"Hãy chọn phiếu !",
     "requiredTwoMerge":"Để gộp, cần phải có 2 phiếu trở lên",
     "ticketsMerge":"Danh sách phiếu",
-    "existsData": "Dữ liệu đã tồn tại, vui lòng thử lại ! ",
+    "existsData": "Dữ liệu đã tồn tại, vui lòng thử lại! ",
     "failMergeChildTypeTicket":"Bạn không thể gộp phiếu với loại CHILD",
     "emptyMacros":"Macro rỗng",
     "@notifiLanguage": {
