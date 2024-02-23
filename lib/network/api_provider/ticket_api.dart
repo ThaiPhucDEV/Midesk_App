@@ -315,8 +315,8 @@ class TicketAPI {
   }
 
 // new ticket - fetch requester
-  Future fetchRequesterAPI() async {
-    var params = {'order_by': 'id:asc,contact_id:desc', 'limit': 100};
+  Future fetchRequesterAPI({String? name}) async {
+    var params = {'order_by': 'id:asc,contact_id:desc', 'limit': 100, 'search_all': name};
     var res = await _apiDioHttpProvider.dioGetRequest(ConstantBase.fetchRequesterAPI, params: params);
     if (res != null) {
       print('result api contacts');

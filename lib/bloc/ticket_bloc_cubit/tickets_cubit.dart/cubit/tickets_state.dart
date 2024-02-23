@@ -8,7 +8,6 @@ enum StateStatus {
   handleByStatusCode,
   failureToken,
   searchLoading,
-  searchSuccess,
   onChooseAgent,
   mergeSucces,
   mergeFailed,
@@ -204,7 +203,6 @@ class TicketsState extends Equatable {
   Datas2 itemSelected;
   TicketsState(
       {this.status = StateStatus.init,
-      this.channels = const [],
       this.dataTotal = const [],
       this.listMerges = const [],
       this.mergesSelected = const [],
@@ -212,6 +210,7 @@ class TicketsState extends Equatable {
       this.lengthMerge = false,
       this.itemSelected = const Datas2.empty(),
       this.searchedAgents = const [],
+      this.channels = const [],
       this.department,
       this.canLoadmore = false,
       this.showPin = false,
@@ -329,7 +328,8 @@ class TicketsState extends Equatable {
       Datas1? contacts,
       FilterTicketStatus? filterTicketStatus}) {
     return TicketsState(
-      filterTimeTicketContact: filterTimeTicketContact ?? this.filterTimeTicketContact,
+      filterTimeTicketContact:
+          filterTimeTicketContact ?? this.filterTimeTicketContact,
       firstFl: firstFl ?? this.firstFl,
       firstYour: firstYour ?? this.firstYour,
       channels: channels ?? this.channels,

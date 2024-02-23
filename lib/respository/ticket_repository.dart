@@ -52,7 +52,7 @@ class TicketRepository {
   Future fetchChannels() async {
     var rs = await api.fetchChannels();
     var kq = (rs['data']['data'] as List).map((e) => DataChannel.fromJson(e)).toList();
-    // print('value channel $kq');
+    print('LIST CHANNEL: $kq ======================================================>');
     return kq;
   }
 
@@ -219,9 +219,9 @@ class TicketRepository {
   //search Requester
 
   //new Ticket - get requester
-  Future<Contacts> fetchRequester() async {
+  Future<Contacts> fetchRequester({String? name}) async {
     try {
-      var data = await api.fetchRequesterAPI();
+      var data = await api.fetchRequesterAPI(name: name);
       var result = Contacts.fromJson(data['data']);
       return result;
     } on AppException catch (e) {
@@ -394,19 +394,6 @@ class TicketRepository {
     } on AppException catch (e) {
       return Future.error(e);
     }
-    // on PageNotFoundException {
-    //   return Future.error('Page not found');
-    // } on ManyRequestException {
-    //   return Future.error('Many requester to Server');
-    // } on BadRequestException {
-    //   return Future.error("Bad Request");
-    // } on TimeOutException {
-    //   return Future.error(AppString.textInternetFail);
-    // } on UnauthorisedException catch (e) {
-    //   return Future.error(e);
-    // } catch (e) {
-    //   print('DATA FETCH TICKET $e');
-    // }
   }
 
   Future classComment({required ClassifyComment classifyComment, required String content, required int idTicket}) async {
@@ -490,17 +477,6 @@ class TicketRepository {
     } on AppException catch (e) {
       return Future.error(e);
     }
-    // on TimeOutException catch (e) {
-    //   return Future.error(e.message);
-    // } on PageNotFoundException {
-    //   return Future.error('Page not found');
-    // } on ManyRequestException {
-    //   return Future.error('Many requester to Server');
-    // } on BadRequestException {
-    //   return Future.error("Bad Request");
-    // } catch (e) {
-    //   return Future.error(e);
-    // }
   }
 
   Future createCloseChat(
@@ -575,17 +551,6 @@ class TicketRepository {
     } on AppException catch (e) {
       return Future.error(e);
     }
-    // on PageNotFoundException catch (e) {
-    //   return Future.error('Page not found');
-    // } on ManyRequestException catch (e) {
-    //   return Future.error('Many requester to Server');
-    // } on BadRequestException catch (e) {
-    //   return Future.error("Bad Request");
-    // } on TimeOutException catch (e) {
-    //   return Future.error(AppString.textInternetFail);
-    // } on UnauthorisedException catch (e) {
-    //   return Future.error(e);
-    // }
   }
 
   Future<List<DataContacts>> fetchAgentByNameRepo(String name) async {
@@ -600,7 +565,17 @@ class TicketRepository {
   }
 
   //-- get agent by department --//
-  Future<List<DataContacts>> fetchAgentByDepartmentRepo({required int id}) async {
+  Future fetchAgentByDepartmentRepo({required int id}) async {
+    try {
+      var response = await api.fetchAgentByDepartmentApi(id: id);
+      return response['data'];
+    } on AppException catch (e) {
+      Future.error(e.toString());
+      return [];
+    }
+  }
+
+  Future<List<DataContacts>> fetchAgentByTeamRepoTicket({required int id}) async {
     try {
       List<dynamic> response = await api.fetchAgentByDepartmentApi(id: id);
       List<DataContacts> data = [];
@@ -755,21 +730,6 @@ class TicketRepository {
     } on AppException catch (e) {
       return Future.error(e);
     }
-    // on TimeOutException {
-    //   return Future.error(AppString.textInternetFail);
-    // } on BadRequestException {
-    //   return Future.error('Data already exists!');
-    // } on ManyRequestException {
-    //   return Future.error('Many requester to server');
-    // } on ExistsException {
-    //   return Future.error(AppString.existsData('Phone'));
-    // } on SyntaxRequestException {
-    //   return Future.error('Character length error! Characters must be more than 6');
-    // } on PageNotFoundException {
-    //   return Future.error('Please check again');
-    // } on NoPermissionException {
-    //   return Future.error('You don\'t have this permission');
-    // }
   }
 
   Future linkTicket(List<int> listId, int idTicket) async {
