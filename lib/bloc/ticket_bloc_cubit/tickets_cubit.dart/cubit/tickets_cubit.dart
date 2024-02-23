@@ -79,7 +79,10 @@ class TicketsCubit extends Cubit<TicketsState> {
     emit(state.copyWith(status: StateStatus.searchLoading));
     var data = await repository.fetchRequester(name: name);
     agents = data.data;
-    emit(TicketsState(searchedAgents: data.data, status: StateStatus.success));
+    emit(TicketsState(
+        searchedAgents: data.data,
+        status: StateStatus.success,
+        channels: state.channels));
   }
 
   Future<void> fetchAgentByName(String name) async {
@@ -88,12 +91,17 @@ class TicketsCubit extends Cubit<TicketsState> {
       agents = await repository.fetchAgentByNameRepo(name);
       print('DATA AGENT SEARCHED: $agents');
       state.searchedAgents = agents;
-      emit(TicketsState(status: StateStatus.success, searchedAgents: agents));
+      emit(TicketsState(
+          status: StateStatus.success,
+          searchedAgents: agents,
+          channels: state.channels));
     } catch (e) {
       print(e);
       state.searchedAgents = [];
       emit(TicketsState(
-          status: StateStatus.success, searchedAgents: state.searchedAgents));
+          status: StateStatus.success,
+          searchedAgents: state.searchedAgents,
+          channels: state.channels));
     }
   }
 
@@ -336,7 +344,9 @@ class TicketsCubit extends Cubit<TicketsState> {
     TicketsFilter? filter,
     String? time,
     String? priority,
+    String? ticketId,
     String? status,
+    String? channel,
     String? requesterId,
     String? assignAgents,
     String? departmentId,
@@ -372,6 +382,8 @@ class TicketsCubit extends Cubit<TicketsState> {
       // int inputDate = state.page;
       var data = await repository.fetchTicketsRepo(
           isLoadMore: isLoadMore,
+          ticketId: ticketId,
+          valueChannel: channel,
           page: page,
           departmentId: departmentId,
           priority: priority,
@@ -978,7 +990,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   List<DataContacts> agents = [];
 
   Future fetchAgentByDepartmentsCubit({required int id}) async {
-    var data = await repository.fetchAgentByDepartmentRepo(id: id);
+    var data = await repository.fetchAgentByTeamRepoTicket(id: id);
     agents = data;
     emit(state.copyWith(status: StateStatus.success, agents: data));
   }
@@ -1012,7 +1024,6 @@ class TicketsCubit extends Cubit<TicketsState> {
     var idUser = data.data_user.agent_id;
     var result = await repository.fetchIdFollow(idUser);
     List<DataChannel> channels = await repository.fetchChannels();
-
     idFollows.clear();
     for (var i in result['data']) {
       idFollows.add(i);
@@ -1034,7 +1045,7 @@ class TicketsCubit extends Cubit<TicketsState> {
       String? priority,
       String? time,
       bool isLoadingTime = false}) async {
-    emit(state.copyWith(page: 1));
+    emit(state.copyWith(page: 1, status: StateStatus.loading));
     if (refresh == true) {
       emit(state.copyWith(status: StateStatus.loading, page: 1));
     }
