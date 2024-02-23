@@ -13,7 +13,6 @@ import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
-import 'package:midesk/model/home/contacts/contacts.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/show_hidden_bottombar.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_merge.dart';
@@ -1863,133 +1862,7 @@ class TicketScreenState extends State<TicketScreen>
                     ),
                     BlocBuilder<TicketsCubit, TicketsState>(
                         builder: (contextBuilder, state) {
-                      if (state.status == StateStatus.searchSuccess) {
-                        List<DataContacts> agents = state.searchedAgents;
-                        if (agents.isEmpty) {
-                          return const Center(
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(vertical: 16),
-                              child: Text(
-                                "Empty data",
-                                style: TextStyle(
-                                    color: Colors.grey,
-                                    fontStyle: FontStyle.italic),
-                              ),
-                            ),
-                          );
-                        }
-                        return Expanded(
-                            child: ListView.builder(
-                                shrinkWrap: true,
-                                itemCount: agents.length,
-                                scrollDirection: Axis.vertical,
-                                itemBuilder: (context, index) {
-                                  return Container(
-                                      margin: const EdgeInsets.symmetric(
-                                          horizontal: 22),
-                                      child: Column(children: [
-                                        InkWell(
-                                            onTap: () async {
-                                              if (type == AGENT_ASSIGNEE) {
-                                                idAssigneeSelected =
-                                                    (agents[index].id)
-                                                        .toString();
-                                                _cubit.assigneeId =
-                                                    idAssigneeSelected;
-                                                print(
-                                                    'id assignee: $idAssigneeSelected');
-                                                _nameAssigneeSelected =
-                                                    agents[index].fullname;
-                                              } else {
-                                                idRequesterSelected =
-                                                    (agents[index].id)
-                                                        .toString();
-                                                _cubit.requesterId =
-                                                    idRequesterSelected;
-                                                print(
-                                                    'id requester: $idRequesterSelected');
-
-                                                _nameRequesterSelected =
-                                                    agents[index].fullname;
-                                              }
-                                              controller.text = "";
-                                              Navigator.pop(context);
-                                            },
-                                            child: Container(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                        vertical: 8),
-                                                decoration: const BoxDecoration(
-                                                    borderRadius:
-                                                        BorderRadius.all(
-                                                            Radius.circular(
-                                                                12))),
-                                                child: Row(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment.start,
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .center,
-                                                    children: [
-                                                      (agents[index].avatar !=
-                                                                  null &&
-                                                              agents[index]
-                                                                      .avatar !=
-                                                                  "")
-                                                          ? Container(
-                                                              margin:
-                                                                  const EdgeInsets
-                                                                      .only(
-                                                                      right: 8),
-                                                              height: 30,
-                                                              width: 30,
-                                                              child: const Icon(
-                                                                  Icons.person))
-                                                          : Container(
-                                                              margin:
-                                                                  const EdgeInsets
-                                                                      .only(
-                                                                      right: 8),
-                                                              height: 30,
-                                                              width: 30,
-                                                              child: const Icon(
-                                                                  Icons
-                                                                      .person)),
-                                                      Column(
-                                                          crossAxisAlignment:
-                                                              CrossAxisAlignment
-                                                                  .start,
-                                                          mainAxisAlignment:
-                                                              MainAxisAlignment
-                                                                  .center,
-                                                          children: [
-                                                            Text(
-                                                              agents[index]
-                                                                  .fullname,
-                                                              style: const TextStyle(
-                                                                  color: Colors
-                                                                      .black,
-                                                                  fontSize: 12),
-                                                            ),
-                                                            const Padding(
-                                                                padding: EdgeInsets
-                                                                    .only(
-                                                                        bottom:
-                                                                            4)),
-                                                            Text(
-                                                                agents[index]
-                                                                    .email,
-                                                                style: const TextStyle(
-                                                                    color: Colors
-                                                                        .black,
-                                                                    fontSize:
-                                                                        12))
-                                                          ])
-                                                    ]))),
-                                        const Divider(color: Colors.grey)
-                                      ]));
-                                }));
-                      }
+                      Size size = MediaQuery.of(context).size;
                       if (state.status == StateStatus.searchLoading) {
                         return const Padding(
                             padding: EdgeInsets.all(8.0),
@@ -2064,21 +1937,28 @@ class TicketScreenState extends State<TicketScreen>
                                                 mainAxisAlignment:
                                                     MainAxisAlignment.center,
                                                 children: [
-                                                  Text(
-                                                    _cubit
-                                                        .agents[index].fullname,
-                                                    style: const TextStyle(
-                                                        color: Colors.black,
-                                                        fontSize: 12),
+                                                  SizedBox(
+                                                    width: size.width * 0.6,
+                                                    child: Text(
+                                                      _cubit.agents[index]
+                                                          .fullname,
+                                                      style: const TextStyle(
+                                                          color: Colors.black,
+                                                          fontSize: 12),
+                                                    ),
                                                   ),
                                                   const SizedBox(
                                                     width: 4,
                                                   ),
-                                                  Text(
-                                                    _cubit.agents[index].email,
-                                                    style: const TextStyle(
-                                                        color: Colors.black,
-                                                        fontSize: 12),
+                                                  SizedBox(
+                                                    width: size.width * 0.6,
+                                                    child: Text(
+                                                      _cubit
+                                                          .agents[index].email,
+                                                      style: const TextStyle(
+                                                          color: Colors.black,
+                                                          fontSize: 12),
+                                                    ),
                                                   ),
                                                 ],
                                               )

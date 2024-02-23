@@ -8,7 +8,6 @@ enum StateStatus {
   timeOutRequest,
   failureToken,
   searchLoading,
-  searchSuccess,
   onChooseAgent,
   mergeSucces,
   mergeFailed,
@@ -329,7 +328,8 @@ class TicketsState extends Equatable {
       Datas1? contacts,
       FilterTicketStatus? filterTicketStatus}) {
     return TicketsState(
-      filterTimeTicketContact: filterTimeTicketContact ?? this.filterTimeTicketContact,
+      filterTimeTicketContact:
+          filterTimeTicketContact ?? this.filterTimeTicketContact,
       firstFl: firstFl ?? this.firstFl,
       firstYour: firstYour ?? this.firstYour,
       channels: channels ?? this.channels,

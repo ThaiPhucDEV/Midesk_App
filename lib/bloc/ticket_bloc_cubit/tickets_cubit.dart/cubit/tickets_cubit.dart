@@ -11,7 +11,6 @@ import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket/tickets.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
-import 'package:tiengviet/tiengviet.dart';
 
 import '../../../../model/home/ticket/ticket/tags.dart';
 import '../../../../model/user/User.dart';
@@ -52,19 +51,6 @@ class TicketsCubit extends Cubit<TicketsState> {
     emit(state.copyWith(showPin: false, status: StateStatus.success));
   }
 
-  Future<void> searchLocalAgent(String name) async {
-    emit(state.copyWith(status: StateStatus.searchLoading));
-    List<DataContacts> tmp = [];
-    for (var element in agents) {
-      if (TiengViet.parse(element.fullname.toString())
-          .toLowerCase()
-          .contains(TiengViet.parse(name.toLowerCase()))) {
-        tmp.add(element);
-      }
-    }
-    emit(TicketsState(status: StateStatus.searchSuccess, searchedAgents: tmp));
-  }
-
   Future onMergeTicket() async {
 // List<int> listId, String content, String eventId, int idTicket
     List<int> values = [];
@@ -102,14 +88,12 @@ class TicketsCubit extends Cubit<TicketsState> {
       agents = await repository.fetchAgentByNameRepo(name);
       print('DATA AGENT SEARCHED: $agents');
       state.searchedAgents = agents;
-      emit(TicketsState(
-          status: StateStatus.searchSuccess, searchedAgents: agents));
+      emit(TicketsState(status: StateStatus.success, searchedAgents: agents));
     } catch (e) {
       print(e);
       state.searchedAgents = [];
       emit(TicketsState(
-          status: StateStatus.searchSuccess,
-          searchedAgents: state.searchedAgents));
+          status: StateStatus.success, searchedAgents: state.searchedAgents));
     }
   }
 
