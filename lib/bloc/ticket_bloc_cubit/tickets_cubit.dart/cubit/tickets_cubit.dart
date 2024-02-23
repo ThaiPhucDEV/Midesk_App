@@ -1084,20 +1084,21 @@ class TicketsCubit extends Cubit<TicketsState> {
       // }
     } on AppException catch (e) {
       tryCatchError(e);
+      emit(state.copyWith(status: StateStatus.success));
     }
   }
 
   void tryCatchError(AppException e) {
     if (e is TimeOutException) {
-      emit(state.copyWith(status: StateStatus.timeOutRequest, message: 'TimeOutException'));
+      emit(state.copyWith(status: StateStatus.handleByStatusCode, message: 'TimeOutException'));
     } else if (e is PageNotFoundException) {
-      emit(state.copyWith(status: StateStatus.timeOutRequest, message: 'PageNotFoundException'));
+      emit(state.copyWith(status: StateStatus.handleByStatusCode, message: 'PageNotFoundException'));
     } else if (e is ManyRequestException) {
-      emit(state.copyWith(status: StateStatus.timeOutRequest, message: 'ManyRequestException'));
+      emit(state.copyWith(status: StateStatus.handleByStatusCode, message: 'ManyRequestException'));
     } else if (e is UnauthorisedException) {
-      emit(state.copyWith(status: StateStatus.timeOutRequest, message: 'UnauthorisedException'));
+      emit(state.copyWith(status: StateStatus.handleByStatusCode, message: 'UnauthorisedException'));
     } else if (e is BadRequestException) {
-      emit(state.copyWith(status: StateStatus.timeOutRequest, message: 'BadRequestException'));
+      emit(state.copyWith(status: StateStatus.handleByStatusCode, message: 'BadRequestException'));
     }
   }
 

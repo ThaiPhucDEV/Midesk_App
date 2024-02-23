@@ -127,11 +127,11 @@ class ChatCard extends StatelessWidget {
                                 width: 20,
                                 height: 15,
                                 decoration: FunctionCommon.boxDecoration(color: Colors.redAccent),
-                                child: Align(
-                                    child: Text(translation(context).news,
+                                child: const Align(
+                                    child: Text('N',
                                         // chats.countNew
                                         // .toString(), //chats.countNew.toString()
-                                        style: const TextStyle(color: kWhiteColor, fontSize: 8.0)))),
+                                        style: TextStyle(color: kWhiteColor, fontSize: 8.0)))),
                           ],
                         ))
                 ]))
@@ -141,7 +141,8 @@ class ChatCard extends StatelessWidget {
                 if (chats.tags.isNotEmpty)
                   Expanded(
                       flex: 2,
-                      child: SizedBox(
+                      child: Container(
+                          padding: EdgeInsets.only(left: 5.0),
                           height: MediaQuery.of(context).size.height * 0.016,
                           child: ListView(
                               padding: EdgeInsets.zero,

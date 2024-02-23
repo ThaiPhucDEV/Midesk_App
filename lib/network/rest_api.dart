@@ -230,10 +230,10 @@ class DioHttpProvider {
       switch (response.statusCode) {
         case 200:
           return response.data;
-        // throw ManyRequestException(errorCode: 429, message: 'Log ManyRequestException ${response.data}');
+        //     throw ManyRequestException(errorCode: 429, message: 'Log ManyRequestException ${response.data}');
         case 201:
-          //  throw ManyRequestException(errorCode: 429, message: 'Log ManyRequestException ${response.data}');
-          return response.data;
+          throw ManyRequestException(errorCode: 429, message: 'Log ManyRequestException ${response.data}');
+        //  return response.data;
         case 400:
           throw BadRequestException(errorCode: 400, message: response.data.toString());
         case 401:

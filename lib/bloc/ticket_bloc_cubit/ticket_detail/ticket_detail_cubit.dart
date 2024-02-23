@@ -633,26 +633,30 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     dataImage.addAll(value);
     db = dataImage;
     emit(state.copyWith(ticketStatus: StatusDetail.loadingImage));
-    await ticketRepo
-        .updateTicket(
-            files: db,
-            classifys: state.classify,
-            category: category ?? state.ticket.category,
-            content: content,
-            idAgent: idAgent ?? state.ticket.assignAgent,
-            idRequester: idRequester ?? state.ticket.requester,
-            idTicket: idTicket,
-            priority: priority ?? state.ticket.priority,
-            status: status ?? state.ticket.status,
-            title: title ?? "")
-        .then((value) async {
-      emit(state.copyWith(images: [], files: []));
-      var data = await ticketRepo.fetchTicketDetail('$idTicket');
-      IsarService().saveTicketDetail(data);
-      emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: data));
-    }).onError((String error, stackTrace) {
-      emit(state.copyWith(ticketStatus: StatusDetail.failure, mess: error));
-    });
+    try {
+      await ticketRepo
+          .updateTicket(
+              files: db,
+              classifys: state.classify,
+              category: category ?? state.ticket.category,
+              content: content,
+              idAgent: idAgent ?? state.ticket.assignAgent,
+              idRequester: idRequester ?? state.ticket.requester,
+              idTicket: idTicket,
+              priority: priority ?? state.ticket.priority,
+              status: status ?? state.ticket.status,
+              title: title ?? "")
+          .then((value) async {
+        emit(state.copyWith(images: [], files: []));
+        var data = await ticketRepo.fetchTicketDetail('$idTicket');
+        IsarService().saveTicketDetail(data);
+        emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: data));
+      }).onError((String error, stackTrace) {
+        emit(state.copyWith(ticketStatus: StatusDetail.failure, mess: error));
+      });
+    } on AppException catch (e) {
+      tryCatchError(e);
+    }
   }
 
   Future getTagsCubit() async {
@@ -870,16 +874,20 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   Future getMacros() async {
     //emit(state.copyWith(ticketStatus: StatusDetail.loading));
-    var data = await ticketRepo.getMacros();
-    // print('==log===' + pr1.toString());
-    var macrosValue = (data['data']['data'] as List).map((e) => Macros.fromJson(e["data"])).toList();
-    // macrosValue.removeWhere((e) {
-    //   return e.action.value.contains('che anh') || e.action.value.isEmpty;
-    // }); //remove html
-    emit(state.copyWith(
-        macros: macrosValue,
-        // ticketStatus: StatusDetail.success,
-        titleFirst: state.ticket.title));
+    try {
+      var data = await ticketRepo.getMacros();
+      // print('==log===' + pr1.toString());
+      var macrosValue = (data['data']['data'] as List).map((e) => Macros.fromJson(e["data"])).toList();
+      // macrosValue.removeWhere((e) {
+      //   return e.action.value.contains('che anh') || e.action.value.isEmpty;
+      // }); //remove html
+      emit(state.copyWith(
+          macros: macrosValue,
+          // ticketStatus: StatusDetail.success,
+          titleFirst: state.ticket.title));
+    } on AppException catch (e) {
+      tryCatchError(e);
+    }
   }
 
   initDropdown() {

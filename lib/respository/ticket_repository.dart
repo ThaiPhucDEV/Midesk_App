@@ -310,18 +310,21 @@ class TicketRepository {
         var tickets = Datas1.fromJson(rs['data']);
         return tickets;
       }
-    } on TimeOutException catch (e) {
-      return Future.error(e.message);
-    } on PageNotFoundException {
-      return Future.error('Page not found');
-    } on ManyRequestException {
-      return Future.error('Many requester to Server');
-    } on BadRequestException {
-      return Future.error("Bad Request");
-    } catch (e) {
-      print('BUg getTicketContact $e');
+    } on AppException catch (e) {
       return Future.error(e);
     }
+    // on TimeOutException catch (e) {
+    //   return Future.error(e.message);
+    // } on PageNotFoundException {
+    //   return Future.error('Page not found');
+    // } on ManyRequestException {
+    //   return Future.error('Many requester to Server');
+    // } on BadRequestException {
+    //   return Future.error("Bad Request");
+    // } catch (e) {
+    //   print('BUg getTicketContact $e');
+    //   return Future.error(e);
+    // }
   }
 
   Future<Ticketdetail> fetchTicketDetail(String id) async {
@@ -484,17 +487,20 @@ class TicketRepository {
           status: status,
           title: title);
       return rs;
-    } on TimeOutException catch (e) {
-      return Future.error(e.message);
-    } on PageNotFoundException {
-      return Future.error('Page not found');
-    } on ManyRequestException {
-      return Future.error('Many requester to Server');
-    } on BadRequestException {
-      return Future.error("Bad Request");
-    } catch (e) {
+    } on AppException catch (e) {
       return Future.error(e);
     }
+    // on TimeOutException catch (e) {
+    //   return Future.error(e.message);
+    // } on PageNotFoundException {
+    //   return Future.error('Page not found');
+    // } on ManyRequestException {
+    //   return Future.error('Many requester to Server');
+    // } on BadRequestException {
+    //   return Future.error("Bad Request");
+    // } catch (e) {
+    //   return Future.error(e);
+    // }
   }
 
   Future createCloseChat(
@@ -746,21 +752,24 @@ class TicketRepository {
   Future getMacros() async {
     try {
       return await api.getMacros();
-    } on TimeOutException {
-      return Future.error(AppString.textInternetFail);
-    } on BadRequestException {
-      return Future.error('Data already exists!');
-    } on ManyRequestException {
-      return Future.error('Many requester to server');
-    } on ExistsException {
-      return Future.error(AppString.existsData('Phone'));
-    } on SyntaxRequestException {
-      return Future.error('Character length error! Characters must be more than 6');
-    } on PageNotFoundException {
-      return Future.error('Please check again');
-    } on NoPermissionException {
-      return Future.error('You don\'t have this permission');
+    } on AppException catch (e) {
+      return Future.error(e);
     }
+    // on TimeOutException {
+    //   return Future.error(AppString.textInternetFail);
+    // } on BadRequestException {
+    //   return Future.error('Data already exists!');
+    // } on ManyRequestException {
+    //   return Future.error('Many requester to server');
+    // } on ExistsException {
+    //   return Future.error(AppString.existsData('Phone'));
+    // } on SyntaxRequestException {
+    //   return Future.error('Character length error! Characters must be more than 6');
+    // } on PageNotFoundException {
+    //   return Future.error('Please check again');
+    // } on NoPermissionException {
+    //   return Future.error('You don\'t have this permission');
+    // }
   }
 
   Future linkTicket(List<int> listId, int idTicket) async {

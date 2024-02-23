@@ -55,6 +55,7 @@
     "textSearchFailNameContact": "\t\t Data don't exists, please try again !",
     "time": "Time",
     "addnew": "Add New",
+    "add": "Add",
     "takeme": "Take me",
     "newTicket": "New Ticket",
     "today": "Today",
@@ -195,7 +196,9 @@
     "newContact": "New Contact",
     "fullname": "Full Name",
     "pageNotFound": "Page not found",
+    "titlePageNotFound": "Page not found, please try again !",
     "timeoutRequest": "This request takes too long to process, it is timed out by the server, please try again!",
+    "titleTimeoutRequest": "Expired Time!",
     "manyRequestException": "Many requests to the server, please try again!",
     "duplicates": "Duplicates",
     "manyRequest": "Many requester to server",
@@ -281,5 +284,6 @@
     "createRequesterSuccess":"Requester creation was successful!",
     "createRequesterFailed":"Requester creation failed!",
     "codeContact":"Contact code",
-    "searchByIdTicket":"Search by ID ticket"
+    "searchByIdTicket":"Search by ID ticket",
+    "tapToReload":"Tap to reload!"
 }

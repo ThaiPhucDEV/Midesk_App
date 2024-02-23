@@ -184,15 +184,12 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
         body: BlocConsumer<TicketsCubit, TicketsState>(
           bloc: _cubit,
           listener: (context, state) {
-            if (state.status == StateStatus.timeOutRequest) {
-              showDialog(
-                context: context,
-                builder: (context) {
-                  return CupertinoAlertDialog(
-                    title: const Text('Timeout'),
-                    content: Text(TranslateError.changeLanguageError(state.message)),
-                    actions: [TextButton(onPressed: () {}, child: Text('OK'))],
-                  );
+            if (state.status == StateStatus.handleByStatusCode) {
+              FunctionCommon().dialogHandleByStatusCode(
+                state.message,
+                state.message,
+                () {
+                  Navigator.pop(context);
                 },
               );
             }
@@ -244,7 +241,6 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
               ));
             }
             if (state.status == StateStatus.success) {
-              print('SUCESSSSS');
               return SafeArea(child: buildBody());
             }
             return LoadingShimmer.loadingShimmer(type: TypeLoading.ticket);
@@ -476,46 +472,43 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                 child: Icon(Icons.calendar_month, color: Colors.blueGrey, size: 20),
                               ),
                               DropdownButtonHideUnderline(
-                                child: DropdownButton2(
-                                  itemPadding: EdgeInsets.zero,
-                                  hint: Text(
-                                    translation(context).time,
-                                    style: const TextStyle(fontSize: 12, color: Colors.grey),
-                                  ),
-                                  dropdownDecoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(5),
-                                  ),
-                                  onChanged: (newValue) {
-                                    setState(() {
-                                      _valueTime = newValue.toString();
-                                      _cubit.time = _valueTime;
+                                  child: DropdownButton2(
+                                      itemPadding: EdgeInsets.zero,
+                                      hint: Text(
+                                        translation(context).time,
+                                        style: const TextStyle(fontSize: 12, color: Colors.grey),
+                                      ),
+                                      dropdownDecoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(5),
+                                      ),
+                                      onChanged: (newValue) {
+                                        setState(() {
+                                          _valueTime = newValue.toString();
+                                          _cubit.time = _valueTime;
 
-                                      _cubit.fetchTickets(
-                                          refresh: true,
-                                          id: locator.get<UserLocator>().getId(),
-                                          assigneeId: idAssigneeSelected,
-                                          departmentId: (_valueDepartmentSelected != null)
-                                              ? _valueDepartmentSelected['team_id'].toString()
-                                              : null,
-                                          filter: TicketsCubit.valueFilterSelected,
-                                          priority: _valuepriority,
-                                          requesterId: idRequesterSelected,
-                                          status: _valuestatus,
-                                          time: _valueTime);
-                                    });
-                                  },
-                                  value: _valueTime,
-                                  items: listTimePicker.map<DropdownMenuItem<String>>((value) {
-                                    return DropdownMenuItem(
-                                      value: value,
-                                      child: Row(children: [
-                                        const SizedBox(width: 8.0),
-                                        Text(getStringListPicker(value), style: const TextStyle(fontSize: 12)),
-                                      ]),
-                                    );
-                                  }).toList(),
-                                ),
-                              ),
+                                          _cubit.fetchTickets(
+                                              refresh: true,
+                                              id: locator.get<UserLocator>().getId(),
+                                              assigneeId: idAssigneeSelected,
+                                              departmentId: (_valueDepartmentSelected != null)
+                                                  ? _valueDepartmentSelected['team_id'].toString()
+                                                  : null,
+                                              filter: TicketsCubit.valueFilterSelected,
+                                              priority: _valuepriority,
+                                              requesterId: idRequesterSelected,
+                                              status: _valuestatus,
+                                              time: _valueTime);
+                                        });
+                                      },
+                                      value: _valueTime,
+                                      items: listTimePicker.map<DropdownMenuItem<String>>((value) {
+                                        return DropdownMenuItem(
+                                            value: value,
+                                            child: Row(children: [
+                                              const SizedBox(width: 8.0),
+                                              Text(getStringListPicker(value), style: const TextStyle(fontSize: 12))
+                                            ]));
+                                      }).toList())),
                               const Padding(padding: EdgeInsets.only(right: 8)),
                               Visibility(
                                   visible: _valueTime != null,
@@ -1676,35 +1669,30 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
 
   Widget agentSelector({required String? id, required String? value, required int type, required Function setState}) {
     return GestureDetector(
-      onTap: () async {
-        await showDialogSearchAgent(context, _keySearchAgentRequester, type);
-        setState(() {});
-      },
-      child: Container(
-        height: 50,
-        margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 20),
-        padding: const EdgeInsets.all(4),
-        decoration: const BoxDecoration(
-          borderRadius: BorderRadius.all(Radius.circular(4)),
-          color: Colors.white,
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            const Padding(
-              padding: EdgeInsets.only(left: 12),
+        onTap: () async {
+          await showDialogSearchAgent(context, _keySearchAgentRequester, type);
+          setState(() {});
+        },
+        child: Container(
+            height: 50,
+            margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 20),
+            padding: const EdgeInsets.all(4),
+            decoration: const BoxDecoration(
+              borderRadius: BorderRadius.all(Radius.circular(4)),
+              color: Colors.white,
             ),
-            Expanded(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  Text(
-                    value ?? (type == AGENT_REQUESTER ? translation(context).requester : translation(context).assignee),
-                    style: TextStyle(color: (value != null) ? Colors.black : Colors.grey, fontSize: 12),
-                  ),
-                  const Spacer(),
-                  Visibility(
+            child: Row(mainAxisAlignment: MainAxisAlignment.start, crossAxisAlignment: CrossAxisAlignment.center, children: [
+              const Padding(
+                padding: EdgeInsets.only(left: 12),
+              ),
+              Expanded(
+                  child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
+                Text(
+                  value ?? (type == AGENT_REQUESTER ? translation(context).requester : translation(context).assignee),
+                  style: TextStyle(color: (value != null) ? Colors.black : Colors.grey, fontSize: 12),
+                ),
+                const Spacer(),
+                Visibility(
                     visible: id != null,
                     child: GestureDetector(
                       onTap: () {
@@ -1719,16 +1707,10 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                         });
                       },
                       child: const Icon(Icons.highlight_remove_outlined),
-                    ),
-                  ),
-                  const SizedBox(width: 5),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+                    )),
+                const SizedBox(width: 5)
+              ]))
+            ])));
   }
 
   Widget dropDownSelector({

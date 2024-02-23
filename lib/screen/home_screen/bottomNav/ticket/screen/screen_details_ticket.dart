@@ -140,7 +140,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     editRequesterController = TextEditingController();
     _cubit = context.read<TicketDetailCubit>();
     _cubit.fetchTicket(id: widget.id.toString(), refresh: true);
-    // _cubit.getMacros();
+    _cubit.getMacros();
     locator.get<UserLocator>().setRemoveRestore = RemoveRestore.normal;
     locator.get<UserLocator>().getRemoveRestore;
     //_cubit.fetchTicket(id: "7558");
@@ -252,6 +252,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               if (state.ticketStatus == StatusDetail.failureSearch) {
                 return buildSuccess(context);
               }
+              if (state.ticketStatus == StatusDetail.loadingImage) {
+                return buildSuccess(context);
+              }
               if (state.ticketStatus == StatusDetail.success) {
                 checkDelete = state.ticket.isDeleted == 0;
                 if (state.checkItemMergeFirst == false) {
@@ -276,17 +279,25 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                       child: ItemLoading(title: translation(context).loading))))))
                 ]);
               }
-              return buildAppBar(
-                  body: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(TranslateError.changeLanguageError(state.mess)),
-                        IconButton(icon: Icon(Icons.refresh), onPressed: () {})
-                      ],
+              if (state.ticketStatus == StatusDetail.timeOutRequest) {
+                return buildAppBar(
+                    body: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(TranslateError.changeLanguageError(state.mess)),
+                          IconButton(
+                              icon: const Icon(Icons.refresh),
+                              onPressed: () {
+                                _cubit.fetchTicket(id: widget.id.toString(), refresh: true);
+                              }),
+                          Text(translation(context).tapToReload)
+                        ],
+                      ),
                     ),
-                  ),
-                  title: 'Failed');
+                    title: FunctionCommon.getAlert(state.mess));
+              }
+              return buildAppBar(body: Center(child: Text(TranslateError.changeLanguageError(state.mess))), title: 'Failed');
             }));
   }
 
@@ -802,7 +813,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                       selectedRadioPriority: state.ticket.priority.toString()),
                                                                   icon: state.ticket.priority == 0 || state.ticket.priority == -1
                                                                       ? const Icon(Icons.add_circle_outline,
-                                                                          size: 15.0, color: k9E9E9E)
+                                                                          size: 15.0, color: kBlueColor)
                                                                       : const SizedBox())),
                                                           InkWell(
                                                               child: Padding(
@@ -1010,11 +1021,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 onPressed: () => [_cubit.actionAlertUpdate(), _cubit.closeAlert()])
                           ],
                           content: SizedBox(child: Text(translation(context).alertTitleUpdateTicket))))),
-            if (state.ticketStatus == StatusDetail.timeOutRequest)
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [Text(state.mess), RefreshIndicator(child: Icon(Icons.refresh), onRefresh: () async {})],
-              )
           ]);
         });
   }

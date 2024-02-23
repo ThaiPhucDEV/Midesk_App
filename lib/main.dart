@@ -165,9 +165,7 @@ class _MyAppState extends State<MyApp> {
     setState(() {
       if (result == ConnectivityResult.mobile || result == ConnectivityResult.wifi) {
         MyApp.checkConnect = 'has internet';
-        print('1111');
       } else {
-        print('11112222');
         MyApp.checkConnect = "NO internet";
       }
     });

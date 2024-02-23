@@ -23,7 +23,7 @@ Color changeColorPriority(String priority, {String name = ''}) {
     return kNormalPriority;
   } else if (priority == "2" || name == 'High') {
     return kHighPriority;
-  } else if (priority == "1") {
+  } else if (priority == "1" || name == 'Urgent') {
     return kUrgentPriority;
   } else {
     return kUrgentPriority;

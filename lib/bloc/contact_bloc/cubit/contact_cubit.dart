@@ -10,12 +10,16 @@ import '../../../model/chat/MessageDetail.dart';
 import '../../../model/home/contacts/contact.dart';
 import '../../../model/home/ticket/ticket/tags.dart';
 import '../../../network/app_exception.dart';
+import '../../../network/rest_api.dart';
+import '../../../screen/home_screen/bottomNav/contact/Contact_screen.dart';
 import '../../../screen/home_screen/bottomNav/customer/item_customer/item_sms.dart';
 import '../../../screen/home_screen/bottomNav/customer/screen_profile.dart';
 import '../../../service/socket/socket_service_chat.dart';
 import '../../../utils/app_string.dart';
 
 part 'contact_state.dart';
+
+bool firstRefresh = false;
 
 class ContactsCubit extends Cubit<ContactsState> {
   ContactsCubit(this.contactsRepo) : super(ContactsState(fieldOA: FieldsOA(key: [], title: '')));
@@ -375,7 +379,11 @@ class ContactsCubit extends Cubit<ContactsState> {
 
   Future fetchContacts({int page = 1, bool refresh = false}) async {
     emit(state.copyWith(page: 1));
-    if (refresh == true) {
+    if (firstRefresh == false) {
+      emit(state.copyWith(status: StateContact.loading, contacts: [], page: 1));
+      firstRefresh = true;
+    }
+    if (refresh) {
       emit(state.copyWith(status: StateContact.loading, contacts: [], page: 1));
     }
     try {
@@ -400,15 +408,15 @@ class ContactsCubit extends Cubit<ContactsState> {
 
   void tryCatchError(AppException e) {
     if (e is TimeOutException) {
-      emit(state.copyWith(status: StateContact.timeOutRequest, message: 'TimeOutException'));
+      emit(state.copyWith(status: StateContact.handleStatusCode, message: 'TimeOutException'));
     } else if (e is PageNotFoundException) {
-      emit(state.copyWith(status: StateContact.timeOutRequest, message: 'PageNotFoundException'));
+      emit(state.copyWith(status: StateContact.handleStatusCode, message: 'PageNotFoundException'));
     } else if (e is ManyRequestException) {
-      emit(state.copyWith(status: StateContact.timeOutRequest, message: 'ManyRequestException'));
+      emit(state.copyWith(status: StateContact.handleStatusCode, message: 'ManyRequestException'));
     } else if (e is UnauthorisedException) {
-      emit(state.copyWith(status: StateContact.timeOutRequest, message: 'UnauthorisedException'));
+      emit(state.copyWith(status: StateContact.handleStatusCode, message: 'UnauthorisedException'));
     } else if (e is BadRequestException) {
-      emit(state.copyWith(status: StateContact.timeOutRequest, message: 'BadRequestException'));
+      emit(state.copyWith(status: StateContact.handleStatusCode, message: 'BadRequestException'));
     }
   }
 

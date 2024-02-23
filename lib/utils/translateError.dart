@@ -11,7 +11,7 @@ class TranslateError {
       case "TimeOutException":
         return translation(context).timeoutRequest;
       case "PageNotFoundException":
-        return translation(context).pageNotFound;
+        return translation(context).titlePageNotFound;
       case "Page not found":
         return translation(context).pageNotFound;
       case "Page not found":
