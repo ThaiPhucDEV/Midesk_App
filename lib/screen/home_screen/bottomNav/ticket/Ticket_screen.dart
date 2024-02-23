@@ -111,10 +111,13 @@ class TicketScreenState extends State<TicketScreen>
   }
 
   void _scrollListener() {
-    if (widget.scrollController!.position.pixels >=
+    if (widget.scrollController!.position.pixels ==
         widget.scrollController!.position.maxScrollExtent) {
       var data = locator.get<UserLocator>().getUser();
+      String idFilterAdv = controllerIdFilterAdvance.text;
       _cubit.loadmoreTicket(
+          ticketId: (idFilterAdv.isEmpty) ? null : idFilterAdv,
+          channel: _valueChannel,
           assignAgents: idAssigneeSelected,
           time: _valueTime,
           requesterId: idRequesterSelected,
@@ -127,6 +130,7 @@ class TicketScreenState extends State<TicketScreen>
 
   @override
   Widget build(BuildContext context) {
+    print("LIST CHANNEL CUBIT: ${_cubit.state.channels}");
     Size size = MediaQuery.of(context).size;
     heightDialog = size.height * 0.6;
     showPin = PreferenceUtils.getBool('showPin') ?? false;
@@ -149,7 +153,7 @@ class TicketScreenState extends State<TicketScreen>
                   padding: const EdgeInsets.all(8.0),
                   icon: const Icon(Icons.filter_alt),
                   onPressed: () {
-                    showDialogFilter(state);
+                    showDialogFilter();
                   }),
             )
           ],
@@ -753,6 +757,11 @@ class TicketScreenState extends State<TicketScreen>
                             userMap: locator.get<UserLocator>().getUser(),
                             id: locator.get<UserLocator>().getId(),
                             time: _valueTime,
+                            isFilterAdvance: _cubit.isFilterAdvance,
+                            dataChannel: _valueChannel,
+                            idTicket: controllerIdFilterAdvance.text.isEmpty
+                                ? null
+                                : controllerIdFilterAdvance.text,
                             status: _valuestatus,
                             assigneeId: idAssigneeSelected,
                             departmentId: (_valueDepartmentSelected != null)
@@ -1374,7 +1383,7 @@ class TicketScreenState extends State<TicketScreen>
   TextEditingController controllerIdFilterAdvance = TextEditingController();
   TextEditingController controllerIdFilterModule = TextEditingController();
 
-  showDialogFilter(TicketsState state) {
+  showDialogFilter() {
     showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -1393,10 +1402,13 @@ class TicketScreenState extends State<TicketScreen>
                         children: [
                           Padding(
                             padding: const EdgeInsets.only(bottom: 5.0),
-                            child: Text(translation(context).filter,
-                                style: TextStyle(
-                                    fontSize: textLarge,
-                                    fontWeight: FontWeight.w500)),
+                            child: Text(
+                              translation(context).filter,
+                              style: TextStyle(
+                                fontSize: textLarge,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
                           ),
                           _paddingDropDown(
                             widget: TextField(
@@ -1540,125 +1552,112 @@ class TicketScreenState extends State<TicketScreen>
                             }).toList(),
                           ),
                           agentSelector(
-                              value: _nameRequesterSelected,
-                              id: idRequesterSelected,
-                              type: AGENT_REQUESTER,
-                              setState: setState),
+                            value: _nameRequesterSelected,
+                            id: idRequesterSelected,
+                            type: AGENT_REQUESTER,
+                            setState: setState,
+                          ),
                           agentSelector(
-                              value: _nameAssigneeSelected,
-                              id: idAssigneeSelected,
-                              type: AGENT_ASSIGNEE,
-                              setState: setState),
+                            value: _nameAssigneeSelected,
+                            id: idAssigneeSelected,
+                            type: AGENT_ASSIGNEE,
+                            setState: setState,
+                          ),
                           dropDownSelector(
-                              onChange: (newValue) {
-                                setState(() {
-                                  _valuepriority = newValue.toString();
-                                  _cubit.priority = _valuepriority;
-                                });
-                              },
-                              hint: translation(context).priority,
-                              onClear: () {
-                                setState(() {
-                                  _valuepriority = null;
-                                });
-                              },
-                              menuItems: priorities
-                                  .map<DropdownMenuItem<String>>((value) {
-                                return DropdownMenuItem(
-                                  value: value,
-                                  child: Container(
-                                      height: 32,
-                                      width: 200,
-                                      color: Colors.white,
-                                      margin: const EdgeInsets.only(bottom: 4),
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 4, horizontal: 8),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            FunctionCommon.titlePriority(value),
-                                            style:
-                                                const TextStyle(fontSize: 12),
-                                          ),
-                                          const Spacer(),
-                                          Container(
-                                            width: 15,
-                                            height: 15,
-                                            color: (value == "Urgent")
-                                                ? colorPriority[0]
-                                                : (value == "High")
-                                                    ? colorPriority[1]
-                                                    : (value == "Normal")
-                                                        ? colorPriority[2]
-                                                        : colorPriority[3],
-                                          )
-                                        ],
-                                      )),
-                                );
-                              }).toList(),
-                              value: _valuepriority),
+                            onChange: (newValue) {
+                              setState(() {
+                                _valuepriority = newValue.toString();
+                                _cubit.priority = _valuepriority;
+                              });
+                            },
+                            hint: translation(context).priority,
+                            onClear: () {
+                              setState(() {
+                                _valuepriority = null;
+                              });
+                            },
+                            menuItems: priorities
+                                .map<DropdownMenuItem<String>>((value) {
+                              return DropdownMenuItem(
+                                value: value,
+                                child: Container(
+                                  height: 32,
+                                  width: 200,
+                                  color: Colors.white,
+                                  margin: const EdgeInsets.only(bottom: 4),
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 4, horizontal: 8),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        FunctionCommon.titlePriority(value),
+                                        style: const TextStyle(fontSize: 12),
+                                      ),
+                                      const Spacer(),
+                                      Container(
+                                        width: 15,
+                                        height: 15,
+                                        color: (value == "Urgent")
+                                            ? colorPriority[0]
+                                            : (value == "High")
+                                                ? colorPriority[1]
+                                                : (value == "Normal")
+                                                    ? colorPriority[2]
+                                                    : colorPriority[3],
+                                      )
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                            value: _valuepriority,
+                          ),
                           dropDownSelector(
-                              onChange: (newValue) {
-                                // var channel = DataChannel(
-                                //     id: newValue.id,
-                                //     groupid: newValue.groupid,
-                                //     name: newValue.name,
-                                //     sort: newValue.sort,
-                                //     title: newValue.title);
-
-                                setState(() {
-                                  _valueChannel = newValue;
-                                  // _cubit.priority = _valuepriority;
-                                });
-                              },
-                              hint: translation(context).channel,
-                              onClear: () {
-                                setState(() {
-                                  _valueChannel = null;
-                                });
-                              },
-                              menuItems: state.channels
-                                  .map<DropdownMenuItem<String>>((value) {
-                                return DropdownMenuItem(
-                                  value: value.name,
-                                  child: Container(
-                                      height: 32,
-                                      width: 200,
-                                      color: Colors.white,
-                                      margin: const EdgeInsets.only(bottom: 4),
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 4, horizontal: 8),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            value.name ?? "",
-                                            style:
-                                                const TextStyle(fontSize: 12),
-                                          ),
-                                          const Spacer(),
-                                          SizedBox(
-                                              width: 15,
-                                              height: 15,
-                                              child: FunctionCommon()
-                                                  .iconChannel(
-                                                      value.name?.toLowerCase())
-                                              // color: (value == "Facebook")
-                                              //     ? colorPriority[0]
-                                              //     : (value == "Zalo")
-                                              //         ? colorPriority[1]
-                                              //         : (value == "Web")
-                                              //             ? colorPriority[2]
-                                              //             : colorPriority[3],
-                                              )
-                                        ],
-                                      )),
-                                );
-                              }).toList(),
-                              value: _valueChannel),
+                            onChange: (newValue) {
+                              setState(() {
+                                _valueChannel = newValue;
+                              });
+                            },
+                            hint: translation(context).channel,
+                            onClear: () {
+                              setState(() {
+                                _valueChannel = null;
+                              });
+                            },
+                            menuItems: _cubit.state.channels
+                                .map<DropdownMenuItem<String>>((value) {
+                              return DropdownMenuItem(
+                                value: value.name,
+                                child: Container(
+                                  height: 32,
+                                  width: 200,
+                                  color: Colors.white,
+                                  margin: const EdgeInsets.only(bottom: 4),
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 4, horizontal: 8),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        value.name ?? "",
+                                        style: const TextStyle(fontSize: 12),
+                                      ),
+                                      const Spacer(),
+                                      SizedBox(
+                                        width: 15,
+                                        height: 15,
+                                        child: FunctionCommon().iconChannel(
+                                          value.name?.toLowerCase(),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                            value: _valueChannel,
+                          ),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.end,
                             children: [
@@ -1765,7 +1764,7 @@ class TicketScreenState extends State<TicketScreen>
   static const int AGENT_ASSIGNEE = 0;
 
   Future<void> showDialogSearchAgent(BuildContext contextParams,
-      TextEditingController controller, int type) async {
+      TextEditingController controller, int type, Function setState) async {
     if (_valueDepartmentSelected == null) {
       if (type == AGENT_ASSIGNEE) {
         print("CALLED ASSIGNEEEEEEEEEEE=========================");
@@ -1975,7 +1974,6 @@ class TicketScreenState extends State<TicketScreen>
                               }),
                         );
                       }
-
                       return const SizedBox();
                     }),
                   ],
@@ -2047,11 +2045,13 @@ class TicketScreenState extends State<TicketScreen>
     return GestureDetector(
       onTap: () async {
         await showDialogSearchAgent(
-            context,
-            (type == AGENT_REQUESTER)
-                ? _keySearchAgentRequester
-                : _keySearchAgentAssignee,
-            type);
+          context,
+          (type == AGENT_REQUESTER)
+              ? _keySearchAgentRequester
+              : _keySearchAgentAssignee,
+          type,
+          setState,
+        );
         setState(() {});
       },
       child: Container(
@@ -2100,7 +2100,7 @@ class TicketScreenState extends State<TicketScreen>
                       child: const Icon(Icons.highlight_remove_outlined),
                     ),
                   ),
-                  const SizedBox(width: 5),
+                  const SizedBox(width: 9),
                 ],
               ),
             ),

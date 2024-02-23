@@ -49,7 +49,8 @@ class TicketRepository {
     var kq = (rs['data']['data'] as List)
         .map((e) => DataChannel.fromJson(e))
         .toList();
-    // print('value channel $kq');
+    print(
+        'LIST CHANNEL: $kq ======================================================>');
     return kq;
   }
 
@@ -623,7 +624,17 @@ class TicketRepository {
   }
 
   //-- get agent by department --//
-  Future<List<DataContacts>> fetchAgentByDepartmentRepo(
+  Future fetchAgentByDepartmentRepo({required int id}) async {
+    try {
+      var response = await api.fetchAgentByDepartmentApi(id: id);
+      return response['data'];
+    } on AppException catch (e) {
+      Future.error(e.toString());
+      return [];
+    }
+  }
+
+  Future<List<DataContacts>> fetchAgentByTeamRepoTicket(
       {required int id}) async {
     try {
       List<dynamic> response = await api.fetchAgentByDepartmentApi(id: id);
