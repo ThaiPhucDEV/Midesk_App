@@ -32,6 +32,7 @@ import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/service/mifone_service.dart';
 import 'package:midesk/utils/changeColorItem.dart';
 import 'package:midesk/utils/date_common.dart';
+import 'package:midesk/utils/translateError.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path/path.dart' as p;
 import 'package:simple_ripple_animation/simple_ripple_animation.dart';
@@ -247,7 +248,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     ),
                     title: "FAILURE!");
               }
+
               if (state.ticketStatus == StatusDetail.failureSearch) {
+                return buildSuccess(context);
+              }
+              if (state.ticketStatus == StatusDetail.loadingImage) {
                 return buildSuccess(context);
               }
               if (state.ticketStatus == StatusDetail.success) {
@@ -274,7 +279,25 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                       child: ItemLoading(title: translation(context).loading))))))
                 ]);
               }
-              return buildSuccess(context);
+              if (state.ticketStatus == StatusDetail.timeOutRequest) {
+                return buildAppBar(
+                    body: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(TranslateError.changeLanguageError(state.mess)),
+                          IconButton(
+                              icon: const Icon(Icons.refresh),
+                              onPressed: () {
+                                _cubit.fetchTicket(id: widget.id.toString(), refresh: true);
+                              }),
+                          Text(translation(context).tapToReload)
+                        ],
+                      ),
+                    ),
+                    title: FunctionCommon.getAlert(state.mess));
+              }
+              return buildAppBar(body: Center(child: Text(TranslateError.changeLanguageError(state.mess))), title: 'Failed');
             }));
   }
 
@@ -790,7 +813,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                       selectedRadioPriority: state.ticket.priority.toString()),
                                                                   icon: state.ticket.priority == 0 || state.ticket.priority == -1
                                                                       ? const Icon(Icons.add_circle_outline,
-                                                                          size: 15.0, color: k9E9E9E)
+                                                                          size: 15.0, color: kBlueColor)
                                                                       : const SizedBox())),
                                                           InkWell(
                                                               child: Padding(

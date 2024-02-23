@@ -55,8 +55,8 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
 
   void loggedOut(AuthenticationLoggedOut event, Emitter<AuthenticationState> emit) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    await removeKeys();
-    await IsarService().deleteAllIsar();
+    removeKeys();
+    IsarService().deleteAllIsar();
     locator<DioHttpProvider>().setBaseUrl("");
 
     if (!(MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.REGISTRATION_FAILED") ||

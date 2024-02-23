@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/model/chat/QuickChat.dart';
 import 'package:midesk/network/app_exception.dart';
@@ -41,6 +42,7 @@ class ChatRepository {
       }
       final response =
           await apiDioHttpProvider.dioGetRequest(isUrl == true ? ConstantBase.getAllChat : 'v3/comment', params: paramss);
+      log('data fetchChat $response');
       return response;
     } on TimeOutException {
       return Future.error(AppString.textInternetFail);

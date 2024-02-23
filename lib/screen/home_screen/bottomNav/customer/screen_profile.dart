@@ -275,7 +275,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
     var itemPhone = state.contact.phone.map((e) {
       int index = state.contact.phone.indexOf(e);
       return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 0),
+          padding: EdgeInsets.symmetric(vertical: 2.0, horizontal: state.isEdit ? 5.0 : 0.0),
           child: _buildItemPhone(context, number: e, state: state, index: index));
     }).toList();
     var itemEmailCenter = state.contact.email.map((e) {
@@ -360,7 +360,12 @@ class _ScreenProfileState extends State<ScreenProfile> {
               // flex: 2,
               child: Text("${translation(context).codeContact} :", style: const TextStyle(fontWeight: FontWeight.bold)),
             ),
-            Expanded(flex: 7, child: Container(alignment: Alignment.centerLeft, child: Text(state.contact.contactId))),
+            Expanded(
+                flex: 7,
+                child: Container(
+                    padding: const EdgeInsets.only(left: 20.0),
+                    alignment: Alignment.centerLeft,
+                    child: Text(state.contact.contactId)))
           ]),
         ),
         _buildItemCompanyEmail(
@@ -377,6 +382,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
         //         controller: companyController,
         //         submit: () {}),
         // state),
+
         buildItemPhone(
           '${translation(context).phone}:',
           Column(
@@ -593,6 +599,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
             // child: SelectableText(
             // child: SelectableText(authPermission.IsView('hide_phone') ? showPhone : number,
             child: SelectableText(number, style: const TextStyle(fontSize: 13, overflow: TextOverflow.ellipsis))),
+
         GestureDetector(
             onTap: () {
               if (!isValidPhoneNumber(number)) {
@@ -1085,121 +1092,106 @@ class _ScreenProfileState extends State<ScreenProfile> {
   dialogEditItems(BuildContext context,
       {required String title, required String content, required Function submit, int? index, Icon? icon}) {
     return GestureDetector(
-      onTap: () => showDialog(
-          context: context,
-          barrierDismissible: false,
-          builder: (BuildContext context) {
-            return AlertDialog(
-              backgroundColor: kF4F4F4,
-              shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
-              insetPadding: const EdgeInsets.only(top: 10, bottom: 10, left: 10, right: 10),
-              title: Text(title),
-              content: Form(
-                key: _formkey,
-                child: TextFormField(
-                  keyboardType: title == translation(context).phone ? TextInputType.number : TextInputType.text,
-                  validator: (value) {
-                    if (value!.isEmpty || value == '') {
-                      return translation(context).alertEmpty;
-                    } else if (title == "Email" && isValidEmail(value) == false && value.isNotEmpty) {
-                      return translation(context).alertEmailFormat;
-                    } else if (title == "Email" && !value.contains("@")) {
-                      return translation(context).alertEmailContain;
-                    } else if (title == translation(context).phone && value.length < 8 ||
-                        title == translation(context).phone && value.length > 15) {
-                      return translation(context).alertlengthPhone;
-                    }
-                    if (title == translation(context).phone) {
-                      bool hasNonNumeric = containsNonNumeric(value);
-                      if (hasNonNumeric == true) {
-                        return translation(context).alertContainCharacter;
-                      }
-                    }
-                    return null;
-                  },
-                  maxLines: 4,
-                  initialValue: content,
-                  autofocus: true,
-                  onChanged: (value) {
-                    switch (title) {
-                      case AppString.textCompany:
-                        cubit.changeValueContact(company: value, index: index);
-                        break;
-                      case AppString.textPhone || "Điện thoại":
-                        if (content.isNotEmpty) {
-                          cubit.changeValueContact(phone: value, index: index);
-                        } else {
-                          cubit.changeNewPhone(phone: value);
+        onTap: () => showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (BuildContext context) {
+              return AlertDialog(
+                  backgroundColor: kF4F4F4,
+                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
+                  insetPadding: const EdgeInsets.only(top: 10, bottom: 10, left: 10, right: 10),
+                  title: Text(title),
+                  content: Form(
+                    key: _formkey,
+                    child: TextFormField(
+                      keyboardType: title == translation(context).phone ? TextInputType.number : TextInputType.text,
+                      validator: (value) {
+                        if (value!.isEmpty || value == '') {
+                          return translation(context).alertEmpty;
+                        } else if (title == "Email" && isValidEmail(value) == false && value.isNotEmpty) {
+                          return translation(context).alertEmailFormat;
+                        } else if (title == "Email" && !value.contains("@")) {
+                          return translation(context).alertEmailContain;
+                        } else if (title == translation(context).phone && value.length < 8 ||
+                            title == translation(context).phone && value.length > 15) {
+                          return translation(context).alertlengthPhone;
                         }
-                        break;
-                      case AppString.textEmail:
-                        if (content.isNotEmpty) {
-                          cubit.changeValueContact(email: value, index: index);
-                        } else {
-                          cubit.changeNewEmail(email: value);
+                        if (title == translation(context).phone) {
+                          bool hasNonNumeric = containsNonNumeric(value);
+                          if (hasNonNumeric == true) {
+                            return translation(context).alertContainCharacter;
+                          }
                         }
-                        break;
-                      case AppString.textPosition:
-                        cubit.changeValueContact(position: value, index: index);
-                        break;
-                    }
-                  },
-                  decoration: const InputDecoration(
-                    border: InputBorder.none,
-                    fillColor: kWhiteColor,
-                    filled: true,
-                  ),
-                ),
-              ),
-              actions: [
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 15, right: 25),
-                  child: GestureDetector(
-                    onTap: () async {
-                      switch (title) {
-                        case AppString.textCompany:
-                          cubit.getInitCompany();
-                          break;
-                        case AppString.textPhone:
-                          break;
-                        case AppString.textEmail:
-                          break;
-                        case AppString.textPosition:
-                          break;
-                      }
-                      Navigator.pop(context);
-                    },
-                    child: Text(
-                      translation(context).cancel.toUpperCase(),
-                      style: TextStyle(color: kBlueColor, fontWeight: FontWeight.bold, fontSize: textSmall),
+                        return null;
+                      },
+                      maxLines: 4,
+                      initialValue: content,
+                      autofocus: true,
+                      onChanged: (value) {
+                        switch (title) {
+                          case AppString.textCompany:
+                            cubit.changeValueContact(company: value, index: index);
+                            break;
+                          case AppString.textPhone || "Điện thoại":
+                            if (content.isNotEmpty) {
+                              cubit.changeValueContact(phone: value, index: index);
+                            } else {
+                              cubit.changeNewPhone(phone: value);
+                            }
+                            break;
+                          case AppString.textEmail:
+                            if (content.isNotEmpty) {
+                              cubit.changeValueContact(email: value, index: index);
+                            } else {
+                              cubit.changeNewEmail(email: value);
+                            }
+                            break;
+                          case AppString.textPosition:
+                            cubit.changeValueContact(position: value, index: index);
+                            break;
+                        }
+                      },
+                      decoration: const InputDecoration(
+                        border: InputBorder.none,
+                        fillColor: kWhiteColor,
+                        filled: true,
+                      ),
                     ),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(right: 25, bottom: 15),
-                  child: GestureDetector(
-                    onTap: () {
-                      if (_formkey.currentState!.validate()) {
-                        submit();
-                        Navigator.pop(context);
-                      }
-                    },
-                    child: Text(
-                      translation(context).submit.toUpperCase(),
-                      style: TextStyle(color: kBlueColor, fontWeight: FontWeight.bold, fontSize: textSmall),
-                    ),
-                  ),
-                )
-              ],
-            );
-          }),
-      child: icon ??
-          const Icon(
-            Icons.edit,
-            size: 15,
-            color: k9E9E9E,
-          ),
-    );
+                  actions: [
+                    Padding(
+                        padding: const EdgeInsets.only(bottom: 15, right: 25),
+                        child: GestureDetector(
+                            onTap: () async {
+                              switch (title) {
+                                case AppString.textCompany:
+                                  cubit.getInitCompany();
+                                  break;
+                                case AppString.textPhone:
+                                  break;
+                                case AppString.textEmail:
+                                  break;
+                                case AppString.textPosition:
+                                  break;
+                              }
+                              Navigator.pop(context);
+                            },
+                            child: Text(translation(context).cancel.toUpperCase(),
+                                style: TextStyle(color: kBlueColor, fontWeight: FontWeight.bold, fontSize: textSmall)))),
+                    Padding(
+                        padding: const EdgeInsets.only(right: 25, bottom: 15),
+                        child: GestureDetector(
+                            onTap: () {
+                              if (_formkey.currentState!.validate()) {
+                                submit();
+                                Navigator.pop(context);
+                              }
+                            },
+                            child: Text(translation(context).submit.toUpperCase(),
+                                style: TextStyle(color: kBlueColor, fontWeight: FontWeight.bold, fontSize: textSmall))))
+                  ]);
+            }),
+        child: icon ?? const Icon(Icons.edit, size: 15, color: k9E9E9E));
   }
 
   dialogChip(BuildContext context, ContactsState state, {required title, required bool isTag}) {

@@ -9,12 +9,17 @@ import 'package:midesk/service/socket/socket_service_viewticket.dart';
 import '../../../model/chat/MessageDetail.dart';
 import '../../../model/home/contacts/contact.dart';
 import '../../../model/home/ticket/ticket/tags.dart';
+import '../../../network/app_exception.dart';
+import '../../../network/rest_api.dart';
+import '../../../screen/home_screen/bottomNav/contact/Contact_screen.dart';
 import '../../../screen/home_screen/bottomNav/customer/item_customer/item_sms.dart';
 import '../../../screen/home_screen/bottomNav/customer/screen_profile.dart';
 import '../../../service/socket/socket_service_chat.dart';
 import '../../../utils/app_string.dart';
 
 part 'contact_state.dart';
+
+bool firstRefresh = false;
 
 class ContactsCubit extends Cubit<ContactsState> {
   ContactsCubit(this.contactsRepo) : super(ContactsState(fieldOA: FieldsOA(key: [], title: '')));
@@ -374,23 +379,45 @@ class ContactsCubit extends Cubit<ContactsState> {
 
   Future fetchContacts({int page = 1, bool refresh = false}) async {
     emit(state.copyWith(page: 1));
-    if (refresh == true) {
+    if (firstRefresh == false) {
+      emit(state.copyWith(status: StateContact.loading, contacts: [], page: 1));
+      firstRefresh = true;
+    }
+    if (refresh) {
       emit(state.copyWith(status: StateContact.loading, contacts: [], page: 1));
     }
-    await contactsRepo.fetchContacts(page: page).then((value) {
-      int lengthTotal = value['data']['total'] ?? 0;
-      int lengthTo = value['data']['to'] ?? 0;
-      List<DataContacts> data =
-          value['data']['data'] != null ? (value['data']['data'] as List).map((e) => DataContacts.fromJson(e)).toList() : [];
-      if (lengthTo == lengthTotal) {
-        emit(state.copyWith(canLoadmore: false));
-      } else {
-        emit(state.copyWith(canLoadmore: true));
-      }
-      emit(state.copyWith(status: StateContact.success, contacts: data));
-    }).onError((String error, stackTrace) {
-      emit(state.copyWith(status: StateContact.failure, message: error));
-    });
+    try {
+      await contactsRepo.fetchContacts(page: page).then((value) {
+        int lengthTotal = value['data']['total'] ?? 0;
+        int lengthTo = value['data']['to'] ?? 0;
+        List<DataContacts> data =
+            value['data']['data'] != null ? (value['data']['data'] as List).map((e) => DataContacts.fromJson(e)).toList() : [];
+        if (lengthTo == lengthTotal) {
+          emit(state.copyWith(canLoadmore: false));
+        } else {
+          emit(state.copyWith(canLoadmore: true));
+        }
+        emit(state.copyWith(status: StateContact.success, contacts: data, message: 'success1'));
+      }).onError((String error, stackTrace) {
+        emit(state.copyWith(status: StateContact.failure, message: error));
+      });
+    } on AppException catch (e) {
+      tryCatchError(e);
+    }
+  }
+
+  void tryCatchError(AppException e) {
+    if (e is TimeOutException) {
+      emit(state.copyWith(status: StateContact.handleStatusCode, message: 'TimeOutException'));
+    } else if (e is PageNotFoundException) {
+      emit(state.copyWith(status: StateContact.handleStatusCode, message: 'PageNotFoundException'));
+    } else if (e is ManyRequestException) {
+      emit(state.copyWith(status: StateContact.handleStatusCode, message: 'ManyRequestException'));
+    } else if (e is UnauthorisedException) {
+      emit(state.copyWith(status: StateContact.handleStatusCode, message: 'UnauthorisedException'));
+    } else if (e is BadRequestException) {
+      emit(state.copyWith(status: StateContact.handleStatusCode, message: 'BadRequestException'));
+    }
   }
 
   // //create contact
@@ -496,7 +523,7 @@ class ContactsCubit extends Cubit<ContactsState> {
   }
 
   void eventFail() {
-    emit(state.copyWith(status: StateContact.actionFailure, message: "Data already exists!"));
+    emit(state.copyWith(status: StateContact.actionFailure, message: "DataExists"));
     emit(state.copyWith(status: StateContact.success));
   }
 

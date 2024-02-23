@@ -1,6 +1,8 @@
 import 'dart:convert';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
@@ -15,6 +17,7 @@ import 'package:midesk/screen/home_screen/bottomNav/customer/item_customer/item_
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_profile.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
 import 'package:midesk/screen/navigation/router.dart';
+import 'package:midesk/utils/funtion_common.dart';
 import '../../../../bloc/contact_bloc/cubit/contact_cubit.dart';
 import '../../../../libs/debounce.dart';
 import '../../../../main.dart';
@@ -34,7 +37,7 @@ class ContactScreen extends StatefulWidget {
 }
 
 class _ContactScreenState extends State<ContactScreen> {
-  bool? isVisib = false;
+  bool isVisib = true;
   late ContactsCubit _cubit;
   final Authorize authorize = Authorize();
   TextEditingController _controller = TextEditingController();
@@ -123,7 +126,15 @@ class _ContactScreenState extends State<ContactScreen> {
                 },
                 child: const Icon(Icons.add))
             : null,
-        body: BlocBuilder<ContactsCubit, ContactsState>(builder: (context, state) {
+        body: BlocConsumer<ContactsCubit, ContactsState>(listener: (context, state) {
+          // if (state.status == StateContact.timeOutRequest) {
+          //   // showDialog(
+          //   //     context: context,
+          //   //     builder: (context) => const AlertDialog(
+          //   //           title: Text('tiomout'),
+          //   //         ));
+          // }
+        }, builder: (context, state) {
           return SafeArea(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             // Container(
@@ -202,20 +213,37 @@ class _ContactScreenState extends State<ContactScreen> {
               if (state.status == StateContact.loadingSearch) {
                 return ItemLoading();
               }
-              if (state.status == StateContact.success) {
-                print('SUCCESSS ');
-                return itemLoaded();
-              }
-              return LoadingShimmer.loadingShimmer(type: TypeLoading.contact);
+              // if (state.status == StateContact.success) {
 
-              // return Column(
-              //   children: [
-              //     Expanded(
-              //         child: LoadingShimmer.loadingShimmer(
-              //             type: TypeLoading.contact)),
-              //     Expanded(child: itemLoaded())
-              //   ],
-              // );
+              return Stack(children: [
+                itemLoaded(),
+                if (state.status == StateContact.handleStatusCode)
+                  Visibility(
+                      visible: isVisib,
+                      child: Container(
+                          color: Colors.black.withOpacity(0.2),
+                          child: CupertinoAlertDialog(
+                              title: Text(FunctionCommon.getAlert(state.message)),
+                              content: Text(TranslateError.changeLanguageError(state.message)),
+                              actions: [
+                                TextButton(
+                                    onPressed: () {
+                                      setState(() => isVisib = !isVisib);
+                                    },
+                                    child: const Text('OK'))
+                              ])))
+              ]);
+              // }
+              // return LoadingShimmer.loadingShimmer(type: TypeLoading.contact);
+
+              //// return Column(
+              ////   children: [
+              // //     Expanded(
+              ////         child: LoadingShimmer.loadingShimmer(
+              ////             type: TypeLoading.contact)),
+              ////     Expanded(child: itemLoaded())
+              ////  ],
+              //// );
             }))
           ]));
         }));
@@ -262,7 +290,7 @@ class _ContactScreenState extends State<ContactScreen> {
                   },
                   itemCount: state.contacts.length + 1)
               : EmptyData(),
-        )
+        ),
         // if (state.status == StateStatusContact.loading)
         //   LoadingWidget(title: AppString.textLoadingWait)
       ]);

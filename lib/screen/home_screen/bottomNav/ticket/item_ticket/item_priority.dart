@@ -25,7 +25,9 @@ class _ItemPriorityState extends State<ItemPriority> {
   Widget build(BuildContext context) {
     if (widget.selectedRadioPriority == '0' || widget.selectedRadioPriority == '-1') {
       return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0), child: Text('-', textAlign: TextAlign.center));
+          padding: const EdgeInsets.symmetric(vertical: 3.0),
+          // child: Text(translation(context).add, textAlign: TextAlign.center, style: const TextStyle(color: kBlueColor)));
+          child: SizedBox());
     } else if (widget.selectedRadioPriority == '4') {
       return item(value: 'Low', color: kLowPriority);
     } else if (widget.selectedRadioPriority == '3') {
@@ -42,7 +44,8 @@ class _ItemPriorityState extends State<ItemPriority> {
   Widget item({required String value, required Color color}) {
     return Container(
         decoration: BoxDecoration(
-            borderRadius: const BorderRadius.all(Radius.circular(15.0)), border: Border.all(color: kBlackColor.withOpacity(0.4))),
+            borderRadius: const BorderRadius.all(Radius.circular(15.0)),
+            border: Border.all(color: FunctionCommon().colorPriotiry(value))),
         padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),
         child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8.0),

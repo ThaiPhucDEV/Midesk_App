@@ -55,6 +55,7 @@
     "textSearchFailNameContact": "Dữ liệu không tồn tại , xin thử lại !",
     "time": "Thời gian",
     "addnew": "Thêm mới",
+    "add": "Thêm",
     "takeme": "Chính tôi",
     "newTicket": "Tạo Phiếu",
     "today": "Hôm nay",
@@ -193,6 +194,10 @@
     "updateTicketFromServer": "Đang cập nhật phiếu từ máy chủ",
     "unknow": "Không xác định",
     "pageNotFound": "Không tìm thấy trang",
+    "titlePageNotFound": "Không tìm thấy trang, Vui lòng thử lại sau !",
+    "timeoutRequest": "Yêu cầu này mất quá nhiều thời gian để xử lý, máy chủ đã hết thời gian chờ, vui lòng thử lại sau!",
+    "titleTimeoutRequest": "Hết thời gian chờ !",
+    "manyRequestException": "Máy chủ bị quá tải, vui lòng thử lại sau!",
     "duplicates": "Dữ liệu đã tồn tại",
     "manyRequest": "Máy chủ bị quá tải",
     "emptyUsername": "Vui lòng nhập tài khoản!",
@@ -228,7 +233,7 @@
     "chooseTicket":"Hãy chọn phiếu !",
     "requiredTwoMerge":"Để gộp, cần phải có 2 phiếu trở lên",
     "ticketsMerge":"Danh sách phiếu",
-    "existsData": "Dữ liệu đã tồn tại, vui lòng thử lại ! ",
+    "existsData": "Dữ liệu đã tồn tại, vui lòng thử lại! ",
     "failMergeChildTypeTicket":"Bạn không thể gộp phiếu với loại CHILD",
     "emptyMacros":"Macro rỗng",
     "@notifiLanguage": {
@@ -279,5 +284,5 @@
     "createRequesterSuccess":"Tạo người yêu cầu thành công!",
     "createRequesterFailed":"Tạo người yêu cầu thất bại!",
     "codeContact":"Mã liên hệ",
-    "searchByIdTicket":"Tìm theo ID phiếu"
+    "searchByIdTicket":"Tìm theo ID phiếu","tapToReload":"Nhấn để tải lại!"
 }

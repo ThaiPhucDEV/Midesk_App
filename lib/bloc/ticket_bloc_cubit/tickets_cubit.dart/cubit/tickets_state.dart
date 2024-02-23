@@ -5,7 +5,7 @@ enum StateStatus {
   loading,
   success,
   failure,
-  timeOutRequest,
+  handleByStatusCode,
   failureToken,
   searchLoading,
   onChooseAgent,

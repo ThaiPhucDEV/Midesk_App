@@ -29,40 +29,35 @@ class TicketRepository {
       var rs = await api.getTotalTicket();
       print('data count $rs');
       return rs;
-    } on TimeOutException {
-      return Future.error(AppString.textInternetFail);
-    } on BadRequestException {
-      return Future.error('Data already exists!');
-    } on ManyRequestException {
-      return Future.error('Many requester to server');
-    } on PageNotFoundException {
-      return Future.error(AppString.textSearchFailNameContact);
+    } on AppException catch (e) {
+      return Future.error(e);
     }
+    // on BadRequestException {
+    //   return Future.error('Data already exists!');
+    // } on ManyRequestException {
+    //   return Future.error('Many requester to server');
+    // } on PageNotFoundException {
+    //   return Future.error(AppString.textSearchFailNameContact);
+    // }
   }
 
   fetchIdFollow(int id) async {
-    return await api.fetchIdFollow(id);
+    try {
+      return await api.fetchIdFollow(id);
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
   }
 
   Future fetchChannels() async {
     var rs = await api.fetchChannels();
-    var kq = (rs['data']['data'] as List)
-        .map((e) => DataChannel.fromJson(e))
-        .toList();
-    print(
-        'LIST CHANNEL: $kq ======================================================>');
+    var kq = (rs['data']['data'] as List).map((e) => DataChannel.fromJson(e)).toList();
+    print('LIST CHANNEL: $kq ======================================================>');
     return kq;
   }
 
-  Future<dynamic> getTicketFilter(
-      TicketsFilter? filter,
-      String? startDate,
-      String? endDate,
-      String? priority,
-      List<String>? status,
-      String? requesterId,
-      String? assignAgents,
-      String? departmentId) async {
+  Future<dynamic> getTicketFilter(TicketsFilter? filter, String? startDate, String? endDate, String? priority,
+      List<String>? status, String? requesterId, String? assignAgents, String? departmentId) async {
     Map<String, dynamic> params = {};
     params['page'] = 1;
     params['limit'] = 10;
@@ -84,10 +79,7 @@ class TicketRepository {
       params['search_or'] = stringField;
     }
 
-    if (departmentId != null ||
-        requesterId != null ||
-        assignAgents != null ||
-        priority != null) {
+    if (departmentId != null || requesterId != null || assignAgents != null || priority != null) {
       params['search'] = "";
     }
 
@@ -179,8 +171,7 @@ class TicketRepository {
     } on PageNotFoundException {
       return Future.error(AppString.textSearchFailNameContact);
     } on SyntaxRequestException {
-      return Future.error(
-          'Character length error! Characters must be more than 6');
+      return Future.error('Character length error! Characters must be more than 6');
     }
   }
 
@@ -217,9 +208,7 @@ class TicketRepository {
   Future<List<NestedMenuItem>> getLabels({int idParent = 0}) async {
     try {
       var data = await api.getLables(idParent: idParent);
-      return (data['data']['data'] as List)
-          .map((e) => NestedMenuItem.fromJson(e))
-          .toList();
+      return (data['data']['data'] as List).map((e) => NestedMenuItem.fromJson(e)).toList();
     } on AppException catch (e) {
       print('this is CATCH getLabels$e');
       Future.error(e.toString());
@@ -242,11 +231,8 @@ class TicketRepository {
   }
 
   //ticket-details
-  Future<bool> updateRequesterTicketDetail(
-      {required int id, required int idTicket}) async {
-    var updated = await api
-        .updateRequesterDetail(id: id, idTicket: idTicket)
-        .onError((AppException error, stackTrace) {
+  Future<bool> updateRequesterTicketDetail({required int id, required int idTicket}) async {
+    var updated = await api.updateRequesterDetail(id: id, idTicket: idTicket).onError((AppException error, stackTrace) {
       return Future.error(error);
     });
     return updated;
@@ -265,14 +251,12 @@ class TicketRepository {
     var data = [];
     String url = 'ticket/attachfile/$id';
     for (var filePath in filePaths) {
-      var file = await MultipartFile.fromFile(filePath.path,
-          filename: filePath.path.split('/').last);
+      var file = await MultipartFile.fromFile(filePath.path, filename: filePath.path.split('/').last);
       data.add(file);
     }
     var reqData = FormData.fromMap({'file[]': data});
     try {
-      var response =
-          await _apiDioHttpProvider.dioPostRequest(url, body: reqData);
+      var response = await _apiDioHttpProvider.dioPostRequest(url, body: reqData);
       return response;
     } on AppException catch (e) {
       return Future.error(e);
@@ -283,14 +267,12 @@ class TicketRepository {
     var data = [];
     String url = 'ticket/attachfile/$id';
     for (var filePath in filePaths!) {
-      var file = await MultipartFile.fromFile(filePath.path,
-          filename: filePath.path.split('/').last);
+      var file = await MultipartFile.fromFile(filePath.path, filename: filePath.path.split('/').last);
       data.add(file);
     }
     var reqData = FormData.fromMap({'file[]': data});
     try {
-      var response =
-          await _apiDioHttpProvider.dioPostRequest(url, body: reqData);
+      var response = await _apiDioHttpProvider.dioPostRequest(url, body: reqData);
       return response;
     } on AppException catch (e) {
       return Future.error(e);
@@ -328,18 +310,21 @@ class TicketRepository {
         var tickets = Datas1.fromJson(rs['data']);
         return tickets;
       }
-    } on TimeOutException catch (e) {
-      return Future.error(e.message);
-    } on PageNotFoundException {
-      return Future.error('Page not found');
-    } on ManyRequestException {
-      return Future.error('Many requester to Server');
-    } on BadRequestException {
-      return Future.error("Bad Request");
-    } catch (e) {
-      print('BUg getTicketContact $e');
+    } on AppException catch (e) {
       return Future.error(e);
     }
+    // on TimeOutException catch (e) {
+    //   return Future.error(e.message);
+    // } on PageNotFoundException {
+    //   return Future.error('Page not found');
+    // } on ManyRequestException {
+    //   return Future.error('Many requester to Server');
+    // } on BadRequestException {
+    //   return Future.error("Bad Request");
+    // } catch (e) {
+    //   print('BUg getTicketContact $e');
+    //   return Future.error(e);
+    // }
   }
 
   Future<Ticketdetail> fetchTicketDetail(String id) async {
@@ -347,15 +332,18 @@ class TicketRepository {
       var rs = await api.getTicketDetail(id);
       var tickets = Ticketdetail.fromJson(rs['data']);
       return tickets;
-    } on TimeOutException catch (e) {
-      return Future.error(e.message);
-    } on PageNotFoundException {
-      return Future.error('Page not found');
-    } on ManyRequestException {
-      return Future.error('Many requester to Server');
-    } on BadRequestException {
-      return Future.error("Bad Request");
+    } on AppException catch (e) {
+      return Future.error(e);
     }
+    // on TimeOutException catch (e) {
+    //   return Future.error(e.message);
+    // } on PageNotFoundException {
+    //   return Future.error('Page not found');
+    // } on ManyRequestException {
+    //   return Future.error('Many requester to Server');
+    // } on BadRequestException {
+    //   return Future.error("Bad Request");
+    // }
   }
 
   Future reStoreTicketRepo(int id) async {
@@ -403,28 +391,14 @@ class TicketRepository {
           priority: priority,
           requesterId: requesterId);
       return result;
-    } on PageNotFoundException {
-      return Future.error('Page not found');
-    } on ManyRequestException {
-      return Future.error('Many requester to Server');
-    } on BadRequestException {
-      return Future.error("Bad Request");
-    } on TimeOutException {
-      return Future.error(AppString.textInternetFail);
-    } on UnauthorisedException catch (e) {
+    } on AppException catch (e) {
       return Future.error(e);
-    } catch (e) {
-      print('DATA FETCH TICKET $e');
     }
   }
 
-  Future classComment(
-      {required ClassifyComment classifyComment,
-      required String content,
-      required int idTicket}) async {
+  Future classComment({required ClassifyComment classifyComment, required String content, required int idTicket}) async {
     try {
-      var rs = await api.classifyCommentApi(
-          classify: classifyComment, content: content, idTicket: idTicket);
+      var rs = await api.classifyCommentApi(classify: classifyComment, content: content, idTicket: idTicket);
       return rs;
     } on AppException catch (e) {
       Future.error(e.toString());
@@ -448,27 +422,17 @@ class TicketRepository {
     }
   }
 
-  Future updateTicketRepoStatusPriority(
-      {required int id, required Ticketdetail data}) async {
+  Future updateTicketRepoStatusPriority({required int id, required Ticketdetail data}) async {
     try {
       var rs = await api.updateTicketApi(status: data, id: id);
       return rs;
     } on Exception {}
   }
 
-  Future updateTicketRepo(
-      {required int id,
-      String? data,
-      int? idLabel,
-      int? idCategory,
-      int? idRequester}) async {
+  Future updateTicketRepo({required int id, String? data, int? idLabel, int? idCategory, int? idRequester}) async {
     try {
-      var rs = await api.updateTicketApi2(
-          id: id,
-          status: data,
-          idLabel: idLabel,
-          idCategory: idCategory,
-          idRequester: idRequester);
+      var rs =
+          await api.updateTicketApi2(id: id, status: data, idLabel: idLabel, idCategory: idCategory, idRequester: idRequester);
       return rs;
     } on TimeOutException {
       return Future.error('Cannot communication to server');
@@ -495,8 +459,7 @@ class TicketRepository {
     try {
       var data = [];
       for (var filePath in files) {
-        var file = await MultipartFile.fromFile(filePath.path,
-            filename: filePath.path.split('/').last);
+        var file = await MultipartFile.fromFile(filePath.path, filename: filePath.path.split('/').last);
         data.add(file);
       }
       var rs = await api.updateTicketAPI(
@@ -511,15 +474,7 @@ class TicketRepository {
           status: status,
           title: title);
       return rs;
-    } on TimeOutException catch (e) {
-      return Future.error(e.message);
-    } on PageNotFoundException {
-      return Future.error('Page not found');
-    } on ManyRequestException {
-      return Future.error('Many requester to Server');
-    } on BadRequestException {
-      return Future.error("Bad Request");
-    } catch (e) {
+    } on AppException catch (e) {
       return Future.error(e);
     }
   }
@@ -561,11 +516,8 @@ class TicketRepository {
     }
   }
 
-  Future updateAssignAgentTicket(
-      {required int id, required int idAgent}) async {
-    var rs = await api
-        .updateAssignAgentTicket(id: id, idAgent: idAgent)
-        .onError((AppException e, stackTrace) {
+  Future updateAssignAgentTicket({required int id, required int idAgent}) async {
+    var rs = await api.updateAssignAgentTicket(id: id, idAgent: idAgent).onError((AppException e, stackTrace) {
       return Future.error(e);
     });
     return rs;
@@ -578,10 +530,7 @@ class TicketRepository {
       required FilterTicketStatus filterTicketStatus}) async {
     try {
       var response = await api.filterTicketsContactApi(
-          id: id ?? 0,
-          page: page,
-          filterTimeFilter: filter,
-          filterTicketStatus: filterTicketStatus);
+          id: id ?? 0, page: page, filterTimeFilter: filter, filterTicketStatus: filterTicketStatus);
       return Datas1.fromJson(response['data']);
     } on TimeOutException {
       return Future.error('Cannot communication to server');
@@ -599,15 +548,7 @@ class TicketRepository {
     try {
       var response = await api.fetchDepartmentsApi();
       return response['data']['data'];
-    } on PageNotFoundException catch (e) {
-      return Future.error('Page not found');
-    } on ManyRequestException catch (e) {
-      return Future.error('Many requester to Server');
-    } on BadRequestException catch (e) {
-      return Future.error("Bad Request");
-    } on TimeOutException catch (e) {
-      return Future.error(AppString.textInternetFail);
-    } on UnauthorisedException catch (e) {
+    } on AppException catch (e) {
       return Future.error(e);
     }
   }
@@ -634,8 +575,7 @@ class TicketRepository {
     }
   }
 
-  Future<List<DataContacts>> fetchAgentByTeamRepoTicket(
-      {required int id}) async {
+  Future<List<DataContacts>> fetchAgentByTeamRepoTicket({required int id}) async {
     try {
       List<dynamic> response = await api.fetchAgentByDepartmentApi(id: id);
       List<DataContacts> data = [];
@@ -650,11 +590,9 @@ class TicketRepository {
   }
 
 // get ticket by agent
-  Future getTicketByAgent(
-      {required int idAgent, required int idDepartment}) async {
+  Future getTicketByAgent({required int idAgent, required int idDepartment}) async {
     try {
-      var res = await api.fetchTicketAgent(
-          idAgent: idAgent, idDepartment: idDepartment);
+      var res = await api.fetchTicketAgent(idAgent: idAgent, idDepartment: idDepartment);
       return res;
       // var data = ListTicket.fromRawJson(res['data']);
       // return ListTicket(data: data.data, to: data.to);
@@ -667,9 +605,7 @@ class TicketRepository {
   Future getTicketByDepartmentRepo({required int id}) async {
     try {
       var response = await api.getTicketByDepartment(id: id);
-      var data = (response['data']['data'] as List)
-          .map((e) => Tickets.fromRawJson(e))
-          .toList();
+      var data = (response['data']['data'] as List).map((e) => Tickets.fromRawJson(e)).toList();
       return data;
       // return response['data']['data'];
     } on PageNotFoundException catch (e) {
@@ -695,8 +631,7 @@ class TicketRepository {
     try {
       var res = await api.getTags();
       // return res['data']['data'];
-      List<Tags> data =
-          (res['data']['data'] as List).map((e) => Tags.fromJson(e)).toList();
+      List<Tags> data = (res['data']['data'] as List).map((e) => Tags.fromJson(e)).toList();
       return data;
     } on AppException catch (e) {
       Future.error(e.toString());
@@ -708,8 +643,7 @@ class TicketRepository {
     try {
       var res = await api.getTagsCloseChat();
       // return res['data']['data'];
-      List<Tags> data =
-          (res['data']['data'] as List).map((e) => Tags.fromJson(e)).toList();
+      List<Tags> data = (res['data']['data'] as List).map((e) => Tags.fromJson(e)).toList();
       return data;
     } on AppException catch (e) {
       Future.error(e.toString());
@@ -720,8 +654,7 @@ class TicketRepository {
   Future getTagsRepoCloseChat() async {
     try {
       var res = await api.getTags();
-      var rs =
-          (res['data']['data'] as List).map((e) => Tags.fromJson(e)).toList();
+      var rs = (res['data']['data'] as List).map((e) => Tags.fromJson(e)).toList();
 
       return rs;
       // return res['data']['data'];
@@ -731,14 +664,11 @@ class TicketRepository {
   }
 
   //get category
-  Future<List<NestedCategoryItem>> getCategorys(
-      {int idParent = 0, String name = ''}) async {
+  Future<List<NestedCategoryItem>> getCategorys({int idParent = 0, String name = ''}) async {
     try {
       var data = await api.getCategorys(idParent: idParent);
       if (data['status'] == true) {
-        return (data['data']['data'] as List)
-            .map((e) => NestedCategoryItem.fromJson(e))
-            .toList();
+        return (data['data']['data'] as List).map((e) => NestedCategoryItem.fromJson(e)).toList();
       }
     } on PageNotFoundException catch (e) {
       print(e.message);
@@ -786,8 +716,7 @@ class TicketRepository {
     } on ExistsException {
       return Future.error(AppString.existsData('Phone'));
     } on SyntaxRequestException {
-      return Future.error(
-          'Character length error! Characters must be more than 6');
+      return Future.error('Character length error! Characters must be more than 6');
     } on PageNotFoundException {
       return Future.error('Please check again');
     } on NoPermissionException {
@@ -798,21 +727,8 @@ class TicketRepository {
   Future getMacros() async {
     try {
       return await api.getMacros();
-    } on TimeOutException {
-      return Future.error(AppString.textInternetFail);
-    } on BadRequestException {
-      return Future.error('Data already exists!');
-    } on ManyRequestException {
-      return Future.error('Many requester to server');
-    } on ExistsException {
-      return Future.error(AppString.existsData('Phone'));
-    } on SyntaxRequestException {
-      return Future.error(
-          'Character length error! Characters must be more than 6');
-    } on PageNotFoundException {
-      return Future.error('Please check again');
-    } on NoPermissionException {
-      return Future.error('You don\'t have this permission');
+    } on AppException catch (e) {
+      return Future.error(e);
     }
   }
 
@@ -825,8 +741,7 @@ class TicketRepository {
     }
   }
 
-  Future mergeTicket(
-      List<int> listId, String content, String eventId, int idTicket) async {
+  Future mergeTicket(List<int> listId, String content, String eventId, int idTicket) async {
     try {
       var res = await api.mergeTicket(listId, content, eventId, idTicket);
       return res;

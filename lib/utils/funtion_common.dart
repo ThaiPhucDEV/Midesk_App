@@ -1,10 +1,12 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/screen/chat/views/chat/close_chat/widget/subject_textFied.dart';
 import 'package:midesk/service/service_location.dart';
+import 'package:midesk/utils/translateError.dart';
 
 import '../components/text_customize.dart';
 import '../lang/l10n/language_constant.dart';
@@ -54,37 +56,42 @@ class FunctionCommon {
   }
 
   Widget iconChannel(String? channel) {
-    if (channel == "zalo") {
-      return Image.asset('assets/images/zalo_icon.png');
-    } else if (channel == "web") {
-      return Icon(FontAwesomeIcons.chrome, size: 14.0, color: Colors.green.withOpacity(0.7));
-    } else if (channel == "instagram") {
-      return Icon(FontAwesomeIcons.instagram, size: 14.0, color: Colors.red.withOpacity(0.7));
-    } else if (channel == "chat") {
-      return SvgPicture.asset('assets/icon/livechat.svg', color: Colors.blue.withOpacity(0.6));
-    } else if (channel == "api") {
-      return Icon(FontAwesomeIcons.adn, size: 14.0, color: kBtnOrange.withOpacity(0.7));
-    } else if (channel == "youtube") {
-      return Icon(FontAwesomeIcons.youtube, size: 14.0, color: kRedColor.withOpacity(0.7));
-    } else if (channel == "voice") {
-      return SvgPicture.asset(
-        'assets/icon/icon-phone-mess.svg',
-        color: Colors.green.withOpacity(0.7),
-      );
-    } else if (channel == "videocall") {
-      return Icon(FontAwesomeIcons.video, size: 14.0, color: kBlueColor.withOpacity(0.7));
-    } else if (channel == "viber") {
-      return Icon(FontAwesomeIcons.puzzlePiece, size: 14.0, color: kBlackColor.withOpacity(0.7));
-    } else if (channel == "facebook") {
-      return Icon(FontAwesomeIcons.facebook, size: 14.0, color: kBlueColor.withOpacity(0.7));
-    } else if (channel == "birthday") {
-      return Icon(FontAwesomeIcons.puzzlePiece, size: 14.0, color: kBlackColor.withOpacity(0.7));
-    } else if (channel == "email") {
-      return Icon(FontAwesomeIcons.envelope, size: 14.0, color: kBlackColor.withOpacity(0.7));
-    } else if (channel == "vinid") {
-      return Icon(FontAwesomeIcons.puzzlePiece, size: 14.0, color: kBlackColor.withOpacity(0.7));
-    } else {
-      return Icon(FontAwesomeIcons.puzzlePiece, size: 14.0, color: kBlackColor.withOpacity(0.7));
+    double sizeIcon = 14.0;
+    switch (channel) {
+      case 'zalo':
+        return Image.asset('assets/images/zalo_icon.png');
+      case 'sms':
+        return Icon(FontAwesomeIcons.commentDots, size: sizeIcon, color: Colors.green.withOpacity(0.7));
+      case 'web':
+        return Icon(FontAwesomeIcons.chrome, size: sizeIcon, color: Colors.green.withOpacity(0.7));
+      case 'instagram':
+        return Icon(FontAwesomeIcons.instagram, size: sizeIcon, color: Colors.red.withOpacity(0.7));
+      case 'chat':
+        return SvgPicture.asset('assets/icon/livechat.svg', color: Colors.blue.withOpacity(0.6));
+      case 'api':
+        return Icon(FontAwesomeIcons.adn, size: sizeIcon, color: kBtnOrange.withOpacity(0.7));
+      case 'youtube':
+        return Icon(FontAwesomeIcons.youtube, size: sizeIcon, color: kRedColor.withOpacity(0.7));
+      case 'voice':
+        return SvgPicture.asset('assets/icon/icon-phone-mess.svg', color: Colors.green.withOpacity(0.7));
+      case 'viber':
+        return Icon(FontAwesomeIcons.puzzlePiece, size: sizeIcon, color: kBlackColor.withOpacity(0.7));
+      case 'facebook':
+        return Icon(FontAwesomeIcons.facebook, size: sizeIcon, color: kBlueColor.withOpacity(0.7));
+      case 'birthday':
+        return Icon(FontAwesomeIcons.puzzlePiece, size: sizeIcon, color: kBlackColor.withOpacity(0.7));
+      case 'videocall':
+        return Icon(FontAwesomeIcons.video, size: sizeIcon, color: kBlueColor.withOpacity(0.7));
+      case 'email':
+        return Icon(FontAwesomeIcons.envelope, size: sizeIcon, color: kBlackColor.withOpacity(0.7));
+      case 'webform':
+        return Icon(FontAwesomeIcons.wpforms, size: sizeIcon, color: kBlackColor.withOpacity(0.7));
+      case 'event':
+        return Icon(FontAwesomeIcons.calendarDays, size: sizeIcon, color: kBlackColor.withOpacity(0.7));
+      case 'vinid':
+        return Icon(FontAwesomeIcons.puzzlePiece, size: sizeIcon, color: kBlackColor.withOpacity(0.7));
+      default:
+        return Icon(FontAwesomeIcons.question, size: sizeIcon, color: kBlackColor.withOpacity(0.7));
     }
   }
 
@@ -107,10 +114,31 @@ class FunctionCommon {
         return nagivator.errorMergeChild;
       case "Data already exists!":
         return nagivator.existsData;
+      case "TimeOutException":
+        return nagivator.titleTimeoutRequest;
+      case "ManyRequestException":
+        return nagivator.manyRequest;
+      case "PageNotFoundException":
+        return nagivator.pageNotFound;
       case "This phone already exists, Please try again! ":
         return nagivator.existsPhone;
     }
     return 'nulls';
+  }
+
+  Color colorPriotiry(String priority) {
+    switch (priority) {
+      case 'Low':
+        return kLowPriority;
+      case 'Normal':
+        return kNormalPriority;
+      case 'High':
+        return kHighPriority;
+      case 'Urgent':
+        return kUrgentPriority;
+      default:
+        return kGreyText;
+    }
   }
 
   static String titlePriority(String title) {
@@ -177,7 +205,24 @@ class FunctionCommon {
     return "";
   }
 
-  dialogChangeData() {
+  dynamic dialogHandleByStatusCode(String title, String content, VoidCallback onPressed) {
+    showDialog(
+        context: locator.get<NavigationService>().navigatorKey.currentContext!,
+        builder: (context) {
+          return CupertinoAlertDialog(
+              title: Text(FunctionCommon.getAlert(title)),
+              content: Column(children: [const SizedBox(), Text(TranslateError.changeLanguageError(content))]),
+              actions: [
+                TextButton(
+                    onPressed: () {
+                      onPressed();
+                    },
+                    child: const Text('OK'))
+              ]);
+        });
+  }
+
+  dynamic dialogChangeData() {
     showDialog(
         context: locator.get<NavigationService>().navigatorKey.currentContext!,
         builder: (context) {

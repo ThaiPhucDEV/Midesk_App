@@ -97,11 +97,40 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
       return CircleAvatar(
           radius: 18.0,
           // backgroundColor: Color(Random().nextInt(0xffffffff)).withOpacity(0.7),
-          backgroundColor: kThemeApp.withOpacity(1.0),
+          backgroundColor: renderColorAvatar(widget.ticketId).withOpacity(0.7),
           child: Text(
             splitString(name),
             style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
           ));
+    }
+  }
+
+  Color renderColorAvatar(String idTicket) {
+    List<String> aa = idTicket.split('');
+    String color = aa.last;
+    switch (int.parse(color)) {
+      case 0:
+        return Colors.pinkAccent;
+      case 1:
+        return Colors.red;
+      case 2:
+        return Colors.green;
+      case 3:
+        return Colors.lime;
+      case 4:
+        return Colors.pink;
+      case 5:
+        return Colors.deepOrangeAccent;
+      case 6:
+        return Colors.blue;
+      case 7:
+        return Colors.cyan;
+      case 8:
+        return Colors.blueGrey;
+      case 9:
+        return Colors.purple;
+      default:
+        return kThemeApp;
     }
   }
 
