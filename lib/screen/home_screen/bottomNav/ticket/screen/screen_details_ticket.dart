@@ -448,7 +448,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                       }
                                                                     : null,
                                                                 child: ConstrainedBox(
-                                                                    constraints: const BoxConstraints(maxWidth: 280),
+                                                                    constraints: const BoxConstraints(maxWidth: 260),
                                                                     child: Column(
                                                                         mainAxisSize: MainAxisSize.min,
                                                                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -494,170 +494,175 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                                   TextStyle(fontSize: textTime, color: k9E9E9E))
                                                                         ])))
                                                           ]),
-                                                          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                                            GestureDetector(
-                                                              onTap: checkDelete
-                                                                  ? () async {
-                                                                      if (isConnected()) {
-                                                                        if (state.ticket.requesterInfo.phone.isEmpty) {
-                                                                          // ignore: use_build_context_synchronously
-                                                                          showDialog(
-                                                                              builder: (context) {
-                                                                                txtSewPhoneController.text = '';
-                                                                                return Dialog(
-                                                                                    shape: const RoundedRectangleBorder(
-                                                                                        borderRadius: BorderRadius.all(
-                                                                                            Radius.circular(10.0))),
-                                                                                    child: Container(
-                                                                                        padding: const EdgeInsets.fromLTRB(
-                                                                                            25, 20, 25, 10),
-                                                                                        child: Form(
-                                                                                            key: _formKey2,
-                                                                                            child: Column(
-                                                                                                mainAxisSize: MainAxisSize.min,
-                                                                                                children: [
-                                                                                                  Text(
-                                                                                                      translation(context)
-                                                                                                          .addPhoneNumber,
-                                                                                                      style: TextStyleCustom
-                                                                                                          .dynamicBoldTextStyle(
-                                                                                                              fontSize: 16)),
-                                                                                                  const SizedBox(height: 20),
-                                                                                                  TextFormField(
-                                                                                                    keyboardType:
-                                                                                                        TextInputType.number,
-                                                                                                    validator: (value) {
-                                                                                                      if (value!.isEmpty ||
-                                                                                                          value == '') {
-                                                                                                        return translation(
-                                                                                                                context)
-                                                                                                            .alertEmpty;
-                                                                                                      }
-                                                                                                      bool hasNonNumeric =
-                                                                                                          containsNonNumeric(
-                                                                                                              value);
-                                                                                                      if (hasNonNumeric == true) {
-                                                                                                        return translation(
-                                                                                                                context)
-                                                                                                            .alertContainCharacter;
-                                                                                                      } else if (value.length <
-                                                                                                              8 ||
-                                                                                                          value.length > 15) {
-                                                                                                        return translation(
-                                                                                                                context)
-                                                                                                            .alertlengthPhone;
-                                                                                                      }
-                                                                                                    },
-                                                                                                    controller:
-                                                                                                        txtSewPhoneController,
-                                                                                                    decoration: InputDecoration(
-                                                                                                      isDense: true,
-                                                                                                      label: Text(
-                                                                                                          translation(context)
-                                                                                                              .phone),
-                                                                                                      border: const OutlineInputBorder(
-                                                                                                          borderRadius:
-                                                                                                              BorderRadius.all(
-                                                                                                                  Radius.circular(
-                                                                                                                      15))),
-                                                                                                    ),
-                                                                                                  ),
-                                                                                                  Row(
-                                                                                                      mainAxisAlignment:
-                                                                                                          MainAxisAlignment.end,
-                                                                                                      children: [
-                                                                                                        TextButton(
-                                                                                                            child: Text(
-                                                                                                                translation(
-                                                                                                                        context)
-                                                                                                                    .submit),
-                                                                                                            onPressed: () {
-                                                                                                              if (_formKey2
-                                                                                                                  .currentState!
-                                                                                                                  .validate()) {
-                                                                                                                _cubit
-                                                                                                                    .createPhoneContact(
-                                                                                                                        txtSewPhoneController
-                                                                                                                            .text,
-                                                                                                                        state
-                                                                                                                            .ticket
-                                                                                                                            .requester)
-                                                                                                                    .then(
-                                                                                                                        (value) {
-                                                                                                                  // _cubit.changeStatePhone(txtSewPhoneController.text);
-                                                                                                                  Navigator.pop(
-                                                                                                                      context);
-                                                                                                                  // ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Create phone successfully'), behavior: SnackBarBehavior.floating, backgroundColor: Colors.green));
-                                                                                                                });
-                                                                                                                // Navigator.pop(context);
-                                                                                                                // Navigator.pop(context);
-                                                                                                              }
-                                                                                                            }),
-                                                                                                        TextButton(
-                                                                                                            child: Text(
-                                                                                                                translation(
-                                                                                                                        context)
-                                                                                                                    .cancel),
-                                                                                                            onPressed: () {
-                                                                                                              Navigator.pop(
-                                                                                                                  context);
-                                                                                                            })
-                                                                                                      ])
-                                                                                                ]))));
-                                                                              },
-                                                                              context: context);
-                                                                        } else {
-                                                                          customSnackBar(
-                                                                              context, state.ticket.requesterInfo.phone);
-                                                                        }
-                                                                      } else {
-                                                                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                                                                            content: Text(
-                                                                                translation(context).checkCallRegisterFailed),
-                                                                            behavior: SnackBarBehavior.floating,
-                                                                            backgroundColor: Colors.red));
-                                                                      }
-                                                                    }
-                                                                  : null,
-                                                              child: state.ticket.requesterInfo.phone.isEmpty &&
-                                                                      state.ticket.requesterType == 'agent'
-                                                                  ? const SizedBox()
-                                                                  : Container(
-                                                                      decoration: BoxDecoration(
-                                                                          color: state.ticket.requesterInfo.phone.isNotEmpty
-                                                                              ? Colors.green
-                                                                              : Colors.grey,
-                                                                          borderRadius:
-                                                                              const BorderRadius.all(Radius.circular(25.0))),
-                                                                      width: 20,
-                                                                      height: 20,
-                                                                      child: const Icon(Icons.call,
-                                                                          color: Colors.white, size: 12.0)),
-                                                            ),
-                                                            SizedBox(width: 10.0),
-                                                            InkWell(
-                                                                // alignment: Alignment.topCenter,
-                                                                onTap: (checkDelete)
+                                                          Padding(
+                                                            padding: const EdgeInsets.only(right: 16.0),
+                                                            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                                              GestureDetector(
+                                                                onTap: checkDelete
                                                                     ? () async {
-                                                                        if (checkPerEdit()) {
-                                                                          editRequesterController.clear();
-                                                                          var data2 = DialogAssignee();
-                                                                          data2.buildActionRequest(
-                                                                              state: state,
-                                                                              context: context,
-                                                                              title: translation(context).requester,
-                                                                              textController2: editRequesterController);
+                                                                        if (isConnected()) {
+                                                                          if (state.ticket.requesterInfo.phone.isEmpty) {
+                                                                            // ignore: use_build_context_synchronously
+                                                                            showDialog(
+                                                                                builder: (context) {
+                                                                                  txtSewPhoneController.text = '';
+                                                                                  return Dialog(
+                                                                                      shape: const RoundedRectangleBorder(
+                                                                                          borderRadius: BorderRadius.all(
+                                                                                              Radius.circular(10.0))),
+                                                                                      child: Container(
+                                                                                          padding: const EdgeInsets.fromLTRB(
+                                                                                              25, 20, 25, 10),
+                                                                                          child: Form(
+                                                                                              key: _formKey2,
+                                                                                              child: Column(
+                                                                                                  mainAxisSize: MainAxisSize.min,
+                                                                                                  children: [
+                                                                                                    Text(
+                                                                                                        translation(context)
+                                                                                                            .addPhoneNumber,
+                                                                                                        style: TextStyleCustom
+                                                                                                            .dynamicBoldTextStyle(
+                                                                                                                fontSize: 16)),
+                                                                                                    const SizedBox(height: 20),
+                                                                                                    TextFormField(
+                                                                                                      keyboardType:
+                                                                                                          TextInputType.number,
+                                                                                                      validator: (value) {
+                                                                                                        if (value!.isEmpty ||
+                                                                                                            value == '') {
+                                                                                                          return translation(
+                                                                                                                  context)
+                                                                                                              .alertEmpty;
+                                                                                                        }
+                                                                                                        bool hasNonNumeric =
+                                                                                                            containsNonNumeric(
+                                                                                                                value);
+                                                                                                        if (hasNonNumeric ==
+                                                                                                            true) {
+                                                                                                          return translation(
+                                                                                                                  context)
+                                                                                                              .alertContainCharacter;
+                                                                                                        } else if (value.length <
+                                                                                                                8 ||
+                                                                                                            value.length > 15) {
+                                                                                                          return translation(
+                                                                                                                  context)
+                                                                                                              .alertlengthPhone;
+                                                                                                        }
+                                                                                                      },
+                                                                                                      controller:
+                                                                                                          txtSewPhoneController,
+                                                                                                      decoration: InputDecoration(
+                                                                                                        isDense: true,
+                                                                                                        label: Text(
+                                                                                                            translation(context)
+                                                                                                                .phone),
+                                                                                                        border: const OutlineInputBorder(
+                                                                                                            borderRadius:
+                                                                                                                BorderRadius.all(
+                                                                                                                    Radius
+                                                                                                                        .circular(
+                                                                                                                            15))),
+                                                                                                      ),
+                                                                                                    ),
+                                                                                                    Row(
+                                                                                                        mainAxisAlignment:
+                                                                                                            MainAxisAlignment.end,
+                                                                                                        children: [
+                                                                                                          TextButton(
+                                                                                                              child: Text(
+                                                                                                                  translation(
+                                                                                                                          context)
+                                                                                                                      .submit),
+                                                                                                              onPressed: () {
+                                                                                                                if (_formKey2
+                                                                                                                    .currentState!
+                                                                                                                    .validate()) {
+                                                                                                                  _cubit
+                                                                                                                      .createPhoneContact(
+                                                                                                                          txtSewPhoneController
+                                                                                                                              .text,
+                                                                                                                          state
+                                                                                                                              .ticket
+                                                                                                                              .requester)
+                                                                                                                      .then(
+                                                                                                                          (value) {
+                                                                                                                    // _cubit.changeStatePhone(txtSewPhoneController.text);
+                                                                                                                    Navigator.pop(
+                                                                                                                        context);
+                                                                                                                    // ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Create phone successfully'), behavior: SnackBarBehavior.floating, backgroundColor: Colors.green));
+                                                                                                                  });
+                                                                                                                  // Navigator.pop(context);
+                                                                                                                  // Navigator.pop(context);
+                                                                                                                }
+                                                                                                              }),
+                                                                                                          TextButton(
+                                                                                                              child: Text(
+                                                                                                                  translation(
+                                                                                                                          context)
+                                                                                                                      .cancel),
+                                                                                                              onPressed: () {
+                                                                                                                Navigator.pop(
+                                                                                                                    context);
+                                                                                                              })
+                                                                                                        ])
+                                                                                                  ]))));
+                                                                                },
+                                                                                context: context);
+                                                                          } else {
+                                                                            customSnackBar(
+                                                                                context, state.ticket.requesterInfo.phone);
+                                                                          }
+                                                                        } else {
+                                                                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                                                                              content: Text(
+                                                                                  translation(context).checkCallRegisterFailed),
+                                                                              behavior: SnackBarBehavior.floating,
+                                                                              backgroundColor: Colors.red));
                                                                         }
                                                                       }
                                                                     : null,
-                                                                // alignment: Alignment.topCenter,
+                                                                child: state.ticket.requesterInfo.phone.isEmpty &&
+                                                                        state.ticket.requesterType == 'agent'
+                                                                    ? const SizedBox()
+                                                                    : Container(
+                                                                        decoration: BoxDecoration(
+                                                                            color: state.ticket.requesterInfo.phone.isNotEmpty
+                                                                                ? Colors.green
+                                                                                : Colors.grey,
+                                                                            borderRadius:
+                                                                                const BorderRadius.all(Radius.circular(25.0))),
+                                                                        width: 20,
+                                                                        height: 20,
+                                                                        child: const Icon(Icons.call,
+                                                                            color: Colors.white, size: 12.0)),
+                                                              ),
+                                                              Padding(
+                                                                padding: const EdgeInsets.only(left: 20.0),
+                                                                child: InkWell(
+                                                                    // alignment: Alignment.topCenter,
+                                                                    onTap: (checkDelete)
+                                                                        ? () async {
+                                                                            if (checkPerEdit()) {
+                                                                              editRequesterController.clear();
+                                                                              var data2 = DialogAssignee();
+                                                                              data2.buildActionRequest(
+                                                                                  state: state,
+                                                                                  context: context,
+                                                                                  title: translation(context).requester,
+                                                                                  textController2: editRequesterController);
+                                                                            }
+                                                                          }
+                                                                        : null,
+                                                                    // alignment: Alignment.topCenter,
 
-                                                                child: Container(
-                                                                    alignment: Alignment.topCenter,
-                                                                    width: 50,
-                                                                    height: 40,
-                                                                    child: Icon(Icons.edit, color: k9E9E9E, size: 15)))
-                                                          ])
+                                                                    child: Container(
+                                                                        alignment: Alignment.topCenter,
+                                                                        child: Icon(Icons.edit, color: k9E9E9E, size: 15))),
+                                                              )
+                                                            ]),
+                                                          )
                                                         ]),
                                                     const SizedBox(height: 10.0),
                                                     Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

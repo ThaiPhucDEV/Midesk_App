@@ -849,7 +849,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     //         requesterId);
     //   }
     // }
-    emit(state.copyWith(filter: filters, status: StateStatus.success));
+    // emit(state.copyWith(filter: filters, status: StateStatus.success));
   }
 
   void requestIsar(int idUser, int selectIndex, List<int> idAssignTeam, TicketsFilter? filters, bool? refresh, int? id,
@@ -1077,7 +1077,7 @@ class TicketsCubit extends Cubit<TicketsState> {
       // }
     } on AppException catch (e) {
       tryCatchError(e);
-      emit(state.copyWith(status: StateStatus.success));
+      // emit(state.copyWith(status: StateStatus.success));
     }
   }
 

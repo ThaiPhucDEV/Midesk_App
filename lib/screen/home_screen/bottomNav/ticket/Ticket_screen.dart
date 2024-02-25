@@ -184,7 +184,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
         body: BlocConsumer<TicketsCubit, TicketsState>(
           bloc: _cubit,
           listener: (context, state) {
-            if (state.status == StateStatus.handleByStatusCode) {
+            if (state.status == StateStatus.handleByStatusCode && state.message != '') {
               FunctionCommon().dialogHandleByStatusCode(
                 state.message,
                 state.message,
@@ -225,7 +225,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                 curr.status == StateStatus.success;
           },
           builder: (context, state) {
-            print('state of ticket screen ${state.status}');
+            print('state of ticket screen ${state}');
             if (state.status == StateStatus.failureToken) {
               return handleRefreshToken(state);
             }

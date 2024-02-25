@@ -1,5 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/nofitication_repository.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 
@@ -11,23 +12,41 @@ class NotificationCubit extends Cubit<NotificationState> {
   final SocketChat socketChat;
 
   void fetchNotifications({required int id, bool refresh = false}) async {
-    emit(state.copyWith(page: 1));
-    if (refresh == true) {
-      emit(state.copyWith(state: StateNotifiCation.loading));
-    }
-    await repo.fetchNotifications(id: id, page: 1).then((value) {
-      var lengthTo = value['to'] ?? 0;
-      int lengthTotal = value['total'] ?? 0;
-      print('value from api' + value.toString());
-      if (lengthTo == lengthTotal) {
-        emit(state.copyWith(canLoadmore: false));
-      } else {
-        emit(state.copyWith(canLoadmore: true));
+    try {
+      emit(state.copyWith(page: 1));
+      if (refresh == true) {
+        emit(state.copyWith(state: StateNotifiCation.loading));
       }
-      emit(state.copyWith(state: StateNotifiCation.success, notifications: value['data'], total: value['countUnread'] ?? 0));
-    }).onError((String error, stackTrace) {
-      emit(state.copyWith(state: StateNotifiCation.failure, message: error));
-    });
+      await repo.fetchNotifications(id: id, page: 1).then((value) {
+        var lengthTo = value['to'] ?? 0;
+        int lengthTotal = value['total'] ?? 0;
+        print('value from api' + value.toString());
+        if (lengthTo == lengthTotal) {
+          emit(state.copyWith(canLoadmore: false));
+        } else {
+          emit(state.copyWith(canLoadmore: true));
+        }
+        emit(state.copyWith(state: StateNotifiCation.success, notifications: value['data'], total: value['countUnread'] ?? 0));
+      }).onError((String error, stackTrace) {
+        emit(state.copyWith(state: StateNotifiCation.failure, message: error));
+      });
+    } on AppException catch (e) {
+      tryCatchError(e);
+    }
+  }
+
+  void tryCatchError(AppException e) {
+    if (e is TimeOutException) {
+      emit(state.copyWith(state: StateNotifiCation.handleByStatusCode, message: 'TimeOutException'));
+    } else if (e is PageNotFoundException) {
+      emit(state.copyWith(state: StateNotifiCation.handleByStatusCode, message: 'PageNotFoundException'));
+    } else if (e is ManyRequestException) {
+      emit(state.copyWith(state: StateNotifiCation.handleByStatusCode, message: 'ManyRequestException'));
+    } else if (e is UnauthorisedException) {
+      emit(state.copyWith(state: StateNotifiCation.handleByStatusCode, message: 'UnauthorisedException'));
+    } else if (e is BadRequestException) {
+      emit(state.copyWith(state: StateNotifiCation.handleByStatusCode, message: 'BadRequestException'));
+    }
   }
 
   initSocket() async {

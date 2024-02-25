@@ -591,10 +591,7 @@ class TicketAPI {
     try {
       var params = {'page': 1, "limit": 10, "order_by": "team_id:asc,groupid:desc"};
       var response = await _apiDioHttpProvider.dioGetRequest(ConstantBase.fetchDepartmentsApi, params: params);
-      if (response != null) {
-        return response;
-      }
-      return;
+      return response;
     } on AppException catch (e) {
       return Future.error(e);
     }
