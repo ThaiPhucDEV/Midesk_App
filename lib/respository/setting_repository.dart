@@ -7,22 +7,24 @@ class SettingRepo {
   SettingAPI settingAPI = SettingAPI();
   Future updatePositionAdress(String oldPass, String newPass) async {
     try {
-      return await settingAPI.updatePasswordAPI(
-          passNew: newPass, passOld: oldPass);
-    } on TimeOutException {
-      return Future.error(AppString.textInternetFail);
-    } on BadRequestException {
-      return Future.error('Data already exists!');
-    } on ManyRequestException {
-      return Future.error('Many requester to server');
-    } on PageNotFoundException {
-      //old pass equal new pass
-      return Future.error('Please check old password and new password');
-    } on UnauthorisedException {
-      return Future.error('The new password can not be like the old one');
-    } on SyntaxRequestException {
-      return Future.error(
-          'Character length error! Characters must be more than 6');
+      return await settingAPI.updatePasswordAPI(passNew: newPass, passOld: oldPass);
+    } on AppException catch (e) {
+      return Future.error(e);
     }
+    // on TimeOutException {
+    //   return Future.error(AppString.textInternetFail);
+    // } on BadRequestException {
+    //   return Future.error('Data already exists!');
+    // } on ManyRequestException {
+    //   return Future.error('Many requester to server');
+    // } on PageNotFoundException {
+    //   //old pass equal new pass
+    //   return Future.error('Please check old password and new password');
+    // } on UnauthorisedException {
+    //   return Future.error('The new password can not be like the old one');
+    // } on SyntaxRequestException {
+    //   return Future.error(
+    //       'Character length error! Characters must be more than 6');
+    // }
   }
 }

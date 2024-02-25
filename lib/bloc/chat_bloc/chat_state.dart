@@ -1,13 +1,6 @@
 import 'package:midesk/model/chat/ChatMessage.dart';
 
-enum StateStatus {
-  init,
-  loading,
-  loaded,
-  failure,
-  searchFailure,
-  loadingShadow
-}
+enum StateStatus { init, loading, loaded, failure, searchFailure, handleByStatusCode, loadingShadow }
 
 class ChatState {
   final List<ChatMessage> chats;
@@ -19,6 +12,7 @@ class ChatState {
   bool firstInbox;
   bool firstSolved;
   bool firstComment;
+  bool isVisibi;
   int page;
   int pageInbox;
   int pageComment;
@@ -42,6 +36,7 @@ class ChatState {
     this.type = 'inbox',
     this.mess = '',
     this.canLoadmore = false,
+    this.isVisibi = false,
     this.firstComment = false,
     this.firstSolved = false,
     this.firstLChat = false,
@@ -63,6 +58,7 @@ class ChatState {
       bool? firstLChat,
       bool? firstComment,
       bool? firstInbox,
+      bool? isVisibi,
       int? countNewChat,
       bool? firstSolved,
       StateStatus? status,
@@ -71,6 +67,7 @@ class ChatState {
       page: page ?? this.page,
       timestamp: timestamp ?? this.timestamp,
       firstComment: firstComment ?? this.firstComment,
+      isVisibi: isVisibi ?? this.isVisibi,
       chats: chats ?? this.chats,
       canLoadmore: canLoadmore ?? this.canLoadmore,
       status: status ?? this.status,

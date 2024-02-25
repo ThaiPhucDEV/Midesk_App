@@ -93,10 +93,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
               content: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SizedBox(
-                      height: 30.0,
-                      width: 30.0,
-                      child: Lottie.asset('assets/lottie/checked.json', animate: true, height: 35.0, width: 35.0)),
+                  SizedBox(height: 30.0, width: 30.0, child: Lottie.asset('assets/lottie/checked.json', animate: true, height: 35.0, width: 35.0)),
                   const SizedBox(
                     width: 5.0,
                   ),
@@ -141,19 +138,22 @@ class _NotifiScreenState extends State<NotifiScreen> {
               ],
             ),
             if (state.state == StateNotifiCation.handleByStatusCode)
-              Container(
-                color: Colors.black26.withOpacity(0.2),
-                child: CupertinoAlertDialog(
-                  title: Text(FunctionCommon.getAlert(state.message)),
-                  actions: [TextButton(onPressed: () {}, child: Text("OK"))],
-                  content: Center(
-                      child: Text(
-                    TranslateError.changeLanguageError(state.message),
-                    style: TextStyleCustom.dynamicLightTextStyle(
-                        // fontStyle: FontStyle.italic,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w300),
-                  )),
+              Visibility(
+                visible: state.isVisibi,
+                child: Container(
+                  color: Colors.black26.withOpacity(0.2),
+                  child: CupertinoAlertDialog(
+                    title: Text(FunctionCommon.getAlert(state.message)),
+                    actions: [TextButton(onPressed: () => cubit.dismissDialog(), child: Text("OK"))],
+                    content: Center(
+                        child: Text(
+                      TranslateError.changeLanguageError(state.message),
+                      style: TextStyleCustom.dynamicLightTextStyle(
+                          // fontStyle: FontStyle.italic,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w300),
+                    )),
+                  ),
                 ),
               )
           ],
@@ -212,8 +212,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
                                 cubit.maskReadCubit(id: data, idNoti: id['id']);
 
                                 // ignore: use_build_context_synchronously
-                                Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                                        arguments: ArgDetailTicket(id: id['ticket_id']))
+                                Navigator.pushNamed(context, RoutePaths.screen_ticketDetail, arguments: ArgDetailTicket(id: id['ticket_id']))
                                     .then((value) {
                                   cubit.fetchNotifications(id: data);
                                   print('id notifi $data');

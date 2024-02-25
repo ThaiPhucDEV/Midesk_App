@@ -35,17 +35,22 @@ class NotificationCubit extends Cubit<NotificationState> {
     }
   }
 
+  void dismissDialog() {
+    emit(state.copyWith(isVisibi: false, state: StateNotifiCation.success));
+  }
+
   void tryCatchError(AppException e) {
+    bool showError = true;
     if (e is TimeOutException) {
-      emit(state.copyWith(state: StateNotifiCation.handleByStatusCode, message: 'TimeOutException'));
+      emit(state.copyWith(state: StateNotifiCation.handleByStatusCode, message: 'TimeOutException', isVisibi: showError));
     } else if (e is PageNotFoundException) {
-      emit(state.copyWith(state: StateNotifiCation.handleByStatusCode, message: 'PageNotFoundException'));
+      emit(state.copyWith(state: StateNotifiCation.handleByStatusCode, message: 'PageNotFoundException', isVisibi: showError));
     } else if (e is ManyRequestException) {
-      emit(state.copyWith(state: StateNotifiCation.handleByStatusCode, message: 'ManyRequestException'));
+      emit(state.copyWith(state: StateNotifiCation.handleByStatusCode, message: 'ManyRequestException', isVisibi: showError));
     } else if (e is UnauthorisedException) {
-      emit(state.copyWith(state: StateNotifiCation.handleByStatusCode, message: 'UnauthorisedException'));
+      emit(state.copyWith(state: StateNotifiCation.handleByStatusCode, message: 'UnauthorisedException', isVisibi: showError));
     } else if (e is BadRequestException) {
-      emit(state.copyWith(state: StateNotifiCation.handleByStatusCode, message: 'BadRequestException'));
+      emit(state.copyWith(state: StateNotifiCation.handleByStatusCode, message: 'BadRequestException', isVisibi: showError));
     }
   }
 

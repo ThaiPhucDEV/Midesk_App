@@ -40,21 +40,23 @@ class ChatRepository {
         var params = {"page": page, "limit": 10, "search": "flag<=>1,name<like>$value"};
         paramss = params;
       }
-      final response =
-          await apiDioHttpProvider.dioGetRequest(isUrl == true ? ConstantBase.getAllChat : 'v3/comment', params: paramss);
+      final response = await apiDioHttpProvider.dioGetRequest(isUrl == true ? ConstantBase.getAllChat : 'v3/comment', params: paramss);
       log('data fetchChat $response');
       return response;
-    } on TimeOutException {
-      return Future.error(AppString.textInternetFail);
-    } on PageNotFoundException {
-      return Future.error('Page not found');
-    } on ManyRequestException {
-      return Future.error('Many requester to Server');
-    } on BadRequestException {
-      return Future.error("Bad Request");
-    } on NoPermissionException {
-      return Future.error("You don't have access");
+    } on AppException catch (e) {
+      return Future.error(e);
     }
+    // on TimeOutException {
+    //   return Future.error(AppString.textInternetFail);
+    // } on PageNotFoundException {
+    //   return Future.error('Page not found');
+    // } on ManyRequestException {
+    //   return Future.error('Many requester to Server');
+    // } on BadRequestException {
+    //   return Future.error("Bad Request");
+    // } on NoPermissionException {
+    //   return Future.error("You don't have access");
+    // }
   }
 
   Future fetchingMessage(int page, String? id) async {
@@ -132,16 +134,19 @@ class ChatRepository {
       }); //{{url}}api/v3/chat?page=1&limit=10&order_by=datecreate:desc,id:asc&GetAll=1&isSeen=1
       print('data unread $response');
       return response;
-    } on TimeOutException {
-      return Future.error(AppString.textInternetFail);
-    } on PageNotFoundException {
-      return Future.error('Page not found');
-    } on ManyRequestException {
-      return Future.error('Many requester to Server');
-    } on BadRequestException {
-      return Future.error("Bad Request");
-    } on NoPermissionException {
-      return Future.error("You don't have access");
+    } on AppException catch (e) {
+      return Future.error(e);
     }
+    // on TimeOutException {
+    //   return Future.error(AppString.textInternetFail);
+    // } on PageNotFoundException {
+    //   return Future.error('Page not found');
+    // } on ManyRequestException {
+    //   return Future.error('Many requester to Server');
+    // } on BadRequestException {
+    //   return Future.error("Bad Request");
+    // } on NoPermissionException {
+    //   return Future.error("You don't have access");
+    // }
   }
 }
