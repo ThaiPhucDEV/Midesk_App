@@ -159,7 +159,7 @@ class ChatCubit extends Cubit<ChatState> {
 
   Future fetchChatUnRead() async {
     try {
-      ChatRepository().fetchChatUnRead().then((response) async {
+      await ChatRepository().fetchChatUnRead().then((response) async {
         return response['data']['data'] != null
             ? (response['data']['data'] as List).map((e) => ChatMessage.fromRawJson(e)).toList()
             : (response['data']['data']);
@@ -230,7 +230,6 @@ class ChatCubit extends Cubit<ChatState> {
         await handleLogicInbox(page, first);
         emit(state.copyWith(firstInbox: true, pageIndex: 0));
       } else if (state.firstInbox == true) {
-        emit(state.copyWith(pageIndex: 0));
         print('state.firstInbox2 ${state.firstInbox}');
         handleLogicInbox(page, first);
       }
@@ -241,7 +240,6 @@ class ChatCubit extends Cubit<ChatState> {
         await handleLogicComment(page);
         emit(state.copyWith(firstComment: true, pageIndex: 1));
       } else if (state.firstComment == true) {
-        emit(state.copyWith(pageIndex: 1));
         emit(state.copyWith(status: StateStatus.loadingShadow));
         print('firstComment true');
         handleLogicComment(page);
@@ -252,7 +250,6 @@ class ChatCubit extends Cubit<ChatState> {
         await handleLogicChat(page);
         emit(state.copyWith(firstLChat: true, pageIndex: 2));
       } else if (state.firstLChat == true) {
-        emit(state.copyWith(pageIndex: 2));
         handleLogicChat(page);
       }
     } else if (index == 3) {
@@ -331,8 +328,10 @@ class ChatCubit extends Cubit<ChatState> {
         if (first == true) {
           fetchChatUnRead().then((data) async {
             await IsarService().getAllChatFromType('inbox').then((values) {
-              emit(state.copyWith(chats: values, status: StateStatus.loaded, canLoadmore: false));
-              log('check data when chats NotEmptys fetchChatUnRead $values');
+              if (state.status != StateStatus.handleByStatusCode) {
+                emit(state.copyWith(chats: values, status: StateStatus.loaded, canLoadmore: false));
+                log('check data when chats NotEmptys fetchChatUnRead $values');
+              }
             });
           }).onError((String error, stackTrace) {
             emit(state.copyWith(status: StateStatus.failure, mess: error));
@@ -418,28 +417,29 @@ class ChatCubit extends Cubit<ChatState> {
 
   Future searchContactsCubit({required String data}) async {
     emit(state.copyWith(status: StateStatus.loading));
+    try {
+      await ChatRepository().fetchChat(value: data, index: state.index).then((newsChat) {
+        List<ChatMessage> data = newsChat['data']['data'] != null
+            ? (newsChat['data']['data'] as List).map((e) => ChatMessage.fromRawJson(e)).toList()
+            : [];
 
-    ChatRepository().fetchChat(value: data, index: state.index).then((newsChat) {
-      List<ChatMessage> data = newsChat['data']['data'] != null
-          ? (newsChat['data']['data'] as List).map((e) => ChatMessage.fromRawJson(e)).toList()
-          : [];
+        int lengthTo = (newsChat['data']['to']) != null ? newsChat['data']['to'] : newsChat['data']['total'];
+        int lengthTotal = newsChat['data']['total'];
 
-      int lengthTo = (newsChat['data']['to']) != null ? newsChat['data']['to'] : newsChat['data']['total'];
-      int lengthTotal = newsChat['data']['total'];
-
-      if (lengthTo == lengthTotal) {
-        emit(state.copyWith(canLoadmore: false));
-      } else {
-        emit(state.copyWith(canLoadmore: true));
-      }
-      if (data.isEmpty || data == []) {
-        emit(state.copyWith(status: StateStatus.searchFailure, mess: AppString.textSearchFailNameContact, canLoadmore: false));
-      }
-      emit(
-        state.copyWith(status: StateStatus.loaded, chats: data, page: state.page),
-      );
-    }).onError((String error, stackTrace) {
-      emit(state.copyWith(status: StateStatus.searchFailure, mess: AppString.textSearchFailNameContact, canLoadmore: false));
-    });
+        if (lengthTo == lengthTotal) {
+          emit(state.copyWith(canLoadmore: false));
+        } else {
+          emit(state.copyWith(canLoadmore: true));
+        }
+        if (data.isEmpty || data == []) {
+          emit(state.copyWith(status: StateStatus.searchFailure, mess: AppString.textSearchFailNameContact, canLoadmore: false));
+        }
+        emit(
+          state.copyWith(status: StateStatus.loaded, chats: data, page: state.page),
+        );
+      });
+    } on AppException catch (e) {
+      tryCatchError(e);
+    }
   }
 }

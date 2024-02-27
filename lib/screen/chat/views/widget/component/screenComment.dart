@@ -44,46 +44,41 @@ class _ScreenCommentState extends State<ScreenComment> {
         onRefresh: () async {
           _cubit.fetchChats(index: 1);
         },
-        child: Stack(
-          children: [
-            ListView.builder(
-              padding: const EdgeInsets.only(top: 16.0),
-              shrinkWrap: true,
-              controller: widget.scrollController,
-              itemBuilder: (context, index) {
-                if (index == state.chats.length) {
-                  return Container(
-                    color: Colors.white,
-                    child: Align(
-                        alignment: Alignment.center,
-                        child: (state.canLoadmore == true)
-                            ? Container(
-                                margin: const EdgeInsets.symmetric(vertical: 15.0),
-                                child: const CircularProgressIndicator(
-                                  color: kThemeApp,
-                                ),
-                              )
-                            : Text(
-                                translation(context).noChatLoad,
-                                style: TextStyle(fontSize: 14.0, color: Colors.black54),
-                              )),
-                  );
-                }
-                return Padding(
-                  padding: const EdgeInsets.only(top: 0.0),
-                  child: ChatCard(
-                      avatar: state.chats[index].avatar,
-                      chats: state.chats[index],
-                      press: () {
-                        onTap(context, state, index);
-                        // onTap(state.chats[index]);
-                      }),
-                );
-              },
-              itemCount: state.chats.length + 1,
-            ),
-            if (state.status == StateStatus.handleByStatusCode) Text('ssss')
-          ],
+        child: ListView.builder(
+          padding: const EdgeInsets.only(top: 16.0),
+          shrinkWrap: true,
+          controller: widget.scrollController,
+          itemBuilder: (context, index) {
+            if (index == state.chats.length) {
+              return Container(
+                color: Colors.white,
+                child: Align(
+                    alignment: Alignment.center,
+                    child: (state.canLoadmore == true)
+                        ? Container(
+                            margin: const EdgeInsets.symmetric(vertical: 15.0),
+                            child: const CircularProgressIndicator(
+                              color: kThemeApp,
+                            ),
+                          )
+                        : Text(
+                            translation(context).noChatLoad,
+                            style: TextStyle(fontSize: 14.0, color: Colors.black54),
+                          )),
+              );
+            }
+            return Padding(
+              padding: const EdgeInsets.only(top: 0.0),
+              child: ChatCard(
+                  avatar: state.chats[index].avatar,
+                  chats: state.chats[index],
+                  press: () {
+                    onTap(context, state, index);
+                    // onTap(state.chats[index]);
+                  }),
+            );
+          },
+          itemCount: state.chats.length + 1,
         ));
   }
 
