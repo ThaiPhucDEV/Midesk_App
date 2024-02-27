@@ -13,6 +13,7 @@ import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/home/contacts/contacts.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/utils/app_string.dart';
+import 'package:midesk/utils/funtion_common.dart';
 
 import '../../../../accessories/size/size.dart';
 import '../../../../utils/translateError.dart';
@@ -118,8 +119,8 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
         showDialog(
             context: context,
             builder: (context) {
-              return AlertDialog(
-                  title: Text(translation(context).fail),
+              return CupertinoAlertDialog(
+                  title: Text(FunctionCommon.getAlert(state.message)),
                   content: Text(TranslateError.changeLanguageError(state.message)),
                   actions: <Widget>[
                     TextButton(

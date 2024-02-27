@@ -14,6 +14,7 @@ class ContactsState extends Equatable {
   int page;
   bool canLoadmore;
   bool isEdit;
+  bool isVisib;
   List<Relation> relationships;
   List<dynamic> owners;
   List<Tags> tags;
@@ -56,6 +57,7 @@ class ContactsState extends Equatable {
       this.dropdownvalue = '',
       this.templateId = '',
       this.phoneNumber = '',
+      this.isVisib = false,
       this.isEdit = false,
       this.isSend = false,
       required this.fieldOA,
@@ -93,6 +95,7 @@ class ContactsState extends Equatable {
       List<FieldData>? fileds,
       bool? canLoadmore,
       bool? isSend,
+      bool? isVisib,
       List<dynamic>? owners,
       List<FieldsOA>? listFieldOA,
       List<Tags>? tags,
@@ -120,6 +123,7 @@ class ContactsState extends Equatable {
       isSend: isSend ?? this.isSend,
       page: page ?? this.page,
       mainSms: mainSms ?? this.mainSms,
+      isVisib: isVisib ?? this.isVisib,
       tags: tags ?? this.tags,
       datas: datas ?? this.datas,
       group: group ?? this.group,
@@ -150,6 +154,7 @@ class ContactsState extends Equatable {
   List<Object?> get props => [
         status,
         listFieldOA,
+        isVisib,
         branchSMS,
         email,
         templateId,

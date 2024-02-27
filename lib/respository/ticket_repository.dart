@@ -290,15 +290,18 @@ class TicketRepository {
         print('my data ticket $tickets');
         return tickets;
       }
-    } on TimeOutException catch (e) {
-      return Future.error(e.message);
-    } on PageNotFoundException {
-      return Future.error('Page not found');
-    } on ManyRequestException {
-      return Future.error('Many requester to Server');
-    } on BadRequestException {
-      return Future.error("Bad Request");
+    } on AppException catch (e) {
+      return Future.error(e);
     }
+    // on TimeOutException catch (e) {
+    //   return Future.error(e.message);
+    // } on PageNotFoundException {
+    //   return Future.error('Page not found');
+    // } on ManyRequestException {
+    //   return Future.error('Many requester to Server');
+    // } on BadRequestException {
+    //   return Future.error("Bad Request");
+    // }
   }
 
   Future<Datas1> getTicketContact(int id) async {
@@ -532,15 +535,18 @@ class TicketRepository {
       var response = await api.filterTicketsContactApi(
           id: id ?? 0, page: page, filterTimeFilter: filter, filterTicketStatus: filterTicketStatus);
       return Datas1.fromJson(response['data']);
-    } on TimeOutException {
-      return Future.error('Cannot communication to server');
-    } on PageNotFoundException {
-      return Future.error('Page not found');
-    } on ManyRequestException {
-      return Future.error('Many requester to Server');
-    } on BadRequestException {
-      return Future.error("Bad Request");
+    } on AppException catch (e) {
+      return Future.error(e);
     }
+    // on TimeOutException {
+    //   return Future.error('Cannot communication to server');
+    // } on PageNotFoundException {
+    //   return Future.error('Page not found');
+    // } on ManyRequestException {
+    //   return Future.error('Many requester to Server');
+    // } on BadRequestException {
+    //   return Future.error("Bad Request");
+    // }
   }
 
 //-- fetch list department --//

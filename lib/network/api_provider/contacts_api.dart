@@ -79,9 +79,9 @@ class ContactAPI {
       var rs = await _apiDioHttpProvider.dioGetRequest('v3/Relation', params: body);
       print('this is data from Relationship $rs');
       return rs;
-    } catch (e) {
+    } on AppException catch (e) {
       print(e.toString());
-      throw UnimplementedError();
+      return Future.error(e);
     }
   }
 
@@ -91,9 +91,9 @@ class ContactAPI {
       var rs = await _apiDioHttpProvider.dioGetRequest('v3/tag', params: body);
       print('this is data from Tag ' + rs.toString());
       return rs;
-    } catch (e) {
+    } on AppException catch (e) {
       print(e.toString());
-      throw UnimplementedError();
+      return Future.error(e);
     }
   }
 
@@ -103,9 +103,9 @@ class ContactAPI {
       var rs = await _apiDioHttpProvider.dioGetRequest('v3/agent');
       print('this is data from getOwners ' + rs.toString());
       return rs;
-    } catch (e) {
+    } on AppException catch (e) {
       print(e.toString());
-      throw UnimplementedError();
+      return Future.error(e);
     }
   }
 
@@ -115,9 +115,8 @@ class ContactAPI {
       var rs = await _apiDioHttpProvider.dioGetRequest('v3/group/customer', params: body);
       print('this is data from getGroup ' + rs.toString());
       return rs;
-    } catch (e) {
-      print(e.toString());
-      throw UnimplementedError();
+    } on AppException catch (e) {
+      return Future.error(e);
     }
   }
 
@@ -127,9 +126,9 @@ class ContactAPI {
       var rs = await _apiDioHttpProvider.dioGetRequest('v3/group/customer', params: body);
       print('this is data from getOwners ' + rs.toString());
       return rs;
-    } catch (e) {
+    } on AppException catch (e) {
       print(e.toString());
-      throw UnimplementedError();
+      return Future.error(e);
     }
   }
 
@@ -178,7 +177,7 @@ class ContactAPI {
           .dioGetRequest('v2/marketting/SMS-Template');
       print('getBranchSMS' + rs.toString());
       return rs;
-    } catch (e) {
+    } on AppException catch (e) {
       print(e.toString());
       return Future.error(e);
     }
@@ -235,7 +234,7 @@ class ContactAPI {
           .dioGetRequest('v2/marketting/OA-List');
       print('getOaZNS' + rs.toString());
       return rs;
-    } catch (e) {
+    } on AppException catch (e) {
       print(e.toString());
       return Future.error(e);
     }

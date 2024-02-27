@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:developer';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:flutter/material.dart';
@@ -18,6 +19,8 @@ import '../../components/text_customize.dart';
 import '../../libs/widgets/widget_emptydata.dart';
 import '../../main.dart';
 import '../../utils/app_string.dart';
+import '../../utils/funtion_common.dart';
+import '../../utils/translateError.dart';
 import '../home_screen/bottomNav/ticket/component/shimmer.dart';
 
 class ChatsScreen extends StatefulWidget {
@@ -74,12 +77,12 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
   }
 
   void _onSearchChange() {
-    debouncing(
-      function: () {
-        print('get search from keyword: ${_controller.text}');
-        _cubit.searchContactsCubit(data: _controller.text);
-      },
-    );
+    // debouncing(
+    // function: () {
+    print('get search from keyword: ${_controller.text}');
+    _cubit.searchContactsCubit(data: _controller.text);
+    // },
+    // );
   }
 
   @override
@@ -89,7 +92,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
 
   @override
   void dispose() {
-    _controller.removeListener(_onSearchChange);
+    // _controller.removeListener(_onSearchChange);
     // widget.scrollController?.dispose();
     _tabbarController.dispose();
     super.dispose();
@@ -152,7 +155,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                         actionIcon = const Icon(Icons.search);
                         appBarTitle = Text(translation(context).message);
                         _controller.text = "";
-                        _cubit.fetchChats(index: state.index);
+                        _cubit.fetchChats(index: state.pageIndex);
                       }
                     });
                   })
@@ -249,7 +252,10 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                         child: (state.chats.isEmpty)
                             ? EmptyData()
                             : TabBarView(physics: const NeverScrollableScrollPhysics(), controller: _tabbarController, children: [
-                                ScreenInbox(newChats: state.chatsNew, countNewChat: state.countNewChat, scrollController: widget.scrollController!),
+                                ScreenInbox(
+                                    newChats: state.chatsNew,
+                                    countNewChat: state.countNewChat,
+                                    scrollController: widget.scrollController!),
                                 ScreenComment(scrollController: widget.scrollController!),
                                 ScreenLiveChat(scrollController: widget.scrollController!),
                                 ScreenSolved(scrollController: widget.scrollController!)
@@ -315,7 +321,10 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                         physics: const NeverScrollableScrollPhysics(),
                         controller: _tabbarController,
                         children: [
-                          ScreenInbox(newChats: state.chatsNew, countNewChat: state.countNewChat, scrollController: widget.scrollController!),
+                          ScreenInbox(
+                              newChats: state.chatsNew,
+                              countNewChat: state.countNewChat,
+                              scrollController: widget.scrollController!),
                           ScreenComment(scrollController: widget.scrollController!),
                           ScreenLiveChat(scrollController: widget.scrollController!),
                           ScreenSolved(scrollController: widget.scrollController!),
@@ -341,7 +350,93 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
           ),
         );
       }
-      return LoadingShimmer.loadingShimmer(type: TypeLoading.chat);
+      return Stack(children: [
+        Container(
+          color: Colors.white,
+          child: Column(
+            children: [
+              Material(
+                  color: Colors.grey[200],
+                  child: SizedBox(
+                      height: 30,
+                      child: TabBar(
+                          onTap: (index) {
+                            switch (index) {
+                              case 0:
+                                _cubit.fetchChats(index: 0, first: false);
+                              case 1:
+                                _cubit.fetchChats(index: 1);
+                              case 2:
+                                _cubit.fetchChats(index: 2);
+                              case 3:
+                                _cubit.fetchChats(index: 3);
+                            }
+                            _cubit.changeIndex(index);
+                          },
+                          indicatorColor: kThemeApp,
+                          labelColor: Colors.black,
+                          tabs: <Widget>[
+                            Tab(
+                                child: Text(
+                              textAlign: TextAlign.center,
+                              translation(context).inbox,
+                              style: const TextStyle(fontSize: 13.0),
+                            )),
+                            Tab(
+                                child: Text(
+                              translation(context).comment,
+                              style: const TextStyle(fontSize: 13.0),
+                            )),
+                            const Tab(
+                                child: Text(
+                              "Live Chat",
+                              style: TextStyle(fontSize: 13.0),
+                            )),
+                            Tab(
+                                child: Text(
+                              translation(context).solvedInbox,
+                              style: const TextStyle(fontSize: 13.0),
+                            )),
+                          ],
+                          controller: _tabbarController))),
+              Expanded(
+                child: (state.chats.isEmpty)
+                    ? EmptyData()
+                    : TabBarView(
+                        physics: const NeverScrollableScrollPhysics(),
+                        controller: _tabbarController,
+                        children: [
+                          ScreenInbox(
+                              newChats: state.chatsNew,
+                              countNewChat: state.countNewChat,
+                              scrollController: widget.scrollController!),
+                          ScreenComment(scrollController: widget.scrollController!),
+                          ScreenLiveChat(scrollController: widget.scrollController!),
+                          ScreenSolved(scrollController: widget.scrollController!),
+                        ],
+                      ),
+              ),
+            ],
+          ),
+        ),
+        if (state.status == StateStatus.handleByStatusCode)
+          Visibility(
+              visible: state.isVisibi,
+              child: Container(
+                  color: Colors.black26.withOpacity(0.2),
+                  child: CupertinoAlertDialog(
+                      title: Text(FunctionCommon.getAlert(state.mess)),
+                      actions: [
+                        TextButton(onPressed: () => {_cubit.dismissDialog()}, child: Text("OK"))
+                      ],
+                      content: Center(
+                          child: Text(TranslateError.changeLanguageError(state.mess),
+                              style: TextStyleCustom.dynamicLightTextStyle(
+                                  // fontStyle: FontStyle.italic,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w300))))))
+      ]);
+      // return LoadingShimmer.loadingShimmer(type: TypeLoading.chat);
     });
   }
 
@@ -355,7 +450,8 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
   _buildChild(BuildContext context) {
     return Container(
       height: 150,
-      decoration: const BoxDecoration(color: Colors.redAccent, shape: BoxShape.rectangle, borderRadius: BorderRadius.all(Radius.circular(12))),
+      decoration: const BoxDecoration(
+          color: Colors.redAccent, shape: BoxShape.rectangle, borderRadius: BorderRadius.all(Radius.circular(12))),
       child: Column(
         children: <Widget>[
           Container(

@@ -37,7 +37,6 @@ class ContactScreen extends StatefulWidget {
 }
 
 class _ContactScreenState extends State<ContactScreen> {
-  bool isVisib = true;
   late ContactsCubit _cubit;
   final Authorize authorize = Authorize();
   TextEditingController _controller = TextEditingController();
@@ -203,8 +202,7 @@ class _ContactScreenState extends State<ContactScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 8.0),
                     child: Center(
                         child: Text(TranslateError.changeLanguageError(state.message),
-                            style: TextStyleCustom.dynamicLightTextStyle(
-                                fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300))));
+                            style: TextStyleCustom.dynamicLightTextStyle(fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300))));
               }
               if (state.status == StateContact.loading) {
                 // return ItemLoading();
@@ -219,19 +217,13 @@ class _ContactScreenState extends State<ContactScreen> {
                 itemLoaded(),
                 if (state.status == StateContact.handleStatusCode)
                   Visibility(
-                      visible: isVisib,
+                      visible: state.isVisib,
                       child: Container(
                           color: Colors.black.withOpacity(0.2),
                           child: CupertinoAlertDialog(
                               title: Text(FunctionCommon.getAlert(state.message)),
                               content: Text(TranslateError.changeLanguageError(state.message)),
-                              actions: [
-                                TextButton(
-                                    onPressed: () {
-                                      setState(() => isVisib = !isVisib);
-                                    },
-                                    child: const Text('OK'))
-                              ])))
+                              actions: [TextButton(onPressed: () => _cubit.dismissDialog(), child: const Text('OK'))])))
               ]);
               // }
               // return LoadingShimmer.loadingShimmer(type: TypeLoading.contact);
@@ -271,8 +263,7 @@ class _ContactScreenState extends State<ContactScreen> {
                         return Container(
                             padding: const EdgeInsets.all(10.0),
                             alignment: Alignment.center,
-                            child:
-                                const Text('No more contact to load!', style: TextStyle(fontSize: 14.0, color: Colors.black54)));
+                            child: const Text('No more contact to load!', style: TextStyle(fontSize: 14.0, color: Colors.black54)));
                       }
                     }
                     return InkWell(

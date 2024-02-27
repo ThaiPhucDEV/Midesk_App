@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -25,6 +26,7 @@ import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubi
 import '../../../../components/text_customize.dart';
 import '../../../../libs/auths/authorize.dart';
 import '../../../../model/home/contacts/ticket_contact.dart';
+import '../../../../model/user/User.dart';
 import '../../../../model/user/user_locator.dart';
 import '../../../../service/service_location.dart';
 import '../../../../utils/funtion_common.dart';
@@ -111,19 +113,21 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   }
 
   void _scrollListener() {
-    if (widget.scrollController!.position.pixels == widget.scrollController!.position.maxScrollExtent) {
-      var data = locator.get<UserLocator>().getUser();
-      String idFilterAdv = controllerIdFilterAdvance.text;
-      _cubit.loadmoreTicket(
-          ticketId: (idFilterAdv.isEmpty) ? null : idFilterAdv,
-          channel: _valueChannel,
-          assignAgents: idAssigneeSelected,
-          time: _valueTime,
-          requesterId: idRequesterSelected,
-          priority: _valuepriority,
-          departmentId: _valueDepartmentSelected,
-          status: _valuestatus,
-          filter: TicketsCubit.valueFilterSelected);
+    if (mounted) {
+      if (widget.scrollController!.position.pixels == widget.scrollController!.position.maxScrollExtent) {
+        var data = locator.get<UserLocator>().getUser();
+        String idFilterAdv = controllerIdFilterAdvance.text;
+        _cubit.loadmoreTicket(
+            ticketId: (idFilterAdv.isEmpty) ? null : idFilterAdv,
+            channel: _valueChannel,
+            assignAgents: idAssigneeSelected,
+            time: _valueTime,
+            requesterId: idRequesterSelected,
+            priority: _valuepriority,
+            departmentId: _valueDepartmentSelected,
+            status: _valuestatus,
+            filter: TicketsCubit.valueFilterSelected);
+      }
     }
   }
 
@@ -184,7 +188,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
         body: BlocConsumer<TicketsCubit, TicketsState>(
           bloc: _cubit,
           listener: (context, state) {
-            if (state.status == StateStatus.handleByStatusCode) {
+            if (state.status == StateStatus.handleByStatusCode && state.message != '') {
               FunctionCommon().dialogHandleByStatusCode(
                 state.message,
                 state.message,
@@ -225,7 +229,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                 curr.status == StateStatus.success;
           },
           builder: (context, state) {
-            print('state of ticket screen ${state.status}');
+            print('state of ticket screen ${state}');
             if (state.status == StateStatus.failureToken) {
               return handleRefreshToken(state);
             }
@@ -566,7 +570,6 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                 Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
                                     arguments: ArgDetailTicket(id: state.isPinTicket.id, isDeleted: state.isPinTicket.isDeleted));
                               } else if (state.isPinTicket.ticketId.contains('')) {
-                                print('doing PreferenceUtils');
                                 int id = PreferenceUtils.getInt('idTicketPin') ?? -1;
                                 String payload = id.toString();
                                 String newId = payload.replaceAll('#', "");
@@ -812,6 +815,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                                   types: item.types))
                                                           .whenComplete(() {
                                                         BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
+                                                            refresh: false,
                                                             filters: TicketsCubit.valueFilterSelected,
                                                             id: locator.get<UserLocator>().getId(),
                                                             userMap: locator.get<UserLocator>().getUser(),
@@ -1280,32 +1284,26 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                             },
                             menuItems: _cubit.state.channels.map<DropdownMenuItem<String>>((value) {
                               return DropdownMenuItem(
-                                value: value.name,
-                                child: Container(
-                                  height: 32,
-                                  width: 200,
-                                  color: Colors.white,
-                                  margin: const EdgeInsets.only(bottom: 4),
-                                  padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        value.name ?? "",
-                                        style: const TextStyle(fontSize: 12),
-                                      ),
-                                      const Spacer(),
-                                      SizedBox(
-                                        width: 15,
-                                        height: 15,
-                                        child: FunctionCommon().iconChannel(
-                                          value.name?.toLowerCase(),
+                                  value: value.name,
+                                  child: Container(
+                                      height: 32,
+                                      width: 200,
+                                      color: Colors.white,
+                                      margin: const EdgeInsets.only(bottom: 4),
+                                      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                                      child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
+                                        Text(
+                                          value.title ?? "",
+                                          style: const TextStyle(fontSize: 12),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
+                                        const Spacer(),
+                                        SizedBox(
+                                            width: 15,
+                                            height: 15,
+                                            child: FunctionCommon().iconChannel(
+                                              value.name?.toLowerCase(),
+                                            ))
+                                      ])));
                             }).toList(),
                             value: _valueChannel,
                           ),

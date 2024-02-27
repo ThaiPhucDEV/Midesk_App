@@ -1,15 +1,9 @@
+import 'package:equatable/equatable.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 
-enum StateStatus {
-  init,
-  loading,
-  loaded,
-  failure,
-  searchFailure,
-  loadingShadow
-}
+enum StateStatus { init, loading, loaded, failure, searchFailure, handleByStatusCode, loadingShadow }
 
-class ChatState {
+class ChatState extends Equatable {
   final List<ChatMessage> chats;
   final List<ChatMessage> chatsNew;
   final String mess;
@@ -19,7 +13,9 @@ class ChatState {
   bool firstInbox;
   bool firstSolved;
   bool firstComment;
+  bool isVisibi;
   int page;
+  int pageIndex;
   int pageInbox;
   int pageComment;
   int pageLiveChat;
@@ -32,6 +28,7 @@ class ChatState {
     this.chatsNew = const [],
     this.chats = const [],
     this.page = 1,
+    this.pageIndex = 0,
     this.pageInbox = 1,
     this.pageComment = 1,
     this.pageLiveChat = 1,
@@ -42,6 +39,7 @@ class ChatState {
     this.type = 'inbox',
     this.mess = '',
     this.canLoadmore = false,
+    this.isVisibi = false,
     this.firstComment = false,
     this.firstSolved = false,
     this.firstLChat = false,
@@ -53,6 +51,7 @@ class ChatState {
       List<ChatMessage>? chatsNew,
       String? type,
       String? mess,
+      int? pageIndex,
       int? page,
       int? index,
       int? pageInbox,
@@ -63,14 +62,17 @@ class ChatState {
       bool? firstLChat,
       bool? firstComment,
       bool? firstInbox,
+      bool? isVisibi,
       int? countNewChat,
       bool? firstSolved,
       StateStatus? status,
       bool? canLoadmore}) {
     return ChatState(
+      pageIndex: pageIndex ?? this.pageIndex,
       page: page ?? this.page,
       timestamp: timestamp ?? this.timestamp,
       firstComment: firstComment ?? this.firstComment,
+      isVisibi: isVisibi ?? this.isVisibi,
       chats: chats ?? this.chats,
       canLoadmore: canLoadmore ?? this.canLoadmore,
       status: status ?? this.status,
@@ -88,4 +90,29 @@ class ChatState {
       countNewChat: countNewChat ?? this.countNewChat,
     );
   }
+
+  @override
+  // TODO: implement props
+  List<Object?> get props => [
+        pageIndex,
+        chatsNew,
+        chats,
+        page,
+        pageInbox,
+        pageComment,
+        pageLiveChat,
+        pageSolved,
+        index,
+        countNewChat,
+        timestamp,
+        type,
+        mess,
+        canLoadmore,
+        isVisibi,
+        firstComment,
+        firstSolved,
+        firstLChat,
+        firstInbox,
+        status
+      ];
 }

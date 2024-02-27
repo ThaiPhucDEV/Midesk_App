@@ -108,6 +108,8 @@
     "unEdit": "Hủy chỉnh sửa",
     "alertCreateTicketFail": "Tạo mới thất bại, vui lòng thử lại!",
     "alertUpdatePassFail": "Vui lòng kiểm tra lại mật khẩu cũ và mới",
+    "alertUpdatePassFailLikeTheOld": "Mật khẩu mới không được giống mật khẩu cũ",
+    "wrongOldPassword": "Sai mật khẩu, mật khẩu cũ không hợp lệ",
     "alertDataInvalid": "Dữ liệu không hợp lệ!",
     "alertDeleteContentContact": "Bạn có muốn xóa liên hệ này không?",
     "alertDeleteTitleContact": "Xóa liên hệ?",
