@@ -1,8 +1,9 @@
+import 'package:equatable/equatable.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 
 enum StateStatus { init, loading, loaded, failure, searchFailure, handleByStatusCode, loadingShadow }
 
-class ChatState {
+class ChatState extends Equatable {
   final List<ChatMessage> chats;
   final List<ChatMessage> chatsNew;
   final String mess;
@@ -85,4 +86,28 @@ class ChatState {
       countNewChat: countNewChat ?? this.countNewChat,
     );
   }
+
+  @override
+  // TODO: implement props
+  List<Object?> get props => [
+        chatsNew,
+        chats,
+        page,
+        pageInbox,
+        pageComment,
+        pageLiveChat,
+        pageSolved,
+        index,
+        countNewChat,
+        timestamp,
+        type,
+        mess,
+        canLoadmore,
+        isVisibi,
+        firstComment,
+        firstSolved,
+        firstLChat,
+        firstInbox,
+        status
+      ];
 }

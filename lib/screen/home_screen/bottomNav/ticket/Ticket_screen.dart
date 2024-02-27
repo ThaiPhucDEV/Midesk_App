@@ -238,7 +238,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
               return Center(
                   child: Text(
                 state.message,
-                style: TextStyleCustom.dynamicLightTextStyle(fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
+                style:
+                    TextStyleCustom.dynamicLightTextStyle(fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
               ));
             }
             if (state.status == StateStatus.success) {
@@ -445,12 +446,12 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                       children: [
                         buildCountAction(translation(context).unSolved, null, _cubit.unsolvedCount, 0,
                             TicketsCubit.valueFilterSelected == TicketsFilter.yourUnresolved),
-                        buildCountAction(translation(context).unSolvedTeam, 'assets/icon/ticket_over_time.svg', _cubit.unsolvedDepartment, 1,
-                            TicketsCubit.valueFilterSelected == TicketsFilter.unresolvedDepartment),
+                        buildCountAction(translation(context).unSolvedTeam, 'assets/icon/ticket_over_time.svg',
+                            _cubit.unsolvedDepartment, 1, TicketsCubit.valueFilterSelected == TicketsFilter.unresolvedDepartment),
                         buildCountAction(translation(context).solved, 'assets/icon/ticket_new.svg', _cubit.solvedCount, 2,
                             TicketsCubit.valueFilterSelected == TicketsFilter.ticketSolved),
-                        buildCountAction(translation(context).unassigned, 'assets/icon/ticket_not_assign.svg', _cubit.notAssignCount, 3,
-                            TicketsCubit.valueFilterSelected == TicketsFilter.unassigned),
+                        buildCountAction(translation(context).unassigned, 'assets/icon/ticket_not_assign.svg',
+                            _cubit.notAssignCount, 3, TicketsCubit.valueFilterSelected == TicketsFilter.unassigned),
                         buildCountAction(translation(context).pending, 'assets/icon/ticket_pending.svg', _cubit.pendingCount, 4,
                             TicketsCubit.valueFilterSelected == TicketsFilter.pending),
                       ],
@@ -491,7 +492,9 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                           refresh: true,
                                           id: locator.get<UserLocator>().getId(),
                                           assigneeId: idAssigneeSelected,
-                                          departmentId: (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
+                                          departmentId: (_valueDepartmentSelected != null)
+                                              ? _valueDepartmentSelected['team_id'].toString()
+                                              : null,
                                           filter: TicketsCubit.valueFilterSelected,
                                           priority: _valuepriority,
                                           requesterId: idRequesterSelected,
@@ -521,8 +524,9 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                           _cubit.changeTicketFilter(
                                               assigneeId: idAssigneeSelected,
                                               userMap: locator.get<UserLocator>().getUser(),
-                                              departmentId:
-                                                  (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
+                                              departmentId: (_valueDepartmentSelected != null)
+                                                  ? _valueDepartmentSelected['team_id'].toString()
+                                                  : null,
                                               priority: _valuepriority,
                                               refresh: true,
                                               requesterId: idRequesterSelected,
@@ -543,13 +547,17 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                   return BlocProvider.value(
                                     value: _cubit,
                                     child: Dialog(
-                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)), child: buildDialogMergeDelete()),
+                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+                                        child: buildDialogMergeDelete()),
                                   );
                                 });
                           },
                           child: Padding(
-                            padding: state.showPin == true || showPin == true ? const EdgeInsets.all(0.0) : const EdgeInsets.only(right: 14.0),
-                            child: Row(children: [Text(state.ticketMerges.length.toString()), const Icon(Icons.more_vert, size: 14.0)]),
+                            padding: state.showPin == true || showPin == true
+                                ? const EdgeInsets.all(0.0)
+                                : const EdgeInsets.only(right: 14.0),
+                            child: Row(
+                                children: [Text(state.ticketMerges.length.toString()), const Icon(Icons.more_vert, size: 14.0)]),
                           )),
                     if (state.showPin == true || showPin == true)
                       Flexible(
@@ -616,7 +624,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                             idTicket: controllerIdFilterAdvance.text.isEmpty ? null : controllerIdFilterAdvance.text,
                             status: _valuestatus,
                             assigneeId: idAssigneeSelected,
-                            departmentId: (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
+                            departmentId:
+                                (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
                             priority: _valuepriority,
                             requesterId: idRequesterSelected)
                         .whenComplete(() => _cubit.getTotalTicketcubit());
@@ -631,7 +640,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                       return Center(
                           child: Text(
                         state.message,
-                        style: TextStyleCustom.dynamicLightTextStyle(fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
+                        style: TextStyleCustom.dynamicLightTextStyle(
+                            fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
                       ));
                     }
                     if (state.status == StateStatus.failureToken) {
@@ -696,7 +706,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                                       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                                                                           backgroundColor: kThemeApp,
                                                                           shape: const RoundedRectangleBorder(
-                                                                              borderRadius: BorderRadius.all(Radius.circular(15.0))),
+                                                                              borderRadius:
+                                                                                  BorderRadius.all(Radius.circular(15.0))),
                                                                           behavior: SnackBarBehavior.floating,
                                                                           duration: const Duration(milliseconds: 2800),
                                                                           content: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -761,7 +772,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                       _cubit.onActionMerge();
                                                       if (!isAlert) {
                                                         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular((12.0))),
+                                                            shape: RoundedRectangleBorder(
+                                                                borderRadius: BorderRadius.circular((12.0))),
                                                             margin: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
                                                             behavior: SnackBarBehavior.floating,
                                                             backgroundColor: Colors.amberAccent,
@@ -796,9 +808,13 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                       });
                                                       Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
                                                               arguments: ArgDetailTicket(
-                                                                  index: index, id: item.id, isDeleted: item.isDeleted, types: item.types))
+                                                                  index: index,
+                                                                  id: item.id,
+                                                                  isDeleted: item.isDeleted,
+                                                                  types: item.types))
                                                           .whenComplete(() {
                                                         BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
+                                                            refresh: false,
                                                             filters: TicketsCubit.valueFilterSelected,
                                                             id: locator.get<UserLocator>().getId(),
                                                             userMap: locator.get<UserLocator>().getUser(),
@@ -840,7 +856,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
         return Column(mainAxisSize: MainAxisSize.min, children: [
           Padding(
             padding: const EdgeInsets.only(top: 20.0),
-            child: Text(translation(context).pleaseSelectAnOption, style: const TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold)),
+            child: Text(translation(context).pleaseSelectAnOption,
+                style: const TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold)),
           ),
           const SizedBox(height: 10.0),
           TextButton(
@@ -860,7 +877,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                             child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 20.0),
                                 margin: const EdgeInsets.symmetric(horizontal: 20.0),
-                                decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(12.0)), color: kWhiteColor),
+                                decoration: const BoxDecoration(
+                                    borderRadius: BorderRadius.all(Radius.circular(12.0)), color: kWhiteColor),
                                 child: Card(
                                     elevation: 0,
                                     child: BlocBuilder<TicketsCubit, TicketsState>(builder: (context, state) {
@@ -883,7 +901,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                   Expanded(
                                                       flex: 2,
                                                       child: Text(translation(context).mergeTicket,
-                                                          style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 18.0), textAlign: TextAlign.center)),
+                                                          style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 18.0),
+                                                          textAlign: TextAlign.center)),
                                                   Expanded(
                                                     child: Container(
                                                         padding: const EdgeInsets.all(0.0),
@@ -894,9 +913,11 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                                 context: context,
                                                                 builder: (context) {
                                                                   return AlertDialog(
-                                                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+                                                                      shape: RoundedRectangleBorder(
+                                                                          borderRadius: BorderRadius.circular(12.0)),
                                                                       title: Text(translation(context).mergeTicket,
-                                                                          style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 16.0)),
+                                                                          style: TextStyleCustom.dynamicBoldTextStyle(
+                                                                              fontSize: 16.0)),
                                                                       actions: [
                                                                         TextButton(
                                                                           onPressed: () async {
@@ -950,7 +971,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                       child: Text('\t\t*${translation(context).alertSelectMainTicket}',
                                                           style: const TextStyle(color: kredAccent)),
                                                     )
-                                                  : Text("${translation(context).mainTicket} :", style: const TextStyle(fontWeight: FontWeight.w500)),
+                                                  : Text("${translation(context).mainTicket} :",
+                                                      style: const TextStyle(fontWeight: FontWeight.w500)),
                                             ),
                                             if (state.itemSelected != const Datas2.empty())
                                               Container(
@@ -1261,32 +1283,26 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                             },
                             menuItems: _cubit.state.channels.map<DropdownMenuItem<String>>((value) {
                               return DropdownMenuItem(
-                                value: value.name,
-                                child: Container(
-                                  height: 32,
-                                  width: 200,
-                                  color: Colors.white,
-                                  margin: const EdgeInsets.only(bottom: 4),
-                                  padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        value.name ?? "",
-                                        style: const TextStyle(fontSize: 12),
-                                      ),
-                                      const Spacer(),
-                                      SizedBox(
-                                        width: 15,
-                                        height: 15,
-                                        child: FunctionCommon().iconChannel(
-                                          value.name?.toLowerCase(),
+                                  value: value.name,
+                                  child: Container(
+                                      height: 32,
+                                      width: 200,
+                                      color: Colors.white,
+                                      margin: const EdgeInsets.only(bottom: 4),
+                                      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                                      child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
+                                        Text(
+                                          value.title ?? "",
+                                          style: const TextStyle(fontSize: 12),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
+                                        const Spacer(),
+                                        SizedBox(
+                                            width: 15,
+                                            height: 15,
+                                            child: FunctionCommon().iconChannel(
+                                              value.name?.toLowerCase(),
+                                            ))
+                                      ])));
                             }).toList(),
                             value: _valueChannel,
                           ),
@@ -1324,7 +1340,9 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                       isFilterAdvance: true,
                                       assigneeId: idAssigneeSelected,
                                       idTicket: (idFilterAdv.isEmpty) ? null : idFilterAdv,
-                                      departmentId: (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
+                                      departmentId: (_valueDepartmentSelected != null)
+                                          ? _valueDepartmentSelected['team_id'].toString()
+                                          : null,
                                       priority: _valuepriority,
                                       requesterId: idRequesterSelected);
                                   _cubit.hideTime(true);
@@ -1367,7 +1385,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   static const int AGENT_REQUESTER = 1;
   static const int AGENT_ASSIGNEE = 0;
 
-  Future<void> showDialogSearchAgent(BuildContext contextParams, TextEditingController controller, int type, Function setState) async {
+  Future<void> showDialogSearchAgent(
+      BuildContext contextParams, TextEditingController controller, int type, Function setState) async {
     if (_valueDepartmentSelected == null) {
       if (type == AGENT_ASSIGNEE) {
         print("CALLED ASSIGNEEEEEEEEEEE=========================");
@@ -1494,7 +1513,10 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                             children: [
                                               (_cubit.agents[index].avatar != null && _cubit.agents[index].avatar != "")
                                                   ? Container(
-                                                      margin: const EdgeInsets.only(right: 8), height: 30, width: 30, child: const Icon(Icons.person))
+                                                      margin: const EdgeInsets.only(right: 8),
+                                                      height: 30,
+                                                      width: 30,
+                                                      child: const Icon(Icons.person))
                                                   : Container(
                                                       margin: const EdgeInsets.only(right: 8),
                                                       height: 30,
@@ -1583,7 +1605,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
       child: Container(
         height: 50,
-        decoration: BoxDecoration(color: Colors.white, border: Border.all(width: 1, color: Colors.white), borderRadius: BorderRadius.circular(5)),
+        decoration: BoxDecoration(
+            color: Colors.white, border: Border.all(width: 1, color: Colors.white), borderRadius: BorderRadius.circular(5)),
         child: widget,
       ),
     );

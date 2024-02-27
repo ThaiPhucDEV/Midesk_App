@@ -40,7 +40,8 @@ class ChatRepository {
         var params = {"page": page, "limit": 10, "search": "flag<=>1,name<like>$value"};
         paramss = params;
       }
-      final response = await apiDioHttpProvider.dioGetRequest(isUrl == true ? ConstantBase.getAllChat : 'v3/comment', params: paramss);
+      final response =
+          await apiDioHttpProvider.dioGetRequest(isUrl == true ? ConstantBase.getAllChat : 'v3/comment', params: paramss);
       log('data fetchChat $response');
       return response;
     } on AppException catch (e) {
@@ -70,17 +71,20 @@ class ChatRepository {
       print(params);
       var response = await apiDioHttpProvider.dioGetRequest('${ConstantBase.getMessageDetail}$id', params: params);
       return response;
-    } on TimeoutException {
-      return Future.error(AppString.textInternetFail);
-    } on BadRequestException {
-      return Future.error('Page not found');
-    } on PageNotFoundException {
-      return Future.error(AppString.textSearchFailNameContact);
-    } on SyntaxRequestException {
-      return Future.error('Check character!');
-    } on UnauthorisedException catch (e) {
-      return Future.error(e.toString());
+    } on AppException catch (e) {
+      return Future.error(e);
     }
+    // on TimeoutException {
+    //   return Future.error(AppString.textInternetFail);
+    // } on BadRequestException {
+    //   return Future.error('Page not found');
+    // } on PageNotFoundException {
+    //   return Future.error(AppString.textSearchFailNameContact);
+    // } on SyntaxRequestException {
+    //   return Future.error('Check character!');
+    // } on UnauthorisedException catch (e) {
+    //   return Future.error(e.toString());
+    // }
   }
 
   Future fetchingMessage2(String? id, int date) async {
@@ -95,17 +99,20 @@ class ChatRepository {
       print(params);
       var response = await apiDioHttpProvider.dioGetRequest('${ConstantBase.getMessageDetail}$id', params: params);
       return response;
-    } on TimeoutException {
-      return Future.error(AppString.textInternetFail);
-    } on BadRequestException {
-      return Future.error('Page not found');
-    } on PageNotFoundException {
-      return Future.error(AppString.textSearchFailNameContact);
-    } on SyntaxRequestException {
-      return Future.error('Check character!');
-    } on UnauthorisedException catch (e) {
-      return Future.error(e.toString());
+    } on AppException catch (e) {
+      return Future.error(e);
     }
+    // on TimeoutException {
+    //   return Future.error(AppString.textInternetFail);
+    // } on BadRequestException {
+    //   return Future.error('Page not found');
+    // } on PageNotFoundException {
+    //   return Future.error(AppString.textSearchFailNameContact);
+    // } on SyntaxRequestException {
+    //   return Future.error('Check character!');
+    // } on UnauthorisedException catch (e) {
+    //   return Future.error(e.toString());
+    // }
   }
 
   Future<QuickChat>? fetchQuickChat(int? page, int? limit) async {

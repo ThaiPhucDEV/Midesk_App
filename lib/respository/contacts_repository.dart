@@ -90,17 +90,20 @@ class ContactsRepo {
       print('detail Contact from api');
       print(data.toString());
       return data;
-    } on TimeoutException catch (e) {
-      return Future.error('Cannot communication to Server');
-    } on BadRequestException catch (e) {
-      return Future.error('Page not found');
-    } on PageNotFoundException catch (e) {
-      return Future.error('Page not found');
-    } on SyntaxRequestException catch (e) {
-      return Future.error('Check character!');
-    } on UnauthorisedException catch (e) {
-      return Future.error(e.toString());
+    } on AppException catch (e) {
+      return Future.error(e);
     }
+    // on TimeoutException catch (e) {
+    //   return Future.error('Cannot communication to Server');
+    // } on BadRequestException catch (e) {
+    //   return Future.error('Page not found');
+    // } on PageNotFoundException catch (e) {
+    //   return Future.error('Page not found');
+    // } on SyntaxRequestException catch (e) {
+    //   return Future.error('Check character!');
+    // } on UnauthorisedException catch (e) {
+    //   return Future.error(e.toString());
+    // }
   }
 
   Future<List<Relation>> getRelationships() async {
@@ -111,9 +114,8 @@ class ContactsRepo {
       // }).toList();
       List<Relation> rs = (data['data']['data'] as List).map((e) => Relation.fromRawJson(e)).toList();
       return rs;
-    } catch (e) {
-      print(e.toString());
-      throw UnimplementedError();
+    } on AppException catch (e) {
+      return Future.error(e);
     }
   }
 
@@ -125,9 +127,9 @@ class ContactsRepo {
       // }).toList();
       List<Tags> rs = (data['data']['data'] as List).map((e) => Tags.fromJson(e)).toList();
       return rs;
-    } catch (e) {
+    } on AppException catch (e) {
       print(e.toString());
-      throw UnimplementedError();
+      return Future.error(e);
     }
   }
 
@@ -139,9 +141,9 @@ class ContactsRepo {
       // }).toList();
       List<dynamic> rs = (data['data']['data']);
       return rs;
-    } catch (e) {
+    } on AppException catch (e) {
       print(e.toString());
-      throw UnimplementedError();
+      return Future.error(e);
     }
   }
 
@@ -153,9 +155,9 @@ class ContactsRepo {
       // }).toList();
       List<Group> rs = (data['data']['data'] as List).map((e) => Group.fromRawJson(e)).toList();
       return rs;
-    } catch (e) {
+    } on AppException catch (e) {
       print(e.toString());
-      throw UnimplementedError();
+      return Future.error(e);
     }
   }
 
@@ -204,8 +206,8 @@ class ContactsRepo {
   Future sendSMS(BranchSMS branch, TypeSend typeSend, String name, String number, String content, String idContact) async {
     try {
       await api.sendSMS(branch, typeSend, name, number, content, idContact);
-    } on TimeOutException {
-      return Future.error("Failed");
+    } on AppException catch (e) {
+      return Future.error(e);
     }
   }
 
@@ -214,8 +216,8 @@ class ContactsRepo {
       var data = await api.getBranchSMS();
       var main = MainSMS.fromJson(data['data']);
       return main;
-    } on TimeOutException {
-      return Future.error(AppString.textInternetFail);
+    } on AppException catch (e) {
+      return Future.error(e);
     }
   }
 
@@ -224,8 +226,8 @@ class ContactsRepo {
       var data = await api.getOaZNS();
       var main = (data['data'] as List).map((e) => FieldsOA.fromJson(e)).toList();
       return main;
-    } on TimeOutException {
-      return Future.error(AppString.textInternetFail);
+    } on AppException catch (e) {
+      return Future.error(e);
     }
   }
 
@@ -399,16 +401,19 @@ class ContactsRepo {
   Future getActivityRepo(int id) async {
     try {
       return await api.getActivityAPI(id);
-    } on TimeOutException {
-      return Future.error(AppString.textInternetFail);
-    } on BadRequestException {
-      return Future.error('Data already exists!');
-    } on ManyRequestException {
-      return Future.error('Many requester to server');
-    } on PageNotFoundException {
-      return Future.error(AppString.textSearchFailNameContact);
-    } on SyntaxRequestException {
-      return Future.error('Character length error! Characters must be more than 6');
+    } on AppException catch (e) {
+      return Future.error(e);
     }
+    // on TimeOutException {
+    //   return Future.error(AppString.textInternetFail);
+    // } on BadRequestException {
+    //   return Future.error('Data already exists!');
+    // } on ManyRequestException {
+    //   return Future.error('Many requester to server');
+    // } on PageNotFoundException {
+    //   return Future.error(AppString.textSearchFailNameContact);
+    // } on SyntaxRequestException {
+    //   return Future.error('Character length error! Characters must be more than 6');
+    // }
   }
 }

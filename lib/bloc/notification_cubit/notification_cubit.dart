@@ -7,12 +7,17 @@ import 'package:midesk/service/socket/socket_service_chat.dart';
 part 'notification_state.dart';
 
 class NotificationCubit extends Cubit<NotificationState> {
+  bool firstRefresh = false;
   NotificationCubit(this.repo, this.socketChat) : super(const NotificationState());
   NotificationRepo repo;
   final SocketChat socketChat;
 
   void fetchNotifications({required int id, bool refresh = false}) async {
     try {
+      if (firstRefresh == false) {
+        emit(state.copyWith(state: StateNotifiCation.loading, notifications: []));
+        firstRefresh = true;
+      }
       emit(state.copyWith(page: 1));
       if (refresh == true) {
         emit(state.copyWith(state: StateNotifiCation.loading));

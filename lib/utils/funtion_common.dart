@@ -118,6 +118,8 @@ class FunctionCommon {
         return nagivator.titleTimeoutRequest;
       case "ManyRequestException":
         return nagivator.manyRequest;
+      case "DataExists":
+        return nagivator.fail;
       case "PageNotFoundException":
         return nagivator.pageNotFound;
       case "This phone already exists, Please try again! ":

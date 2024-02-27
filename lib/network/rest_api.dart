@@ -50,7 +50,7 @@ class DioHttpProvider {
             print(' bug from onRequest $e');
           }
         },
-        onError: (DioError error, handler) async {
+        onError: (DioException error, handler) async {
           if (error.response?.statusCode == 401) {
             SharedPreferences storage = await SharedPreferences.getInstance();
             await refreshToken();
@@ -126,14 +126,14 @@ class DioHttpProvider {
         queryParameters: params,
       );
       responseJson = _returnResponse(res);
-    } on DioError catch (e) {
+    } on DioException catch (e) {
       print('error requester' + e.toString());
       if (e.type == DioErrorType.receiveTimeout || e.type == DioErrorType.connectionTimeout) {
         print('Exception connecttimout or timeout');
         throw TimeOutException(message: "No internet!!! connectimeout or timeout");
       }
       responseJson = _returnResponse(e.response);
-      print('try catch Api::: $responseJson');
+      print('try catch Api DioError $url url + $constantBase + $params" $responseJson');
       responseJson = e.response!.data;
       print('status code ${e.response!.statusCode}');
       throw FetchDataException(message: e.message);
@@ -179,7 +179,8 @@ class DioHttpProvider {
     print("dioPostRequest $url");
     var responseJson;
     try {
-      Response res = await dio!.post(constantBase!, data: body, options: Options(headers: {"Content-Type": "multipart/form-data"}));
+      Response res =
+          await dio!.post(constantBase!, data: body, options: Options(headers: {"Content-Type": "multipart/form-data"}));
       print("POST RESPONSE ${res.statusCode}");
 
       responseJson = _returnResponse(res);
@@ -228,12 +229,13 @@ class DioHttpProvider {
     } else {
       switch (response.statusCode) {
         case 200:
-          //  return response.data;
+          // return response.data;
           throw ManyRequestException(errorCode: 429, message: 'Log ManyRequestException ${response.data}');
-        //   throw TimeOutException(message: "No internet!!!  Connectimeout or timeout");
+        //throw UnauthorisedException(errorCode: 429, message: 'Log ManyRequestException ${response.data}');
+        // throw TimeOutException(message: "No internet!!!  Connectimeout or timeout");
         case 201:
-          throw ManyRequestException(errorCode: 429, message: 'Log ManyRequestException ${response.data}');
-        //  return response.data;
+          //  throw ManyRequestException(errorCode: 429, message: 'Log ManyRequestException ${response.data}');
+          return response.data;
         case 400:
           throw BadRequestException(errorCode: 400, message: response.data.toString());
         case 401:
@@ -275,27 +277,30 @@ class DioHttpProvider {
       method: requestOptions.method,
       headers: requestOptions.headers,
     );
-    return dio!.request<dynamic>(requestOptions.path, data: requestOptions.data, queryParameters: requestOptions.queryParameters, options: options);
+    return dio!.request<dynamic>(requestOptions.path,
+        data: requestOptions.data, queryParameters: requestOptions.queryParameters, options: options);
   }
 
   Future<bool> refreshToken() async {
     try {
-      SharedPreferences _sharedPre = await SharedPreferences.getInstance();
+      SharedPreferences sharedPre = await SharedPreferences.getInstance();
       Map<String, dynamic>? userMap = jsonDecode(PreferenceUtils.getString("profile")!);
+
       var user = User.fromJson(userMap!);
       var id = user.data_user.agent_id;
+
       Response response = await dio!.post('${url}v3/auth/refresh/$id');
       print('respone refreshToken : $response');
       var jsonInput = jsonDecode(response.toString());
       if (response.statusCode == 200 || response.statusCode == 201) {
-        await _sharedPre.setString('token', jsonInput['data']['original']['access_token']);
+        await sharedPre.setString('token', jsonInput['data']['original']['access_token']);
         return true;
       } else {
         showMyDialog(message: "Login expired! Please log in again");
         return false;
       }
     } catch (e) {
-      print('-------------------------- [TEST] ------------------------');
+      print('----catch refreshToken----');
       print(e.toString());
       return false;
     }
@@ -315,7 +320,9 @@ class DioHttpProvider {
         } catch (e) {
           data["message"] = "Internal Error Catch";
         }
-      } else if (e.type == DioErrorType.connectionTimeout || e.type == DioErrorType.receiveTimeout || e.type == DioErrorType.sendTimeout) {
+      } else if (e.type == DioErrorType.connectionTimeout ||
+          e.type == DioErrorType.receiveTimeout ||
+          e.type == DioErrorType.sendTimeout) {
         data["message"] = "Request timeout";
         data["statusCode"] = 408;
       } else if (e.error is SocketException) {

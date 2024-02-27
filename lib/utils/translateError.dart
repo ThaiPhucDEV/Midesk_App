@@ -8,8 +8,8 @@ class TranslateError {
     switch (input) {
       case "DataExists":
         return translation(context).existsData;
-      case "UnauthorisedExceptionChanePassWord":
-        return translation(context).alertUpdatePassFailLikeTheOld;
+      // case "UnauthorisedExceptionChanePassWord":
+      //   return translation(context).alertUpdatePassFailLikeTheOld;
       case "PageNotFoundChangePassWord":
         return translation(context).alertUpdatePassFailLikeTheOld;
       case "TimeOutException":

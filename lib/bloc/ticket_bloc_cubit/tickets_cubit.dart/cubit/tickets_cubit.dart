@@ -993,7 +993,7 @@ class TicketsCubit extends Cubit<TicketsState> {
       String? priority,
       String? time,
       bool isLoadingTime = false}) async {
-    emit(state.copyWith(page: 1, status: StateStatus.loading));
+    //emit(state.copyWith(page: 1, status: StateStatus.loading));
     if (refresh == true) {
       emit(state.copyWith(status: StateStatus.loading, page: 1));
     }
@@ -1125,13 +1125,13 @@ class TicketsCubit extends Cubit<TicketsState> {
       }).onError((String error, stackTrace) {
         emit(state.copyWith(status: StateStatus.failure, message: error));
       });
-    } catch (e) {
+    } on AppException catch (e) {
       emit(state.copyWith(
-        status: StateStatus.failure,
-        message: e.toString(),
-        filterTimeTicketContact: FilterTimeTicketContact.home,
-        filterTicketStatus: FilterTicketStatus.statusDefault,
-      ));
+          //   status: StateStatus.failure,
+          //   message: e.toString(),
+          filterTimeTicketContact: FilterTimeTicketContact.home,
+          filterTicketStatus: FilterTicketStatus.statusDefault));
+      tryCatchError(e);
     }
   }
 
@@ -1140,24 +1140,33 @@ class TicketsCubit extends Cubit<TicketsState> {
       int? id,
       required FilterTimeTicketContact filter,
       required FilterTicketStatus filterTicketStatus}) async {
-    if (refresh == true) {
-      emit(state.copyWith(status: StateStatus.loading, message: "loading status"));
-    }
-    emit(state.copyWith(status: StateStatus.loading));
-    await repository.fetchTicketContacts(page: 1, id: id!, filter: filter, filterTicketStatus: filterTicketStatus).then((value) {
-      int lengthTotal = value.total;
-      int? lengthTo = value.to ?? value.total;
-      print('lengthTotal ${lengthTotal}lengthTo$lengthTo');
-      if (lengthTo == lengthTotal) {
-        emit(state.copyWith(canLoadmore: false));
-      } else {
-        emit(state.copyWith(canLoadmore: true));
+    try {
+      if (refresh == true) {
+        emit(state.copyWith(status: StateStatus.loading, message: "loading status"));
       }
-      emit(state.copyWith(
-          contacts: value, status: StateStatus.success, filterTimeTicketContact: filter, filterTicketStatus: filterTicketStatus));
-    }).onError((String error, stackTrace) {
-      emit(state.copyWith(status: StateStatus.failure, message: error));
-    });
+      emit(state.copyWith(status: StateStatus.loading));
+      await repository
+          .fetchTicketContacts(page: 1, id: id!, filter: filter, filterTicketStatus: filterTicketStatus)
+          .then((value) {
+        int lengthTotal = value.total;
+        int? lengthTo = value.to ?? value.total;
+        print('lengthTotal ${lengthTotal}lengthTo$lengthTo');
+        if (lengthTo == lengthTotal) {
+          emit(state.copyWith(canLoadmore: false));
+        } else {
+          emit(state.copyWith(canLoadmore: true));
+        }
+        emit(state.copyWith(
+            contacts: value,
+            status: StateStatus.success,
+            filterTimeTicketContact: filter,
+            filterTicketStatus: filterTicketStatus));
+      }).onError((String error, stackTrace) {
+        emit(state.copyWith(status: StateStatus.failure, message: error));
+      });
+    } on AppException catch (e) {
+      tryCatchError(e);
+    }
   }
 
   Future<void> loadMoreTicketsContact({bool refresh = true, int? id}) async {

@@ -1,6 +1,6 @@
 part of 'chat_page_cubit.dart';
 
-enum Status { init, loading, success, failure, loadFileFail }
+enum Status { init, loading, success, failure, handleByStatusCode, loadFileFail }
 
 class ChatsPageState extends Equatable {
   List<ChatDataChild> chatData;
