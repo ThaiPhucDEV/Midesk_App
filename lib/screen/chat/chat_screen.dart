@@ -252,7 +252,10 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                         child: (state.chats.isEmpty)
                             ? EmptyData()
                             : TabBarView(physics: const NeverScrollableScrollPhysics(), controller: _tabbarController, children: [
-                                ScreenInbox(newChats: state.chatsNew, countNewChat: state.countNewChat, scrollController: widget.scrollController!),
+                                ScreenInbox(
+                                    newChats: state.chatsNew,
+                                    countNewChat: state.countNewChat,
+                                    scrollController: widget.scrollController!),
                                 ScreenComment(scrollController: widget.scrollController!),
                                 ScreenLiveChat(scrollController: widget.scrollController!),
                                 ScreenSolved(scrollController: widget.scrollController!)
@@ -263,75 +266,73 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
       }
 
       if (state.status == StateStatus.loaded) {
-        return Stack(
-          children: [
-            Container(
-              color: Colors.white,
-              child: Column(
-                children: [
-                  Material(
-                      color: Colors.grey[200],
-                      child: SizedBox(
-                          height: 30,
-                          child: TabBar(
-                              onTap: (index) {
-                                switch (index) {
-                                  case 0:
-                                    _cubit.fetchChats(index: 0, first: false);
-                                  case 1:
-                                    _cubit.fetchChats(index: 1);
-                                  case 2:
-                                    _cubit.fetchChats(index: 2);
-                                  case 3:
-                                    _cubit.fetchChats(index: 3);
-                                }
-                                _cubit.changeIndex(index);
-                              },
-                              indicatorColor: kThemeApp,
-                              labelColor: Colors.black,
-                              tabs: <Widget>[
-                                Tab(
-                                    child: Text(
-                                  textAlign: TextAlign.center,
-                                  translation(context).inbox,
-                                  style: const TextStyle(fontSize: 13.0),
-                                )),
-                                Tab(
-                                    child: Text(
-                                  translation(context).comment,
-                                  style: const TextStyle(fontSize: 13.0),
-                                )),
-                                const Tab(
-                                    child: Text(
-                                  "Live Chat",
-                                  style: TextStyle(fontSize: 13.0),
-                                )),
-                                Tab(
-                                    child: Text(
-                                  translation(context).solvedInbox,
-                                  style: const TextStyle(fontSize: 13.0),
-                                )),
-                              ],
-                              controller: _tabbarController))),
-                  Expanded(
-                    child: (state.chats.isEmpty)
-                        ? EmptyData()
-                        : TabBarView(
-                            physics: const NeverScrollableScrollPhysics(),
-                            controller: _tabbarController,
-                            children: [
-                              ScreenInbox(newChats: state.chatsNew, countNewChat: state.countNewChat, scrollController: widget.scrollController!),
-                              ScreenComment(scrollController: widget.scrollController!),
-                              ScreenLiveChat(scrollController: widget.scrollController!),
-                              ScreenSolved(scrollController: widget.scrollController!),
-                            ],
-                          ),
-                  ),
-                ],
+        return Container(
+          color: Colors.white,
+          child: Column(
+            children: [
+              Material(
+                  color: Colors.grey[200],
+                  child: SizedBox(
+                      height: 30,
+                      child: TabBar(
+                          onTap: (index) {
+                            switch (index) {
+                              case 0:
+                                _cubit.fetchChats(index: 0, first: false);
+                              case 1:
+                                _cubit.fetchChats(index: 1);
+                              case 2:
+                                _cubit.fetchChats(index: 2);
+                              case 3:
+                                _cubit.fetchChats(index: 3);
+                            }
+                            _cubit.changeIndex(index);
+                          },
+                          indicatorColor: kThemeApp,
+                          labelColor: Colors.black,
+                          tabs: <Widget>[
+                            Tab(
+                                child: Text(
+                              textAlign: TextAlign.center,
+                              translation(context).inbox,
+                              style: const TextStyle(fontSize: 13.0),
+                            )),
+                            Tab(
+                                child: Text(
+                              translation(context).comment,
+                              style: const TextStyle(fontSize: 13.0),
+                            )),
+                            const Tab(
+                                child: Text(
+                              "Live Chat",
+                              style: TextStyle(fontSize: 13.0),
+                            )),
+                            Tab(
+                                child: Text(
+                              translation(context).solvedInbox,
+                              style: const TextStyle(fontSize: 13.0),
+                            )),
+                          ],
+                          controller: _tabbarController))),
+              Expanded(
+                child: (state.chats.isEmpty)
+                    ? EmptyData()
+                    : TabBarView(
+                        physics: const NeverScrollableScrollPhysics(),
+                        controller: _tabbarController,
+                        children: [
+                          ScreenInbox(
+                              newChats: state.chatsNew,
+                              countNewChat: state.countNewChat,
+                              scrollController: widget.scrollController!),
+                          ScreenComment(scrollController: widget.scrollController!),
+                          ScreenLiveChat(scrollController: widget.scrollController!),
+                          ScreenSolved(scrollController: widget.scrollController!),
+                        ],
+                      ),
               ),
-            ),
-            if (state.status == StateStatus.handleByStatusCode) Center(child: Text(state.mess))
-          ],
+            ],
+          ),
         );
       }
       if (state.status == StateStatus.failure) {
@@ -349,96 +350,92 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
           ),
         );
       }
-      return Stack(
-        children: [
-          Container(
-            color: Colors.white,
-            child: Column(
-              children: [
-                Material(
-                    color: Colors.grey[200],
-                    child: SizedBox(
-                        height: 30,
-                        child: TabBar(
-                            onTap: (index) {
-                              switch (index) {
-                                case 0:
-                                  _cubit.fetchChats(index: 0, first: false);
-                                case 1:
-                                  _cubit.fetchChats(index: 1);
-                                case 2:
-                                  _cubit.fetchChats(index: 2);
-                                case 3:
-                                  _cubit.fetchChats(index: 3);
-                              }
-                              _cubit.changeIndex(index);
-                            },
-                            indicatorColor: kThemeApp,
-                            labelColor: Colors.black,
-                            tabs: <Widget>[
-                              Tab(
-                                  child: Text(
-                                textAlign: TextAlign.center,
-                                translation(context).inbox,
-                                style: const TextStyle(fontSize: 13.0),
-                              )),
-                              Tab(
-                                  child: Text(
-                                translation(context).comment,
-                                style: const TextStyle(fontSize: 13.0),
-                              )),
-                              const Tab(
-                                  child: Text(
-                                "Live Chat",
-                                style: TextStyle(fontSize: 13.0),
-                              )),
-                              Tab(
-                                  child: Text(
-                                translation(context).solvedInbox,
-                                style: const TextStyle(fontSize: 13.0),
-                              )),
-                            ],
-                            controller: _tabbarController))),
-                Expanded(
-                  child: (state.chats.isEmpty)
-                      ? EmptyData()
-                      : TabBarView(
-                          physics: const NeverScrollableScrollPhysics(),
-                          controller: _tabbarController,
-                          children: [
-                            ScreenInbox(newChats: state.chatsNew, countNewChat: state.countNewChat, scrollController: widget.scrollController!),
-                            ScreenComment(scrollController: widget.scrollController!),
-                            ScreenLiveChat(scrollController: widget.scrollController!),
-                            ScreenSolved(scrollController: widget.scrollController!),
+      return Stack(children: [
+        Container(
+          color: Colors.white,
+          child: Column(
+            children: [
+              Material(
+                  color: Colors.grey[200],
+                  child: SizedBox(
+                      height: 30,
+                      child: TabBar(
+                          onTap: (index) {
+                            switch (index) {
+                              case 0:
+                                _cubit.fetchChats(index: 0, first: false);
+                              case 1:
+                                _cubit.fetchChats(index: 1);
+                              case 2:
+                                _cubit.fetchChats(index: 2);
+                              case 3:
+                                _cubit.fetchChats(index: 3);
+                            }
+                            _cubit.changeIndex(index);
+                          },
+                          indicatorColor: kThemeApp,
+                          labelColor: Colors.black,
+                          tabs: <Widget>[
+                            Tab(
+                                child: Text(
+                              textAlign: TextAlign.center,
+                              translation(context).inbox,
+                              style: const TextStyle(fontSize: 13.0),
+                            )),
+                            Tab(
+                                child: Text(
+                              translation(context).comment,
+                              style: const TextStyle(fontSize: 13.0),
+                            )),
+                            const Tab(
+                                child: Text(
+                              "Live Chat",
+                              style: TextStyle(fontSize: 13.0),
+                            )),
+                            Tab(
+                                child: Text(
+                              translation(context).solvedInbox,
+                              style: const TextStyle(fontSize: 13.0),
+                            )),
                           ],
-                        ),
-                ),
-              ],
-            ),
+                          controller: _tabbarController))),
+              Expanded(
+                child: (state.chats.isEmpty)
+                    ? EmptyData()
+                    : TabBarView(
+                        physics: const NeverScrollableScrollPhysics(),
+                        controller: _tabbarController,
+                        children: [
+                          ScreenInbox(
+                              newChats: state.chatsNew,
+                              countNewChat: state.countNewChat,
+                              scrollController: widget.scrollController!),
+                          ScreenComment(scrollController: widget.scrollController!),
+                          ScreenLiveChat(scrollController: widget.scrollController!),
+                          ScreenSolved(scrollController: widget.scrollController!),
+                        ],
+                      ),
+              ),
+            ],
           ),
-          if (state.status == StateStatus.handleByStatusCode)
-            Visibility(
+        ),
+        if (state.status == StateStatus.handleByStatusCode)
+          Visibility(
               visible: state.isVisibi,
               child: Container(
-                color: Colors.black26.withOpacity(0.2),
-                child: CupertinoAlertDialog(
-                  title: Text(FunctionCommon.getAlert(state.mess)),
-                  actions: [
-                    TextButton(onPressed: () => {_cubit.dismissDialog()}, child: Text("OK"))
-                  ],
-                  content: Center(
-                      child: Text(
-                    TranslateError.changeLanguageError(state.mess),
-                    style: TextStyleCustom.dynamicLightTextStyle(
-                        // fontStyle: FontStyle.italic,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w300),
-                  )),
-                ),
-              ),
-            )
-        ],
-      );
+                  color: Colors.black26.withOpacity(0.2),
+                  child: CupertinoAlertDialog(
+                      title: Text(FunctionCommon.getAlert(state.mess)),
+                      actions: [
+                        TextButton(onPressed: () => {_cubit.dismissDialog()}, child: Text("OK"))
+                      ],
+                      content: Center(
+                          child: Text(TranslateError.changeLanguageError(state.mess),
+                              style: TextStyleCustom.dynamicLightTextStyle(
+                                  // fontStyle: FontStyle.italic,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w300))))))
+      ]);
       // return LoadingShimmer.loadingShimmer(type: TypeLoading.chat);
     });
   }
@@ -453,7 +450,8 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
   _buildChild(BuildContext context) {
     return Container(
       height: 150,
-      decoration: const BoxDecoration(color: Colors.redAccent, shape: BoxShape.rectangle, borderRadius: BorderRadius.all(Radius.circular(12))),
+      decoration: const BoxDecoration(
+          color: Colors.redAccent, shape: BoxShape.rectangle, borderRadius: BorderRadius.all(Radius.circular(12))),
       child: Column(
         children: <Widget>[
           Container(

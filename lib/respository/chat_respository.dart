@@ -12,7 +12,7 @@ import '../utils/app_string.dart';
 class ChatRepository {
   final apiDioHttpProvider = locator<DioHttpProvider>();
 
-  Future fetchChat({int page = 1, String? value = "", int index = 0}) async {
+  Future<dynamic> fetchChat({int page = 1, String? value = "", int index = 0}) async {
     try {
       Map<String, dynamic>? paramss = {};
 
@@ -44,7 +44,8 @@ class ChatRepository {
           await apiDioHttpProvider.dioGetRequest(isUrl == true ? ConstantBase.getAllChat : 'v3/comment', params: paramss);
       log('data fetchChat $response');
       return response;
-    } on AppException catch (e) {
+    } catch (e) {
+      print('aa1 $e');
       return Future.error(e);
     }
     // on TimeOutException {
