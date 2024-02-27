@@ -23,8 +23,9 @@ class ChatRepository {
           "page": page,
           "limit": 10,
           "search": "name<like>$value",
-          "order_by": "datecreate:desc,id:asc",
-          "message_handle": 1,
+          "GetAll": 1
+          // "order_by": "datecreate:desc,id:asc",
+          // "message_handle": 1,
         };
         paramss = params;
       } else if (index == 1) {
@@ -45,7 +46,6 @@ class ChatRepository {
       log('data fetchChat $response');
       return response;
     } catch (e) {
-      print('aa1 $e');
       return Future.error(e);
     }
     // on TimeOutException {

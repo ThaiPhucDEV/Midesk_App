@@ -15,6 +15,7 @@ class ChatState extends Equatable {
   bool firstComment;
   bool isVisibi;
   int page;
+  int pageIndex;
   int pageInbox;
   int pageComment;
   int pageLiveChat;
@@ -27,6 +28,7 @@ class ChatState extends Equatable {
     this.chatsNew = const [],
     this.chats = const [],
     this.page = 1,
+    this.pageIndex = 0,
     this.pageInbox = 1,
     this.pageComment = 1,
     this.pageLiveChat = 1,
@@ -49,6 +51,7 @@ class ChatState extends Equatable {
       List<ChatMessage>? chatsNew,
       String? type,
       String? mess,
+      int? pageIndex,
       int? page,
       int? index,
       int? pageInbox,
@@ -65,6 +68,7 @@ class ChatState extends Equatable {
       StateStatus? status,
       bool? canLoadmore}) {
     return ChatState(
+      pageIndex: pageIndex ?? this.pageIndex,
       page: page ?? this.page,
       timestamp: timestamp ?? this.timestamp,
       firstComment: firstComment ?? this.firstComment,
@@ -90,6 +94,7 @@ class ChatState extends Equatable {
   @override
   // TODO: implement props
   List<Object?> get props => [
+        pageIndex,
         chatsNew,
         chats,
         page,

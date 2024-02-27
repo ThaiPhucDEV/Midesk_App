@@ -77,12 +77,12 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
   }
 
   void _onSearchChange() {
-    debouncing(
-      function: () {
-        print('get search from keyword: ${_controller.text}');
-        _cubit.searchContactsCubit(data: _controller.text);
-      },
-    );
+    // debouncing(
+    // function: () {
+    print('get search from keyword: ${_controller.text}');
+    _cubit.searchContactsCubit(data: _controller.text);
+    // },
+    // );
   }
 
   @override
@@ -92,7 +92,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
 
   @override
   void dispose() {
-    _controller.removeListener(_onSearchChange);
+    // _controller.removeListener(_onSearchChange);
     // widget.scrollController?.dispose();
     _tabbarController.dispose();
     super.dispose();
@@ -155,7 +155,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                         actionIcon = const Icon(Icons.search);
                         appBarTitle = Text(translation(context).message);
                         _controller.text = "";
-                        _cubit.fetchChats(index: state.index);
+                        _cubit.fetchChats(index: state.pageIndex);
                       }
                     });
                   })

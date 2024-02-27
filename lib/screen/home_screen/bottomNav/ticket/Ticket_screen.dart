@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -25,6 +26,7 @@ import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubi
 import '../../../../components/text_customize.dart';
 import '../../../../libs/auths/authorize.dart';
 import '../../../../model/home/contacts/ticket_contact.dart';
+import '../../../../model/user/User.dart';
 import '../../../../model/user/user_locator.dart';
 import '../../../../service/service_location.dart';
 import '../../../../utils/funtion_common.dart';
@@ -568,7 +570,6 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                 Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
                                     arguments: ArgDetailTicket(id: state.isPinTicket.id, isDeleted: state.isPinTicket.isDeleted));
                               } else if (state.isPinTicket.ticketId.contains('')) {
-                                print('doing PreferenceUtils');
                                 int id = PreferenceUtils.getInt('idTicketPin') ?? -1;
                                 String payload = id.toString();
                                 String newId = payload.replaceAll('#', "");
