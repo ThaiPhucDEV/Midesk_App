@@ -6,7 +6,10 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:lottie/lottie.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/constants.dart';
@@ -31,6 +34,7 @@ import '../../../../libs/src_action_sheets/cancel_action.dart';
 import '../../../../model/chat/QuickChat.dart';
 import '../../../../model/chat/Typing.dart';
 import '../../../../model/user/user_locator.dart';
+import '../../../../service/isar_service/isar_service.dart';
 import '../../../../service/service_location.dart';
 import '../../../home_screen/bottomNav/customer/screen_profile.dart';
 import '../../../home_screen/bottomNav/ticket/component/shimmer.dart';
@@ -88,8 +92,10 @@ class ChatPageChild extends State<ChatPage> {
   }
 
   void setupScrollController() {
-    if (scrollController.position.maxScrollExtent == scrollController.position.pixels) {
-      _cubit.fetchDetailLoadMore(id: widget.idKey);
+    if (mounted) {
+      if (scrollController.position.maxScrollExtent == scrollController.position.pixels) {
+        _cubit.fetchDetailLoadMore(id: widget.idKey);
+      }
     }
   }
 
@@ -112,7 +118,7 @@ class ChatPageChild extends State<ChatPage> {
       },
       builder: (context, state) {
         String timeCreate = (DateTime.now().millisecondsSinceEpoch ~/ 1000).toString();
-        print("TIME SENDING: $timeCreate");
+        print("State screen: ${state.status}");
         if (state.status == Status.loading) {
           return Scaffold(
             appBar: AppBar(
@@ -143,17 +149,74 @@ class ChatPageChild extends State<ChatPage> {
           );
         }
         return Scaffold(
+            floatingActionButton: Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
+              if (onScrollController)
+                Padding(
+                    padding: Platform.isAndroid
+                        ? EdgeInsets.only(bottom: state.countNewMess != 0 ? 20.0 : 80.0)
+                        : EdgeInsets.only(bottom: state.countNewMess != 0 ? 10.0 : 40.0),
+                    child: SizedBox(
+                        height: 40.0,
+                        width: 40.0,
+                        child: Tooltip(
+                          message: "Jump to bottom",
+                          child: FloatingActionButton(
+                                  backgroundColor: Colors.blueGrey,
+                                  onPressed: () {
+                                    _onScrollHiden();
+                                  },
+                                  child: const Icon(Icons.keyboard_double_arrow_down, size: 16))
+                              .animate(effects: [FadeEffect(duration: 1.0.seconds)]),
+                        ))),
+              if (state.countNewMess != 0)
+                Padding(
+                  padding: Platform.isAndroid ? const EdgeInsets.only(bottom: 20.0) : const EdgeInsets.only(bottom: 0.0),
+                  child: Stack(alignment: AlignmentDirectional.topEnd, children: [
+                    GestureDetector(
+                      onTap: () async {
+                        _cubit.addNewChat(widget.idKey);
+                        await IsarService().changeSeenChatMessage(widget.idKey);
+                      },
+                      child: Container(
+                          padding: const EdgeInsets.all(3.0),
+                          decoration: BoxDecoration(color: Colors.blueAccent, borderRadius: BorderRadius.circular(12.0)),
+                          margin: const EdgeInsets.only(bottom: 60.0),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Padding(
+                                  padding: const EdgeInsets.only(bottom: 2.0),
+                                  child: Lottie.asset('assets/lottie/dropdown-arrows.json',
+                                      animate: true, height: 22.0, width: 22.0)),
+                              Text(translation(context).addNewChat, style: const TextStyle(fontSize: 12.0, color: kWhiteColor)),
+                              const SizedBox(width: 4.0)
+                            ],
+                          )),
+                    ),
+                    // child: const Icon(Icons.maps_ugc_outlined))),
+                    Positioned(
+                        top: 0.0,
+                        child: Container(
+                            decoration:
+                                const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0)), color: Colors.red),
+                            height: 8.0,
+                            width: 8.0
+                            // alignment: Alignment.center,
+                            // child: Text(
+                            //   '${state.countNewMess}',
+                            //   style: const TextStyle(color: kWhiteColor),
+                            // ),
+                            ))
+                  ]),
+                )
+            ]),
             appBar: buildAppBar(context, state),
             body: NotificationListener<UserScrollNotification>(
                 onNotification: (notification) {
-                  if (notification.direction == ScrollDirection.forward) {
-                    setState(() {
-                      onScrollController = false;
-                    });
+                  if (notification.direction == ScrollDirection.idle) {
+                    setState(() => onScrollController = true);
                   } else if (notification.direction == ScrollDirection.reverse) {
-                    setState(() {
-                      onScrollController = true;
-                    });
+                    setState(() => onScrollController = true);
                   }
                   return true;
                 },
@@ -167,6 +230,33 @@ class ChatPageChild extends State<ChatPage> {
                           physics: const BouncingScrollPhysics(),
                           controller: scrollController,
                           children: [
+                            if (state.sendByMe == 1 && !state.isSended)
+                              Container(
+                                  padding: EdgeInsets.only(right: 8.0),
+                                  alignment: Alignment.centerRight,
+                                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                                    const SizedBox(),
+                                    Padding(
+                                        padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 4.0),
+                                        // child: Text('Sending', style: const TextStyle(fontSize: 9.0)),
+                                        child: Row(
+                                          children: [
+                                            Text(
+                                              translation(context).sent,
+                                              style: const TextStyle(fontSize: 9.0),
+                                            ),
+                                            const SizedBox(width: 2.0),
+                                            Icon(Icons.check_circle, color: kThemeApp.withOpacity(0.8), size: 10.0)
+                                          ],
+                                        )
+                                        // AnimatedTextKit(animatedTexts: [
+                                        //   TyperAnimatedText(
+                                        //     translation(context).sending,
+                                        //     textStyle: const TextStyle(fontSize: 9.0),
+                                        //   )
+                                        // ])
+                                        )
+                                  ])),
                             if (state.loadChatCheckTime)
                               Padding(
                                   padding: const EdgeInsets.symmetric(vertical: 6.0),
@@ -340,22 +430,31 @@ class ChatPageChild extends State<ChatPage> {
                     fileName: ChatPageCubit.imagesSending[0].path.split('/').last,
                   ),
           ),
-        const SizedBox(height: 8),
+        // const SizedBox(height: 8),
         Container(
             alignment: Alignment.centerRight,
             child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
               const SizedBox(),
-              Container(
-                  decoration: const BoxDecoration(color: kC3C3C3, borderRadius: BorderRadius.all(Radius.circular(12.0))),
-                  child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 4.0),
-                      // child: Text('Sending', style: const TextStyle(fontSize: 9.0)),
-                      child: AnimatedTextKit(animatedTexts: [
-                        TyperAnimatedText(
-                          translation(context).sending,
-                          textStyle: const TextStyle(fontSize: 9.0),
-                        )
-                      ])))
+              Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 4.0),
+                  // child: Text('Sending', style: const TextStyle(fontSize: 9.0)),
+                  child: Row(
+                    children: [
+                      Text(
+                        translation(context).sending,
+                        style: const TextStyle(fontSize: 9.0),
+                      ),
+                      const SizedBox(width: 2.0),
+                      Icon(Icons.check_circle_outline, color: kThemeApp.withOpacity(0.8), size: 10.0)
+                    ],
+                  )
+                  // AnimatedTextKit(animatedTexts: [
+                  //   TyperAnimatedText(
+                  //     translation(context).sending,
+                  //     textStyle: const TextStyle(fontSize: 9.0),
+                  //   )
+                  // ])
+                  )
             ]))
       ]),
     );

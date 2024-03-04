@@ -590,7 +590,7 @@ class DialogAssignee {
                                 //       id: int.parse(idTicket), idAgent: id);
                                 // }
                                 // );
-                                Navigator.pop(context);
+                                Navigator.pop(locator<NavigationService>().navigatorKey.currentContext!);
                               },
                               child: Text(
                                 translation(context).takeme,

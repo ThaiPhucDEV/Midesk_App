@@ -232,7 +232,7 @@ class DioHttpProvider {
           return response.data;
         // throw ManyRequestException(errorCode: 429, message: 'Log ManyRequestException ${response.data}');
         //throw UnauthorisedException(errorCode: 429, message: 'Log ManyRequestException ${response.data}');
-        // throw TimeOutException(message: "No internet!!!  Connectimeout or timeout");
+        //throw TimeOutException(message: "No internet!!!  Connectimeout or timeout");
         case 201:
           //  throw ManyRequestException(errorCode: 429, message: 'Log ManyRequestException ${response.data}');
           return response.data;

@@ -1,6 +1,6 @@
 part of 'chat_page_cubit.dart';
 
-enum Status { init, loading, success, failure, handleByStatusCode, loadFileFail }
+enum Status { init, loading, success, loadmore, failure, handleByStatusCode, loadFileFail }
 
 class ChatsPageState extends Equatable {
   List<ChatDataChild> chatData;
@@ -24,6 +24,7 @@ class ChatsPageState extends Equatable {
   String idChat;
   String content;
   int countNewMess;
+  int sendByMe;
   ChatsPageState(
       {this.chatData = const [],
       this.canLoadmore = false,
@@ -42,6 +43,7 @@ class ChatsPageState extends Equatable {
       this.idChat = '',
       this.chatContact = const ChatContact.empty(),
       this.page = 1,
+      this.sendByMe = 1,
       this.countNewMess = 0,
       this.idTicket = false,
       this.status = Status.init,
@@ -64,6 +66,7 @@ class ChatsPageState extends Equatable {
       ChatContact? chatContact,
       int? countNewMess,
       int? page,
+      int? sendByMe,
       bool? idTicket,
       bool? loadChatCheckTime,
       Data? data,
@@ -74,6 +77,7 @@ class ChatsPageState extends Equatable {
         chatData: chatData ?? this.chatData,
         isSended: isSended ?? this.isSended,
         idTicket: idTicket ?? this.idTicket,
+        sendByMe: sendByMe ?? this.sendByMe,
         canLoadmore: canLoadmore ?? this.canLoadmore,
         imageList: imageList ?? this.imageList,
         page: page ?? this.page,
@@ -96,26 +100,27 @@ class ChatsPageState extends Equatable {
   @override
   // TODO: implement props
   List<Object?> get props => [
-        status,
-        isVisible,
         chatData,
-        isSended,
-        idTicket,
         canLoadmore,
+        isSended,
         imageList,
-        page,
-        countNewMess,
+        newListen,
+        typing,
+        ticket,
         data,
         loadChatCheckTime,
-        content,
-        mess,
+        isVisible,
         newMess,
-        newListen,
-        chatContact,
-        ticket,
-        idChat,
-        idKey,
         fullname,
-        typing
+        content,
+        idKey,
+        idChat,
+        chatContact,
+        page,
+        sendByMe,
+        countNewMess,
+        idTicket,
+        status,
+        mess
       ];
 }

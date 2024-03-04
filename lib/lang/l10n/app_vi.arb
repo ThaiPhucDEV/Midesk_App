@@ -210,6 +210,7 @@
     "sendAMessage": "Gửi tin nhắn ",
     "updatePass": "Cập nhật mật khẩu",
     "sending": "Đang gửi",
+    "sent": "Đã gửi",
     "update":"Cập nhật",
     "mainTicket":"Phiếu chính",
     "merge":"Gộp",
@@ -232,7 +233,7 @@
     "selectOneTicket":"Vui lòng chọn ít nhất một phiếu",
     "clickSeeDetails":"Bấm vào để xem chi tiết",
     "notFoundDomain":"Không tìm thấy tên miền của bạn",
-    "chooseTicket":"Hãy chọn phiếu !",
+    "chooseTicket":"Chức năng Merge Ticket được kích hoạt ,hãy chọn phiếu !",
     "requiredTwoMerge":"Để gộp, cần phải có 2 phiếu trở lên",
     "ticketsMerge":"Danh sách phiếu",
     "existsData": "Dữ liệu đã tồn tại, vui lòng thử lại! ",
@@ -286,5 +287,8 @@
     "createRequesterSuccess":"Tạo người yêu cầu thành công!",
     "createRequesterFailed":"Tạo người yêu cầu thất bại!",
     "codeContact":"Mã liên hệ",
-    "searchByIdTicket":"Tìm theo ID phiếu","tapToReload":"Nhấn để tải lại!"
+    "searchByIdTicket":"Tìm theo ID phiếu","tapToReload":"Nhấn để tải lại!",
+    "pinTicket":"Ghim đầu trang",
+    "addNewChat":"Tin nhắn mới",
+    "noTicketToLoad":"Không còn ticket để tải"
 }

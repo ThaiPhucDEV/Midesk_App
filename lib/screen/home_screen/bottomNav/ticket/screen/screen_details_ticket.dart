@@ -377,9 +377,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 children: [
                                   Column(mainAxisSize: MainAxisSize.min, children: [
                                     Container(
-                                        decoration: const BoxDecoration(
-                                          color: kF4F4F4,
-                                        ),
+                                        decoration: const BoxDecoration(color: kF4F4F4),
                                         child: Column(children: [
                                           Container(
                                               width: MediaQuery.of(context).size.width,

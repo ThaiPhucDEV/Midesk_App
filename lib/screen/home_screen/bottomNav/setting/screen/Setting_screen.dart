@@ -191,6 +191,7 @@ class _SettingScreenState extends State<SettingScreen> {
     //     });
     //case 2 : no remove token and logout
     BlocProvider.of<AuthenticationBloc>(context).add(AuthenticationLoggedOut());
+    BlocProvider.of<TicketsCubit>(context).resetState();
   }
 
   // get UniqueDevice

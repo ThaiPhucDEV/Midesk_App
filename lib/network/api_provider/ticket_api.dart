@@ -553,6 +553,7 @@ class TicketAPI {
       var res = await _apiDioHttpProvider.dioGetRequest('v3/chat/ticket/$id'); //{{url}}api/v3/chat/ticket/109
       return res;
     } on AppException catch (e) {
+      print('error getTicketDetailCloseChat $e');
       return Future.error(e);
     }
   }

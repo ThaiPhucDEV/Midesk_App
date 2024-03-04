@@ -254,25 +254,30 @@ class ContactsCubit extends Cubit<ContactsState> {
     });
   }
 
-  updatePositionAddress({String? address, String? position, String? facebook, String idKey = '', String? zalo, int id = 0}) {
-    contactsRepo
-        .updatePositionAdress(address ?? state.contact.address, position ?? state.contact.position,
-            facebook ?? state.contact.facebookName, zalo ?? state.contact.zaloName, state.contact.id)
-        .then((value) {
-      emit(state.copyWith(
-          status: StateContact.actionSuccess,
-          message: AppString.textSuccessfully,
-          contact: state.contact.copyWith(address: address, position: position, facebookName: facebook, zaloName: zalo)));
-      emit(state.copyWith(status: StateContact.success));
-      // fetchDetailContacts(
-      //     id: state.contact.id,
-      //     refresh: false,
-      //     idKey: idKey,
-      //     type: typeContact.fromMain);
-      // fetchDetailContacts(id: state.contact.id, refresh: false);
-    }).onError((String error, stackTrace) {
-      emit(state.copyWith(status: StateContact.actionFailure, message: "Failed"));
-    });
+  updatePositionAddress(
+      {String? address, String? position, String? facebook, String idKey = '', String? zalo, int id = 0}) async {
+    try {
+      await contactsRepo
+          .updatePositionAdress(address ?? state.contact.address, position ?? state.contact.position,
+              facebook ?? state.contact.facebookName, zalo ?? state.contact.zaloName, state.contact.id)
+          .then((value) {
+        emit(state.copyWith(
+            status: StateContact.actionSuccess,
+            message: AppString.textSuccessfully,
+            contact: state.contact.copyWith(address: address, position: position, facebookName: facebook, zaloName: zalo)));
+        emit(state.copyWith(status: StateContact.success));
+        // fetchDetailContacts(
+        //     id: state.contact.id,
+        //     refresh: false,
+        //     idKey: idKey,
+        //     type: typeContact.fromMain);
+        // fetchDetailContacts(id: state.contact.id, refresh: false);
+      }).onError((String error, stackTrace) {
+        emit(state.copyWith(status: StateContact.actionFailure, message: "Failed"));
+      });
+    } on AppException catch (e) {
+      tryCatchError(e);
+    }
   }
 
   Future updatePhoneEmail(

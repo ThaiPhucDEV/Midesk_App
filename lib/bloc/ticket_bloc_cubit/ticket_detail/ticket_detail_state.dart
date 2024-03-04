@@ -69,7 +69,6 @@ class TicketDetailState extends Equatable {
   final String department;
   final String agent;
   List<XFile> images;
-
   bool isAnswerText;
   final List<XFile> files;
   final StatusDetail ticketStatus;

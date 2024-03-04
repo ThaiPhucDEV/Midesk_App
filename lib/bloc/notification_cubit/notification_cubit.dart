@@ -31,6 +31,7 @@ class NotificationCubit extends Cubit<NotificationState> {
         } else {
           emit(state.copyWith(canLoadmore: true));
         }
+
         emit(state.copyWith(state: StateNotifiCation.success, notifications: value['data'], total: value['countUnread'] ?? 0));
       }).onError((String error, stackTrace) {
         emit(state.copyWith(state: StateNotifiCation.failure, message: error));

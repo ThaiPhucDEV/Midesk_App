@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 
-enum StateStatus { init, loading, loaded, failure, searchFailure, handleByStatusCode, loadingShadow }
+enum StateStatus { init, loading, loaded, loaded2, failure, searchFailure, handleByStatusCode, loadingShadow }
 
 class ChatState extends Equatable {
   final List<ChatMessage> chats;

@@ -93,7 +93,10 @@ class _NotifiScreenState extends State<NotifiScreen> {
               content: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SizedBox(height: 30.0, width: 30.0, child: Lottie.asset('assets/lottie/checked.json', animate: true, height: 35.0, width: 35.0)),
+                  SizedBox(
+                      height: 30.0,
+                      width: 30.0,
+                      child: Lottie.asset('assets/lottie/checked.json', animate: true, height: 35.0, width: 35.0)),
                   const SizedBox(
                     width: 5.0,
                   ),
@@ -175,54 +178,62 @@ class _NotifiScreenState extends State<NotifiScreen> {
           child: state.notifications.isNotEmpty
               ? Container(
                   color: kWhiteColor,
-                  child: ListView.builder(
-                      shrinkWrap: true,
-                      controller: widget.controllerScroll,
-                      padding: EdgeInsets.only(top: 5.0),
-                      itemBuilder: (context, index) {
-                        if (index == state.notifications.length) {
-                          if (state.canLoadmore) {
-                            return const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 8.0),
-                              child: Align(
-                                  alignment: Alignment.center,
-                                  child: CircularProgressIndicator(
-                                    color: kThemeApp,
-                                  )),
-                            );
-                          } else {
-                            return Container(
-                                padding: const EdgeInsets.all(10.0),
-                                alignment: Alignment.center,
-                                child: const Text(
-                                  'No more notification to load!',
-                                  style: TextStyle(fontSize: 14.0, color: Colors.black54),
-                                ));
-                          }
-                        }
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12.0),
-                          child: ItemNotifications(
-                              hasView: state.notifications[index]['hasView'],
-                              date: state.notifications[index]['created_at'],
-                              title: state.notifications[index]['title'],
-                              ticket_title: state.notifications[index]['title'],
-                              voidCallback: () async {
-                                var id = state.notifications[index];
-                                cubit.maskReadCubit(id: data, idNoti: id['id']);
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: ListView.builder(
+                            physics: AlwaysScrollableScrollPhysics(),
+                            shrinkWrap: true,
+                            controller: widget.controllerScroll,
+                            padding: EdgeInsets.only(top: 5.0),
+                            itemBuilder: (context, index) {
+                              if (index == state.notifications.length) {
+                                if (state.canLoadmore) {
+                                  return const Padding(
+                                    padding: EdgeInsets.symmetric(vertical: 8.0),
+                                    child: Align(
+                                        alignment: Alignment.center,
+                                        child: CircularProgressIndicator(
+                                          color: kThemeApp,
+                                        )),
+                                  );
+                                } else {
+                                  return Container(
+                                      padding: const EdgeInsets.all(10.0),
+                                      alignment: Alignment.center,
+                                      child: const Text(
+                                        'No more notification to load!',
+                                        style: TextStyle(fontSize: 14.0, color: Colors.black54),
+                                      ));
+                                }
+                              }
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 12.0),
+                                child: ItemNotifications(
+                                    hasView: state.notifications[index]['hasView'],
+                                    date: state.notifications[index]['created_at'],
+                                    title: state.notifications[index]['title'],
+                                    ticket_title: state.notifications[index]['title'],
+                                    voidCallback: () async {
+                                      var id = state.notifications[index];
+                                      cubit.maskReadCubit(id: data, idNoti: id['id']);
 
-                                // ignore: use_build_context_synchronously
-                                Navigator.pushNamed(context, RoutePaths.screen_ticketDetail, arguments: ArgDetailTicket(id: id['ticket_id']))
-                                    .then((value) {
-                                  cubit.fetchNotifications(id: data);
-                                  print('id notifi $data');
-                                });
-                              },
-                              name: state.notifications[index]['id'].toString(),
-                              description: state.notifications[index]['content'] ?? "Unknown"),
-                        );
-                      },
-                      itemCount: state.notifications.length + 1),
+                                      // ignore: use_build_context_synchronously
+                                      Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
+                                              arguments: ArgDetailTicket(id: id['ticket_id']))
+                                          .then((value) {
+                                        cubit.fetchNotifications(id: data);
+                                        print('id notifi $data');
+                                      });
+                                    },
+                                    name: state.notifications[index]['id'].toString(),
+                                    description: state.notifications[index]['content'] ?? "Unknown"),
+                              );
+                            },
+                            itemCount: state.notifications.length + 1),
+                      ),
+                    ],
+                  ),
                 )
               : EmptyData(),
         );

@@ -56,7 +56,7 @@ class BaseMessenger {
       this.link = '',
       this.message = '',
       this.item = '',
-        this.photo = '',
+      this.photo = '',
       this.avatar = '',
       this.datecreate = 0,
       this.idKey = '',
@@ -74,7 +74,7 @@ class BaseMessenger {
   BaseMessenger(
       {this.channel = '',
       this.message = '',
-        this.photo = '',
+      this.photo = '',
       this.image = const [],
       this.item = '',
       this.avatar = '',
@@ -204,7 +204,7 @@ class ZaloMessenger extends BaseMessenger {
         item: json['item'] ?? 'text',
         sender: json['sender'] ?? '',
         // avatar: json['avatar'] ??
-        avatar: json['avatar'] ?? 'https://uat2022.midesk.vn/upload/images/userthumb/no_user_photo-v1.jpg' ?? json['zalo_avatar'],
+        avatar: json['avatar'] ?? json['zalo_avatar'] ?? 'https://uat2022.midesk.vn/upload/images/userthumb/no_user_photo-v1.jpg',
         // "" ??,
         channel: json['channel'] ?? '',
         message: json['message'] ?? '',
@@ -268,7 +268,7 @@ class FacebookMessenger extends BaseMessenger {
       groupid: json['group_id'] ?? 0,
       pageId: json['page_id'] ?? "",
       keyId: json['key_id'] ?? "",
-      userId: int.tryParse(json['user_id']) ?? 0,
+      userId: json['user_id'] != null ? int.parse(json['user_id']) : 0,
       createdBy: json['created_by'] ?? "",
       // linkImages: (json['link_images'] != null)
       //     ? (json['link_images'] as List)

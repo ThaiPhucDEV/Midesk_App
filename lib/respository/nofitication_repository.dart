@@ -15,6 +15,7 @@ class NotificationRepo {
       //  return Notification.fromJson(rs['data']);
       return rs['data'];
     } on AppException catch (e) {
+      print('error API fetchNotifications $e');
       return Future.error(e);
     }
     // on TimeOutException catch (e) {

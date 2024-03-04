@@ -63,7 +63,6 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
     removeKeys();
     IsarService().deleteAllIsar();
     locator<DioHttpProvider>().setBaseUrl("");
-
     if (!(MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
         MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.NONE") ||
         MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.UNREGISTERED"))) {

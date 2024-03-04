@@ -82,12 +82,12 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
   }
 
   Widget _mainUI(bool isSelected, String name) {
+    var data = widget.ticketId.toString();
     if (widget.isSelectedData) {
       return CircleAvatar(
         radius: 18.0,
         // isSelected ? Icons.check_box : Icons.check_box_outline_blank,
-
-        backgroundColor: isSelected ? Colors.blue.withOpacity(0.8) : Colors.grey,
+        backgroundColor: isSelected ? Colors.blue.withOpacity(1) : Colors.grey,
         child: const Icon(
           Icons.check,
           color: Colors.white,
@@ -97,7 +97,7 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
       return CircleAvatar(
           radius: 18.0,
           // backgroundColor: Color(Random().nextInt(0xffffffff)).withOpacity(0.7),
-          backgroundColor: renderColorAvatar(widget.ticketId).withOpacity(0.7),
+          backgroundColor: renderColorAvatar(data).withOpacity(0.7),
           child: Text(
             splitString(name),
             style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white),

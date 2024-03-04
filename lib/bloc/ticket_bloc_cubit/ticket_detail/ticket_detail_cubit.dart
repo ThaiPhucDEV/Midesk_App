@@ -205,9 +205,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   Future fetchDepartmentsCubit() async {
-    emit(state.copyWith(ticketStatus: StatusDetail.loadedMacro));
+    // emit(state.copyWith(ticketStatus: StatusDetail.loadedMacro));
     var data = await ticketRepo.fetchDepartmentsRepo();
-    emit(state.copyWith(ticketStatus: StatusDetail.success, departments: data));
+    emit(state.copyWith(ticketStatus: StatusDetail.success, departments: data, mess: 'test'));
   }
 
   setLoading(bool load) {
@@ -330,9 +330,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   Future fetchAgentByDepartmentsCubit({required int id}) async {
-    emit(state.copyWith(ticketStatus: StatusDetail.loadedMacro));
+    // emit(state.copyWith(ticketStatus: StatusDetail.loadedMacro));
     var data = await ticketRepo.fetchAgentByDepartmentRepo(id: id);
-    emit(state.copyWith(ticketStatus: StatusDetail.success, agents: data));
+    emit(state.copyWith(ticketStatus: StatusDetail.success, agents: data, mess: ''));
   }
 
   // late bool dataSharedCall;
