@@ -316,14 +316,17 @@ class TicketAPI {
 
 // new ticket - fetch requester
   Future fetchRequesterAPI({String? name}) async {
-    var params = {'order_by': 'id:asc,contact_id:desc', 'limit': 100, 'search_all': name};
-    var res = await _apiDioHttpProvider.dioGetRequest(ConstantBase.fetchRequesterAPI, params: params);
-    if (res != null) {
-      print('result api contacts');
-      print(res.toString());
-      return res;
+    try {
+      var params = {'order_by': 'id:asc,contact_id:desc', 'limit': 100, 'search_all': name};
+      var res = await _apiDioHttpProvider.dioGetRequest(ConstantBase.fetchRequesterAPI, params: params);
+      if (res != null) {
+        print('result api contacts');
+        print(res.toString());
+        return res;
+      }
+    } on AppException catch (e) {
+      return Future.error(e);
     }
-    return {};
   }
 
   //ticket-details

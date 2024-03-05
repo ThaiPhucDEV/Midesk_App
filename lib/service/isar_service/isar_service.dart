@@ -592,9 +592,9 @@ class IsarService<T> {
 
   Future<List<ChatMessage>> getChatFlag() async {
     return await openDB().then((isar) {
-      int timeInput = DateTime.now().subtract(const Duration(days: 30)).millisecondsSinceEpoch;
-      int newTime = (timeInput / 1000).floor();
-      isar.chatMessages.where().filter().flagEqualTo(1).and().groupidEqualTo(2).datecreateLessThan(newTime).deleteAll();
+      // int timeInput = DateTime.now().subtract(const Duration(days: 30)).millisecondsSinceEpoch;
+      // int newTime = (timeInput / 1000).floor();
+      // isar.chatMessages.where().filter().flagEqualTo(1).and().groupidEqualTo(2).datecreateLessThan(newTime).deleteAll();
       return isar.chatMessages.where().filter().flagEqualTo(1).and().groupidEqualTo(2).sortByDatecreateDesc().findAll();
     });
   }

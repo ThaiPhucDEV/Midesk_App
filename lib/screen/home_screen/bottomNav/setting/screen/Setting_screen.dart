@@ -148,7 +148,7 @@ class _SettingScreenState extends State<SettingScreen> {
         // padding: EdgeInsets.all(4.0),
         behavior: SnackBarBehavior.floating,
         padding: color == kThemeApp ? EdgeInsets.all(4.0) : EdgeInsets.all(12.0),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
         content: color == kThemeApp
             ? Row(children: [
                 LottieBuilder.asset(

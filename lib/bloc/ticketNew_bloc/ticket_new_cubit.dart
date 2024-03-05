@@ -29,14 +29,22 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   final SocketChat socket;
 
   Future fetchRequester() async {
-    var data = await ticketRepo.fetchRequester();
-
-    emit(state.copyWith(contacts: data, state: StateStatus.success));
+    try {
+      var data = await ticketRepo.fetchRequester();
+      emit(state.copyWith(contacts: data, state: StateStatus.success));
+    } on AppException catch (e) {
+      emit(state.copyWith(contacts: Contacts.empty(), state: StateStatus.success));
+    }
   }
 
   Future fetchDepartmentsCubit() async {
-    var data = await ticketRepo.fetchDepartmentsRepo();
-    emit(state.copyWith(state: StateStatus.success, departments: data));
+    try {
+      var data = await ticketRepo.fetchDepartmentsRepo();
+      data;
+      emit(state.copyWith(state: StateStatus.success, departments: data));
+    } on AppException catch (e) {
+      emit(state.copyWith(departments: [], state: StateStatus.success));
+    }
   }
 
   changeTitle(String data) {
@@ -370,24 +378,43 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   }
 
   Future createRequester(DataContacts contact) async {
-    await ticketRepo.createRequesterRepo(contact).then((value) async {
-      String mess = value['message'] as String;
-      if (!mess.contains('exists')) {
-        emit(state.copyWith(state: StateStatus.createRequesterSuccess));
-        var data = await ticketRepo.searchContactsRepo(contact.phone);
-        for (var item in data.data) {
-          if (item.phone == contact.phone) {
-            emit(state.copyWith(contacts: data, state: StateStatus.success, request: item.fullname, phone: item.phone));
-          } else {
-            emit(state.copyWith(contacts: data, state: StateStatus.createRequesterFailed, message: 'Cant find ${contact.fullname}'));
+    try {
+      await ticketRepo.createRequesterRepo(contact).then((value) async {
+        String mess = value['message'] as String;
+        if (!mess.contains('exists')) {
+          emit(state.copyWith(state: StateStatus.createRequesterSuccess));
+          var data = await ticketRepo.searchContactsRepo(contact.phone);
+          for (var item in data.data) {
+            if (item.phone == contact.phone) {
+              emit(state.copyWith(contacts: data, state: StateStatus.success, request: item.fullname, phone: item.phone));
+            } else {
+              emit(state.copyWith(
+                  contacts: data, state: StateStatus.createRequesterFailed, message: 'Cant find ${contact.fullname}'));
+            }
           }
+        } else {
+          emit(state.copyWith(state: StateStatus.createRequesterFailed, message: 'exists'));
         }
-      } else {
-        emit(state.copyWith(state: StateStatus.createRequesterFailed, message: 'exists'));
-      }
-    }).onError((String error, stackTrace) {
-      emit(state.copyWith(state: StateStatus.failure, message: error));
-    });
+      }).onError((String error, stackTrace) {
+        emit(state.copyWith(state: StateStatus.failure, message: error));
+      });
+    } on AppException catch (e) {
+      tryCatchError(e);
+    }
+  }
+
+  void tryCatchError(AppException e) {
+    if (e is TimeOutException) {
+      emit(state.copyWith(state: StateStatus.appException, message: 'TimeOutException'));
+    } else if (e is PageNotFoundException) {
+      emit(state.copyWith(state: StateStatus.appException, message: 'PageNotFoundException'));
+    } else if (e is ManyRequestException) {
+      emit(state.copyWith(state: StateStatus.appException, message: 'ManyRequestException'));
+    } else if (e is UnauthorisedException) {
+      emit(state.copyWith(state: StateStatus.appException, message: 'UnauthorisedException'));
+    } else if (e is BadRequestException) {
+      emit(state.copyWith(state: StateStatus.appException, message: 'BadRequestException'));
+    }
   }
 
   Future getLabelsCubit({int idParent = 0}) async {

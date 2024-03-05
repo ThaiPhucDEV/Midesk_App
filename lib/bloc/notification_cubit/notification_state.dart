@@ -8,6 +8,12 @@ class NotificationState {
   final String message;
   final int total;
   final bool canLoadmore;
+
+  @override
+  String toString() {
+    return 'NotificationState{state: $state, notifications: $notifications, message: $message, total: $total, canLoadmore: $canLoadmore, isVisibi: $isVisibi, page: $page}';
+  }
+
   final bool isVisibi;
   final int page;
   const NotificationState(

@@ -5,7 +5,6 @@ import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -24,7 +23,6 @@ import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/preference_utils.dart';
 
-import '../../../../bloc/showhide_cubit/showhidebottom_cubit.dart';
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../components/text_customize.dart';
 import '../../../../libs/auths/authorize.dart';
@@ -131,7 +129,6 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
             status: _valuestatus,
             filter: TicketsCubit.valueFilterSelected);
       }
-      if (widget.scrollController!.position.pixels == widget.scrollController!.position.maxScrollExtent) {}
     }
   }
 
@@ -650,7 +647,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                       state.tickets.isNotEmpty
                           ? Expanded(
                               child: ListView.builder(
-                                  physics: const AlwaysScrollableScrollPhysics(),
+                                  physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
                                   controller: widget.scrollController,
                                   itemBuilder: (context, index) {
                                     selectedItem[index] = selectedItem[index] ?? false;
@@ -677,7 +674,6 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                           children: [
                                             SlidableAction(
                                               // An action can be bigger than the others.
-
                                               onPressed: (context) async {
                                                 await showDialog<bool>(
                                                     context: context,
@@ -822,14 +818,13 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                   }
                                                 })));
                                   },
-                                  shrinkWrap: true,
                                   itemCount: state.tickets.length + 1))
                           : Expanded(
                               child: Column(children: [
                               Expanded(
                                   child: ListView(physics: const AlwaysScrollableScrollPhysics(), shrinkWrap: true, children: [
                                 SizedBox(
-                                    height: MediaQuery.of(context).size.height - 300.0,
+                                    height: MediaQuery.of(context).size.height - 260.0,
                                     child: Column(
                                         mainAxisSize: MainAxisSize.max,
                                         mainAxisAlignment: MainAxisAlignment.spaceAround,

@@ -20,7 +20,7 @@ class ChatRepository {
       (index == 1) ? isUrl = false : true;
       if (index == 0) {
         var params = {
-          // "page": page,
+          "page": page,
           "limit": 10,
           "search": "name<like>$value",
           "message_handle": 1,
@@ -32,7 +32,14 @@ class ChatRepository {
         paramss = params;
       } else if (index == 1) {
         //:{{url}}api/v3/comment?page=1&limit=10&search=name<like>facebook&order by =id:desc
-        var params = {"page": page, "limit": 10, "order_by": "id:desc", "search": "name<like>$value", "date": isLoadmore};
+        var params = {
+          "page": page,
+          "limit": 10,
+          "GetAll": value != "" ? 1 : null,
+          "order_by": "id:desc",
+          "search": "name<like>$value",
+          "date": isLoadmore
+        };
         paramss = params;
       } else if (index == 2) {
         //}api/v3/chat?page=1&limit=10&search=channel<=>chat,name<like>Tran
@@ -51,9 +58,9 @@ class ChatRepository {
           "page": page,
           "limit": 10,
           "message_handle": 0,
-          "GetAll": value != "" ? 1 : null,
-          "search": "channel<=>chat,name<like>$value",
-          "date": isLoadmore
+          "search": "name<like>$value",
+          "GetAll": value != "" ? 1 : null, "date": isLoadmore
+          //"order_by": "id:asc",//fail
         };
         paramss = params;
       }

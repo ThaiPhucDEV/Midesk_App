@@ -356,32 +356,36 @@ class ContactsCubit extends Cubit<ContactsState> {
   }
 
   // list contacts
-  loadMoreContacts(String data) async {
-    emit(state.copyWith(canLoadmore: true));
-    if (state.canLoadmore == false) {
-      return;
-    }
-    emit(state.copyWith(page: state.page + 1));
-    await contactsRepo.fetchContacts(page: state.page, search: data).then((value) {
-      var newData =
-          value['data']['data'] != null ? (value['data']['data'] as List).map((e) => DataContacts.fromJson(e)).toList() : [];
-
-      int lengthTotal = value['data']['total'];
-      int lengthTo = value['data']['to'] ?? value['data']['total'];
-
-      emit(
-        state.copyWith(
-            status: StateContact.success, contacts: [...state.contacts, ...newData], canLoadmore: true, page: state.page),
-      );
-      if (lengthTo == lengthTotal) {
-        emit(state.copyWith(canLoadmore: false, status: StateContact.success));
-      } else {
-        emit(state.copyWith(canLoadmore: true, status: StateContact.success));
+  void loadMoreContacts(String data) async {
+    try {
+      emit(state.copyWith(canLoadmore: true));
+      if (state.canLoadmore == false) {
+        return;
       }
-      emit(state.copyWith(status: StateContact.success));
-    }).onError((String error, stackTrace) {
-      emit(state.copyWith(status: StateContact.failure, message: error));
-    });
+      emit(state.copyWith(page: state.page + 1));
+      await contactsRepo.fetchContacts(page: state.page, search: data).then((value) {
+        var newData =
+            value['data']['data'] != null ? (value['data']['data'] as List).map((e) => DataContacts.fromJson(e)).toList() : [];
+
+        int lengthTotal = value['data']['total'];
+        int lengthTo = value['data']['to'] ?? value['data']['total'];
+
+        emit(
+          state.copyWith(
+              status: StateContact.success, contacts: [...state.contacts, ...newData], canLoadmore: true, page: state.page),
+        );
+        if (lengthTo == lengthTotal) {
+          emit(state.copyWith(canLoadmore: false, status: StateContact.success));
+        } else {
+          emit(state.copyWith(canLoadmore: true, status: StateContact.success));
+        }
+        emit(state.copyWith(status: StateContact.success));
+      }).onError((String error, stackTrace) {
+        emit(state.copyWith(status: StateContact.failure, message: error));
+      });
+    } on AppException catch (e) {
+      tryCatchError(e);
+    }
   }
 
   isEdit(bool check) {
@@ -409,7 +413,7 @@ class ContactsCubit extends Cubit<ContactsState> {
       firstRefresh = true;
     }
     if (refresh) {
-      emit(state.copyWith(status: StateContact.loading, contacts: [], page: 1));
+      emit(state.copyWith(status: StateContact.loading, page: 1));
     }
     try {
       await contactsRepo.fetchContacts(page: page).then((value) {
@@ -422,7 +426,7 @@ class ContactsCubit extends Cubit<ContactsState> {
         } else {
           emit(state.copyWith(canLoadmore: true));
         }
-        emit(state.copyWith(status: StateContact.success, contacts: data, message: 'success1'));
+        emit(state.copyWith(status: StateContact.success, contacts: data, message: 'success'));
       }).onError((String error, stackTrace) {
         emit(state.copyWith(status: StateContact.failure, message: error));
       });

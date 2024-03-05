@@ -61,6 +61,8 @@ class _ContactScreenState extends State<ContactScreen> {
   void _scrollListener() {
     if (mounted) {
       if (widget.scrollController?.position.pixels == widget.scrollController?.position.maxScrollExtent) {
+        print('Pixel ${widget.scrollController?.position.pixels}');
+        print('maxScrollExtent ${widget.scrollController?.position.maxScrollExtent}');
         _cubit.loadMoreContacts(_controller.text);
       }
     }
@@ -126,6 +128,19 @@ class _ContactScreenState extends State<ContactScreen> {
                 child: const Icon(Icons.add))
             : null,
         body: BlocConsumer<ContactsCubit, ContactsState>(listener: (context, state) {
+          if (state.status == StateContact.handleStatusCode) {
+            showDialog(
+              context: context,
+              builder: (context) {
+                return Container(
+                    color: Colors.black.withOpacity(0.2),
+                    child: CupertinoAlertDialog(
+                        title: Text(FunctionCommon.getAlert(state.message)),
+                        content: Text(TranslateError.changeLanguageError(state.message)),
+                        actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK'))]));
+              },
+            );
+          }
           // if (state.status == StateContact.timeOutRequest) {
           //   // showDialog(
           //   //     context: context,
@@ -213,19 +228,10 @@ class _ContactScreenState extends State<ContactScreen> {
                 return ItemLoading();
               }
               // if (state.status == StateContact.success) {
-
-              return Stack(children: [
-                itemLoaded(),
-                if (state.status == StateContact.handleStatusCode)
-                  Visibility(
-                      visible: state.isVisib,
-                      child: Container(
-                          color: Colors.black.withOpacity(0.2),
-                          child: CupertinoAlertDialog(
-                              title: Text(FunctionCommon.getAlert(state.message)),
-                              content: Text(TranslateError.changeLanguageError(state.message)),
-                              actions: [TextButton(onPressed: () => _cubit.dismissDialog(), child: const Text('OK'))])))
-              ]);
+              if (state.status == StateContact.success || state.status == StateContact.handleStatusCode) {
+                return itemLoaded();
+              }
+              return Text(FunctionCommon.getAlert(state.message));
               // }
               // return LoadingShimmer.loadingShimmer(type: TypeLoading.contact);
 
@@ -246,53 +252,63 @@ class _ContactScreenState extends State<ContactScreen> {
     return BlocBuilder<ContactsCubit, ContactsState>(builder: (context, state) {
       return Stack(children: [
         RefreshIndicator(
-          onRefresh: () async {
-            _cubit.fetchContacts(refresh: true);
-          },
-          child: (state.contacts.isNotEmpty)
-              ? Column(
-                  children: [
-                    Expanded(
-                      child: ListView.builder(
-                          physics: AlwaysScrollableScrollPhysics(),
-                          controller: widget.scrollController,
-                          padding: const EdgeInsets.only(top: 10.0),
-                          shrinkWrap: true,
-                          itemBuilder: (context, index) {
-                            if (index == state.contacts.length) {
-                              if (state.canLoadmore) {
-                                return const Padding(
-                                    padding: EdgeInsets.symmetric(vertical: 8.0),
-                                    child:
-                                        Align(alignment: Alignment.center, child: CircularProgressIndicator(color: kThemeApp)));
-                              } else {
-                                return Container(
-                                    padding: const EdgeInsets.all(10.0),
-                                    alignment: Alignment.center,
-                                    child: const Text('No more contact to load!',
-                                        style: TextStyle(fontSize: 14.0, color: Colors.black54)));
+            onRefresh: () async {
+              _cubit.fetchContacts(refresh: true);
+            },
+            child: Column(
+              children: [
+                (state.contacts.isNotEmpty)
+                    ? Expanded(
+                        child: ListView.builder(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            controller: widget.scrollController,
+                            padding: const EdgeInsets.only(top: 10.0),
+                            shrinkWrap: true,
+                            itemBuilder: (context, index) {
+                              if (index == state.contacts.length) {
+                                if (state.canLoadmore) {
+                                  return const Padding(
+                                      padding: EdgeInsets.symmetric(vertical: 8.0),
+                                      child:
+                                          Align(alignment: Alignment.center, child: CircularProgressIndicator(color: kThemeApp)));
+                                } else {
+                                  return Container(
+                                      padding: const EdgeInsets.all(10.0),
+                                      alignment: Alignment.center,
+                                      child: const Text('No more contact to load!',
+                                          style: TextStyle(fontSize: 14.0, color: Colors.black54)));
+                                }
                               }
-                            }
-                            return InkWell(
-                                onTap: () {
-                                  Navigator.pushNamed(context, RoutePaths.screen_inforContact,
-                                          arguments:
-                                              ArgInforContact(id: state.contacts[index].id, tContact: TypeContact.fromMain))
-                                      .then((value) => _cubit.fetchContacts());
-                                  context.read<TicketsCubit>().changeIdcontact(state.contacts[index].id);
-                                },
-                                child: ItemContact(
-                                    name: state.contacts[index].fullname,
-                                    phone: state.contacts[index].phone.isEmpty ? "No phone" : state.contacts[index].phone,
-                                    email: state.contacts[index].email.toString(),
-                                    date: state.contacts[index].dateupdate));
-                          },
-                          itemCount: state.contacts.length + 1),
-                    ),
-                  ],
-                )
-              : EmptyData(),
-        ),
+                              return InkWell(
+                                  onTap: () {
+                                    Navigator.pushNamed(context, RoutePaths.screen_inforContact,
+                                            arguments:
+                                                ArgInforContact(id: state.contacts[index].id, tContact: TypeContact.fromMain))
+                                        .then((value) => _cubit.fetchContacts());
+                                    context.read<TicketsCubit>().changeIdcontact(state.contacts[index].id);
+                                  },
+                                  child: ItemContact(
+                                      name: state.contacts[index].fullname,
+                                      phone: state.contacts[index].phone.isEmpty ? "No phone" : state.contacts[index].phone,
+                                      email: state.contacts[index].email.toString(),
+                                      date: state.contacts[index].dateupdate));
+                            },
+                            itemCount: state.contacts.length + 1),
+                      )
+                    : Expanded(
+                        child: ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        children: [
+                          SizedBox(
+                              height: MediaQuery.of(context).size.height - 260.0,
+                              child: Column(
+                                  mainAxisSize: MainAxisSize.max,
+                                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                  children: [const SizedBox(), EmptyData(), const SizedBox()]))
+                        ],
+                      ))
+              ],
+            )),
         // if (state.status == StateStatusContact.loading)
         //   LoadingWidget(title: AppString.textLoadingWait)
       ]);

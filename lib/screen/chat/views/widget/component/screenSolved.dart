@@ -41,13 +41,12 @@ class _ScreenSolvedState extends State<ScreenSolved> {
   buildSuccess(ChatState state, {int? index = -1}) {
     return RefreshIndicator(
         onRefresh: () async {
-          _cubit.fetchChats(index: 3);
+          _cubit.fetchChats(index: 3, isBackChat: true);
         },
-        child: Column(
-          children: [
-            Expanded(
+        child: Column(children: [
+          Expanded(
               child: ListView.builder(
-                  physics: AlwaysScrollableScrollPhysics(),
+                  physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.only(top: 16.0),
                   shrinkWrap: true,
                   controller: widget.scrollController,
@@ -61,10 +60,8 @@ class _ScreenSolvedState extends State<ScreenSolved> {
                                   ? Container(
                                       margin: const EdgeInsets.symmetric(vertical: 15.0),
                                       child: const CircularProgressIndicator(color: kThemeApp))
-                                  : Text(
-                                      translation(context).noChatLoad,
-                                      style: const TextStyle(fontSize: 14.0, color: Colors.black54),
-                                    )));
+                                  : Text(translation(context).noChatLoad,
+                                      style: const TextStyle(fontSize: 14.0, color: Colors.black54))));
                     }
                     return Padding(
                         padding: const EdgeInsets.only(top: 0.0),
@@ -75,10 +72,8 @@ class _ScreenSolvedState extends State<ScreenSolved> {
                               onTap(context, state, index);
                             }));
                   },
-                  itemCount: state.chats.length + 1),
-            ),
-          ],
-        ));
+                  itemCount: state.chats.length + 1))
+        ]));
   }
 
   void onTap(BuildContext context, ChatState state, int index) {

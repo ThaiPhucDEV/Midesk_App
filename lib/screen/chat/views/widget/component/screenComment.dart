@@ -42,7 +42,7 @@ class _ScreenCommentState extends State<ScreenComment> {
   Widget buildSuccess(ChatState state, {int? index = -1}) {
     return RefreshIndicator(
         onRefresh: () async {
-          _cubit.fetchChats(index: 1);
+          _cubit.fetchChats(index: 1, isBackChat: true);
         },
         child: Column(
           children: [

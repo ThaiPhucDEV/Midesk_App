@@ -25,13 +25,11 @@ class NotificationCubit extends Cubit<NotificationState> {
       await repo.fetchNotifications(id: id, page: 1).then((value) {
         var lengthTo = value['to'] ?? 0;
         int lengthTotal = value['total'] ?? 0;
-        print('value from api' + value.toString());
         if (lengthTo == lengthTotal) {
           emit(state.copyWith(canLoadmore: false));
         } else {
           emit(state.copyWith(canLoadmore: true));
         }
-
         emit(state.copyWith(state: StateNotifiCation.success, notifications: value['data'], total: value['countUnread'] ?? 0));
       }).onError((String error, stackTrace) {
         emit(state.copyWith(state: StateNotifiCation.failure, message: error));
