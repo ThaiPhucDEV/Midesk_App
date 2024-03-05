@@ -19,6 +19,7 @@ import 'package:midesk/model/home/ticket/ticket/newcontact.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/Ticket_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_details_ticket.dart';
 import 'package:midesk/utils/funtion_common.dart';
+import 'package:midesk/utils/translateError.dart';
 import 'package:path/path.dart' as p;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -247,6 +248,12 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               content: state.message == "exists"
                   ? Text(translation(context).existsData)
                   : Text(translation(context).createRequesterFailed)));
+        } else if (state.state == StateStatus.appException) {
+          FunctionCommon().dialogHandleByStatusCode(
+            state.message,
+            state.message,
+            () => Navigator.of(context).pop(),
+          );
         }
         if (state.state == StateStatus.failure) {
           showDialog(
@@ -719,123 +726,111 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         transitionDuration: const Duration(milliseconds: 200),
         pageBuilder: (BuildContext buildContext, Animation animation, Animation secondaryAnimation) {
           return Center(
-            child: BlocProvider.value(
-              value: cubit,
-              child: BlocBuilder<TicketNewCubit, TicketNewState>(
-                builder: (context, state) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                    child: Container(
-                      decoration: const BoxDecoration(
-                        borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                        color: kF4F4F4,
-                      ),
-                      padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
-                      child: DefaultTextStyle(
-                          style: const TextStyle(),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Container(
-                                margin: const EdgeInsets.only(bottom: 10.0),
-                                alignment: Alignment.center,
-                                child: Text(
-                                  translation(context).assignee,
-                                  style: const TextStyle(color: Colors.black, fontSize: 18.0, fontWeight: FontWeight.bold),
+              child: BlocProvider.value(
+                  value: cubit,
+                  child: BlocBuilder<TicketNewCubit, TicketNewState>(builder: (context, state) {
+                    return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                        child: Container(
+                          decoration: const BoxDecoration(
+                            borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                            color: kF4F4F4,
+                          ),
+                          padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
+                          child: DefaultTextStyle(
+                              style: const TextStyle(),
+                              child:
+                                  Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                                Container(
+                                  margin: const EdgeInsets.only(bottom: 10.0),
+                                  alignment: Alignment.center,
+                                  child: Text(
+                                    translation(context).assignee,
+                                    style: const TextStyle(color: Colors.black, fontSize: 18.0, fontWeight: FontWeight.bold),
+                                  ),
                                 ),
-                              ),
-                              // Card(
-                              //   elevation: 0,
-                              //   color: kF4F4F4,
-                              //   child: Container(
-                              //     padding:
-                              //         const EdgeInsets.symmetric(horizontal: 10.0),
-                              //     child: TextFormField(
-                              //       controller: editingController,
-                              //       decoration: InputDecoration(
-                              //           hintText: AppString.textSearch,
-                              //           hintStyle: const TextStyle(color: kCFCFCF),
-                              //           suffixIcon: IconButton(
-                              //             icon: const Icon(Icons.search),
-                              //             onPressed: () {},
-                              //           )),
-                              //     ),
-                              //   ),
-                              // )
-                              const Divider(thickness: 1.0, color: Colors.black38),
-                              SizedBox(
-                                height: size.height * 0.4,
-                                child: loading == false
-                                    ? state.departments.isNotEmpty
-                                        ? ListView.builder(
-                                            padding: EdgeInsets.zero,
-                                            itemBuilder: (context, index) {
-                                              return Card(
-                                                child: ListTile(
-                                                  onTap: () async {
-                                                    var data = await cubit.fetchAgentByDepartmentsCubit(
-                                                        id: state.departments[index]['team_id']);
-                                                    Navigator.pop(context);
-                                                    // ignore: use_build_context_synchronously
-                                                    dialogAgent(
-                                                        id: state.departments[index]['team_id'],
-                                                        context: context,
-                                                        // state: state,
-                                                        data: data);
-                                                  },
-                                                  title: Text(state.departments[index]['team_name'].toString(),
-                                                      style: const TextStyle(
-                                                        color: kAppBar,
-                                                        fontSize: 16.0,
-                                                      ),
-                                                      maxLines: 2,
-                                                      overflow: TextOverflow.ellipsis),
-                                                  leading: CircleAvatar(
-                                                      backgroundColor: Colors.amber,
-                                                      child: Text(state.departments[index]['team_name'].toString()[0])),
-                                                  subtitle: state.departments[index]['countAgent'] == null ||
-                                                          state.departments[index]['countAgent'] == 0
-                                                      ? const Text("0\tMembers", maxLines: 2, overflow: TextOverflow.ellipsis)
-                                                      : Text("${state.departments[index]['countAgent']}\tMembers",
-                                                          maxLines: 2, overflow: TextOverflow.ellipsis),
+                                // Card(
+                                //   elevation: 0,
+                                //   color: kF4F4F4,
+                                //   child: Container(
+                                //     padding:
+                                //         const EdgeInsets.symmetric(horizontal: 10.0),
+                                //     child: TextFormField(
+                                //       controller: editingController,
+                                //       decoration: InputDecoration(
+                                //           hintText: AppString.textSearch,
+                                //           hintStyle: const TextStyle(color: kCFCFCF),
+                                //           suffixIcon: IconButton(
+                                //             icon: const Icon(Icons.search),
+                                //             onPressed: () {},
+                                //           )),
+                                //     ),
+                                //   ),
+                                // )
+                                const Divider(thickness: 1.0, color: Colors.black38),
+                                SizedBox(
+                                  height: size.height * 0.4,
+                                  child: loading == false
+                                      ? state.departments.isNotEmpty
+                                          ? ListView.builder(
+                                              padding: EdgeInsets.zero,
+                                              itemBuilder: (context, index) {
+                                                return Card(
+                                                  child: ListTile(
+                                                    onTap: () async {
+                                                      var data = await cubit.fetchAgentByDepartmentsCubit(
+                                                          id: state.departments[index]['team_id']);
+                                                      Navigator.pop(context);
+                                                      // ignore: use_build_context_synchronously
+                                                      dialogAgent(
+                                                          id: state.departments[index]['team_id'],
+                                                          context: context,
+                                                          // state: state,
+                                                          data: data);
+                                                    },
+                                                    title: Text(state.departments[index]['team_name'].toString(),
+                                                        style: const TextStyle(
+                                                          color: kAppBar,
+                                                          fontSize: 16.0,
+                                                        ),
+                                                        maxLines: 2,
+                                                        overflow: TextOverflow.ellipsis),
+                                                    leading: CircleAvatar(
+                                                        backgroundColor: Colors.amber,
+                                                        child: Text(state.departments[index]['team_name'].toString()[0])),
+                                                    subtitle: state.departments[index]['countAgent'] == null ||
+                                                            state.departments[index]['countAgent'] == 0
+                                                        ? const Text("0\tMembers", maxLines: 2, overflow: TextOverflow.ellipsis)
+                                                        : Text("${state.departments[index]['countAgent']}\tMembers",
+                                                            maxLines: 2, overflow: TextOverflow.ellipsis),
 
-                                                  //     trailing: const Icon(Icons.arrow_right_sharp),
-                                                ),
-                                              );
-                                            },
-                                            itemCount: state.departments.length,
-                                            shrinkWrap: true,
-                                          )
-                                        : Center(
-                                            child: Text(
+                                                    //     trailing: const Icon(Icons.arrow_right_sharp),
+                                                  ),
+                                                );
+                                              },
+                                              itemCount: state.departments.length,
+                                              shrinkWrap: true,
+                                            )
+                                          : Center(
+                                              child: Text(
                                               translation(context).emptyData,
                                               style: TextStyleCustom.dynamicLightTextStyle(
                                                   fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
-                                            ),
-                                          )
-                                    : const Center(child: CircularProgressIndicator(color: kThemeApp)),
-                              ),
-                              TextButton(
-                                  onPressed: () {
-                                    cubit.changeAssign(
-                                        id: locator.get<UserLocator>().getId(),
-                                        data: locator.get<UserLocator>().getUser().data_user.fullname); //assign dung agent_id
+                                            ))
+                                      : const Center(child: CircularProgressIndicator(color: kThemeApp)),
+                                ),
+                                TextButton(
+                                    onPressed: () {
+                                      cubit.changeAssign(
+                                          id: locator.get<UserLocator>().getId(),
+                                          data: locator.get<UserLocator>().getUser().data_user.fullname); //assign dung agent_id
 
-                                    Navigator.pop(context);
-                                  },
-                                  child: Text(
-                                    translation(context).takeme,
-                                    style: const TextStyle(color: Colors.blue),
-                                  ))
-                            ],
-                          )),
-                    ),
-                  );
-                },
-              ),
-            ),
-          );
+                                      Navigator.pop(context);
+                                    },
+                                    child: Text(translation(context).takeme, style: const TextStyle(color: Colors.blue)))
+                              ])),
+                        ));
+                  })));
         });
   }
 
@@ -922,7 +917,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               ),
               onPressed: () async {
                 if (edittingAnswer.text.isEmpty) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(translation(context).alertDataInvalid)));
+                  alertInvalidText(context);
                 } else {
                   String content = '';
                   if (state.isAnswerText == true) {
@@ -974,6 +969,15 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         ]))
       ]);
     });
+  }
+
+  void alertInvalidText(BuildContext context) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        behavior: SnackBarBehavior.floating,
+        padding: EdgeInsets.all(12.0),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
+        backgroundColor: kRedColor,
+        content: Text(translation(context).alertDataInvalid)));
   }
 
   _Line(BuildContext context) {
@@ -1351,7 +1355,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                 phone: txtRequesterPhone.text,
                                                 email: txtRequesterEmail.text,
                                                 address: txtRequesterAddress.text);
-
                                             cubit.createRequester(data).then((value) {
                                               // cubit.changeRequest(
                                               //     data: data.fullname);
@@ -1359,8 +1362,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                               txtRequesterPhone.clear();
                                               txtRequesterEmail.clear();
                                               txtRequesterAddress.clear();
-                                              Navigator.pop(context);
                                             });
+                                            Navigator.pop(context);
                                           }
                                         },
                                         child: Text(translation(context).submit, style: const TextStyle(color: Colors.blue)))
@@ -2156,11 +2159,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                     IconButton(
                         onPressed: () async {
                           if (edittingAnswer.text.isEmpty) {
-                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                              content: Text(translation(context).alertDataInvalid),
-                              behavior: SnackBarBehavior.floating,
-                              backgroundColor: kRedColor,
-                            ));
+                            alertInvalidText(context);
                           } else {
                             String content = '';
                             if (state.isAnswerText == true) {

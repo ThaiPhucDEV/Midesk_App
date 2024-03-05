@@ -34,6 +34,7 @@ class _ShowHideBottomBarState extends State<ShowHideBottomBar> {
 
   void listen() {
     final direction = widget.scrollController.position.userScrollDirection;
+    widget.scrollController.position.hasListeners;
     if (direction == ScrollDirection.forward) {
       show();
     } else if (direction == ScrollDirection.reverse) {
@@ -62,12 +63,9 @@ class _ShowHideBottomBarState extends State<ShowHideBottomBar> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ShowhidebottomCubit, ShowHidebottomState>(
-        builder: (context, state) {
+    return BlocBuilder<ShowhidebottomCubit, ShowHidebottomState>(builder: (context, state) {
       return AnimatedContainer(
-          duration: widget.duration,
-          height: state.isHide ? widget.height : 0,
-          child: Wrap(children: [widget.child]));
+          duration: widget.duration, height: state.isHide ? widget.height : 0, child: Wrap(children: [widget.child]));
     });
   }
 }

@@ -81,38 +81,44 @@ class _ScreenActivityState extends State<ScreenActivity> {
           return loadingWidget(title: translation(context).loading);
         }
         return state.activities.data.isNotEmpty
-            ? ListView.builder(
-                padding: const EdgeInsets.all(10.0),
-                itemBuilder: (context, index) {
-                  return _buildItemActivity(context, index, state);
-                },
-                itemCount: state.activities.data.length,
-                shrinkWrap: true,
+            ? Column(
+                children: [
+                  Expanded(
+                    child: RefreshIndicator(
+                      onRefresh: () async {
+                        cubit.getActivityContact(widget.contact.id);
+                      },
+                      child: ListView.builder(
+                        padding: const EdgeInsets.all(10.0),
+                        itemBuilder: (context, index) {
+                          return _buildItemActivity(context, index, state);
+                        },
+                        itemCount: state.activities.data.length,
+                        shrinkWrap: true,
+                      ),
+                    ),
+                  ),
+                ],
               )
             : EmptyData();
       },
     );
   }
 
-  Widget _buildItemActivity(
-      BuildContext context, int index, ContactsState state) {
+  Widget _buildItemActivity(BuildContext context, int index, ContactsState state) {
     Activity dataIndex = state.activities.data[index];
     return InkWell(
         onTap: (dataIndex.ticketId != 0)
             ? () {
                 Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                    arguments: ArgDetailTicket(
-                        id: state.activities.data[index].ticketId ?? 0));
+                    arguments: ArgDetailTicket(id: state.activities.data[index].ticketId ?? 0));
               }
             : () {
                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                     margin: const EdgeInsets.all(50.0),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12.0)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
                     backgroundColor: kredAccent,
-                    content: Center(
-                        child: Text(
-                            translation(context).textSearchFailNameContact)),
+                    content: Center(child: Text(translation(context).textSearchFailNameContact)),
                     behavior: SnackBarBehavior.floating));
               },
         child: Container(
@@ -153,40 +159,35 @@ class _ScreenActivityState extends State<ScreenActivity> {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.only(left: 8.0),
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(top: 16.0),
-                          child: Text(
-                            DateCommon.convertTimeToDMY(
-                                dataIndex.createdAt ?? 0),
-                            style: const TextStyle(color: Colors.grey),
-                          ),
-                        ),
-                        Container(
-                          // width: MediaQuery.of(context).size.width * 0.85,
-                          padding: const EdgeInsets.symmetric(vertical: 5.0),
-                          child: Text(
-                            dataIndex.title.toString(),
-                            maxLines: 3,
-                            style: const TextStyle(fontWeight: FontWeight.w500),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        Text(
-                          dataIndex.content ?? "",
-                          style: const TextStyle(color: kThemeApp),
-                        ),
-                        dataIndex.ticketId != 0
-                            ? Text(translation(context).clickSeeDetails,
-                                style: const TextStyle(
-                                    color: Colors.blue, fontSize: 12.0))
-                            : const SizedBox()
-                        // Text(translation(context).emptyData,
-                        //         style: TextStyle(
-                        //             color: Colors.blue, fontSize: 12.0))
-                      ]),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 16.0),
+                      child: Text(
+                        DateCommon.convertTimeToDMY(dataIndex.createdAt ?? 0),
+                        style: const TextStyle(color: Colors.grey),
+                      ),
+                    ),
+                    Container(
+                      // width: MediaQuery.of(context).size.width * 0.85,
+                      padding: const EdgeInsets.symmetric(vertical: 5.0),
+                      child: Text(
+                        dataIndex.title.toString(),
+                        maxLines: 3,
+                        style: const TextStyle(fontWeight: FontWeight.w500),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    Text(
+                      dataIndex.content ?? "",
+                      style: const TextStyle(color: kThemeApp),
+                    ),
+                    dataIndex.ticketId != 0
+                        ? Text(translation(context).clickSeeDetails, style: const TextStyle(color: Colors.blue, fontSize: 12.0))
+                        : const SizedBox()
+                    // Text(translation(context).emptyData,
+                    //         style: TextStyle(
+                    //             color: Colors.blue, fontSize: 12.0))
+                  ]),
                 ),
               )
             ])));

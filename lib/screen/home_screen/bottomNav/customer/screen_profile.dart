@@ -132,7 +132,9 @@ class _ScreenProfileState extends State<ScreenProfile> {
     // authPermission.IsHidePhone('config_hide');
     return BlocConsumer<ContactsCubit, ContactsState>(listener: (context, state) {
       if (state.status == StateContact.handleStatusCode) {
-        FunctionCommon().dialogHandleByStatusCode(state.message, state.message, () {});
+        FunctionCommon().dialogHandleByStatusCode(state.message, state.message, () {
+          Navigator.pop(context);
+        });
       }
       if (state.status == StateContact.actionSuccess) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -227,7 +229,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                   centerTitle: true,
                 )
               : null,
-          body: SingleChildScrollView(child: _buildBody(context, state)));
+          body: _buildBody(context, state));
     });
   }
 
@@ -308,233 +310,243 @@ class _ScreenProfileState extends State<ScreenProfile> {
             ))
         .toList();
 
-    return Stack(
+    return Column(
       children: [
-        Container(
-          padding: const EdgeInsets.all(10.0),
-          child: Column(children: [
-            Container(
-                padding: const EdgeInsets.only(top: 20.0, bottom: 20.0),
-                child: !(widget.image.contains('https'))
-                    ? const CircleAvatar(radius: 40.0, backgroundImage: AssetImage("assets/images/userunknow.png"))
-                    : CircleAvatar(radius: 40.0, backgroundImage: CachedNetworkImageProvider(widget.image))),
-            Text(state.contact.fullname,
-                // state.contact.fullname.replaceAll(state.contact.fullname, '*' * state.contact.fullname.length),
-                style: TextStyle(fontSize: textLarge, fontWeight: FontWeight.w500),
-                textAlign: TextAlign.center),
-            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [...itemEmailCenter]),
-            const SizedBox(height: 5),
-            InkWell(
-              onTap: () {
-                if (state.contact.email.isEmpty && state.contact.phone.isEmpty || state.contact.phone.isEmpty) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      behavior: SnackBarBehavior.floating,
-                      backgroundColor: Colors.redAccent,
-                      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20.0))),
-                      content: Text(translation(context).emailPhoneEmpty)));
-                } else {
-                  ArgNewTicket data = ArgNewTicket(newContact: state.contact, newScreen: NewScreen.ticketprofile);
-                  Navigator.pushNamed(context, RoutePaths.screen_createTicket, arguments: data);
-                }
-              },
-              child: (state.isEdit == false)
-                  ? Container(
-                      decoration: BoxDecoration(color: kDarkTurquoiseColor, borderRadius: BorderRadius.circular(5)),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: Image.asset(
-                          'assets/images/ticketplus.png',
-                          height: 30,
-                        ),
-                      ),
-                    )
-                  : const SizedBox(),
-            ),
-            const SizedBox(height: 15),
-            // _buildItem(
-            //     AppString.textName + ":",
-            //     Text(
-            //       state.contact.fullname.toString(),
-            //       style: TextStyle(fontWeight: FontWeight.w500),
-            //     )),
-            Container(
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: () async {
+              cubit.fetchDetailContacts(id: widget.id, idKey: widget.idKey, type: widget.tContact);
+            },
+            child: Container(
               padding: const EdgeInsets.all(10.0),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Expanded(
-                  flex: 3,
-                  // width: 150,
-                  // flex: 2,
-                  child: Text("${translation(context).codeContact} :", style: const TextStyle(fontWeight: FontWeight.bold)),
-                ),
-                Expanded(
-                    flex: 7,
-                    child: Container(
-                        padding: const EdgeInsets.only(left: 20.0),
-                        alignment: Alignment.centerLeft,
-                        child: Text(state.contact.contactId)))
-              ]),
-            ),
-            _buildItemCompanyEmail(
-                '${translation(context).company}:',
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [...dataCompany]),
-                dataCompany.isEmpty ? createNewCompany(context) : const SizedBox(),
-                state),
+              child: SingleChildScrollView(
+                child: Column(children: [
+                  Container(
+                      padding: const EdgeInsets.only(top: 20.0, bottom: 20.0),
+                      child: !(widget.image.contains('https'))
+                          ? const CircleAvatar(radius: 40.0, backgroundImage: AssetImage("assets/images/userunknow.png"))
+                          : CircleAvatar(radius: 40.0, backgroundImage: CachedNetworkImageProvider(widget.image))),
+                  Text(state.contact.fullname,
+                      // state.contact.fullname.replaceAll(state.contact.fullname, '*' * state.contact.fullname.length),
+                      style: TextStyle(fontSize: textLarge, fontWeight: FontWeight.w500),
+                      textAlign: TextAlign.center),
+                  Column(crossAxisAlignment: CrossAxisAlignment.start, children: [...itemEmailCenter]),
+                  const SizedBox(height: 5),
+                  InkWell(
+                    onTap: () {
+                      if (state.contact.email.isEmpty && state.contact.phone.isEmpty || state.contact.phone.isEmpty) {
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                            behavior: SnackBarBehavior.floating,
+                            backgroundColor: Colors.redAccent,
+                            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20.0))),
+                            content: Text(translation(context).emailPhoneEmpty)));
+                      } else {
+                        ArgNewTicket data = ArgNewTicket(newContact: state.contact, newScreen: NewScreen.ticketprofile);
+                        Navigator.pushNamed(context, RoutePaths.screen_createTicket, arguments: data);
+                      }
+                    },
+                    child: (state.isEdit == false)
+                        ? Container(
+                            decoration: BoxDecoration(color: kDarkTurquoiseColor, borderRadius: BorderRadius.circular(5)),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              child: Image.asset(
+                                'assets/images/ticketplus.png',
+                                height: 30,
+                              ),
+                            ),
+                          )
+                        : const SizedBox(),
+                  ),
+                  const SizedBox(height: 15),
+                  // _buildItem(
+                  //     AppString.textName + ":",
+                  //     Text(
+                  //       state.contact.fullname.toString(),
+                  //       style: TextStyle(fontWeight: FontWeight.w500),
+                  //     )),
+                  Container(
+                    padding: const EdgeInsets.all(10.0),
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Expanded(
+                        flex: 3,
+                        // width: 150,
+                        // flex: 2,
+                        child: Text("${translation(context).codeContact} :", style: const TextStyle(fontWeight: FontWeight.bold)),
+                      ),
+                      Expanded(
+                          flex: 7,
+                          child: Container(
+                              padding: const EdgeInsets.only(left: 20.0),
+                              alignment: Alignment.centerLeft,
+                              child: Text(state.contact.contactId)))
+                    ]),
+                  ),
+                  _buildItemCompanyEmail(
+                      '${translation(context).company}:',
+                      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [...dataCompany]),
+                      dataCompany.isEmpty ? createNewCompany(context) : const SizedBox(),
+                      state),
 
-            // : _buildItem(
-            //     '${AppString.textCompany}:',
-            //     const Text(AppString.textUnknow),
-            //     dialogEdit(context,
-            //         title: AppString.textCompany,
-            //         controller: companyController,
-            //         submit: () {}),
-            // state),
+                  // : _buildItem(
+                  //     '${AppString.textCompany}:',
+                  //     const Text(AppString.textUnknow),
+                  //     dialogEdit(context,
+                  //         title: AppString.textCompany,
+                  //         controller: companyController,
+                  //         submit: () {}),
+                  // state),
 
-            buildItemPhone(
-              '${translation(context).phone}:',
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [...itemPhone],
+                  buildItemPhone(
+                    '${translation(context).phone}:',
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [...itemPhone],
+                    ),
+                    dialogEditItems(context, title: translation(context).phone, content: phoneController.text = '', submit: () {
+                      cubit.createNewPhone(id: widget.id);
+                    }, icon: iconAdd()),
+                    state,
+                  ),
+                  _buildItemCompanyEmail(
+                      '${AppString.textEmail}:',
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [...itemEmail],
+                      ),
+                      itemEmail.isEmpty
+                          ? dialogEditItems(context, title: AppString.textEmail, content: emailController.text, submit: () {
+                              cubit.createNewEmail(
+                                id: state.contact.id,
+                              );
+                            }, icon: iconAdd())
+                          : const SizedBox(),
+                      state),
+
+                  _buildItem(
+                      '${AppString.textFacebook}:',
+                      SelectableText(state.contact.facebookName),
+                      dialogEdit(context, title: AppString.textFacebook, controller: facebookController, submit: () {
+                        cubit.updatePositionAddress(facebook: facebookController.text);
+                      },
+                          icon: facebookController.text.isEmpty
+                              ? iconAdd()
+                              : handleEditDelete(state, event: () async {
+                                  await cubit.removeAddPosGroupRela(id: state.contact.id, facebook: 1);
+                                })),
+                      state),
+                  _buildItem(
+                      '${AppString.textZalo}:',
+                      SelectableText(state.contact.zaloName),
+                      dialogEdit(context, title: AppString.textZalo, controller: zaloController, submit: () {
+                        cubit.updatePositionAddress(zalo: zaloController.text);
+                      },
+                          icon: zaloController.text.isEmpty
+                              ? iconAdd()
+                              : handleEditDelete(state, event: () async {
+                                  await cubit.removeAddPosGroupRela(id: state.contact.id, zalo: 1);
+                                })),
+                      state),
+                  _buildItem(
+                      "${translation(context).position}:",
+                      SelectableText(state.contact.position),
+                      dialogEdit(context, title: translation(context).position, controller: positionController, submit: () {
+                        cubit.updatePositionAddress(position: positionController.text, idKey: widget.idKey);
+                      },
+                          icon: positionController.text.isEmpty
+                              ? iconAdd()
+                              : handleEditDelete(state, event: () async {
+                                  await cubit.removeAddPosGroupRela(id: state.contact.id, deletePos: 1);
+                                })),
+                      state),
+                  _buildItem(
+                      "${translation(context).address}:",
+                      SelectableText(state.contact.address),
+                      dialogEdit(context, title: translation(context).address, controller: addressController, submit: () {
+                        cubit.updatePositionAddress(address: addressController.text);
+                      },
+                          icon: (state.contact.address == "")
+                              ? iconAdd()
+                              : handleEditDelete(state, event: () async {
+                                  await cubit.removeAddPosGroupRela(id: state.contact.id, deleteAdd: 1);
+                                })),
+                      state),
+                  (state.contact.relationTitle != "")
+                      ? _buildItem(
+                          '${translation(context).relationship}:',
+                          Wrap(children: [
+                            itemTags('${state.contact.relationTitle} ', state.contact.relationColor.HexToColor(), state,
+                                "Relationship")
+                          ]),
+                          dialogRelation(context, state, title: translation(context).relationship, submit: () async {
+                            print('have data relation');
+                            // await cubit.addRelationship(
+                            //     state.idRelationship, state.contact.id);
+                          }),
+                          state)
+                      : _buildItem(
+                          '${translation(context).relationship}:',
+                          const Text(''),
+                          dialogRelation(context, state, title: translation(context).relationship, submit: () async {
+                            print('no data relation');
+                            // await cubit.addRelationship(
+                            //     state.idRelationship, state.contact.id);
+                          }),
+                          state),
+                  (state.contact.groupTitle != "")
+                      ? _buildItem(
+                          '${translation(context).group} :',
+                          Wrap(children: [
+                            _buildItemGroup('${state.contact.groupTitle} ', state.contact.groupColor.HexToColor(), state)
+                          ]),
+                          dialogChip(
+                            context,
+                            state,
+                            isTag: false,
+                            title: translation(context).group,
+                          ),
+                          state)
+                      : _buildItem(
+                          '${translation(context).group} :',
+                          const Text(''),
+                          dialogChip(
+                            context,
+                            state,
+                            isTag: false,
+                            title: translation(context).group,
+                          ),
+                          state),
+                  _buildItem(
+                      '${AppString.textTag}:',
+                      Wrap(
+                        children: [...itemTag],
+                      ),
+                      dialogChip(
+                        context,
+                        state,
+                        isTag: true,
+                        title: AppString.textTag,
+                      ),
+                      state),
+                  _buildItem(
+                      '${translation(context).owner}:',
+                      Wrap(
+                        children: [...itemOwner],
+                      ),
+                      dialogOwners(
+                        context,
+                        state,
+                        title: translation(context).owner,
+                      ),
+                      state),
+                  _buildItem("${translation(context).createdtime}:",
+                      SelectableText(DateCommon.convertTimeStampToHumanDate(state.contact.dateCreate)), const SizedBox(), state),
+                  _buildItem(
+                      "${translation(context).createdby}:", SelectableText(state.contact.createByUpdate), const SizedBox(), state)
+                ]),
               ),
-              dialogEditItems(context, title: translation(context).phone, content: phoneController.text = '', submit: () {
-                cubit.createNewPhone(id: widget.id);
-              }, icon: iconAdd()),
-              state,
             ),
-            _buildItemCompanyEmail(
-                '${AppString.textEmail}:',
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [...itemEmail],
-                ),
-                itemEmail.isEmpty
-                    ? dialogEditItems(context, title: AppString.textEmail, content: emailController.text, submit: () {
-                        cubit.createNewEmail(
-                          id: state.contact.id,
-                        );
-                      }, icon: iconAdd())
-                    : const SizedBox(),
-                state),
-
-            _buildItem(
-                '${AppString.textFacebook}:',
-                SelectableText(state.contact.facebookName),
-                dialogEdit(context, title: AppString.textFacebook, controller: facebookController, submit: () {
-                  cubit.updatePositionAddress(facebook: facebookController.text);
-                },
-                    icon: facebookController.text.isEmpty
-                        ? iconAdd()
-                        : handleEditDelete(state, event: () async {
-                            await cubit.removeAddPosGroupRela(id: state.contact.id, facebook: 1);
-                          })),
-                state),
-            _buildItem(
-                '${AppString.textZalo}:',
-                SelectableText(state.contact.zaloName),
-                dialogEdit(context, title: AppString.textZalo, controller: zaloController, submit: () {
-                  cubit.updatePositionAddress(zalo: zaloController.text);
-                },
-                    icon: zaloController.text.isEmpty
-                        ? iconAdd()
-                        : handleEditDelete(state, event: () async {
-                            await cubit.removeAddPosGroupRela(id: state.contact.id, zalo: 1);
-                          })),
-                state),
-            _buildItem(
-                "${translation(context).position}:",
-                SelectableText(state.contact.position),
-                dialogEdit(context, title: translation(context).position, controller: positionController, submit: () {
-                  cubit.updatePositionAddress(position: positionController.text, idKey: widget.idKey);
-                },
-                    icon: positionController.text.isEmpty
-                        ? iconAdd()
-                        : handleEditDelete(state, event: () async {
-                            await cubit.removeAddPosGroupRela(id: state.contact.id, deletePos: 1);
-                          })),
-                state),
-            _buildItem(
-                "${translation(context).address}:",
-                SelectableText(state.contact.address),
-                dialogEdit(context, title: translation(context).address, controller: addressController, submit: () {
-                  cubit.updatePositionAddress(address: addressController.text);
-                },
-                    icon: (state.contact.address == "")
-                        ? iconAdd()
-                        : handleEditDelete(state, event: () async {
-                            await cubit.removeAddPosGroupRela(id: state.contact.id, deleteAdd: 1);
-                          })),
-                state),
-            (state.contact.relationTitle != "")
-                ? _buildItem(
-                    '${translation(context).relationship}:',
-                    Wrap(children: [
-                      itemTags('${state.contact.relationTitle} ', state.contact.relationColor.HexToColor(), state, "Relationship")
-                    ]),
-                    dialogRelation(context, state, title: translation(context).relationship, submit: () async {
-                      print('have data relation');
-                      // await cubit.addRelationship(
-                      //     state.idRelationship, state.contact.id);
-                    }),
-                    state)
-                : _buildItem(
-                    '${translation(context).relationship}:',
-                    const Text(''),
-                    dialogRelation(context, state, title: translation(context).relationship, submit: () async {
-                      print('no data relation');
-                      // await cubit.addRelationship(
-                      //     state.idRelationship, state.contact.id);
-                    }),
-                    state),
-            (state.contact.groupTitle != "")
-                ? _buildItem(
-                    '${translation(context).group} :',
-                    Wrap(children: [
-                      _buildItemGroup('${state.contact.groupTitle} ', state.contact.groupColor.HexToColor(), state)
-                    ]),
-                    dialogChip(
-                      context,
-                      state,
-                      isTag: false,
-                      title: translation(context).group,
-                    ),
-                    state)
-                : _buildItem(
-                    '${translation(context).group} :',
-                    const Text(''),
-                    dialogChip(
-                      context,
-                      state,
-                      isTag: false,
-                      title: translation(context).group,
-                    ),
-                    state),
-            _buildItem(
-                '${AppString.textTag}:',
-                Wrap(
-                  children: [...itemTag],
-                ),
-                dialogChip(
-                  context,
-                  state,
-                  isTag: true,
-                  title: AppString.textTag,
-                ),
-                state),
-            _buildItem(
-                '${translation(context).owner}:',
-                Wrap(
-                  children: [...itemOwner],
-                ),
-                dialogOwners(
-                  context,
-                  state,
-                  title: translation(context).owner,
-                ),
-                state),
-            _buildItem("${translation(context).createdtime}:",
-                SelectableText(DateCommon.convertTimeStampToHumanDate(state.contact.dateCreate)), const SizedBox(), state),
-            _buildItem(
-                "${translation(context).createdby}:", SelectableText(state.contact.createByUpdate), const SizedBox(), state)
-          ]),
+          ),
         ),
       ],
     );

@@ -19,7 +19,7 @@ class ScreenInbox extends StatefulWidget {
   State<ScreenInbox> createState() => _ScreenInboxState();
 }
 
-class _ScreenInboxState extends State<ScreenInbox> {
+class _ScreenInboxState extends State<ScreenInbox> with TickerProviderStateMixin {
   late ChatCubit _cubit;
   @override
   Widget build(BuildContext context) {
@@ -45,43 +45,50 @@ class _ScreenInboxState extends State<ScreenInbox> {
   Widget buildSuccess(ChatState state, {int? index = -1}) {
     return RefreshIndicator(
       onRefresh: () async {
-        _cubit.fetchChats(index: 0, first: true);
+        _cubit.fetchChats(index: 0, first: true, isBackChat: true);
       },
-      child: ListView.builder(
-        padding: const EdgeInsets.only(top: 16.0),
-        shrinkWrap: true,
-        controller: widget.scrollController,
-        itemBuilder: (context, index) {
-          if (index == state.chats.length) {
-            return Container(
-              color: Colors.white,
-              child: Align(
-                  alignment: Alignment.center,
-                  child: (state.canLoadmore == true)
-                      ? Container(
-                          margin: const EdgeInsets.symmetric(vertical: 15.0),
-                          child: const CircularProgressIndicator(
-                            color: kThemeApp,
-                          ),
-                        )
-                      : Text(
-                          translation(context).noChatLoad,
-                          style: const TextStyle(fontSize: 14.0, color: Colors.black54),
-                        )),
-            );
-          }
-          return Padding(
-            padding: const EdgeInsets.only(top: 0.0),
-            child: ChatCard(
-                avatar: state.chats[index].avatar,
-                chats: state.chats[index],
-                press: () {
-                  onTap(context, state, index);
-                  // onTap(state.chats[index]);
-                }),
-          );
-        },
-        itemCount: state.chats.length + 1,
+      child: Column(
+        children: [
+          Expanded(
+            child: ListView.builder(
+              physics: AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.only(top: 16.0),
+              shrinkWrap: true,
+              controller: widget.scrollController,
+              itemBuilder: (context, index) {
+                if (index == state.chats.length) {
+                  return Container(
+                    color: Colors.white,
+                    child: Align(
+                        alignment: Alignment.center,
+                        child: (state.canLoadmore == true)
+                            ? Container(
+                                margin: const EdgeInsets.symmetric(vertical: 15.0),
+                                child: const CircularProgressIndicator(
+                                  color: kThemeApp,
+                                ),
+                              )
+                            : Text(
+                                translation(context).noChatLoad,
+                                style: const TextStyle(fontSize: 14.0, color: Colors.black54),
+                              )),
+                  );
+                }
+                return Padding(
+                  padding: const EdgeInsets.only(top: 0.0),
+                  child: ChatCard(
+                      avatar: state.chats[index].avatar,
+                      chats: state.chats[index],
+                      press: () {
+                        onTap(context, state, index);
+                        // onTap(state.chats[index]);
+                      }),
+                );
+              },
+              itemCount: state.chats.length + 1,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -111,8 +118,8 @@ class _ScreenInboxState extends State<ScreenInbox> {
                 chats: state.chats[index],
                 idKey: state.chats[index].id_key.toString()))
         .then((value) {
-      _cubit.fetchChats(index: 0, first: false, isBackChat: true);
+      _cubit.fetchChats(index: 0, first: true, isBackChat: true);
+      print('idkeys ${state.chats[index].id_key}');
     });
-    print('idkeys ${state.chats[index].id_key}');
   }
 }

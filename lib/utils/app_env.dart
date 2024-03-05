@@ -24,7 +24,7 @@ class AppEnvironment {
     } else if (kReleaseMode) {
       return url_dev;
     }
-    return 'PreferenceUtils.domain';
+    return '';
   }
 
   String getSocketURL() {

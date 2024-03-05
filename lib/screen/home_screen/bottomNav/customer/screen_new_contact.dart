@@ -134,7 +134,11 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
       if (state.status == StateNewContact.submited) {
         Navigator.popUntil(context, (route) => route.isFirst);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(translation(context).success), behavior: SnackBarBehavior.floating, backgroundColor: Colors.green));
+            padding: EdgeInsets.all(12.0),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
+            content: Text(translation(context).success),
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: kThemeApp));
       }
       if (state.status == StateNewContact.loading) {
         showDialog(

@@ -12,7 +12,7 @@ import '../utils/app_string.dart';
 class ChatRepository {
   final apiDioHttpProvider = locator<DioHttpProvider>();
 
-  Future<dynamic> fetchChat({int page = 1, String? value = "", int index = 0}) async {
+  Future<dynamic> fetchChat({int page = 1, String? value = "", int index = 0, int? isLoadmore}) async {
     try {
       Map<String, dynamic>? paramss = {};
 
@@ -23,26 +23,50 @@ class ChatRepository {
           "page": page,
           "limit": 10,
           "search": "name<like>$value",
-          "GetAll": 1
-          // "order_by": "datecreate:desc,id:asc",
+          "message_handle": 1,
+          "GetAll": value != "" ? 1 : null,
+          "date": isLoadmore,
+          "order_by": "datecreate:desc,id:asc",
           // "message_handle": 1,
         };
         paramss = params;
       } else if (index == 1) {
         //:{{url}}api/v3/comment?page=1&limit=10&search=name<like>facebook&order by =id:desc
-        var params = {"page": page, "limit": 10, "order_by": "id:desc", "search": "name<like>$value"};
+        var params = {
+          "page": page,
+          "limit": 10,
+          "GetAll": value != "" ? 1 : null,
+          "order_by": "id:desc",
+          "search": "name<like>$value",
+          "date": isLoadmore
+        };
         paramss = params;
       } else if (index == 2) {
         //}api/v3/chat?page=1&limit=10&search=channel<=>chat,name<like>Tran
-        var params = {"page": page, "limit": 10, "search": "channel<=>chat,name<like>$value", "message_handle": 1};
+        var params = {
+          "page": page,
+          "limit": 10,
+          "GetAll": value != "" ? 1 : null,
+          "search": "channel<=>chat,name<like>$value",
+          "message_handle": 1,
+          "date": isLoadmore
+        };
         paramss = params;
       } else if (index == 3) {
         //api/v3/chat?page=1&limit=&search=name<like>Nguyễn Hằng
-        var params = {"page": page, "limit": 10, "search": "flag<=>1,name<like>$value"};
+        var params = {
+          "page": page,
+          "limit": 10,
+          "message_handle": 0,
+          "search": "name<like>$value",
+          "GetAll": value != "" ? 1 : null, "date": isLoadmore
+          //"order_by": "id:asc",//fail
+        };
         paramss = params;
       }
       final response =
           await apiDioHttpProvider.dioGetRequest(isUrl == true ? ConstantBase.getAllChat : 'v3/comment', params: paramss);
+
       log('data fetchChat $response');
       return response;
     } catch (e) {
@@ -69,7 +93,7 @@ class ChatRepository {
         // "limit": '30',
       };
       //{{url}}api/v3/chat/chatdetail-key/3905531048227821508_2724886159161384491?limit=15&order_by=id:desc&page=1
-      print(params);
+      print('fetchingMessage params $params');
       var response = await apiDioHttpProvider.dioGetRequest('${ConstantBase.getMessageDetail}$id', params: params);
       return response;
     } on AppException catch (e) {

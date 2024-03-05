@@ -162,17 +162,20 @@ class TicketRepository {
       var res = Contacts.fromJson(rs['data']);
       print('search requester after create new $rs');
       return res;
-    } on TimeOutException {
-      return Future.error(AppString.textInternetFail);
-    } on BadRequestException {
-      return Future.error('Data already exists!');
-    } on ManyRequestException {
-      return Future.error('Many requester to server');
-    } on PageNotFoundException {
-      return Future.error(AppString.textSearchFailNameContact);
-    } on SyntaxRequestException {
-      return Future.error('Character length error! Characters must be more than 6');
+    } on AppException catch (e) {
+      return Future.error(e);
     }
+    // on TimeOutException {
+    //   return Future.error(AppString.textInternetFail);
+    // } on BadRequestException {
+    //   return Future.error('Data already exists!');
+    // } on ManyRequestException {
+    //   return Future.error('Many requester to server');
+    // } on PageNotFoundException {
+    //   return Future.error(AppString.textSearchFailNameContact);
+    // } on SyntaxRequestException {
+    //   return Future.error('Character length error! Characters must be more than 6');
+    // }
   }
 
   Future createTicketTakeMeRepo(
@@ -225,9 +228,8 @@ class TicketRepository {
       var result = Contacts.fromJson(data['data']);
       return result;
     } on AppException catch (e) {
-      Future.error(e.toString());
+      return Future.error(e);
     }
-    return const Contacts.empty();
   }
 
   //ticket-details
@@ -242,8 +244,8 @@ class TicketRepository {
   Future createRequesterRepo(DataContacts contact) async {
     try {
       return await api.createRequesterAPI(contact);
-    } on BadRequestException {
-      return Future.error(AppString.dataExists);
+    } on AppException catch (e) {
+      return Future.error(e);
     }
   }
 

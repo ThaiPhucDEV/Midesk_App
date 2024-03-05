@@ -13,6 +13,8 @@ enum StateStatus {
   loadingDepartment,
   loadingData,
   searchFailed,
+  appException,
+  loadDataFail
 }
 
 class TicketNewState {

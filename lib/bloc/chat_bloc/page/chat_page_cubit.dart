@@ -41,6 +41,30 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
           msg.insertAll(0, newMessages);
           emit(state.copyWith(newListen: msg, status: Status.success, isSended: false));
           ChatPageCubit.imagesSending = [];
+          switch (newMessages.first.reply) {
+            case 1:
+              {
+                print('data reply1 ${newMessages.first.reply}');
+                emit(state.copyWith(status: Status.success, sendByMe: 1, isSended: false, mess: '0'));
+                break;
+              }
+            case 0:
+              {
+                print('data reply2  ${newMessages.first.reply}');
+                emit(state.copyWith(status: Status.success, sendByMe: 0, isSended: false, mess: '1'));
+                break;
+              }
+          }
+
+          // if (newMessages.last.reply == 1) {
+          //   print('data reply1 ${newMessages.last.reply}');
+          //   emit(state.copyWith(status: Status.success, sendByMe: 1, isSended: false, mess: ''));
+          //
+          // } else {
+          //   print('data reply2  ${newMessages.last.reply}');
+          //   emit(state.copyWith(status: Status.success, sendByMe: 0, isSended: false, mess: '1'));
+          // }
+
           // emit(state.copyWith(isSended: false));
         }
         // if (reply == 0) {
@@ -151,7 +175,6 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   Future initData(String id, bool isDelete, {List<ChatMessage>? dataChat = const [], int countNewChat = -1}) async {
     var dd = PreferenceUtils.getString('newChat') ?? "";
     //change seen
-
     if (dd.isNotEmpty) {
       List<ChatMessage> data = ChatMessage.decode(dd);
       await fetchData(id: id, isReload: isDelete, dataChat: data);
@@ -190,7 +213,6 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   Future fetchData({required String id, bool refresh = false, bool isReload = false, required List<ChatMessage> dataChat}) async {
     await IsarService().getDetailChat(id, dataChat).then((values) async {
       print('LENGTH VALUES ${values.length}');
-
       if (isReload == true) {
         try {
           await _chatPageRepository.fetchingMessage(1, id).then((value) {
@@ -222,6 +244,12 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         lengthOffset = values.length;
         // print('%length isNotEmpty $lengthOffset');
         var results = values.map((e) => ChatDataChild(data: [e])).toList();
+        if (results.first.data.first.reply == 1) {
+          //user =0 , me = 1
+          emit(state.copyWith(status: Status.success, sendByMe: 1, isSended: false));
+        } else {
+          emit(state.copyWith(status: Status.success, sendByMe: 0, isSended: false));
+        }
         emit(state.copyWith(status: Status.success, chatData: results));
         await IsarService().getDataById(id).then((value) {
           emit(state.copyWith(data: value, status: Status.success, chatContact: value.chatContact));
@@ -233,14 +261,19 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         });
         emit(state.copyWith(canLoadmore: false));
         bool input = await checkTimeChat(id);
+
+        ///Call Api to update Unread to Read
+        var now = DateTime.now();
+        int microsecondsSinceEpoch = now.microsecondsSinceEpoch;
+        int nanosecondsSinceEpoch = microsecondsSinceEpoch * 1000;
+        String output = nanosecondsSinceEpoch.toString().substring(0, 10);
+        int date = int.parse(output);
+        await _chatPageRepository.fetchingMessage2(id, date);
+
+        ///
         if (input == false) {
           lengthOffset = values.length;
           emit(state.copyWith(loadChatCheckTime: true));
-          var now = DateTime.now();
-          int microsecondsSinceEpoch = now.microsecondsSinceEpoch;
-          int nanosecondsSinceEpoch = microsecondsSinceEpoch * 1000;
-          String output = nanosecondsSinceEpoch.toString().substring(0, 10);
-          int date = int.parse(output);
 
           try {
             await _chatPageRepository.fetchingMessage2(id, date).then((value) {
@@ -278,9 +311,14 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         try {
           await _chatPageRepository.fetchingMessage(1, id).then((value) {
             var newData = ResponseMessage.fromJson(value);
-
             if (newData.data.to < 10 || newData.data.total <= 10) {
               emit(state.copyWith(canLoadmore: false));
+            }
+            if (newData.data.chatData.data.first.data.first.reply == 1) {
+              //user =0 , me = 1
+              emit(state.copyWith(sendByMe: 1, isSended: false));
+            } else {
+              emit(state.copyWith(sendByMe: 0, isSended: false));
             }
             IsarService().saveData(newData.data);
             log('ID_CHAT ${newData.data}');
@@ -360,16 +398,18 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       _chatPageRepository.fetchingMessage2(id, dataInput).then((value) {
         var newData = ResponseMessage.fromJson(value);
         var oldData = state.chatData;
-        oldData.addAll(newData.data.chatData.data);
+        List<ChatDataChild> oldData2 = [...oldData, ...newData.data.chatData.data];
+        //oldData.addAll(newData.data.chatData.data);
         int to = newData.data.to;
         int total = newData.data.total;
 
-        emit(state.copyWith(status: Status.success, chatData: oldData));
         if (to == total) {
-          emit(state.copyWith(canLoadmore: false));
+          emit(state.copyWith(status: Status.success, canLoadmore: false));
         } else {
-          emit(state.copyWith(canLoadmore: true));
+          emit(state.copyWith(status: Status.success, canLoadmore: true));
         }
+        emit(state.copyWith(status: Status.success, chatData: oldData2));
+        // emit(state.copyWith(status: Status.loadmore, mess: ''));
       }).onError((String error, stackTrace) {
         print(stackTrace);
         emit(state.copyWith(status: Status.failure, mess: error));

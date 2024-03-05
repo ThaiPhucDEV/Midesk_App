@@ -306,17 +306,20 @@ class ContactsRepo {
     try {
       var data = await api.updatePositionAdress(email, position, facebook, zalo, id);
       print("update fb $data ");
-    } on TimeOutException {
-      return Future.error(AppString.textInternetFail);
-    } on BadRequestException catch (e) {
-      return Future.error('Data already exists!');
-    } on ManyRequestException {
-      return Future.error('Many requester to server');
-    } on PageNotFoundException {
-      return Future.error(AppString.textSearchFailNameContact);
-    } on SyntaxRequestException {
-      return Future.error('Character length error! Characters must be more than 6');
+    } on AppException catch (e) {
+      return Future.error(e);
     }
+    // on TimeOutException {
+    //   return Future.error(AppString.textInternetFail);
+    // } on BadRequestException catch (e) {
+    //   return Future.error('Data already exists!');
+    // } on ManyRequestException {
+    //   return Future.error('Many requester to server');
+    // } on PageNotFoundException {
+    //   return Future.error(AppString.textSearchFailNameContact);
+    // } on SyntaxRequestException {
+    //   return Future.error('Character length error! Characters must be more than 6');
+    // }
   }
 
   Future removeAddPosGroupRelaRepo(

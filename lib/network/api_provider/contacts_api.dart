@@ -17,6 +17,7 @@ class ContactAPI {
       var res = await _apiDioHttpProvider.dioGetRequest(ConstantBase.getContacts, params: body);
       return res;
     } on AppException catch (e) {
+      print("fetch contact $e");
       return Future.error(e);
     }
   }

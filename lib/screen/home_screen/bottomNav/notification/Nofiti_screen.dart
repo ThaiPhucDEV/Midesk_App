@@ -85,6 +85,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
       body: BlocConsumer<NotificationCubit, NotificationState>(listener: (context, state) {
         if (state.state == StateNotifiCation.successMarkAsRead) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              padding: EdgeInsets.all(6.0),
               backgroundColor: kThemeApp.withOpacity(0.9),
               behavior: SnackBarBehavior.floating,
               shape: RoundedRectangleBorder(
@@ -93,13 +94,36 @@ class _NotifiScreenState extends State<NotifiScreen> {
               content: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SizedBox(height: 30.0, width: 30.0, child: Lottie.asset('assets/lottie/checked.json', animate: true, height: 35.0, width: 35.0)),
-                  const SizedBox(
-                    width: 5.0,
-                  ),
+                  SizedBox(
+                      height: 30.0,
+                      width: 30.0,
+                      child: Lottie.asset('assets/lottie/checked.json', animate: true, height: 35.0, width: 35.0)),
+                  const SizedBox(width: 5.0),
                   Text(translation(context).markSuccess, textAlign: TextAlign.center),
                 ],
               )));
+        }
+        if (state.state == StateNotifiCation.handleByStatusCode) {
+          showDialog(
+            context: context,
+            builder: (context) {
+              return Container(
+                color: Colors.black26.withOpacity(0.2),
+                child: CupertinoAlertDialog(
+                  title: Text(FunctionCommon.getAlert(state.message)),
+                  actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text("OK"))],
+                  content: Center(
+                      child: Text(
+                    TranslateError.changeLanguageError(state.message),
+                    style: TextStyleCustom.dynamicLightTextStyle(
+                        // fontStyle: FontStyle.italic,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w300),
+                  )),
+                ),
+              );
+            },
+          );
         }
       }, builder: (context, state) {
         // if (state.state == StateNotifiCation.failure) {
@@ -116,48 +140,32 @@ class _NotifiScreenState extends State<NotifiScreen> {
           return LoadingShimmer.loadingShimmer(type: TypeLoading.notification);
         }
         // if (state.state == StateNotifiCation.success) {
-        return Stack(
-          children: [
-            Column(
-              children: [
-                Container(
-                    height: 40,
-                    decoration: const BoxDecoration(color: kF3F3F3),
-                    child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                      TextButton(
-                          onPressed: () async {
-                            await cubit.maskReadAllCubit(id: id);
-                          },
-                          child: Text(
-                            translation(context).markAllRead,
-                            style: TextStyleCustom.dynamicBoldTextStyle(textColor: k03A9F4, fontSize: 14.0),
-                          )),
-                      const SizedBox(width: 20.0)
-                    ])),
-                Expanded(flex: 10, child: _buildItem(context, id))
-              ],
-            ),
-            if (state.state == StateNotifiCation.handleByStatusCode)
-              Visibility(
-                visible: state.isVisibi,
-                child: Container(
-                  color: Colors.black26.withOpacity(0.2),
-                  child: CupertinoAlertDialog(
-                    title: Text(FunctionCommon.getAlert(state.message)),
-                    actions: [TextButton(onPressed: () => cubit.dismissDialog(), child: Text("OK"))],
-                    content: Center(
-                        child: Text(
-                      TranslateError.changeLanguageError(state.message),
-                      style: TextStyleCustom.dynamicLightTextStyle(
-                          // fontStyle: FontStyle.italic,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w300),
-                    )),
-                  ),
-                ),
-              )
-          ],
-        );
+        if (state.state == StateNotifiCation.success || state.state == StateNotifiCation.handleByStatusCode) {
+          return Stack(
+            children: [
+              Column(
+                children: [
+                  Container(
+                      height: 40,
+                      decoration: const BoxDecoration(color: kF3F3F3),
+                      child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                        TextButton(
+                            onPressed: () async {
+                              await cubit.maskReadAllCubit(id: id);
+                            },
+                            child: Text(
+                              translation(context).markAllRead,
+                              style: TextStyleCustom.dynamicBoldTextStyle(textColor: k03A9F4, fontSize: 14.0),
+                            )),
+                        const SizedBox(width: 20.0)
+                      ])),
+                  Expanded(flex: 10, child: _buildItem(context, id))
+                ],
+              ),
+            ],
+          );
+        }
+        return Text(FunctionCommon.getAlert(state.message));
       }
           // return LoadingShimmer.loadingShimmer(type: TypeLoading.notification);
           // },
@@ -172,59 +180,78 @@ class _NotifiScreenState extends State<NotifiScreen> {
           onRefresh: () async {
             cubit.fetchNotifications(id: data, refresh: true);
           },
-          child: state.notifications.isNotEmpty
-              ? Container(
-                  color: kWhiteColor,
-                  child: ListView.builder(
-                      shrinkWrap: true,
-                      controller: widget.controllerScroll,
-                      padding: EdgeInsets.only(top: 5.0),
-                      itemBuilder: (context, index) {
-                        if (index == state.notifications.length) {
-                          if (state.canLoadmore) {
-                            return const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 8.0),
-                              child: Align(
-                                  alignment: Alignment.center,
-                                  child: CircularProgressIndicator(
-                                    color: kThemeApp,
-                                  )),
-                            );
-                          } else {
-                            return Container(
-                                padding: const EdgeInsets.all(10.0),
-                                alignment: Alignment.center,
-                                child: const Text(
-                                  'No more notification to load!',
-                                  style: TextStyle(fontSize: 14.0, color: Colors.black54),
-                                ));
-                          }
-                        }
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12.0),
-                          child: ItemNotifications(
-                              hasView: state.notifications[index]['hasView'],
-                              date: state.notifications[index]['created_at'],
-                              title: state.notifications[index]['title'],
-                              ticket_title: state.notifications[index]['title'],
-                              voidCallback: () async {
-                                var id = state.notifications[index];
-                                cubit.maskReadCubit(id: data, idNoti: id['id']);
+          child: Container(
+            color: kWhiteColor,
+            child: Column(
+              children: [
+                state.notifications.isNotEmpty
+                    ? Expanded(
+                        child: ListView.builder(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            shrinkWrap: true,
+                            controller: widget.controllerScroll,
+                            padding: const EdgeInsets.only(top: 5.0),
+                            itemBuilder: (context, index) {
+                              if (index == state.notifications.length) {
+                                if (state.canLoadmore) {
+                                  return const Padding(
+                                    padding: EdgeInsets.symmetric(vertical: 8.0),
+                                    child: Align(
+                                        alignment: Alignment.center,
+                                        child: CircularProgressIndicator(
+                                          color: kThemeApp,
+                                        )),
+                                  );
+                                } else {
+                                  return Container(
+                                      padding: const EdgeInsets.all(10.0),
+                                      alignment: Alignment.center,
+                                      child: const Text(
+                                        'No more notification to load!',
+                                        style: TextStyle(fontSize: 14.0, color: Colors.black54),
+                                      ));
+                                }
+                              }
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 12.0),
+                                child: ItemNotifications(
+                                    hasView: state.notifications[index]['hasView'],
+                                    date: state.notifications[index]['created_at'],
+                                    title: state.notifications[index]['title'],
+                                    ticket_title: state.notifications[index]['title'],
+                                    voidCallback: () async {
+                                      var id = state.notifications[index];
+                                      cubit.maskReadCubit(id: data, idNoti: id['id']);
 
-                                // ignore: use_build_context_synchronously
-                                Navigator.pushNamed(context, RoutePaths.screen_ticketDetail, arguments: ArgDetailTicket(id: id['ticket_id']))
-                                    .then((value) {
-                                  cubit.fetchNotifications(id: data);
-                                  print('id notifi $data');
-                                });
-                              },
-                              name: state.notifications[index]['id'].toString(),
-                              description: state.notifications[index]['content'] ?? "Unknown"),
-                        );
-                      },
-                      itemCount: state.notifications.length + 1),
-                )
-              : EmptyData(),
+                                      // ignore: use_build_context_synchronously
+                                      Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
+                                              arguments: ArgDetailTicket(id: id['ticket_id']))
+                                          .then((value) {
+                                        cubit.fetchNotifications(id: data);
+                                        print('id notifi $data');
+                                      });
+                                    },
+                                    name: state.notifications[index]['id'].toString(),
+                                    description: state.notifications[index]['content'] ?? "Unknown"),
+                              );
+                            },
+                            itemCount: state.notifications.length + 1),
+                      )
+                    : Expanded(
+                        child: ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        children: [
+                          SizedBox(
+                              height: MediaQuery.of(context).size.height - 260.0,
+                              child: Column(
+                                  mainAxisSize: MainAxisSize.max,
+                                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                  children: [const SizedBox(), EmptyData(), const SizedBox()]))
+                        ],
+                      ))
+              ],
+            ),
+          ),
         );
       },
     );

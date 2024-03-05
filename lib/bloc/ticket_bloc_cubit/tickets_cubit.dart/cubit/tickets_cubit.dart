@@ -43,6 +43,10 @@ class TicketsCubit extends Cubit<TicketsState> {
     });
   }
 
+  void resetState() {
+    emit(TicketsState());
+  }
+
   void resetPin() {
     var data = PreferenceUtils.setBool('showPin', false);
     print('showPinn $data');
@@ -124,32 +128,19 @@ class TicketsCubit extends Cubit<TicketsState> {
     socket.insertTicket(
       (data) async {
         int id = locator.get<UserLocator>().getId();
-        int idTicket = int.parse(data['assignee']);
+        // int idTicket = int.parse(data['assignee']);
         if (groupId == data["groupid"]) {
-          if (idTicket == id) {
-            fetchTickets(
-                refresh: false,
-                filter: TicketsFilter.yourUnresolved,
-                id: id,
-                time: time,
-                status: status,
-                assigneeId: assigneeId,
-                departmentId: departmentId,
-                priority: priority,
-                requesterId: requesterId);
-          } else {
-            fetchTickets(
-                refresh: false,
-                filter: TicketsFilter.unresolvedDepartment,
-                id: id,
-                time: time,
-                status: status,
-                assigneeId: assigneeId,
-                departmentId: departmentId,
-                priority: priority,
-                requesterId: requesterId);
-          }
-          emit(state.copyWith(status: StateStatus.notifiSocket));
+          fetchTickets(
+              refresh: false,
+              filter: TicketsCubit.valueFilterSelected,
+              id: id,
+              time: time,
+              status: status,
+              assigneeId: assigneeId,
+              departmentId: departmentId,
+              priority: priority,
+              requesterId: requesterId);
+          emit(state.copyWith(status: StateStatus.notifiSocket, message: 'new_ticket'));
           getTotalTicketcubit();
         }
       },
@@ -159,7 +150,7 @@ class TicketsCubit extends Cubit<TicketsState> {
       int idGroup = locator.get<UserLocator>().getGroupId();
       int idGroupUser = int.tryParse(p0['groupid']) ?? 0;
       if (idGroup == idGroupUser) {
-        emit(state.copyWith(status: StateStatus.notifiSocket));
+        emit(state.copyWith(status: StateStatus.notifiSocket, message: 'restore_ticket'));
         if (p0['ticketid'] is List) {
           List idTicket = p0['ticketid'] as List;
           for (String item in idTicket) {
@@ -191,7 +182,7 @@ class TicketsCubit extends Cubit<TicketsState> {
       (data) async {
         int idGroupUser = int.tryParse(data['groupid']) ?? 0;
         if (groupId == idGroupUser.toString()) {
-          emit(state.copyWith(status: StateStatus.notifiSocket));
+          emit(state.copyWith(status: StateStatus.notifiSocket, message: 'remove_ticket'));
           List idTicket = data['ticketid'] as List;
           for (String i in idTicket) {
             // IsarService().deleteTicketDetail(int.parse(i));
@@ -216,7 +207,7 @@ class TicketsCubit extends Cubit<TicketsState> {
         print('idGroup1 ${groupId}');
         print('idGroup11 ${newData.first.groupdId}');
         if (groupId == newData.first.groupdId.toString()) {
-          emit(state.copyWith(status: StateStatus.notifiSocket));
+          emit(state.copyWith(status: StateStatus.notifiSocket, message: 'new_update_ticket'));
           socketEvent = true;
           var idTicket = newData.first.ticketId;
           if (valueFilterSelected != TicketsFilter.yourUnresolved) {
@@ -356,7 +347,8 @@ class TicketsCubit extends Cubit<TicketsState> {
         startDate = "${startDateObj!.day}/${startDateObj.month}/${startDateObj.year}";
         endDate = "${endDateObj.day}/${endDateObj.month}/${endDateObj.year}";
       }
-      int dateCreate = state.tickets.last.datecreate;
+      var dataTickets = state.tickets.isNotEmpty ? state.tickets.last.datecreate : 0;
+      int dateCreate = dataTickets;
       // int inputDate = state.page;
       var data = await repository.fetchTicketsRepo(
           isLoadMore: isLoadMore,
@@ -369,7 +361,8 @@ class TicketsCubit extends Cubit<TicketsState> {
           requesterId: requesterId,
           status: status,
           idAssign: assignAgents,
-          filter: state.filter,
+          filter: filter ?? TicketsFilter.yourUnresolved,
+          // filter: state.filter,
           datecreate: dateCreate,
           date: (startDate != null) ? "$startDate<=>$endDate" : null);
       List<Tickets> dataNew =
@@ -1049,7 +1042,7 @@ class TicketsCubit extends Cubit<TicketsState> {
         //   (element) => element.ticketId == data1.ticketId,
         // );
         // data2.insert(0, data1);
-        emit(state.copyWith(tickets: data2, status: StateStatus.success, filter: state.filter));
+        emit(state.copyWith(tickets: data2, status: StateStatus.success, filter: filter));
         // for (Tickets item in data2) {
         //   if (item.ticketId.contains(state.isPinTicket.ticketId)) {
         //     state.isPinTicket = item;

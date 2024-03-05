@@ -9,14 +9,13 @@ class NotificationAPI {
   final _apiDioHttpProvider = locator<DioHttpProvider>();
 
   Future<dynamic> fetchNotificationsAPI({required int id, int page = 1}) async {
-    var param = {'order_by': 'id:desc', 'page': page, 'limit': 10};
+    var param = {'order_by': 'id:desc', 'page': page};
     try {
       // return _apiDioHttpProvider.dioGetRequestWithV2('notification/$id',
       //     params: param);
-      return _apiDioHttpProvider.dioGetRequest(
-          '${ConstantBase.getAllNotification}$id',
-          params: param);
+      return _apiDioHttpProvider.dioGetRequest('${ConstantBase.getAllNotification}$id', params: param);
     } on AppException catch (e) {
+      print('many request $e');
       return Future.error(e);
     }
   }
@@ -26,8 +25,7 @@ class NotificationAPI {
       // var result =
       //     await _apiDioHttpProvider.dioPatchRequest('notification/ViewAll/$id');
 
-      var result = await _apiDioHttpProvider
-          .dioPatchRequest('${ConstantBase.maskReadAll}$id');
+      var result = await _apiDioHttpProvider.dioPatchRequest('${ConstantBase.maskReadAll}$id');
       if (result != null) {
         return result;
       }
@@ -41,8 +39,7 @@ class NotificationAPI {
     try {
       // var result = await _apiDioHttpProvider
       //     .dioPatchRequest('notification/View/$idUser/$idNoti');
-      var result = await _apiDioHttpProvider
-          .dioPatchRequest('${ConstantBase.maskRead}$idUser/$idNoti');
+      var result = await _apiDioHttpProvider.dioPatchRequest('${ConstantBase.maskRead}$idUser/$idNoti');
       if (result != null) {
         return result;
       }
