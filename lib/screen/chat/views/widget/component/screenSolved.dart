@@ -41,7 +41,7 @@ class _ScreenSolvedState extends State<ScreenSolved> {
   buildSuccess(ChatState state, {int? index = -1}) {
     return RefreshIndicator(
         onRefresh: () async {
-          _cubit.fetchChats(index: 3, isBackChat: true);
+          _cubit.fetchChats(index: 3, isBackChat: true, loadingShadow: true);
         },
         child: Column(children: [
           Expanded(

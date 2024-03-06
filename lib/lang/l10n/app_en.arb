@@ -292,5 +292,7 @@
     "tapToReload":"Tap to reload!",
     "pinTicket":"Pin to top",
     "addNewChat":"New message",
-    "noTicketToLoad":"No tickets to load!"
+    "noTicketToLoad":"No tickets to load!",
+    "noNotifiToLoad":"No notifications to load!",
+    "noContactToLoad":"No contact to load!"
 }

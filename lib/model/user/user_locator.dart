@@ -44,7 +44,6 @@ class UserLocator {
   int getGroupId() {
     var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
     var data = User.fromJson(userMap!);
-
     return data.data_user.groupId;
   }
 }

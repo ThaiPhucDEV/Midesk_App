@@ -13,7 +13,7 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/service/service_location.dart';
-import 'package:open_file/open_file.dart';
+import 'package:open_file_plus/open_file_plus.dart';
 import 'package:path/path.dart' as p;
 
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
@@ -170,8 +170,7 @@ class _InputMessage extends State<ChatTextInput> {
                                                                       fit: BoxFit.cover,
                                                                       image: FileImage(
                                                                         File(state.imageList[index].path),
-                                                                      ))
-                                                              ),
+                                                                      ))),
                                                             )
                                                           : FunctionCommon().iconFile(item.split('/').last.split('.').last, ""),
                                                 ),

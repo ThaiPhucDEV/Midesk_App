@@ -206,8 +206,8 @@ class _NotifiScreenState extends State<NotifiScreen> {
                                   return Container(
                                       padding: const EdgeInsets.all(10.0),
                                       alignment: Alignment.center,
-                                      child: const Text(
-                                        'No more notification to load!',
+                                      child: Text(
+                                        translation(context).noNotifiToLoad,
                                         style: TextStyle(fontSize: 14.0, color: Colors.black54),
                                       ));
                                 }
