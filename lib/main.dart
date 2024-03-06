@@ -151,14 +151,14 @@ class _MyAppState extends State<MyApp> {
     _firebase.init();
     initConnectivity();
     super.initState();
-    _connectivitySubscription = _connectivity.onConnectivityChanged.listen(_updateConnectionStatus);
-    _connectivitySubscription = Connectivity().onConnectivityChanged.listen((ConnectivityResult event) {
-      if (event == ConnectivityResult.wifi || event == ConnectivityResult.mobile) {
-        _showInternet(false);
-      } else {
-        _showInternet(true);
-      }
-    });
+    // _connectivitySubscription = _connectivity.onConnectivityChanged.listen(_updateConnectionStatus);
+    // _connectivitySubscription = Connectivity().onConnectivityChanged.listen((ConnectivityResult event) {
+    //   if (event == ConnectivityResult.wifi || event == ConnectivityResult.mobile) {
+    //     _showInternet(false);
+    //   } else {
+    //     _showInternet(true);
+    //   }
+    // });
   }
 
   Future<void> _updateConnectionStatus(ConnectivityResult result) async {
