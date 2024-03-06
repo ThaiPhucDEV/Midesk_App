@@ -13,7 +13,7 @@ import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_profile.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/utils/date_common.dart';
-import 'package:open_file/open_file.dart';
+import 'package:open_file_plus/open_file_plus.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../../home_screen/bottomNav/ticket/item_ticket/item_imagemore.dart';

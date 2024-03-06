@@ -26,7 +26,7 @@ apply plugin: 'kotlin-android'
 apply from: "$flutterRoot/packages/flutter_tools/gradle/flutter.gradle"
 apply plugin: 'com.google.gms.google-services'
 android {
-    compileSdkVersion 33
+
     ndkVersion = "24.0.8215888"
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
@@ -83,6 +83,7 @@ android {
         applicationId "mitek.midesk.omi.build"
         minSdkVersion 24
         targetSdkVersion 33
+        compileSdkVersion 34
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
         multiDexEnabled true

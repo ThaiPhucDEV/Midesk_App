@@ -275,7 +275,7 @@ class _ContactScreenState extends State<ContactScreen> {
                                   return Container(
                                       padding: const EdgeInsets.all(10.0),
                                       alignment: Alignment.center,
-                                      child: const Text('No more contact to load!',
+                                      child: Text(translation(context).noContactToLoad,
                                           style: TextStyle(fontSize: 14.0, color: Colors.black54)));
                                 }
                               }

@@ -3,10 +3,12 @@ import 'package:flutter/foundation.dart';
 import 'package:isar/isar.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/home/ticket/ticket/tickets.dart';
+import 'package:midesk/model/user/user_locator.dart';
 import 'package:path_provider/path_provider.dart';
 import '../../model/chat/MessageDetail.dart';
 import '../../model/home/ticket/ticket/tags.dart';
 import '../../model/home/ticket/ticket/ticket_model.dart';
+import '../service_location.dart';
 
 class IsarService<T> {
   // case1
@@ -569,17 +571,19 @@ class IsarService<T> {
     });
   }
 
-  Future<List<ChatMessage>> getAllChatFromsInbox(String condition) async {
-    return await openDB().then((isar) {
-      var data = isar.chatMessages;
-      return data.filter().typeContains(condition).and().flagEqualTo(0).and().groupidEqualTo(2).sortByDatecreateDesc().findAll();
-    });
-  }
-
   Future<List<ChatMessage>> getAllChatFromType(String condition) async {
+    int idGroup = locator.get<UserLocator>().getGroupId();
     return await openDB().then((isar) {
       var data = isar.chatMessages;
-      return data.filter().typeContains(condition).and().flagEqualTo(0).and().groupidEqualTo(2).sortByDatecreateDesc().findAll();
+      return data
+          .filter()
+          .typeContains(condition)
+          .and()
+          .flagEqualTo(0)
+          .and()
+          .groupidEqualTo(idGroup)
+          .sortByDatecreateDesc()
+          .findAll();
     });
   }
 
@@ -591,11 +595,12 @@ class IsarService<T> {
   }
 
   Future<List<ChatMessage>> getChatFlag() async {
+    int idGroup = locator.get<UserLocator>().getGroupId();
     return await openDB().then((isar) {
       // int timeInput = DateTime.now().subtract(const Duration(days: 30)).millisecondsSinceEpoch;
       // int newTime = (timeInput / 1000).floor();
       // isar.chatMessages.where().filter().flagEqualTo(1).and().groupidEqualTo(2).datecreateLessThan(newTime).deleteAll();
-      return isar.chatMessages.where().filter().flagEqualTo(1).and().groupidEqualTo(2).sortByDatecreateDesc().findAll();
+      return isar.chatMessages.where().filter().flagEqualTo(1).and().groupidEqualTo(idGroup).sortByDatecreateDesc().findAll();
     });
   }
 

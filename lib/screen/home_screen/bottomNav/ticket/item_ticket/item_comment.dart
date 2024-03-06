@@ -22,15 +22,12 @@ import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_imagemore.dart';
 import 'package:midesk/utils/date_common.dart';
 import 'package:midesk/utils/funtion_common.dart';
-import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-import 'package:zoom_widget/zoom_widget.dart';
+import 'package:open_file_plus/open_file_plus.dart';
 import '../../../../../model/home/ticket/ticket/ticket_model.dart';
 import '../../../../../utils/datemonth_language.dart';
-import '../../../../navigation/Argument/agrument.dart';
-import '../../../../navigation/router.dart';
 import '../component/avatar_widget.dart';
 import '../screen/screen_Webview.dart';
 import 'package:http/http.dart' as http;
@@ -518,6 +515,7 @@ Future openFile(BuildContext context, {required String name, required String url
     Navigator.push(context, MaterialPageRoute(builder: (context) => ImageMore(src: url)));
   } else {
     final file = await downloadFile(url, fileName!);
+    print('data file $file');
     if (file == null) return;
     print('Path:${file.path}');
     OpenFile.open(file.path);
@@ -594,6 +592,7 @@ Future<File?> downloadFile(String url, String name) async {
     await raf.close();
     return file;
   } catch (e) {
+    print('downfile $e');
     return null;
   }
 }

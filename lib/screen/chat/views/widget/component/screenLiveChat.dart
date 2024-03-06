@@ -46,7 +46,7 @@ class _ScreenLiveChatState extends State<ScreenLiveChat> {
   buildSuccess(ChatState state, {int? index = -1}) {
     return RefreshIndicator(
         onRefresh: () async {
-          _cubit.fetchChats(index: 2, isBackChat: true);
+          _cubit.fetchChats(index: 2, isBackChat: true, loadingShadow: true);
         },
         child: Column(
           children: [

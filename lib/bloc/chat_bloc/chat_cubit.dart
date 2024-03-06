@@ -244,8 +244,11 @@ class ChatCubit extends Cubit<ChatState> {
     }
   }
 
-  Future fetchChats({required int index, bool? first = false, bool? isBackChat = false}) async {
+  Future fetchChats({required int index, bool? first = false, bool? isBackChat = false, bool loadingShadow = false}) async {
     int page = 1;
+    if (loadingShadow) {
+      emit(state.copyWith(status: StateStatus.loadingShadow));
+    }
     emit(state.copyWith(page: 1));
     if (index == 0) {
       if (state.firstInbox == false || isBackChat == true) {

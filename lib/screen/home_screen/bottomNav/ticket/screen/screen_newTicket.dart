@@ -19,16 +19,14 @@ import 'package:midesk/model/home/ticket/ticket/newcontact.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/Ticket_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_details_ticket.dart';
 import 'package:midesk/utils/funtion_common.dart';
-import 'package:midesk/utils/translateError.dart';
 import 'package:path/path.dart' as p;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
-import 'package:open_file/open_file.dart';
+import 'package:open_file_plus/open_file_plus.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:webview_flutter/webview_flutter.dart' as ss;
-import 'package:webview_flutter/webview_flutter.dart';
 import 'package:zoom_widget/zoom_widget.dart';
 import '../../../../../bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import '../../../../../components/text_customize.dart';
@@ -39,8 +37,6 @@ import '../../../../../model/home/ticket/ticket/category.dart';
 import '../../../../../model/user/user_locator.dart';
 import '../../../../../service/service_location.dart';
 import '../../../../../utils/app_string.dart';
-import '../../../../navigation/Argument/agrument.dart';
-import '../../../../navigation/router.dart';
 
 enum NewScreen { newticket, ticketprofile }
 
