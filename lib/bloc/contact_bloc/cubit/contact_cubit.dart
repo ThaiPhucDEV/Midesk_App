@@ -492,22 +492,26 @@ class ContactsCubit extends Cubit<ContactsState> {
   }
 
   Future searchContactsCubit({required String data}) async {
-    emit(state.copyWith(status: StateContact.loadingSearch));
-    await contactsRepo.searchContactsRepo(data).then((value) {
-      var newValue = (value['data']['data'] as List).map((e) => DataContacts.fromJson(e)).toList();
+    try {
+      emit(state.copyWith(status: StateContact.loadingSearch));
+      await contactsRepo.searchContactsRepo(data).then((value) {
+        var newValue = (value['data']['data'] as List).map((e) => DataContacts.fromJson(e)).toList();
 
-      int lengthTo = value['data']['to'];
-      int lengthTotal = value['data']['total'];
-      if (lengthTo == lengthTotal) {
-        emit(state.copyWith(canLoadmore: false));
-      } else {
-        emit(state.copyWith(canLoadmore: true));
-      }
+        int lengthTo = value['data']['to'];
+        int lengthTotal = value['data']['total'];
+        if (lengthTo == lengthTotal) {
+          emit(state.copyWith(canLoadmore: false));
+        } else {
+          emit(state.copyWith(canLoadmore: true));
+        }
 
-      emit(state.copyWith(contacts: newValue, status: StateContact.success));
-    }).onError((String error, stackTrace) {
-      emit(state.copyWith(status: StateContact.failure, message: error));
-    });
+        emit(state.copyWith(contacts: newValue, status: StateContact.success));
+      }).onError((String error, stackTrace) {
+        emit(state.copyWith(status: StateContact.failure, message: error, isVisib: true));
+      });
+    } on AppException catch (e) {
+      tryCatchError(e);
+    }
   }
 
   void initCompany() {

@@ -1847,8 +1847,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               children: [
                 DropdownButton2(
                     dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
-                    offset: const Offset(0.0, 12.0),
-                    dropdownMaxHeight: 100,
+                    offset: const Offset(0.0, 100.0),
+                    dropdownMaxHeight: 150,
                     alignment: AlignmentDirectional.center,
                     itemPadding: EdgeInsets.zero,
                     hint: state.macros.isEmpty

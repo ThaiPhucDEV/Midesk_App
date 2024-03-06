@@ -363,11 +363,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 ),
                 key: key,
                 body: Column(
-                  // padding: EdgeInsets.zero,
-                  children: [
-                    Expanded(
-                        child: Stack(
-                      children: [
+                    // padding: EdgeInsets.zero,
+                    children: [
+                      Expanded(
+                          child: Stack(children: [
                         Container(
                             color: kWhiteColor,
                             child: ListView(
@@ -777,7 +776,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                         crossAxisAlignment: CrossAxisAlignment.end,
                                                         children: [
-                                                          GestureDetector(
+                                                          InkWell(
                                                               onTap: checkDelete
                                                                   ? () {
                                                                       if (checkPerEdit()) {
@@ -798,7 +797,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                   label: ItemStatusDetail(
                                                                       selectedRadioStatus: state.ticket.status.toString()),
                                                                   icon: SizedBox())),
-                                                          GestureDetector(
+                                                          InkWell(
                                                               onTap: checkDelete
                                                                   ? () {
                                                                       if (checkPerEdit()) {
@@ -821,13 +820,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                       : const SizedBox())),
                                                           InkWell(
                                                               child: Padding(
-                                                                padding: const EdgeInsets.fromLTRB(4.0, 4.0, 14.0, 4.0),
-                                                                child: Text(translation(context).seemore,
-                                                                    style: TextStyle(
-                                                                        color: Colors.blue,
-                                                                        fontSize: textSeemore,
-                                                                        fontWeight: FontWeight.w500)),
-                                                              ),
+                                                                  padding: const EdgeInsets.fromLTRB(4.0, 4.0, 14.0, 4.0),
+                                                                  child: Text(translation(context).seemore,
+                                                                      style: TextStyle(
+                                                                          color: Colors.blue,
+                                                                          fontSize: textSeemore,
+                                                                          fontWeight: FontWeight.w500))),
                                                               onTap: () {
                                                                 ArgSeemore argument = ArgSeemore(
                                                                     id: widget.id.toString(),
@@ -841,21 +839,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                   await _cubit.fetchTicket(
                                                                       refresh: false, id: widget.id.toString());
                                                                 });
-
-                                                                // Navigator.push(
-                                                                //     context,
-                                                                //     MaterialPageRoute(
-                                                                //         builder: (_) => BlocProvider.value(
-                                                                //             value:
-                                                                //                 BlocProvider.of<TicketsCubit>(
-                                                                //                     context),
-                                                                //             child: SeemoreScreen(
-                                                                //                 checkPer:
-                                                                //                     auth.IsEdit('timeline'),
-                                                                //                 id: widget.id.toString()))
-
-                                                                //         // SeemoreScreen();
-                                                                //         ));
                                                               })
                                                         ]),
                                                     const SizedBox(height: 10)
@@ -919,12 +902,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                           visible: state.isVisible,
                                           child: Container(
                                               color: kWhiteColor,
-                                              padding: const EdgeInsets.only(
-                                                left: 4.0,
-                                                right: 4.0,
-                                                top: 10.0,
-                                                bottom: 12.0,
-                                              ),
+                                              padding: const EdgeInsets.only(left: 4.0, right: 4.0, top: 10.0, bottom: 12.0),
                                               child: ListView.builder(
                                                 //reverse: true,
                                                 shrinkWrap: true,
@@ -1000,12 +978,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                             )
                                           ],
                                         )))
-                              ])),
-                      ],
-                    )),
-                    buildBottom(),
-                  ],
-                )),
+                              ]))
+                      ])),
+                      buildBottom()
+                    ])),
             if (state.ticketStatus == StatusDetail.loadingImage) loadingWidget(title: translation(context).loading),
             if (state.checkLoad == true)
               Container(
@@ -2017,12 +1993,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     });
   }
 
-  offsetPopup(
-    ClassifyComment classifyComment,
-    BuildContext context,
-    TicketDetailState state,
-  ) =>
-      DropdownButtonHideUnderline(
+  offsetPopup(ClassifyComment classifyComment, BuildContext context, TicketDetailState state) => DropdownButtonHideUnderline(
         child: DropdownButton2<ClassifyComment>(
           dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
           iconEnabledColor: Colors.blue,

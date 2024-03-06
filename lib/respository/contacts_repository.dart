@@ -69,7 +69,11 @@ class ContactsRepo {
       } else {
         return [];
       }
-    } on TimeoutException catch (e) {
+    }
+    //  on AppException catch(e){
+    //   return Future.error((e);)
+    // }
+    on TimeoutException catch (e) {
       return Future.error(AppString.textInternetFail);
     } on BadRequestException catch (e) {
       return Future.error('Page not found');

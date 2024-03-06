@@ -209,7 +209,7 @@ class ZaloMessenger extends BaseMessenger {
         channel: json['channel'] ?? '',
         message: json['message'] ?? '',
         image: db,
-        photo: json['photo'] ?? '',
+        photo: json['zalo_file_name'] ?? '',
         reply: json['reply'] ?? 0,
         replyby: json['replyby'] ?? 0,
         name: json['name'] ?? '',

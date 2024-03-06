@@ -126,18 +126,14 @@ class LoginFormState extends State<LoginForm> {
         backgroundColor: color,
         // padding: EdgeInsets.all(4.0),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+        padding: color == kThemeApp ? EdgeInsets.all(4.0) : EdgeInsets.all(12.0),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
         content: color == kThemeApp
             ? Row(children: [
-                LottieBuilder.asset(
-                  'assets/lottie/checked.json',
-                  animate: true,
-                  width: 30.0,
-                  height: 30.0,
-                ),
+                LottieBuilder.asset('assets/lottie/checked.json', animate: true, width: 30.0, height: 30.0),
                 Flexible(child: Text(data, style: const TextStyle(fontSize: 12.0)))
               ])
-            : Container(alignment: Alignment.center, child: Text(data, style: const TextStyle(fontSize: 12.0)))));
+            : Container(alignment: Alignment.centerLeft, child: Text(data, style: const TextStyle(fontSize: 12.0)))));
   }
 
   initDomain() async {

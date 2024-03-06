@@ -21,7 +21,6 @@ class ContactsState extends Equatable {
   List<GetCustomer> initCompany;
   String phoneNumber;
   String dropdownvalue;
-
   bool isSend;
   List<FieldData> fields = const [];
   FieldsOA fieldOA = const FieldsOA.empty();

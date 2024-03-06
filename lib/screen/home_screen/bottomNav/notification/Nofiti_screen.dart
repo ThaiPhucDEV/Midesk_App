@@ -195,13 +195,9 @@ class _NotifiScreenState extends State<NotifiScreen> {
                               if (index == state.notifications.length) {
                                 if (state.canLoadmore) {
                                   return const Padding(
-                                    padding: EdgeInsets.symmetric(vertical: 8.0),
-                                    child: Align(
-                                        alignment: Alignment.center,
-                                        child: CircularProgressIndicator(
-                                          color: kThemeApp,
-                                        )),
-                                  );
+                                      padding: EdgeInsets.symmetric(vertical: 8.0),
+                                      child:
+                                          Align(alignment: Alignment.center, child: CircularProgressIndicator(color: kThemeApp)));
                                 } else {
                                   return Container(
                                       padding: const EdgeInsets.all(10.0),

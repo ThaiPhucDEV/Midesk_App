@@ -372,22 +372,17 @@ class DocsMessage extends StatelessWidget {
     }
     Size size = MediaQuery.of(context).size;
     return Container(
-      padding: const EdgeInsets.all(10),
-      constraints: BoxConstraints(
-        maxWidth: size.width * 0.5,
-        minWidth: size.width * 0.01,
-      ),
-      decoration: BoxDecoration(
-          border: Border.all(color: !isSender ? Colors.grey.withOpacity(0.5) : Colors.grey.withOpacity(0.5), width: 0.3),
-          borderRadius: isSender
-              ? const BorderRadius.only(
-                  topLeft: Radius.circular(12.0), topRight: Radius.circular(15.0), bottomLeft: Radius.circular(12.0))
-              : const BorderRadius.only(
-                  topRight: Radius.circular(12.0), topLeft: Radius.circular(15.0), bottomRight: Radius.circular(12.0)),
-          color: isSender ? kThemeApp.withOpacity(0.25) : Colors.white.withOpacity(0.7)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+        padding: const EdgeInsets.all(10),
+        constraints: BoxConstraints(maxWidth: size.width * 0.5, minWidth: size.width * 0.01),
+        decoration: BoxDecoration(
+            border: Border.all(color: !isSender ? Colors.grey.withOpacity(0.5) : Colors.grey.withOpacity(0.5), width: 0.3),
+            borderRadius: isSender
+                ? const BorderRadius.only(
+                    topLeft: Radius.circular(12.0), topRight: Radius.circular(15.0), bottomLeft: Radius.circular(12.0))
+                : const BorderRadius.only(
+                    topRight: Radius.circular(12.0), topLeft: Radius.circular(15.0), bottomRight: Radius.circular(12.0)),
+            color: isSender ? kThemeApp.withOpacity(0.25) : Colors.white.withOpacity(0.7)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           GestureDetector(
             onTap: isSender == false
                 ? () {
@@ -402,31 +397,21 @@ class DocsMessage extends StatelessWidget {
           ),
           const SizedBox(height: 5.0),
           InkWell(
-            onTap: () async {
-              await openFile(context, name: fileName, url: linkFile, fileName: fileName);
-            },
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                SvgPicture.asset(
-                  assetString,
-                  width: 24,
-                  height: 24,
-                ),
+              onTap: () async {
+                await openFile(context, name: fileName, url: linkFile, fileName: fileName);
+              },
+              child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                SvgPicture.asset(assetString, width: 30, height: 30),
                 const SizedBox(width: 8.0),
                 Expanded(child: Text(fileName))
-              ],
-            ),
-          ),
+              ])),
           const SizedBox(height: 8.0),
           Text(DateCommon.convertTimeStampToDMHM(message.datecreate), style: const TextStyle(fontSize: 10)),
-        ],
-      ),
-    );
+        ]));
   }
 
   Future openFile(BuildContext context, {required String name, required String url, String? fileName}) async {
-    if (name.contains('png') || name.contains('jpg')) {
+    if (name.contains('png') || name.contains('jpg') || name.contains('jpeg')) {
       Navigator.push(context, MaterialPageRoute(builder: (context) => ImageMore(src: url)));
     } else {
       final file = await downloadFile(url, fileName!);
