@@ -1,13 +1,17 @@
 // ignore_for_file: use_build_context_synchronously, unused_local_variable, prefer_interpolation_to_compose_strings
 import 'dart:async';
 import 'dart:convert';
+import 'dart:developer';
 import 'dart:io';
 import 'dart:ui';
 
+import 'package:dio/dio.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/call/bloc_call_event.dart';
@@ -22,13 +26,16 @@ import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/contact/Contact_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/Ticket_screen.dart';
 import 'package:midesk/service/mifone_service.dart';
-import 'package:midesk/utils/app_env.dart';
 import 'package:midesk/utils/common.dart';
 import '../../bloc/call/bloc_call.dart';
-import '../../model/user/User.dart';
+import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import '../../main.dart';
+import '../../model/home/contacts/contacts.dart';
 import '../../model/user/user_locator.dart';
+import '../../network/api_provider/ticket_api.dart';
+import '../../network/app_exception.dart';
+import '../../service/network_service/network_service.dart';
 import '../../service/service_location.dart';
-import '../../utils/app_string.dart';
 import '../../utils/preference_utils.dart';
 import '../chat/chat_screen.dart';
 import 'bottomNav/notification/Nofiti_screen.dart';
@@ -50,16 +57,17 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
   ScrollController homecontroller = ScrollController();
   var auth = Authorize();
   late TicketNewCubit cubit;
+  late TicketsCubit cubitTickets;
   late TicketDetailCubit cubitDetail;
   String deviceTokenVOIP = "";
   int count = 1;
   final RouteObserver<PageRoute> routeObserver = RouteObserver<PageRoute>();
   late final CallBloc bloc;
   final MiFoneHelper _helper = MiFoneHelper();
-
+  TicketAPI api = TicketAPI();
   MethodChannel channel = const MethodChannel("channel_check_flag");
   bool isIncomingFlag = false;
-
+  static List<XFile> dataFiles = [];
   @override
   void dispose() {
     super.dispose();
@@ -67,9 +75,17 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
   }
 
   @override
+  void didChangeDependencies() {
+    // TODO: implement didChangeDependencies
+    super.didChangeDependencies();
+    // initNetWork();
+  }
+
+  @override
   void initState() {
     scrollController = ScrollController();
     init();
+    cubitTickets = BlocProvider.of<TicketsCubit>(context);
     // BlocProvider.of<AuthenticationBloc>(context)
     //               .add(AuthenticationLoggedOut());
     MifoneService.init();
@@ -77,6 +93,121 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
     bloc = CallBloc(helper: _helper);
     bloc.add(FetchConfigEvent());
     super.initState();
+    initNetWork();
+  }
+
+  Future handleCreateTicket() async {
+    bool checkState = PreferenceUtils.getBool('createTicketOff') ?? false;
+    if (checkState) {
+      String ticketOff = PreferenceUtils.getString('ticketOff') ?? "";
+      if (ticketOff != "" || ticketOff.isNotEmpty) {
+        //declare variable
+        Map dataMap = jsonDecode(ticketOff);
+        String title = dataMap['title'],
+            content = dataMap['content'],
+            idCategory = dataMap['category'],
+            idTag = dataMap['tag'],
+            idLabel = dataMap['label'];
+
+        int idAssign = int.parse(dataMap['assign']),
+            private = int.parse(dataMap['private']),
+            idPriority = int.parse(dataMap['priority']);
+
+        if (dataMap['user_id'] == "" || dataMap['user_id'] == null || dataMap['user_id'] == "0") {
+          var contact = DataContacts(
+              id: 1,
+              groupid: 2,
+              contactId: '0',
+              honor: '4',
+              firstname: 'firstname',
+              lastname: 'lastname',
+              fullname: dataMap['contact[name]'],
+              avatar: 'avatar',
+              phone: dataMap['contact[phone]'],
+              email: 'email',
+              address: 'address',
+              datecreate: 0,
+              dateupdate: 0);
+          await api
+              .createTicketAPI(
+                  title: title,
+                  contact: contact,
+                  idAssign: idAssign,
+                  content: content,
+                  private: private,
+                  files: HomeScreenState.dataFiles,
+                  idPriority: idPriority,
+                  idCategory: idCategory,
+                  idTag: idTag,
+                  idLabel: idLabel)
+              .whenComplete(() {
+            refreshTicketOff();
+          }).onError((AppException error, stackTrace) {
+            return Future.error(error);
+          });
+        } else {
+          String idRequester = dataMap['user_id'];
+          await api
+              .createTicketTakeMeAPI(
+                  title: title,
+                  idRequester: idRequester,
+                  private: private,
+                  idAssign: idAssign,
+                  content: content,
+                  // images: images,
+                  files: HomeScreenState.dataFiles,
+                  idPriority: idPriority,
+                  idCategory: idCategory,
+                  idTag: idTag,
+                  idLabel: idLabel)
+              .whenComplete(() {
+            refreshTicketOff();
+          }).onError((AppException error, stackTrace) {
+            return Future.error(error);
+          });
+        }
+      }
+
+      PreferenceUtils.setBool('createTicketOff', false);
+    }
+  }
+
+  void refreshTicketOff() {
+    cubitTickets.getTotalTicketcubit();
+    cubitTickets.alertCreateTicketOff();
+    cubitTickets.fetchTickets(
+        refresh: false,
+        filter: TicketsCubit.valueFilterSelected,
+        id: cubitTickets.id,
+        time: cubitTickets.time,
+        status: cubitTickets.status,
+        assigneeId: cubitTickets.assigneeId,
+        departmentId: cubitTickets.departmentId,
+        priority: cubitTickets.priority,
+        requesterId: cubitTickets.requesterId);
+    HomeScreenState.dataFiles = [];
+    PreferenceUtils.remove('ticketOff');
+  }
+
+  void initNetWork() async {
+    bool stateInternet = PreferenceUtils.getBool('stateInternet') ?? false;
+    InternetConnectionChecker().onStatusChange.listen(
+      (InternetConnectionStatus status) async {
+        switch (status) {
+          case InternetConnectionStatus.connected:
+            print('có internet initNetWork'); //function call api create ticket
+            PreferenceUtils.setBool('stateInternet', true);
+            setState(() => {MyApp.network = NetworkStatus.connect, handleCreateTicket()});
+            // handleCreateTicket();
+            break;
+          case InternetConnectionStatus.disconnected:
+            print('không có internet initNetWork');
+            PreferenceUtils.setBool('stateInternet', true);
+            setState(() => MyApp.network = NetworkStatus.disconnect);
+            break;
+        }
+      },
+    );
   }
 
   @override
@@ -125,7 +256,6 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
   Widget build(BuildContext context) {
     auth.init(locator.get<UserLocator>().getUserMap());
     SizeExtension().init(context);
-
     return BlocProvider(
         create: (context) => bloc,
         child: Builder(builder: (context) {

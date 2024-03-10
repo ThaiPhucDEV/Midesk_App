@@ -12,7 +12,8 @@ enum StateStatus {
   mergeSucces,
   mergeFailed,
   notifiSocket,
-  onRemoveAgent
+  onRemoveAgent,
+  createTicketOff
 }
 
 enum FilterTimeTicketContact {

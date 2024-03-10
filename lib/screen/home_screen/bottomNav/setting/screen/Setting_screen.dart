@@ -223,9 +223,12 @@ class _SettingScreenState extends State<SettingScreen> {
               if (snapshot.hasData) {
                 ConnectivityResult? result = snapshot.data;
                 if (result == ConnectivityResult.mobile || result == ConnectivityResult.wifi) {
+                  print('result state $result');
                   return _buildBody(context);
                 } else {
-                  return disConnect();
+                  print('result state2 $result');
+                  return _buildBody(context);
+                  // return disConnect();
                 }
               } else {
                 return _buildBody(context);

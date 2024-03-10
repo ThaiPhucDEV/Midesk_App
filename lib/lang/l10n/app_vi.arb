@@ -293,5 +293,11 @@
     "addNewChat":"Tin nhắn mới",
     "noTicketToLoad":"Không còn ticket để tải!",
     "noNotifiToLoad":"Không còn thông báo để tải!",
-    "noContactToLoad":"Không còn liên hệ để tải!"
+    "noContactToLoad":"Không còn liên hệ để tải!",
+    "hasNetwork":"Đã kết nối với mạng",
+    "noNetwork":"Không có kết nối Internet!",
+    "addTicketOff":"Thêm phiếu offline thành công!",
+    "mergeSuccess":"Gộp phiếu thàng công",
+    "mergeFail":"Gộp phiếu thất bại",
+    "contactDontExists":"Liên hệ không tồn tại, vui lòng thử lại sau!"
 }

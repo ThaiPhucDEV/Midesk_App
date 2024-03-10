@@ -320,11 +320,12 @@ class _ContactScreenState extends State<ContactScreen> {
                 ],
                 title: Text(TranslateError.changeLanguageError(state.message),
                     style: TextStyleCustom.dynamicLightTextStyle(
-                        fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300)),
+                      fontSize: 13,
+                    )),
               ),
             ),
           ),
-        if (state.status == StateContact.loadingSearch) loadingWidget(title: 'title')
+        if (state.status == StateContact.loadingSearch) loadingWidget(title: translation(context).searching)
 
         // if (state.status == StateStatusContact.loading)
         //   LoadingWidget(title: AppString.textLoadingWait)

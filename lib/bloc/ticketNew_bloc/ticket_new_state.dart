@@ -47,6 +47,8 @@ class TicketNewState {
   final List<Tags> tags;
   final String department;
   String title;
+  String titleTicket;
+  String content;
   bool checkKindSend;
   List<XFile> images;
   List<XFile> files;
@@ -87,12 +89,14 @@ class TicketNewState {
       this.title = "1",
       this.dataMic = const Macros.empty(),
       this.colorTag = "",
+      this.content = "",
       this.request = "Requester",
       this.dbPriority = "",
       this.tag = "",
       this.idPriority = 0,
       this.idCategory = '',
       this.idLabel = '',
+      this.titleTicket = '',
       this.idTag = '',
       this.department = "",
       this.idAgent = -1,
@@ -118,6 +122,7 @@ class TicketNewState {
       Contacts? contacts,
       Macros? dataMic,
       String? message,
+      String? titleTicket,
       String? dbPriority,
       int? dbPriorityNumber,
       String? department,
@@ -135,6 +140,7 @@ class TicketNewState {
       String? idLabel,
       String? category,
       String? category1,
+      String? content,
       String? request,
       String? phone,
       String? email,
@@ -146,6 +152,7 @@ class TicketNewState {
       List<NestedCategoryItem>? categorys}) {
     return TicketNewState(
         state: state ?? this.state,
+        titleTicket: titleTicket ?? this.titleTicket,
         idTicket: idTicket ?? this.idTicket,
         images: images ?? this.images,
         searchedCategories: searchedCategories ?? this.searchedCategories,
@@ -154,6 +161,7 @@ class TicketNewState {
         title: title ?? this.title,
         macros: macros ?? this.macros,
         tabLevel: tabLevel ?? this.tabLevel,
+        content: content ?? this.content,
         dataMic: dataMic ?? this.dataMic,
         isAnswerText: isAnswerText ?? this.isAnswerText,
         isSend: isSend ?? this.isSend,

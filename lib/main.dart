@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:developer';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -9,8 +10,10 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
@@ -39,10 +42,12 @@ import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/screen/splash_screen/intro_page.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
+import 'package:midesk/service/network_service/network_service.dart';
 import 'package:midesk/service/service_firebase.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 import 'package:midesk/service/socket/socket_service_viewticket.dart';
+import 'package:midesk/utils/funtion_common.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'bloc/chat_bloc/chat_cubit.dart';
 import 'bloc/close_chat/close_chat_cubit.dart';
@@ -52,6 +57,9 @@ import 'bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'lang/l10n/language_constant.dart';
 import 'libs/dart_sip/src/mifone_helper.dart';
 import 'model/home/contacts/contact.dart';
+import 'model/home/contacts/contacts.dart';
+import 'network/api_provider/ticket_api.dart';
+import 'network/app_exception.dart';
 import 'screen/chat/chat_screen.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
@@ -82,11 +90,16 @@ Future main() async {
         RepositoryProvider(create: (context) => SeemoreRepository()),
         RepositoryProvider(create: (context) => ChatRepository()),
       ],
-      child: BlocProvider<AuthenticationBloc>(
-          create: (context) {
-            return AuthenticationBloc(userRepository: context.read<UserRepository>())..add(AuthenticationInited());
-          },
-          child: MyApp())));
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider<TicketsCubit>(create: (context) => TicketsCubit(TicketRepository(), SocketChat()), child: MyApp()),
+        ],
+        child: BlocProvider<AuthenticationBloc>(
+            create: (context) {
+              return AuthenticationBloc(userRepository: context.read<UserRepository>())..add(AuthenticationInited());
+            },
+            child: MyApp()),
+      )));
 }
 
 List<String> extractNumbers(String input) {
@@ -111,6 +124,7 @@ class MyApp extends StatefulWidget {
   }
 
   static String checkConnect = '';
+  static NetworkStatus network = NetworkStatus.connect;
   @override
   State<StatefulWidget> createState() => _MyAppState();
 }
@@ -124,12 +138,12 @@ class _MyAppState extends State<MyApp> {
   final seemoreRepo = SeemoreRepository();
   final notifiRepo = NotificationRepo();
   final socketChat = SocketChat();
+  // late TicketsCubit cubitTickets;
 
+  TicketAPI api = TicketAPI();
   late Locale _locale;
-
   ScrollController scrollController = ScrollController();
   final RouteObserver<PageRoute> routeObserver = RouteObserver<PageRoute>();
-
   setLocale(Locale locale) {
     setState(() {
       _locale = locale;
@@ -151,30 +165,85 @@ class _MyAppState extends State<MyApp> {
     _firebase.init();
     initConnectivity();
     super.initState();
+    listenConnect();
+    initInternet();
+    // cubitTickets = BlocProvider.of<TicketsCubit>(context);
     // _connectivitySubscription = _connectivity.onConnectivityChanged.listen(_updateConnectionStatus);
     // _connectivitySubscription = Connectivity().onConnectivityChanged.listen((ConnectivityResult event) {
     //   if (event == ConnectivityResult.wifi || event == ConnectivityResult.mobile) {
-    //     _showInternet(false);
-    //   } else {
     //     _showInternet(true);
+    //   } else {
+    //     _showInternet(false);
     //   }
     // });
+    // handleInternet();
   }
 
+  initInternet() {
+    PreferenceUtils.setBool('stateInternet', false);
+  }
+
+  void listenConnect() async {
+    InternetConnectionChecker().onStatusChange.listen(
+      (InternetConnectionStatus status) {
+        switch (status) {
+          case InternetConnectionStatus.connected:
+            print('có internet');
+            PreferenceUtils.setBool('stateInternet', true);
+            setState(() => {MyApp.network = NetworkStatus.connect, _showAlertNetwork()});
+            break;
+          case InternetConnectionStatus.disconnected:
+            print('không có internet');
+            PreferenceUtils.setBool('stateInternet', true);
+            setState(() => {MyApp.network = NetworkStatus.disconnect, _showAlertNetwork()});
+            break;
+        }
+      },
+    );
+  }
+
+  Timer? timer;
   Future<void> _updateConnectionStatus(ConnectivityResult result) async {
     setState(() {
       if (result == ConnectivityResult.mobile || result == ConnectivityResult.wifi) {
-        MyApp.checkConnect = 'has internet';
+        MyApp.checkConnect = 'Đã có kết nối mạng';
+        print('has internet');
       } else {
-        MyApp.checkConnect = "NO internet";
+        MyApp.checkConnect = "Bạn bị mất kết nối mạng";
+        print('NO internet');
       }
     });
   }
 
-  _showInternet(bool check) async {
-    await Future.delayed(const Duration(milliseconds: 50));
-    // ScaffoldMessenger.of(locator<NavigationService>().navigatorKey.currentContext!)
-    //     .showSnackBar(SnackBar(content: Text(check ? 'Internet connection lost!' : MyApp.checkConnect = "has internet")));
+  void debouncing({required Function() function, int waitForMs = 1000}) {
+    timer?.cancel();
+    timer = Timer(Duration(milliseconds: waitForMs), function);
+  }
+
+  _showAlertNetwork() async {
+    bool isCheckConnect = PreferenceUtils.getBool('stateInternet') ?? false;
+    if (isCheckConnect) {
+      String hasConnect = "has internet";
+      String noConnec = "no internet";
+      ScaffoldMessenger.of(locator<NavigationService>().navigatorKey.currentContext!).showSnackBar(
+        SnackBar(
+          backgroundColor: NetworkStatus.connect == MyApp.network ? kThemeApp : kredAccent,
+          content: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              NetworkStatus.connect == MyApp.network ? const Icon(Icons.wifi) : const Icon(Icons.wifi_off),
+              const SizedBox(width: 8.0),
+              Text(NetworkStatus.connect == MyApp.network
+                  ? FunctionCommon.getAlert(hasConnect)
+                  : FunctionCommon.getAlert(noConnec)),
+            ],
+          ),
+        ),
+      );
+      await PreferenceUtils.setBool('stateInternet', false);
+      print('statee $isCheckConnect');
+    }
+
     // showDialog(
     //   context: locator<NavigationService>().navigatorKey.currentContext!,
     //   builder: (context) => AlertDialog(
@@ -201,6 +270,7 @@ class _MyAppState extends State<MyApp> {
     if (!mounted) {
       return Future.value(null);
     }
+    return _updateConnectionStatus(result);
   }
 
   Future<bool> checkConnection() async {

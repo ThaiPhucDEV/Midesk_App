@@ -101,14 +101,10 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   bool socketEvent = false;
   List dataTotal = [];
-
-  String groupId = locator.get<UserLocator>().getGroupId().toString();
-
   void initSocket() {
     socket.connect();
     socket.openTicket((p0) {
       /////handle update when call
-
       int idAccount = locator.get<UserLocator>().getId();
       int idAgent = int.parse(p0['assign_agent']);
       if (idAccount == idAgent) {
@@ -128,6 +124,9 @@ class TicketsCubit extends Cubit<TicketsState> {
     socket.insertTicket(
       (data) async {
         int id = locator.get<UserLocator>().getId();
+
+        String groupId = locator.get<UserLocator>().getGroupId().toString();
+
         // int idTicket = int.parse(data['assignee']);
         if (groupId == data["groupid"]) {
           fetchTickets(
@@ -181,6 +180,8 @@ class TicketsCubit extends Cubit<TicketsState> {
     socket.removeTicket(
       (data) async {
         int idGroupUser = int.tryParse(data['groupid']) ?? 0;
+        String groupId = locator.get<UserLocator>().getGroupId().toString();
+
         if (groupId == idGroupUser.toString()) {
           emit(state.copyWith(status: StateStatus.notifiSocket, message: 'remove_ticket'));
           List idTicket = data['ticketid'] as List;
@@ -204,6 +205,8 @@ class TicketsCubit extends Cubit<TicketsState> {
     );
     socket.listenMessageTicket(
       (newData) async {
+        String groupId = locator.get<UserLocator>().getGroupId().toString();
+
         print('idGroup1 ${groupId}');
         print('idGroup11 ${newData.first.groupdId}');
         if (groupId == newData.first.groupdId.toString()) {
@@ -974,6 +977,7 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   Future<void> fetchTickets(
       {bool refresh = false,
+      bool alert = false,
       TicketsFilter? filter,
       int? id,
       String? valueChannel,
@@ -1086,6 +1090,10 @@ class TicketsCubit extends Cubit<TicketsState> {
     } else if (e is BadRequestException) {
       emit(state.copyWith(status: StateStatus.handleByStatusCode, message: 'BadRequestException'));
     }
+  }
+
+  void alertCreateTicketOff() {
+    emit(state.copyWith(status: StateStatus.createTicketOff, message: 'createTicketOff'));
   }
 
   changeFilter({FilterTicketStatus? filterTicketStatus, FilterTimeTicketContact? filterTimeTicketContact}) {

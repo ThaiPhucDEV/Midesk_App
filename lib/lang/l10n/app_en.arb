@@ -294,5 +294,12 @@
     "addNewChat":"New message",
     "noTicketToLoad":"No tickets to load!",
     "noNotifiToLoad":"No notifications to load!",
-    "noContactToLoad":"No contact to load!"
+    "noContactToLoad":"No contact to load!",
+    "hasNetwork":"Connected to the network",
+    "noNetwork":"No internet connection!",
+    "addTicketOff":"Offline tickets added successfully!",
+    "mergeSuccess":"Merge tickets successfully",
+    "mergeFail":"Merge tickets failed",
+    "contactDontExists":"Contact dont exists,please try again!"
+
 }

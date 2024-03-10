@@ -81,6 +81,7 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
   Future<void> removeKeys() async {
     await SharedPreferences.getInstance().then((prefs) {
       prefs.remove('customDomain');
+      prefs.remove('ticketOff');
       prefs.remove("profile");
       prefs.remove("socketChat");
       prefs.remove('RegisterFailed');

@@ -26,6 +26,8 @@ class TranslateError {
         return translation(context).manyRequest;
       case "Data dont exists, please check again!!":
         return translation(context).textSearchFailNameContact;
+      case "Contact dont exists":
+        return translation(context).contactDontExists;
       default:
         return input;
     }

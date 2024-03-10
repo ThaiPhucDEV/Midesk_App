@@ -114,6 +114,6 @@ class DataContacts {
 
   @override
   String toString() {
-    return '$fullname';
+    return '$fullname $contactId';
   }
 }

@@ -114,6 +114,10 @@ class FunctionCommon {
         return nagivator.errorMergeChild;
       case "Data already exists!":
         return nagivator.existsData;
+      case 'has internet':
+        return nagivator.hasNetwork;
+      case 'no internet':
+        return nagivator.noNetwork;
       case "TimeOutException":
         return nagivator.titleTimeoutRequest;
       case "ManyRequestException":
