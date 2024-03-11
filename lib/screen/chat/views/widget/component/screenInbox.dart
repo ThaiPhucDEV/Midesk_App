@@ -74,16 +74,13 @@ class _ScreenInboxState extends State<ScreenInbox> with TickerProviderStateMixin
                               )),
                   );
                 }
-                return Padding(
-                  padding: const EdgeInsets.only(top: 0.0),
-                  child: ChatCard(
-                      avatar: state.chats[index].avatar,
-                      chats: state.chats[index],
-                      press: () {
-                        onTap(context, state, index);
-                        // onTap(state.chats[index]);
-                      }),
-                );
+                return ChatCard(
+                    avatar: state.chats[index].avatar,
+                    chats: state.chats[index],
+                    press: () {
+                      onTap(context, state, index);
+                      // onTap(state.chats[index]);
+                    });
               },
               itemCount: state.chats.length + 1,
             ),

@@ -106,7 +106,7 @@ class ChatPageChild extends State<ChatPage> {
   Widget build(BuildContext context) {
     return BlocConsumer<ChatPageCubit, ChatsPageState>(
       listener: (ctt, state) {
-        if (state.status == Status.handleByStatusCode) {
+        if (state.status == Status.handleByStatusCode || state.status == Status.noInternet) {
           FunctionCommon().dialogHandleByStatusCode(state.mess, state.mess, () {
             Navigator.pop(context);
           });

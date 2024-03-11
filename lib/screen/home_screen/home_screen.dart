@@ -75,13 +75,6 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
   }
 
   @override
-  void didChangeDependencies() {
-    // TODO: implement didChangeDependencies
-    super.didChangeDependencies();
-    // initNetWork();
-  }
-
-  @override
   void initState() {
     scrollController = ScrollController();
     init();
@@ -97,79 +90,76 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
   }
 
   Future handleCreateTicket() async {
-    bool checkState = PreferenceUtils.getBool('createTicketOff') ?? false;
-    if (checkState) {
-      String ticketOff = PreferenceUtils.getString('ticketOff') ?? "";
-      if (ticketOff != "" || ticketOff.isNotEmpty) {
-        //declare variable
-        Map dataMap = jsonDecode(ticketOff);
-        String title = dataMap['title'],
-            content = dataMap['content'],
-            idCategory = dataMap['category'],
-            idTag = dataMap['tag'],
-            idLabel = dataMap['label'];
+    String ticketOff = PreferenceUtils.getString('ticketOff') ?? "";
+    print('value ticketOff $ticketOff');
+    if (ticketOff != "" || ticketOff.isNotEmpty) {
+      //declare variable
+      Map dataMap = jsonDecode(ticketOff);
+      String title = dataMap['title'],
+          content = dataMap['content'],
+          idCategory = dataMap['category'],
+          idTag = dataMap['tag'],
+          idLabel = dataMap['label'];
 
-        int idAssign = int.parse(dataMap['assign']),
-            private = int.parse(dataMap['private']),
-            idPriority = int.parse(dataMap['priority']);
+      int idAssign = int.parse(dataMap['assign']),
+          private = int.parse(dataMap['private']),
+          idPriority = int.parse(dataMap['priority']);
 
-        if (dataMap['user_id'] == "" || dataMap['user_id'] == null || dataMap['user_id'] == "0") {
-          var contact = DataContacts(
-              id: 1,
-              groupid: 2,
-              contactId: '0',
-              honor: '4',
-              firstname: 'firstname',
-              lastname: 'lastname',
-              fullname: dataMap['contact[name]'],
-              avatar: 'avatar',
-              phone: dataMap['contact[phone]'],
-              email: 'email',
-              address: 'address',
-              datecreate: 0,
-              dateupdate: 0);
-          await api
-              .createTicketAPI(
-                  title: title,
-                  contact: contact,
-                  idAssign: idAssign,
-                  content: content,
-                  private: private,
-                  files: HomeScreenState.dataFiles,
-                  idPriority: idPriority,
-                  idCategory: idCategory,
-                  idTag: idTag,
-                  idLabel: idLabel)
-              .whenComplete(() {
-            refreshTicketOff();
-          }).onError((AppException error, stackTrace) {
-            return Future.error(error);
-          });
-        } else {
-          String idRequester = dataMap['user_id'];
-          await api
-              .createTicketTakeMeAPI(
-                  title: title,
-                  idRequester: idRequester,
-                  private: private,
-                  idAssign: idAssign,
-                  content: content,
-                  // images: images,
-                  files: HomeScreenState.dataFiles,
-                  idPriority: idPriority,
-                  idCategory: idCategory,
-                  idTag: idTag,
-                  idLabel: idLabel)
-              .whenComplete(() {
-            refreshTicketOff();
-          }).onError((AppException error, stackTrace) {
-            return Future.error(error);
-          });
-        }
+      if (dataMap['user_id'] == "" || dataMap['user_id'] == null || dataMap['user_id'] == "0") {
+        var contact = DataContacts(
+            id: 1,
+            groupid: 2,
+            contactId: '0',
+            honor: '4',
+            firstname: 'firstname',
+            lastname: 'lastname',
+            fullname: dataMap['contact[name]'],
+            avatar: 'avatar',
+            phone: dataMap['contact[phone]'],
+            email: 'email',
+            address: 'address',
+            datecreate: 0,
+            dateupdate: 0);
+        await api
+            .createTicketAPI(
+                title: title,
+                contact: contact,
+                idAssign: idAssign,
+                content: content,
+                private: private,
+                files: HomeScreenState.dataFiles,
+                idPriority: idPriority,
+                idCategory: idCategory,
+                idTag: idTag,
+                idLabel: idLabel)
+            .whenComplete(() {
+          refreshTicketOff();
+        }).onError((AppException error, stackTrace) {
+          return Future.error(error);
+        });
+      } else {
+        String idRequester = dataMap['user_id'];
+        await api
+            .createTicketTakeMeAPI(
+                title: title,
+                idRequester: idRequester,
+                private: private,
+                idAssign: idAssign,
+                content: content,
+                // images: images,
+                files: HomeScreenState.dataFiles,
+                idPriority: idPriority,
+                idCategory: idCategory,
+                idTag: idTag,
+                idLabel: idLabel)
+            .whenComplete(() {
+          refreshTicketOff();
+        }).onError((AppException error, stackTrace) {
+          return Future.error(error);
+        });
       }
-
-      PreferenceUtils.setBool('createTicketOff', false);
     }
+    // }
   }
 
   void refreshTicketOff() {
@@ -190,19 +180,18 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
   }
 
   void initNetWork() async {
-    bool stateInternet = PreferenceUtils.getBool('stateInternet') ?? false;
     InternetConnectionChecker().onStatusChange.listen(
       (InternetConnectionStatus status) async {
         switch (status) {
           case InternetConnectionStatus.connected:
             print('có internet initNetWork'); //function call api create ticket
-            PreferenceUtils.setBool('stateInternet', true);
             setState(() => {MyApp.network = NetworkStatus.connect, handleCreateTicket()});
+            // ScaffoldMessenger.of(locator<NavigationService>().navigatorKey.currentContext!)
+            //     .showSnackBar(SnackBar(content: Text('Calling API!')));
             // handleCreateTicket();
             break;
           case InternetConnectionStatus.disconnected:
             print('không có internet initNetWork');
-            PreferenceUtils.setBool('stateInternet', true);
             setState(() => MyApp.network = NetworkStatus.disconnect);
             break;
         }
@@ -213,7 +202,8 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
   @override
   Future<void> didChangeAppLifecycleState(AppLifecycleState state) async {
     print("[CHECK LifeCycleState:  $state]");
-    if (state == AppLifecycleState.resumed) {
+    if (state == AppLifecycleState.detached) {
+      PreferenceUtils.setBool('stateInternet', false);
       //Check call when open app from background
     }
   }

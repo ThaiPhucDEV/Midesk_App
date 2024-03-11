@@ -272,7 +272,6 @@ class TicketNewCubit extends Cubit<TicketNewState> {
           emit(state.copyWith(message: 'New creation failed, please try again!', state: StateStatus.failure));
         } else {
           emit(state.copyWith(message: "no internet", state: StateStatus.failure));
-          PreferenceUtils.setBool('createTicketOff', true);
         }
       }
     });
@@ -325,7 +324,6 @@ class TicketNewCubit extends Cubit<TicketNewState> {
           emit(state.copyWith(message: 'New creation failed, please try again!', state: StateStatus.failure));
         } else {
           emit(state.copyWith(message: "no internet", state: StateStatus.failure));
-          PreferenceUtils.setBool('createTicketOff', true);
         }
       }
     });

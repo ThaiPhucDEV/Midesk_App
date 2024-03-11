@@ -215,6 +215,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     behavior: SnackBarBehavior.floating,
                     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20.0)))));
               }
+
               if (state.ticketStatus == StatusDetail.removeFromServer) {
                 showDialog(
                   context: context,
@@ -298,7 +299,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     ),
                     title: FunctionCommon.getAlert(state.mess));
               }
-              return buildAppBar(body: Center(child: Text(TranslateError.changeLanguageError(state.mess))), title: 'Failed');
+
+              checkDelete = state.ticket.isDeleted == 0;
+              if (state.checkItemMergeFirst == false) {
+                initFirstItemMerge(state);
+              }
+              // initItemMergeFirst(state);
+              return buildSuccess(context);
             }));
   }
 
@@ -1001,6 +1008,22 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 onPressed: () => [_cubit.actionAlertUpdate(), _cubit.closeAlert()])
                           ],
                           content: SizedBox(child: Text(translation(context).alertTitleUpdateTicket))))),
+            if (state.ticketStatus == StatusDetail.noInternet)
+              Container(
+                color: Colors.black26.withOpacity(0.2),
+                child: CupertinoAlertDialog(
+                  title: Text(FunctionCommon.getAlert(state.mess)),
+                  actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text("OK"))],
+                  content: Center(
+                      child: Text(
+                    TranslateError.changeLanguageError(state.mess),
+                    style: TextStyleCustom.dynamicLightTextStyle(
+                        // fontStyle: FontStyle.italic,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w300),
+                  )),
+                ),
+              )
           ]);
         });
   }

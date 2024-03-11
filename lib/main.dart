@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
+import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -129,7 +130,7 @@ class MyApp extends StatefulWidget {
   State<StatefulWidget> createState() => _MyAppState();
 }
 
-class _MyAppState extends State<MyApp> {
+class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   // DioHttpProvider api = DioHttpProvider();
   final _firebase = ServiceFireBase();
   final userRepository = UserRepository();
@@ -152,35 +153,29 @@ class _MyAppState extends State<MyApp> {
   }
 
   @override
+  Future<void> didChangeAppLifecycleState(AppLifecycleState state) async {
+    print("[CHECK LifeCycleState stateInternet:  $state]");
+    if (state == AppLifecycleState.detached) {
+      PreferenceUtils.setBool('stateInternet', false);
+      var ss = PreferenceUtils.getBool('stateInternet') ?? false;
+      print("[CHECK LifeCycleState stateInternet:  $ss]");
+      //Check call when open app from background
+    }
+  }
+
+  @override
   void didChangeDependencies() {
     getLocale().then((locale) => {setLocale(locale)});
     super.didChangeDependencies();
   }
 
-  ConnectivityResult _connectionStatus = ConnectivityResult.none;
-  final Connectivity _connectivity = Connectivity();
-  late StreamSubscription<ConnectivityResult> _connectivitySubscription;
   @override
   void initState() {
     _firebase.init();
-    initConnectivity();
     super.initState();
-    listenConnect();
-    initInternet();
-    // cubitTickets = BlocProvider.of<TicketsCubit>(context);
-    // _connectivitySubscription = _connectivity.onConnectivityChanged.listen(_updateConnectionStatus);
-    // _connectivitySubscription = Connectivity().onConnectivityChanged.listen((ConnectivityResult event) {
-    //   if (event == ConnectivityResult.wifi || event == ConnectivityResult.mobile) {
-    //     _showInternet(true);
-    //   } else {
-    //     _showInternet(false);
-    //   }
-    // });
-    // handleInternet();
-  }
-
-  initInternet() {
     PreferenceUtils.setBool('stateInternet', false);
+    listenConnect();
+    WidgetsBinding.instance.addObserver(this);
   }
 
   void listenConnect() async {
@@ -189,12 +184,19 @@ class _MyAppState extends State<MyApp> {
         switch (status) {
           case InternetConnectionStatus.connected:
             print('có internet');
-            PreferenceUtils.setBool('stateInternet', true);
-            setState(() => {MyApp.network = NetworkStatus.connect, _showAlertNetwork()});
+            setState(() => MyApp.network = NetworkStatus.connect);
+            bool data = PreferenceUtils.getBool('stateInternet') ?? false;
+            print('value stateInternet $data');
+            if (data) {
+              _showAlertNetwork();
+            } else {
+              PreferenceUtils.setBool('stateInternet', true);
+              bool data = PreferenceUtils.getBool('stateInternet') ?? false;
+              print('value stateInternet after update $data');
+            }
             break;
           case InternetConnectionStatus.disconnected:
             print('không có internet');
-            PreferenceUtils.setBool('stateInternet', true);
             setState(() => {MyApp.network = NetworkStatus.disconnect, _showAlertNetwork()});
             break;
         }
@@ -221,28 +223,28 @@ class _MyAppState extends State<MyApp> {
   }
 
   _showAlertNetwork() async {
-    bool isCheckConnect = PreferenceUtils.getBool('stateInternet') ?? false;
-    if (isCheckConnect) {
-      String hasConnect = "has internet";
-      String noConnec = "no internet";
-      ScaffoldMessenger.of(locator<NavigationService>().navigatorKey.currentContext!).showSnackBar(
-        SnackBar(
-          backgroundColor: NetworkStatus.connect == MyApp.network ? kThemeApp : kredAccent,
-          content: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              NetworkStatus.connect == MyApp.network ? const Icon(Icons.wifi) : const Icon(Icons.wifi_off),
-              const SizedBox(width: 8.0),
-              Text(NetworkStatus.connect == MyApp.network
-                  ? FunctionCommon.getAlert(hasConnect)
-                  : FunctionCommon.getAlert(noConnec)),
-            ],
-          ),
+    print('có internet main');
+    String hasConnect = "has internet";
+    String noConnect = "no internet";
+    ScaffoldMessenger.of(locator<NavigationService>().navigatorKey.currentContext!).showSnackBar(
+      SnackBar(
+        backgroundColor: NetworkStatus.connect == MyApp.network ? kThemeApp : kredAccent,
+        content: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            NetworkStatus.connect == MyApp.network ? const Icon(Icons.wifi) : const Icon(Icons.wifi_off),
+            const SizedBox(width: 8.0),
+            SizedBox(
+              width: 300,
+              child: Text(
+                NetworkStatus.connect == MyApp.network ? FunctionCommon.getAlert(hasConnect) : FunctionCommon.getAlert(noConnect),
+                maxLines: 2,
+              ),
+            )
+          ],
         ),
-      );
-      await PreferenceUtils.setBool('stateInternet', false);
-      print('statee $isCheckConnect');
-    }
+      ),
+    );
 
     // showDialog(
     //   context: locator<NavigationService>().navigatorKey.currentContext!,
@@ -257,20 +259,6 @@ class _MyAppState extends State<MyApp> {
     //     ],
     //   ),
     // );
-  }
-
-  Future<void> initConnectivity() async {
-    late ConnectivityResult result;
-    try {
-      result = await _connectivity.checkConnectivity();
-    } on PlatformException catch (e) {
-      log('Couldn\'t check connectivity status', error: e);
-      return;
-    }
-    if (!mounted) {
-      return Future.value(null);
-    }
-    return _updateConnectionStatus(result);
   }
 
   Future<bool> checkConnection() async {

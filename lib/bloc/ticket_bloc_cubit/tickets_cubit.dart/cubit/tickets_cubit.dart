@@ -1073,14 +1073,16 @@ class TicketsCubit extends Cubit<TicketsState> {
       //   print('DATA FETCH TICKET $e');
       // }
     } on AppException catch (e) {
+      emit(state.copyWith(status: StateStatus.success));
       tryCatchError(e);
-      // emit(state.copyWith(status: StateStatus.success));
     }
   }
 
   void tryCatchError(AppException e) {
     if (e is TimeOutException) {
       emit(state.copyWith(status: StateStatus.handleByStatusCode, message: 'TimeOutException'));
+    } else if (e is NoInternet) {
+      emit(state.copyWith(status: StateStatus.noInternet, message: 'NoInternet'));
     } else if (e is PageNotFoundException) {
       emit(state.copyWith(status: StateStatus.handleByStatusCode, message: 'PageNotFoundException'));
     } else if (e is ManyRequestException) {

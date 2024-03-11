@@ -6,6 +6,7 @@ enum StateStatus {
   success,
   failure,
   handleByStatusCode,
+  noInternet,
   failureToken,
   searchLoading,
   onChooseAgent,

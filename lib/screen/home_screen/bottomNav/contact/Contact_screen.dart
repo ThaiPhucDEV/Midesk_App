@@ -129,7 +129,7 @@ class _ContactScreenState extends State<ContactScreen> {
                 child: const Icon(Icons.add))
             : null,
         body: BlocConsumer<ContactsCubit, ContactsState>(listener: (context, state) {
-          if (state.status == StateContact.handleStatusCode) {
+          if (state.status == StateContact.handleStatusCode || state.status == StateContact.noInternet) {
             showDialog(
               context: context,
               builder: (context) {

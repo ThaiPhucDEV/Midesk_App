@@ -1,6 +1,17 @@
 part of 'contact_cubit.dart';
 
-enum StateContact { init, loading, success, failure, handleStatusCode, submited, loadingSearch, actionSuccess, actionFailure }
+enum StateContact {
+  init,
+  loading,
+  success,
+  noInternet,
+  failure,
+  handleStatusCode,
+  submited,
+  loadingSearch,
+  actionSuccess,
+  actionFailure
+}
 
 class ContactsState extends Equatable {
   StateContact status;

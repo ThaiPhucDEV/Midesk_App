@@ -233,6 +233,8 @@ class ChatCubit extends Cubit<ChatState> {
     bool showError = true;
     if (e is TimeOutException) {
       emit(state.copyWith(status: StateStatus.handleByStatusCode, mess: 'TimeOutException', isVisibi: true));
+    } else if (e is NoInternet) {
+      emit(state.copyWith(status: StateStatus.noInternet, mess: 'NoInternet', isVisibi: true));
     } else if (e is PageNotFoundException) {
       emit(state.copyWith(status: StateStatus.handleByStatusCode, mess: 'PageNotFoundException', isVisibi: true));
     } else if (e is ManyRequestException) {
@@ -254,7 +256,7 @@ class ChatCubit extends Cubit<ChatState> {
       if (state.firstInbox == false || isBackChat == true) {
         emit(state.copyWith(firstInbox: true, pageIndex: 0));
         print('state.firstInbox1 ${state.firstInbox}');
-        await fetchChatFromNetwork(page: page, index: index, loading: isBackChat! ? false : true);
+        await fetchChatFromNetwork(page: page, index: index, loading: isBackChat == true ? false : true);
         await handleLogicInbox(page, first);
       } else if (state.firstInbox == true) {
         emit(state.copyWith(pageIndex: 0));

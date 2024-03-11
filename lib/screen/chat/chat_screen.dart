@@ -46,7 +46,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
   TextEditingController _controller = TextEditingController();
 
   Widget appBarTitle = Text(
-    locateCurrent == 'vi' ? "Tin nhắn" : AppString.textMessage,
+    locateCurrent == 'vi' ? "Tin nhắn" : 'Message',
     style: TextStyle(color: Colors.white),
   );
   Icon actionIcon = const Icon(Icons.search, color: Colors.white);
@@ -301,7 +301,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
               if (state.status == StateStatus.loadingShadow) loadingWidget(title: "Loading")
             ],
           ),
-          if (state.status == StateStatus.handleByStatusCode)
+          if (state.status == StateStatus.handleByStatusCode || state.status == StateStatus.noInternet)
             Visibility(
                 visible: state.isVisibi,
                 child: Container(
@@ -408,7 +408,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
             if (state.status == StateStatus.loadingShadow) loadingWidget(title: "Loading")
           ],
         ),
-        if (state.status == StateStatus.handleByStatusCode)
+        if (state.status == StateStatus.handleByStatusCode || state.status == StateStatus.noInternet)
           Visibility(
               visible: state.isVisibi,
               child: Container(

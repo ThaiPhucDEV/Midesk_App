@@ -83,6 +83,7 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
 
   Widget _mainUI(bool isSelected, String name) {
     var data = widget.ticketId.toString();
+    var data2 = widget.fullnameContact.length.toString();
     if (widget.isSelectedData) {
       return CircleAvatar(
         radius: 18.0,
@@ -97,7 +98,7 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
       return CircleAvatar(
           radius: 18.0,
           // backgroundColor: Color(Random().nextInt(0xffffffff)).withOpacity(0.7),
-          backgroundColor: renderColorAvatar(data).withOpacity(0.7),
+          backgroundColor: renderColorAvatar(data2).withOpacity(0.7),
           child: Text(
             splitString(name),
             style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
@@ -124,11 +125,33 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
       case 6:
         return Colors.blue;
       case 7:
-        return Colors.cyan;
+        return Colors.indigo;
       case 8:
         return Colors.blueGrey;
       case 9:
         return Colors.purple;
+      case 10:
+        return Colors.brown;
+      case 11:
+        return Colors.redAccent;
+      case 12:
+        return Colors.cyan;
+      case 13:
+        return Colors.teal;
+      case 14:
+        return Colors.orangeAccent;
+      case 15:
+        return Colors.cyanAccent;
+      case 16:
+        return Colors.black26;
+      case 17:
+        return Colors.amber;
+      case 18:
+        return Colors.limeAccent;
+      case 19:
+        return Colors.purpleAccent;
+      case 20:
+        return Colors.greenAccent;
       default:
         return kThemeApp;
     }
@@ -222,7 +245,7 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
                                                     color: Colors.white,
                                                     shape: BoxShape.circle,
                                                   ),
-                                                  child: FunctionCommon().iconChannel(widget.channel)),
+                                                  child: FunctionCommon().iconChannel(widget.channel, color: Colors.grey)),
                                               Flexible(
                                                 flex: 3,
                                                 child: Text(widget.fullnameContact,
@@ -371,7 +394,7 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
                                               mainAxisSize: MainAxisSize.min,
                                               children: [for (var i in widget.types) FunctionCommon().buildItem(i.toString())],
                                             ),
-                                      widget.indexx % 2 == 0 ? itemCategory() : SizedBox()
+                                      itemCategory()
                                     ])
                               ])))
                     ]))

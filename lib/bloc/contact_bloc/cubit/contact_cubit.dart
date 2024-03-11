@@ -440,6 +440,9 @@ class ContactsCubit extends Cubit<ContactsState> {
   }
 
   void tryCatchError(AppException e) {
+    if (e is NoInternet) {
+      emit(state.copyWith(status: StateContact.noInternet, message: 'NoInternet', isVisib: true));
+    }
     if (e is TimeOutException) {
       emit(state.copyWith(status: StateContact.handleStatusCode, message: 'TimeOutException', isVisib: true));
     } else if (e is PageNotFoundException) {

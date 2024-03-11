@@ -414,7 +414,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   void tryCatchError(AppException e) {
-    if (e is TimeOutException) {
+    if (e is NoInternet) {
+      emit(state.copyWith(ticketStatus: StatusDetail.noInternet, mess: 'NoInternet'));
+    } else if (e is TimeOutException) {
       emit(state.copyWith(ticketStatus: StatusDetail.timeOutRequest, mess: 'TimeOutException'));
     } else if (e is PageNotFoundException) {
       emit(state.copyWith(ticketStatus: StatusDetail.timeOutRequest, mess: 'PageNotFoundException'));

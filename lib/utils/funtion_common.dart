@@ -55,43 +55,54 @@ class FunctionCommon {
     }
   }
 
-  Widget iconChannel(String? channel) {
+  Widget iconChannel(String? channel, {Color? color}) {
     double sizeIcon = 14.0;
+    double opacity = 0.5;
+    String img = color != null ? 'assets/icon/zaloGrey.png' : 'assets/images/zalo_icon.png';
     switch (channel) {
       case 'zalo':
-        return Image.asset('assets/images/zalo_icon.png');
+        return Image.asset(img, color: color != null ? Colors.grey.withOpacity(0.7) : null);
       case 'sms':
-        return Icon(FontAwesomeIcons.commentDots, size: sizeIcon, color: Colors.green.withOpacity(0.7));
+        return Icon(FontAwesomeIcons.commentDots,
+            size: sizeIcon, color: color?.withOpacity(0.7) ?? Colors.green.withOpacity(opacity));
       case 'web':
-        return Icon(FontAwesomeIcons.chrome, size: sizeIcon, color: Colors.green.withOpacity(0.7));
+        return Icon(FontAwesomeIcons.chrome, size: sizeIcon, color: color?.withOpacity(opacity) ?? Colors.green.withOpacity(0.7));
       case 'instagram':
-        return Icon(FontAwesomeIcons.instagram, size: sizeIcon, color: Colors.red.withOpacity(0.7));
+        return Icon(FontAwesomeIcons.instagram,
+            size: sizeIcon, color: color?.withOpacity(opacity) ?? Colors.red.withOpacity(0.7));
       case 'chat':
-        return SvgPicture.asset('assets/icon/livechat.svg', color: Colors.blue.withOpacity(0.6));
+        return SvgPicture.asset('assets/icon/livechat.svg', color: color?.withOpacity(opacity) ?? Colors.blue.withOpacity(0.6));
       case 'api':
-        return Icon(FontAwesomeIcons.adn, size: sizeIcon, color: kBtnOrange.withOpacity(0.7));
+        return Icon(FontAwesomeIcons.adn, size: sizeIcon, color: color?.withOpacity(opacity) ?? kBtnOrange.withOpacity(0.7));
       case 'youtube':
-        return Icon(FontAwesomeIcons.youtube, size: sizeIcon, color: kRedColor.withOpacity(0.7));
+        return Icon(FontAwesomeIcons.youtube, size: sizeIcon, color: color?.withOpacity(opacity) ?? kRedColor.withOpacity(0.7));
       case 'voice':
-        return SvgPicture.asset('assets/icon/icon-phone-mess.svg', color: Colors.green.withOpacity(0.7));
+        return SvgPicture.asset('assets/icon/icon-phone-mess.svg',
+            color: color?.withOpacity(0.7) ?? Colors.green.withOpacity(0.7));
       case 'viber':
-        return Icon(FontAwesomeIcons.puzzlePiece, size: sizeIcon, color: kBlackColor.withOpacity(0.7));
+        return Icon(FontAwesomeIcons.puzzlePiece,
+            size: sizeIcon, color: color?.withOpacity(opacity) ?? kBlackColor.withOpacity(0.7));
       case 'facebook':
-        return Icon(FontAwesomeIcons.facebook, size: sizeIcon, color: kBlueColor.withOpacity(0.7));
+        return Icon(FontAwesomeIcons.facebook, size: sizeIcon, color: color?.withOpacity(opacity) ?? kBlueColor.withOpacity(0.7));
       case 'birthday':
-        return Icon(FontAwesomeIcons.puzzlePiece, size: sizeIcon, color: kBlackColor.withOpacity(0.7));
+        return Icon(FontAwesomeIcons.puzzlePiece,
+            size: sizeIcon, color: color?.withOpacity(opacity) ?? kBlackColor.withOpacity(0.7));
       case 'videocall':
-        return Icon(FontAwesomeIcons.video, size: sizeIcon, color: kBlueColor.withOpacity(0.7));
+        return Icon(FontAwesomeIcons.video, size: sizeIcon, color: color?.withOpacity(opacity) ?? kBlueColor.withOpacity(0.7));
       case 'email':
-        return Icon(FontAwesomeIcons.envelope, size: sizeIcon, color: kBlackColor.withOpacity(0.7));
+        return Icon(FontAwesomeIcons.envelope,
+            size: sizeIcon, color: color?.withOpacity(opacity) ?? kBlackColor.withOpacity(0.7));
       case 'webform':
-        return Icon(FontAwesomeIcons.wpforms, size: sizeIcon, color: kBlackColor.withOpacity(0.7));
+        return Icon(FontAwesomeIcons.wpforms, size: sizeIcon, color: color?.withOpacity(opacity) ?? kBlackColor.withOpacity(0.7));
       case 'event':
-        return Icon(FontAwesomeIcons.calendarDays, size: sizeIcon, color: kBlackColor.withOpacity(0.7));
+        return Icon(FontAwesomeIcons.calendarDays,
+            size: sizeIcon, color: color?.withOpacity(0.7) ?? kBlackColor.withOpacity(opacity));
       case 'vinid':
-        return Icon(FontAwesomeIcons.puzzlePiece, size: sizeIcon, color: kBlackColor.withOpacity(0.7));
+        return Icon(FontAwesomeIcons.puzzlePiece,
+            size: sizeIcon, color: color?.withOpacity(opacity) ?? kBlackColor.withOpacity(0.7));
       default:
-        return Icon(FontAwesomeIcons.question, size: sizeIcon, color: kBlackColor.withOpacity(0.7));
+        return Icon(FontAwesomeIcons.question,
+            size: sizeIcon, color: color?.withOpacity(opacity) ?? kBlackColor.withOpacity(0.7));
     }
   }
 
@@ -104,6 +115,8 @@ class FunctionCommon {
         return nagivator.fail;
       case "duplicate":
         return nagivator.existsData;
+      case "NoInternet":
+        return nagivator.disconnect;
       case "You can not merge the child type ticket":
         return nagivator.failMergeChildTypeTicket;
       case "Failed":

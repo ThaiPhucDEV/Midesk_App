@@ -225,7 +225,7 @@ class DioHttpProvider {
 
   dynamic _returnResponse(Response? response) {
     if (response == null) {
-      throw TimeOutException(errorCode: 0, message: "Cannot communication to server");
+      throw NoInternet(errorCode: 0, message: " response null ,no internet");
     } else {
       switch (response.statusCode) {
         case 200:

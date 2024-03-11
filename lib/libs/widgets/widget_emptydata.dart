@@ -9,9 +9,10 @@ class EmptyData extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-      Image.asset('assets/images/nulldata.png', color: kGreyText, width: 80.0, height: 80.0),
+      Image.asset('assets/images/nulldata.png', color: kGreyText.withOpacity(0.3), width: 80.0, height: 80.0),
       const SizedBox(height: 6.0),
-      Text(translation(context).emptyData, style: TextStyleCustom.dynamicLightTextStyle(textColor: kGreyText, fontSize: 14.0))
+      Text(translation(context).emptyData,
+          style: TextStyleCustom.dynamicLightTextStyle(textColor: kGreyText.withOpacity(0.5), fontSize: 14.0))
     ]));
   }
 }
