@@ -152,15 +152,16 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
           title: buildAppBar(state),
           automaticallyImplyLeading: false,
           actions: [
-            Visibility(
-              visible: _cubit.departments.isNotEmpty,
-              child: IconButton(
-                  padding: const EdgeInsets.all(8.0),
-                  icon: const Icon(Icons.filter_alt),
-                  onPressed: () {
-                    showDialogFilter();
-                  }),
-            )
+            if (MyApp.network == NetworkStatus.connect)
+              Visibility(
+                visible: _cubit.departments.isNotEmpty,
+                child: IconButton(
+                    padding: const EdgeInsets.all(8.0),
+                    icon: const Icon(Icons.filter_alt),
+                    onPressed: () {
+                      showDialogFilter();
+                    }),
+              )
           ],
         ),
         floatingActionButton: (authPermission.IsAdd('timeline'))

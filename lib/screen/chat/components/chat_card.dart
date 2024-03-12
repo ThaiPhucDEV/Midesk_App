@@ -141,7 +141,7 @@ class ChatCard extends StatelessWidget {
                       padding: const EdgeInsets.only(left: 20.0),
                       child: Container(
                           // height: MediaQuery.of(context).size.height * 0.016,
-                          height: 15.0,
+                          height: 13.0,
                           child: ListView(
                               padding: EdgeInsets.zero,
                               physics: const BouncingScrollPhysics(),

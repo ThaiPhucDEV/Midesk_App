@@ -16,6 +16,8 @@ class ChatCubit extends Cubit<ChatState> {
   late SocketChat socket;
   int? result;
   static List<ChatMessage> outPuts = [];
+  bool loadingShimmer = false;
+  int numPage = 0;
 
   ChatCubit(this.socket) : super(ChatState()) {
     socket.connect();
@@ -116,7 +118,9 @@ class ChatCubit extends Cubit<ChatState> {
     // });
   }
 
-  int numPage = 0;
+  void resetState() {
+    emit(ChatState());
+  }
 
   void loadMoreChats() async {
     int page0 = PreferenceUtils.getInt('page0') ?? 1;
@@ -245,8 +249,9 @@ class ChatCubit extends Cubit<ChatState> {
 
   Future fetchChats({required int index, bool? first = false, bool? isBackChat = false, bool loadingShadow = false}) async {
     int page = 1;
-    if (isBackChat == false) {
+    if (!loadingShimmer) {
       emit(state.copyWith(status: StateStatus.loading));
+      loadingShimmer = true;
     }
     if (loadingShadow) {
       emit(state.copyWith(status: StateStatus.loadingShadow));

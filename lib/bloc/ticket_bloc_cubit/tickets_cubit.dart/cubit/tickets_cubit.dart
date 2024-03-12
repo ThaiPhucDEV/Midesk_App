@@ -430,7 +430,7 @@ class TicketsCubit extends Cubit<TicketsState> {
         print('${state.dataTotal}');
       });
     } on AppException catch (error) {
-      tryCatchError(error, alert: true);
+      tryCatchError(error);
     }
   }
 
@@ -1074,7 +1074,7 @@ class TicketsCubit extends Cubit<TicketsState> {
       // }
     } on AppException catch (e) {
       emit(state.copyWith(status: StateStatus.success));
-      tryCatchError(e);
+      tryCatchError(e, alert: true);
     }
   }
 

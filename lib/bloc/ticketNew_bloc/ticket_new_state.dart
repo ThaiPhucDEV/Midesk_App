@@ -14,6 +14,7 @@ enum StateStatus {
   loadingData,
   searchFailed,
   appException,
+  noInternet,
   loadDataFail
 }
 

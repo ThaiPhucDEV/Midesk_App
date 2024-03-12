@@ -83,7 +83,7 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
 
   Widget _mainUI(bool isSelected, String name) {
     var data = widget.ticketId.toString();
-    var data2 = widget.fullnameContact.length.toString();
+    var data2 = widget.fullnameContact.length;
     if (widget.isSelectedData) {
       return CircleAvatar(
         radius: 18.0,
@@ -106,10 +106,8 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
     }
   }
 
-  Color renderColorAvatar(String idTicket) {
-    List<String> aa = idTicket.split('');
-    String color = aa.last;
-    switch (int.parse(color)) {
+  Color renderColorAvatar(int idTicket) {
+    switch (idTicket) {
       case 0:
         return Colors.pinkAccent;
       case 1:
@@ -125,9 +123,9 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
       case 6:
         return Colors.blue;
       case 7:
-        return Colors.indigo;
+        return Colors.cyan;
       case 8:
-        return Colors.blueGrey;
+        return Colors.indigo;
       case 9:
         return Colors.purple;
       case 10:
@@ -135,7 +133,7 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
       case 11:
         return Colors.redAccent;
       case 12:
-        return Colors.cyan;
+        return Colors.blueGrey;
       case 13:
         return Colors.teal;
       case 14:
@@ -143,11 +141,11 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
       case 15:
         return Colors.cyanAccent;
       case 16:
-        return Colors.black26;
+        return Colors.limeAccent;
       case 17:
         return Colors.amber;
       case 18:
-        return Colors.limeAccent;
+        return Colors.black26;
       case 19:
         return Colors.purpleAccent;
       case 20:

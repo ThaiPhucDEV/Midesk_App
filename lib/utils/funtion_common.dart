@@ -163,16 +163,17 @@ class FunctionCommon {
   }
 
   static String titlePriority(String title) {
-    var nagivator = translation(locator<NavigationService>().navigatorKey.currentContext!);
+    var naviGator = translation(locator<NavigationService>().navigatorKey.currentContext!);
     switch (title) {
       case 'Urgent':
-        return nagivator.urgent;
+        return naviGator.urgent;
       case 'High':
-        return nagivator.high;
+        return naviGator.high;
       case 'Normal':
-        return nagivator.normal;
+      case 'Medium':
+        return naviGator.normal;
       case 'Low':
-        return nagivator.low;
+        return naviGator.low;
       default:
         return "-";
     }

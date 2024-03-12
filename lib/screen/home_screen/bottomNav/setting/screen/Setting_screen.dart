@@ -114,18 +114,18 @@ class _SettingScreenState extends State<SettingScreen> {
   void dispose() {
     // Cancel the timer
     _timer?.cancel();
-    cubit.changeStateFirst(
-      firstClosed: false,
-      firstCreated: false,
-      firstDeleted: false,
-      firstFl: false,
-      firstPenTeam: false,
-      firstSolved: false,
-      firstUnassignTeam: false,
-      firstUnSTeam: false,
-      firstYour: false,
-    );
-    cubitChat.changeFirstState(firstInbox: false, firstSolved: false, firstComment: false, firstLChat: false);
+    // cubit.changeStateFirst(
+    //   firstClosed: false,
+    //   firstCreated: false,
+    //   firstDeleted: false,
+    //   firstFl: false,
+    //   firstPenTeam: false,
+    //   firstSolved: false,
+    //   firstUnassignTeam: false,
+    //   firstUnSTeam: false,
+    //   firstYour: false,
+    // );
+    // cubitChat.changeFirstState(firstInbox: false, firstSolved: false, firstComment: false, firstLChat: false);
     super.dispose();
   }
 
@@ -192,6 +192,7 @@ class _SettingScreenState extends State<SettingScreen> {
     //case 2 : no remove token and logout
     BlocProvider.of<AuthenticationBloc>(context).add(AuthenticationLoggedOut());
     BlocProvider.of<TicketsCubit>(context).resetState();
+    BlocProvider.of<ChatCubit>(context).resetState();
   }
 
   // get UniqueDevice

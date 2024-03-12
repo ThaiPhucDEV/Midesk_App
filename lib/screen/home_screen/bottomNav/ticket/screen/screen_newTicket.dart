@@ -17,6 +17,7 @@ import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/action/actionStatus.dart';
 import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
+import 'package:midesk/main.dart';
 import 'package:midesk/model/home/ticket/ticket/newcontact.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/Ticket_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_details_ticket.dart';
@@ -280,7 +281,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
             () => Navigator.of(context).pop(),
           );
         }
-        if (state.state == StateStatus.failure) {
+        if (state.state == StateStatus.failure || state.state == StateStatus.noInternet) {
           showDialog(
               context: context,
               builder: (context) {
@@ -1261,24 +1262,26 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    TextButton(
-                                        onPressed: () {
-                                          Navigator.of(context).pop();
-                                          addnewdialog();
-                                        },
-                                        child: Row(
-                                          children: [
-                                            const CircleAvatar(
-                                              backgroundColor: Colors.blue,
-                                              radius: 10.0,
-                                              child: Icon(Icons.add, size: 14.0),
-                                            ),
-                                            Padding(
-                                              padding: EdgeInsets.only(left: 5.0),
-                                              child: Text(translation(context).addnew),
-                                            )
-                                          ],
-                                        )),
+                                    (MyApp.network == NetworkStatus.connect)
+                                        ? TextButton(
+                                            onPressed: () {
+                                              Navigator.of(context).pop();
+                                              addnewdialog();
+                                            },
+                                            child: Row(
+                                              children: [
+                                                const CircleAvatar(
+                                                  backgroundColor: Colors.blue,
+                                                  radius: 10.0,
+                                                  child: Icon(Icons.add, size: 14.0),
+                                                ),
+                                                Padding(
+                                                  padding: EdgeInsets.only(left: 5.0),
+                                                  child: Text(translation(context).addnew),
+                                                )
+                                              ],
+                                            ))
+                                        : const SizedBox(),
                                     TextButton(
                                         onPressed: () {
                                           cubit.changeRequester(
@@ -1746,12 +1749,12 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
       color = kUrgentPriority;
     } else if (value == AppString.textHigh) {
       color = kHighPriority;
-    } else if (value == AppString.textNormal) {
+    } else if (value == "Normal" || value == "Medium") {
       color = kNormalPriority;
     } else if (value == AppString.textLow) {
       color = kLowPriority;
     } else {
-      color = KOther;
+      color = null;
     }
     return color;
   }
