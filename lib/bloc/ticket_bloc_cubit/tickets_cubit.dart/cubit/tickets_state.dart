@@ -6,13 +6,15 @@ enum StateStatus {
   success,
   failure,
   handleByStatusCode,
+  noInternet,
   failureToken,
   searchLoading,
   onChooseAgent,
   mergeSucces,
   mergeFailed,
   notifiSocket,
-  onRemoveAgent
+  onRemoveAgent,
+  createTicketOff
 }
 
 enum FilterTimeTicketContact {

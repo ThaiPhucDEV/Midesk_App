@@ -53,6 +53,7 @@ class _ContactScreenState extends State<ContactScreen> {
   var _debounce = Debouncer();
   Icon actionIcon = const Icon(Icons.search, color: Colors.white);
   Widget appBarTitle = Text(locateCurrent == 'vi' ? "Liên hệ" : AppString.textContact);
+  bool? isVisibi;
   void onSearch() {
     print('get search from keyword: ${_controller.text}');
     _cubit.searchContactsCubit(data: _controller.text);
@@ -128,7 +129,7 @@ class _ContactScreenState extends State<ContactScreen> {
                 child: const Icon(Icons.add))
             : null,
         body: BlocConsumer<ContactsCubit, ContactsState>(listener: (context, state) {
-          if (state.status == StateContact.handleStatusCode) {
+          if (state.status == StateContact.handleStatusCode || state.status == StateContact.noInternet) {
             showDialog(
               context: context,
               builder: (context) {
@@ -212,26 +213,21 @@ class _ContactScreenState extends State<ContactScreen> {
             //   ),
             // ),
             Expanded(child: BlocBuilder<ContactsCubit, ContactsState>(builder: (context, state) {
-              if (state.status == StateContact.failure) {
-                return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8.0),
-                    child: Center(
-                        child: Text(TranslateError.changeLanguageError(state.message),
-                            style: TextStyleCustom.dynamicLightTextStyle(
-                                fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300))));
-              }
+              print('state of contacts ${state.status}');
               if (state.status == StateContact.loading) {
                 // return ItemLoading();
                 return LoadingShimmer.loadingShimmer(type: TypeLoading.contact);
               }
-              if (state.status == StateContact.loadingSearch) {
-                return ItemLoading();
-              }
               // if (state.status == StateContact.success) {
-              if (state.status == StateContact.success || state.status == StateContact.handleStatusCode) {
+              //   // if (state.status == StateContact.success ||
+              //   //     state.status == StateContact.handleStatusCode ||
+              //   //     state.status == StateContact.failure ||
+              //   //     state.status == StateContact.loadingSearch) {
+              //   return Text(state.message);
+              // }
+              else {
                 return itemLoaded();
               }
-              return Text(FunctionCommon.getAlert(state.message));
               // }
               // return LoadingShimmer.loadingShimmer(type: TypeLoading.contact);
 
@@ -248,7 +244,7 @@ class _ContactScreenState extends State<ContactScreen> {
         }));
   }
 
-  itemLoaded() {
+  Widget itemLoaded() {
     return BlocBuilder<ContactsCubit, ContactsState>(builder: (context, state) {
       return Stack(children: [
         RefreshIndicator(
@@ -309,6 +305,28 @@ class _ContactScreenState extends State<ContactScreen> {
                       ))
               ],
             )),
+        if (state.status == StateContact.failure)
+          Visibility(
+            visible: state.isVisib,
+            child: Container(
+              color: Colors.black26.withOpacity(0.2),
+              child: CupertinoAlertDialog(
+                actions: [
+                  TextButton(
+                      onPressed: () {
+                        _cubit.dismissDialog();
+                      },
+                      child: const Text("OK"))
+                ],
+                title: Text(TranslateError.changeLanguageError(state.message),
+                    style: TextStyleCustom.dynamicLightTextStyle(
+                      fontSize: 13,
+                    )),
+              ),
+            ),
+          ),
+        if (state.status == StateContact.loadingSearch) loadingWidget(title: translation(context).searching)
+
         // if (state.status == StateStatusContact.loading)
         //   LoadingWidget(title: AppString.textLoadingWait)
       ]);

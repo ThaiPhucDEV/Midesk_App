@@ -1,7 +1,10 @@
 import 'package:bloc/bloc.dart';
+import 'package:equatable/equatable.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:midesk/main.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/nofitication_repository.dart';
+import 'package:midesk/service/network_service/network_service.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 
 part 'notification_state.dart';
@@ -47,6 +50,8 @@ class NotificationCubit extends Cubit<NotificationState> {
     bool showError = true;
     if (e is TimeOutException) {
       emit(state.copyWith(state: StateNotifiCation.handleByStatusCode, message: 'TimeOutException', isVisibi: showError));
+    } else if (e is NoInternet) {
+      emit(state.copyWith(state: StateNotifiCation.noInternet, message: 'NoInternet', isVisibi: showError));
     } else if (e is PageNotFoundException) {
       emit(state.copyWith(state: StateNotifiCation.handleByStatusCode, message: 'PageNotFoundException', isVisibi: showError));
     } else if (e is ManyRequestException) {
@@ -92,18 +97,23 @@ class NotificationCubit extends Cubit<NotificationState> {
   }
 
   Future maskReadAllCubit({required int id}) async {
-    emit(state.copyWith(state: StateNotifiCation.successMarkAsRead));
-    var oldData = state.notifications;
-    for (var item in oldData) {
-      if (item['hasView'] == false) {
-        item['hasView'] = true;
+    if (MyApp.network == NetworkStatus.connect) {
+      emit(state.copyWith(state: StateNotifiCation.successMarkAsRead));
+      var oldData = state.notifications;
+      for (var item in oldData) {
+        if (item['hasView'] == false) {
+          item['hasView'] = true;
+        }
       }
+      emit(state.copyWith(state: StateNotifiCation.success));
+      await repo.maskReadAllRepo(id: id);
+      emit(state.copyWith(state: StateNotifiCation.success));
+      var data = await repo.fetchNotifications(id: id);
+      emit(state.copyWith(state: StateNotifiCation.success, notifications: data['data'], total: data['countUnread'] ?? 0));
+    } else {
+      emit(state.copyWith(state: StateNotifiCation.success));
+      emit(state.copyWith(state: StateNotifiCation.noInternet, message: "NoInternet"));
     }
-    emit(state.copyWith(state: StateNotifiCation.success));
-    await repo.maskReadAllRepo(id: id);
-    emit(state.copyWith(state: StateNotifiCation.success));
-    var data = await repo.fetchNotifications(id: id);
-    emit(state.copyWith(state: StateNotifiCation.success, notifications: data['data'], total: data['countUnread'] ?? 0));
   }
 
   Future maskReadCubit({required int id, required int idNoti}) async {

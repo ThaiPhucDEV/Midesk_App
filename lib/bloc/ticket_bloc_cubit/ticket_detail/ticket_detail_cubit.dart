@@ -330,7 +330,6 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   Future fetchAgentByDepartmentsCubit({required int id}) async {
-    // emit(state.copyWith(ticketStatus: StatusDetail.loadedMacro));
     var data = await ticketRepo.fetchAgentByDepartmentRepo(id: id);
     emit(state.copyWith(ticketStatus: StatusDetail.success, agents: data, mess: ''));
   }
@@ -415,7 +414,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   void tryCatchError(AppException e) {
-    if (e is TimeOutException) {
+    if (e is NoInternet) {
+      emit(state.copyWith(ticketStatus: StatusDetail.noInternet, mess: 'NoInternet'));
+    } else if (e is TimeOutException) {
       emit(state.copyWith(ticketStatus: StatusDetail.timeOutRequest, mess: 'TimeOutException'));
     } else if (e is PageNotFoundException) {
       emit(state.copyWith(ticketStatus: StatusDetail.timeOutRequest, mess: 'PageNotFoundException'));

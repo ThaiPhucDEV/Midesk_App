@@ -1,21 +1,21 @@
 part of 'notification_cubit.dart';
 
-enum StateNotifiCation { init, loading, success, failure, successMarkAsRead, handleByStatusCode }
+enum StateNotifiCation { init, loading, success, noInternet, failure, successMarkAsRead, handleByStatusCode }
 
-class NotificationState {
+class NotificationState extends Equatable {
   final StateNotifiCation state;
   final List<dynamic> notifications;
   final String message;
   final int total;
   final bool canLoadmore;
+  final bool isVisibi;
+  final int page;
 
   @override
   String toString() {
     return 'NotificationState{state: $state, notifications: $notifications, message: $message, total: $total, canLoadmore: $canLoadmore, isVisibi: $isVisibi, page: $page}';
   }
 
-  final bool isVisibi;
-  final int page;
   const NotificationState(
       {this.state = StateNotifiCation.init,
       this.notifications = const [],
@@ -44,4 +44,16 @@ class NotificationState {
       message: message ?? this.message,
     );
   }
+
+  @override
+  // TODO: implement props
+  List<Object?> get props => [
+        state,
+        isVisibi,
+        page,
+        canLoadmore,
+        total,
+        notifications,
+        message,
+      ];
 }

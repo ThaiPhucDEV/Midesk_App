@@ -225,12 +225,12 @@ class DioHttpProvider {
 
   dynamic _returnResponse(Response? response) {
     if (response == null) {
-      throw TimeOutException(errorCode: 0, message: "Cannot communication to server");
+      throw NoInternet(errorCode: 0, message: " response null ,no internet");
     } else {
       switch (response.statusCode) {
         case 200:
           return response.data;
-        //throw ManyRequestException(errorCode: 429, message: 'Log ManyRequestException ${response.data}');
+        //   throw ManyRequestException(errorCode: 429, message: 'Log ManyRequestException ${response.data}');
         //throw UnauthorisedException(errorCode: 429, message: 'Log ManyRequestException ${response.data}');
         //  throw TimeOutException(message: "No internet!!!  Connectimeout or timeout");
         case 201:

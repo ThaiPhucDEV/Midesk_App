@@ -121,7 +121,6 @@ class TicketRepository {
       params['search'] = stringSearch;
     }
     final res = (await api.filterTickets(params));
-    print('resoosososos: $res');
     return res;
   }
 

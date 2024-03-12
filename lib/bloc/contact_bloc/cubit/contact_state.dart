@@ -1,6 +1,17 @@
 part of 'contact_cubit.dart';
 
-enum StateContact { init, loading, success, failure, handleStatusCode, submited, loadingSearch, actionSuccess, actionFailure }
+enum StateContact {
+  init,
+  loading,
+  success,
+  noInternet,
+  failure,
+  handleStatusCode,
+  submited,
+  loadingSearch,
+  actionSuccess,
+  actionFailure
+}
 
 class ContactsState extends Equatable {
   StateContact status;
@@ -21,7 +32,6 @@ class ContactsState extends Equatable {
   List<GetCustomer> initCompany;
   String phoneNumber;
   String dropdownvalue;
-
   bool isSend;
   List<FieldData> fields = const [];
   FieldsOA fieldOA = const FieldsOA.empty();

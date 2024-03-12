@@ -440,6 +440,9 @@ class ContactsCubit extends Cubit<ContactsState> {
   }
 
   void tryCatchError(AppException e) {
+    if (e is NoInternet) {
+      emit(state.copyWith(status: StateContact.noInternet, message: 'NoInternet', isVisib: true));
+    }
     if (e is TimeOutException) {
       emit(state.copyWith(status: StateContact.handleStatusCode, message: 'TimeOutException', isVisib: true));
     } else if (e is PageNotFoundException) {
@@ -492,22 +495,35 @@ class ContactsCubit extends Cubit<ContactsState> {
   }
 
   Future searchContactsCubit({required String data}) async {
-    emit(state.copyWith(status: StateContact.loadingSearch));
-    await contactsRepo.searchContactsRepo(data).then((value) {
-      var newValue = (value['data']['data'] as List).map((e) => DataContacts.fromJson(e)).toList();
-
-      int lengthTo = value['data']['to'];
-      int lengthTotal = value['data']['total'];
-      if (lengthTo == lengthTotal) {
-        emit(state.copyWith(canLoadmore: false));
-      } else {
-        emit(state.copyWith(canLoadmore: true));
-      }
-
-      emit(state.copyWith(contacts: newValue, status: StateContact.success));
-    }).onError((String error, stackTrace) {
-      emit(state.copyWith(status: StateContact.failure, message: error));
-    });
+    try {
+      emit(state.copyWith(status: StateContact.loadingSearch));
+      await contactsRepo.searchContactsRepo(data).then((value) {
+        int lengthTo = 0;
+        int lengthTotal = 0;
+        var newValue = (value['data']['data'] as List).map((e) => DataContacts.fromJson(e)).toList();
+        if (value['data']['to'] == null || value['data']['total'] == null || value['data'] == null) {
+          lengthTo = 0;
+          lengthTotal = 0;
+        } else {
+          lengthTo = value['data']['to'];
+          lengthTotal = value['data']['total'];
+          if (lengthTo == lengthTotal) {
+            emit(state.copyWith(canLoadmore: false));
+          } else {
+            emit(state.copyWith(canLoadmore: true));
+          }
+        }
+        if (newValue.isEmpty) {
+          emit(state.copyWith(status: StateContact.failure, message: "Contact dont exists", isVisib: true));
+        } else {
+          emit(state.copyWith(contacts: newValue, status: StateContact.success));
+        }
+      }).onError((String error, stackTrace) {
+        emit(state.copyWith(status: StateContact.failure, message: error, isVisib: true));
+      });
+    } on AppException catch (e) {
+      tryCatchError(e);
+    }
   }
 
   void initCompany() {

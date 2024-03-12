@@ -26,9 +26,11 @@ import 'package:midesk/utils/preference_utils.dart';
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../components/text_customize.dart';
 import '../../../../libs/auths/authorize.dart';
+import '../../../../main.dart';
 import '../../../../model/home/contacts/ticket_contact.dart';
 import '../../../../model/user/User.dart';
 import '../../../../model/user/user_locator.dart';
+import '../../../../service/network_service/network_service.dart';
 import '../../../../service/service_location.dart';
 import '../../../../utils/funtion_common.dart';
 import '../../../../utils/translateError.dart';
@@ -167,17 +169,20 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                 onPressed: () {
                   ArgNewTicket data = ArgNewTicket();
                   Navigator.pushNamed<String>(context, RoutePaths.screen_createTicket, arguments: data).whenComplete(() {
-                    clearFilterTime();
-                    _cubit.changeTicketFilter(
-                        filters: TicketsCubit.valueFilterSelected,
-                        id: id,
-                        userMap: locator.get<UserLocator>().getUser(),
-                        time: _valueTime,
-                        status: _valuestatus,
-                        assigneeId: idAssigneeSelected,
-                        departmentId: (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
-                        priority: _valuepriority,
-                        requesterId: idRequesterSelected);
+                    if (MyApp.network == NetworkStatus.connect) {
+                      clearFilterTime();
+                      _cubit.changeTicketFilter(
+                          filters: TicketsCubit.valueFilterSelected,
+                          id: id,
+                          userMap: locator.get<UserLocator>().getUser(),
+                          time: _valueTime,
+                          status: _valuestatus,
+                          assigneeId: idAssigneeSelected,
+                          departmentId:
+                              (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
+                          priority: _valuepriority,
+                          requesterId: idRequesterSelected);
+                    }
                   });
                 },
                 child: const Icon(
@@ -189,7 +194,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
         body: BlocConsumer<TicketsCubit, TicketsState>(
           bloc: _cubit,
           listener: (context, state) {
-            if (state.status == StateStatus.handleByStatusCode && state.message != '') {
+            if (state.status == StateStatus.handleByStatusCode && state.message != '' || state.status == StateStatus.noInternet) {
               FunctionCommon().dialogHandleByStatusCode(
                 state.message,
                 state.message,
@@ -216,11 +221,17 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                   ])),
                   behavior: SnackBarBehavior.floating));
             }
+            if (state.status == StateStatus.createTicketOff) {
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                content: Text(translation(context).addTicketOff),
+                backgroundColor: kThemeApp,
+              ));
+            }
             if (state.status == StateStatus.mergeSucces) {
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Merge success')));
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(translation(context).mergeSuccess)));
             }
             if (state.status == StateStatus.mergeFailed) {
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Merge failed')));
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(translation(context).mergeFail)));
             }
           },
           buildWhen: (prev, curr) {
@@ -801,19 +812,21 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                                 isDeleted: item.isDeleted,
                                                                 types: item.types))
                                                         .whenComplete(() {
-                                                      BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
-                                                          refresh: false,
-                                                          filters: TicketsCubit.valueFilterSelected,
-                                                          id: locator.get<UserLocator>().getId(),
-                                                          userMap: locator.get<UserLocator>().getUser(),
-                                                          time: _valueTime,
-                                                          status: _valuestatus,
-                                                          assigneeId: idAssigneeSelected,
-                                                          departmentId: (_valueDepartmentSelected != null)
-                                                              ? _valueDepartmentSelected['team_id'].toString()
-                                                              : null,
-                                                          priority: _valuepriority,
-                                                          requesterId: idRequesterSelected);
+                                                      if (MyApp.network == NetworkStatus.connect) {
+                                                        BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
+                                                            refresh: false,
+                                                            filters: TicketsCubit.valueFilterSelected,
+                                                            id: locator.get<UserLocator>().getId(),
+                                                            userMap: locator.get<UserLocator>().getUser(),
+                                                            time: _valueTime,
+                                                            status: _valuestatus,
+                                                            assigneeId: idAssigneeSelected,
+                                                            departmentId: (_valueDepartmentSelected != null)
+                                                                ? _valueDepartmentSelected['team_id'].toString()
+                                                                : null,
+                                                            priority: _valuepriority,
+                                                            requesterId: idRequesterSelected);
+                                                      }
                                                     });
                                                   }
                                                 })));

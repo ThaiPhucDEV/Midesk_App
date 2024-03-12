@@ -1,5 +1,8 @@
 // ignore_for_file: prefer_interpolation_to_compose_strings, avoid_print
 
+import 'dart:convert';
+import 'dart:developer';
+
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
@@ -12,7 +15,9 @@ import 'package:midesk/network/rest_api.dart';
 
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../model/home/ticket/ticket/ticket_model.dart';
+import '../../screen/home_screen/home_screen.dart';
 import '../../service/service_location.dart';
+import '../../utils/preference_utils.dart';
 
 class TicketAPI {
   final _apiDioHttpProvider = locator<DioHttpProvider>();
@@ -777,7 +782,6 @@ class TicketAPI {
       'file[]': dataImage
       // 'file[]': dataImage,
     });
-
     try {
       // var respone =
       //     await _apiDioHttpProvider.dioPostRequestWithV2(ConstantBase.createTicketTakeMeAPI, body: formData);
@@ -786,7 +790,23 @@ class TicketAPI {
       print(respone.toString());
       return respone;
     } on AppException catch (e) {
-      print('day la status code ${e.errorCode}');
+      Map<String, String> jsonData = {
+        "title": title,
+        "assign": "$idAssign",
+        "priority": "$idPriority",
+        "private": "$private",
+        "category": idCategory,
+        "tag": idTag ?? "",
+        "label": idLabel,
+        "user_id": idRequester,
+        "content": content
+      };
+      if (files!.isNotEmpty) {
+        HomeScreenState.dataFiles = files;
+      }
+      var data = json.encode(jsonData);
+      PreferenceUtils.setString('ticketOff', data);
+      print('data response error $e');
       return Future.error(e);
     }
   }
@@ -801,14 +821,17 @@ class TicketAPI {
       required String idCategory,
       // List<XFile>? images,
       List<XFile>? files,
-      required String idTag,
+      required String? idTag,
       required String idLabel}) async {
     url = 'ticket';
-    var dataImage = [];
-    for (var filePath in files!) {
-      var file = await MultipartFile.fromFile(filePath.path, filename: filePath.path.split('/').last);
-      dataImage.add(file);
+    List<MultipartFile> dataImage = [];
+    if (files != null) {
+      for (var filePath in files) {
+        var file = await MultipartFile.fromFile(filePath.path, filename: filePath.path.split('/').last);
+        dataImage.add(file);
+      }
     }
+
     print('PRIVATEE $private');
     var formData = FormData.fromMap({
       'title': title,
@@ -826,12 +849,10 @@ class TicketAPI {
       'contact[email]': '',
       'file[]': dataImage
     });
-
     print('data formData  ' + formData.toString());
     try {
       //var respone =
       //    await _apiDioHttpProvider.dioPostRequestWithV2(url, body: formData);
-
       // var respone =
       //     await _apiDioHttpProvider.dioPostRequestWithV2(ConstantBase.createTicketTakeMeAPI, body: formData);
 
@@ -840,7 +861,26 @@ class TicketAPI {
       print(respone.toString());
       return respone;
     } on AppException catch (e) {
+      Map<String, String> jsonData = {
+        "title": title,
+        "assign": "$idAssign",
+        "priority": "$idPriority",
+        "private": "$private",
+        "category": idCategory,
+        "tag": idTag ?? "",
+        "label": idLabel,
+        "contact[phone]": contact.phone,
+        "contact[name]": contact.fullname,
+        "contactId": "${contact.id}",
+        "content": content
+      };
+      if (files!.isNotEmpty) {
+        HomeScreenState.dataFiles = files;
+      }
+      var data = json.encode(jsonData);
+      PreferenceUtils.setString('ticketOff', data);
       print('data response error $e');
+      print('data json  $data');
       return Future.error(e);
     }
   }

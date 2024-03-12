@@ -1,13 +1,17 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:developer';
 
 import 'package:bloc/bloc.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:internet_connection_checker/internet_connection_checker.dart';
 
 import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
 import 'package:midesk/model/home/ticket/ticket/category.dart';
 import 'package:midesk/model/user/user_locator.dart';
 import 'package:midesk/service/file_local_txt/read_write_label.dart';
+import 'package:midesk/utils/preference_utils.dart';
 
 import '../../libs/widgets/advanced_search.dart';
 import '../../model/home/contacts/contacts.dart';
@@ -17,6 +21,7 @@ import '../../network/app_exception.dart';
 import '../../respository/ticket_repository.dart';
 import '../../service/file_local_txt/read_write_category.dart';
 import '../../service/file_local_txt/read_write_tag.dart';
+import '../../service/network_service/network_service.dart';
 import '../../service/service_location.dart';
 import '../../service/socket/socket_service_chat.dart';
 import '../../utils/app_string.dart';
@@ -27,33 +32,57 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   TicketNewCubit({required this.ticketRepo, required this.socket}) : super(TicketNewState());
   final TicketRepository ticketRepo;
   final SocketChat socket;
-
+  List<dynamic> departmentsBackup = [];
+  Contacts requestersBackup = Contacts.empty();
+  bool loadDepartmentFirst = true;
+  bool loadRequesterFirst = true;
   Future fetchRequester() async {
-    try {
-      var data = await ticketRepo.fetchRequester();
-      emit(state.copyWith(contacts: data, state: StateStatus.success));
-    } on AppException catch (e) {
-      emit(state.copyWith(contacts: Contacts.empty(), state: StateStatus.success));
+    if (loadRequesterFirst) {
+      loadRequesterFirst = false;
+      try {
+        var data = await ticketRepo.fetchRequester();
+        requestersBackup = data;
+        emit(state.copyWith(contacts: data, state: StateStatus.success));
+      } on AppException catch (e) {
+        emit(state.copyWith(contacts: const Contacts.empty(), state: StateStatus.success));
+      }
+    } else {
+      emit(state.copyWith(contacts: requestersBackup, state: StateStatus.success));
     }
   }
 
   Future fetchDepartmentsCubit() async {
-    try {
-      var data = await ticketRepo.fetchDepartmentsRepo();
-      data;
-      emit(state.copyWith(state: StateStatus.success, departments: data));
-    } on AppException catch (e) {
-      emit(state.copyWith(departments: [], state: StateStatus.success));
+    if (loadDepartmentFirst) {
+      loadDepartmentFirst = false;
+      try {
+        var data = await ticketRepo.fetchDepartmentsRepo();
+        departmentsBackup = data;
+        emit(state.copyWith(state: StateStatus.success, departments: data));
+      } on AppException catch (e) {
+        emit(state.copyWith(departments: [], state: StateStatus.success));
+      }
+    } else {
+      emit(state.copyWith(state: StateStatus.success, departments: departmentsBackup));
     }
   }
 
-  changeTitle(String data) {
+  changeTitleMacros(String data) {
     for (var i in state.macros) {
       if (i.action.value == data) {
         return i.title;
       }
     }
     return;
+  }
+
+  void changeContent({String content = ''}) {
+    emit(state.copyWith(
+      content: content,
+    ));
+  }
+
+  void changeTitleTicket({String title = ''}) {
+    emit(state.copyWith(titleTicket: title));
   }
 
   void resetField({int? pri, String? tag, String? label, List<String> category = const []}) {
@@ -236,10 +265,14 @@ class TicketNewCubit extends Cubit<TicketNewState> {
           requester: contact.id);
       emit(state.copyWith(idTicket: value['data']['id'], state: StateStatus.submitted));
       print('id created ${state.idTicket}');
-    }).onError((AppException error, stackTrace) {
+    }).onError((AppException error, stackTrace) async {
       if (error.errorCode != 200) {
-        print('status code2 ' + error.errorCode.toString());
-        emit(state.copyWith(message: 'New creation failed, please try again!', state: StateStatus.failure));
+        var isConnect = await NetWorkService.listenConnect();
+        if (isConnect.toString() == "NetworkState.connect") {
+          emit(state.copyWith(message: 'New creation failed, please try again!', state: StateStatus.failure));
+        } else {
+          emit(state.copyWith(message: "no internet", state: StateStatus.failure));
+        }
       }
     });
   }
@@ -284,14 +317,15 @@ class TicketNewCubit extends Cubit<TicketNewState> {
           requester: idRequester);
       emit(state.copyWith(idTicket: value['data']['id'], state: StateStatus.submitted));
       print('id created takeme ${state.idTicket}');
-    }).onError((AppException error, stackTrace) {
+    }).onError((AppException error, stackTrace) async {
       if (error.errorCode != 200) {
-        print(error.errorCode.toString() + '402');
-        emit(state.copyWith(message: 'New creation failed, please try again!', state: StateStatus.failure));
+        var isConnect = await NetWorkService.listenConnect();
+        if (isConnect.toString() == "NetworkState.connect") {
+          emit(state.copyWith(message: 'New creation failed, please try again!', state: StateStatus.failure));
+        } else {
+          emit(state.copyWith(message: "no internet", state: StateStatus.failure));
+        }
       }
-      // if (error.errorCode == 500) {
-      //   emit(state.copyWith(message: '500!', state: StateStatus.failure));
-      // }
     });
   }
 

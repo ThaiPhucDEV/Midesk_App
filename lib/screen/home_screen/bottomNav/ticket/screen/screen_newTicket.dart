@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
@@ -10,6 +11,7 @@ import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart' as st;
 import 'package:html_editor_enhanced/html_editor.dart';
+import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/libs/item_loading.dart';
@@ -35,6 +37,7 @@ import '../../../../../libs/widgets/nested_category_dialog.dart';
 import '../../../../../model/home/contacts/contact.dart';
 import '../../../../../model/home/ticket/ticket/category.dart';
 import '../../../../../model/user/user_locator.dart';
+import '../../../../../service/network_service/network_service.dart';
 import '../../../../../service/service_location.dart';
 import '../../../../../utils/app_string.dart';
 
@@ -145,6 +148,12 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   final authPermission = Authorize();
 
   @override
+  void didChangeDependencies() {
+    // TODO: implement didChangeDependencies
+    super.didChangeDependencies();
+  }
+
+  @override
   void initState() {
     // TODO: implement initState
     super.initState();
@@ -171,7 +180,24 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     selectedRadioStatus = '-';
     visibility = true;
     selectedRadioPriority = '-';
+    // execute(InternetConnectionChecker());
+
+    // Create customized instance which can be registered via dependency injection
   }
+
+  //
+  // Future<void> execute(
+  //   InternetConnectionChecker internetConnectionChecker,
+  // ) async {
+  //   print('''The statement 'this machine is connected to the Internet' is: ''');
+  //   final bool isConnected = await InternetConnectionChecker().hasConnection;
+  //   // ignore: avoid_print
+  //   print(isConnected.toString());
+  //   print('Current status: ${await InternetConnectionChecker().connectionStatus}');
+  //
+  //   // close listener after 30 seconds, so the program doesn't run forever
+  //   await Future<void>.delayed(const Duration(seconds: 30));
+  // }
 
   setSelectedRadioPriority(Object val) {
     setState(() {
@@ -217,6 +243,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     if (value == "New creation failed, please try again!") {
       return translation(context).alertCreateTicketFail;
     }
+    if (value == "no internet") {
+      return translation(context).noNetwork;
+    }
     return '';
   }
 
@@ -255,7 +284,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
           showDialog(
               context: context,
               builder: (context) {
-                return AlertDialog(
+                return CupertinoAlertDialog(
                   title: Text(translation(context).fail),
                   content: Text(getMessAlert(state.message)),
                   actions: <Widget>[
@@ -263,7 +292,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                         onPressed: () {
                           Navigator.of(context).pop();
                         },
-                        child: Text(translation(context).submit)),
+                        child: Text('OK')),
                   ],
                 );
               });
@@ -347,6 +376,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                   style: const TextStyle(fontWeight: FontWeight.bold),
                   controller: edittingTitle,
                   onChanged: (value) {
+                    cubit.changeTitleTicket(title: edittingTitle.text);
                     edittingTitle.text;
                     if (value.isEmpty && edittingAnswer.text.isEmpty) {
                       cubit.isSend(false);
@@ -772,37 +802,39 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                               padding: EdgeInsets.zero,
                                               itemBuilder: (context, index) {
                                                 return Card(
-                                                  child: ListTile(
-                                                    onTap: () async {
-                                                      var data = await cubit.fetchAgentByDepartmentsCubit(
-                                                          id: state.departments[index]['team_id']);
-                                                      Navigator.pop(context);
-                                                      // ignore: use_build_context_synchronously
+                                                    child: ListTile(
+                                                  onTap: () async {
+                                                    var data = await cubit.fetchAgentByDepartmentsCubit(
+                                                        id: state.departments[index]['team_id']);
+                                                    Navigator.pop(context);
+                                                    // ignore: use_build_context_synchronously
+                                                    if (state.departments[index]['countAgent'] != 0) {
                                                       dialogAgent(
                                                           id: state.departments[index]['team_id'],
                                                           context: context,
                                                           // state: state,
                                                           data: data);
-                                                    },
-                                                    title: Text(state.departments[index]['team_name'].toString(),
-                                                        style: const TextStyle(
-                                                          color: kAppBar,
-                                                          fontSize: 16.0,
-                                                        ),
-                                                        maxLines: 2,
-                                                        overflow: TextOverflow.ellipsis),
-                                                    leading: CircleAvatar(
-                                                        backgroundColor: Colors.amber,
-                                                        child: Text(state.departments[index]['team_name'].toString()[0])),
-                                                    subtitle: state.departments[index]['countAgent'] == null ||
-                                                            state.departments[index]['countAgent'] == 0
-                                                        ? const Text("0\tMembers", maxLines: 2, overflow: TextOverflow.ellipsis)
-                                                        : Text("${state.departments[index]['countAgent']}\tMembers",
-                                                            maxLines: 2, overflow: TextOverflow.ellipsis),
-
-                                                    //     trailing: const Icon(Icons.arrow_right_sharp),
-                                                  ),
-                                                );
+                                                    }
+                                                  },
+                                                  title: Text(state.departments[index]['team_name'].toString(),
+                                                      style: const TextStyle(
+                                                        color: kAppBar,
+                                                        fontSize: 16.0,
+                                                      ),
+                                                      maxLines: 2,
+                                                      overflow: TextOverflow.ellipsis),
+                                                  leading: CircleAvatar(
+                                                      backgroundColor: Colors.amber,
+                                                      child: Text(state.departments[index]['team_name'].toString()[0])),
+                                                  subtitle: state.departments[index]['countAgent'] == null ||
+                                                          state.departments[index]['countAgent'] == 0
+                                                      ? const Text("0\tMembers", maxLines: 2, overflow: TextOverflow.ellipsis)
+                                                      : Text("${state.departments[index]['countAgent']}\tMembers",
+                                                          maxLines: 2, overflow: TextOverflow.ellipsis),
+                                                  trailing: state.departments[index]['countAgent'] == 0
+                                                      ? null
+                                                      : const Icon(Icons.arrow_right_sharp),
+                                                ));
                                               },
                                               itemCount: state.departments.length,
                                               shrinkWrap: true,
@@ -1847,8 +1879,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               children: [
                 DropdownButton2(
                     dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
-                    offset: const Offset(0.0, 12.0),
-                    dropdownMaxHeight: 100,
+                    offset: const Offset(0.0, 100.0),
+                    dropdownMaxHeight: 150,
                     alignment: AlignmentDirectional.center,
                     itemPadding: EdgeInsets.zero,
                     hint: state.macros.isEmpty
@@ -1864,7 +1896,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                             value: i.action.value,
                             onTap: () async {
                               await cubit.changeDataMacro(i);
-                              edittingTitle.text = cubit.changeTitle(i.action.value);
+                              edittingTitle.text = cubit.changeTitleMacros(i.action.value);
                               edittingAnswer.text = cubit.changeEdittingAnswer(i.action.value, i.action.type);
                               controller.clear();
                               controller.insertHtml(i.answer);
@@ -1918,6 +1950,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                 child: state.dataMic.action.type == 'public_reply' || state.dataMic.action.type == 'private_reply'
                     ? TextFormField(
                         onChanged: (value) {
+                          cubit.changeContent(content: edittingAnswer.text);
                           if (value.isEmpty && edittingTitle.text.isEmpty) {
                             cubit.isSend(false);
                           } else {
@@ -2167,16 +2200,20 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                             NewContact newContact = NewContact(fullname: state.request, phone: state.phone);
                             if (_formKey2.currentState!.validate()) {
                               if (state.checkKindSend == false) {
-                                cubit.createTicket(
-                                    contact: newContact,
-                                    private: state.private,
-                                    content: content,
-                                    idAssign: state.idAgent,
-                                    idCategory: state.idCategory,
-                                    idLabel: state.idLabel,
-                                    idPriority: state.idPriority,
-                                    idTag: state.idTag,
-                                    title: edittingTitle.text);
+                                if (await handleInternet()) {
+                                  cubit.createTicket(
+                                      contact: newContact,
+                                      private: state.private,
+                                      content: content,
+                                      idAssign: state.idAgent,
+                                      idCategory: state.idCategory,
+                                      idLabel: state.idLabel,
+                                      idPriority: state.idPriority,
+                                      idTag: state.idTag,
+                                      title: edittingTitle.text);
+                                } else {
+                                  print('no data inter');
+                                }
                               }
                             }
                             if (_formKey2.currentState!.validate()) {
@@ -2207,5 +2244,18 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                               width: 8.0))
                   ])))
         ]));
+  }
+
+  Future<bool> handleInternet() async {
+    var checkConnect = await Connectivity().checkConnectivity();
+    if (checkConnect == ConnectivityResult.mobile ||
+        checkConnect == ConnectivityResult.ethernet ||
+        checkConnect == ConnectivityResult.bluetooth ||
+        checkConnect == ConnectivityResult.wifi ||
+        checkConnect == ConnectivityResult.vpn) {
+      return true;
+    } else {
+      return false;
+    }
   }
 }

@@ -30,6 +30,7 @@ enum StatusDetail {
   exitsTagLabel,
   updateTagLabelFail,
   timeOutRequest,
+  noInternet,
   failure,
   failureSearch,
   loadingImage,

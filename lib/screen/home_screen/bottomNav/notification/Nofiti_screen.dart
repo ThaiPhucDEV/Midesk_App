@@ -103,7 +103,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
                 ],
               )));
         }
-        if (state.state == StateNotifiCation.handleByStatusCode) {
+        if (state.state == StateNotifiCation.handleByStatusCode || state.state == StateNotifiCation.noInternet) {
           showDialog(
             context: context,
             builder: (context) {
@@ -140,7 +140,9 @@ class _NotifiScreenState extends State<NotifiScreen> {
           return LoadingShimmer.loadingShimmer(type: TypeLoading.notification);
         }
         // if (state.state == StateNotifiCation.success) {
-        if (state.state == StateNotifiCation.success || state.state == StateNotifiCation.handleByStatusCode) {
+        if (state.state == StateNotifiCation.success ||
+            state.state == StateNotifiCation.handleByStatusCode ||
+            state.state == StateNotifiCation.noInternet) {
           return Stack(
             children: [
               Column(
@@ -195,13 +197,9 @@ class _NotifiScreenState extends State<NotifiScreen> {
                               if (index == state.notifications.length) {
                                 if (state.canLoadmore) {
                                   return const Padding(
-                                    padding: EdgeInsets.symmetric(vertical: 8.0),
-                                    child: Align(
-                                        alignment: Alignment.center,
-                                        child: CircularProgressIndicator(
-                                          color: kThemeApp,
-                                        )),
-                                  );
+                                      padding: EdgeInsets.symmetric(vertical: 8.0),
+                                      child:
+                                          Align(alignment: Alignment.center, child: CircularProgressIndicator(color: kThemeApp)));
                                 } else {
                                   return Container(
                                       padding: const EdgeInsets.all(10.0),

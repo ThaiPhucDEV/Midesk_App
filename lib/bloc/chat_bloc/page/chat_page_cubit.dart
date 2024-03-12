@@ -342,6 +342,8 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   void tryCatchError(AppException e) {
     if (e is TimeOutException) {
       emit(state.copyWith(status: Status.handleByStatusCode, mess: 'TimeOutException', canLoadmore: false));
+    } else if (e is NoInternet) {
+      emit(state.copyWith(status: Status.handleByStatusCode, mess: 'NoInternet', canLoadmore: false));
     } else if (e is PageNotFoundException) {
       emit(state.copyWith(status: Status.handleByStatusCode, mess: 'PageNotFoundException', canLoadmore: false));
     } else if (e is ManyRequestException) {

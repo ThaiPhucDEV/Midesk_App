@@ -65,6 +65,11 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
               Navigator.pop(context);
             });
           }
+          if (state.status == StateStatus.noInternet) {
+            FunctionCommon().dialogHandleByStatusCode(state.message, state.message, () {
+              Navigator.pop(context);
+            });
+          }
         },
         builder: (context, state) {
           if (state.status == StateStatus.loading) {
@@ -85,7 +90,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
             return buildBody(state);
             // return ItemLoading();
           }
-          return ItemLoading();
+          return buildBody(state);
         },
       ),
     );
