@@ -430,7 +430,7 @@ class TicketsCubit extends Cubit<TicketsState> {
         print('${state.dataTotal}');
       });
     } on AppException catch (error) {
-      tryCatchError(error);
+      tryCatchError(error, alert: true);
     }
   }
 
@@ -1078,11 +1078,15 @@ class TicketsCubit extends Cubit<TicketsState> {
     }
   }
 
-  void tryCatchError(AppException e) {
+  void tryCatchError(AppException e, {bool alert = false}) {
     if (e is TimeOutException) {
       emit(state.copyWith(status: StateStatus.handleByStatusCode, message: 'TimeOutException'));
     } else if (e is NoInternet) {
-      emit(state.copyWith(status: StateStatus.noInternet, message: 'NoInternet'));
+      if (alert) {
+        emit(state.copyWith(status: StateStatus.noInternet, message: 'noInternet'));
+      } else {
+        emit(state.copyWith(status: StateStatus.noInternet, message: 'NoInternet'));
+      }
     } else if (e is PageNotFoundException) {
       emit(state.copyWith(status: StateStatus.handleByStatusCode, message: 'PageNotFoundException'));
     } else if (e is ManyRequestException) {

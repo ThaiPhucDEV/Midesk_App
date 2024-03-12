@@ -62,13 +62,11 @@ class ChatCard extends StatelessWidget {
                 Expanded(
                     flex: 2,
                     child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                        padding: const EdgeInsets.only(left: 20.0),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           chats.seen
-                              ? Text(chats.name,
-                                  style: TextStyle(fontSize: SizeExtension.textSize(12.5), fontWeight: FontWeight.w400))
-                              : Text(chats.name,
-                                  style: TextStyle(fontSize: SizeExtension.textSize(12.5), fontWeight: FontWeight.bold)),
+                              ? Text(chats.name, style: TextStyle(fontWeight: FontWeight.w400))
+                              : Text(chats.name, style: TextStyle(fontWeight: FontWeight.bold)),
                           const SizedBox(height: 8.0),
                           Opacity(
                               opacity: 0.64,
@@ -76,9 +74,7 @@ class ChatCard extends StatelessWidget {
                                 Flexible(
                                   child: Text(chats.message,
                                       maxLines: 1,
-                                      style: TextStyle(
-                                          fontSize: SizeExtension.textSize(11.0),
-                                          fontWeight: chats.seen ? FontWeight.normal : FontWeight.bold),
+                                      style: TextStyle(fontWeight: chats.seen ? FontWeight.normal : FontWeight.bold),
                                       overflow: TextOverflow.ellipsis),
                                 ),
                                 // isPageReply   ////   if (isPageReply == 1) const SizedBox(width: 15.0, child: Icon(Icons.reply, size: 16.0, color: Colors.green))
@@ -137,13 +133,15 @@ class ChatCard extends StatelessWidget {
                 ]))
               ]),
               Row(children: [
-                const Expanded(child: SizedBox()),
+                Container(width: 50),
                 if (chats.tags.isNotEmpty)
                   Expanded(
-                      flex: 2,
+                    flex: 2,
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 20.0),
                       child: Container(
-                          padding: EdgeInsets.only(left: 5.0),
-                          height: MediaQuery.of(context).size.height * 0.016,
+                          // height: MediaQuery.of(context).size.height * 0.016,
+                          height: 15.0,
                           child: ListView(
                               padding: EdgeInsets.zero,
                               physics: const BouncingScrollPhysics(),
@@ -159,7 +157,9 @@ class ChatCard extends StatelessWidget {
                                     child: FittedBox(
                                         fit: BoxFit.contain,
                                         child: Text(e.name, style: const TextStyle(fontSize: 12.0, color: kWhiteColor))));
-                              }).toList()))),
+                              }).toList())),
+                    ),
+                  ),
                 const SizedBox(width: 18.0),
                 Expanded(
                     flex: 2,
@@ -172,7 +172,7 @@ class ChatCard extends StatelessWidget {
                                 opacity: 0.64,
                                 child: RichText(
                                     textAlign: TextAlign.right,
-                                    maxLines: 2,
+                                    maxLines: 1,
                                     // chats.assign_name.length >= 11 ? 2 : 1,
                                     overflow: TextOverflow.ellipsis,
                                     text: TextSpan(style: DefaultTextStyle.of(context).style, children: <TextSpan>[

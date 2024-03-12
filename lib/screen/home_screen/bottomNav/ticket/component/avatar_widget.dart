@@ -28,7 +28,7 @@ class CustomizeAvatar extends StatelessWidget {
         );
       },
       errorWidget: (context, url, error) {
-        return Text("Error image");
+        return ClipOval(child: Image.asset('assets/images/userunknow.png'));
       },
     );
   }

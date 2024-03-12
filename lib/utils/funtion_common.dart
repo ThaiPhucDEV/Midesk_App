@@ -117,6 +117,8 @@ class FunctionCommon {
         return nagivator.existsData;
       case "NoInternet":
         return nagivator.disconnect;
+      case "noInternet":
+        return nagivator.disconnect;
       case "You can not merge the child type ticket":
         return nagivator.failMergeChildTypeTicket;
       case "Failed":

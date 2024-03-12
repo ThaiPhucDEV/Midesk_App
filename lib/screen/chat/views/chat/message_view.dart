@@ -362,6 +362,10 @@ class DocsMessage extends StatelessWidget {
       case 'docx':
         assetString = 'assets/icon/docx-icon.svg';
         break;
+      case 'ppt':
+      case 'pptx':
+        assetString = 'assets/icon/excel.svg';
+        break;
       case 'xlsx':
       case 'xls':
         assetString = 'assets/icon/excel.svg';

@@ -10,6 +10,8 @@ class TranslateError {
         return translation(context).existsData;
       case "NoInternet":
         return translation(context).noNetwork;
+      case "noInternet":
+        return translation(context).noNetwork;
       // case "UnauthorisedExceptionChanePassWord":
       //   return translation(context).alertUpdatePassFailLikeTheOld;
       case "PageNotFoundChangePassWord":

@@ -194,14 +194,9 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
         body: BlocConsumer<TicketsCubit, TicketsState>(
           bloc: _cubit,
           listener: (context, state) {
-            if (state.status == StateStatus.handleByStatusCode && state.message != '' || state.status == StateStatus.noInternet) {
-              FunctionCommon().dialogHandleByStatusCode(
-                state.message,
-                state.message,
-                () {
-                  Navigator.pop(context);
-                },
-              );
+            if (state.status == StateStatus.handleByStatusCode && state.message != '' ||
+                state.status == StateStatus.noInternet && state.message == 'noInternet') {
+              FunctionCommon().dialogHandleByStatusCode(state.message, state.message, () => Navigator.pop(context));
             }
             if (state.status == StateStatus.notifiSocket) {
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -475,8 +470,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                 child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                   Flexible(
                       child: Container(
-                          width: 150,
-                          height: 30,
+                          width: 155.0,
+                          height: 30.0,
                           margin: const EdgeInsets.only(left: 12),
                           child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
                             const Padding(
@@ -846,9 +841,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                             ]))
                     ]);
                   }
-                  return const Center(
-                    child: Text('Failed'),
-                  );
+                  return Center(child: EmptyData());
                 })))
       ]);
     });
