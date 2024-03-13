@@ -13,6 +13,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/show_hidden_bottombar.dart';
@@ -90,7 +91,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     var id = data.data_user.agent_id;
     authPermission.init(locator.get<UserLocator>().getUserMap());
     authorize.init(locator.get<UserLocator>().getUserMap());
-    _cubit.initSocket();
+    // _cubit.initSocket();
     print("${locator.get<UserLocator>().getUser()}");
     _cubit.initData(id);
     _cubit.addItemMergesAndClear(isClearMerges: true);
@@ -223,12 +224,25 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                 backgroundColor: kThemeApp,
               ));
             }
-            if (state.status == StateStatus.mergeSucces) {
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(translation(context).mergeSuccess)));
+            if (state.status == StateStatus.mergeFailed ||
+                state.message == 'mergeSuccess' && state.status == StateStatus.mergeSucces) {
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                  padding: const EdgeInsets.all(12.0),
+                  backgroundColor: state.message == 'mergeSuccess' ? kThemeApp : kRedColor,
+                  behavior: SnackBarBehavior.floating,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10.0),
+                  ),
+                  content: Text(state.message == 'mergeSuccess'
+                      ? translation(context).mergeSuccess
+                      : FunctionCommon.getAlert(state.message))));
             }
-            if (state.status == StateStatus.mergeFailed) {
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(translation(context).mergeFail)));
+            if (state.status == StateStatus.deleteSucces) {
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(translation(context).deletedSuccess)));
             }
+            // if (state.status == StateStatus.mergeFailed) {
+            //   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(FunctionCommon.getAlert(state.m))));
+            // }
           },
           buildWhen: (prev, curr) {
             return curr.status == StateStatus.failureToken ||
@@ -338,6 +352,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     Size size = MediaQuery.of(context).size;
     return GestureDetector(
         onTap: () {
+          //reset mode Merge Ticket & Delete Ticket
+          isSelectItem = false;
           TicketsFilter filters;
           switch (index) {
             case 1:
@@ -490,23 +506,24 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                       borderRadius: BorderRadius.circular(5),
                                     ),
                                     onChanged: (newValue) {
-                                      setState(() {
-                                        _valueTime = newValue.toString();
-                                        _cubit.time = _valueTime;
-
-                                        _cubit.fetchTickets(
-                                            refresh: true,
-                                            id: locator.get<UserLocator>().getId(),
-                                            assigneeId: idAssigneeSelected,
-                                            departmentId: (_valueDepartmentSelected != null)
-                                                ? _valueDepartmentSelected['team_id'].toString()
-                                                : null,
-                                            filter: TicketsCubit.valueFilterSelected,
-                                            priority: _valuepriority,
-                                            requesterId: idRequesterSelected,
-                                            status: _valuestatus,
-                                            time: _valueTime);
-                                      });
+                                      if (MyApp.network == NetworkStatus.connect) {
+                                        setState(() {
+                                          _valueTime = newValue.toString();
+                                          _cubit.time = _valueTime;
+                                          _cubit.fetchTickets(
+                                              refresh: true,
+                                              id: locator.get<UserLocator>().getId(),
+                                              assigneeId: idAssigneeSelected,
+                                              departmentId: (_valueDepartmentSelected != null)
+                                                  ? _valueDepartmentSelected['team_id'].toString()
+                                                  : null,
+                                              filter: TicketsCubit.valueFilterSelected,
+                                              priority: _valuepriority,
+                                              requesterId: idRequesterSelected,
+                                              status: _valuestatus,
+                                              time: _valueTime);
+                                        });
+                                      }
                                     },
                                     value: _valueTime,
                                     items: listTimePicker.map<DropdownMenuItem<String>>((value) {
@@ -720,7 +737,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                               },
                                               backgroundColor: Colors.lightGreen,
                                               foregroundColor: Colors.white,
-                                              borderRadius: BorderRadius.only(
+                                              borderRadius: const BorderRadius.only(
                                                   bottomLeft: Radius.circular(12.0), topLeft: Radius.circular(12.0)),
                                               icon: Icons.push_pin,
                                               label: translation(context).pinTicket,
@@ -822,6 +839,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                                 : null,
                                                             priority: _valuepriority,
                                                             requesterId: idRequesterSelected);
+                                                        BlocProvider.of<TicketsCubit>(context).getTotalTicketcubit();
                                                       }
                                                     });
                                                   }
@@ -852,7 +870,9 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     return BlocBuilder<TicketsCubit, TicketsState>(
       builder: (context, state) {
         Future.delayed(const Duration(seconds: 1), () {
-          _cubit.changeItemMerge(data: state.listMerges.first);
+          if (state.listMerges.isNotEmpty) {
+            _cubit.changeItemMerge(data: state.listMerges.first);
+          }
         });
         return Column(mainAxisSize: MainAxisSize.min, children: [
           Padding(
@@ -1017,6 +1037,54 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                 });
               }
             },
+          ),
+          TextButton(
+            style: ButtonStyle(
+                shape: MaterialStateProperty.all<RoundedRectangleBorder>(
+                    RoundedRectangleBorder(borderRadius: BorderRadius.circular(6.0), side: const BorderSide(color: k9E9E9E)))),
+            onPressed: () {
+              Navigator.pop(context);
+              showDialog(
+                  context: context,
+                  builder: (BuildContext context) {
+                    return AlertDialog(
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+                        title: Text(translation(context).alertDeleteTicket),
+                        content:
+                            SingleChildScrollView(child: ListBody(children: [Text(translation(context).alertTitleDeleteTicket)])),
+                        actions: [
+                          ElevatedButton(
+                              style: ButtonStyle(backgroundColor: MaterialStateProperty.resolveWith((states) {
+                                return Colors.green;
+                              })),
+                              child: Text(
+                                translation(context).delete,
+                                style: const TextStyle(color: Colors.black),
+                              ),
+                              onPressed: () async {
+                                _cubit.deleteMultiTicket();
+                                _cubit.addItemMergesAndClear(isClearMerges: true);
+                                selectedItem = {};
+                                Navigator.of(context).pop();
+                              }),
+                          ElevatedButton(
+                              style: ButtonStyle(backgroundColor: MaterialStateProperty.resolveWith((states) {
+                                if (states.contains(MaterialState.pressed)) {
+                                  return Colors.green;
+                                }
+                                return Colors.grey[200];
+                              })),
+                              child: Text(translation(context).cancel, style: const TextStyle(color: Colors.black)),
+                              onPressed: () {
+                                //     datas.remove();
+                                // setState(() {});
+                                // });
+                                Navigator.pop(context);
+                              })
+                        ]);
+                  });
+            },
+            child: Text(translation(context).delete),
           ),
           ((state.ticketMerges.length < 2))
               ? Container(

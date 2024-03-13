@@ -670,6 +670,19 @@ class TicketAPI {
     }
   }
 
+  Future deleteMultiTicket(List<String> data) async {
+    String outPut = '';
+    outPut = data.reduce((value, element) => value + ',' + element);
+    print('value outpuT $outPut');
+    Map<String, String> params = {"data": outPut}; //{{url}}/api/v2/ticket/delete/mutiple
+    try {
+      return await _apiDioHttpProvider.dioDeleteRequest("v2/ticket/delete/mutiple", params: params);
+    } on AppException catch (e) {
+      print('error delete $e');
+      return Future.error(e);
+    }
+  }
+
   Future getTagsCloseChat() async {
     url = 'tag';
     var params = {"page": 1, "limit": 10, "order_by": "id:asc,groupid:desc", "search": "type<like>ticket"};

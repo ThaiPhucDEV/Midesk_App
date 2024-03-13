@@ -156,11 +156,17 @@ class _InputMessage extends State<ChatTextInput> {
                                         },
                                         child: Stack(children: [
                                           Container(
+                                              decoration:
+                                                  item.split('/').last.contains('png') || item.split('/').last.contains('jpg')
+                                                      ? null
+                                                      : BoxDecoration(
+                                                          border: Border.all(color: kBlackColor.withOpacity(0.3)),
+                                                          borderRadius: BorderRadius.circular(12.0)),
                                               alignment: Alignment.center,
                                               padding: const EdgeInsets.only(right: 5.0),
                                               child: Column(children: [
                                                 Expanded(
-                                                  flex: 5,
+                                                  flex: 4,
                                                   child:
                                                       item.split('/').last.contains('png') || item.split('/').last.contains('jpg')
                                                           ? Container(

@@ -291,7 +291,11 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                   actions: <Widget>[
                     TextButton(
                         onPressed: () {
-                          Navigator.of(context).pop();
+                          if (state.state == StateStatus.noInternet) {
+                            Navigator.of(context).popUntil((route) => route.isFirst);
+                          } else {
+                            Navigator.of(context).pop();
+                          }
                         },
                         child: Text('OK')),
                   ],

@@ -192,7 +192,7 @@ class FunctionCommon {
     } else if (files == 'docx') {
       return type = SvgPicture.asset(
         'assets/icon/docx-icon.svg',
-        height: 25.0,
+        height: 35.0,
         width: 25.0,
       );
     } else if (files == 'png' || files == 'jpg') {

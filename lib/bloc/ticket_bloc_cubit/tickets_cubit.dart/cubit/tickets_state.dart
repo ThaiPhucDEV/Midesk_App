@@ -11,6 +11,7 @@ enum StateStatus {
   searchLoading,
   onChooseAgent,
   mergeSucces,
+  deleteSucces,
   mergeFailed,
   notifiSocket,
   onRemoveAgent,

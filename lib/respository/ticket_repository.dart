@@ -646,6 +646,16 @@ class TicketRepository {
     return [];
   }
 
+  //delete tickets
+  Future deleteMultiTicket(List<String> value) async {
+    try {
+      return await api.deleteMultiTicket(value);
+      // return res['data']['data'];
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
+
   Future<List<Tags>> getTagsCloseChatRepo() async {
     try {
       var res = await api.getTagsCloseChat();

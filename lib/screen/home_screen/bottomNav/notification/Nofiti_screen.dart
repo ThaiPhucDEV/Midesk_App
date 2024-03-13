@@ -85,7 +85,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
       body: BlocConsumer<NotificationCubit, NotificationState>(listener: (context, state) {
         if (state.state == StateNotifiCation.successMarkAsRead) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              padding: EdgeInsets.all(6.0),
+              padding: const EdgeInsets.all(6.0),
               backgroundColor: kThemeApp.withOpacity(0.9),
               behavior: SnackBarBehavior.floating,
               shape: RoundedRectangleBorder(

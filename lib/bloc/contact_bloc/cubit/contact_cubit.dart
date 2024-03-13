@@ -5,16 +5,12 @@ import 'package:midesk/model/home/contacts/activities.dart';
 import 'package:midesk/model/home/contacts/contacts.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
-import 'package:midesk/service/socket/socket_service_viewticket.dart';
 import '../../../model/chat/MessageDetail.dart';
 import '../../../model/home/contacts/contact.dart';
 import '../../../model/home/ticket/ticket/tags.dart';
 import '../../../network/app_exception.dart';
-import '../../../network/rest_api.dart';
-import '../../../screen/home_screen/bottomNav/contact/Contact_screen.dart';
 import '../../../screen/home_screen/bottomNav/customer/item_customer/item_sms.dart';
 import '../../../screen/home_screen/bottomNav/customer/screen_profile.dart';
-import '../../../service/socket/socket_service_chat.dart';
 import '../../../utils/app_string.dart';
 
 part 'contact_state.dart';
@@ -22,7 +18,6 @@ part 'contact_state.dart';
 class ContactsCubit extends Cubit<ContactsState> {
   ContactsCubit(this.contactsRepo) : super(ContactsState(fieldOA: FieldsOA(key: [], title: '')));
   late ContactsRepo contactsRepo;
-  final socket = SocketChat();
   bool firstRefresh = false;
 
 //list relationship
