@@ -51,7 +51,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     try {
       List<String> idTicket = [];
       newData.map((e) => idTicket.add('${e.id}')).toList();
-      await repository.deleteMultiTicket(idTicket).whenComplete(() {
+      await repository.deleteMultiTicket(idTicket).then((data) {
         List<Tickets> data = state.tickets.toList();
         for (var item in idTicket) {
           data.removeWhere((e) => e.id.toString() == item);
@@ -66,7 +66,7 @@ class TicketsCubit extends Cubit<TicketsState> {
         emit(state.copyWith(status: StateStatus.deleteSucces, message: 'delete ticket'));
       });
     } on AppException catch (e) {
-      tryCatchError(e);
+      tryCatchError(e, alert: true);
     }
   }
 
@@ -528,6 +528,203 @@ class TicketsCubit extends Cubit<TicketsState> {
   int selectIndex = 0;
 
   bool isFilterAdvance = false;
+  // Future<void> changeTicketFilter(
+  //     {TicketsFilter? filters,
+  //     int? id,
+  //     String? time,
+  //     bool isFilterAdvance = false,
+  //     String? status,
+  //     required User userMap,
+  //     String? requesterId,
+  //     String? assigneeId,
+  //     String? departmentId,
+  //     String? priority,
+  //     String? dataChannel,
+  //     String? idTicket,
+  //     bool? refresh}) async {
+  //   this.id = id;
+  //   timer = time;
+  //   this.status = status;
+  //   this.requesterId = requesterId;
+  //   this.assigneeId = assigneeId;
+  //   this.departmentId = departmentId;
+  //   this.priority = priority;
+  //   TicketsCubit.valueFilterSelected = filters ?? TicketsFilter.yourUnresolved;
+  //   state.page = 1;
+  //   if (socketEvent) {
+  //     fetchTickets(
+  //         refresh: refresh ?? false,
+  //         filter: filters,
+  //         id: locator.get<UserLocator>().getId(),
+  //         time: time,
+  //         status: status,
+  //         assigneeId: assigneeId,
+  //         departmentId: departmentId,
+  //         priority: priority,
+  //         requesterId: requesterId);
+  //     socketEvent = false;
+  //   }
+  //   var data = locator.get<UserLocator>().getUser();
+  //   var idUser = data.data_user.agent_id;
+  //   List<int> idAssignTeam = [];
+  //   for (var i in data.departments) {
+  //     idAssignTeam.add(i.id);
+  //   }
+  //
+  //   if (filters == TicketsFilter.yourUnresolved) {
+  //     Future.delayed(const Duration(milliseconds: 500), () {
+  //       selectIndex = 0;
+  //       requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority,
+  //           requesterId);
+  //     });
+  //   } else if (filters == TicketsFilter.unresolvedDepartment) {
+  //     selectIndex = 1;
+  //     if (state.firstUnSTeam == false) {
+  //       fetchTickets(
+  //           refresh: refresh ?? false,
+  //           filter: filters,
+  //           id: id,
+  //           time: time,
+  //           status: status,
+  //           assigneeId: assigneeId,
+  //           departmentId: departmentId,
+  //           priority: priority,
+  //           requesterId: requesterId);
+  //       changeStateFirst(firstUnSTeam: true);
+  //     } else {
+  //       requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority,
+  //           requesterId);
+  //     }
+  //   } else if (filters == TicketsFilter.unassigned) {
+  //     selectIndex = 2;
+  //     if (state.firstUnassignTeam == false) {
+  //       fetchTickets(
+  //           refresh: refresh ?? false,
+  //           filter: filters,
+  //           id: id,
+  //           time: time,
+  //           status: status,
+  //           assigneeId: assigneeId,
+  //           departmentId: departmentId,
+  //           priority: priority,
+  //           requesterId: requesterId);
+  //       changeStateFirst(firstUnassignTeam: true);
+  //     } else {
+  //       requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority,
+  //           requesterId);
+  //     }
+  //   } else if (filters == TicketsFilter.pending) {
+  //     selectIndex = 3;
+  //     if (state.firstPenTeam == false) {
+  //       fetchTickets(
+  //           refresh: refresh ?? false,
+  //           filter: filters,
+  //           id: id,
+  //           time: time,
+  //           status: status,
+  //           assigneeId: assigneeId,
+  //           departmentId: departmentId,
+  //           priority: priority,
+  //           requesterId: requesterId);
+  //       changeStateFirst(firstPenTeam: true);
+  //     } else {
+  //       requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority,
+  //           requesterId);
+  //     }
+  //   } else if (filters == TicketsFilter.ticketSolved) {
+  //     selectIndex = 4;
+  //     if (state.firstSolved == false) {
+  //       fetchTickets(
+  //           refresh: refresh ?? false,
+  //           filter: filters,
+  //           id: id,
+  //           time: time,
+  //           status: status,
+  //           assigneeId: assigneeId,
+  //           departmentId: departmentId,
+  //           priority: priority,
+  //           requesterId: requesterId);
+  //       changeStateFirst(firstSolved: true);
+  //     } else {
+  //       requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority,
+  //           requesterId);
+  //     }
+  //   } else if (filters == TicketsFilter.follow) {
+  //     selectIndex = 5;
+  //     if (state.firstFl == false) {
+  //       fetchTickets(
+  //           refresh: refresh ?? false,
+  //           filter: filters,
+  //           id: id,
+  //           time: time,
+  //           status: status,
+  //           assigneeId: assigneeId,
+  //           departmentId: departmentId,
+  //           priority: priority,
+  //           requesterId: requesterId);
+  //       changeStateFirst(firstFl: true);
+  //     } else {
+  //       requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority,
+  //           requesterId,
+  //           idTicketFl: idFollows);
+  //     }
+  //   } else if (filters == TicketsFilter.created) {
+  //     selectIndex = 6;
+  //     if (state.firstCreated == false) {
+  //       fetchTickets(
+  //           refresh: refresh ?? false,
+  //           filter: filters,
+  //           id: id,
+  //           time: time,
+  //           status: status,
+  //           assigneeId: assigneeId,
+  //           departmentId: departmentId,
+  //           priority: priority,
+  //           requesterId: requesterId);
+  //       changeStateFirst(firstCreated: true);
+  //     } else {
+  //       requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority,
+  //           requesterId);
+  //     }
+  //   } else if (filters == TicketsFilter.closed) {
+  //     selectIndex = 7;
+  //     if (state.firstClosed == false) {
+  //       fetchTickets(
+  //           refresh: refresh ?? false,
+  //           filter: filters,
+  //           id: id,
+  //           time: time,
+  //           status: status,
+  //           assigneeId: assigneeId,
+  //           departmentId: departmentId,
+  //           priority: priority,
+  //           requesterId: requesterId);
+  //       changeStateFirst(firstClosed: true);
+  //     } else {
+  //       requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority,
+  //           requesterId);
+  //     }
+  //   } else if (filters == TicketsFilter.deleted) {
+  //     selectIndex = 8;
+  //     if (state.firstDeleted == false) {
+  //       fetchTickets(
+  //           refresh: refresh ?? false,
+  //           filter: filters,
+  //           id: id,
+  //           time: time,
+  //           status: status,
+  //           assigneeId: assigneeId,
+  //           departmentId: departmentId,
+  //           priority: priority,
+  //           requesterId: requesterId);
+  //       changeStateFirst(firstDeleted: true);
+  //     } else {
+  //       requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority,
+  //           requesterId);
+  //     }
+  //   }
+  //   emit(state.copyWith(filter: filters, status: StateStatus.success));
+  // }
 
   Future<void> changeTicketFilter(
       {TicketsFilter? filters,
@@ -978,7 +1175,11 @@ class TicketsCubit extends Cubit<TicketsState> {
     ));
     //clear
     if (isClearMerges ?? false) {
-      emit(state.copyWith(ticketMerges: [], mergesSelected: [], listMerges: [], status: StateStatus.success));
+      emit(state.copyWith(
+        ticketMerges: [],
+        mergesSelected: [],
+        listMerges: [],
+      ));
     }
   }
 

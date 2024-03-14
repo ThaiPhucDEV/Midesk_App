@@ -293,15 +293,20 @@ class _SettingScreenState extends State<SettingScreen> {
     } else {
       String? tokenPushing = PreferenceUtils.getString('key-tokenDevice');
       if (valueSip == null) {
-        Fluttertoast.showToast(
-          msg: "User has no credentials to connect! Please check again!",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.BOTTOM,
-          timeInSecForIosWeb: 1,
-          backgroundColor: const Color.fromARGB(255, 109, 109, 109),
-          textColor: Colors.white,
-          fontSize: 16.0,
-        );
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
+            backgroundColor: kredAccent,
+            content: Text("${translation(context).userDoesCredentials}")));
+        // Fluttertoast.showToast(
+        //   msg: "${translation(context).userDoesCredentials}",
+        //   toastLength: Toast.LENGTH_SHORT,
+        //   gravity: ToastGravity.BOTTOM,
+        //   timeInSecForIosWeb: 3,
+        //   backgroundColor: const Color.fromARGB(255, 109, 109, 109),
+        //   textColor: Colors.white,
+        //   fontSize: 16.0,
+        // );
         setState(() {
           checkRegister = false;
         });

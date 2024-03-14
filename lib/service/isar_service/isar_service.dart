@@ -149,7 +149,8 @@ class IsarService<T> {
                 .sortByDatecreateDesc()
                 .findAll();
           }
-          tickets = [];
+          // tickets = [];
+          tickets = tickets2;
           break;
         case 2:
           // selectChannel ?? false

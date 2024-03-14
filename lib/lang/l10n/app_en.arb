@@ -305,6 +305,7 @@
     "addTicketOff":"Offline tickets added successfully!",
     "mergeSuccess":"Merge tickets successfully",
     "mergeFail":"Merge tickets failed",
-    "contactDontExists":"Contact dont exists,please try again!"
+    "contactDontExists":"Contact dont exists,please try again!",
+    "userDoesCredentials":"User does not have credentials to connect! Please check again!"
 
 }

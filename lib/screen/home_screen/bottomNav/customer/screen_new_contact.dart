@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:cross_scroll/cross_scroll.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,7 +12,9 @@ import 'package:midesk/bloc/contact_bloc/contact_new/contact_new_state.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/home/contacts/contacts.dart';
+import 'package:midesk/service/network_service/network_service.dart';
 import 'package:midesk/service/service_location.dart';
+import 'package:midesk/main.dart' as App;
 import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/funtion_common.dart';
 
@@ -63,10 +66,14 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
             actions: [
               IconButton(
                   onPressed: () {
-                    if (_formkey.currentState!.validate()) {
-                      DataContacts2 data = DataContacts2(
-                          fullname: editName.text, phone: editPhone.text, email: editEmail.text, address: editAddress.text);
-                      cubit.createContactCubit(contact: data);
+                    if (App.MyApp.network == NetworkStatus.connect) {
+                      if (_formkey.currentState!.validate()) {
+                        DataContacts2 data = DataContacts2(
+                            fullname: editName.text, phone: editPhone.text, email: editEmail.text, address: editAddress.text);
+                        cubit.createContactCubit(contact: data);
+                      }
+                    } else {
+                      FunctionCommon().dialogHandleByStatusCode('noInternet', 'noInternet', () => Navigator.pop(context));
                     }
                   },
                   icon: SvgPicture.asset(AppString.sendIcon, height: 20.0, width: 20.0, color: kWhiteColor))
@@ -114,7 +121,7 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
 
   _buildContent(BuildContext context) {
     return BlocConsumer<ContactNewCubit, ContactNewState>(listener: (context, state) {
-      if (state.status == StateNewContact.failure) {
+      if (state.status == StateNewContact.failure || state.status == StateNewContact.appException) {
         Navigator.pop(context);
         showDialog(
             context: context,
@@ -130,8 +137,7 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
                         child: const Text('OK'))
                   ]);
             });
-      }
-      if (state.status == StateNewContact.submited) {
+      } else if (state.status == StateNewContact.submited) {
         Navigator.popUntil(context, (route) => route.isFirst);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             padding: EdgeInsets.all(12.0),
@@ -139,15 +145,47 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
             content: Text(translation(context).success),
             behavior: SnackBarBehavior.floating,
             backgroundColor: kThemeApp));
-      }
-      if (state.status == StateNewContact.loading) {
+      } else if (state.status == StateNewContact.loading) {
         showDialog(
             context: context,
             builder: (context) {
               return loadingWidget(title: translation(context).create);
             });
+      } else if (state.status == StateNewContact.noInternet) {
+        // Navigator.pop(context);
+        FunctionCommon().dialogHandleByStatusCode(state.message, state.message, () {
+          Navigator.pop(context);
+        });
       }
     }, builder: (context, state) {
+      if (state.status == StateNewContact.success) {
+        return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+            child: SingleChildScrollView(
+                child: Form(
+                    key: _formkey,
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Row(children: [
+                        _buildStyleTitle(translation(context).fullname),
+                        const Text('*', style: TextStyle(color: kRedColor))
+                      ]),
+                      _buildTextFormField(
+                        type: TextInputType.name,
+                        controller: editName,
+                      ),
+                      Row(children: [
+                        _buildStyleTitle(translation(context).phone),
+                        const Text('*', style: TextStyle(color: kRedColor))
+                      ]),
+                      _buildTextFormFieldPhone(controller: editPhone, type: TextInputType.phone),
+                      // _buildTextFormField(
+                      //     controller: editPhone, type: TextInputType.phone),
+                      _buildStyleTitle(AppString.textEmail),
+                      _buildTextFormField(type: TextInputType.text, controller: editEmail),
+                      _buildStyleTitle(translation(context).address),
+                      _buildTextFormNoCondition(controller: editAddress)
+                    ]))));
+      }
       return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
           child: SingleChildScrollView(

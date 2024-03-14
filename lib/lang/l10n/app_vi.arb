@@ -304,5 +304,6 @@
     "addTicketOff":"Thêm phiếu offline thành công!",
     "mergeSuccess":"Gộp phiếu thàng công",
     "mergeFail":"Gộp phiếu thất bại",
-    "contactDontExists":"Liên hệ không tồn tại, vui lòng thử lại sau!"
+    "contactDontExists":"Liên hệ không tồn tại, vui lòng thử lại sau!",
+    "userDoesCredentials":"Người dùng không có thông tin xác thực để kết nối! Vui lòng kiểm tra lại!"
 }

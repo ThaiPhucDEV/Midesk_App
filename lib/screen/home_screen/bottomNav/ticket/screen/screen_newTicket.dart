@@ -1758,7 +1758,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     } else if (value == AppString.textLow) {
       color = kLowPriority;
     } else {
-      color = null;
+      color = kLinkedInColor;
     }
     return color;
   }
