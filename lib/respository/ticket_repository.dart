@@ -231,6 +231,17 @@ class TicketRepository {
     }
   }
 
+  Future<List<Tickets>> fetchParentChild(int id) async {
+    try {
+      var data = await api.fetchParentChild(id);
+      List<Tickets> result =
+          data['data']['data'] != null ? (data['data']['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() : [];
+      return result;
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
+
   //ticket-details
   Future<bool> updateRequesterTicketDetail({required int id, required int idTicket}) async {
     var updated = await api.updateRequesterDetail(id: id, idTicket: idTicket).onError((AppException error, stackTrace) {

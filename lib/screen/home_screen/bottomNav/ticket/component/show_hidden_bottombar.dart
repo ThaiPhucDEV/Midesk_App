@@ -34,7 +34,7 @@ class _ShowHideBottomBarState extends State<ShowHideBottomBar> {
 
   void listen() {
     final direction = widget.scrollController.position.userScrollDirection;
-    widget.scrollController.position.hasListeners;
+    // widget.scrollController.position.hasListeners;
     if (direction == ScrollDirection.forward) {
       show();
     } else if (direction == ScrollDirection.reverse) {

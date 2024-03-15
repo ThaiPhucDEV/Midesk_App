@@ -56,6 +56,7 @@ class Ticketdetail {
   final GetTicketCategory getTicketCategory;
   final Tags getTicketLabel;
   final TicketLink ticketLink;
+  final bool isChild;
 
   // List<Null>? getTicketsEvent;
 
@@ -78,6 +79,7 @@ class Ticketdetail {
       this.requesterType = '',
       this.datecreate = -1,
       this.dateupdate = -1,
+      this.isChild = false,
       this.requesterInfo = const RequesterInfo.empty(),
       this.tags = const [],
       this.ticketLink = const TicketLink.empty(),
@@ -89,6 +91,7 @@ class Ticketdetail {
   const Ticketdetail.empty(
       {this.id = -1,
       this.ticketId = '',
+      this.isChild = false,
       this.type = '',
       this.title = '',
       this.isDeleted = 0,
@@ -116,6 +119,7 @@ class Ticketdetail {
   factory Ticketdetail.fromJson(Map<String, dynamic> json) {
     return Ticketdetail(
         id: json['id'] ?? -1,
+        isChild: json['isChild'] ?? false,
         type: json['type'] ?? "",
         isDeleted: json['is_delete'] ?? -1,
         ticketId: json['ticket_id'] ?? "",
@@ -154,6 +158,7 @@ class Ticketdetail {
   Map<String, dynamic> toJson() {
     final data = <String, dynamic>{};
     data['id'] = id;
+    data['isChild'] = isChild;
     data['ticket_id'] = ticketId;
     data['title'] = title;
     data['event_id'] = eventId;
@@ -195,7 +200,7 @@ class Ticketdetail {
       assignAgent: data.assignAgent,
       channel: data.channel,
       datecreate: data.datecreate,
-      dateupdate: data.dateupdate,
+      dateupdate: data.dateupdate, //isChild:data.isChild
       id: data.id,
       ticketId: int.parse(data.ticketId),
     );
@@ -216,6 +221,7 @@ class Ticketdetail {
     String? channel,
     int? labelCreby,
     int? requester,
+    bool? isChild,
     String? requesterType,
     int? datecreate,
     TicketLink? ticketLink,
@@ -230,6 +236,7 @@ class Ticketdetail {
   }) {
     return Ticketdetail(
       id: id ?? this.id,
+      isChild: isChild ?? this.isChild,
       isDeleted: isDeleted ?? this.isDeleted,
       type: type ?? this.type,
       ticketId: ticketId ?? this.ticketId,
@@ -259,7 +266,7 @@ class Ticketdetail {
 
   @override
   String toString() {
-    return 'Ticketdetail{id: $id, type: $type, ticketId: $ticketId, title: $title, eventId: $eventId, priority: $priority, status: $status, assignAgent: $assignAgent, assignTeam: $assignTeam, category: $category, label: $label, isDeleted: $isDeleted, channel: $channel, labelCreby: $labelCreby, requester: $requester, requesterType: $requesterType, datecreate: $datecreate, dateupdate: $dateupdate, requesterInfo: $requesterInfo, tags: $tags, getTicketsDetail: $getTicketsDetail, getTicketAssign: $getTicketAssign, getTicketCategory: $getTicketCategory, getTicketLabel: $getTicketLabel, ticketLink: $ticketLink}';
+    return 'Ticketdetail{id: $id,isChild:$isChild, type: $type, ticketId: $ticketId, title: $title, eventId: $eventId, priority: $priority, status: $status, assignAgent: $assignAgent, assignTeam: $assignTeam, category: $category, label: $label, isDeleted: $isDeleted, channel: $channel, labelCreby: $labelCreby, requester: $requester, requesterType: $requesterType, datecreate: $datecreate, dateupdate: $dateupdate, requesterInfo: $requesterInfo, tags: $tags, getTicketsDetail: $getTicketsDetail, getTicketAssign: $getTicketAssign, getTicketCategory: $getTicketCategory, getTicketLabel: $getTicketLabel, ticketLink: $ticketLink}';
   }
 }
 

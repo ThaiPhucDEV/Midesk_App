@@ -76,71 +76,76 @@ const TicketdetailSchema = CollectionSchema(
       type: IsarType.objectList,
       target: r'GetTicketsDetail',
     ),
-    r'isDeleted': PropertySchema(
+    r'isChild': PropertySchema(
       id: 11,
+      name: r'isChild',
+      type: IsarType.bool,
+    ),
+    r'isDeleted': PropertySchema(
+      id: 12,
       name: r'isDeleted',
       type: IsarType.long,
     ),
     r'label': PropertySchema(
-      id: 12,
+      id: 13,
       name: r'label',
       type: IsarType.long,
     ),
     r'labelCreby': PropertySchema(
-      id: 13,
+      id: 14,
       name: r'labelCreby',
       type: IsarType.long,
     ),
     r'priority': PropertySchema(
-      id: 14,
+      id: 15,
       name: r'priority',
       type: IsarType.long,
     ),
     r'requester': PropertySchema(
-      id: 15,
+      id: 16,
       name: r'requester',
       type: IsarType.long,
     ),
     r'requesterInfo': PropertySchema(
-      id: 16,
+      id: 17,
       name: r'requesterInfo',
       type: IsarType.object,
       target: r'RequesterInfo',
     ),
     r'requesterType': PropertySchema(
-      id: 17,
+      id: 18,
       name: r'requesterType',
       type: IsarType.string,
     ),
     r'status': PropertySchema(
-      id: 18,
+      id: 19,
       name: r'status',
       type: IsarType.string,
     ),
     r'tags': PropertySchema(
-      id: 19,
+      id: 20,
       name: r'tags',
       type: IsarType.objectList,
       target: r'Tags',
     ),
     r'ticketId': PropertySchema(
-      id: 20,
+      id: 21,
       name: r'ticketId',
       type: IsarType.string,
     ),
     r'ticketLink': PropertySchema(
-      id: 21,
+      id: 22,
       name: r'ticketLink',
       type: IsarType.object,
       target: r'TicketLink',
     ),
     r'title': PropertySchema(
-      id: 22,
+      id: 23,
       name: r'title',
       type: IsarType.string,
     ),
     r'type': PropertySchema(
-      id: 23,
+      id: 24,
       name: r'type',
       type: IsarType.string,
     )
@@ -254,34 +259,35 @@ void _ticketdetailSerialize(
     GetTicketsDetailSchema.serialize,
     object.getTicketsDetail,
   );
-  writer.writeLong(offsets[11], object.isDeleted);
-  writer.writeLong(offsets[12], object.label);
-  writer.writeLong(offsets[13], object.labelCreby);
-  writer.writeLong(offsets[14], object.priority);
-  writer.writeLong(offsets[15], object.requester);
+  writer.writeBool(offsets[11], object.isChild);
+  writer.writeLong(offsets[12], object.isDeleted);
+  writer.writeLong(offsets[13], object.label);
+  writer.writeLong(offsets[14], object.labelCreby);
+  writer.writeLong(offsets[15], object.priority);
+  writer.writeLong(offsets[16], object.requester);
   writer.writeObject<RequesterInfo>(
-    offsets[16],
+    offsets[17],
     allOffsets,
     RequesterInfoSchema.serialize,
     object.requesterInfo,
   );
-  writer.writeString(offsets[17], object.requesterType);
-  writer.writeString(offsets[18], object.status);
+  writer.writeString(offsets[18], object.requesterType);
+  writer.writeString(offsets[19], object.status);
   writer.writeObjectList<Tags>(
-    offsets[19],
+    offsets[20],
     allOffsets,
     TagsSchema.serialize,
     object.tags,
   );
-  writer.writeString(offsets[20], object.ticketId);
+  writer.writeString(offsets[21], object.ticketId);
   writer.writeObject<TicketLink>(
-    offsets[21],
+    offsets[22],
     allOffsets,
     TicketLinkSchema.serialize,
     object.ticketLink,
   );
-  writer.writeString(offsets[22], object.title);
-  writer.writeString(offsets[23], object.type);
+  writer.writeString(offsets[23], object.title);
+  writer.writeString(offsets[24], object.type);
 }
 
 Ticketdetail _ticketdetailDeserialize(
@@ -324,35 +330,36 @@ Ticketdetail _ticketdetailDeserialize(
         ) ??
         const [],
     id: id,
-    isDeleted: reader.readLongOrNull(offsets[11]) ?? 0,
-    label: reader.readLongOrNull(offsets[12]) ?? -1,
-    labelCreby: reader.readLongOrNull(offsets[13]) ?? -1,
-    priority: reader.readLongOrNull(offsets[14]) ?? -1,
-    requester: reader.readLongOrNull(offsets[15]) ?? 0,
+    isChild: reader.readBoolOrNull(offsets[11]) ?? false,
+    isDeleted: reader.readLongOrNull(offsets[12]) ?? 0,
+    label: reader.readLongOrNull(offsets[13]) ?? -1,
+    labelCreby: reader.readLongOrNull(offsets[14]) ?? -1,
+    priority: reader.readLongOrNull(offsets[15]) ?? -1,
+    requester: reader.readLongOrNull(offsets[16]) ?? 0,
     requesterInfo: reader.readObjectOrNull<RequesterInfo>(
-          offsets[16],
+          offsets[17],
           RequesterInfoSchema.deserialize,
           allOffsets,
         ) ??
         const RequesterInfo.empty(),
-    requesterType: reader.readStringOrNull(offsets[17]) ?? '',
-    status: reader.readStringOrNull(offsets[18]) ?? '',
+    requesterType: reader.readStringOrNull(offsets[18]) ?? '',
+    status: reader.readStringOrNull(offsets[19]) ?? '',
     tags: reader.readObjectList<Tags>(
-          offsets[19],
+          offsets[20],
           TagsSchema.deserialize,
           allOffsets,
           Tags(),
         ) ??
         const [],
-    ticketId: reader.readStringOrNull(offsets[20]) ?? '',
+    ticketId: reader.readStringOrNull(offsets[21]) ?? '',
     ticketLink: reader.readObjectOrNull<TicketLink>(
-          offsets[21],
+          offsets[22],
           TicketLinkSchema.deserialize,
           allOffsets,
         ) ??
         const TicketLink.empty(),
-    title: reader.readStringOrNull(offsets[22]) ?? '',
-    type: reader.readStringOrNull(offsets[23]) ?? '',
+    title: reader.readStringOrNull(offsets[23]) ?? '',
+    type: reader.readStringOrNull(offsets[24]) ?? '',
   );
   return object;
 }
@@ -408,27 +415,29 @@ P _ticketdetailDeserializeProp<P>(
           ) ??
           const []) as P;
     case 11:
-      return (reader.readLongOrNull(offset) ?? 0) as P;
+      return (reader.readBoolOrNull(offset) ?? false) as P;
     case 12:
-      return (reader.readLongOrNull(offset) ?? -1) as P;
+      return (reader.readLongOrNull(offset) ?? 0) as P;
     case 13:
       return (reader.readLongOrNull(offset) ?? -1) as P;
     case 14:
       return (reader.readLongOrNull(offset) ?? -1) as P;
     case 15:
-      return (reader.readLongOrNull(offset) ?? 0) as P;
+      return (reader.readLongOrNull(offset) ?? -1) as P;
     case 16:
+      return (reader.readLongOrNull(offset) ?? 0) as P;
+    case 17:
       return (reader.readObjectOrNull<RequesterInfo>(
             offset,
             RequesterInfoSchema.deserialize,
             allOffsets,
           ) ??
           const RequesterInfo.empty()) as P;
-    case 17:
-      return (reader.readStringOrNull(offset) ?? '') as P;
     case 18:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 19:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 20:
       return (reader.readObjectList<Tags>(
             offset,
             TagsSchema.deserialize,
@@ -436,18 +445,18 @@ P _ticketdetailDeserializeProp<P>(
             Tags(),
           ) ??
           const []) as P;
-    case 20:
-      return (reader.readStringOrNull(offset) ?? '') as P;
     case 21:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 22:
       return (reader.readObjectOrNull<TicketLink>(
             offset,
             TicketLinkSchema.deserialize,
             allOffsets,
           ) ??
           const TicketLink.empty()) as P;
-    case 22:
-      return (reader.readStringOrNull(offset) ?? '') as P;
     case 23:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 24:
       return (reader.readStringOrNull(offset) ?? '') as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -1156,6 +1165,16 @@ extension TicketdetailQueryFilter
         includeLower: includeLower,
         upper: upper,
         includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<Ticketdetail, Ticketdetail, QAfterFilterCondition>
+      isChildEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'isChild',
+        value: value,
       ));
     });
   }
@@ -2348,6 +2367,18 @@ extension TicketdetailQuerySortBy
     });
   }
 
+  QueryBuilder<Ticketdetail, Ticketdetail, QAfterSortBy> sortByIsChild() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isChild', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Ticketdetail, Ticketdetail, QAfterSortBy> sortByIsChildDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isChild', Sort.desc);
+    });
+  }
+
   QueryBuilder<Ticketdetail, Ticketdetail, QAfterSortBy> sortByIsDeleted() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isDeleted', Sort.asc);
@@ -2573,6 +2604,18 @@ extension TicketdetailQuerySortThenBy
     });
   }
 
+  QueryBuilder<Ticketdetail, Ticketdetail, QAfterSortBy> thenByIsChild() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isChild', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Ticketdetail, Ticketdetail, QAfterSortBy> thenByIsChildDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isChild', Sort.desc);
+    });
+  }
+
   QueryBuilder<Ticketdetail, Ticketdetail, QAfterSortBy> thenByIsDeleted() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isDeleted', Sort.asc);
@@ -2741,6 +2784,12 @@ extension TicketdetailQueryWhereDistinct
     });
   }
 
+  QueryBuilder<Ticketdetail, Ticketdetail, QDistinct> distinctByIsChild() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'isChild');
+    });
+  }
+
   QueryBuilder<Ticketdetail, Ticketdetail, QDistinct> distinctByIsDeleted() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'isDeleted');
@@ -2882,6 +2931,12 @@ extension TicketdetailQueryProperty
       getTicketsDetailProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'getTicketsDetail');
+    });
+  }
+
+  QueryBuilder<Ticketdetail, bool, QQueryOperations> isChildProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'isChild');
     });
   }
 

@@ -5,13 +5,14 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_tick
 
 import '../../../../../accessories/size/size.dart';
 import '../../../../../accessories/style/HexColor.dart';
+import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../../../utils/app_string.dart';
 import '../../../../navigation/Argument/agrument.dart';
 import '../../../../navigation/router.dart';
 import '../screen/screen_newTicket.dart';
 
 class ActionChild {
-  buildActionCon(BuildContext context) {
+  buildActionCon(BuildContext context, TicketDetailState state) {
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -31,43 +32,45 @@ class ActionChild {
                   child: DefaultTextStyle(
                       style: const TextStyle(),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        _buildItemParentChild(context),
+                        _buildItemParentChild(context, state),
                         Flexible(
                             child: Material(
                                 color: kWhiteColor,
                                 child: ListView.builder(
                                     padding: EdgeInsets.zero,
-                                    itemBuilder: (context, index) => GestureDetector(
-                                          onTap: () {
-                                            print('index action child ${index}');
-                                          },
-                                          child: ItemTicket(
-                                              indexx: 0,
-                                              ticket: 'Nội dung',
-                                              contentSystem: 'contentSystem',
-                                              channel: 'web',
-                                              status: 'New',
-                                              fullnameContact: 'Hoàng Hân',
-                                              type: 'link',
-                                              priority: 1,
-                                              isDeleted: 0,
-                                              title: 'Cập nhật hệ thống',
-                                              id: 2,
-                                              stringCategory: 'Bộ phận/ Kế toán',
-                                              hasView: true,
-                                              fullnameAssign: 'Hân Đỗ',
-                                              ticketId: '#3222',
-                                              content: 'Cập nhật',
-                                              datecreate: 22),
-                                        ),
-                                    itemCount: 4,
+                                    itemBuilder: (context, index) {
+                                      var item = state.tickestParent[index];
+                                      return GestureDetector(
+                                        onTap: () {
+                                          print('index action child ${index}');
+                                        },
+                                        child: ItemTicket(
+                                            indexx: 0,
+                                            ticket: item.title,
+                                            contentSystem: item.getTicketsComment.contentSystem,
+                                            channel: item.channel,
+                                            status: item.status,
+                                            fullnameContact: item.getTicketContact.fullname,
+                                            type: item.type,
+                                            priority: item.priority,
+                                            isDeleted: item.isDeleted,
+                                            title: item.title,
+                                            id: item.id,
+                                            stringCategory: item.stringCategory,
+                                            hasView: item.firstNotify.hasView,
+                                            fullnameAssign: item.getTicketsAssign.fullname,
+                                            ticketId: item.ticketId,
+                                            content: item.getTicketsComment.content,
+                                            datecreate: item.datecreate),
+                                      );
+                                    },
+                                    itemCount: state.tickestParent.length,
                                     shrinkWrap: true)))
                       ]))));
         });
   }
 
-  _buildItemParentChild(BuildContext context) {
-    bool isChild = !false;
+  _buildItemParentChild(BuildContext context, TicketDetailState state) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(
         translation(context).parentChildRelatitionShip,
@@ -82,7 +85,7 @@ class ActionChild {
         color: Colors.black,
         thickness: 1.0,
       ),
-      if (isChild)
+      if (!state.ticket.isChild)
         Padding(
             padding: const EdgeInsets.only(bottom: 8.0, top: 5.0),
             child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
@@ -116,7 +119,7 @@ class ActionChild {
                   ))
             ])),
       Text(
-        isChild ? "${translation(context).childTickets}:" : "${translation(context).parentTickets}:",
+        !state.ticket.isChild ? "${translation(context).childTickets}:" : "${translation(context).parentTickets}:",
         style: const TextStyle(
           color: Colors.black,
           fontSize: 13.0,

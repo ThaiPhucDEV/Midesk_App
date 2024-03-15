@@ -270,6 +270,10 @@ class TicketsCubit extends Cubit<TicketsState> {
     emit(state.copyWith(hideTime: data));
   }
 
+  void hideState() {
+    emit(TicketsState());
+  }
+
   filterByChannel(String dataChannel) async {
     List<Tickets> data = [];
     List<int> idAssignTeam = [];

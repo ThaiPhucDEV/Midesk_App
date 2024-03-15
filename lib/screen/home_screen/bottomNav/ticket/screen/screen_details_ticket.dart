@@ -142,6 +142,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     _cubit = context.read<TicketDetailCubit>();
     _cubit.fetchTicket(id: widget.id.toString(), refresh: true);
     _cubit.getMacros();
+    _cubit.fetchParentChild(widget.id);
     locator.get<UserLocator>().setRemoveRestore = RemoveRestore.normal;
     locator.get<UserLocator>().getRemoveRestore;
     //_cubit.fetchTicket(id: "7558");
@@ -1429,7 +1430,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     if (state.ticket.isDeleted != 1)
                       PopupMenuItem(
                           onTap: () async {
-                            return Future(() => ActionChild().buildActionCon(context));
+                            print('isCHild ${state.ticket.isChild}');
+                            return Future(() => ActionChild().buildActionCon(context, state));
                           },
                           value: 2,
                           child: Row(mainAxisSize: MainAxisSize.min, children: [

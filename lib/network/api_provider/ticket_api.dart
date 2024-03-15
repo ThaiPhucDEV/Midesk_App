@@ -332,6 +332,20 @@ class TicketAPI {
     } on AppException catch (e) {
       return Future.error(e);
     }
+  } // new ticket - fetch fetchParentChild
+
+  Future fetchParentChild(int id) async {
+    try {
+      // var params = {'order_by': 'id:asc,contact_id:desc', 'limit': 100, 'search_all': name};
+      var res = await _apiDioHttpProvider.dioGetRequest('v2/relationList/ticket/$id');
+      if (res != null) {
+        print('result api contacts');
+        print(res.toString());
+        return res;
+      }
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
   }
 
   //ticket-details

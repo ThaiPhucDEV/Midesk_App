@@ -223,6 +223,12 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     emit(state.copyWith(contacts: data, ticketStatus: StatusDetail.success));
   }
 
+  Future fetchParentChild(int id) async {
+    var data = await ticketRepo.fetchParentChild(id);
+    print('response fetchParentChild $data');
+    emit(state.copyWith(tickestParent: data, ticketStatus: StatusDetail.success));
+  }
+
   Future searchContactsCubit({required String data}) async {
     await ticketRepo.searchContactsRepo(data).then((value) {
       emit(state.copyWith(ticketStatus: StatusDetail.success, contacts: value));
