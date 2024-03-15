@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
+import 'package:midesk/model/home/contacts/contact.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 
 import '../../../../../accessories/size/size.dart';
@@ -55,7 +56,7 @@ class ActionChild {
                                                 contentSystem: item.getTicketsComment.contentSystem,
                                                 channel: item.channel,
                                                 status: item.status,
-                                                fullnameContact: item.getTicketContact.fullname,
+                                                fullnameContact: item.requesterInfo.fullname,
                                                 type: item.type,
                                                 priority: item.priority,
                                                 isDeleted: item.isDeleted,
@@ -114,7 +115,9 @@ class ActionChild {
                         //     shape: MaterialStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(
                         //         borderRadius: BorderRadius.circular(6.0), side: const BorderSide(color: k9E9E9E)))),
                         onTap: () {
-                          ArgNewTicket data = ArgNewTicket(newScreen: NewScreen.parentChild);
+                          var data2 = ArgNewTicket().convertToContact(
+                              state.ticket.requesterInfo.fullname, state.ticket.requester, state.ticket.requesterInfo.phone);
+                          ArgNewTicket data = ArgNewTicket(newScreen: NewScreen.parentChild, newContact: data2);
                           Navigator.pushNamed<String>(context, RoutePaths.screen_createTicket, arguments: data);
                         },
                         child: Row(children: [

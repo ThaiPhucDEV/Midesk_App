@@ -171,14 +171,12 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
             requester: widget.newContact.fullname,
             idRequest: locator.get<UserLocator>().getId(),
             phone: widget.newContact.phone.first.toString());
-      } else if (widget.newScreen == NewScreen.newticket) {
-        if (widget.newContact.email.isNotEmpty || widget.newContact.phone.isNotEmpty) {
-          cubit.changeRequester(
-              requester: widget.newContact.fullname,
-              idRequest: widget.newContact.id,
-              phone: widget.newContact.phone.first.toString());
-        }
       }
+    } else if (widget.newScreen == NewScreen.parentChild) {
+      cubit.changeRequester(
+          requester: widget.newContact.fullname,
+          idRequest: widget.newContact.id,
+          phone: widget.newContact.phone.first.toString());
     }
     selectedRadioStatus = '-';
     visibility = true;
@@ -975,10 +973,13 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                           var value = await controller.getText();
                           content = value;
                         }
-                        cubit.createTicketTakeMe(
-                            idRequester: locator.get<UserLocator>().getId().toString(),
-                            private: state.private,
+                        NewContact newContact =
+                            NewContact(fullname: state.request, phone: state.phone, email: state.email, id: state.idRequester);
+
+                        cubit.createTicket(
+                            contact: newContact,
                             content: content,
+                            private: state.private,
                             idAssign: state.idAgent,
                             idCategory: state.idCategory,
                             idLabel: state.idLabel,
@@ -2236,27 +2237,32 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                     IconButton(
                         onPressed: () async {
                           if (widget.newScreen == NewScreen.parentChild) {
-                            if (edittingAnswer.text.isEmpty || edittingTitle.text.isEmpty) {
-                              alertInvalidText(context);
-                            } else {
-                              if (state.isSend == true) {
-                                String content = '';
-                                if (state.isAnswerText == true) {
-                                  content = edittingAnswer.text;
-                                } else {
-                                  var value = await controller.getText();
-                                  content = value;
+                            if ((_formKey2.currentState!.validate())) {
+                              if (edittingAnswer.text.isEmpty) {
+                                alertInvalidText(context);
+                              } else {
+                                if (state.isSend == true) {
+                                  String content = '';
+                                  if (state.isAnswerText == true) {
+                                    content = edittingAnswer.text;
+                                  } else {
+                                    var value = await controller.getText();
+                                    content = value;
+                                  }
+                                  NewContact newContact = NewContact(
+                                      fullname: state.request, phone: state.phone, email: state.email, id: state.idRequester);
+
+                                  cubit.createTicket(
+                                      contact: newContact,
+                                      content: content,
+                                      private: state.private,
+                                      idAssign: state.idAgent,
+                                      idCategory: state.idCategory,
+                                      idLabel: state.idLabel,
+                                      idPriority: state.idPriority,
+                                      idTag: state.idTag,
+                                      title: edittingTitle.text);
                                 }
-                                cubit.createTicketTakeMe(
-                                    idRequester: locator.get<UserLocator>().getId().toString(),
-                                    private: state.private,
-                                    content: content,
-                                    idAssign: state.idAgent,
-                                    idCategory: state.idCategory,
-                                    idLabel: state.idLabel,
-                                    idPriority: state.idPriority,
-                                    idTag: state.idTag,
-                                    title: edittingTitle.text);
                               }
                             }
                           } else {
