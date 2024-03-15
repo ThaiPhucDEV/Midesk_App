@@ -21,6 +21,7 @@
     "alertDeleteTicket": "Xóa phiếu?",
     "alertUpdateTicket": "Phiếu này đã được cập nhật bởi thiết bị khác, Vui lòng cập nhật lại!",
     "alertTitleDeleteTicket": "Bạn có thật sự muốn xóa phiếu này không?",
+    "alertTitleDeleteTheSelectedTickets": "Bạn có muốn xóa các phiếu đã chọn không?",
     "unSolved": "Phiếu của bạn",
     "unSolvedTeam": "Phiếu của bộ phận",
     "unassigned": "Chưa phân công",
@@ -62,6 +63,7 @@
     "add": "Thêm",
     "takeme": "Chính tôi",
     "newTicket": "Tạo Phiếu",
+    "newTicketChild": "Tạo Phiếu Con",
     "today": "Hôm nay",
     "oneWeek": "1 tuần",
     "oneMonth": "1 tháng",
@@ -140,6 +142,7 @@
     "seemore": "Xem thêm",
     "writeReply": "Viết phản hồi...",
     "restoreTicket": "Khôi phục phiếu?",
+    "restore": "Khôi phục phiếu",
     "titleRestoreTicket": "Bạn có muốn khôi phục phiếu này không?",
     "error": "Lỗi",
     "incorrectNumber": "Sai định dạng số điện thoại",
@@ -305,5 +308,10 @@
     "mergeSuccess":"Gộp phiếu thàng công",
     "mergeFail":"Gộp phiếu thất bại",
     "contactDontExists":"Liên hệ không tồn tại, vui lòng thử lại sau!",
-    "userDoesCredentials":"Người dùng không có thông tin xác thực để kết nối! Vui lòng kiểm tra lại!"
+    "userDoesCredentials":"Người dùng không có thông tin xác thực để kết nối! Vui lòng kiểm tra lại!",
+    "parentChildRelatitionShip":"Phiếu quan hệ cha - con",
+    "parentTickets":"Danh sách phiếu cha",
+    "childTickets":"Danh sách phiếu con",
+    "createChildTickets":"Tạo phiếu con",
+    "badRequest":"Yêu cầu tạm thời không thành công, Vui lòng thử lại sau!"
 }

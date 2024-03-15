@@ -28,6 +28,8 @@ class TranslateError {
         return translation(context).manyRequestException;
       case "Many requester to server":
         return translation(context).manyRequest;
+      case "BadRequestException":
+        return translation(context).badRequest;
       case "Data dont exists, please check again!!":
         return translation(context).textSearchFailNameContact;
       case "Contact dont exists":

@@ -223,6 +223,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     String noConnect = "no internet";
     ScaffoldMessenger.of(locator<NavigationService>().navigatorKey.currentContext!).showSnackBar(
       SnackBar(
+        // behavior: SnackBarBehavior.floating,
         backgroundColor: NetworkStatus.connect == MyApp.network ? kThemeApp : kredAccent,
         content: Row(
           mainAxisSize: MainAxisSize.min,

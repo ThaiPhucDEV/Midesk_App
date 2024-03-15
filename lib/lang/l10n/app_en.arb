@@ -21,6 +21,7 @@
     "alertDeleteTicket": "Delete ticket?",
     "alertUpdateTicket": "This ticket has been deleted by another device, please update!",
     "alertTitleDeleteTicket": "Do you want to delete this Ticket?",
+    "alertTitleDeleteTheSelectedTickets": "Do you want to delete the selected tickets?",
     "unSolved": "Your unsolved",
     "unSolvedTeam": "Unsolved team",
     "unassigned": "Unassigned",
@@ -62,6 +63,7 @@
     "add": "Add",
     "takeme": "Take me",
     "newTicket": "New Ticket",
+    "newTicketChild": "Create Child Ticket",
     "today": "Today",
     "oneWeek": "1 week",
     "oneMonth": "1 month",
@@ -141,6 +143,7 @@
     "seemore": "See more",
     "writeReply": "Write a reply...",
     "restoreTicket": "Restore Ticket?",
+    "restore": "Restore Ticket",
     "titleRestoreTicket": "Do you want to restore this ticket?",
     "error": "Error",
     "incorrectNumber": "Incorrect phone number",
@@ -306,6 +309,11 @@
     "mergeSuccess":"Merge tickets successfully",
     "mergeFail":"Merge tickets failed",
     "contactDontExists":"Contact dont exists,please try again!",
-    "userDoesCredentials":"User does not have credentials to connect! Please check again!"
+    "userDoesCredentials":"User does not have credentials to connect! Please check again!",
+    "parentChildRelatitionShip":"Parent - Child Relationship Ticket",
+    "parentTickets":"List of parent tickets",
+    "childTickets":"List of child tickets",
+    "createChildTickets":"Create child ticket",
+    "badRequest":"The request has temporarily failed. Please try again later!"
 
 }

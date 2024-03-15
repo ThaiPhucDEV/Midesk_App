@@ -319,14 +319,15 @@ class TicketNewCubit extends Cubit<TicketNewState> {
       emit(state.copyWith(idTicket: value['data']['id'], state: StateStatus.submitted));
       print('id created takeme ${state.idTicket}');
     }).onError((AppException error, stackTrace) async {
-      if (error.errorCode != 200) {
-        var isConnect = await NetWorkService.listenConnect();
-        if (isConnect.toString() == "NetworkState.connect") {
-          emit(state.copyWith(message: 'New creation failed, please try again!', state: StateStatus.failure));
-        } else {
-          emit(state.copyWith(message: "no internet", state: StateStatus.noInternet));
-        }
+      // if (error.errorCode != 200) {
+      var isConnect = await NetWorkService.listenConnect();
+      if (isConnect.toString() != "NetworkStatus.connect") {
+        emit(state.copyWith(message: "noInternet", state: StateStatus.noInternet));
+        // emit(state.copyWith(message: 'New creation failed, please try again!', state: StateStatus.failure));
+      } else {
+        tryCatchError(error);
       }
+      // }
     });
   }
 
@@ -450,6 +451,8 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     } else if (e is UnauthorisedException) {
       emit(state.copyWith(state: StateStatus.appException, message: 'UnauthorisedException'));
     } else if (e is BadRequestException) {
+      emit(state.copyWith(state: StateStatus.appException, message: 'BadRequestException'));
+    } else if (e is NoPermissionException) {
       emit(state.copyWith(state: StateStatus.appException, message: 'BadRequestException'));
     }
   }

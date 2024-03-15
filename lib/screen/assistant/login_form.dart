@@ -240,13 +240,21 @@ class LoginFormState extends State<LoginForm> {
     var _isLoading = false;
 
     return BlocListener<LoginBloc, LoginState>(listenWhen: (prev, curr) {
-      return curr is LoginFailure || curr is LoginSuccess || curr is AuthenticateKeyCustomState;
+      return curr is LoginFailure || curr is LoginNoInternet || curr is LoginSuccess || curr is AuthenticateKeyCustomState;
     }, listener: (context, state) {
       print('DEBUG TOGGLE: from listener: ${state.runtimeType}');
       if (state is LoginFailure) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text("${translation(context).login} ${translation(context).fail}".toUpperCase()),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+      if (state is LoginNoInternet) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(" ${translation(context).noNetwork}".toUpperCase()),
             backgroundColor: Colors.red,
           ),
         );
@@ -261,6 +269,7 @@ class LoginFormState extends State<LoginForm> {
         }
       }
     }, child: BlocBuilder<LoginBloc, LoginState>(builder: (context, state) {
+      print('aaa' + state.toString());
       return Scaffold(
         resizeToAvoidBottomInset: false,
         body: Center(

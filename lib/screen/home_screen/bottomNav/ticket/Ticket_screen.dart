@@ -584,10 +584,9 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                               ? const EdgeInsets.all(0.0)
                               : const EdgeInsets.only(right: 14.0),
                           child: Row(children: [
-                            Text(
-                              state.ticketMerges.length.toString(),
-                              style: TextStyle(fontWeight: FontWeight.bold),
-                            ),
+                            Text(state.ticketMerges.length.toString(), style: TextStyle(fontWeight: FontWeight.bold)),
+                            const SizedBox(width: 4.0),
+                            SvgPicture.asset('assets/icon/ticket_new.svg', width: 16.0, height: 16.0),
                             const Icon(Icons.more_vert, size: 14.0)
                           ]),
                         )),
@@ -639,6 +638,9 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
             child: RefreshIndicator(
                 onRefresh: () async {
                   clearFilterTime();
+                  selectedItem = {};
+                  isSelectItem = false;
+                  _cubit.addItemMergesAndClear(isClearMerges: true);
                   _cubit
                       .changeTicketFilter(
                           refresh: true,
@@ -904,16 +906,22 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
               showDialog(
                   context: context,
                   builder: (BuildContext context) {
-                    return AlertDialog(
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-                        title: Text(translation(context).alertDeleteTicket),
-                        content:
-                            SingleChildScrollView(child: ListBody(children: [Text(translation(context).alertTitleDeleteTicket)])),
+                    return CupertinoAlertDialog(
+                        // shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+                        title: Row(children: [
+                          const Icon(FontAwesomeIcons.trash, color: Colors.red, size: 14.0),
+                          const SizedBox(width: 4.0),
+                          Text(translation(context).alertDeleteTicket)
+                        ]),
+                        content: Padding(
+                          padding: const EdgeInsets.only(top: 8.0),
+                          child: Text(translation(context).alertTitleDeleteTheSelectedTickets),
+                        ),
                         actions: [
-                          ElevatedButton(
-                              style: ButtonStyle(backgroundColor: MaterialStateProperty.resolveWith((states) {
-                                return Colors.green;
-                              })),
+                          TextButton(
+                              // style: ButtonStyle(backgroundColor: MaterialStateProperty.resolveWith((states) {
+                              //   return Colors.green;
+                              // })),
                               child: Text(
                                 translation(context).delete,
                                 style: const TextStyle(color: Colors.black),
@@ -925,13 +933,13 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                 isSelectItem = false;
                                 Navigator.of(context).pop();
                               }),
-                          ElevatedButton(
-                              style: ButtonStyle(backgroundColor: MaterialStateProperty.resolveWith((states) {
-                                if (states.contains(MaterialState.pressed)) {
-                                  return Colors.green;
-                                }
-                                return Colors.grey[200];
-                              })),
+                          TextButton(
+                              // style: ButtonStyle(backgroundColor: MaterialStateProperty.resolveWith((states) {
+                              //   if (states.contains(MaterialState.pressed)) {
+                              //     return Colors.green;
+                              //   }
+                              //   return Colors.grey[200];
+                              // })),
                               child: Text(translation(context).cancel, style: const TextStyle(color: Colors.black)),
                               onPressed: () {
                                 //     datas.remove();
@@ -1000,9 +1008,18 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                                     return AlertDialog(
                                                                         shape: RoundedRectangleBorder(
                                                                             borderRadius: BorderRadius.circular(12.0)),
-                                                                        title: Text(translation(context).mergeTicket,
-                                                                            style: TextStyleCustom.dynamicBoldTextStyle(
-                                                                                fontSize: 16.0)),
+                                                                        title: Row(
+                                                                          children: [
+                                                                            Image.asset('assets/images/merge.png',
+                                                                                width: 14.0, height: 14.0),
+                                                                            const SizedBox(
+                                                                              width: 6.0,
+                                                                            ),
+                                                                            Text(translation(context).mergeTicket,
+                                                                                style: TextStyleCustom.dynamicBoldTextStyle(
+                                                                                    fontSize: 16.0)),
+                                                                          ],
+                                                                        ),
                                                                         actions: [
                                                                           TextButton(
                                                                             onPressed: () async {

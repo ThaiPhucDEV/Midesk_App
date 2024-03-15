@@ -1,25 +1,17 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 
 import '../../../../../accessories/size/size.dart';
 import '../../../../../accessories/style/HexColor.dart';
 import '../../../../../utils/app_string.dart';
+import '../../../../navigation/Argument/agrument.dart';
+import '../../../../navigation/router.dart';
+import '../screen/screen_newTicket.dart';
 
-class ActionChild extends StatefulWidget {
-  const ActionChild({super.key});
-
-  @override
-  State<ActionChild> createState() => _ActionChildState();
-}
-
-class _ActionChildState extends State<ActionChild> {
-  int index = 0;
-  @override
-  Widget build(BuildContext context) {
-    return const Placeholder();
-  }
-
-  _buildActionCon(BuildContext context) {
+class ActionChild {
+  buildActionCon(BuildContext context) {
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -28,64 +20,57 @@ class _ActionChildState extends State<ActionChild> {
         transitionDuration: const Duration(milliseconds: 200),
         pageBuilder: (BuildContext buildContext, Animation animation, Animation secondaryAnimation) {
           return Center(
-            child: Container(
-              decoration: const BoxDecoration(
-                borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                color: kBackGroundParentChild,
-              ),
-              width: MediaQuery.of(context).size.width - 40,
-              height: MediaQuery.of(context).size.height * 0.53,
-              padding: const EdgeInsets.all(20),
-              child: DefaultTextStyle(
-                style: const TextStyle(),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildItemParentChild(context),
-                    Expanded(
-                      child: SingleChildScrollView(
-                        child: Column(children: [
-                          index != null && index! % 3 == 0
-                              ? GestureDetector(
-                                  child: _buildConTicket('Solved', '#1445', '55 minutes ago', 'Cuộc gọi nhỡ tờ số điện thoại 0987132111',
-                                      'Chỉ định xử lí:', 'Mặc định/Nguyễn Hằng', kSolvedStatus),
-                                  onTap: () {
-                                    Navigator.pop(context);
-                                    // ScaffoldMessenger.of(context).showSnackBar(
-                                    //     const SnackBar(
-                                    //         content:
-                                    //             Text('Hello i am Snackbar')));
-                                  },
-                                )
-                              : Column(children: [
-                                  _buildConTicket('Open', '#1992', '31 minutes ago', 'Tư vấn chăm sóc khách hàng', 'Chỉ định xử lí:',
-                                      'Mặc định/Ngọc Thùy', kOpenStatus),
-                                  _buildConTicket(
-                                      'Pending',
-                                      '#1992',
-                                      '44 minutes ago',
-                                      'Chăm sóc khách hàng của doanh nghiệp và dịch vụ, vexere ,tân cảng và một số doanh nghiệp khác',
-                                      'Chỉ định xử lí:',
-                                      'Mặc định/Hiếu Hồ',
-                                      kPendingStatus),
-                                  _buildConTicket('Open', '#1992', '28 minutes ago', 'Tư vấn chăm sóc khách hàng', 'Chỉ định xử lí:',
-                                      'Mặc định/Ngọc Thùy', kOpenStatus)
-                                ]),
-                        ]),
-                      ),
-                    )
-                  ],
-                ),
-              ),
-            ),
-          );
+              child: Container(
+                  decoration: const BoxDecoration(
+                    borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                    color: kWhiteColor,
+                  ),
+                  width: MediaQuery.of(context).size.width - 40,
+                  height: MediaQuery.of(context).size.height * 0.63,
+                  padding: const EdgeInsets.all(20),
+                  child: DefaultTextStyle(
+                      style: const TextStyle(),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        _buildItemParentChild(context),
+                        Flexible(
+                            child: Material(
+                                color: kWhiteColor,
+                                child: ListView.builder(
+                                    padding: EdgeInsets.zero,
+                                    itemBuilder: (context, index) => GestureDetector(
+                                          onTap: () {
+                                            print('index action child ${index}');
+                                          },
+                                          child: ItemTicket(
+                                              indexx: 0,
+                                              ticket: 'Nội dung',
+                                              contentSystem: 'contentSystem',
+                                              channel: 'web',
+                                              status: 'New',
+                                              fullnameContact: 'Hoàng Hân',
+                                              type: 'link',
+                                              priority: 1,
+                                              isDeleted: 0,
+                                              title: 'Cập nhật hệ thống',
+                                              id: 2,
+                                              stringCategory: 'Bộ phận/ Kế toán',
+                                              hasView: true,
+                                              fullnameAssign: 'Hân Đỗ',
+                                              ticketId: '#3222',
+                                              content: 'Cập nhật',
+                                              datecreate: 22),
+                                        ),
+                                    itemCount: 4,
+                                    shrinkWrap: true)))
+                      ]))));
         });
   }
 
   _buildItemParentChild(BuildContext context) {
+    bool isChild = !false;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(
-        AppString.textParentChildRelationship,
+        translation(context).parentChildRelatitionShip,
         style: TextStyle(
           color: Colors.black,
           decoration: TextDecoration.none,
@@ -97,20 +82,12 @@ class _ActionChildState extends State<ActionChild> {
         color: Colors.black,
         thickness: 1.0,
       ),
-      Padding(
-        padding: const EdgeInsets.only(bottom: 8.0, top: 5.0),
-        child: index != null && index! % 3 == 0
-            ? Text(
-                AppString.textParentticket,
-                style: TextStyle(
-                  color: Colors.black,
-                  fontSize: textMedium,
-                  fontWeight: FontWeight.w500,
-                  decoration: TextDecoration.none,
-                ),
-              )
-            : Text(
-                '3 Child ticket',
+      if (isChild)
+        Padding(
+            padding: const EdgeInsets.only(bottom: 8.0, top: 5.0),
+            child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              Text(
+                '',
                 style: TextStyle(
                   color: Colors.black,
                   fontSize: textMedium,
@@ -118,7 +95,36 @@ class _ActionChildState extends State<ActionChild> {
                   decoration: TextDecoration.none,
                 ),
               ),
+              Card(
+                  color: kBlueColor.withOpacity(0.6),
+                  child: Padding(
+                    padding: const EdgeInsets.all(4.0),
+                    child: InkWell(
+                        // style: ButtonStyle(
+                        //     padding: MaterialStateProperty.all<EdgeInsets>(const EdgeInsets.symmetric(horizontal: 5.0)),
+                        //     shape: MaterialStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(
+                        //         borderRadius: BorderRadius.circular(6.0), side: const BorderSide(color: k9E9E9E)))),
+                        onTap: () {
+                          ArgNewTicket data = ArgNewTicket(newScreen: NewScreen.parentChild);
+                          Navigator.pushNamed<String>(context, RoutePaths.screen_createTicket, arguments: data);
+                        },
+                        child: Row(children: [
+                          const Icon(Icons.add, color: kWhiteColor, size: 18.0),
+                          Text(translation(context).createChildTickets,
+                              style: const TextStyle(color: kWhiteColor, fontSize: 13.0, fontWeight: FontWeight.w600))
+                        ])),
+                  ))
+            ])),
+      Text(
+        isChild ? "${translation(context).childTickets}:" : "${translation(context).parentTickets}:",
+        style: const TextStyle(
+          color: Colors.black,
+          fontSize: 13.0,
+          fontWeight: FontWeight.w500,
+          decoration: TextDecoration.none,
+        ),
       ),
+      const SizedBox(height: 8.0)
     ]);
   }
 
@@ -132,20 +138,23 @@ class _ActionChildState extends State<ActionChild> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
                     Container(
-                      width: MediaQuery.of(context).size.width * 0.135,
+                      // width: MediaQuery.of(context).size.width * 0.135,
                       color: color,
+                      width: 60,
                       child: Center(child: Text(status, style: TextStyle(color: Colors.white, fontSize: textMiniSmall))),
                       padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 2.0),
                     ),
                     Padding(
                         padding: const EdgeInsets.only(left: 8.0),
                         child: DefaultTextStyle(
-                            style: const TextStyle(), child: Text(id, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black)))),
+                            style: const TextStyle(),
+                            child: Text(id, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black)))),
                     Padding(
                         padding: const EdgeInsets.only(left: 12.0),
                         child: DefaultTextStyle(
                             style: const TextStyle(),
-                            child: Text(minutes, style: const TextStyle(fontStyle: FontStyle.italic, fontSize: 12.0, color: kAppBar))))
+                            child: Text(minutes,
+                                style: const TextStyle(fontStyle: FontStyle.italic, fontSize: 12.0, color: kAppBar))))
                   ]),
                   Padding(
                       padding: const EdgeInsets.symmetric(vertical: 10.0),
@@ -158,9 +167,11 @@ class _ActionChildState extends State<ActionChild> {
                   Row(children: [
                     Padding(
                         padding: const EdgeInsets.only(right: 10.0),
-                        child: DefaultTextStyle(style: const TextStyle(), child: Text(action, style: const TextStyle(color: kAppBar)))),
+                        child: DefaultTextStyle(
+                            style: const TextStyle(), child: Text(action, style: const TextStyle(color: kAppBar)))),
                     DefaultTextStyle(
-                        style: const TextStyle(), child: Text(nameAssignee, style: const TextStyle(fontWeight: FontWeight.w500, color: k242424)))
+                        style: const TextStyle(),
+                        child: Text(nameAssignee, style: const TextStyle(fontWeight: FontWeight.w500, color: k242424)))
                   ])
                 ]))));
   }

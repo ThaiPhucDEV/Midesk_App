@@ -42,7 +42,7 @@ import '../../../../../service/network_service/network_service.dart';
 import '../../../../../service/service_location.dart';
 import '../../../../../utils/app_string.dart';
 
-enum NewScreen { newticket, ticketprofile }
+enum NewScreen { newticket, ticketProfile, parentChild }
 
 const kGreenColor = Color(0xFF6FC859);
 
@@ -83,6 +83,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   List<XFile>? imageFileList = [];
   File? provider;
   var result;
+
+  bool? isHidden;
   final _key = GlobalKey<FormState>();
   final List<String> items = [
     AppString.textInternalReply,
@@ -163,13 +165,13 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     cubit.init();
     cubit.getMacros();
     cubit.initDropdown();
-    if (widget.newScreen == NewScreen.ticketprofile) {
+    if (widget.newScreen == NewScreen.ticketProfile) {
       if (locator.get<UserLocator>().getId() == widget.newContact.id) {
         cubit.changeRequester(
             requester: widget.newContact.fullname,
             idRequest: locator.get<UserLocator>().getId(),
             phone: widget.newContact.phone.first.toString());
-      } else {
+      } else if (widget.newScreen == NewScreen.newticket) {
         if (widget.newContact.email.isNotEmpty || widget.newContact.phone.isNotEmpty) {
           cubit.changeRequester(
               requester: widget.newContact.fullname,
@@ -254,13 +256,17 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.newScreen == NewScreen.parentChild) {
+      setState(() {
+        isHidden = true;
+      });
+    }
     //['config_hide']['contact']['phone']['start'] as int;
-
     return GestureDetector(
       onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
       child: BlocConsumer<TicketNewCubit, TicketNewState>(listener: (context, state) {
         if (state.state == StateStatus.success) {
-          if (widget.newContact.email.isEmpty && widget.newScreen == NewScreen.ticketprofile && widget.newContact.phone.isEmpty) {
+          if (widget.newContact.email.isEmpty && widget.newScreen == NewScreen.ticketProfile && widget.newContact.phone.isEmpty) {
             ScaffoldMessenger.of(context)
                 .showSnackBar(SnackBar(behavior: SnackBarBehavior.floating, content: Text(translation(context).emailPhoneEmpty)));
           }
@@ -286,7 +292,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               context: context,
               builder: (context) {
                 return CupertinoAlertDialog(
-                  title: Text(translation(context).fail),
+                  title: Text(FunctionCommon.getAlert('NoInternet')),
                   content: Text(getMessAlert(state.message)),
                   actions: <Widget>[
                     TextButton(
@@ -403,7 +409,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                             icon: Icon(Icons.highlight_off_outlined),
                             onPressed: () {
                               edittingTitle.clear();
-                              setState(() {});
+                              if (edittingAnswer.text.isEmpty) {
+                                cubit.isSend(false);
+                              }
+                              // setState(() {});
                             })
                         : null,
                     focusedBorder: UnderlineInputBorder(borderSide: new BorderSide(color: Colors.grey[350]!)),
@@ -438,35 +447,39 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                 title: translation(context).requester,
                                               );
                                             },
-                                            child: Row(
-                                              children: [
-                                                const CircleAvatar(
-                                                  minRadius: 3.0,
-                                                  backgroundColor: Colors.blue,
-                                                  child: Icon(
-                                                    Icons.add,
-                                                    color: Colors.white,
+                                            child: isHidden == true
+                                                ? SizedBox()
+                                                : Row(
+                                                    children: [
+                                                      const CircleAvatar(
+                                                        minRadius: 3.0,
+                                                        backgroundColor: Colors.blue,
+                                                        child: Icon(
+                                                          Icons.add,
+                                                          color: Colors.white,
+                                                        ),
+                                                      ),
+                                                      Container(
+                                                        width: 5,
+                                                      ),
+                                                      RichText(
+                                                          text: TextSpan(children: <TextSpan>[
+                                                        TextSpan(
+                                                            text: translation(context).requester,
+                                                            style: TextStyle(
+                                                                overflow: TextOverflow.ellipsis,
+                                                                color: kBlackColor,
+                                                                fontSize: textMedium,
+                                                                fontWeight: FontWeight.w500)),
+                                                        TextSpan(
+                                                            text: '*',
+                                                            style: TextStyle(
+                                                                color: kRedColor,
+                                                                fontSize: textMedium,
+                                                                fontWeight: FontWeight.w500))
+                                                      ]))
+                                                    ],
                                                   ),
-                                                ),
-                                                Container(
-                                                  width: 5,
-                                                ),
-                                                RichText(
-                                                    text: TextSpan(children: <TextSpan>[
-                                                  TextSpan(
-                                                      text: translation(context).requester,
-                                                      style: TextStyle(
-                                                          overflow: TextOverflow.ellipsis,
-                                                          color: kBlackColor,
-                                                          fontSize: textMedium,
-                                                          fontWeight: FontWeight.w500)),
-                                                  TextSpan(
-                                                      text: '*',
-                                                      style: TextStyle(
-                                                          color: kRedColor, fontSize: textMedium, fontWeight: FontWeight.w500))
-                                                ]))
-                                              ],
-                                            ),
                                           )
                                         : Column(
                                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -517,11 +530,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                               TextSpan(
                                                 text: translation(context).assignee,
                                               ),
-                                              const TextSpan(
-                                                  text: "*",
-                                                  style: TextStyle(
-                                                    color: kRedColor,
-                                                  ))
+                                              const TextSpan(text: "*", style: TextStyle(color: kRedColor))
                                             ])),
                                           )
                                         : Column(
@@ -931,13 +940,17 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   }
 
   _buildAppBar(BuildContext context) {
+    String text = '';
+    if (widget.newScreen == NewScreen.newticket) {
+      text = translation(context).newTicket;
+    } else if (widget.newScreen == NewScreen.parentChild) {
+      text = translation(context).newTicketChild;
+    } else {
+      text = translation(context).newTicket;
+    }
     return BlocBuilder<TicketNewCubit, TicketNewState>(builder: (context, state) {
       return Row(children: [
-        Expanded(
-            flex: 5,
-            child: Align(
-                child:
-                    Text(translation(context).newTicket, style: TextStyle(fontSize: textMedium, fontWeight: FontWeight.bold)))),
+        Expanded(flex: 5, child: Align(child: Text(text, style: TextStyle(fontSize: textMedium, fontWeight: FontWeight.bold)))),
         Expanded(
             child: Stack(children: [
           IconButton(
@@ -949,44 +962,72 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                     : SvgPicture.asset('assets/icon/unsend_icon.svg', height: 20.0, color: kWhiteColor, width: 20.0),
               ),
               onPressed: () async {
-                if (edittingAnswer.text.isEmpty) {
-                  alertInvalidText(context);
-                } else {
-                  String content = '';
-                  if (state.isAnswerText == true) {
-                    content = edittingAnswer.text;
-                  } else {
-                    var value = await controller.getText();
-                    content = value;
-                  }
-                  NewContact newContact =
-                      NewContact(fullname: state.request, phone: state.phone, email: state.email, id: state.idRequester);
-                  if (_formKey2.currentState!.validate()) {
-                    if (state.checkKindSend == false) {
-                      cubit.createTicket(
-                          contact: newContact,
-                          content: content,
-                          private: state.private,
-                          idAssign: state.idAgent,
-                          idCategory: state.idCategory,
-                          idLabel: state.idLabel,
-                          idPriority: state.idPriority,
-                          idTag: state.idTag,
-                          title: edittingTitle.text);
+                if (widget.newScreen == NewScreen.parentChild) {
+                  if ((_formKey2.currentState!.validate())) {
+                    if (edittingAnswer.text.isEmpty) {
+                      alertInvalidText(context);
+                    } else {
+                      if (state.isSend == true) {
+                        String content = '';
+                        if (state.isAnswerText == true) {
+                          content = edittingAnswer.text;
+                        } else {
+                          var value = await controller.getText();
+                          content = value;
+                        }
+                        cubit.createTicketTakeMe(
+                            idRequester: locator.get<UserLocator>().getId().toString(),
+                            private: state.private,
+                            content: content,
+                            idAssign: state.idAgent,
+                            idCategory: state.idCategory,
+                            idLabel: state.idLabel,
+                            idPriority: state.idPriority,
+                            idTag: state.idTag,
+                            title: edittingTitle.text);
+                      }
                     }
                   }
-                  if (_formKey2.currentState!.validate()) {
-                    if (state.checkKindSend == true) {
-                      cubit.createTicketTakeMe(
-                          idRequester: locator.get<UserLocator>().getId().toString(),
-                          private: state.private,
-                          content: content,
-                          idAssign: state.idAgent,
-                          idCategory: state.idCategory,
-                          idLabel: state.idLabel,
-                          idPriority: state.idPriority,
-                          idTag: state.idTag,
-                          title: edittingTitle.text);
+                } else {
+                  if (edittingAnswer.text.isEmpty) {
+                    alertInvalidText(context);
+                  } else {
+                    String content = '';
+                    if (state.isAnswerText == true) {
+                      content = edittingAnswer.text;
+                    } else {
+                      var value = await controller.getText();
+                      content = value;
+                    }
+                    NewContact newContact =
+                        NewContact(fullname: state.request, phone: state.phone, email: state.email, id: state.idRequester);
+                    if (_formKey2.currentState!.validate()) {
+                      if (state.checkKindSend == false) {
+                        cubit.createTicket(
+                            contact: newContact,
+                            content: content,
+                            private: state.private,
+                            idAssign: state.idAgent,
+                            idCategory: state.idCategory,
+                            idLabel: state.idLabel,
+                            idPriority: state.idPriority,
+                            idTag: state.idTag,
+                            title: edittingTitle.text);
+                      }
+                    }
+                    if (_formKey2.currentState!.validate()) {
+                      if (state.checkKindSend == true) {
+                        cubit.createTicketTakeMe(
+                            idRequester: locator.get<UserLocator>().getId().toString(),
+                            private: state.private,
+                            content: content,
+                            idAssign: state.idAgent,
+                            idCategory: state.idCategory,
+                            idLabel: state.idLabel,
+                            idPriority: state.idPriority,
+                            idTag: state.idTag,
+                            title: edittingTitle.text);
+                      }
                     }
                   }
                 }
@@ -2194,9 +2235,34 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                   child: Stack(children: [
                     IconButton(
                         onPressed: () async {
-                          if (edittingAnswer.text.isEmpty) {
-                            alertInvalidText(context);
+                          if (widget.newScreen == NewScreen.parentChild) {
+                            if (edittingAnswer.text.isEmpty || edittingTitle.text.isEmpty) {
+                              alertInvalidText(context);
+                            } else {
+                              if (state.isSend == true) {
+                                String content = '';
+                                if (state.isAnswerText == true) {
+                                  content = edittingAnswer.text;
+                                } else {
+                                  var value = await controller.getText();
+                                  content = value;
+                                }
+                                cubit.createTicketTakeMe(
+                                    idRequester: locator.get<UserLocator>().getId().toString(),
+                                    private: state.private,
+                                    content: content,
+                                    idAssign: state.idAgent,
+                                    idCategory: state.idCategory,
+                                    idLabel: state.idLabel,
+                                    idPriority: state.idPriority,
+                                    idTag: state.idTag,
+                                    title: edittingTitle.text);
+                              }
+                            }
                           } else {
+                            if (edittingAnswer.text.isEmpty) {
+                              alertInvalidText(context);
+                            }
                             String content = '';
                             if (state.isAnswerText == true) {
                               content = edittingAnswer.text;

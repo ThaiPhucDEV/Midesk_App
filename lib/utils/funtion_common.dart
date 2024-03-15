@@ -137,6 +137,8 @@ class FunctionCommon {
         return nagivator.titleTimeoutRequest;
       case "ManyRequestException":
         return nagivator.alertManyRequest;
+      case "BadRequestException":
+        return nagivator.fail;
       case "DataExists":
         return nagivator.fail;
       case "PageNotFoundException":
