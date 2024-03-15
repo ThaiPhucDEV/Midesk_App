@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
+import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 
 import '../../../../../accessories/size/size.dart';
@@ -33,39 +34,44 @@ class ActionChild {
                       style: const TextStyle(),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         _buildItemParentChild(context, state),
-                        Flexible(
+                        Expanded(
                             child: Material(
                                 color: kWhiteColor,
-                                child: ListView.builder(
-                                    padding: EdgeInsets.zero,
-                                    itemBuilder: (context, index) {
-                                      var item = state.tickestParent[index];
-                                      return GestureDetector(
-                                        onTap: () {
-                                          print('index action child ${index}');
+                                child: (state.tickestParent.isNotEmpty)
+                                    ? ListView.builder(
+                                        padding: EdgeInsets.zero,
+                                        itemBuilder: (context, index) {
+                                          var item = state.tickestParent[index];
+                                          return GestureDetector(
+                                            onTap: () {
+                                              print('index action child ${index}');
+                                              Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
+                                                  arguments: ArgDetailTicket(
+                                                      index: index, id: item.id, isDeleted: item.isDeleted, types: item.types));
+                                            },
+                                            child: ItemTicket(
+                                                indexx: 0,
+                                                ticket: item.title,
+                                                contentSystem: item.getTicketsComment.contentSystem,
+                                                channel: item.channel,
+                                                status: item.status,
+                                                fullnameContact: item.getTicketContact.fullname,
+                                                type: item.type,
+                                                priority: item.priority,
+                                                isDeleted: item.isDeleted,
+                                                title: item.title,
+                                                id: item.id,
+                                                stringCategory: item.stringCategory,
+                                                hasView: item.firstNotify.hasView,
+                                                fullnameAssign: item.getTicketsAssign.fullname,
+                                                ticketId: item.ticketId,
+                                                content: item.getTicketsComment.content,
+                                                datecreate: item.datecreate),
+                                          );
                                         },
-                                        child: ItemTicket(
-                                            indexx: 0,
-                                            ticket: item.title,
-                                            contentSystem: item.getTicketsComment.contentSystem,
-                                            channel: item.channel,
-                                            status: item.status,
-                                            fullnameContact: item.getTicketContact.fullname,
-                                            type: item.type,
-                                            priority: item.priority,
-                                            isDeleted: item.isDeleted,
-                                            title: item.title,
-                                            id: item.id,
-                                            stringCategory: item.stringCategory,
-                                            hasView: item.firstNotify.hasView,
-                                            fullnameAssign: item.getTicketsAssign.fullname,
-                                            ticketId: item.ticketId,
-                                            content: item.getTicketsComment.content,
-                                            datecreate: item.datecreate),
-                                      );
-                                    },
-                                    itemCount: state.tickestParent.length,
-                                    shrinkWrap: true)))
+                                        itemCount: state.tickestParent.length,
+                                        shrinkWrap: true)
+                                    : EmptyData()))
                       ]))));
         });
   }

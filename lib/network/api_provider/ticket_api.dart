@@ -336,8 +336,8 @@ class TicketAPI {
 
   Future fetchParentChild(int id) async {
     try {
-      // var params = {'order_by': 'id:asc,contact_id:desc', 'limit': 100, 'search_all': name};
-      var res = await _apiDioHttpProvider.dioGetRequest('v2/relationList/ticket/$id');
+      var params = {'sub_field': 'field:contact,field:creator,field:assign'};
+      var res = await _apiDioHttpProvider.dioGetRequest('v2/relationList/ticket/$id', params: params);
       if (res != null) {
         print('result api contacts');
         print(res.toString());
