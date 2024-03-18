@@ -960,78 +960,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                     : SvgPicture.asset('assets/icon/unsend_icon.svg', height: 20.0, color: kWhiteColor, width: 20.0),
               ),
               onPressed: () async {
-                if (widget.newScreen == NewScreen.parentChild) {
-                  if ((_formKey2.currentState!.validate())) {
-                    if (edittingAnswer.text.isEmpty) {
-                      alertInvalidText(context);
-                    } else {
-                      if (state.isSend == true) {
-                        String content = '';
-                        if (state.isAnswerText == true) {
-                          content = edittingAnswer.text;
-                        } else {
-                          var value = await controller.getText();
-                          content = value;
-                        }
-                        NewContact newContact =
-                            NewContact(fullname: state.request, phone: state.phone, email: state.email, id: state.idRequester);
-
-                        cubit.createTicket(
-                            contact: newContact,
-                            content: content,
-                            private: state.private,
-                            idAssign: state.idAgent,
-                            idCategory: state.idCategory,
-                            idLabel: state.idLabel,
-                            idPriority: state.idPriority,
-                            idTag: state.idTag,
-                            title: edittingTitle.text);
-                      }
-                    }
-                  }
-                } else {
-                  if (edittingAnswer.text.isEmpty) {
-                    alertInvalidText(context);
-                  } else {
-                    String content = '';
-                    if (state.isAnswerText == true) {
-                      content = edittingAnswer.text;
-                    } else {
-                      var value = await controller.getText();
-                      content = value;
-                    }
-                    NewContact newContact =
-                        NewContact(fullname: state.request, phone: state.phone, email: state.email, id: state.idRequester);
-                    if (_formKey2.currentState!.validate()) {
-                      if (state.checkKindSend == false) {
-                        cubit.createTicket(
-                            contact: newContact,
-                            content: content,
-                            private: state.private,
-                            idAssign: state.idAgent,
-                            idCategory: state.idCategory,
-                            idLabel: state.idLabel,
-                            idPriority: state.idPriority,
-                            idTag: state.idTag,
-                            title: edittingTitle.text);
-                      }
-                    }
-                    if (_formKey2.currentState!.validate()) {
-                      if (state.checkKindSend == true) {
-                        cubit.createTicketTakeMe(
-                            idRequester: locator.get<UserLocator>().getId().toString(),
-                            private: state.private,
-                            content: content,
-                            idAssign: state.idAgent,
-                            idCategory: state.idCategory,
-                            idLabel: state.idLabel,
-                            idPriority: state.idPriority,
-                            idTag: state.idTag,
-                            title: edittingTitle.text);
-                      }
-                    }
-                  }
-                }
+                await logicSubmit(context, state);
               }),
           if (state.isSend == true)
             Positioned(
@@ -1044,6 +973,78 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         ]))
       ]);
     });
+  }
+
+  Future<void> logicSubmit(BuildContext context, TicketNewState state) async {
+    if (widget.newScreen == NewScreen.parentChild) {
+      if ((_formKey2.currentState!.validate())) {
+        if (edittingAnswer.text.isEmpty) {
+          alertInvalidText(context);
+        } else {
+          if (state.isSend == true) {
+            String content = '';
+            if (state.isAnswerText == true) {
+              content = edittingAnswer.text;
+            } else {
+              var value = await controller.getText();
+              content = value;
+            }
+            NewContact newContact =
+                NewContact(fullname: state.request, phone: state.phone, email: state.email, id: state.idRequester);
+
+            cubit.createTicket(
+                contact: newContact,
+                content: content,
+                private: state.private,
+                idAssign: state.idAgent,
+                idCategory: state.idCategory,
+                idLabel: state.idLabel,
+                idPriority: state.idPriority,
+                idTag: state.idTag,
+                title: edittingTitle.text);
+          }
+        }
+      }
+    } else {
+      if (edittingAnswer.text.isEmpty) {
+        alertInvalidText(context);
+      } else {
+        String content = '';
+        if (state.isAnswerText == true) {
+          content = edittingAnswer.text;
+        } else {
+          var value = await controller.getText();
+          content = value;
+        }
+        NewContact newContact =
+            NewContact(fullname: state.request, phone: state.phone, email: state.email, id: state.idRequester);
+        if (_formKey2.currentState!.validate()) {
+          if (state.checkKindSend == false) {
+            cubit.createTicket(
+                contact: newContact,
+                content: content,
+                private: state.private,
+                idAssign: state.idAgent,
+                idCategory: state.idCategory,
+                idLabel: state.idLabel,
+                idPriority: state.idPriority,
+                idTag: state.idTag,
+                title: edittingTitle.text);
+          } else if (state.checkKindSend == true) {
+            cubit.createTicketTakeMe(
+                idRequester: locator.get<UserLocator>().getId().toString(),
+                private: state.private,
+                content: content,
+                idAssign: state.idAgent,
+                idCategory: state.idCategory,
+                idLabel: state.idLabel,
+                idPriority: state.idPriority,
+                idTag: state.idTag,
+                title: edittingTitle.text);
+          }
+        }
+      }
+    }
   }
 
   void alertInvalidText(BuildContext context) {
@@ -2236,80 +2237,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                   child: Stack(children: [
                     IconButton(
                         onPressed: () async {
-                          if (widget.newScreen == NewScreen.parentChild) {
-                            if ((_formKey2.currentState!.validate())) {
-                              if (edittingAnswer.text.isEmpty) {
-                                alertInvalidText(context);
-                              } else {
-                                if (state.isSend == true) {
-                                  String content = '';
-                                  if (state.isAnswerText == true) {
-                                    content = edittingAnswer.text;
-                                  } else {
-                                    var value = await controller.getText();
-                                    content = value;
-                                  }
-                                  NewContact newContact = NewContact(
-                                      fullname: state.request, phone: state.phone, email: state.email, id: state.idRequester);
-
-                                  cubit.createTicket(
-                                      contact: newContact,
-                                      content: content,
-                                      private: state.private,
-                                      idAssign: state.idAgent,
-                                      idCategory: state.idCategory,
-                                      idLabel: state.idLabel,
-                                      idPriority: state.idPriority,
-                                      idTag: state.idTag,
-                                      title: edittingTitle.text);
-                                }
-                              }
-                            }
-                          } else {
-                            if (edittingAnswer.text.isEmpty) {
-                              alertInvalidText(context);
-                            }
-                            String content = '';
-                            if (state.isAnswerText == true) {
-                              content = edittingAnswer.text;
-                            } else {
-                              var dataa = await controller.getText();
-                              content = dataa;
-                            }
-                            NewContact newContact = NewContact(fullname: state.request, phone: state.phone);
-                            if (_formKey2.currentState!.validate()) {
-                              if (state.checkKindSend == false) {
-                                if (await handleInternet()) {
-                                  cubit.createTicket(
-                                      contact: newContact,
-                                      private: state.private,
-                                      content: content,
-                                      idAssign: state.idAgent,
-                                      idCategory: state.idCategory,
-                                      idLabel: state.idLabel,
-                                      idPriority: state.idPriority,
-                                      idTag: state.idTag,
-                                      title: edittingTitle.text);
-                                } else {
-                                  print('no data inter');
-                                }
-                              }
-                            }
-                            if (_formKey2.currentState!.validate()) {
-                              if (state.checkKindSend == true) {
-                                cubit.createTicketTakeMe(
-                                    idRequester: locator.get<UserLocator>().getId().toString(),
-                                    private: state.private,
-                                    content: content,
-                                    idAssign: state.idAgent,
-                                    idCategory: state.idCategory,
-                                    idLabel: state.idLabel,
-                                    idPriority: state.idPriority,
-                                    idTag: state.idTag,
-                                    title: edittingTitle.text);
-                              }
-                            }
-                          }
+                          await logicSubmit(context, state);
                         },
                         icon: SvgPicture.asset(AppString.sendIcon,
                             height: 22.0, width: 22.0, color: (state.isSend == true) ? Colors.blue : kGreyTextColor)),
@@ -2323,18 +2251,5 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                               width: 8.0))
                   ])))
         ]));
-  }
-
-  Future<bool> handleInternet() async {
-    var checkConnect = await Connectivity().checkConnectivity();
-    if (checkConnect == ConnectivityResult.mobile ||
-        checkConnect == ConnectivityResult.ethernet ||
-        checkConnect == ConnectivityResult.bluetooth ||
-        checkConnect == ConnectivityResult.wifi ||
-        checkConnect == ConnectivityResult.vpn) {
-      return true;
-    } else {
-      return false;
-    }
   }
 }

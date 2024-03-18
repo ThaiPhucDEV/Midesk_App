@@ -299,6 +299,11 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
         onChangeCallback: () {
           clearFilterTime();
           resetFilter();
+          setState(() {
+            selectedItem = {};
+            isSelectItem = false;
+          });
+          _cubit.addItemMergesAndClear(isClearMerges: true);
           BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
               filters: TicketsCubit.valueFilterSelected,
               id: locator.get<UserLocator>().getId(),
@@ -397,6 +402,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
           _cubit.addItemMergesAndClear(isClearMerges: true);
           setState(() {
             selectedItem = {};
+            isSelectItem = false;
           });
         },
         child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -461,8 +467,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         ShowHideBottomBar(
             scrollController: widget.scrollController!,
-            // height: state.hideTime == true ? 70 : 110,
-            height: 110,
+            height: state.hideTime == true ? 70 : 110,
+            // height: 110,
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
               Container(
                   width: MediaQuery.of(context).size.width,
@@ -519,6 +525,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                         setState(() {
                                           _valueTime = newValue.toString();
                                           _cubit.time = _valueTime;
+                                          isSelectItem = false;
+                                          selectedItem = {};
                                           _cubit.fetchTickets(
                                               refresh: true,
                                               id: locator.get<UserLocator>().getId(),
@@ -532,6 +540,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                               status: _valuestatus,
                                               time: _valueTime);
                                         });
+                                        _cubit.addItemMergesAndClear(isClearMerges: true);
                                       }
                                     },
                                     value: _valueTime,
@@ -550,6 +559,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                     onTap: () {
                                       setState(() {
                                         _valueTime = null;
+                                        selectedItem = {};
+                                        isSelectItem = false;
                                         _cubit.changeTicketFilter(
                                             assigneeId: idAssigneeSelected,
                                             userMap: locator.get<UserLocator>().getUser(),
@@ -564,6 +575,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                             filters: TicketsCubit.valueFilterSelected,
                                             id: locator.get<UserLocator>().getId());
                                       });
+                                      _cubit.addItemMergesAndClear(isClearMerges: true);
                                     },
                                     child: const Icon(Icons.highlight_remove_outlined, color: Colors.grey, size: 22.0)))
                           ]))),
@@ -613,7 +625,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                             ),
                             const SizedBox(width: 2.0),
                             SizedBox(
-                                width: 130.0,
+                                width: 115.0,
                                 child: state.isPinTicket.ticketId == ''
                                     ? Text("[$ticketIdPrefe] $titleTicketPrefe",
                                         maxLines: 1,
@@ -863,16 +875,11 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                   },
                                   itemCount: state.tickets.length + 1))
                           : Expanded(
-                              child: Column(children: [
-                              Expanded(
-                                  child: ListView(physics: const AlwaysScrollableScrollPhysics(), shrinkWrap: true, children: [
-                                SizedBox(
-                                    height: MediaQuery.of(context).size.height - 260.0,
-                                    child: Column(
-                                        mainAxisSize: MainAxisSize.max,
-                                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                                        children: [const SizedBox(), EmptyData(), const SizedBox()]))
-                              ]))
+                              child: ListView(physics: const AlwaysScrollableScrollPhysics(), shrinkWrap: true, children: [
+                              SizedBox(
+                                height: MediaQuery.of(context).size.height - 260.0,
+                                child: EmptyData(),
+                              )
                             ]))
                     ]);
                   }
@@ -1446,6 +1453,11 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                       priority: _valuepriority,
                                       requesterId: idRequesterSelected);
                                   _cubit.hideTime(true);
+                                  setState(() {
+                                    isSelectItem = false;
+                                    selectedItem = {};
+                                  });
+                                  _cubit.addItemMergesAndClear(isClearMerges: true);
                                   Navigator.pop(context);
                                 },
                                 style: ElevatedButton.styleFrom(
