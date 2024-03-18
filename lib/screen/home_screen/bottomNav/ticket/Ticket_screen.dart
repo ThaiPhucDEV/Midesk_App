@@ -345,6 +345,10 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     _valueTime = null;
   }
 
+  jumpto() {
+    // widget.scrollController?.animateTo(0, duration: const Duration(milliseconds: 500), curve: Curves.easeInOut);
+  }
+
   void resetFilter() {
     _valuestatus = null;
     statusList.clear();
@@ -692,196 +696,185 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                     return LoadingShimmer.loadingShimmer(type: TypeLoading.ticket);
                   }
                   if (state.status == StateStatus.success) {
-                    return Column(mainAxisSize: MainAxisSize.min, children: [
-                      const SizedBox(height: 10),
-                      state.tickets.isNotEmpty
-                          ? Expanded(
-                              child: ListView.builder(
-                                  physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
-                                  controller: widget.scrollController,
-                                  itemBuilder: (context, index) {
-                                    selectedItem[index] = selectedItem[index] ?? false;
-                                    bool? isSelectedData = selectedItem[index];
-                                    if (index == state.tickets.length) {
-                                      if (state.canLoadmore) {
-                                        return const Padding(
-                                            padding: EdgeInsets.symmetric(vertical: 8.0),
-                                            child: Align(
-                                                alignment: Alignment.center, child: CircularProgressIndicator(color: kThemeApp)));
-                                      } else {
-                                        return Container(
-                                            color: kWhiteColor,
-                                            padding: const EdgeInsets.all(10.0),
-                                            alignment: Alignment.center,
-                                            child: Text(translation(context).noTicketToLoad,
-                                                style: const TextStyle(fontSize: 14.0, color: Colors.black54)));
-                                      }
-                                    }
-                                    var item = state.tickets[index];
-                                    return Slidable(
-                                        endActionPane: ActionPane(
-                                          motion: const DrawerMotion(),
-                                          children: [
-                                            SlidableAction(
-                                              // An action can be bigger than the others.
-                                              onPressed: (context) async {
-                                                await showDialog<bool>(
-                                                    context: context,
-                                                    builder: (context) {
-                                                      return BlocProvider.value(
-                                                          value: _cubit,
-                                                          child: CupertinoAlertDialog(
-                                                              title: Text(translation(context).alertPin(item.ticketId)),
-                                                              content: const Text(' '),
-                                                              actions: [
-                                                                TextButton(
-                                                                    onPressed: () {
-                                                                      _cubit.addItemToPin(item);
-                                                                      Navigator.pop(context);
-                                                                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                                                                          backgroundColor: kThemeApp,
-                                                                          shape: const RoundedRectangleBorder(
-                                                                              borderRadius:
-                                                                                  BorderRadius.all(Radius.circular(15.0))),
-                                                                          behavior: SnackBarBehavior.floating,
-                                                                          duration: const Duration(milliseconds: 2800),
-                                                                          content: Row(mainAxisSize: MainAxisSize.min, children: [
-                                                                            Icon(
-                                                                              FontAwesomeIcons.circleExclamation,
-                                                                              color: Colors.red.withOpacity(0.8),
-                                                                            ),
-                                                                            const SizedBox(width: 8.0),
-                                                                            Text(translation(context).alertPined(item.ticketId)),
-                                                                          ])));
-                                                                    },
-                                                                    child: Text(translation(context).submit)),
-                                                                TextButton(
-                                                                    onPressed: () => Navigator.pop(context, false),
-                                                                    child: Text(translation(context).cancel))
-                                                              ]));
-                                                    });
-                                              },
-                                              backgroundColor: Colors.lightGreen,
-                                              foregroundColor: Colors.white,
-                                              borderRadius: const BorderRadius.only(
-                                                  bottomLeft: Radius.circular(12.0), topLeft: Radius.circular(12.0)),
-                                              icon: Icons.push_pin,
-                                              label: translation(context).pinTicket,
-                                            ),
-                                            // SlidableAction(
-                                            //   onPressed: (context) => (),
-                                            //   backgroundColor: Color(0xFF0392CF),
-                                            //   foregroundColor: Colors.white,
-                                            //   icon: Icons.save,
-                                            //   label: 'Save',
-                                            // ),
-                                          ],
-                                        ),
-                                        child: Container(
-                                            color: kF4F4F4,
-                                            padding: const EdgeInsets.only(top: 0),
-                                            child: ItemTicket(
-                                                stringCategory: item.stringCategory,
-                                                isDeleted: item.isDeleted,
-                                                indexx: index,
-                                                ticket: item.title,
-                                                hasView: item.firstNotify.hasView,
-                                                channel: item.channel.toLowerCase(),
-                                                status: item.status,
-                                                types: item.types,
-                                                fullnameAssign: item.getTicketsAssign.fullname,
-                                                fullnameContact: item.requesterInfo.fullname,
-                                                type: item.type,
-                                                priority: item.priority,
-                                                title: item.title,
-                                                id: item.id,
-                                                ticketId: item.ticketId,
-                                                content: item.getTicketsComment.content,
-                                                contentSystem: item.getTicketsComment.contentSystem,
-                                                datecreate: item.datecreate,
-                                                isSelectedData: isSelectedData ?? false,
-                                                longPress: () {
-                                                  if (MyApp.network == NetworkStatus.connect) {
-                                                    if (isSelectItem == false) {
-                                                      setState(() => isAlert = false);
-                                                    }
-                                                    _cubit.addItemMergesAndClear(item: item);
-                                                    if (!state.ticketMerges.contains(item)) {
-                                                      _cubit.onActionMerge();
-                                                      if (!isAlert) {
-                                                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                                                            shape: RoundedRectangleBorder(
-                                                                borderRadius: BorderRadius.circular((12.0))),
-                                                            margin: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
-                                                            behavior: SnackBarBehavior.floating,
-                                                            backgroundColor: Colors.amberAccent,
-                                                            content: Row(mainAxisSize: MainAxisSize.min, children: [
-                                                              Image.asset('assets/images/merge.png', width: 20.0, height: 20.0),
-                                                              Expanded(
-                                                                  child: Padding(
-                                                                      padding: const EdgeInsets.only(left: 14.0),
-                                                                      child: Text(translation(context).chooseTicket,
-                                                                          style: const TextStyle(color: Colors.black))))
-                                                            ])));
-                                                      }
-                                                      setState(() {
-                                                        isAlert = true;
-                                                      });
-                                                    }
-                                                    setState(() {
-                                                      selectedItem[index] = !isSelectedData!;
-                                                      isSelectItem = selectedItem.containsValue(true);
-                                                    });
-                                                  }
-                                                },
-                                                onTap: () {
-                                                  if (isSelectItem) {
-                                                    _cubit.addItemMergesAndClear(item: item);
-                                                    setState(() {
-                                                      selectedItem[index] = !isSelectedData!;
-                                                      isSelectItem = selectedItem.containsValue(true);
-                                                    });
-                                                    _cubit.onActionMerge();
-                                                  } else {
-                                                    setState(() {
-                                                      isAlert = false;
-                                                    });
-                                                    Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                                                            arguments: ArgDetailTicket(
-                                                                index: index,
-                                                                id: item.id,
-                                                                isDeleted: item.isDeleted,
-                                                                types: item.types))
-                                                        .whenComplete(() {
-                                                      if (MyApp.network == NetworkStatus.connect) {
-                                                        BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
-                                                            refresh: false,
-                                                            filters: TicketsCubit.valueFilterSelected,
-                                                            id: locator.get<UserLocator>().getId(),
-                                                            userMap: locator.get<UserLocator>().getUser(),
-                                                            time: _valueTime,
-                                                            status: _valuestatus,
-                                                            assigneeId: idAssigneeSelected,
-                                                            departmentId: (_valueDepartmentSelected != null)
-                                                                ? _valueDepartmentSelected['team_id'].toString()
-                                                                : null,
-                                                            priority: _valuepriority,
-                                                            requesterId: idRequesterSelected);
-                                                        BlocProvider.of<TicketsCubit>(context).getTotalTicketcubit();
-                                                      }
-                                                    });
-                                                  }
-                                                })));
-                                  },
-                                  itemCount: state.tickets.length + 1))
-                          : Expanded(
-                              child: ListView(physics: const AlwaysScrollableScrollPhysics(), shrinkWrap: true, children: [
-                              SizedBox(
-                                height: MediaQuery.of(context).size.height - 260.0,
-                                child: EmptyData(),
-                              )
-                            ]))
-                    ]);
+                    return state.tickets.isNotEmpty
+                        ? ListView.builder(
+                            physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+                            controller: widget.scrollController,
+                            itemBuilder: (context, index) {
+                              selectedItem[index] = selectedItem[index] ?? false;
+                              bool? isSelectedData = selectedItem[index];
+                              if (index == state.tickets.length) {
+                                if (state.canLoadmore) {
+                                  return const Padding(
+                                      padding: EdgeInsets.symmetric(vertical: 8.0),
+                                      child:
+                                          Align(alignment: Alignment.center, child: CircularProgressIndicator(color: kThemeApp)));
+                                } else {
+                                  return Container(
+                                      color: kWhiteColor,
+                                      padding: const EdgeInsets.all(10.0),
+                                      alignment: Alignment.center,
+                                      child: Text(translation(context).noTicketToLoad,
+                                          style: const TextStyle(fontSize: 14.0, color: Colors.black54)));
+                                }
+                              }
+                              var item = state.tickets[index];
+                              return Slidable(
+                                  endActionPane: ActionPane(
+                                    motion: const DrawerMotion(),
+                                    children: [
+                                      SlidableAction(
+                                        // An action can be bigger than the others.
+                                        onPressed: (context) async {
+                                          await showDialog<bool>(
+                                              context: context,
+                                              builder: (context) {
+                                                return BlocProvider.value(
+                                                    value: _cubit,
+                                                    child: CupertinoAlertDialog(
+                                                        title: Text(translation(context).alertPin(item.ticketId)),
+                                                        content: const Text(' '),
+                                                        actions: [
+                                                          TextButton(
+                                                              onPressed: () {
+                                                                _cubit.addItemToPin(item);
+                                                                Navigator.pop(context);
+                                                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                                                                    backgroundColor: kThemeApp,
+                                                                    shape: const RoundedRectangleBorder(
+                                                                        borderRadius: BorderRadius.all(Radius.circular(15.0))),
+                                                                    behavior: SnackBarBehavior.floating,
+                                                                    duration: const Duration(milliseconds: 2800),
+                                                                    content: Row(mainAxisSize: MainAxisSize.min, children: [
+                                                                      Icon(
+                                                                        FontAwesomeIcons.circleExclamation,
+                                                                        color: Colors.red.withOpacity(0.8),
+                                                                      ),
+                                                                      const SizedBox(width: 8.0),
+                                                                      Text(translation(context).alertPined(item.ticketId)),
+                                                                    ])));
+                                                              },
+                                                              child: Text(translation(context).submit)),
+                                                          TextButton(
+                                                              onPressed: () => Navigator.pop(context, false),
+                                                              child: Text(translation(context).cancel))
+                                                        ]));
+                                              });
+                                        },
+                                        backgroundColor: Colors.lightGreen,
+                                        foregroundColor: Colors.white,
+                                        borderRadius: const BorderRadius.only(
+                                            bottomLeft: Radius.circular(12.0), topLeft: Radius.circular(12.0)),
+                                        icon: Icons.push_pin,
+                                        label: translation(context).pinTicket,
+                                      ),
+                                      // SlidableAction(
+                                      //   onPressed: (context) => (),
+                                      //   backgroundColor: Color(0xFF0392CF),
+                                      //   foregroundColor: Colors.white,
+                                      //   icon: Icons.save,
+                                      //   label: 'Save',
+                                      // ),
+                                    ],
+                                  ),
+                                  child: Container(
+                                      color: kF4F4F4,
+                                      padding: const EdgeInsets.only(top: 0),
+                                      child: ItemTicket(
+                                          stringCategory: item.stringCategory,
+                                          isDeleted: item.isDeleted,
+                                          indexx: index,
+                                          ticket: item.title,
+                                          hasView: item.firstNotify.hasView,
+                                          channel: item.channel.toLowerCase(),
+                                          status: item.status,
+                                          types: item.types,
+                                          fullnameAssign: item.getTicketsAssign.fullname,
+                                          fullnameContact: item.requesterInfo.fullname,
+                                          type: item.type,
+                                          priority: item.priority,
+                                          title: item.title,
+                                          id: item.id,
+                                          ticketId: item.ticketId,
+                                          content: item.getTicketsComment.content,
+                                          contentSystem: item.getTicketsComment.contentSystem,
+                                          datecreate: item.datecreate,
+                                          isSelectedData: isSelectedData ?? false,
+                                          longPress: () {
+                                            if (MyApp.network == NetworkStatus.connect) {
+                                              if (isSelectItem == false) {
+                                                setState(() => isAlert = false);
+                                              }
+                                              _cubit.addItemMergesAndClear(item: item);
+                                              if (!state.ticketMerges.contains(item)) {
+                                                _cubit.onActionMerge();
+                                                if (!isAlert) {
+                                                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular((12.0))),
+                                                      margin: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
+                                                      behavior: SnackBarBehavior.floating,
+                                                      backgroundColor: Colors.amberAccent,
+                                                      content: Row(mainAxisSize: MainAxisSize.min, children: [
+                                                        Image.asset('assets/images/merge.png', width: 20.0, height: 20.0),
+                                                        Expanded(
+                                                            child: Padding(
+                                                                padding: const EdgeInsets.only(left: 14.0),
+                                                                child: Text(translation(context).chooseTicket,
+                                                                    style: const TextStyle(color: Colors.black))))
+                                                      ])));
+                                                }
+                                                setState(() {
+                                                  isAlert = true;
+                                                });
+                                              }
+                                              setState(() {
+                                                selectedItem[index] = !isSelectedData!;
+                                                isSelectItem = selectedItem.containsValue(true);
+                                              });
+                                            }
+                                          },
+                                          onTap: () {
+                                            if (isSelectItem) {
+                                              _cubit.addItemMergesAndClear(item: item);
+                                              setState(() {
+                                                selectedItem[index] = !isSelectedData!;
+                                                isSelectItem = selectedItem.containsValue(true);
+                                              });
+                                              _cubit.onActionMerge();
+                                            } else {
+                                              setState(() {
+                                                isAlert = false;
+                                              });
+                                              Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
+                                                      arguments: ArgDetailTicket(
+                                                          index: index,
+                                                          id: item.id,
+                                                          isDeleted: item.isDeleted,
+                                                          types: item.types))
+                                                  .whenComplete(() {
+                                                if (MyApp.network == NetworkStatus.connect) {
+                                                  BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
+                                                      refresh: false,
+                                                      filters: TicketsCubit.valueFilterSelected,
+                                                      id: locator.get<UserLocator>().getId(),
+                                                      userMap: locator.get<UserLocator>().getUser(),
+                                                      time: _valueTime,
+                                                      status: _valuestatus,
+                                                      assigneeId: idAssigneeSelected,
+                                                      departmentId: (_valueDepartmentSelected != null)
+                                                          ? _valueDepartmentSelected['team_id'].toString()
+                                                          : null,
+                                                      priority: _valuepriority,
+                                                      requesterId: idRequesterSelected);
+                                                  BlocProvider.of<TicketsCubit>(context).getTotalTicketcubit();
+                                                }
+                                              });
+                                            }
+                                          })));
+                            },
+                            itemCount: state.tickets.length + 1)
+                        : ListView(
+                            padding: EdgeInsets.only(top: MediaQuery.of(context).size.height * 0.25), children: [EmptyData()]);
                   }
                   return Center(child: EmptyData());
                 })))

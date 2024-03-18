@@ -905,9 +905,15 @@ class TicketAPI {
         HomeScreenState.dataFiles = files;
       }
       var data = json.encode(jsonData);
-      PreferenceUtils.setString('ticketOff', data);
-      print('data response error $e');
-      print('data json  $data');
+      // PreferenceUtils.setString('ticketOff', data);
+      List<String> oldData = [];
+      String ticketOff = PreferenceUtils.getString('ticketOff') ?? "";
+      Map dataMap = jsonDecode(ticketOff);
+      dataMap.toString();
+      oldData.add(dataMap.toString());
+      PreferenceUtils.setString('ticketOff', oldData.toString());
+      print('data json ticketOff  $data');
+      print('data json dataMap  $oldData');
       return Future.error(e);
     }
   }
