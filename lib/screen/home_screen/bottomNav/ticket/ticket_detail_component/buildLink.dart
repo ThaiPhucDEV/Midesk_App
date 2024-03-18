@@ -53,12 +53,14 @@ class _buildLinkState extends State<buildLink> {
                               mainAxisAlignment: MainAxisAlignment.spaceAround,
                               children: [
                                 Expanded(
-                                    child:
-                                        Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: () {}, child: Icon(Icons.arrow_back)))),
+                                    child: Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: TextButton(onPressed: () {}, child: Icon(Icons.arrow_back)))),
                                 Expanded(
                                   flex: 2,
                                   child: Text("${translation(context).linkTicket} ${state.ticket.ticketId}",
-                                      textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w500, fontSize: textMedium)),
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(fontWeight: FontWeight.w500, fontSize: textMedium)),
                                 ),
                                 Expanded(
                                   child: Align(
@@ -102,7 +104,8 @@ class _buildLinkState extends State<buildLink> {
                                         },
                                         child: links.value.isNotEmpty
                                             ? const Text("Link",
-                                                    style: TextStyle(fontSize: 16.0, decoration: TextDecoration.underline, color: kBlueColor))
+                                                    style: TextStyle(
+                                                        fontSize: 16.0, decoration: TextDecoration.underline, color: kBlueColor))
                                                 .animate(effects: [FadeEffect(duration: 1.0.seconds)])
                                             : Text('')),
                                   ),
@@ -176,7 +179,8 @@ class _buildLinkState extends State<buildLink> {
                                               )
                                             : Padding(
                                                 padding: const EdgeInsets.symmetric(vertical: 8.0),
-                                                child: Text("\t${translation(context).links} :", style: const TextStyle(fontWeight: FontWeight.bold)),
+                                                child: Text("\t${translation(context).links} :",
+                                                    style: const TextStyle(fontWeight: FontWeight.bold)),
                                               ),
                                         Wrap(children: [
                                           for (var i in value)
@@ -212,7 +216,8 @@ class _buildLinkState extends State<buildLink> {
                                         },
                                         itemCount: state.dataLinks.length,
                                       )
-                                    : Center(child: Text(translation(context).emptyData)))
+                                    : Center(child: Text(translation(context).emptyData))),
+                            const SizedBox(height: 20.0)
                           ]));
                     }))),
       );

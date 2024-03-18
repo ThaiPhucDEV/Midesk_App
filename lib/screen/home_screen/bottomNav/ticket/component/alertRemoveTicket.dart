@@ -1,5 +1,7 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 
 import '../../../../../accessories/style/HexColor.dart';
 import '../../../../../model/user/user_locator.dart';
@@ -13,16 +15,14 @@ class DialogAlertRemoveTicket extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.0)),
-      title: const Row(children: [
-        Icon(FontAwesomeIcons.trash, color: Colors.red, size: 14.0),
-        SizedBox(width: 5.0),
-        Text('Delete Ticket', style: TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold))
+    return CupertinoAlertDialog(
+      // shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.0)),
+      title: Row(children: [
+        const Icon(FontAwesomeIcons.trash, color: Colors.red, size: 14.0),
+        const SizedBox(width: 5.0),
+        Text(translation(context).alertDeletedTicket, style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold)),
       ]),
-      content: const Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [Text('Ticket này đã được xoá từ thiết bị khác'), Text('Xin vui lòng cập nhật lại')]),
+      content: Text(translation(context).alertUpdateTicket),
       actions: [
         TextButton(
             child: const Text("OK"),

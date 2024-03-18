@@ -1,25 +1,20 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
+import 'package:midesk/libs/widgets/widget_emptydata.dart';
+import 'package:midesk/model/home/contacts/contact.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 
 import '../../../../../accessories/size/size.dart';
 import '../../../../../accessories/style/HexColor.dart';
+import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../../../utils/app_string.dart';
+import '../../../../navigation/Argument/agrument.dart';
+import '../../../../navigation/router.dart';
+import '../screen/screen_newTicket.dart';
 
-class ActionChild extends StatefulWidget {
-  const ActionChild({super.key});
-
-  @override
-  State<ActionChild> createState() => _ActionChildState();
-}
-
-class _ActionChildState extends State<ActionChild> {
-  int index = 0;
-  @override
-  Widget build(BuildContext context) {
-    return const Placeholder();
-  }
-
-  _buildActionCon(BuildContext context) {
+class ActionChild {
+  buildActionCon(BuildContext context, TicketDetailState state) {
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -28,64 +23,64 @@ class _ActionChildState extends State<ActionChild> {
         transitionDuration: const Duration(milliseconds: 200),
         pageBuilder: (BuildContext buildContext, Animation animation, Animation secondaryAnimation) {
           return Center(
-            child: Container(
-              decoration: const BoxDecoration(
-                borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                color: kBackGroundParentChild,
-              ),
-              width: MediaQuery.of(context).size.width - 40,
-              height: MediaQuery.of(context).size.height * 0.53,
-              padding: const EdgeInsets.all(20),
-              child: DefaultTextStyle(
-                style: const TextStyle(),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildItemParentChild(context),
-                    Expanded(
-                      child: SingleChildScrollView(
-                        child: Column(children: [
-                          index != null && index! % 3 == 0
-                              ? GestureDetector(
-                                  child: _buildConTicket('Solved', '#1445', '55 minutes ago', 'Cuộc gọi nhỡ tờ số điện thoại 0987132111',
-                                      'Chỉ định xử lí:', 'Mặc định/Nguyễn Hằng', kSolvedStatus),
-                                  onTap: () {
-                                    Navigator.pop(context);
-                                    // ScaffoldMessenger.of(context).showSnackBar(
-                                    //     const SnackBar(
-                                    //         content:
-                                    //             Text('Hello i am Snackbar')));
-                                  },
-                                )
-                              : Column(children: [
-                                  _buildConTicket('Open', '#1992', '31 minutes ago', 'Tư vấn chăm sóc khách hàng', 'Chỉ định xử lí:',
-                                      'Mặc định/Ngọc Thùy', kOpenStatus),
-                                  _buildConTicket(
-                                      'Pending',
-                                      '#1992',
-                                      '44 minutes ago',
-                                      'Chăm sóc khách hàng của doanh nghiệp và dịch vụ, vexere ,tân cảng và một số doanh nghiệp khác',
-                                      'Chỉ định xử lí:',
-                                      'Mặc định/Hiếu Hồ',
-                                      kPendingStatus),
-                                  _buildConTicket('Open', '#1992', '28 minutes ago', 'Tư vấn chăm sóc khách hàng', 'Chỉ định xử lí:',
-                                      'Mặc định/Ngọc Thùy', kOpenStatus)
-                                ]),
-                        ]),
-                      ),
-                    )
-                  ],
-                ),
-              ),
-            ),
-          );
+              child: Container(
+                  decoration: const BoxDecoration(
+                    borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                    color: kWhiteColor,
+                  ),
+                  width: MediaQuery.of(context).size.width - 40,
+                  height: MediaQuery.of(context).size.height * 0.63,
+                  padding: const EdgeInsets.all(20),
+                  child: DefaultTextStyle(
+                      style: const TextStyle(),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        _buildItemParentChild(context, state),
+                        Expanded(
+                            child: Material(
+                                color: kWhiteColor,
+                                child: (state.tickestParent.isNotEmpty)
+                                    ? ListView.builder(
+                                        padding: EdgeInsets.zero,
+                                        itemBuilder: (context, index) {
+                                          var item = state.tickestParent[index];
+                                          return GestureDetector(
+                                            onTap: () {
+                                              print('index action child ${index}');
+                                              Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
+                                                  arguments: ArgDetailTicket(
+                                                      index: index, id: item.id, isDeleted: item.isDeleted, types: item.types));
+                                            },
+                                            child: ItemTicket(
+                                                indexx: 0,
+                                                ticket: item.title,
+                                                contentSystem: item.getTicketsComment.contentSystem,
+                                                channel: item.channel,
+                                                status: item.status,
+                                                fullnameContact: item.requesterInfo.fullname,
+                                                type: item.type,
+                                                priority: item.priority,
+                                                isDeleted: item.isDeleted,
+                                                title: item.title,
+                                                id: item.id,
+                                                stringCategory: item.stringCategory,
+                                                hasView: item.firstNotify.hasView,
+                                                fullnameAssign: item.getTicketsAssign.fullname,
+                                                ticketId: item.ticketId,
+                                                content: item.getTicketsComment.content,
+                                                datecreate: item.datecreate),
+                                          );
+                                        },
+                                        itemCount: state.tickestParent.length,
+                                        shrinkWrap: true)
+                                    : EmptyData()))
+                      ]))));
         });
   }
 
-  _buildItemParentChild(BuildContext context) {
+  _buildItemParentChild(BuildContext context, TicketDetailState state) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(
-        AppString.textParentChildRelationship,
+        translation(context).parentChildRelatitionShip,
         style: TextStyle(
           color: Colors.black,
           decoration: TextDecoration.none,
@@ -97,20 +92,12 @@ class _ActionChildState extends State<ActionChild> {
         color: Colors.black,
         thickness: 1.0,
       ),
-      Padding(
-        padding: const EdgeInsets.only(bottom: 8.0, top: 5.0),
-        child: index != null && index! % 3 == 0
-            ? Text(
-                AppString.textParentticket,
-                style: TextStyle(
-                  color: Colors.black,
-                  fontSize: textMedium,
-                  fontWeight: FontWeight.w500,
-                  decoration: TextDecoration.none,
-                ),
-              )
-            : Text(
-                '3 Child ticket',
+      if (!state.ticket.isChild)
+        Padding(
+            padding: const EdgeInsets.only(bottom: 8.0, top: 5.0),
+            child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              Text(
+                '',
                 style: TextStyle(
                   color: Colors.black,
                   fontSize: textMedium,
@@ -118,7 +105,38 @@ class _ActionChildState extends State<ActionChild> {
                   decoration: TextDecoration.none,
                 ),
               ),
+              Card(
+                  color: kBlueColor.withOpacity(0.6),
+                  child: Padding(
+                    padding: const EdgeInsets.all(4.0),
+                    child: InkWell(
+                        // style: ButtonStyle(
+                        //     padding: MaterialStateProperty.all<EdgeInsets>(const EdgeInsets.symmetric(horizontal: 5.0)),
+                        //     shape: MaterialStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(
+                        //         borderRadius: BorderRadius.circular(6.0), side: const BorderSide(color: k9E9E9E)))),
+                        onTap: () {
+                          var data2 = ArgNewTicket().convertToContact(
+                              state.ticket.requesterInfo.fullname, state.ticket.requester, state.ticket.requesterInfo.phone);
+                          ArgNewTicket data = ArgNewTicket(newScreen: NewScreen.parentChild, newContact: data2);
+                          Navigator.pushNamed<String>(context, RoutePaths.screen_createTicket, arguments: data);
+                        },
+                        child: Row(children: [
+                          const Icon(Icons.add, color: kWhiteColor, size: 18.0),
+                          Text(translation(context).createChildTickets,
+                              style: const TextStyle(color: kWhiteColor, fontSize: 13.0, fontWeight: FontWeight.w600))
+                        ])),
+                  ))
+            ])),
+      Text(
+        !state.ticket.isChild ? "${translation(context).childTickets}:" : "${translation(context).parentTickets}:",
+        style: const TextStyle(
+          color: Colors.black,
+          fontSize: 13.0,
+          fontWeight: FontWeight.w500,
+          decoration: TextDecoration.none,
+        ),
       ),
+      const SizedBox(height: 8.0)
     ]);
   }
 
@@ -132,20 +150,23 @@ class _ActionChildState extends State<ActionChild> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
                     Container(
-                      width: MediaQuery.of(context).size.width * 0.135,
+                      // width: MediaQuery.of(context).size.width * 0.135,
                       color: color,
+                      width: 60,
                       child: Center(child: Text(status, style: TextStyle(color: Colors.white, fontSize: textMiniSmall))),
                       padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 2.0),
                     ),
                     Padding(
                         padding: const EdgeInsets.only(left: 8.0),
                         child: DefaultTextStyle(
-                            style: const TextStyle(), child: Text(id, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black)))),
+                            style: const TextStyle(),
+                            child: Text(id, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black)))),
                     Padding(
                         padding: const EdgeInsets.only(left: 12.0),
                         child: DefaultTextStyle(
                             style: const TextStyle(),
-                            child: Text(minutes, style: const TextStyle(fontStyle: FontStyle.italic, fontSize: 12.0, color: kAppBar))))
+                            child: Text(minutes,
+                                style: const TextStyle(fontStyle: FontStyle.italic, fontSize: 12.0, color: kAppBar))))
                   ]),
                   Padding(
                       padding: const EdgeInsets.symmetric(vertical: 10.0),
@@ -158,9 +179,11 @@ class _ActionChildState extends State<ActionChild> {
                   Row(children: [
                     Padding(
                         padding: const EdgeInsets.only(right: 10.0),
-                        child: DefaultTextStyle(style: const TextStyle(), child: Text(action, style: const TextStyle(color: kAppBar)))),
+                        child: DefaultTextStyle(
+                            style: const TextStyle(), child: Text(action, style: const TextStyle(color: kAppBar)))),
                     DefaultTextStyle(
-                        style: const TextStyle(), child: Text(nameAssignee, style: const TextStyle(fontWeight: FontWeight.w500, color: k242424)))
+                        style: const TextStyle(),
+                        child: Text(nameAssignee, style: const TextStyle(fontWeight: FontWeight.w500, color: k242424)))
                   ])
                 ]))));
   }

@@ -332,6 +332,20 @@ class TicketAPI {
     } on AppException catch (e) {
       return Future.error(e);
     }
+  } // new ticket - fetch fetchParentChild
+
+  Future fetchParentChild(int id) async {
+    try {
+      var params = {'sub_field': 'field:contact,field:creator,field:assign'};
+      var res = await _apiDioHttpProvider.dioGetRequest('v2/relationList/ticket/$id', params: params);
+      if (res != null) {
+        print('result api contacts');
+        print(res.toString());
+        return res;
+      }
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
   }
 
   //ticket-details
@@ -667,6 +681,19 @@ class TicketAPI {
       return db;
     } on AppException catch (e) {
       Future.error(e.toString());
+    }
+  }
+
+  Future deleteMultiTicket(List<String> data) async {
+    String outPut = '';
+    outPut = data.reduce((value, element) => value + ',' + element);
+    print('value outpuT $outPut');
+    Map<String, String> params = {"data": outPut}; //{{url}}/api/v2/ticket/delete/mutiple
+    try {
+      return await _apiDioHttpProvider.dioDeleteRequest("v2/ticket/delete/mutiple", params: params);
+    } on AppException catch (e) {
+      print('error delete $e');
+      return Future.error(e);
     }
   }
 

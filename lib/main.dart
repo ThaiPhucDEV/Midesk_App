@@ -1,7 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:developer';
-import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -11,9 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
@@ -228,6 +223,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     String noConnect = "no internet";
     ScaffoldMessenger.of(locator<NavigationService>().navigatorKey.currentContext!).showSnackBar(
       SnackBar(
+        // behavior: SnackBarBehavior.floating,
         backgroundColor: NetworkStatus.connect == MyApp.network ? kThemeApp : kredAccent,
         content: Row(
           mainAxisSize: MainAxisSize.min,

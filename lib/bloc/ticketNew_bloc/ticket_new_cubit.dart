@@ -8,6 +8,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
 
 import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
+import 'package:midesk/main.dart';
 import 'package:midesk/model/home/ticket/ticket/category.dart';
 import 'package:midesk/model/user/user_locator.dart';
 import 'package:midesk/service/file_local_txt/read_write_label.dart';
@@ -268,10 +269,10 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     }).onError((AppException error, stackTrace) async {
       if (error.errorCode != 200) {
         var isConnect = await NetWorkService.listenConnect();
-        if (isConnect.toString() == "NetworkState.connect") {
+        if (MyApp.network == NetworkStatus.connect) {
           emit(state.copyWith(message: 'New creation failed, please try again!', state: StateStatus.failure));
         } else {
-          emit(state.copyWith(message: "no internet", state: StateStatus.failure));
+          emit(state.copyWith(message: "no internet", state: StateStatus.noInternet));
         }
       }
     });
@@ -318,14 +319,15 @@ class TicketNewCubit extends Cubit<TicketNewState> {
       emit(state.copyWith(idTicket: value['data']['id'], state: StateStatus.submitted));
       print('id created takeme ${state.idTicket}');
     }).onError((AppException error, stackTrace) async {
-      if (error.errorCode != 200) {
-        var isConnect = await NetWorkService.listenConnect();
-        if (isConnect.toString() == "NetworkState.connect") {
-          emit(state.copyWith(message: 'New creation failed, please try again!', state: StateStatus.failure));
-        } else {
-          emit(state.copyWith(message: "no internet", state: StateStatus.failure));
-        }
+      // if (error.errorCode != 200) {
+      var isConnect = await NetWorkService.listenConnect();
+      if (isConnect.toString() != "NetworkStatus.connect") {
+        emit(state.copyWith(message: "noInternet", state: StateStatus.noInternet));
+        // emit(state.copyWith(message: 'New creation failed, please try again!', state: StateStatus.failure));
+      } else {
+        tryCatchError(error);
       }
+      // }
     });
   }
 
@@ -440,6 +442,8 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   void tryCatchError(AppException e) {
     if (e is TimeOutException) {
       emit(state.copyWith(state: StateStatus.appException, message: 'TimeOutException'));
+    } else if (e is NoInternet) {
+      emit(state.copyWith(state: StateStatus.appException, message: 'NoInternet'));
     } else if (e is PageNotFoundException) {
       emit(state.copyWith(state: StateStatus.appException, message: 'PageNotFoundException'));
     } else if (e is ManyRequestException) {
@@ -447,6 +451,8 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     } else if (e is UnauthorisedException) {
       emit(state.copyWith(state: StateStatus.appException, message: 'UnauthorisedException'));
     } else if (e is BadRequestException) {
+      emit(state.copyWith(state: StateStatus.appException, message: 'BadRequestException'));
+    } else if (e is NoPermissionException) {
       emit(state.copyWith(state: StateStatus.appException, message: 'BadRequestException'));
     }
   }

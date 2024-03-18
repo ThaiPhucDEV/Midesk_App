@@ -21,9 +21,21 @@ class ArgChatPage {
 
 class ArgNewTicket {
   Contact newContact;
+  int idRequest;
+  String phone;
+  String nameRequest;
   NewScreen newScreen = NewScreen.newticket;
+  Contact convertToContact(String nameRequest, int idRequest, String phone) {
+    Contact data = Contact(fullname: nameRequest, id: idRequest, phone: [phone]);
+    return data;
+  }
 
-  ArgNewTicket({this.newContact = const Contact.empty(), this.newScreen = NewScreen.newticket});
+  ArgNewTicket(
+      {this.idRequest = -1,
+      this.phone = '',
+      this.nameRequest = '',
+      this.newContact = const Contact.empty(),
+      this.newScreen = NewScreen.newticket});
 }
 
 class ArgInforContact {

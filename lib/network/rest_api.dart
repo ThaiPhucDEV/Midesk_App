@@ -28,8 +28,8 @@ class DioHttpProvider {
     dio = Dio(BaseOptions(
       headers: {'Accept': 'application/json', 'Content-Type': 'application/json'},
       receiveDataWhenStatusError: true,
-      connectTimeout: const Duration(seconds: 8),
-      receiveTimeout: const Duration(seconds: 8),
+      connectTimeout: const Duration(seconds: 15),
+      receiveTimeout: const Duration(seconds: 15),
       baseUrl: url,
     ));
     dio!.interceptors.clear();
@@ -230,9 +230,9 @@ class DioHttpProvider {
       switch (response.statusCode) {
         case 200:
           return response.data;
-        //   throw ManyRequestException(errorCode: 429, message: 'Log ManyRequestException ${response.data}');
+        //throw ManyRequestException(errorCode: 429, message: 'Log ManyRequestException ${response.data}');
         //throw UnauthorisedException(errorCode: 429, message: 'Log ManyRequestException ${response.data}');
-        //  throw TimeOutException(message: "No internet!!!  Connectimeout or timeout");
+        //throw TimeOutException(message: "No internet!!!  Connectimeout or timeout");
         case 201:
           //  throw ManyRequestException(errorCode: 429, message: 'Log ManyRequestException ${response.data}');
           return response.data;

@@ -41,3 +41,15 @@ class LoginFailure extends LoginState {
   @override
   String toString() => 'LoginFailure { error: $error }';
 }
+
+class LoginNoInternet extends LoginState {
+  final String error;
+
+  const LoginNoInternet({required this.error});
+
+  @override
+  List<Object> get props => [error];
+
+  @override
+  String toString() => 'LoginNoInternet { error: $error }';
+}

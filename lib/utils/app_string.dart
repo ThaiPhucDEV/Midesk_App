@@ -20,14 +20,12 @@ class AppString {
   static const String textIntroMidesk =
       ' "MiDesk - Manage customer requests from multiple channels seamlessly, ensuring consistency, continuity and synchronization.';
 
-  static const String textIntroMultiChannel =
-      "Multi-channel Muti-channel lacks unity due to disjointed channels."
+  static const String textIntroMultiChannel = "Multi-channel Muti-channel lacks unity due to disjointed channels."
       "\n The steps of customer support and care must use each channel, each platform.";
   static const String textIntroOmnicannel =
       'Omni-channel connects all channels into one system"\n Optimize support work, customer equipment on a single system.';
   static const String checkboxRename = 'Remember';
-  static const String checkCallRegisterFailed =
-      'Please check the connection to the server when registering';
+  static const String checkCallRegisterFailed = 'Please check the connection to the server when registering';
   static const String textForgotpassword = 'Forgot Password';
   static const String textQrcode = 'I have an account via QR Code';
   static const String textLoginbyQR = 'Login by QR Code';
@@ -54,6 +52,7 @@ class AppString {
   static const String textSolved = 'Solved';
 
   static const String textNormal = 'Normal';
+  static const String textMedium = 'Medium';
   static const String textUrgent = 'Urgent';
   static const String textHigh = 'High';
   static const String textLow = 'Low';
@@ -63,11 +62,9 @@ class AppString {
   static const String textMarkSuccess = 'Mark Success';
   static const String textSuccessfully = 'Successfully!';
 
-  static const String textSearchFailNameContact =
-      'Data dont exists, please check again!!';
+  static const String textSearchFailNameContact = 'Data dont exists, please check again!!';
   static const String textWriteAnswer = 'Write the answer...';
-  static const String textInternetFail =
-      'Please check the connection Internet/Wifi/3G!';
+  static const String textInternetFail = 'Please check the connection Internet/Wifi/3G!';
   static const String textPleaseEnterTitle = 'Please enter title';
   static const String textPleaseEnterSubject = 'Please enter subject';
   static const String textPleaseEnterName = 'Please enter name';
@@ -102,25 +99,18 @@ class AppString {
   static const String textLink = 'Link';
   static const String textParentticket = 'Parent ticket';
   static const String textParentChild = 'Parent Child';
-  static const String textParentChildRelationship =
-      'Parent-child Relationship ticket';
+  static const String textParentChildRelationship = 'Parent-child Relationship ticket';
   static const String textProperties = 'Properties';
   static const String textEditTicket = 'Edit Ticket';
   static const String textCreateTicket = 'Create Ticket';
   static const String textAlertDelete = 'Delete Ticket?';
-  static const String textUpdateTagFailed =
-      'Update tag failed \n Please try again!';
-  static const String textUpdateLabelFailed =
-      'Update label failed \n Please try again!';
-  static existsData(String data) =>
-      'This $data already exists, Please try again! ';
+  static const String textUpdateTagFailed = 'Update tag failed \n Please try again!';
+  static const String textUpdateLabelFailed = 'Update label failed \n Please try again!';
+  static existsData(String data) => 'This $data already exists, Please try again! ';
   static const String textAlertRestore = 'Restore Ticket?';
-  static const String textTitleAlertRestore =
-      'Do you want to restore this ticket?';
-  static const String textTitleAlertDelete =
-      'Do you want to delete this Ticket?';
-  static const String textContentAlertDeleteContract =
-      'Do you want to delete this Contract? This process cannot be undone.';
+  static const String textTitleAlertRestore = 'Do you want to restore this ticket?';
+  static const String textTitleAlertDelete = 'Do you want to delete this Ticket?';
+  static const String textContentAlertDeleteContract = 'Do you want to delete this Contract? This process cannot be undone.';
   static const String dataExists = "Data already exists!";
   static const String textAlertDeleteContract = 'Delete Contract?';
   static const String btnOK = 'OK';

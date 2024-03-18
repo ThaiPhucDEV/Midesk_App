@@ -37,7 +37,9 @@ import '../../../../../bloc/chat_bloc/chat_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../../main.dart';
 import '../../../../../model/user/user_locator.dart';
+import '../../../../../service/network_service/network_service.dart';
 import '../../../../../service/service_location.dart';
+import '../../../../../utils/funtion_common.dart';
 import 'advanced_setting/menu_setting.dart';
 
 class SettingScreen extends StatefulWidget {
@@ -58,8 +60,6 @@ class _SettingScreenState extends State<SettingScreen> {
 
   late int languageIndex;
 
-  final Connectivity connectivity = Connectivity();
-  late StreamSubscription<ConnectivityResult> connectivitySubscription;
   @override
   void initState() {
     getLocale().then((value) {
@@ -74,9 +74,7 @@ class _SettingScreenState extends State<SettingScreen> {
     // setState(() {
     //   notificationsEnabled = PreferenceUtils.getBool("key-PushNotification")!;
     // });
-    _checkLanguageDefauls();
-    connectivitySubscription = connectivity.onConnectivityChanged.listen(_updateConnectionStatus);
-    // TODO: implement initState
+    _checkLanguageDefauls(); // TODO: implement initState
     super.initState();
     cubit = context.read<TicketsCubit>();
     cubitChat = context.read<ChatCubit>();
@@ -114,18 +112,18 @@ class _SettingScreenState extends State<SettingScreen> {
   void dispose() {
     // Cancel the timer
     _timer?.cancel();
-    cubit.changeStateFirst(
-      firstClosed: false,
-      firstCreated: false,
-      firstDeleted: false,
-      firstFl: false,
-      firstPenTeam: false,
-      firstSolved: false,
-      firstUnassignTeam: false,
-      firstUnSTeam: false,
-      firstYour: false,
-    );
-    cubitChat.changeFirstState(firstInbox: false, firstSolved: false, firstComment: false, firstLChat: false);
+    // cubit.changeStateFirst(
+    //   firstClosed: false,
+    //   firstCreated: false,
+    //   firstDeleted: false,
+    //   firstFl: false,
+    //   firstPenTeam: false,
+    //   firstSolved: false,
+    //   firstUnassignTeam: false,
+    //   firstUnSTeam: false,
+    //   firstYour: false,
+    // );
+    // cubitChat.changeFirstState(firstInbox: false, firstSolved: false, firstComment: false, firstLChat: false);
     super.dispose();
   }
 
@@ -184,14 +182,25 @@ class _SettingScreenState extends State<SettingScreen> {
     var data = User.fromJson(locator.get<UserLocator>().getUserMap());
     String deviceId = await _getId();
     // case 1: remove token -> logout
-    // FirebaseTokenRepository().deleteToken(deviceId, data.data_user.agent_id).then((value) => {
-    //       print("[DELETE TOKEN FIREBASE]  ${value.toString()}"),
-    //       BlocProvider.of<AuthenticationBloc>(context).add(AuthenticationLoggedOut()),
-    //       print("#########################################"),
-    //     });
-    //case 2 : no remove token and logout
-    BlocProvider.of<AuthenticationBloc>(context).add(AuthenticationLoggedOut());
-    BlocProvider.of<TicketsCubit>(context).resetState();
+    if (MyApp.network == NetworkStatus.connect) {
+      FirebaseTokenRepository()
+          .deleteToken(deviceId, data.data_user.agent_id)
+          .whenComplete(() => {
+                // print("[DELETE TOKEN FIREBASE]  ${value.toString()}"),
+                BlocProvider.of<AuthenticationBloc>(context).add(AuthenticationLoggedOut()),
+                print("####==deleteToken==######"),
+              })
+          .then((value) {
+        //case 2 : no remove token and logout
+        BlocProvider.of<AuthenticationBloc>(context).add(AuthenticationLoggedOut());
+        BlocProvider.of<TicketsCubit>(context).resetState();
+        BlocProvider.of<ChatCubit>(context).resetState();
+      });
+    } else {
+      FunctionCommon().dialogHandleByStatusCode('noInternet', 'noInternet', () {
+        Navigator.pop(context);
+      });
+    }
   }
 
   // get UniqueDevice
@@ -217,24 +226,7 @@ class _SettingScreenState extends State<SettingScreen> {
             elevation: 0,
             centerTitle: true,
             title: Text(translation(context).settings, style: const TextStyle(color: kWhiteColor, fontWeight: FontWeight.w500))),
-        body: StreamBuilder(
-            stream: Connectivity().onConnectivityChanged,
-            builder: (context, snapshot) {
-              if (snapshot.hasData) {
-                ConnectivityResult? result = snapshot.data;
-                if (result == ConnectivityResult.mobile || result == ConnectivityResult.wifi) {
-                  print('result state $result');
-                  return _buildBody(context);
-                } else {
-                  print('result state2 $result');
-                  return _buildBody(context);
-                  // return disConnect();
-                }
-              } else {
-                return _buildBody(context);
-              }
-              // return MyApp.checkConnect == 'NO internet' ? disConnect() : ;
-            }));
+        body: _buildBody(context));
   }
 
   Widget disConnect() {
@@ -292,15 +284,20 @@ class _SettingScreenState extends State<SettingScreen> {
     } else {
       String? tokenPushing = PreferenceUtils.getString('key-tokenDevice');
       if (valueSip == null) {
-        Fluttertoast.showToast(
-          msg: "User has no credentials to connect! Please check again!",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.BOTTOM,
-          timeInSecForIosWeb: 1,
-          backgroundColor: const Color.fromARGB(255, 109, 109, 109),
-          textColor: Colors.white,
-          fontSize: 16.0,
-        );
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
+            backgroundColor: kredAccent,
+            content: Text("${translation(context).userDoesCredentials}")));
+        // Fluttertoast.showToast(
+        //   msg: "${translation(context).userDoesCredentials}",
+        //   toastLength: Toast.LENGTH_SHORT,
+        //   gravity: ToastGravity.BOTTOM,
+        //   timeInSecForIosWeb: 3,
+        //   backgroundColor: const Color.fromARGB(255, 109, 109, 109),
+        //   textColor: Colors.white,
+        //   fontSize: 16.0,
+        // );
         setState(() {
           checkRegister = false;
         });

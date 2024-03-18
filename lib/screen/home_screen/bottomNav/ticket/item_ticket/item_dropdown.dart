@@ -64,14 +64,14 @@ class _ItemDropDownState extends State<ItemDropDown> {
                           child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
                             Text(getFilterName(TicketsFilter.values[i].name),
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(fontSize: size ? 12.0 : 14.0, fontWeight: FontWeight.w500, color: kWhiteColor)),
+                                style: TextStyle(fontSize: size ? 12.0 : 15.0, fontWeight: FontWeight.w500, color: kWhiteColor)),
                             valuess.isEmpty
                                 ? const Text("\t\t\t\t\t\t")
                                 //number ticket
                                 : Text("\t${valuess[i].values}",
                                     style:
-                                        TextStyle(fontSize: size ? 10.0 : 12.0, fontWeight: FontWeight.w500, color: kWhiteColor)),
-                          ]))
+                                        TextStyle(fontSize: size ? 10.0 : 13.0, fontWeight: FontWeight.w500, color: kWhiteColor)),
+                          ])),
                   ],
                   onChanged: (value) {
                     if (value != null) {

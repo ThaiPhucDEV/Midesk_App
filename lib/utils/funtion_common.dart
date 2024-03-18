@@ -117,6 +117,8 @@ class FunctionCommon {
         return nagivator.existsData;
       case "NoInternet":
         return nagivator.disconnect;
+      case "noInternet":
+        return nagivator.disconnect;
       case "You can not merge the child type ticket":
         return nagivator.failMergeChildTypeTicket;
       case "Failed":
@@ -135,6 +137,8 @@ class FunctionCommon {
         return nagivator.titleTimeoutRequest;
       case "ManyRequestException":
         return nagivator.alertManyRequest;
+      case "BadRequestException":
+        return nagivator.fail;
       case "DataExists":
         return nagivator.fail;
       case "PageNotFoundException":
@@ -161,16 +165,17 @@ class FunctionCommon {
   }
 
   static String titlePriority(String title) {
-    var nagivator = translation(locator<NavigationService>().navigatorKey.currentContext!);
+    var naviGator = translation(locator<NavigationService>().navigatorKey.currentContext!);
     switch (title) {
       case 'Urgent':
-        return nagivator.urgent;
+        return naviGator.urgent;
       case 'High':
-        return nagivator.high;
+        return naviGator.high;
       case 'Normal':
-        return nagivator.normal;
+      case 'Medium':
+        return naviGator.normal;
       case 'Low':
-        return nagivator.low;
+        return naviGator.low;
       default:
         return "-";
     }
@@ -189,7 +194,7 @@ class FunctionCommon {
     } else if (files == 'docx') {
       return type = SvgPicture.asset(
         'assets/icon/docx-icon.svg',
-        height: 25.0,
+        height: 35.0,
         width: 25.0,
       );
     } else if (files == 'png' || files == 'jpg') {

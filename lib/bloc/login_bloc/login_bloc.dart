@@ -3,10 +3,12 @@ import 'package:dio/dio.dart' as dio;
 import 'package:midesk/bloc/login_bloc/login_event.dart';
 import 'package:midesk/bloc/login_bloc/login_state.dart';
 import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
+import 'package:midesk/main.dart';
 import 'package:midesk/model/home/ticket/ticket/tags.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/service/file_local_txt/read_write_label.dart';
+import 'package:midesk/service/network_service/network_service.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import '../../screen/assistant/login_form.dart';
@@ -33,8 +35,8 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     print('key: $key');
     Map<String, String> mapData = {"key": key};
     try {
-      var responseAuth =
-          (await dio.Dio(dio.BaseOptions(baseUrl: "https://webapp-api-dev.micxm.vn/")).post("user/middleware/auth?code=Prd2023%23", data: mapData));
+      var responseAuth = (await dio.Dio(dio.BaseOptions(baseUrl: "https://webapp-api-dev.micxm.vn/"))
+          .post("user/middleware/auth?code=Prd2023%23", data: mapData));
       if ((responseAuth.data["status"] as bool)) {
         String url = responseAuth.data!['data']['url'];
         String socketUrl = responseAuth.data!['data']['socket_url'];
@@ -56,7 +58,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     emit(LoginLoading());
     try {
       String? key = event.key;
-      if (key != null) {
+      if (key != null && MyApp.network == NetworkStatus.connect) {
         print('DEBUGAUTHENKEY1: $key');
         bool isAuthenticateSuccess = await authenticateCustomDomain(key);
         print('DEBUGAUTHENKEY: isSuccess: $isAuthenticateSuccess');
@@ -84,7 +86,11 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
         });
       });
     } catch (error) {
-      emit(LoginFailure(error: error.toString()));
+      if (MyApp.network != NetworkStatus.disconnect) {
+        emit(LoginFailure(error: error.toString()));
+      } else {
+        emit(LoginNoInternet(error: error.toString()));
+      }
     }
   }
 

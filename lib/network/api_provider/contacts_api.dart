@@ -39,8 +39,8 @@ class ContactAPI {
 
     //case 2
     try {
-      await _apiDioHttpProvider.dioPostRequest(ConstantBase.getAllContact, body: body);
-    } catch (e) {
+      return await _apiDioHttpProvider.dioPostRequest(ConstantBase.getAllContact, body: body);
+    } on AppException catch (e) {
       // } on AppException catch(e){
       print('bug createContactAPI $e');
       return Future.error(e);

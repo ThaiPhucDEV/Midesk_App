@@ -43,11 +43,13 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   final TicketRepository ticketRepo;
   final SeemoreRepository seemoreRepo;
   static bool isRegistered = false;
-
   Timer? _debounce;
+  int ticketId = 0;
 
-  TicketDetailCubit(this.ticketRepo, this.seemoreRepo, this.socketChat) : super(TicketDetailState());
-  int idTickett = 0;
+  TicketDetailCubit(this.ticketRepo, this.seemoreRepo, this.socketChat) : super(TicketDetailState()) {
+    print('init initSocketChat Detail Cubit');
+    initSocketChat();
+  }
 
   initSocketChat() {
     socketChat.connect();
@@ -56,6 +58,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         if (_debounce?.isActive ?? false) _debounce?.cancel();
         _debounce = Timer(const Duration(milliseconds: 1000), () {
           emit(state.copyWith(ticketStatus: StatusDetail.removeFromServer));
+          print('removeFromServer');
           // do something with query
         });
       }
@@ -87,8 +90,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     socketChat.handleUpdate(
       (data) {
         var rs = Content.fromJson(jsonDecode(data[0]['content']));
-        idTickett = data[0]['ticket_id'];
-        if (idTickett == state.ticket.id) {
+        ticketId = data[0]['ticket_id'];
+        if (ticketId == state.ticket.id) {
           if (locator.get<UserLocator>().getId() == rs.createby.id) {
             emit(state.copyWith(checkLoad: false));
           } else {
@@ -173,7 +176,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   actionAlertUpdate() {
-    fetchTicket(id: '$idTickett');
+    fetchTicket(id: '$ticketId');
   }
 
   initSocketTicket(int data) {
@@ -218,6 +221,12 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     // emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
     var data = await ticketRepo.fetchRequester();
     emit(state.copyWith(contacts: data, ticketStatus: StatusDetail.success));
+  }
+
+  Future fetchParentChild(int id) async {
+    var data = await ticketRepo.fetchParentChild(id);
+    print('response fetchParentChild $data');
+    emit(state.copyWith(tickestParent: data, ticketStatus: StatusDetail.success));
   }
 
   Future searchContactsCubit({required String data}) async {

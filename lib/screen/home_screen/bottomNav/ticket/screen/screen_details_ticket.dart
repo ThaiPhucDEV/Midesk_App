@@ -55,6 +55,7 @@ import 'package:midesk/utils/funtion_common.dart';
 import '../component/alertRemoveTicket.dart';
 import '../component/shimmer.dart';
 import '../../../../../utils/datemonth_language.dart';
+import '../ticket_detail_component/actionChild.dart';
 import '../ticket_detail_component/buildMerge.dart';
 
 // ignore: must_be_immutable
@@ -141,6 +142,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     _cubit = context.read<TicketDetailCubit>();
     _cubit.fetchTicket(id: widget.id.toString(), refresh: true);
     _cubit.getMacros();
+    _cubit.fetchParentChild(widget.id);
     locator.get<UserLocator>().setRemoveRestore = RemoveRestore.normal;
     locator.get<UserLocator>().getRemoveRestore;
     //_cubit.fetchTicket(id: "7558");
@@ -152,7 +154,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       } else {}
     });
     _cubit.initSocketTicket(widget.id);
-    _cubit.initSocketChat();
+    // _cubit.initSocketChat();
     // _cubit.initSIPUser();
   }
 
@@ -161,7 +163,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   bool checkboxEvent = true;
   String valueCboContent = '';
   String valueCboEvent = '';
-
   @override
   Widget buildAppBar({required String title, required Widget body}) {
     return Scaffold(
@@ -206,16 +207,18 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 Navigator.of(context).popUntil((route) => route.isFirst);
                 locator.get<UserLocator>().setRemoveRestore = RemoveRestore.restore;
                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    padding: const EdgeInsets.all(8.0),
                     backgroundColor: kThemeApp,
                     width: 200,
                     content: Text(
-                      state.ticketStatus == StatusDetail.removeSuccess ? AppString.textDeleteSuccess : "Restore Success",
+                      state.ticketStatus == StatusDetail.removeSuccess
+                          ? translation(context).deletedSuccess
+                          : translation(context).deletedFail,
                       textAlign: TextAlign.center,
                     ),
                     behavior: SnackBarBehavior.floating,
-                    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20.0)))));
+                    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12.0)))));
               }
-
               if (state.ticketStatus == StatusDetail.removeFromServer) {
                 showDialog(
                   context: context,
@@ -481,8 +484,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                                       child: FunctionCommon()
                                                                                           .iconChannel(state.ticket.channel)),
                                                                                 ),
-                                                                                Flexible(
-                                                                                    flex: 3,
+                                                                                Expanded(
+                                                                                    flex: 6,
                                                                                     child: Text(
                                                                                         state.ticket.requesterInfo.fullname,
                                                                                         maxLines: 2,
@@ -1303,7 +1306,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             const Icon(FontAwesomeIcons.trash, color: Colors.red, size: 14.0),
                             const SizedBox(width: 8.0),
                             Text(translation(context).delete,
-                                style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500))
+                                style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0))
                           ])),
                     if (state.ticket.isDeleted != 1)
                       PopupMenuItem(
@@ -1332,7 +1335,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
                             Image.asset('assets/images/merge.png', width: 14.0, height: 14.0),
                             const SizedBox(width: 8.0),
-                            Text(translation(context).merge, style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500))
+                            Text(translation(context).merge,
+                                style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0))
                           ])),
                     if (state.ticket.isDeleted != 1)
                       PopupMenuItem(
@@ -1361,9 +1365,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             });
                           },
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
-                            Icon(FontAwesomeIcons.link, size: 14, color: kBlackColor),
-                            SizedBox(width: 8.0),
-                            Text(translation(context).link, style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500))
+                            const Icon(FontAwesomeIcons.link, size: 14, color: kBlackColor),
+                            const SizedBox(width: 8.0),
+                            Text(translation(context).link,
+                                style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0))
                           ])),
                     if (state.ticket.isDeleted == 1)
                       PopupMenuItem(
@@ -1418,10 +1423,27 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 }));
                           },
                           value: 2,
-                          child: const Text(
-                            'Restore',
-                            style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
-                          ))
+                          child: Text(
+                            translation(context).restore,
+                            style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0),
+                          )),
+                    if (state.ticket.isDeleted != 1)
+                      PopupMenuItem(
+                          onTap: () async {
+                            print('isCHild ${state.ticket.isChild}');
+                            return Future(() => ActionChild().buildActionCon(context, state));
+                          },
+                          value: 2,
+                          child: Row(mainAxisSize: MainAxisSize.min, children: [
+                            SvgPicture.asset('assets/icon/share-icon.svg', height: 14.0, width: 14.0),
+                            const SizedBox(width: 8.0),
+                            SizedBox(
+                              width: 100.0,
+                              child: Text(translation(context).parentChildRelatitionShip,
+                                  //create child tickets
+                                  style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0)),
+                            )
+                          ]))
                   ],
               icon: const Icon(Icons.more_vert_rounded, color: kWhiteColor),
               offset: const Offset(40, 50.0));

@@ -13,23 +13,31 @@ class ContactNewCubit extends Cubit<ContactNewState> {
 
   Future createContactCubit({required DataContacts contact}) async {
     try {
-      emit(state.copyWith(status: StateNewContact.loading));
+      emit(state.copyWith(status: StateNewContact.loading, message: 'loading'));
       await contactsRepo
           .createContactRepo(contact: contact)
-          .then((value) => emit(state.copyWith(status: StateNewContact.submited)));
-      //     .onError((String error, stackTrace) {
+          .then((value) => emit(state.copyWith(status: StateNewContact.submited, message: 'submited')));
+      //     .onError((AppException error, stackTrace) {
       //   emit(state.copyWith(status: StateNewContact.failure, message: error));
       // });
-    } on AppException catch (error) {
-      if (error is TimeOutException) {
-        emit(state.copyWith(status: StateNewContact.failure, message: 'TimeOutException'));
-      } else if (error is ManyRequestException) {
-        emit(state.copyWith(status: StateNewContact.failure, message: 'ManyRequestException'));
-      } else if (error is BadRequestException) {
-        emit(state.copyWith(status: StateNewContact.failure, message: 'DataExists'));
-      } else if (error is PageNotFoundException) {
-        emit(state.copyWith(status: StateNewContact.failure, message: 'PageNotFoundException'));
-      }
+    } on AppException catch (e) {
+      tryCatchError(e);
+    }
+  }
+
+  void tryCatchError(AppException e) {
+    if (e is NoInternet) {
+      emit(state.copyWith(status: StateNewContact.noInternet, message: 'NoInternet'));
+    } else if (e is TimeOutException) {
+      emit(state.copyWith(status: StateNewContact.appException, message: 'TimeOutException'));
+    } else if (e is PageNotFoundException) {
+      emit(state.copyWith(status: StateNewContact.appException, message: 'PageNotFoundException'));
+    } else if (e is ManyRequestException) {
+      emit(state.copyWith(status: StateNewContact.appException, message: 'ManyRequestException'));
+    } else if (e is UnauthorisedException) {
+      emit(state.copyWith(status: StateNewContact.appException, message: 'UnauthorisedException'));
+    } else if (e is BadRequestException) {
+      emit(state.copyWith(status: StateNewContact.appException, message: 'DataExists'));
     }
   }
 }

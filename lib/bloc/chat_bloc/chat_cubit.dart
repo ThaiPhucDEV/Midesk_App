@@ -16,6 +16,8 @@ class ChatCubit extends Cubit<ChatState> {
   late SocketChat socket;
   int? result;
   static List<ChatMessage> outPuts = [];
+  bool loadingShimmer = false;
+  int numPage = 0;
 
   ChatCubit(this.socket) : super(ChatState()) {
     socket.connect();
@@ -116,7 +118,9 @@ class ChatCubit extends Cubit<ChatState> {
     // });
   }
 
-  int numPage = 0;
+  void resetState() {
+    emit(ChatState());
+  }
 
   void loadMoreChats() async {
     int page0 = PreferenceUtils.getInt('page0') ?? 1;
@@ -193,11 +197,8 @@ class ChatCubit extends Cubit<ChatState> {
   }
 
   Future<List<ChatMessage>> fetchChatFromNetwork(
-      {int page = 1, int index = 0, bool isComment = false, bool isLoadmore = false, bool loading = false}) async {
+      {int page = 1, int index = 0, bool isComment = false, bool isLoadmore = false}) async {
     try {
-      if (loading) {
-        emit(state.copyWith(status: StateStatus.loadingShadow));
-      }
       int aa = state.chats.isEmpty ? 0 : state.chats.last.datecreate;
       final response = isLoadmore
           ? await ChatRepository().fetchChat(isLoadmore: aa, index: index)
@@ -248,6 +249,10 @@ class ChatCubit extends Cubit<ChatState> {
 
   Future fetchChats({required int index, bool? first = false, bool? isBackChat = false, bool loadingShadow = false}) async {
     int page = 1;
+    if (!loadingShimmer) {
+      emit(state.copyWith(status: StateStatus.loading));
+      loadingShimmer = true;
+    }
     if (loadingShadow) {
       emit(state.copyWith(status: StateStatus.loadingShadow));
     }
@@ -256,7 +261,7 @@ class ChatCubit extends Cubit<ChatState> {
       if (state.firstInbox == false || isBackChat == true) {
         emit(state.copyWith(firstInbox: true, pageIndex: 0));
         print('state.firstInbox1 ${state.firstInbox}');
-        await fetchChatFromNetwork(page: page, index: index, loading: isBackChat == true ? false : true);
+        await fetchChatFromNetwork(page: page, index: index);
         await handleLogicInbox(page, first);
       } else if (state.firstInbox == true) {
         emit(state.copyWith(pageIndex: 0));
@@ -266,7 +271,11 @@ class ChatCubit extends Cubit<ChatState> {
     } else if (index == 1) {
       if (state.firstComment == false || isBackChat == true) {
         print('firstComment false');
-        await fetchChatFromNetwork(page: page, index: index, isComment: true, loading: isBackChat! ? false : true);
+        await fetchChatFromNetwork(
+          page: page,
+          index: index,
+          isComment: true,
+        );
         // await handleLogicComment(page);
         emit(state.copyWith(firstComment: true, pageIndex: 1));
       } else if (state.firstComment == true) {
@@ -276,7 +285,10 @@ class ChatCubit extends Cubit<ChatState> {
       }
     } else if (index == 2) {
       if (state.firstLChat == false || isBackChat == true) {
-        final chatMessage = await fetchChatFromNetwork(page: page, index: index, loading: isBackChat! ? false : true);
+        final chatMessage = await fetchChatFromNetwork(
+          page: page,
+          index: index,
+        );
         await handleLogicChat(page);
         emit(state.copyWith(firstLChat: true, pageIndex: 2));
       } else if (state.firstLChat == true) {
@@ -383,7 +395,7 @@ class ChatCubit extends Cubit<ChatState> {
   void getChatsSolved(int page, int index, bool isBackChat) async {
     if (state.firstSolved == false || isBackChat == true) {
       // emit(state.copyWith(status: StateStatus.loadingShadow));
-      await fetchChatFromNetwork(page: page, index: 3, isComment: true, loading: isBackChat ? false : true);
+      await fetchChatFromNetwork(page: page, index: 3, isComment: true);
       // await IsarService().checkTime();
       emit(state.copyWith(firstSolved: true, pageIndex: 3));
       // await handleLogicSovled(page, index);

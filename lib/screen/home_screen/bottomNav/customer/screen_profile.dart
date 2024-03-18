@@ -341,7 +341,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                             shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20.0))),
                             content: Text(translation(context).emailPhoneEmpty)));
                       } else {
-                        ArgNewTicket data = ArgNewTicket(newContact: state.contact, newScreen: NewScreen.ticketprofile);
+                        ArgNewTicket data = ArgNewTicket(newContact: state.contact, newScreen: NewScreen.ticketProfile);
                         Navigator.pushNamed(context, RoutePaths.screen_createTicket, arguments: data);
                       }
                     },

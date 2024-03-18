@@ -103,11 +103,13 @@ class TicketDetailState extends Equatable {
   String titleFirst;
   bool sizeTicketMerge;
   bool isSelectMacro;
-
+  //parent child
+  List<Tickets> tickestParent;
   TicketDetailState(
       {this.ticketStatus = StatusDetail.init,
       this.mess = ' ',
       this.dataLinks = const [],
+      this.tickestParent = const [],
       this.ticketsCopy = const Ticketdetail.empty(),
       this.tickets = const Datas1.empty(),
       this.idLabel = 0,
@@ -171,6 +173,7 @@ class TicketDetailState extends Equatable {
       List<dynamic>? searchedCategories,
       bool? checkLoad,
       bool? isSelect,
+      List<Tickets>? tickestParent,
       TicketLink? ticketLinks,
       bool? isAnswerText,
       bool? checkItemMergeFirst,
@@ -229,6 +232,7 @@ class TicketDetailState extends Equatable {
         ticket: ticket ?? this.ticket,
         titleFirst: titleFirst ?? this.titleFirst,
         selectId: selectId ?? this.selectId,
+        tickestParent: tickestParent ?? this.tickestParent,
         isAnswerText: isAnswerText ?? this.isAnswerText,
         sizeTicketMerge: sizeTicketMerge ?? this.sizeTicketMerge,
         macros: macros ?? this.macros,
@@ -297,6 +301,7 @@ class TicketDetailState extends Equatable {
         sizeTicketMerge,
         macros,
         ticketsCopy,
+        tickestParent,
         selectId,
         tickets,
         isSelectMacro,
