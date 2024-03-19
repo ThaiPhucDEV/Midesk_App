@@ -89,76 +89,88 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
     initNetWork();
   }
 
+  List<NewTicketOff> parseJson(String jsonString) {
+    String ss = '[$jsonString]';
+    final parsed = jsonDecode(ss);
+    return List<NewTicketOff>.from(parsed.map((userJson) => NewTicketOff.fromJson(userJson)));
+  }
+
   Future handleCreateTicket() async {
     String ticketOff = PreferenceUtils.getString('ticketOff') ?? "";
     print('value ticketOff $ticketOff');
     if (ticketOff != "" || ticketOff.isNotEmpty) {
       //declare variable
-      Map dataMap = jsonDecode(ticketOff);
-      String title = dataMap['title'],
-          content = dataMap['content'],
-          idCategory = dataMap['category'],
-          idTag = dataMap['tag'],
-          idLabel = dataMap['label'];
+      // Map dataMap = jsonDecode(ticketOff);
+      // String title = dataMap['title'],
+      //     content = dataMap['content'],
+      //     idCategory = dataMap['category'],
+      //     idTag = dataMap['tag'],
+      //     idLabel = dataMap['label'];
 
-      int idAssign = int.parse(dataMap['assign']),
-          private = int.parse(dataMap['private']),
-          idPriority = int.parse(dataMap['priority']);
+      // int idAssign = int.parse(dataMap['assign']),
+      //     private = int.parse(dataMap['private']),
+      //     idPriority = int.parse(dataMap['priority']);
+      // NewTicketOff dataMap = NewTicketOff.fromJson(jsonDecode(ticketOff));
 
-      if (dataMap['user_id'] == "" || dataMap['user_id'] == null || dataMap['user_id'] == "0") {
-        var contact = DataContacts(
-            id: 1,
-            groupid: 2,
-            contactId: '0',
-            honor: '4',
-            firstname: 'firstname',
-            lastname: 'lastname',
-            fullname: dataMap['contact[name]'],
-            avatar: 'avatar',
-            phone: dataMap['contact[phone]'],
-            email: 'email',
-            address: 'address',
-            datecreate: 0,
-            dateupdate: 0);
-        await api
-            .createTicketAPI(
-                title: title,
-                contact: contact,
-                idAssign: idAssign,
-                content: content,
-                private: private,
-                files: HomeScreenState.dataFiles,
-                idPriority: idPriority,
-                idCategory: idCategory,
-                idTag: idTag,
-                idLabel: idLabel)
-            .whenComplete(() {
-          refreshTicketOff();
-        }).onError((AppException error, stackTrace) {
-          return Future.error(error);
-        });
-      } else {
-        String idRequester = dataMap['user_id'];
-        await api
-            .createTicketTakeMeAPI(
-                title: title,
-                idRequester: idRequester,
-                private: private,
-                idAssign: idAssign,
-                content: content,
-                // images: images,
-                files: HomeScreenState.dataFiles,
-                idPriority: idPriority,
-                idCategory: idCategory,
-                idTag: idTag,
-                idLabel: idLabel)
-            .whenComplete(() {
-          refreshTicketOff();
-        }).onError((AppException error, stackTrace) {
-          return Future.error(error);
-        });
+      List<NewTicketOff> users = parseJson(ticketOff);
+
+      for (var item in users) {
+        if (item.user_id == '') {
+          var contact = DataContacts(
+              id: 1,
+              groupid: 2,
+              contactId: '0',
+              honor: '1',
+              firstname: 'firstname',
+              lastname: 'lastname',
+              fullname: item.name,
+              avatar: 'avatar',
+              phone: item.phone,
+              email: 'email',
+              address: 'address',
+              datecreate: 0,
+              dateupdate: 0);
+
+          await api
+              .createTicketAPI(
+                  title: item.title,
+                  contact: contact,
+                  idAssign: int.parse(item.assign),
+                  content: item.content,
+                  private: int.parse(item.private),
+                  files: HomeScreenState.dataFiles,
+                  idPriority: int.parse(item.priority),
+                  idCategory: item.category,
+                  idTag: item.tag,
+                  idLabel: item.label)
+              .whenComplete(() {
+            refreshTicketOff();
+          }).onError((AppException error, stackTrace) {
+            return Future.error(error);
+          });
+        } else {
+          await api
+              .createTicketTakeMeAPI(
+                  title: item.title,
+                  idRequester: item.user_id,
+                  private: int.parse(item.private),
+                  idAssign: int.parse(item.assign),
+                  content: item.content,
+                  // images: images,
+                  files: HomeScreenState.dataFiles,
+                  idPriority: int.parse(item.priority),
+                  idCategory: item.category,
+                  idTag: item.tag,
+                  idLabel: item.label)
+              .whenComplete(() {
+            refreshTicketOff();
+          }).onError((AppException error, stackTrace) {
+            return Future.error(error);
+          });
+        }
       }
     }
+
     // }
   }
 

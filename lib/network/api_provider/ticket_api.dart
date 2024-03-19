@@ -2,7 +2,6 @@
 
 import 'dart:convert';
 import 'dart:developer';
-
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
@@ -826,14 +825,35 @@ class TicketAPI {
         "tag": idTag ?? "",
         "label": idLabel,
         "user_id": idRequester,
-        "content": content
+        "content": content,
       };
       if (files!.isNotEmpty) {
         HomeScreenState.dataFiles = files;
+        print('file data $files');
       }
-      var data = json.encode(jsonData);
+      //old
+      /*
+        var data = json.encode(jsonData);
       PreferenceUtils.setString('ticketOff', data);
       print('data response error $e');
+      print('data json  $data');
+      return Future.error(e);
+
+       */
+      String ticketOff = PreferenceUtils.getString('ticketOff') ?? "";
+      if (ticketOff != '') {
+        var data = jsonEncode(jsonData);
+        String newData = ticketOff + ',' + data;
+        PreferenceUtils.setString('ticketOff', newData);
+
+        String ticketOffs = PreferenceUtils.getString('ticketOff') ?? "";
+        log('data ticketOff $ticketOffs');
+      } else {
+        //when data is empty // add new data
+        var data = json.encode(jsonData);
+        PreferenceUtils.setString('ticketOff', data);
+        print('data json ticketOff  $data');
+      }
       return Future.error(e);
     }
   }
@@ -869,7 +889,7 @@ class TicketAPI {
       'tags': idTag,
       'private': private,
       'assign_agent': idAssign,
-      'contact[name]': contact.fullname,
+      'contact[name]': '',
       'contact[phone]': contact.phone,
       'contact[facebook_id]': '',
       'contact[zalo_id]': '',
@@ -896,24 +916,29 @@ class TicketAPI {
         "category": idCategory,
         "tag": idTag ?? "",
         "label": idLabel,
-        "contact[phone]": contact.phone,
-        "contact[name]": contact.fullname,
+        "phone": contact.phone,
+        "name": contact.fullname,
         "contactId": "${contact.id}",
         "content": content
       };
       if (files!.isNotEmpty) {
         HomeScreenState.dataFiles = files;
       }
-      var data = json.encode(jsonData);
-      // PreferenceUtils.setString('ticketOff', data);
-      List<String> oldData = [];
       String ticketOff = PreferenceUtils.getString('ticketOff') ?? "";
-      Map dataMap = jsonDecode(ticketOff);
-      dataMap.toString();
-      oldData.add(dataMap.toString());
-      PreferenceUtils.setString('ticketOff', oldData.toString());
-      print('data json ticketOff  $data');
-      print('data json dataMap  $oldData');
+      if (ticketOff != '') {
+        String data = json.encode(jsonData);
+
+        String newData = ticketOff + ',' + data;
+        PreferenceUtils.setString('ticketOff', newData);
+
+        //print value to check
+        String ticketOffs = PreferenceUtils.getString('ticketOff') ?? "";
+        log('data create Ticket API: $ticketOffs');
+      } else {
+        String data = json.encode(jsonData);
+        PreferenceUtils.setString('ticketOff', data);
+        print('data json ticketOff  $data');
+      }
       return Future.error(e);
     }
   }
@@ -1060,5 +1085,61 @@ class TicketAPI {
     } on AppException catch (e) {
       return Future.error(e);
     }
+  }
+}
+
+class NewTicketOff {
+  String title = '';
+  String assign = '';
+  String priority = '';
+  String private = '';
+  String category = '';
+  String tag = '';
+  String label = '';
+  String user_id = '';
+  String content = '';
+  String name, phone = '';
+
+  NewTicketOff({
+    this.title = '',
+    this.assign = '',
+    this.priority = '',
+    this.private = '',
+    this.category = '',
+    this.tag = '',
+    this.label = '',
+    this.user_id = '',
+    this.name = '',
+    this.phone = '',
+    this.content = '',
+  });
+  factory NewTicketOff.fromJson(Map<String, dynamic> json) {
+    return NewTicketOff(
+        title: json["title"] ?? "",
+        assign: json['assign'] ?? "",
+        priority: json['priority'] ?? "",
+        private: json['private'] ?? "",
+        category: json['category'] ?? "",
+        name: json['name'] ?? "",
+        phone: json['phone'] ?? "",
+        tag: json['tag'] ?? "",
+        label: json['label'] ?? "",
+        user_id: json['user_id'] ?? "",
+        content: json['content'] ?? "");
+  }
+  Map<String, dynamic> toJson() {
+    final data = <String, dynamic>{};
+    data['title'] = title;
+    data['assign'] = assign;
+    data['priority'] = priority;
+    data['private'] = private;
+    data['category'] = category;
+    data['tag'] = tag;
+    data['name'] = name;
+    data['phone'] = phone;
+    data['label'] = label;
+    data['user_id'] = user_id;
+    data['content'] = content;
+    return data;
   }
 }
