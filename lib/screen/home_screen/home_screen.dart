@@ -21,6 +21,7 @@ import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/libs/dart_sip/src/mifone_helper.dart';
+import 'package:midesk/model/home/ticket/ticket/new_ticket_offline.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/contact/Contact_screen.dart';
@@ -88,31 +89,17 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
     initNetWork();
   }
 
-  List<NewTicketOff> parseJson(String jsonString) {
-    String ss = '[$jsonString]';
-    final parsed = jsonDecode(ss);
-    return List<NewTicketOff>.from(parsed.map((userJson) => NewTicketOff.fromJson(userJson)));
+  List<TicketOffline> parseJsonToList(String jsonString) {
+    String json = '[$jsonString]';
+    final parsed = jsonDecode(json);
+    return List<TicketOffline>.from(parsed.map((userJson) => TicketOffline.fromJson(userJson)));
   }
 
   Future handleCreateTicket() async {
     String ticketOff = PreferenceUtils.getString('ticketOff') ?? "";
     print('value ticketOff $ticketOff');
     if (ticketOff != "" || ticketOff.isNotEmpty) {
-      //declare variable
-      // Map dataMap = jsonDecode(ticketOff);
-      // String title = dataMap['title'],
-      //     content = dataMap['content'],
-      //     idCategory = dataMap['category'],
-      //     idTag = dataMap['tag'],
-      //     idLabel = dataMap['label'];
-
-      // int idAssign = int.parse(dataMap['assign']),
-      //     private = int.parse(dataMap['private']),
-      //     idPriority = int.parse(dataMap['priority']);
-      // NewTicketOff dataMap = NewTicketOff.fromJson(jsonDecode(ticketOff));
-
-      List<NewTicketOff> users = parseJson(ticketOff);
-
+      List<TicketOffline> users = parseJsonToList(ticketOff);
       for (var item in users) {
         if (item.user_id == '') {
           var contact = DataContacts(
@@ -129,12 +116,11 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
               address: 'address',
               datecreate: 0,
               dateupdate: 0);
-
+          //get data file
           List<XFile> files = [];
           for (var it in item.file) {
             files.add(XFile(it));
           }
-
           await api
               .createTicketAPI(
                   title: item.title,
@@ -153,6 +139,7 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
             return Future.error(error);
           });
         } else {
+          //get data file from local
           List<XFile> files = [];
           for (var it in item.file) {
             files.add(XFile(it));
