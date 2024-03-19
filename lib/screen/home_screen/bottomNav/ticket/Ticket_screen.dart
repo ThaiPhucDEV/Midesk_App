@@ -1,6 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
-
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/cupertino.dart';
@@ -14,7 +12,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
-import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
+import 'package:midesk/bloc/showhide_cubit/showhidebottom_cubit.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/show_hidden_bottombar.dart';
@@ -24,18 +22,15 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_tick
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/preference_utils.dart';
-
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../components/text_customize.dart';
 import '../../../../libs/auths/authorize.dart';
 import '../../../../main.dart';
 import '../../../../model/home/contacts/ticket_contact.dart';
-import '../../../../model/user/User.dart';
 import '../../../../model/user/user_locator.dart';
 import '../../../../service/network_service/network_service.dart';
 import '../../../../service/service_location.dart';
 import '../../../../utils/funtion_common.dart';
-import '../../../../utils/translateError.dart';
 import '../../../navigation/router.dart';
 import 'component/shimmer.dart';
 
@@ -48,6 +43,7 @@ class TicketScreen extends StatefulWidget {
 }
 
 class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixin {
+  //declare variable used for the screen
   final authorize = Authorize();
   late TicketsCubit _cubit;
 
@@ -59,18 +55,17 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   bool showPin = false;
   bool isAlert = false;
   late TabController tabbarController;
-
   String? _valuestatus;
   static String? idRequesterSelected;
   String? _nameRequesterSelected;
   static String? idAssigneeSelected;
   String? _nameAssigneeSelected;
-
   List name = ['Kỳ trân', 'Hoàng Thiên', 'Thị minh', 'Tráng sỹ', 'Văn Hưng'];
-
   List<String> listStatus = ["New", "Open", "Pending", "Solved"];
   List<String> priorities = ['Urgent', 'High', 'Normal', 'Low'];
-  //List<String> channels = ["Youtube", "Facebook", "Viber", "Zalo", "Web", "Api", "Voice", "Videocall"];
+  bool isSelectItem = false;
+  Map<int, bool> selectedItem = {};
+
   String getStringListPicker(String data) {
     switch (data) {
       case "Today":
@@ -92,7 +87,6 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     var id = data.data_user.agent_id;
     authPermission.init(locator.get<UserLocator>().getUserMap());
     authorize.init(locator.get<UserLocator>().getUserMap());
-    // _cubit.initSocket();
     print("${locator.get<UserLocator>().getUser()}");
     _cubit.initData(id);
     _cubit.addItemMergesAndClear(isClearMerges: true);
@@ -103,9 +97,6 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     widget.scrollController!.addListener(_scrollListener);
     tabbarController = TabController(length: 2, vsync: this, initialIndex: 0);
   }
-
-  bool isSelectItem = false;
-  Map<int, bool> selectedItem = {};
 
   @override
   void didChangeDependencies() {
@@ -303,6 +294,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
             selectedItem = {};
             isSelectItem = false;
           });
+          BlocProvider.of<ShowhidebottomCubit>(context).emitHide(true);
           _cubit.addItemMergesAndClear(isClearMerges: true);
           BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
               filters: TicketsCubit.valueFilterSelected,
@@ -343,10 +335,6 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
 
   void clearFilterTime() {
     _valueTime = null;
-  }
-
-  jumpto() {
-    // widget.scrollController?.animateTo(0, duration: const Duration(milliseconds: 500), curve: Curves.easeInOut);
   }
 
   void resetFilter() {
