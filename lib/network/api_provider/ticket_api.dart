@@ -790,7 +790,7 @@ class TicketAPI {
       required String idTag,
       required String idLabel}) async {
     url = 'ticket';
-    var dataImage = [];
+    List<MultipartFile> dataImage = [];
     for (var filePath in files!) {
       var file = await MultipartFile.fromFile(filePath.path, filename: filePath.path.split('/').last);
       dataImage.add(file);
@@ -816,7 +816,12 @@ class TicketAPI {
       print(respone.toString());
       return respone;
     } on AppException catch (e) {
-      Map<String, String> jsonData = {
+      List<String> file = [];
+      for (var item in files) {
+        file.add(item.path.toString());
+      }
+
+      Map<String, dynamic> jsonData = {
         "title": title,
         "assign": "$idAssign",
         "priority": "$idPriority",
@@ -826,11 +831,8 @@ class TicketAPI {
         "label": idLabel,
         "user_id": idRequester,
         "content": content,
+        "file": file,
       };
-      if (files!.isNotEmpty) {
-        HomeScreenState.dataFiles = files;
-        print('file data $files');
-      }
       //old
       /*
         var data = json.encode(jsonData);
@@ -878,7 +880,6 @@ class TicketAPI {
         dataImage.add(file);
       }
     }
-
     print('PRIVATEE $private');
     var formData = FormData.fromMap({
       'title': title,
@@ -889,7 +890,7 @@ class TicketAPI {
       'tags': idTag,
       'private': private,
       'assign_agent': idAssign,
-      'contact[name]': '',
+      'contact[name]': contact.fullname,
       'contact[phone]': contact.phone,
       'contact[facebook_id]': '',
       'contact[zalo_id]': '',
@@ -898,17 +899,17 @@ class TicketAPI {
     });
     print('data formData  ' + formData.toString());
     try {
-      //var respone =
-      //    await _apiDioHttpProvider.dioPostRequestWithV2(url, body: formData);
-      // var respone =
-      //     await _apiDioHttpProvider.dioPostRequestWithV2(ConstantBase.createTicketTakeMeAPI, body: formData);
-
       var respone = await _apiDioHttpProvider.dioPostRequest(ConstantBase.createTicketTakeMeAPI, body: formData);
-      print('data response');
-      print(respone.toString());
+      print('data response ' + respone.toString());
       return respone;
     } on AppException catch (e) {
-      Map<String, String> jsonData = {
+      List<String> file = [];
+      if (files != null) {
+        for (var item in files) {
+          file.add(item.path.toString());
+        }
+      }
+      Map<String, dynamic> jsonData = {
         "title": title,
         "assign": "$idAssign",
         "priority": "$idPriority",
@@ -919,11 +920,9 @@ class TicketAPI {
         "phone": contact.phone,
         "name": contact.fullname,
         "contactId": "${contact.id}",
-        "content": content
+        "content": content,
+        "file": file
       };
-      if (files!.isNotEmpty) {
-        HomeScreenState.dataFiles = files;
-      }
       String ticketOff = PreferenceUtils.getString('ticketOff') ?? "";
       if (ticketOff != '') {
         String data = json.encode(jsonData);
@@ -1098,6 +1097,7 @@ class NewTicketOff {
   String label = '';
   String user_id = '';
   String content = '';
+  List<String> file = [];
   String name, phone = '';
 
   NewTicketOff({
@@ -1107,6 +1107,7 @@ class NewTicketOff {
     this.private = '',
     this.category = '',
     this.tag = '',
+    this.file = const [],
     this.label = '',
     this.user_id = '',
     this.name = '',
@@ -1125,6 +1126,7 @@ class NewTicketOff {
         tag: json['tag'] ?? "",
         label: json['label'] ?? "",
         user_id: json['user_id'] ?? "",
+        file: (json['file'] as List).map((e) => e.toString()).toList(),
         content: json['content'] ?? "");
   }
   Map<String, dynamic> toJson() {
@@ -1135,6 +1137,7 @@ class NewTicketOff {
     data['private'] = private;
     data['category'] = category;
     data['tag'] = tag;
+    data['file'] = file;
     data['name'] = name;
     data['phone'] = phone;
     data['label'] = label;

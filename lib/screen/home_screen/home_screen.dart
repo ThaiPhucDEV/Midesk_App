@@ -67,7 +67,6 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
   TicketAPI api = TicketAPI();
   MethodChannel channel = const MethodChannel("channel_check_flag");
   bool isIncomingFlag = false;
-  static List<XFile> dataFiles = [];
   @override
   void dispose() {
     super.dispose();
@@ -131,6 +130,11 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
               datecreate: 0,
               dateupdate: 0);
 
+          List<XFile> files = [];
+          for (var it in item.file) {
+            files.add(XFile(it));
+          }
+
           await api
               .createTicketAPI(
                   title: item.title,
@@ -138,7 +142,7 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
                   idAssign: int.parse(item.assign),
                   content: item.content,
                   private: int.parse(item.private),
-                  files: HomeScreenState.dataFiles,
+                  files: files,
                   idPriority: int.parse(item.priority),
                   idCategory: item.category,
                   idTag: item.tag,
@@ -149,6 +153,11 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
             return Future.error(error);
           });
         } else {
+          List<XFile> files = [];
+          for (var it in item.file) {
+            files.add(XFile(it));
+          }
+
           await api
               .createTicketTakeMeAPI(
                   title: item.title,
@@ -157,7 +166,7 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
                   idAssign: int.parse(item.assign),
                   content: item.content,
                   // images: images,
-                  files: HomeScreenState.dataFiles,
+                  files: files,
                   idPriority: int.parse(item.priority),
                   idCategory: item.category,
                   idTag: item.tag,
@@ -187,7 +196,6 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
         departmentId: cubitTickets.departmentId,
         priority: cubitTickets.priority,
         requesterId: cubitTickets.requesterId);
-    HomeScreenState.dataFiles = [];
     PreferenceUtils.remove('ticketOff');
   }
 
