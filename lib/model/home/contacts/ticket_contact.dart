@@ -7,14 +7,16 @@ class Datas1 extends Equatable {
   final List<Datas2> data;
   final int total;
   final int to;
-  List<Datas2> get dataLinks=> data;
+  List<Datas2> get dataLinks => data;
   Datas1({required this.data, this.to = 0, this.total = 0});
 
   const Datas1.empty({this.data = const [], this.to = 0, this.total = 0});
 
   factory Datas1.fromJson(Map<String, dynamic> json) {
     return Datas1(
-        data: json['data'] !=null||json['data'] is! List<dynamic> ?(json['data'] as List).map((e) => Datas2.fromJson(e)).toList() : const [],
+        data: json['data'] != null || json['data'] is! List<dynamic>
+            ? (json['data'] as List).map((e) => Datas2.fromJson(e)).toList()
+            : const [],
         to: json['to'] ?? json['total'],
         total: json['total']);
   }
@@ -85,9 +87,9 @@ class GetTicketAssignContact {
   }
 }
 
-class Datas2 {
+class Datas2 extends Equatable {
   final int id;
-  final int ticketId;
+  final dynamic ticketId;
   final String title;
   final int priority;
   final String status;
@@ -99,6 +101,49 @@ class Datas2 {
   final int requester;
   final int isDeleted;
   final RequesterInfo requesterInfo;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      super == other &&
+          other is Datas2 &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          ticketId == other.ticketId &&
+          title == other.title &&
+          priority == other.priority &&
+          status == other.status &&
+          assignAgent == other.assignAgent &&
+          channel == other.channel &&
+          type == other.type &&
+          datecreate == other.datecreate &&
+          dateupdate == other.dateupdate &&
+          requester == other.requester &&
+          isDeleted == other.isDeleted &&
+          requesterInfo == other.requesterInfo &&
+          getTicketsDetail == other.getTicketsDetail &&
+          getTicketAssigncontact == other.getTicketAssigncontact &&
+          getTicketCreator == other.getTicketCreator;
+
+  @override
+  int get hashCode =>
+      super.hashCode ^
+      id.hashCode ^
+      ticketId.hashCode ^
+      title.hashCode ^
+      priority.hashCode ^
+      status.hashCode ^
+      assignAgent.hashCode ^
+      channel.hashCode ^
+      type.hashCode ^
+      datecreate.hashCode ^
+      dateupdate.hashCode ^
+      requester.hashCode ^
+      isDeleted.hashCode ^
+      requesterInfo.hashCode ^
+      getTicketsDetail.hashCode ^
+      getTicketAssigncontact.hashCode ^
+      getTicketCreator.hashCode;
   final List<GetTicketsDetail> getTicketsDetail;
   final GetTicketAssignContact getTicketAssigncontact;
   final GetTicketCreator getTicketCreator;
@@ -109,7 +154,7 @@ class Datas2 {
       this.getTicketAssigncontact = const GetTicketAssignContact.empty(),
       this.requesterInfo = const RequesterInfo.empty(),
       this.getTicketCreator = const GetTicketCreator.empty(),
-      this.ticketId = 0,
+      this.ticketId,
       this.isDeleted = 0,
       this.title = "",
       this.priority = -1,
@@ -127,7 +172,7 @@ class Datas2 {
       this.getTicketAssigncontact = const GetTicketAssignContact.empty(),
       this.requesterInfo = const RequesterInfo.empty(),
       this.getTicketCreator = const GetTicketCreator.empty(),
-      this.ticketId = 0,
+      this.ticketId,
       this.isDeleted = 0,
       this.title = "",
       this.priority = -1,
@@ -140,13 +185,17 @@ class Datas2 {
       this.requester = -1});
 
   factory Datas2.fromJson(Map<String, dynamic> json) {
+    String idTicket =
+        json['ticket_id'] != null || json['ticket_id'] != '' ? json['ticket_id'].toString().replaceAll('#', '') : '';
     return Datas2(
         id: json['id'] ?? 0,
-        ticketId: json['ticket_id'] ?? 0,
+        ticketId: json['ticket_id'] is int ? json['ticket_id'] : int.parse(idTicket),
         isDeleted: json['is_delete'] ?? 0,
         title: json['title'] ?? "",
         priority: json['priority'] ?? 0,
-        requesterInfo: json['requester_info'] !=null || json['requester_info'] !=[]  ? RequesterInfo.fromJson(json['requester_info']) : RequesterInfo.empty(),
+        requesterInfo: json['requester_info'] == null || json['requester_info'] == []
+            ? RequesterInfo.empty()
+            : RequesterInfo.fromJson(json['requester_info']),
         status: json['status'] ?? "",
         assignAgent: json['assign_agent'] ?? 0,
         channel: json['channel'] ?? "",
@@ -154,11 +203,15 @@ class Datas2 {
         datecreate: json['datecreate'] ?? 0,
         dateupdate: json['dateupdate'] ?? 0,
         requester: json['requester'] ?? 0,
-        getTicketCreator: json['get_ticket_creator'] != null ? GetTicketCreator.fromJson(json['get_ticket_creator']) : const GetTicketCreator.empty(),
-        getTicketAssigncontact:
-            json['get_ticket_assign'] != null ? GetTicketAssignContact.fromJson(json['get_ticket_assign']) : const GetTicketAssignContact.empty(),
-        getTicketsDetail:
-            json['get_tickets_detail'] != null ? (json['get_tickets_detail'] as List).map((e) => GetTicketsDetail.fromJson(e)).toList() : []);
+        getTicketCreator: json['get_ticket_creator'] != null
+            ? GetTicketCreator.fromJson(json['get_ticket_creator'])
+            : const GetTicketCreator.empty(),
+        getTicketAssigncontact: json['get_ticket_assign'] != null
+            ? GetTicketAssignContact.fromJson(json['get_ticket_assign'])
+            : const GetTicketAssignContact.empty(),
+        getTicketsDetail: json['get_tickets_detail'] != null
+            ? (json['get_tickets_detail'] as List).map((e) => GetTicketsDetail.fromJson(e)).toList()
+            : []);
   }
 
   Map<String, dynamic> toJson() {
@@ -206,6 +259,27 @@ class Datas2 {
         status: ticket.status);
     return data;
   }
+
+  @override
+  // TODO: implement props
+  List<Object?> get props => [
+        id,
+        getTicketsDetail,
+        getTicketAssigncontact,
+        requesterInfo,
+        getTicketCreator,
+        ticketId,
+        isDeleted,
+        title,
+        priority,
+        status,
+        assignAgent,
+        channel,
+        type,
+        datecreate,
+        dateupdate,
+        requester
+      ];
 }
 
 class GetTicketsContent {

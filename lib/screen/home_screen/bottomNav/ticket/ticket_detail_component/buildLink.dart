@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -7,7 +10,10 @@ import '../../../../../accessories/size/size.dart';
 import '../../../../../accessories/style/HexColor.dart';
 import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../../../lang/l10n/language_constant.dart';
+import '../../../../../libs/widgets/widget_emptydata.dart';
+import '../../../../../model/home/contacts/contacts.dart';
 import '../../../../../model/home/contacts/ticket_contact.dart';
+import '../../../../../utils/app_string.dart';
 import '../item_ticket/item_merge.dart';
 
 class buildLink extends StatefulWidget {
@@ -22,6 +28,19 @@ class _buildLinkState extends State<buildLink> {
   late TicketDetailCubit _cubit;
   final ValueNotifier<List<Datas2>> links = ValueNotifier<List<Datas2>>([]);
   final ValueNotifier<Datas2> selectedLink = ValueNotifier<Datas2>(const Datas2.empty());
+  TextEditingController searchIdController = TextEditingController();
+
+  String selectedRequester = 'Requester';
+  List<String> itemsRequester = [AppString.textRequester, "ID Ticket"];
+  Timer? _debounce;
+  _onSearchChanged(String query) {
+    if (_debounce?.isActive ?? false) _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 1000), () {
+      (query.isEmpty) ? _cubit.fetchRequester() : _cubit.searchContactsCubit(data: query);
+      // do something with query
+    });
+  }
+
   @override
   void initState() {
     // TODO: implement initState
@@ -29,6 +48,128 @@ class _buildLinkState extends State<buildLink> {
     _cubit = context.read<TicketDetailCubit>();
   }
 
+  DataContacts? searchRequester(BuildContext context, StateSetter setState) {
+    Size size = MediaQuery.of(context).size;
+    showDialog(
+        context: context,
+        builder: (context) => BlocProvider.value(
+            value: _cubit,
+            child: Dialog(
+                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(32.0))),
+                child: BlocBuilder<TicketDetailCubit, TicketDetailState>(builder: (context, state) {
+                  return Container(
+                      padding: const EdgeInsets.all(10.0),
+                      height: 400,
+                      child: Column(children: [
+                        Container(
+                            margin: EdgeInsets.only(top: 10.0),
+                            height: 20,
+                            child: Text(
+                                style: TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold),
+                                "${translation(context).search.toUpperCase()}\t${translation(context).requester.toUpperCase()}")),
+                        Container(
+                          height: 70.0,
+                          padding: const EdgeInsets.only(left: 20.0, right: 20, top: 20.0),
+                          child: TextFormField(
+                            onChanged: _onSearchChanged,
+                            decoration: InputDecoration(
+                                hintText:
+                                    '${translation(context).searchByName}\t,${translation(context).phone.toLowerCase()},email,...',
+                                hintStyle: TextStyle(fontSize: 12.0),
+                                isDense: true,
+                                // enabledBorder: OutlineInputBorder(borderSide: BorderSide(width: 1.0, color: Colors.blue)),
+                                border: const OutlineInputBorder(
+                                  borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                                ),
+                                suffixIcon: IconButton(
+                                  icon: state.contacts.data.isNotEmpty ? const Icon(Icons.search) : const Icon(Icons.clear),
+                                  onPressed: () {
+                                    if (state.contacts.data.isNotEmpty) {
+                                      _cubit.searchContactsCubit(data: searchIdController.text);
+                                    } else {
+                                      _cubit.fetchRequester();
+                                      searchIdController.clear();
+                                    }
+                                  },
+                                )),
+                            controller: searchIdController,
+                            onFieldSubmitted: (value) {
+                              // selectedData = DataContacts.empty();
+                              _cubit.searchContactsCubit(data: searchIdController.text);
+                            },
+                          ),
+                        ),
+                        const Divider(
+                          color: Colors.black,
+                          thickness: 1.0,
+                          endIndent: 20.0,
+                          indent: 20.0,
+                        ),
+                        Expanded(
+                            child: Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: ListView(children: [
+                            if (state.contacts.data.isNotEmpty)
+                              for (var i in state.contacts.data)
+                                Padding(
+                                    padding: const EdgeInsets.only(top: 8.0),
+                                    child: InkWell(
+                                        child: Container(
+                                            padding: const EdgeInsets.symmetric(vertical: 8),
+                                            decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(12))),
+                                            child: Row(
+                                                mainAxisAlignment: MainAxisAlignment.start,
+                                                crossAxisAlignment: CrossAxisAlignment.center,
+                                                children: [
+                                                  Container(
+                                                      decoration: BoxDecoration(
+                                                          color: Colors.grey[350], borderRadius: BorderRadius.circular(15.0)),
+                                                      margin: const EdgeInsets.only(right: 8),
+                                                      height: 30,
+                                                      width: 30,
+                                                      child: const Icon(Icons.person)),
+                                                  const SizedBox(width: 8.0),
+                                                  Column(
+                                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                                      mainAxisAlignment: MainAxisAlignment.center,
+                                                      children: [
+                                                        SizedBox(
+                                                            width: size.width * 0.5,
+                                                            child: Text(i.fullname,
+                                                                style: const TextStyle(color: Colors.black, fontSize: 12))),
+                                                        const SizedBox(width: 4.0),
+                                                        SizedBox(
+                                                            width: size.width * 0.5,
+                                                            child: Text(i.email != "" ? i.email : "No email",
+                                                                style: const TextStyle(color: Colors.black, fontSize: 12)))
+                                                      ])
+                                                ])),
+                                        onTap: () {
+                                          setState(() => selectedData = i);
+                                          _cubit.searchMergeTicket(requester: i.id.toString(), isLink: true);
+                                          Navigator.of(context).pop();
+                                        })),
+                            if (!state.contacts.data.isNotEmpty)
+                              Padding(padding: EdgeInsets.only(top: 40), child: EmptyData(height: 60.0, width: 60.0))
+                          ]),
+                        )),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            TextButton(
+                              onPressed: () {
+                                Navigator.pop(context);
+                              },
+                              child: Text(translation(context).cancel),
+                            ),
+                          ],
+                        )
+                      ]));
+                }))));
+    return selectedData;
+  }
+
+  DataContacts? selectedData;
   @override
   Widget build(BuildContext context) {
     return Center(child: BlocBuilder<TicketDetailCubit, TicketDetailState>(builder: (context, state) {
@@ -47,7 +188,7 @@ class _buildLinkState extends State<buildLink> {
                     valueListenable: links,
                     builder: (context, value, child) {
                       return Padding(
-                          padding: const EdgeInsets.only(top: 12.0),
+                          padding: const EdgeInsets.all(5.0),
                           child: Column(children: [
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -112,6 +253,112 @@ class _buildLinkState extends State<buildLink> {
                                 ),
                               ],
                             ),
+                            Padding(
+                                padding: const EdgeInsets.only(top: 10.0, left: 10.0),
+                                child: Row(children: [
+                                  //dropdown kind search
+                                  Container(
+                                      margin: const EdgeInsets.symmetric(vertical: 5.0),
+                                      decoration: BoxDecoration(
+                                          border: Border.all(color: Colors.black, width: 1.0),
+                                          borderRadius: BorderRadius.circular(8.0)),
+                                      child: DropdownButtonHideUnderline(
+                                          child: DropdownButton2(
+                                              hint: Padding(
+                                                  padding: const EdgeInsets.all(10.0),
+                                                  child: Text(AppString.textRequester,
+                                                      style: TextStyle(fontSize: 12.0, color: Theme.of(context).hintColor))),
+                                              items: itemsRequester
+                                                  .map((itemm) => DropdownMenuItem<String>(
+                                                      value: itemm,
+                                                      child:
+                                                          SizedBox(child: Text(itemm, style: const TextStyle(fontSize: 13.0)))))
+                                                  .toList(),
+                                              value: selectedRequester,
+                                              onChanged: (value) {
+                                                setState(() {
+                                                  selectedRequester = value!;
+                                                });
+                                                searchIdController.clear();
+                                              },
+                                              buttonHeight: 25.0,
+                                              itemHeight: 35.0))),
+                                  //dropdown search
+                                  !selectedRequester.contains('ID')
+                                      ? InkWell(
+                                          onTap: () {
+                                            searchRequester(context, setState);
+                                          },
+                                          child: Container(
+                                              width: 180,
+                                              height: 28.0,
+                                              margin: const EdgeInsets.only(bottom: 5.0, top: 5.0, left: 5.0),
+                                              decoration: BoxDecoration(
+                                                  borderRadius: BorderRadius.circular(8.0),
+                                                  border: Border.all(color: Colors.black, width: 1.0)),
+                                              child: Padding(
+                                                padding: const EdgeInsets.only(left: 8.0),
+                                                child: Row(
+                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                  children: [
+                                                    Flexible(
+                                                      child: Text(
+                                                        selectedData?.fullname ?? translation(context).searchRequester,
+                                                        style: TextStyle(
+                                                            fontSize: 12.0,
+                                                            color: selectedData?.fullname == null ? Colors.grey : null),
+                                                        overflow: TextOverflow.ellipsis,
+                                                      ),
+                                                    ),
+                                                    Icon(Icons.search, color: kGreyText)
+                                                  ],
+                                                ),
+                                              )),
+                                        )
+                                      : Container(
+                                          height: 40,
+                                          padding: const EdgeInsets.only(left: 8.0),
+                                          width: MediaQuery.of(context).size.width * 0.43,
+                                          child: TextFormField(
+                                            onChanged: (data) {
+                                              if (data.isEmpty) {
+                                                _cubit.getTicketContact(state.ticket.requester);
+                                              }
+                                            },
+                                            controller: searchIdController,
+                                            onFieldSubmitted: (value) {
+                                              _cubit.searchMergeTicket(id: searchIdController.text);
+                                            },
+                                            decoration: InputDecoration(
+                                                isDense: true,
+                                                hintText: "${translation(context).search} ID Ticket",
+                                                hintStyle: const TextStyle(color: kCFCFCF, fontSize: 13.0),
+                                                suffixIcon: Row(
+                                                  mainAxisSize: MainAxisSize.min,
+                                                  children: [
+                                                    searchIdController.text.isNotEmpty
+                                                        ? IconButton(
+                                                            padding: EdgeInsets.zero,
+                                                            icon: const Icon(Icons.search),
+                                                            onPressed: () {
+                                                              _cubit.searchMergeTicket(id: searchIdController.text, isLink: true);
+                                                            },
+                                                          )
+                                                        : IconButton(
+                                                            padding: EdgeInsets.zero,
+                                                            icon: const Icon(Icons.clear),
+                                                            onPressed: () {
+                                                              searchIdController.clear();
+                                                              // _cubit.searchMergeTicket(reset: true);
+
+                                                              _cubit.getTicketContact(state.ticket.requester);
+                                                            },
+                                                          ),
+                                                  ],
+                                                )),
+                                          ),
+                                        )
+                                ])),
                             const Divider(
                               indent: 20,
                               endIndent: 20,
@@ -211,7 +458,8 @@ class _buildLinkState extends State<buildLink> {
                                               margin: const EdgeInsets.symmetric(horizontal: 16.0),
                                               child: ItemMerge(
                                                   data: item,
-                                                  selected: value.contains(item),
+                                                  selected: value.any((e) => e.id == item.id),
+                                                  //     selected: state.merges.any((e) => e.id == indexes.id),
                                                   onTap: () => handleActionLink(links, item, value, state)));
                                         },
                                         itemCount: state.dataLinks.length,
@@ -227,19 +475,33 @@ class _buildLinkState extends State<buildLink> {
   handleActionLink(ValueNotifier<List<Datas2>> dataInt, Datas2 indexs, List<Datas2> value, TicketDetailState state) {
     var list = dataInt.value.toList();
 
-    if (value.contains(indexs)) {
-      list.remove(indexs);
-      if (selectedLink.value == indexs) {
-        selectedLink.value = const Datas2.empty();
-        // _cubit.alertSelectMerge(false);
-      }
-      print('ID select remove ${indexs}');
-    } else {
-      list.add(indexs); //selected.value=indexs;
-      selectedLink.value = indexs;
+    if (list.isEmpty || !list.any((element) => element.id == indexs.id)) {
+      list.add(indexs);
+      print('ID select add ${state.selected}');
       _cubit.alertSelectMerge(true);
-      print('ID select add ${indexs}');
+      // emit(state.copyWith(merges: list));
+    } else {
+      list.removeWhere((element) => element.id == indexs.id);
+      if (state.selected == indexs) {
+        state.selected = const Datas2.empty();
+        _cubit.alertSelectMerge(false);
+        print('ID select remove ${state.selected}');
+      }
+      // emit(state.copyWith(merges: list));
     }
+    // if (value.contains(indexs)) {
+    //   list.remove(indexs);
+    //   if (selectedLink.value == indexs) {
+    //     selectedLink.value = const Datas2.empty();
+    //     // _cubit.alertSelectMerge(false);
+    //   }
+    //   print('ID select remove ${indexs}');
+    // } else {
+    //   list.add(indexs); //selected.value=indexs;
+    //   selectedLink.value = indexs;
+    //   _cubit.alertSelectMerge(true);
+    //   print('ID select add ${indexs}');
+    // }
     if (list.isEmpty) {
       _cubit.alertSelectMerge(false);
     }

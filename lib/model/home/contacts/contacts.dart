@@ -103,6 +103,7 @@ class DataContacts {
     data['lastname'] = this.lastname;
     data['fullname'] = this.fullname;
     data['avatar'] = this.avatar;
+    data['name'] = this.fullname;
     data['phone'] = this.phone;
     data['email'] = this.email;
     data['address'] = this.address;

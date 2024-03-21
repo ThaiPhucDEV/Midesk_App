@@ -142,6 +142,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     _cubit = context.read<TicketDetailCubit>();
     _cubit.fetchTicket(id: widget.id.toString(), refresh: true);
     _cubit.getMacros();
+    _cubit.fetchRequester();
     _cubit.fetchParentChild(widget.id);
     locator.get<UserLocator>().setRemoveRestore = RemoveRestore.normal;
     locator.get<UserLocator>().getRemoveRestore;
@@ -1319,6 +1320,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   barrierColor: Colors.black45,
                                   transitionDuration: const Duration(milliseconds: 200),
                                   pageBuilder: (BuildContext buildContext, Animation animation, Animation secondaryAnimation) {
+                                    _cubit.resetMerge();
                                     return BlocProvider.value(
                                         value: _cubit,
                                         child: buildMerge(
@@ -1328,6 +1330,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 onResetMerge();
                                 _cubit.refreshChangeFistItemMerge(data: true);
                                 _cubit.refreshChangeFistItemMerge();
+                                _cubit.fetchRequester();
+                                _cubit.searchMergeTicket(reset: true);
                               });
                             });
                           },
@@ -1431,7 +1435,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       PopupMenuItem(
                           onTap: () async {
                             print('isCHild ${state.ticket.isChild}');
-                            return Future(() => ActionChild().buildActionCon(context, state));
+                            return Future(() => ActionChild().buildActionCon(context, state)).whenComplete(() {
+                              _cubit.fetchParentChild(widget.id);
+                            });
                           },
                           value: 2,
                           child: Row(mainAxisSize: MainAxisSize.min, children: [

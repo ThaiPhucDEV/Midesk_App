@@ -17,6 +17,7 @@ import '../model/home/contacts/contacts.dart';
 import '../model/home/ticket/ticket/category.dart';
 import '../model/home/ticket/ticket/tags.dart';
 import '../network/rest_api.dart';
+import '../screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import '../service/service_location.dart';
 
 class TicketRepository {
@@ -131,8 +132,10 @@ class TicketRepository {
       required int idAssign,
       required String content,
       required int idPriority,
+      int? parentId,
       required int private,
       required String idCategory,
+      NewScreen newScreen = NewScreen.newticket,
       // List<XFile>? images,
       List<XFile>? file,
       required String idTag,
@@ -140,7 +143,9 @@ class TicketRepository {
     return await api
         .createTicketAPI(
             title: title,
+            newScreen: newScreen,
             contact: contact,
+            parentId: parentId,
             idAssign: idAssign,
             content: content,
             private: private,
@@ -226,6 +231,22 @@ class TicketRepository {
       var data = await api.fetchRequesterAPI(name: name);
       var result = Contacts.fromJson(data['data']);
       return result;
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
+
+  Future<Datas1> searchMergeTicket({int? id, String requester = ''}) async {
+    try {
+      var data = await api.searchMergeTicket(id: id, requester: requester);
+
+      if (data['data'] != []) {
+        var tickets = Datas1.fromJson(data['data']);
+        // var result = Contacts.fromJson(data['data']);
+        return tickets;
+      } else {
+        return Datas1.empty();
+      }
     } on AppException catch (e) {
       return Future.error(e);
     }

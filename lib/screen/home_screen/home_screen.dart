@@ -21,6 +21,7 @@ import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/libs/dart_sip/src/mifone_helper.dart';
+import 'package:midesk/model/home/ticket/ticket/new_ticket_offline.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/contact/Contact_screen.dart';
@@ -67,7 +68,6 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
   TicketAPI api = TicketAPI();
   MethodChannel channel = const MethodChannel("channel_check_flag");
   bool isIncomingFlag = false;
-  static List<XFile> dataFiles = [];
   @override
   void dispose() {
     super.dispose();
@@ -89,76 +89,84 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
     initNetWork();
   }
 
+  List<TicketOffline> parseJsonToList(String jsonString) {
+    String json = '[$jsonString]';
+    final parsed = jsonDecode(json);
+    return List<TicketOffline>.from(parsed.map((userJson) => TicketOffline.fromJson(userJson)));
+  }
+
   Future handleCreateTicket() async {
     String ticketOff = PreferenceUtils.getString('ticketOff') ?? "";
     print('value ticketOff $ticketOff');
     if (ticketOff != "" || ticketOff.isNotEmpty) {
-      //declare variable
-      Map dataMap = jsonDecode(ticketOff);
-      String title = dataMap['title'],
-          content = dataMap['content'],
-          idCategory = dataMap['category'],
-          idTag = dataMap['tag'],
-          idLabel = dataMap['label'];
+      List<TicketOffline> users = parseJsonToList(ticketOff);
+      for (var item in users) {
+        if (item.user_id == '') {
+          var contact = DataContacts(
+              id: 1,
+              groupid: 2,
+              contactId: '0',
+              honor: '1',
+              firstname: 'firstname',
+              lastname: 'lastname',
+              fullname: item.name,
+              avatar: 'avatar',
+              phone: item.phone,
+              email: 'email',
+              address: 'address',
+              datecreate: 0,
+              dateupdate: 0);
+          //get data file
+          List<XFile> files = [];
+          for (var it in item.file) {
+            files.add(XFile(it));
+          }
+          await api
+              .createTicketAPI(
+                  title: item.title,
+                  contact: contact,
+                  idAssign: int.parse(item.assign),
+                  content: item.content,
+                  private: int.parse(item.private),
+                  files: files,
+                  idPriority: int.parse(item.priority),
+                  idCategory: item.category,
+                  idTag: item.tag,
+                  idLabel: item.label)
+              .whenComplete(() {
+            refreshTicketOff();
+          }).onError((AppException error, stackTrace) {
+            return Future.error(error);
+          });
+        } else {
+          //get data file from local
+          List<XFile> files = [];
+          for (var it in item.file) {
+            files.add(XFile(it));
+          }
 
-      int idAssign = int.parse(dataMap['assign']),
-          private = int.parse(dataMap['private']),
-          idPriority = int.parse(dataMap['priority']);
-
-      if (dataMap['user_id'] == "" || dataMap['user_id'] == null || dataMap['user_id'] == "0") {
-        var contact = DataContacts(
-            id: 1,
-            groupid: 2,
-            contactId: '0',
-            honor: '4',
-            firstname: 'firstname',
-            lastname: 'lastname',
-            fullname: dataMap['contact[name]'],
-            avatar: 'avatar',
-            phone: dataMap['contact[phone]'],
-            email: 'email',
-            address: 'address',
-            datecreate: 0,
-            dateupdate: 0);
-        await api
-            .createTicketAPI(
-                title: title,
-                contact: contact,
-                idAssign: idAssign,
-                content: content,
-                private: private,
-                files: HomeScreenState.dataFiles,
-                idPriority: idPriority,
-                idCategory: idCategory,
-                idTag: idTag,
-                idLabel: idLabel)
-            .whenComplete(() {
-          refreshTicketOff();
-        }).onError((AppException error, stackTrace) {
-          return Future.error(error);
-        });
-      } else {
-        String idRequester = dataMap['user_id'];
-        await api
-            .createTicketTakeMeAPI(
-                title: title,
-                idRequester: idRequester,
-                private: private,
-                idAssign: idAssign,
-                content: content,
-                // images: images,
-                files: HomeScreenState.dataFiles,
-                idPriority: idPriority,
-                idCategory: idCategory,
-                idTag: idTag,
-                idLabel: idLabel)
-            .whenComplete(() {
-          refreshTicketOff();
-        }).onError((AppException error, stackTrace) {
-          return Future.error(error);
-        });
+          await api
+              .createTicketTakeMeAPI(
+                  title: item.title,
+                  idRequester: item.user_id,
+                  private: int.parse(item.private),
+                  idAssign: int.parse(item.assign),
+                  content: item.content,
+                  // images: images,
+                  files: files,
+                  idPriority: int.parse(item.priority),
+                  idCategory: item.category,
+                  idTag: item.tag,
+                  idLabel: item.label)
+              .whenComplete(() {
+            refreshTicketOff();
+          }).onError((AppException error, stackTrace) {
+            return Future.error(error);
+          });
+        }
       }
     }
+
     // }
   }
 
@@ -175,7 +183,6 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
         departmentId: cubitTickets.departmentId,
         priority: cubitTickets.priority,
         requesterId: cubitTickets.requesterId);
-    HomeScreenState.dataFiles = [];
     PreferenceUtils.remove('ticketOff');
   }
 

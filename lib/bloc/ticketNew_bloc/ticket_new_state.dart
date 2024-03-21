@@ -40,6 +40,7 @@ class TicketNewState {
   final String idLabel;
   final String idTag;
   final int idAgent;
+  int? parentId;
   final String email;
   final String colorTag;
   final List<NestedMenuItem> labels;
@@ -78,6 +79,7 @@ class TicketNewState {
       this.loadingCategory = false,
       this.isAnswerText = true,
       this.private = 1,
+      this.parentId,
       this.idTicket = 0,
       this.tabLevel = 1,
       this.files = const [],
@@ -136,6 +138,7 @@ class TicketNewState {
       int? idAgent,
       int? idRequester,
       int? idTicket,
+      int? parentId,
       String? idCategory,
       String? idTag,
       String? idLabel,
@@ -152,6 +155,7 @@ class TicketNewState {
       List<Tags>? tags,
       List<NestedCategoryItem>? categorys}) {
     return TicketNewState(
+        parentId: parentId ?? this.parentId,
         state: state ?? this.state,
         titleTicket: titleTicket ?? this.titleTicket,
         idTicket: idTicket ?? this.idTicket,

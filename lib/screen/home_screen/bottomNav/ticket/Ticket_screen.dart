@@ -1,6 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
-
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/cupertino.dart';
@@ -14,7 +12,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
-import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
+import 'package:midesk/bloc/showhide_cubit/showhidebottom_cubit.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/show_hidden_bottombar.dart';
@@ -24,18 +22,15 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_tick
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/preference_utils.dart';
-
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../components/text_customize.dart';
 import '../../../../libs/auths/authorize.dart';
 import '../../../../main.dart';
 import '../../../../model/home/contacts/ticket_contact.dart';
-import '../../../../model/user/User.dart';
 import '../../../../model/user/user_locator.dart';
 import '../../../../service/network_service/network_service.dart';
 import '../../../../service/service_location.dart';
 import '../../../../utils/funtion_common.dart';
-import '../../../../utils/translateError.dart';
 import '../../../navigation/router.dart';
 import 'component/shimmer.dart';
 
@@ -48,6 +43,7 @@ class TicketScreen extends StatefulWidget {
 }
 
 class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixin {
+  //declare variable used for the screen
   final authorize = Authorize();
   late TicketsCubit _cubit;
 
@@ -59,18 +55,17 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   bool showPin = false;
   bool isAlert = false;
   late TabController tabbarController;
-
   String? _valuestatus;
   static String? idRequesterSelected;
   String? _nameRequesterSelected;
   static String? idAssigneeSelected;
   String? _nameAssigneeSelected;
-
   List name = ['Kỳ trân', 'Hoàng Thiên', 'Thị minh', 'Tráng sỹ', 'Văn Hưng'];
-
   List<String> listStatus = ["New", "Open", "Pending", "Solved"];
   List<String> priorities = ['Urgent', 'High', 'Normal', 'Low'];
-  //List<String> channels = ["Youtube", "Facebook", "Viber", "Zalo", "Web", "Api", "Voice", "Videocall"];
+  bool isSelectItem = false;
+  Map<int, bool> selectedItem = {};
+
   String getStringListPicker(String data) {
     switch (data) {
       case "Today":
@@ -92,7 +87,6 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     var id = data.data_user.agent_id;
     authPermission.init(locator.get<UserLocator>().getUserMap());
     authorize.init(locator.get<UserLocator>().getUserMap());
-    // _cubit.initSocket();
     print("${locator.get<UserLocator>().getUser()}");
     _cubit.initData(id);
     _cubit.addItemMergesAndClear(isClearMerges: true);
@@ -103,9 +97,6 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     widget.scrollController!.addListener(_scrollListener);
     tabbarController = TabController(length: 2, vsync: this, initialIndex: 0);
   }
-
-  bool isSelectItem = false;
-  Map<int, bool> selectedItem = {};
 
   @override
   void didChangeDependencies() {
@@ -297,8 +288,14 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
         value: state.filter,
         value2: state.dataTotal,
         onChangeCallback: () {
+          BlocProvider.of<ShowhidebottomCubit>(context).emitHide(true);
           clearFilterTime();
           resetFilter();
+          setState(() {
+            selectedItem = {};
+            isSelectItem = false;
+          });
+          _cubit.addItemMergesAndClear(isClearMerges: true);
           BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
               filters: TicketsCubit.valueFilterSelected,
               id: locator.get<UserLocator>().getId(),
@@ -397,6 +394,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
           _cubit.addItemMergesAndClear(isClearMerges: true);
           setState(() {
             selectedItem = {};
+            isSelectItem = false;
           });
         },
         child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -461,8 +459,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         ShowHideBottomBar(
             scrollController: widget.scrollController!,
-            // height: state.hideTime == true ? 70 : 110,
-            height: 110,
+            height: state.hideTime == true ? 70 : 110,
+            // height: 110,
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
               Container(
                   width: MediaQuery.of(context).size.width,
@@ -519,6 +517,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                         setState(() {
                                           _valueTime = newValue.toString();
                                           _cubit.time = _valueTime;
+                                          isSelectItem = false;
+                                          selectedItem = {};
                                           _cubit.fetchTickets(
                                               refresh: true,
                                               id: locator.get<UserLocator>().getId(),
@@ -532,6 +532,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                               status: _valuestatus,
                                               time: _valueTime);
                                         });
+                                        _cubit.addItemMergesAndClear(isClearMerges: true);
                                       }
                                     },
                                     value: _valueTime,
@@ -550,6 +551,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                     onTap: () {
                                       setState(() {
                                         _valueTime = null;
+                                        selectedItem = {};
+                                        isSelectItem = false;
                                         _cubit.changeTicketFilter(
                                             assigneeId: idAssigneeSelected,
                                             userMap: locator.get<UserLocator>().getUser(),
@@ -564,6 +567,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                             filters: TicketsCubit.valueFilterSelected,
                                             id: locator.get<UserLocator>().getId());
                                       });
+                                      _cubit.addItemMergesAndClear(isClearMerges: true);
                                     },
                                     child: const Icon(Icons.highlight_remove_outlined, color: Colors.grey, size: 22.0)))
                           ]))),
@@ -613,7 +617,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                             ),
                             const SizedBox(width: 2.0),
                             SizedBox(
-                                width: 130.0,
+                                width: 115.0,
                                 child: state.isPinTicket.ticketId == ''
                                     ? Text("[$ticketIdPrefe] $titleTicketPrefe",
                                         maxLines: 1,
@@ -680,201 +684,185 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                     return LoadingShimmer.loadingShimmer(type: TypeLoading.ticket);
                   }
                   if (state.status == StateStatus.success) {
-                    return Column(mainAxisSize: MainAxisSize.min, children: [
-                      const SizedBox(height: 10),
-                      state.tickets.isNotEmpty
-                          ? Expanded(
-                              child: ListView.builder(
-                                  physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
-                                  controller: widget.scrollController,
-                                  itemBuilder: (context, index) {
-                                    selectedItem[index] = selectedItem[index] ?? false;
-                                    bool? isSelectedData = selectedItem[index];
-                                    if (index == state.tickets.length) {
-                                      if (state.canLoadmore) {
-                                        return const Padding(
-                                            padding: EdgeInsets.symmetric(vertical: 8.0),
-                                            child: Align(
-                                                alignment: Alignment.center, child: CircularProgressIndicator(color: kThemeApp)));
-                                      } else {
-                                        return Container(
-                                            color: kWhiteColor,
-                                            padding: const EdgeInsets.all(10.0),
-                                            alignment: Alignment.center,
-                                            child: Text(translation(context).noTicketToLoad,
-                                                style: const TextStyle(fontSize: 14.0, color: Colors.black54)));
-                                      }
-                                    }
-                                    var item = state.tickets[index];
-                                    return Slidable(
-                                        endActionPane: ActionPane(
-                                          motion: const DrawerMotion(),
-                                          children: [
-                                            SlidableAction(
-                                              // An action can be bigger than the others.
-                                              onPressed: (context) async {
-                                                await showDialog<bool>(
-                                                    context: context,
-                                                    builder: (context) {
-                                                      return BlocProvider.value(
-                                                          value: _cubit,
-                                                          child: CupertinoAlertDialog(
-                                                              title: Text(translation(context).alertPin(item.ticketId)),
-                                                              content: const Text(' '),
-                                                              actions: [
-                                                                TextButton(
-                                                                    onPressed: () {
-                                                                      _cubit.addItemToPin(item);
-                                                                      Navigator.pop(context);
-                                                                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                                                                          backgroundColor: kThemeApp,
-                                                                          shape: const RoundedRectangleBorder(
-                                                                              borderRadius:
-                                                                                  BorderRadius.all(Radius.circular(15.0))),
-                                                                          behavior: SnackBarBehavior.floating,
-                                                                          duration: const Duration(milliseconds: 2800),
-                                                                          content: Row(mainAxisSize: MainAxisSize.min, children: [
-                                                                            Icon(
-                                                                              FontAwesomeIcons.circleExclamation,
-                                                                              color: Colors.red.withOpacity(0.8),
-                                                                            ),
-                                                                            const SizedBox(width: 8.0),
-                                                                            Text(translation(context).alertPined(item.ticketId)),
-                                                                          ])));
-                                                                    },
-                                                                    child: Text(translation(context).submit)),
-                                                                TextButton(
-                                                                    onPressed: () => Navigator.pop(context, false),
-                                                                    child: Text(translation(context).cancel))
-                                                              ]));
-                                                    });
-                                              },
-                                              backgroundColor: Colors.lightGreen,
-                                              foregroundColor: Colors.white,
-                                              borderRadius: const BorderRadius.only(
-                                                  bottomLeft: Radius.circular(12.0), topLeft: Radius.circular(12.0)),
-                                              icon: Icons.push_pin,
-                                              label: translation(context).pinTicket,
-                                            ),
-                                            // SlidableAction(
-                                            //   onPressed: (context) => (),
-                                            //   backgroundColor: Color(0xFF0392CF),
-                                            //   foregroundColor: Colors.white,
-                                            //   icon: Icons.save,
-                                            //   label: 'Save',
-                                            // ),
-                                          ],
-                                        ),
-                                        child: Container(
-                                            color: kF4F4F4,
-                                            padding: const EdgeInsets.only(top: 0),
-                                            child: ItemTicket(
-                                                stringCategory: item.stringCategory,
-                                                isDeleted: item.isDeleted,
-                                                indexx: index,
-                                                ticket: item.title,
-                                                hasView: item.firstNotify.hasView,
-                                                channel: item.channel.toLowerCase(),
-                                                status: item.status,
-                                                types: item.types,
-                                                fullnameAssign: item.getTicketsAssign.fullname,
-                                                fullnameContact: item.requesterInfo.fullname,
-                                                type: item.type,
-                                                priority: item.priority,
-                                                title: item.title,
-                                                id: item.id,
-                                                ticketId: item.ticketId,
-                                                content: item.getTicketsComment.content,
-                                                contentSystem: item.getTicketsComment.contentSystem,
-                                                datecreate: item.datecreate,
-                                                isSelectedData: isSelectedData ?? false,
-                                                longPress: () {
-                                                  if (MyApp.network == NetworkStatus.connect) {
-                                                    if (isSelectItem == false) {
-                                                      setState(() => isAlert = false);
-                                                    }
-                                                    _cubit.addItemMergesAndClear(item: item);
-                                                    if (!state.ticketMerges.contains(item)) {
-                                                      _cubit.onActionMerge();
-                                                      if (!isAlert) {
-                                                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                                                            shape: RoundedRectangleBorder(
-                                                                borderRadius: BorderRadius.circular((12.0))),
-                                                            margin: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
-                                                            behavior: SnackBarBehavior.floating,
-                                                            backgroundColor: Colors.amberAccent,
-                                                            content: Row(mainAxisSize: MainAxisSize.min, children: [
-                                                              Image.asset('assets/images/merge.png', width: 20.0, height: 20.0),
-                                                              Expanded(
-                                                                  child: Padding(
-                                                                      padding: const EdgeInsets.only(left: 14.0),
-                                                                      child: Text(translation(context).chooseTicket,
-                                                                          style: const TextStyle(color: Colors.black))))
-                                                            ])));
-                                                      }
-                                                      setState(() {
-                                                        isAlert = true;
-                                                      });
-                                                    }
-                                                    setState(() {
-                                                      selectedItem[index] = !isSelectedData!;
-                                                      isSelectItem = selectedItem.containsValue(true);
-                                                    });
-                                                  }
-                                                },
-                                                onTap: () {
-                                                  if (isSelectItem) {
-                                                    _cubit.addItemMergesAndClear(item: item);
-                                                    setState(() {
-                                                      selectedItem[index] = !isSelectedData!;
-                                                      isSelectItem = selectedItem.containsValue(true);
-                                                    });
-                                                    _cubit.onActionMerge();
-                                                  } else {
-                                                    setState(() {
-                                                      isAlert = false;
-                                                    });
-                                                    Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                                                            arguments: ArgDetailTicket(
-                                                                index: index,
-                                                                id: item.id,
-                                                                isDeleted: item.isDeleted,
-                                                                types: item.types))
-                                                        .whenComplete(() {
-                                                      if (MyApp.network == NetworkStatus.connect) {
-                                                        BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
-                                                            refresh: false,
-                                                            filters: TicketsCubit.valueFilterSelected,
-                                                            id: locator.get<UserLocator>().getId(),
-                                                            userMap: locator.get<UserLocator>().getUser(),
-                                                            time: _valueTime,
-                                                            status: _valuestatus,
-                                                            assigneeId: idAssigneeSelected,
-                                                            departmentId: (_valueDepartmentSelected != null)
-                                                                ? _valueDepartmentSelected['team_id'].toString()
-                                                                : null,
-                                                            priority: _valuepriority,
-                                                            requesterId: idRequesterSelected);
-                                                        BlocProvider.of<TicketsCubit>(context).getTotalTicketcubit();
-                                                      }
-                                                    });
-                                                  }
-                                                })));
-                                  },
-                                  itemCount: state.tickets.length + 1))
-                          : Expanded(
-                              child: Column(children: [
-                              Expanded(
-                                  child: ListView(physics: const AlwaysScrollableScrollPhysics(), shrinkWrap: true, children: [
-                                SizedBox(
-                                    height: MediaQuery.of(context).size.height - 260.0,
-                                    child: Column(
-                                        mainAxisSize: MainAxisSize.max,
-                                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                                        children: [const SizedBox(), EmptyData(), const SizedBox()]))
-                              ]))
-                            ]))
-                    ]);
+                    return state.tickets.isNotEmpty
+                        ? ListView.builder(
+                            physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+                            controller: widget.scrollController,
+                            itemBuilder: (context, index) {
+                              selectedItem[index] = selectedItem[index] ?? false;
+                              bool? isSelectedData = selectedItem[index];
+                              if (index == state.tickets.length) {
+                                if (state.canLoadmore) {
+                                  return const Padding(
+                                      padding: EdgeInsets.symmetric(vertical: 8.0),
+                                      child:
+                                          Align(alignment: Alignment.center, child: CircularProgressIndicator(color: kThemeApp)));
+                                } else {
+                                  return Container(
+                                      color: kWhiteColor,
+                                      padding: const EdgeInsets.all(10.0),
+                                      alignment: Alignment.center,
+                                      child: Text(translation(context).noTicketToLoad,
+                                          style: const TextStyle(fontSize: 14.0, color: Colors.black54)));
+                                }
+                              }
+                              var item = state.tickets[index];
+                              return Slidable(
+                                  endActionPane: ActionPane(
+                                    motion: const DrawerMotion(),
+                                    children: [
+                                      SlidableAction(
+                                        // An action can be bigger than the others.
+                                        onPressed: (context) async {
+                                          await showDialog<bool>(
+                                              context: context,
+                                              builder: (context) {
+                                                return BlocProvider.value(
+                                                    value: _cubit,
+                                                    child: CupertinoAlertDialog(
+                                                        title: Text(translation(context).alertPin(item.ticketId)),
+                                                        content: const Text(' '),
+                                                        actions: [
+                                                          TextButton(
+                                                              onPressed: () {
+                                                                _cubit.addItemToPin(item);
+                                                                Navigator.pop(context);
+                                                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                                                                    backgroundColor: kThemeApp,
+                                                                    shape: const RoundedRectangleBorder(
+                                                                        borderRadius: BorderRadius.all(Radius.circular(15.0))),
+                                                                    behavior: SnackBarBehavior.floating,
+                                                                    duration: const Duration(milliseconds: 2800),
+                                                                    content: Row(mainAxisSize: MainAxisSize.min, children: [
+                                                                      Icon(
+                                                                        FontAwesomeIcons.circleExclamation,
+                                                                        color: Colors.red.withOpacity(0.8),
+                                                                      ),
+                                                                      const SizedBox(width: 8.0),
+                                                                      Text(translation(context).alertPined(item.ticketId)),
+                                                                    ])));
+                                                              },
+                                                              child: Text(translation(context).submit)),
+                                                          TextButton(
+                                                              onPressed: () => Navigator.pop(context, false),
+                                                              child: Text(translation(context).cancel))
+                                                        ]));
+                                              });
+                                        },
+                                        backgroundColor: Colors.lightGreen,
+                                        foregroundColor: Colors.white,
+                                        borderRadius: const BorderRadius.only(
+                                            bottomLeft: Radius.circular(12.0), topLeft: Radius.circular(12.0)),
+                                        icon: Icons.push_pin,
+                                        label: translation(context).pinTicket,
+                                      ),
+                                      // SlidableAction(
+                                      //   onPressed: (context) => (),
+                                      //   backgroundColor: Color(0xFF0392CF),
+                                      //   foregroundColor: Colors.white,
+                                      //   icon: Icons.save,
+                                      //   label: 'Save',
+                                      // ),
+                                    ],
+                                  ),
+                                  child: Container(
+                                      color: kF4F4F4,
+                                      padding: const EdgeInsets.only(top: 0),
+                                      child: ItemTicket(
+                                          stringCategory: item.stringCategory,
+                                          isDeleted: item.isDeleted,
+                                          indexx: index,
+                                          ticket: item.title,
+                                          hasView: item.firstNotify.hasView,
+                                          channel: item.channel.toLowerCase(),
+                                          status: item.status,
+                                          types: item.types,
+                                          fullnameAssign: item.getTicketsAssign.fullname,
+                                          fullnameContact: item.requesterInfo.fullname,
+                                          type: item.type,
+                                          priority: item.priority,
+                                          title: item.title,
+                                          id: item.id,
+                                          ticketId: item.ticketId,
+                                          content: item.getTicketsComment.content,
+                                          contentSystem: item.getTicketsComment.contentSystem,
+                                          datecreate: item.datecreate,
+                                          isSelectedData: isSelectedData ?? false,
+                                          longPress: () {
+                                            if (MyApp.network == NetworkStatus.connect) {
+                                              if (isSelectItem == false) {
+                                                setState(() => isAlert = false);
+                                              }
+                                              _cubit.addItemMergesAndClear(item: item);
+                                              if (!state.ticketMerges.contains(item)) {
+                                                _cubit.onActionMerge();
+                                                if (!isAlert) {
+                                                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular((12.0))),
+                                                      margin: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
+                                                      behavior: SnackBarBehavior.floating,
+                                                      backgroundColor: Colors.amberAccent,
+                                                      content: Row(mainAxisSize: MainAxisSize.min, children: [
+                                                        Image.asset('assets/images/merge.png', width: 20.0, height: 20.0),
+                                                        Expanded(
+                                                            child: Padding(
+                                                                padding: const EdgeInsets.only(left: 14.0),
+                                                                child: Text(translation(context).chooseTicket,
+                                                                    style: const TextStyle(color: Colors.black))))
+                                                      ])));
+                                                }
+                                                setState(() {
+                                                  isAlert = true;
+                                                });
+                                              }
+                                              setState(() {
+                                                selectedItem[index] = !isSelectedData!;
+                                                isSelectItem = selectedItem.containsValue(true);
+                                              });
+                                            }
+                                          },
+                                          onTap: () {
+                                            if (isSelectItem) {
+                                              _cubit.addItemMergesAndClear(item: item);
+                                              setState(() {
+                                                selectedItem[index] = !isSelectedData!;
+                                                isSelectItem = selectedItem.containsValue(true);
+                                              });
+                                              _cubit.onActionMerge();
+                                            } else {
+                                              setState(() {
+                                                isAlert = false;
+                                              });
+                                              Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
+                                                      arguments: ArgDetailTicket(
+                                                          index: index,
+                                                          id: item.id,
+                                                          isDeleted: item.isDeleted,
+                                                          types: item.types))
+                                                  .whenComplete(() {
+                                                if (MyApp.network == NetworkStatus.connect) {
+                                                  BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
+                                                      refresh: false,
+                                                      filters: TicketsCubit.valueFilterSelected,
+                                                      id: locator.get<UserLocator>().getId(),
+                                                      userMap: locator.get<UserLocator>().getUser(),
+                                                      time: _valueTime,
+                                                      status: _valuestatus,
+                                                      assigneeId: idAssigneeSelected,
+                                                      departmentId: (_valueDepartmentSelected != null)
+                                                          ? _valueDepartmentSelected['team_id'].toString()
+                                                          : null,
+                                                      priority: _valuepriority,
+                                                      requesterId: idRequesterSelected);
+                                                  BlocProvider.of<TicketsCubit>(context).getTotalTicketcubit();
+                                                }
+                                              });
+                                            }
+                                          })));
+                            },
+                            itemCount: state.tickets.length + 1)
+                        : ListView(
+                            padding: EdgeInsets.only(top: MediaQuery.of(context).size.height * 0.25), children: [EmptyData()]);
                   }
                   return Center(child: EmptyData());
                 })))
@@ -1163,314 +1151,304 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
         context: context,
         builder: (BuildContext context) {
           return BlocProvider.value(
-            value: _cubit,
-            child: StatefulBuilder(
-              builder: (context, setState) {
+              value: _cubit,
+              child: StatefulBuilder(builder: (context, setState) {
                 return SizedBox(
-                  height: heightDialog,
-                  child: _dialog(
-                    color: Colors.grey[100],
-                    widget: SingleChildScrollView(
-                      scrollDirection: Axis.vertical,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 5.0),
-                            child: Text(
-                              translation(context).filter,
-                              style: TextStyle(
-                                fontSize: textLarge,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                          _paddingDropDown(
-                            widget: TextField(
-                              controller: controllerIdFilterAdvance,
-                              onChanged: (string) {
-                                setState(() {});
-                              },
-                              style: TextStyle(
-                                color: Colors.black,
-                                fontSize: textSmall,
-                              ),
-                              textAlignVertical: TextAlignVertical.center,
-                              decoration: InputDecoration(
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                                hintText: ' ${translation(context).searchByIdTicket}',
-                                border: InputBorder.none,
-                                suffixIcon: (controllerIdFilterAdvance.text.isNotEmpty)
-                                    ? GestureDetector(
-                                        onTap: () {
-                                          setState(() {
-                                            controllerIdFilterAdvance.text = "";
-                                          });
-                                        },
-                                        child: const Icon(
-                                          Icons.highlight_remove,
-                                          color: Colors.black,
-                                        ))
-                                    : const Icon(null),
-                                hintStyle: TextStyle(
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.grey,
-                                  fontSize: textMini,
-                                ),
-                              ),
-                            ),
-                          ),
-                          dropDownSelector(
-                            hint: translation(context).status,
-                            value: _valuestatus,
-                            onChange: (newValue) {
-                              setState(() {
-                                statusList.clear();
-                                statusList.add(newValue.toString());
-                                _valuestatus = newValue.toString();
-                                _cubit.status = _valuestatus;
-                                _cubit.onChangeValueDropdown();
-                              });
-                            },
-                            onClear: () {
-                              setState(() {
-                                _valuestatus = null;
-                                statusList.clear();
-                                _cubit.onChangeValueDropdown();
-                              });
-                            },
-                            menuItems: listStatus.map<DropdownMenuItem<String>>((value) {
-                              return DropdownMenuItem(
-                                  value: value,
-                                  child: Container(
-                                      padding: const EdgeInsets.only(top: 4, bottom: 4, left: 8, right: 8),
-                                      height: 32,
-                                      width: 200,
-                                      decoration: const BoxDecoration(color: Colors.white),
-                                      child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
-                                        Text(
-                                          FunctionCommon.titleStatus(value),
-                                          style: const TextStyle(fontSize: 12),
-                                        ),
-                                        const Spacer(),
-                                        Container(
-                                            width: 15,
-                                            height: 15,
-                                            color: (value == "New")
-                                                ? colorStatus[0]
-                                                : (value == "Open")
-                                                    ? colorStatus[1]
-                                                    : (value == "Pending")
-                                                        ? colorStatus[2]
-                                                        : colorStatus[3])
-                                      ])));
-                            }).toList(),
-                          ),
-                          dropDownSelector(
-                            hint: translation(context).departmentst,
-                            value: _valueDepartmentSelected,
-                            onChange: (newValue) async {
-                              _valueDepartmentSelected = newValue;
-                              int teamId = _valueDepartmentSelected['team_id'];
-                              print('IDIDID: $teamId');
-                              _cubit.departmentId = teamId.toString();
-                              setState(() {});
-                              await _cubit.fetchAgentByDepartmentsCubit(id: teamId);
-                            },
-                            onClear: () {
-                              setState(() {
-                                _valueDepartmentSelected = null;
-                              });
-                            },
-                            menuItems: _cubit.departments.map<DropdownMenuItem<Object>>((e) {
-                              return DropdownMenuItem(
-                                  value: e,
-                                  child: SizedBox(
-                                    width: 200,
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        Text(
-                                          e['team_name'],
-                                          style: const TextStyle(
-                                            color: Colors.black,
-                                            fontSize: 12,
-                                          ),
-                                        ),
-                                        const Padding(padding: EdgeInsets.only(bottom: 4)),
-                                        Text(
-                                          '${e['countAgent']} member',
-                                          style: const TextStyle(color: Colors.grey, fontSize: 10),
-                                        )
-                                      ],
-                                    ),
-                                  ));
-                            }).toList(),
-                          ),
-                          agentSelector(
-                            value: _nameRequesterSelected,
-                            id: idRequesterSelected,
-                            type: AGENT_REQUESTER,
-                            setState: setState,
-                          ),
-                          agentSelector(
-                            value: _nameAssigneeSelected,
-                            id: idAssigneeSelected,
-                            type: AGENT_ASSIGNEE,
-                            setState: setState,
-                          ),
-                          dropDownSelector(
-                            onChange: (newValue) {
-                              setState(() {
-                                _valuepriority = newValue.toString();
-                                _cubit.priority = _valuepriority;
-                              });
-                            },
-                            hint: translation(context).priority,
-                            onClear: () {
-                              setState(() {
-                                _valuepriority = null;
-                              });
-                            },
-                            menuItems: priorities.map<DropdownMenuItem<String>>((value) {
-                              return DropdownMenuItem(
-                                value: value,
-                                child: Container(
-                                  height: 32,
-                                  width: 200,
-                                  color: Colors.white,
-                                  margin: const EdgeInsets.only(bottom: 4),
-                                  padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        FunctionCommon.titlePriority(value),
-                                        style: const TextStyle(fontSize: 12),
-                                      ),
-                                      const Spacer(),
-                                      Container(
-                                        width: 15,
-                                        height: 15,
-                                        color: (value == "Urgent")
-                                            ? colorPriority[0]
-                                            : (value == "High")
-                                                ? colorPriority[1]
-                                                : (value == "Normal")
-                                                    ? colorPriority[2]
-                                                    : colorPriority[3],
-                                      )
-                                    ],
+                    height: heightDialog,
+                    child: _dialog(
+                        color: Colors.grey[100],
+                        widget: SingleChildScrollView(
+                            scrollDirection: Axis.vertical,
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 5.0),
+                                child: Text(
+                                  translation(context).filter,
+                                  style: TextStyle(
+                                    fontSize: textLarge,
+                                    fontWeight: FontWeight.w500,
                                   ),
                                 ),
-                              );
-                            }).toList(),
-                            value: _valuepriority,
-                          ),
-                          dropDownSelector(
-                            onChange: (newValue) {
-                              setState(() {
-                                _valueChannel = newValue;
-                              });
-                            },
-                            hint: translation(context).channel,
-                            onClear: () {
-                              setState(() {
-                                _valueChannel = null;
-                              });
-                            },
-                            menuItems: _cubit.state.channels.map<DropdownMenuItem<String>>((value) {
-                              return DropdownMenuItem(
-                                  value: value.name,
-                                  child: Container(
+                              ),
+                              _paddingDropDown(
+                                widget: TextField(
+                                  controller: controllerIdFilterAdvance,
+                                  onChanged: (string) {
+                                    setState(() {});
+                                  },
+                                  style: TextStyle(
+                                    color: Colors.black,
+                                    fontSize: textSmall,
+                                  ),
+                                  textAlignVertical: TextAlignVertical.center,
+                                  decoration: InputDecoration(
+                                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                    hintText: ' ${translation(context).searchByIdTicket}',
+                                    border: InputBorder.none,
+                                    suffixIcon: (controllerIdFilterAdvance.text.isNotEmpty)
+                                        ? GestureDetector(
+                                            onTap: () {
+                                              setState(() {
+                                                controllerIdFilterAdvance.text = "";
+                                              });
+                                            },
+                                            child: const Icon(
+                                              Icons.highlight_remove,
+                                              color: Colors.black,
+                                            ))
+                                        : const Icon(null),
+                                    hintStyle: TextStyle(
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.grey,
+                                      fontSize: textMini,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              dropDownSelector(
+                                hint: translation(context).status,
+                                value: _valuestatus,
+                                onChange: (newValue) {
+                                  setState(() {
+                                    statusList.clear();
+                                    statusList.add(newValue.toString());
+                                    _valuestatus = newValue.toString();
+                                    _cubit.status = _valuestatus;
+                                    _cubit.onChangeValueDropdown();
+                                  });
+                                },
+                                onClear: () {
+                                  setState(() {
+                                    _valuestatus = null;
+                                    statusList.clear();
+                                    _cubit.onChangeValueDropdown();
+                                  });
+                                },
+                                menuItems: listStatus.map<DropdownMenuItem<String>>((value) {
+                                  return DropdownMenuItem(
+                                      value: value,
+                                      child: Container(
+                                          padding: const EdgeInsets.only(top: 4, bottom: 4, left: 8, right: 8),
+                                          height: 32,
+                                          width: 200,
+                                          decoration: const BoxDecoration(color: Colors.white),
+                                          child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
+                                            Text(
+                                              FunctionCommon.titleStatus(value),
+                                              style: const TextStyle(fontSize: 12),
+                                            ),
+                                            const Spacer(),
+                                            Container(
+                                                width: 15,
+                                                height: 15,
+                                                color: (value == "New")
+                                                    ? colorStatus[0]
+                                                    : (value == "Open")
+                                                        ? colorStatus[1]
+                                                        : (value == "Pending")
+                                                            ? colorStatus[2]
+                                                            : colorStatus[3])
+                                          ])));
+                                }).toList(),
+                              ),
+                              dropDownSelector(
+                                hint: translation(context).departmentst,
+                                value: _valueDepartmentSelected,
+                                onChange: (newValue) async {
+                                  _valueDepartmentSelected = newValue;
+                                  int teamId = _valueDepartmentSelected['team_id'];
+                                  print('IDIDID: $teamId');
+                                  _cubit.departmentId = teamId.toString();
+                                  setState(() {});
+                                  await _cubit.fetchAgentByDepartmentsCubit(id: teamId);
+                                },
+                                onClear: () {
+                                  setState(() {
+                                    _valueDepartmentSelected = null;
+                                  });
+                                },
+                                menuItems: _cubit.departments.map<DropdownMenuItem<Object>>((e) {
+                                  return DropdownMenuItem(
+                                      value: e,
+                                      child: SizedBox(
+                                        width: 200,
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            Text(
+                                              e['team_name'],
+                                              style: const TextStyle(
+                                                color: Colors.black,
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                            const Padding(padding: EdgeInsets.only(bottom: 4)),
+                                            Text(
+                                              '${e['countAgent']} member',
+                                              style: const TextStyle(color: Colors.grey, fontSize: 10),
+                                            )
+                                          ],
+                                        ),
+                                      ));
+                                }).toList(),
+                              ),
+                              agentSelector(
+                                value: _nameRequesterSelected,
+                                id: idRequesterSelected,
+                                type: AGENT_REQUESTER,
+                                setState: setState,
+                              ),
+                              agentSelector(
+                                value: _nameAssigneeSelected,
+                                id: idAssigneeSelected,
+                                type: AGENT_ASSIGNEE,
+                                setState: setState,
+                              ),
+                              dropDownSelector(
+                                onChange: (newValue) {
+                                  setState(() {
+                                    _valuepriority = newValue.toString();
+                                    _cubit.priority = _valuepriority;
+                                  });
+                                },
+                                hint: translation(context).priority,
+                                onClear: () {
+                                  setState(() {
+                                    _valuepriority = null;
+                                  });
+                                },
+                                menuItems: priorities.map<DropdownMenuItem<String>>((value) {
+                                  return DropdownMenuItem(
+                                    value: value,
+                                    child: Container(
                                       height: 32,
                                       width: 200,
                                       color: Colors.white,
                                       margin: const EdgeInsets.only(bottom: 4),
                                       padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-                                      child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
-                                        Text(
-                                          value.title ?? "",
-                                          style: const TextStyle(fontSize: 12),
-                                        ),
-                                        const Spacer(),
-                                        SizedBox(
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            FunctionCommon.titlePriority(value),
+                                            style: const TextStyle(fontSize: 12),
+                                          ),
+                                          const Spacer(),
+                                          Container(
                                             width: 15,
                                             height: 15,
-                                            child: FunctionCommon().iconChannel(
-                                              value.name?.toLowerCase(),
-                                            ))
-                                      ])));
-                            }).toList(),
-                            value: _valueChannel,
-                          ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              Padding(
-                                  padding: const EdgeInsets.only(right: 20, top: 10, bottom: 8),
-                                  child: _button(
-                                      text: translation(context).cancel,
-                                      onpressed: () {
-                                        _cubit.changeTicketFilter(
-                                            refresh: false,
-                                            userMap: locator.get<UserLocator>().getUser(),
-                                            id: locator.get<UserLocator>().getId(),
-                                            time: _valueTime,
-                                            filters: TicketsFilter.yourUnresolved);
-                                        resetFilter();
-                                        _cubit.hideTime(false);
-                                        Navigator.pop(context);
-                                      },
-                                      colortext: kBlackColor,
-                                      colorbutton: Colors.grey.shade200)),
-                              ElevatedButton(
-                                onPressed: () {
-                                  String idFilterAdv = controllerIdFilterAdvance.text;
-                                  _cubit.changeTicketFilter(
-                                      refresh: false,
-                                      filters: TicketsCubit.valueFilterSelected,
-                                      time: _valueTime,
-                                      userMap: locator.get<UserLocator>().getUser(),
-                                      status: _valuestatus,
-                                      id: locator.get<UserLocator>().getId(),
-                                      dataChannel: _valueChannel?.toLowerCase(),
-                                      isFilterAdvance: true,
-                                      assigneeId: idAssigneeSelected,
-                                      idTicket: (idFilterAdv.isEmpty) ? null : idFilterAdv,
-                                      departmentId: (_valueDepartmentSelected != null)
-                                          ? _valueDepartmentSelected['team_id'].toString()
-                                          : null,
-                                      priority: _valuepriority,
-                                      requesterId: idRequesterSelected);
-                                  _cubit.hideTime(true);
-                                  Navigator.pop(context);
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  shape: const StadiumBorder(),
-                                  primary: Colors.green[400],
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 5),
-                                  child: Text(
-                                    translation(context).submit,
-                                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500),
-                                  ),
-                                ),
+                                            color: (value == "Urgent")
+                                                ? colorPriority[0]
+                                                : (value == "High")
+                                                    ? colorPriority[1]
+                                                    : (value == "Normal")
+                                                        ? colorPriority[2]
+                                                        : colorPriority[3],
+                                          )
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                }).toList(),
+                                value: _valuepriority,
                               ),
-                              const Padding(padding: EdgeInsets.only(right: 12))
-                            ],
-                          )
-                        ],
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          );
+                              dropDownSelector(
+                                onChange: (newValue) {
+                                  setState(() {
+                                    _valueChannel = newValue;
+                                  });
+                                },
+                                hint: translation(context).channel,
+                                onClear: () {
+                                  setState(() {
+                                    _valueChannel = null;
+                                  });
+                                },
+                                menuItems: _cubit.state.channels.map<DropdownMenuItem<String>>((value) {
+                                  return DropdownMenuItem(
+                                      value: value.name,
+                                      child: Container(
+                                          height: 32,
+                                          width: 200,
+                                          color: Colors.white,
+                                          margin: const EdgeInsets.only(bottom: 4),
+                                          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                                          child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
+                                            Text(
+                                              value.title ?? "",
+                                              style: const TextStyle(fontSize: 12),
+                                            ),
+                                            const Spacer(),
+                                            SizedBox(
+                                                width: 15,
+                                                height: 15,
+                                                child: FunctionCommon().iconChannel(
+                                                  value.name?.toLowerCase(),
+                                                ))
+                                          ])));
+                                }).toList(),
+                                value: _valueChannel,
+                              ),
+                              Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                                Padding(
+                                    padding: const EdgeInsets.only(right: 20, top: 10, bottom: 8),
+                                    child: _button(
+                                        text: translation(context).cancel,
+                                        onpressed: () {
+                                          _cubit.changeTicketFilter(
+                                              refresh: false,
+                                              userMap: locator.get<UserLocator>().getUser(),
+                                              id: locator.get<UserLocator>().getId(),
+                                              time: _valueTime,
+                                              filters: TicketsFilter.yourUnresolved);
+                                          resetFilter();
+                                          _cubit.hideTime(false);
+                                          Navigator.pop(context);
+                                        },
+                                        colortext: kBlackColor,
+                                        colorbutton: Colors.grey.shade200)),
+                                ElevatedButton(
+                                    onPressed: () {
+                                      BlocProvider.of<ShowhidebottomCubit>(context).emitHide(true);
+                                      String idFilterAdv = controllerIdFilterAdvance.text;
+                                      _cubit.changeTicketFilter(
+                                          refresh: false,
+                                          filters: TicketsCubit.valueFilterSelected,
+                                          time: _valueTime,
+                                          userMap: locator.get<UserLocator>().getUser(),
+                                          status: _valuestatus,
+                                          id: locator.get<UserLocator>().getId(),
+                                          dataChannel: _valueChannel?.toLowerCase(),
+                                          isFilterAdvance: true,
+                                          assigneeId: idAssigneeSelected,
+                                          idTicket: (idFilterAdv.isEmpty) ? null : idFilterAdv,
+                                          departmentId: (_valueDepartmentSelected != null)
+                                              ? _valueDepartmentSelected['team_id'].toString()
+                                              : null,
+                                          priority: _valuepriority,
+                                          requesterId: idRequesterSelected);
+                                      _cubit.hideTime(true);
+                                      setState(() {
+                                        isSelectItem = false;
+                                        selectedItem = {};
+                                      });
+                                      _cubit.addItemMergesAndClear(isClearMerges: true);
+                                      Navigator.pop(context);
+                                    },
+                                    style: ElevatedButton.styleFrom(
+                                      shape: const StadiumBorder(),
+                                      primary: Colors.green[400],
+                                    ),
+                                    child: Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                                        child: Text(translation(context).submit,
+                                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500)))),
+                                const Padding(padding: EdgeInsets.only(right: 12))
+                              ])
+                            ]))));
+              }));
         });
   }
 

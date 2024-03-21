@@ -2,7 +2,6 @@
 
 import 'dart:convert';
 import 'dart:developer';
-
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
@@ -15,6 +14,7 @@ import 'package:midesk/network/rest_api.dart';
 
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../model/home/ticket/ticket/ticket_model.dart';
+import '../../screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import '../../screen/home_screen/home_screen.dart';
 import '../../service/service_location.dart';
 import '../../utils/preference_utils.dart';
@@ -317,6 +317,21 @@ class TicketAPI {
       print('this is bug change ticket & ticket filter: $e');
       return Future.error(e);
     }
+  }
+
+  searchMergeTicket({int? id, String requester = ''}) async {
+    //ticket_id<=>$ticketId
+    Map<String, String> params = {'search': ''};
+    if (id != null) {
+      params['search'] = (params['search']! + 'ticket_id<=>$id,');
+      //ticket_id<=>$id
+    }
+    if (requester != '') {
+      params['search'] = (params['search']! + 'requester<=>$requester,');
+    }
+
+    var res = await _apiDioHttpProvider.dioGetRequest(ConstantBase.filterTicketAPI, params: params);
+    return res;
   }
 
 // new ticket - fetch requester
@@ -791,7 +806,7 @@ class TicketAPI {
       required String idTag,
       required String idLabel}) async {
     url = 'ticket';
-    var dataImage = [];
+    List<MultipartFile> dataImage = [];
     for (var filePath in files!) {
       var file = await MultipartFile.fromFile(filePath.path, filename: filePath.path.split('/').last);
       dataImage.add(file);
@@ -817,7 +832,12 @@ class TicketAPI {
       print(respone.toString());
       return respone;
     } on AppException catch (e) {
-      Map<String, String> jsonData = {
+      List<String> file = [];
+      for (var item in files) {
+        file.add(item.path.toString());
+      }
+
+      Map<String, dynamic> jsonData = {
         "title": title,
         "assign": "$idAssign",
         "priority": "$idPriority",
@@ -826,14 +846,32 @@ class TicketAPI {
         "tag": idTag ?? "",
         "label": idLabel,
         "user_id": idRequester,
-        "content": content
+        "content": content,
+        "file": file,
       };
-      if (files!.isNotEmpty) {
-        HomeScreenState.dataFiles = files;
-      }
-      var data = json.encode(jsonData);
+      //old
+      /*
+        var data = json.encode(jsonData);
       PreferenceUtils.setString('ticketOff', data);
       print('data response error $e');
+      print('data json  $data');
+      return Future.error(e);
+
+       */
+      String ticketOff = PreferenceUtils.getString('ticketOff') ?? "";
+      if (ticketOff != '') {
+        var data = jsonEncode(jsonData);
+        String newData = ticketOff + ',' + data;
+        PreferenceUtils.setString('ticketOff', newData);
+
+        String ticketOffs = PreferenceUtils.getString('ticketOff') ?? "";
+        log('data ticketOff $ticketOffs');
+      } else {
+        //when data is empty // add new data
+        var data = json.encode(jsonData);
+        PreferenceUtils.setString('ticketOff', data);
+        print('data json ticketOff  $data');
+      }
       return Future.error(e);
     }
   }
@@ -843,8 +881,10 @@ class TicketAPI {
       required DataContacts contact,
       required int idAssign,
       required String content,
+      NewScreen newScreen = NewScreen.newticket,
       required int idPriority,
       required int private,
+      int? parentId,
       required String idCategory,
       // List<XFile>? images,
       List<XFile>? files,
@@ -858,9 +898,8 @@ class TicketAPI {
         dataImage.add(file);
       }
     }
-
     print('PRIVATEE $private');
-    var formData = FormData.fromMap({
+    var map = {
       'title': title,
       'content': content,
       'label': idLabel,
@@ -874,21 +913,24 @@ class TicketAPI {
       'contact[facebook_id]': '',
       'contact[zalo_id]': '',
       'contact[email]': '',
-      'file[]': dataImage
-    });
-    print('data formData  ' + formData.toString());
+      'file[]': dataImage,
+    }; // 'parentId': newScreen == NewScreen.parentChild ? parentId : 0
+    if (newScreen == NewScreen.parentChild) {
+      map['parentId'] = parentId;
+    }
+    FormData formData = FormData.fromMap(map);
     try {
-      //var respone =
-      //    await _apiDioHttpProvider.dioPostRequestWithV2(url, body: formData);
-      // var respone =
-      //     await _apiDioHttpProvider.dioPostRequestWithV2(ConstantBase.createTicketTakeMeAPI, body: formData);
-
       var respone = await _apiDioHttpProvider.dioPostRequest(ConstantBase.createTicketTakeMeAPI, body: formData);
-      print('data response');
-      print(respone.toString());
+      print('data response ' + respone.toString());
       return respone;
     } on AppException catch (e) {
-      Map<String, String> jsonData = {
+      List<String> file = [];
+      if (files != null) {
+        for (var item in files) {
+          file.add(item.path.toString());
+        }
+      }
+      Map<String, dynamic> jsonData = {
         "title": title,
         "assign": "$idAssign",
         "priority": "$idPriority",
@@ -896,18 +938,27 @@ class TicketAPI {
         "category": idCategory,
         "tag": idTag ?? "",
         "label": idLabel,
-        "contact[phone]": contact.phone,
-        "contact[name]": contact.fullname,
+        "phone": contact.phone,
+        "name": contact.fullname,
         "contactId": "${contact.id}",
-        "content": content
+        "content": content,
+        "file": file
       };
-      if (files!.isNotEmpty) {
-        HomeScreenState.dataFiles = files;
+      String ticketOff = PreferenceUtils.getString('ticketOff') ?? "";
+      if (ticketOff != '') {
+        String data = json.encode(jsonData);
+
+        String newData = ticketOff + ',' + data;
+        PreferenceUtils.setString('ticketOff', newData);
+
+        //print value to check
+        String ticketOffs = PreferenceUtils.getString('ticketOff') ?? "";
+        log('data create Ticket API: $ticketOffs');
+      } else {
+        String data = json.encode(jsonData);
+        PreferenceUtils.setString('ticketOff', data);
+        print('data json ticketOff  $data');
       }
-      var data = json.encode(jsonData);
-      PreferenceUtils.setString('ticketOff', data);
-      print('data response error $e');
-      print('data json  $data');
       return Future.error(e);
     }
   }

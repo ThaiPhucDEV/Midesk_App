@@ -20,6 +20,7 @@ import '../../model/home/ticket/ticket/macros.dart';
 import '../../model/home/ticket/ticket/tags.dart';
 import '../../network/app_exception.dart';
 import '../../respository/ticket_repository.dart';
+import '../../screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import '../../service/file_local_txt/read_write_category.dart';
 import '../../service/file_local_txt/read_write_tag.dart';
 import '../../service/network_service/network_service.dart';
@@ -232,9 +233,11 @@ class TicketNewCubit extends Cubit<TicketNewState> {
       required String content,
       required int idPriority,
       required int private,
+      int? parentId,
       required String idCategory,
       required String idTag,
-      required String idLabel}) async {
+      required String idLabel,
+      NewScreen newScreen = NewScreen.newticket}) async {
     var dataImage = state.images;
     var value = state.files;
     var db = <XFile>[];
@@ -249,6 +252,8 @@ class TicketNewCubit extends Cubit<TicketNewState> {
             idAssign: idAssign,
             content: content,
             file: db,
+            parentId: parentId,
+            newScreen: newScreen,
             private: private,
             // images: dataImage,
             idPriority: idPriority,
@@ -368,8 +373,9 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     emit(state.copyWith(tag: data, state: StateStatus.success, idTag: idTag, colorTag: colorTag));
   }
 
-  changeRequester({String? requester, String? phone, int? idRequest, String? email}) {
-    emit(state.copyWith(request: requester, state: StateStatus.success, phone: phone, email: email, idRequester: idRequest));
+  changeRequester({String? requester, String? phone, int? idRequest, String? email, int? parentId}) {
+    emit(state.copyWith(
+        request: requester, parentId: parentId, state: StateStatus.success, phone: phone, email: email, idRequester: idRequest));
   }
 
   Future changeCategory({required String data, String? idcate}) async {
@@ -443,7 +449,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     if (e is TimeOutException) {
       emit(state.copyWith(state: StateStatus.appException, message: 'TimeOutException'));
     } else if (e is NoInternet) {
-      emit(state.copyWith(state: StateStatus.appException, message: 'NoInternet'));
+      emit(state.copyWith(state: StateStatus.noInternet, message: 'no internet'));
     } else if (e is PageNotFoundException) {
       emit(state.copyWith(state: StateStatus.appException, message: 'PageNotFoundException'));
     } else if (e is ManyRequestException) {
