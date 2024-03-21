@@ -314,6 +314,8 @@
     "parentTickets":"List of parent tickets",
     "childTickets":"List of child tickets",
     "createChildTickets":"Create child ticket",
-    "badRequest":"The request has temporarily failed. Please try again later!"
+    "badRequest":"The request has temporarily failed. Please try again later!",
+    "searchRequester":"Search requester",
+    "searchByName":"Search by name"
 
 }

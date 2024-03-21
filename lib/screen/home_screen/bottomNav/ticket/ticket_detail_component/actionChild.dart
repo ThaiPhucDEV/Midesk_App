@@ -115,9 +115,10 @@ class ActionChild {
                         //     shape: MaterialStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(
                         //         borderRadius: BorderRadius.circular(6.0), side: const BorderSide(color: k9E9E9E)))),
                         onTap: () {
-                          var data2 = ArgNewTicket().convertToContact(
-                              state.ticket.requesterInfo.fullname, state.ticket.requester, state.ticket.requesterInfo.phone);
+                          var data2 = ArgNewTicket().convertToContact(state.ticket.requesterInfo.fullname, state.ticket.requester,
+                              state.ticket.requesterInfo.phone, state.ticket.id);
                           ArgNewTicket data = ArgNewTicket(newScreen: NewScreen.parentChild, newContact: data2);
+                          print('id data ${state.ticket.id}');
                           Navigator.pushNamed<String>(context, RoutePaths.screen_createTicket, arguments: data);
                         },
                         child: Row(children: [

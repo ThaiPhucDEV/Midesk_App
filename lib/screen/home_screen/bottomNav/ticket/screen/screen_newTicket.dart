@@ -48,7 +48,11 @@ const kGreenColor = Color(0xFF6FC859);
 
 // ignore: must_be_immutable
 class ScreenNewTicket extends StatefulWidget {
-  ScreenNewTicket({Key? key, required this.newContact, this.newScreen = NewScreen.newticket}) : super(key: key);
+  ScreenNewTicket({
+    Key? key,
+    required this.newContact,
+    this.newScreen = NewScreen.newticket,
+  }) : super(key: key);
   Contact newContact;
   NewScreen newScreen;
 
@@ -175,6 +179,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     } else if (widget.newScreen == NewScreen.parentChild) {
       cubit.changeRequester(
           requester: widget.newContact.fullname,
+          parentId: widget.newContact.dateCreate,
           idRequest: widget.newContact.id,
           phone: widget.newContact.phone.first.toString());
     }
@@ -993,7 +998,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                 NewContact(fullname: state.request, phone: state.phone, email: state.email, id: state.idRequester);
 
             cubit.createTicket(
+                newScreen: widget.newScreen,
                 contact: newContact,
+                parentId: widget.newContact.dateCreate,
                 content: content,
                 private: state.private,
                 idAssign: state.idAgent,
@@ -1021,7 +1028,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         if (_formKey2.currentState!.validate()) {
           if (state.checkKindSend == false) {
             cubit.createTicket(
+                parentId: widget.newContact.dateCreate,
                 contact: newContact,
+                newScreen: widget.newScreen,
                 content: content,
                 private: state.private,
                 idAssign: state.idAgent,

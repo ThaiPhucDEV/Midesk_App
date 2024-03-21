@@ -220,7 +220,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   Future fetchRequester() async {
     // emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
     var data = await ticketRepo.fetchRequester();
-    emit(state.copyWith(contacts: data, ticketStatus: StatusDetail.success));
+    emit(state.copyWith(contacts: data, ticketStatus: StatusDetail.success, contactsCopy: data));
   }
 
   Future fetchParentChild(int id) async {
@@ -230,8 +230,13 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   Future searchContactsCubit({required String data}) async {
+    emit(state.copyWith(ticketStatus: StatusDetail.public, mess: 'Contacts.empty()'));
+
     await ticketRepo.searchContactsRepo(data).then((value) {
-      emit(state.copyWith(ticketStatus: StatusDetail.success, contacts: value));
+      emit(state.copyWith(
+        ticketStatus: StatusDetail.success,
+        contacts: value,
+      ));
     }).onError((String error, stackTrace) {
       emit(state.copyWith(ticketStatus: StatusDetail.failureSearch, mess: error));
     });
@@ -352,10 +357,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     return oldData;
   }
 
-  Future getTicketContact(int id, int idTicket) async {
+  Future getTicketContact(int id) async {
     try {
       await ticketRepo.getTicketContact(id).then((value) {
-        emit(state.copyWith(ticketStatus: StatusDetail.success, tickets: value));
+        emit(state.copyWith(ticketStatus: StatusDetail.success, tickets: value, mergesCopy: value));
         int idTicket = state.ticket.id;
         List<Datas2> listLinks = state.tickets.dataLinks.toList();
         if (value != const Datas1.empty()) {
@@ -373,8 +378,93 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     }
   }
 
+  void searchMergeTicket({String id = '', bool reset = false, String requester = '', bool isLink = false}) async {
+    if (reset) {
+      emit(state.copyWith(tickets: state.mergesCopy));
+    }
+    if (isLink) {
+      if (id != '') {
+        await ticketRepo.searchMergeTicket(id: int.parse(id), requester: requester).then((value) {
+          emit(state.copyWith(tickets: value));
+          List<Datas2> listLinks = state.tickets.dataLinks.toList();
+          emit(state.copyWith(ticketStatus: StatusDetail.success, dataLinks: listLinks));
+        });
+      } else if (requester != '') {
+        emit(state.copyWith(tickets: Datas1.empty()));
+        await ticketRepo.searchMergeTicket(requester: requester).then((value) {
+          emit(state.copyWith(tickets: value));
+          List<Datas2> listLinks = state.tickets.dataLinks.toList();
+          emit(state.copyWith(ticketStatus: StatusDetail.success, tickets: value, dataLinks: listLinks));
+        });
+      }
+    } else {
+      if (id != '') {
+        emit(state.copyWith(tickets: Datas1.empty()));
+        await ticketRepo.searchMergeTicket(id: int.parse(id), requester: requester).then((value) {
+          emit(state.copyWith(ticketStatus: StatusDetail.success, tickets: value));
+        });
+      } else if (requester != '') {
+        emit(state.copyWith(tickets: Datas1.empty()));
+        await ticketRepo.searchMergeTicket(requester: requester).then((value) {
+          emit(state.copyWith(ticketStatus: StatusDetail.success, tickets: value));
+        });
+      }
+    }
+
+    // emit(state.copyWith(ticketStatus: StatusDetail.success, checkItemMergeFirst: data));
+  }
+
   refreshChangeFistItemMerge({bool data = false}) {
     emit(state.copyWith(ticketStatus: StatusDetail.success, checkItemMergeFirst: data));
+  }
+
+  resetMerge() {
+    emit(state.copyWith(merges: []));
+  }
+
+  changeItemMainTicket(Datas2 data) {
+    emit(state.copyWith(selected: data));
+  }
+
+  handleActionMerge(Datas2 indexs) {
+    //List<Datas2> dataInt, Datas2 indexs, List<Datas2> value, TicketDetailState state
+    var list = state.merges.toList();
+    String idTicket = state.ticket.ticketId.replaceAll("#", "");
+    int idTickets = int.parse(idTicket);
+    if (list.isEmpty || !list.any((element) => element.id == indexs.id)) {
+      list.add(indexs);
+      alertSelectMerge(true);
+      print('ID select add ${state.selected}');
+      emit(state.copyWith(merges: list));
+    } else {
+      list.removeWhere((element) => element.id == indexs.id);
+      if (state.selected == indexs) {
+        state.selected = const Datas2.empty();
+        print('ID select remove ${state.selected}');
+      }
+      emit(state.copyWith(merges: list));
+    }
+    state.merges = list;
+    for (var i in list) {
+      if (i.ticketId == idTickets) {
+        state.selected = i;
+        alertSelectMerge(true);
+      }
+    }
+    print("ID list $list");
+
+    // if (state.merges.contains(indexs)) {
+    //   list.remove(indexs);
+    //   if (state.selected == indexs) {
+    //     state.selected = const Datas2.empty();
+    //     // _cubit.alertSelectMerge(false);
+    //   }
+    //   print('ID select remove ${state.selected}');
+    // } else {
+    //   list.add(indexs);
+    //   alertSelectMerge(true);
+    //   print('ID select add ${state.selected}');
+    // }
   }
 
   Future fetchTicket({required String id, bool refresh = false}) async {
@@ -387,7 +477,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
           log('LOG $value');
           await IsarService().saveTicketDetail(value);
           emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: value, ticketCopy: value));
-          await getTicketContact(state.ticket.requester, state.ticket.id);
+          await getTicketContact(state.ticket.requester);
         });
       } on AppException catch (e) {
         tryCatchError(e);
@@ -400,14 +490,14 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     IsarService().getTicketDetail(int.parse(id)).then((valueIsar) async {
       if (valueIsar != const Ticketdetail.empty()) {
         emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: valueIsar, ticketCopy: valueIsar));
-        await getTicketContact(state.ticket.requester, state.ticket.id);
+        await getTicketContact(state.ticket.requester);
       } else {
         try {
           await ticketRepo.fetchTicketDetail(id).then((value) async {
             log('log detail $value');
             await IsarService().saveTicketDetail(value);
             emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: value, ticketCopy: value));
-            await getTicketContact(state.ticket.requester, state.ticket.id);
+            await getTicketContact(state.ticket.requester);
           });
         } on AppException catch (e) {
           tryCatchError(e);

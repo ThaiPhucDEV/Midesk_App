@@ -313,5 +313,7 @@
     "parentTickets":"Danh sách phiếu cha",
     "childTickets":"Danh sách phiếu con",
     "createChildTickets":"Tạo phiếu con",
-    "badRequest":"Yêu cầu tạm thời không thành công, Vui lòng thử lại sau!"
+    "badRequest":"Yêu cầu tạm thời không thành công, Vui lòng thử lại sau!",
+     "searchRequester":"Tìm kiếm người yêu cầu",
+      "searchByName":"Tìm theo tên"
 }

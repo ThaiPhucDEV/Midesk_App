@@ -72,7 +72,7 @@ class TicketDetailState extends Equatable {
   List<XFile> images;
   bool isAnswerText;
   final List<XFile> files;
-  final StatusDetail ticketStatus;
+  StatusDetail ticketStatus;
   final List<dynamic> departments;
   final List<dynamic> agents;
   final List<Tags> tags;
@@ -83,6 +83,7 @@ class TicketDetailState extends Equatable {
   final ClassifyComment classify;
   final String category;
   final Contacts contacts;
+  final Contacts contactsCopy;
   int? idAgent;
   int idLabel = 0;
   int? idRequester;
@@ -91,8 +92,11 @@ class TicketDetailState extends Equatable {
   final List<String> selectedCategories;
   final List<dynamic> searchedCategories;
   Datas1 tickets; //ticket of list merge
+  Datas1 mergesCopy; //ticket of list merge
   Ticketdetail ticketsCopy; //ticket of list merge
   List<Datas2> dataLinks; //ticket of list merge
+  Datas2 selected;
+  List<Datas2> merges;
 
   List<int> listIdTicket;
   bool isSelect;
@@ -109,8 +113,11 @@ class TicketDetailState extends Equatable {
       {this.ticketStatus = StatusDetail.init,
       this.mess = ' ',
       this.dataLinks = const [],
+      this.selected = const Datas2.empty(),
+      this.merges = const [],
       this.tickestParent = const [],
       this.ticketsCopy = const Ticketdetail.empty(),
+      this.mergesCopy = const Datas1.empty(),
       this.tickets = const Datas1.empty(),
       this.idLabel = 0,
       this.selectId = 0,
@@ -148,6 +155,7 @@ class TicketDetailState extends Equatable {
       this.isVisible = false,
       this.images = const [],
       this.contacts = const Contacts.empty(),
+      this.contactsCopy = const Contacts.empty(),
       this.files = const [],
       this.classify = ClassifyComment.internal,
       this.department = '',
@@ -178,7 +186,10 @@ class TicketDetailState extends Equatable {
       bool? isAnswerText,
       bool? checkItemMergeFirst,
       List<Datas2>? dataLinks,
+      List<Datas2>? merges,
       Datas1? tickets,
+      Datas2? selected,
+      Datas1? mergesCopy,
       Ticketdetail? ticketCopy,
       int? selectId,
       String? mess,
@@ -204,6 +215,7 @@ class TicketDetailState extends Equatable {
       bool? isStatus,
       bool? isPriority,
       Contacts? contacts,
+      Contacts? contactsCopy,
       List<XFile>? files,
       String? department,
       String? agent,
@@ -229,7 +241,11 @@ class TicketDetailState extends Equatable {
       String? label}) {
     return TicketDetailState(
         isSelectMacro: isSelectMacro ?? this.isSelectMacro,
+        contactsCopy: contactsCopy ?? this.contactsCopy,
+        selected: selected ?? this.selected,
+        merges: merges ?? this.merges,
         ticket: ticket ?? this.ticket,
+        mergesCopy: mergesCopy ?? this.mergesCopy,
         titleFirst: titleFirst ?? this.titleFirst,
         selectId: selectId ?? this.selectId,
         tickestParent: tickestParent ?? this.tickestParent,
@@ -297,14 +313,18 @@ class TicketDetailState extends Equatable {
   // TODO: implement props
   List<Object?> get props => [
         ticket,
+        merges,
+        selected,
         dataLinks,
         sizeTicketMerge,
         macros,
+        contactsCopy,
         ticketsCopy,
         tickestParent,
         selectId,
         tickets,
         isSelectMacro,
+        mergesCopy,
         checkItemMergeFirst,
         titleFirst,
         isAnswerText,

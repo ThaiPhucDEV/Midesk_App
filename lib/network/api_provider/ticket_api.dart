@@ -14,6 +14,7 @@ import 'package:midesk/network/rest_api.dart';
 
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../model/home/ticket/ticket/ticket_model.dart';
+import '../../screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import '../../screen/home_screen/home_screen.dart';
 import '../../service/service_location.dart';
 import '../../utils/preference_utils.dart';
@@ -316,6 +317,21 @@ class TicketAPI {
       print('this is bug change ticket & ticket filter: $e');
       return Future.error(e);
     }
+  }
+
+  searchMergeTicket({int? id, String requester = ''}) async {
+    //ticket_id<=>$ticketId
+    Map<String, String> params = {'search': ''};
+    if (id != null) {
+      params['search'] = (params['search']! + 'ticket_id<=>$id,');
+      //ticket_id<=>$id
+    }
+    if (requester != '') {
+      params['search'] = (params['search']! + 'requester<=>$requester,');
+    }
+
+    var res = await _apiDioHttpProvider.dioGetRequest(ConstantBase.filterTicketAPI, params: params);
+    return res;
   }
 
 // new ticket - fetch requester
@@ -865,8 +881,10 @@ class TicketAPI {
       required DataContacts contact,
       required int idAssign,
       required String content,
+      NewScreen newScreen = NewScreen.newticket,
       required int idPriority,
       required int private,
+      int? parentId,
       required String idCategory,
       // List<XFile>? images,
       List<XFile>? files,
@@ -881,7 +899,7 @@ class TicketAPI {
       }
     }
     print('PRIVATEE $private');
-    var formData = FormData.fromMap({
+    var map = {
       'title': title,
       'content': content,
       'label': idLabel,
@@ -895,9 +913,12 @@ class TicketAPI {
       'contact[facebook_id]': '',
       'contact[zalo_id]': '',
       'contact[email]': '',
-      'file[]': dataImage
-    });
-    print('data formData  ' + formData.toString());
+      'file[]': dataImage,
+    }; // 'parentId': newScreen == NewScreen.parentChild ? parentId : 0
+    if (newScreen == NewScreen.parentChild) {
+      map['parentId'] = parentId;
+    }
+    FormData formData = FormData.fromMap(map);
     try {
       var respone = await _apiDioHttpProvider.dioPostRequest(ConstantBase.createTicketTakeMeAPI, body: formData);
       print('data response ' + respone.toString());

@@ -50,7 +50,6 @@ class _ContactScreenState extends State<ContactScreen> {
     widget.scrollController?.addListener(_scrollListener);
   }
 
-  var _debounce = Debouncer();
   Icon actionIcon = const Icon(Icons.search, color: Colors.white);
   Widget appBarTitle = Text(locateCurrent == 'vi' ? "Liên hệ" : AppString.textContact);
   bool? isVisibi;
@@ -72,7 +71,6 @@ class _ContactScreenState extends State<ContactScreen> {
   @override
   void dispose() {
     _controller.removeListener(onSearch);
-    _debounce.dispose();
     // widget.controllerScroll?.removeListener(_scrollListener);
     super.dispose();
   }
