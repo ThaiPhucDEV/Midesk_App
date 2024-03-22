@@ -342,9 +342,13 @@ class _buildMergeState extends State<buildMerge> {
                                 child:
                                     Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
                                   Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                                    const SizedBox(width: 40.0),
-                                    Text(translation(context).listResult, style: TextStyle(fontWeight: FontWeight.bold)),
+                                    Expanded(
+                                        child: Align(
+                                            alignment: Alignment.centerRight,
+                                            child: Text(translation(context).listResult,
+                                                style: TextStyle(fontWeight: FontWeight.bold)))),
                                     IconButton(
+                                        padding: EdgeInsets.zero,
                                         icon: const Icon(Icons.close),
                                         onPressed: () {
                                           _cubit.openSearchRequester(false);
@@ -531,7 +535,13 @@ class _buildMergeState extends State<buildMerge> {
   AlertDialog buildDialogMerge(List<Datas2> value, BuildContext context, TicketDetailState state) {
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-      title: Text(translation(context).mergeTicket),
+      title: Row(
+        children: [
+          Image.asset('assets/images/merge.png', width: 14.0, height: 14.0),
+          const SizedBox(width: 8.0),
+          Text(translation(context).mergeTicket),
+        ],
+      ),
       content: Text(translation(context).alertMergeTicket),
       actions: [
         TextButton(
