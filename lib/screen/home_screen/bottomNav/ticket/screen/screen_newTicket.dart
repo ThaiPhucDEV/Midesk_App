@@ -175,6 +175,11 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
             requester: widget.newContact.fullname,
             idRequest: locator.get<UserLocator>().getId(),
             phone: widget.newContact.phone.first.toString());
+      } else if (widget.newContact.email.isNotEmpty && widget.newContact.phone.isNotEmpty || widget.newContact.phone.isNotEmpty) {
+        cubit.changeRequester(
+            requester: widget.newContact.fullname,
+            idRequest: widget.newContact.id,
+            phone: widget.newContact.phone.first.toString());
       }
     } else if (widget.newScreen == NewScreen.parentChild) {
       cubit.changeRequester(

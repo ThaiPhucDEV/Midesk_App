@@ -579,7 +579,7 @@ class _buildLinkState extends State<buildLink> {
                 borderRadius: BorderRadius.circular(8.0), borderSide: BorderSide(color: Colors.black, width: 1.0)),
             suffixIcon: IconButton(
                 padding: EdgeInsets.zero,
-                icon: Icon(Icons.clear),
+                icon: searchNameController.text.isEmpty ? Icon(Icons.search) : Icon(Icons.clear),
                 onPressed: () {
                   searchNameController.clear();
                   _cubit.searchMergeTicket(reset: true, isLink: true);
