@@ -1329,7 +1329,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   }).then((value) {
                                 onResetMerge();
                                 _cubit.refreshChangeFistItemMerge(data: true);
-                                _cubit.refreshChangeFistItemMerge();
                                 _cubit.fetchRequester();
                                 _cubit.searchMergeTicket(reset: true);
                               });

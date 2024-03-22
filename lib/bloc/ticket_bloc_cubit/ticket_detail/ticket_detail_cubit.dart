@@ -380,15 +380,19 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   void searchMergeTicket({String id = '', bool reset = false, String requester = '', bool isLink = false}) async {
     if (reset) {
-      emit(state.copyWith(tickets: state.mergesCopy));
+      emit(state.copyWith(tickets: state.mergesCopy, isOpenSearch: false));
     }
     if (isLink) {
       if (id != '') {
-        await ticketRepo.searchMergeTicket(id: int.parse(id), requester: requester).then((value) {
-          emit(state.copyWith(tickets: value));
-          List<Datas2> listLinks = state.tickets.dataLinks.toList();
-          emit(state.copyWith(ticketStatus: StatusDetail.success, dataLinks: listLinks));
-        });
+        try {
+          await ticketRepo.searchMergeTicket(id: int.parse(id), requester: requester).then((value) {
+            emit(state.copyWith(tickets: value));
+            List<Datas2> listLinks = state.tickets.dataLinks.toList();
+            emit(state.copyWith(ticketStatus: StatusDetail.success, dataLinks: listLinks));
+          });
+        } catch (e) {
+          emit(state.copyWith(tickets: Datas1.empty(), ticketStatus: StatusDetail.success));
+        }
       } else if (requester != '') {
         emit(state.copyWith(tickets: Datas1.empty()));
         await ticketRepo.searchMergeTicket(requester: requester).then((value) {
@@ -424,6 +428,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   changeItemMainTicket(Datas2 data) {
     emit(state.copyWith(selected: data));
+  }
+
+  void openSearchRequester(bool data) {
+    emit(state.copyWith(isOpenSearch: data, ticketStatus: StatusDetail.success));
   }
 
   handleActionMerge(Datas2 indexs) {

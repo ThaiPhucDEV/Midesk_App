@@ -316,6 +316,7 @@
     "createChildTickets":"Create child ticket",
     "badRequest":"The request has temporarily failed. Please try again later!",
     "searchRequester":"Search requester",
-    "searchByName":"Search by name"
+    "searchByName":"Search by name",
+    "listResult":"List of results"
 
 }

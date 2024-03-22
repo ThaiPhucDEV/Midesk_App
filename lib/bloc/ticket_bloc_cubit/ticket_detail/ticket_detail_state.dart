@@ -97,6 +97,7 @@ class TicketDetailState extends Equatable {
   List<Datas2> dataLinks; //ticket of list merge
   Datas2 selected;
   List<Datas2> merges;
+  bool isOpenSearch;
 
   List<int> listIdTicket;
   bool isSelect;
@@ -125,6 +126,7 @@ class TicketDetailState extends Equatable {
       this.listIdTicket = const [],
       this.isRegistrantionSuccess = true,
       this.isSelectMacro = false,
+      this.isOpenSearch = false,
       this.checkItemMergeFirst = false,
       this.isSelect = false,
       this.isAnswerText = true,
@@ -183,6 +185,7 @@ class TicketDetailState extends Equatable {
       bool? isSelect,
       List<Tickets>? tickestParent,
       TicketLink? ticketLinks,
+      bool? isOpenSearch,
       bool? isAnswerText,
       bool? checkItemMergeFirst,
       List<Datas2>? dataLinks,
@@ -244,6 +247,7 @@ class TicketDetailState extends Equatable {
         contactsCopy: contactsCopy ?? this.contactsCopy,
         selected: selected ?? this.selected,
         merges: merges ?? this.merges,
+        isOpenSearch: isOpenSearch ?? this.isOpenSearch,
         ticket: ticket ?? this.ticket,
         mergesCopy: mergesCopy ?? this.mergesCopy,
         titleFirst: titleFirst ?? this.titleFirst,
@@ -318,6 +322,7 @@ class TicketDetailState extends Equatable {
         dataLinks,
         sizeTicketMerge,
         macros,
+        isOpenSearch,
         contactsCopy,
         ticketsCopy,
         tickestParent,
