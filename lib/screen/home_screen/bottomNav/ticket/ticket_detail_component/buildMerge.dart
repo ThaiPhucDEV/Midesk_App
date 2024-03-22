@@ -129,7 +129,7 @@ class _buildMergeState extends State<buildMerge> {
                                   : Expanded(child: SizedBox())
                             ]),
                             Padding(
-                                padding: const EdgeInsets.only(top: 10.0),
+                                padding: const EdgeInsets.only(top: 10.0, left: 12.0),
                                 child: Row(children: [
                                   //dropdown kind search
                                   Container(
@@ -139,6 +139,7 @@ class _buildMergeState extends State<buildMerge> {
                                           borderRadius: BorderRadius.circular(8.0)),
                                       child: DropdownButtonHideUnderline(
                                           child: DropdownButton2(
+                                              dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
                                               hint: Padding(
                                                   padding: const EdgeInsets.only(left: 0.0),
                                                   child: Text(AppString.textRequester,
@@ -162,7 +163,7 @@ class _buildMergeState extends State<buildMerge> {
                                   //dropdown search
                                   !selectedRequester.contains('ID')
                                       ? Container(
-                                          height: 40,
+                                          height: 30,
                                           padding: const EdgeInsets.only(left: 8.0),
                                           width: MediaQuery.of(context).size.width * 0.43,
                                           child: TextFormField(
@@ -180,7 +181,15 @@ class _buildMergeState extends State<buildMerge> {
                                               _cubit.openSearchRequester(true);
                                               _cubit.searchContactsCubit(data: searchNameController.text);
                                             },
+                                            cursorHeight: 15.0,
                                             decoration: InputDecoration(
+                                              contentPadding: EdgeInsets.only(left: 8.0),
+                                              focusedBorder: OutlineInputBorder(
+                                                  borderRadius: BorderRadius.circular(8.0),
+                                                  borderSide: BorderSide(color: Colors.black, width: 1.0)),
+                                              enabledBorder: OutlineInputBorder(
+                                                  borderRadius: BorderRadius.circular(8.0),
+                                                  borderSide: BorderSide(color: Colors.black, width: 1.0)),
                                               suffixIcon: IconButton(
                                                   padding: EdgeInsets.zero,
                                                   icon: Icon(Icons.search),
@@ -197,7 +206,7 @@ class _buildMergeState extends State<buildMerge> {
                                             ),
                                           ))
                                       : Container(
-                                          height: 40,
+                                          height: 30.0,
                                           padding: const EdgeInsets.only(left: 8.0),
                                           width: MediaQuery.of(context).size.width * 0.43,
                                           child: TextFormField(
@@ -211,7 +220,14 @@ class _buildMergeState extends State<buildMerge> {
                                               _cubit.searchMergeTicket(id: searchIdController.text);
                                             },
                                             decoration: InputDecoration(
+                                                focusedBorder: OutlineInputBorder(
+                                                    borderRadius: BorderRadius.circular(8.0),
+                                                    borderSide: const BorderSide(color: Colors.black, width: 1.0)),
+                                                enabledBorder: OutlineInputBorder(
+                                                    borderRadius: BorderRadius.circular(8.0),
+                                                    borderSide: const BorderSide(color: Colors.black, width: 1.0)),
                                                 isDense: true,
+                                                contentPadding: const EdgeInsets.only(left: 8.0),
                                                 hintText: "${translation(context).search} ID Ticket",
                                                 hintStyle: const TextStyle(color: kCFCFCF, fontSize: 13.0),
                                                 suffixIcon: Row(
@@ -406,10 +422,9 @@ class _buildMergeState extends State<buildMerge> {
                           ])),
                       if (state.isOpenSearch)
                         Positioned(
-                            top: 100.0,
+                            top: 90.0,
                             right: 0,
                             child: Container(
-                                padding: const EdgeInsets.all(5.0),
                                 decoration: BoxDecoration(
                                     color: Colors.grey.shade300, borderRadius: BorderRadius.all(Radius.circular(12.0))),
                                 height: 250,
@@ -420,7 +435,6 @@ class _buildMergeState extends State<buildMerge> {
                                     const SizedBox(width: 40.0),
                                     Text(translation(context).listResult, style: TextStyle(fontWeight: FontWeight.bold)),
                                     IconButton(
-                                        alignment: Alignment.centerRight,
                                         icon: const Icon(Icons.close),
                                         onPressed: () {
                                           _cubit.openSearchRequester(false);
@@ -428,56 +442,52 @@ class _buildMergeState extends State<buildMerge> {
                                         color: kredAccent)
                                   ]),
                                   Expanded(
-                                      child: ListView(padding: EdgeInsets.zero, children: [
+                                      child: ListView(padding: const EdgeInsets.symmetric(horizontal: 10), children: [
                                     if (state.contacts.data.isNotEmpty)
                                       for (var i in state.contacts.data)
-                                        Padding(
-                                            padding: const EdgeInsets.only(top: 0.0),
-                                            child: InkWell(
-                                                child: Container(
-                                                    padding: const EdgeInsets.symmetric(vertical: 8),
-                                                    decoration:
-                                                        const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(12))),
-                                                    child: Row(
-                                                        mainAxisAlignment: MainAxisAlignment.start,
-                                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                                        children: [
-                                                          Container(
-                                                              decoration: BoxDecoration(
-                                                                  color: Colors.grey[350],
-                                                                  borderRadius: BorderRadius.circular(15.0)),
-                                                              margin: const EdgeInsets.only(right: 8),
-                                                              height: 30,
-                                                              width: 30,
-                                                              child: const Icon(Icons.person)),
-                                                          Column(
-                                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                                              mainAxisAlignment: MainAxisAlignment.center,
-                                                              children: [
-                                                                SizedBox(
-                                                                    width: size.width * 0.35,
-                                                                    child: Text(i.fullname,
-                                                                        style:
-                                                                            const TextStyle(color: Colors.black, fontSize: 12))),
-                                                                SizedBox(
-                                                                    width: size.width * 0.35,
-                                                                    child: Text(i.email != "" ? i.email : "No email",
-                                                                        style:
-                                                                            const TextStyle(color: Colors.black, fontSize: 12)))
-                                                              ])
-                                                        ])),
-                                                onTap: () {
-                                                  setState(() => selectedData = i);
-                                                  searchIdController.text = selectedData?.fullname ?? "";
-                                                  searchIdController.selection =
-                                                      TextSelection.collapsed(offset: searchIdController.text.length);
-                                                  _cubit.searchMergeTicket(requester: i.id.toString());
-                                                  _cubit.openSearchRequester(!state.isOpenSearch);
-                                                  // Navigator.of(context).pop();
-                                                })),
+                                        InkWell(
+                                            child: Container(
+                                                padding: const EdgeInsets.symmetric(vertical: 8),
+                                                decoration:
+                                                    const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(12))),
+                                                child: Row(
+                                                    mainAxisAlignment: MainAxisAlignment.start,
+                                                    crossAxisAlignment: CrossAxisAlignment.center,
+                                                    children: [
+                                                      Container(
+                                                          decoration: BoxDecoration(
+                                                              color: Colors.grey[350], borderRadius: BorderRadius.circular(15.0)),
+                                                          margin: const EdgeInsets.only(right: 8),
+                                                          height: 30,
+                                                          width: 30,
+                                                          child: const Icon(Icons.person)),
+                                                      Column(
+                                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                                          mainAxisAlignment: MainAxisAlignment.center,
+                                                          children: [
+                                                            SizedBox(
+                                                                width: size.width * 0.35,
+                                                                child: Text(i.fullname,
+                                                                    style: const TextStyle(color: Colors.black, fontSize: 12))),
+                                                            SizedBox(
+                                                                width: size.width * 0.35,
+                                                                child: Text(i.email != "" ? i.email : "No email",
+                                                                    style: const TextStyle(color: Colors.black, fontSize: 12)))
+                                                          ])
+                                                    ])),
+                                            onTap: () {
+                                              setState(() => selectedData = i);
+                                              searchIdController.text = selectedData?.fullname ?? "";
+                                              searchIdController.selection =
+                                                  TextSelection.collapsed(offset: searchIdController.text.length);
+                                              _cubit.searchMergeTicket(requester: i.id.toString());
+                                              _cubit.openSearchRequester(!state.isOpenSearch);
+                                              // Navigator.of(context).pop();
+                                            }),
                                     if (state.contacts.data.isEmpty)
                                       Padding(padding: const EdgeInsets.only(top: 28.0), child: EmptyData(height: 60, width: 60))
-                                  ]))
+                                  ])),
+                                  const SizedBox(height: 10.0)
                                 ])))
                     ],
                   ))));
