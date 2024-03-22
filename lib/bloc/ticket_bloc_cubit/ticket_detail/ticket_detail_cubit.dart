@@ -381,6 +381,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   void searchMergeTicket({String id = '', bool reset = false, String requester = '', bool isLink = false}) async {
     if (reset) {
       emit(state.copyWith(tickets: state.mergesCopy, isOpenSearch: false));
+      if (isLink) {
+        emit(state.copyWith(ticketStatus: StatusDetail.success, dataLinks: state.mergesCopy.data, isOpenSearch: false));
+      }
     }
     if (isLink) {
       if (id != '') {

@@ -1054,11 +1054,13 @@ class TicketAPI {
   Future getTicketContact(int id) async {
     try {
       var param = {
-        // 'page': 1,
+        'limit': 100,
         'order_by': "id:desc",
+        'mergeType': true
         // 'datetime': filterTimeFilter.time,
         // 'search': 'status<like>${filterTicketStatus.status}'
       };
+      //{{url}}/api/v2/contact/ticket/1047?page=1&order_by=id:desc&limit=20&mergeType=true
       var res = await _apiDioHttpProvider.dioGetRequest('${ConstantBase.filterTicketsContactApi}$id', params: param);
       if (res != null) {
         print("RESULT $res");

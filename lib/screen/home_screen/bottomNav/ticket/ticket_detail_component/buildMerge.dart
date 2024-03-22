@@ -9,6 +9,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
+import 'package:midesk/utils/funtion_common.dart';
 
 import '../../../../../accessories/size/size.dart';
 import '../../../../../accessories/style/HexColor.dart';
@@ -55,7 +56,7 @@ class _buildMergeState extends State<buildMerge> {
   String selectedRequester = '';
 
   List<String> itemsRequester = [AppString.textRequester, "ID Ticket"];
-
+  final _debouncer = Debouncers(milliseconds: 1000);
   DataContacts? selectedData;
   @override
   Widget build(BuildContext context) {
@@ -162,99 +163,8 @@ class _buildMergeState extends State<buildMerge> {
                                               itemHeight: 35.0))),
                                   //dropdown search
                                   !selectedRequester.contains('ID')
-                                      ? Container(
-                                          height: 30,
-                                          padding: const EdgeInsets.only(left: 8.0),
-                                          width: MediaQuery.of(context).size.width * 0.43,
-                                          child: TextFormField(
-                                            controller: searchNameController,
-                                            onTap: () {
-                                              _cubit.openSearchRequester(!state.isOpenSearch);
-                                            },
-                                            onChanged: (value) {
-                                              if (value.isEmpty) {
-                                                _cubit.openSearchRequester(false);
-                                              }
-                                            },
-                                            // onSaved: (value) => _cubit.searchContactsCubit(data: searchIdController.text),
-                                            onFieldSubmitted: (value) {
-                                              _cubit.openSearchRequester(true);
-                                              _cubit.searchContactsCubit(data: searchNameController.text);
-                                            },
-                                            cursorHeight: 15.0,
-                                            decoration: InputDecoration(
-                                              contentPadding: EdgeInsets.only(left: 8.0),
-                                              focusedBorder: OutlineInputBorder(
-                                                  borderRadius: BorderRadius.circular(8.0),
-                                                  borderSide: BorderSide(color: Colors.black, width: 1.0)),
-                                              enabledBorder: OutlineInputBorder(
-                                                  borderRadius: BorderRadius.circular(8.0),
-                                                  borderSide: BorderSide(color: Colors.black, width: 1.0)),
-                                              suffixIcon: IconButton(
-                                                  padding: EdgeInsets.zero,
-                                                  icon: Icon(Icons.search),
-                                                  onPressed: () {
-                                                    _cubit.searchContactsCubit(data: searchNameController.text);
-                                                    if (state.isOpenSearch == false) {
-                                                      _cubit.openSearchRequester(!state.isOpenSearch);
-                                                    }
-                                                  }),
-                                              hintText: translation(context).searchByName,
-                                              hintStyle: const TextStyle(color: kCFCFCF, fontSize: 13.0),
-                                              // border: OutlineInputBorder(borderSide: BorderSide(width: 1.0, color: kredAccent)),
-                                              isDense: true,
-                                            ),
-                                          ))
-                                      : Container(
-                                          height: 30.0,
-                                          padding: const EdgeInsets.only(left: 8.0),
-                                          width: MediaQuery.of(context).size.width * 0.43,
-                                          child: TextFormField(
-                                            onChanged: (data) {
-                                              if (data.isEmpty) {
-                                                _cubit.getTicketContact(state.ticket.requester);
-                                              }
-                                            },
-                                            controller: searchIdController,
-                                            onFieldSubmitted: (value) {
-                                              _cubit.searchMergeTicket(id: searchIdController.text);
-                                            },
-                                            decoration: InputDecoration(
-                                                focusedBorder: OutlineInputBorder(
-                                                    borderRadius: BorderRadius.circular(8.0),
-                                                    borderSide: const BorderSide(color: Colors.black, width: 1.0)),
-                                                enabledBorder: OutlineInputBorder(
-                                                    borderRadius: BorderRadius.circular(8.0),
-                                                    borderSide: const BorderSide(color: Colors.black, width: 1.0)),
-                                                isDense: true,
-                                                contentPadding: const EdgeInsets.only(left: 8.0),
-                                                hintText: "${translation(context).search} ID Ticket",
-                                                hintStyle: const TextStyle(color: kCFCFCF, fontSize: 13.0),
-                                                suffixIcon: Row(
-                                                  mainAxisSize: MainAxisSize.min,
-                                                  children: [
-                                                    searchIdController.text.isNotEmpty
-                                                        ? IconButton(
-                                                            padding: EdgeInsets.zero,
-                                                            icon: const Icon(Icons.search),
-                                                            onPressed: () {
-                                                              _cubit.searchMergeTicket(id: searchIdController.text);
-                                                            },
-                                                          )
-                                                        : IconButton(
-                                                            padding: EdgeInsets.zero,
-                                                            icon: const Icon(Icons.clear),
-                                                            onPressed: () {
-                                                              searchIdController.clear();
-                                                              // _cubit.searchMergeTicket(reset: true);
-
-                                                              _cubit.getTicketContact(state.ticket.requester);
-                                                            },
-                                                          ),
-                                                  ],
-                                                )),
-                                          ),
-                                        )
+                                      ? buildSearchName(context, state)
+                                      : buildSearchID(context, state)
                                 ])),
                             const Padding(
                               padding: EdgeInsets.symmetric(horizontal: 15.0),
@@ -426,7 +336,7 @@ class _buildMergeState extends State<buildMerge> {
                             right: 0,
                             child: Container(
                                 decoration: BoxDecoration(
-                                    color: Colors.grey.shade300, borderRadius: BorderRadius.all(Radius.circular(12.0))),
+                                    color: Colors.blueGrey.shade100, borderRadius: BorderRadius.all(Radius.circular(12.0))),
                                 height: 250,
                                 width: size.width * 0.5,
                                 child:
@@ -456,7 +366,7 @@ class _buildMergeState extends State<buildMerge> {
                                                     children: [
                                                       Container(
                                                           decoration: BoxDecoration(
-                                                              color: Colors.grey[350], borderRadius: BorderRadius.circular(15.0)),
+                                                              color: Colors.white, borderRadius: BorderRadius.circular(15.0)),
                                                           margin: const EdgeInsets.only(right: 8),
                                                           height: 30,
                                                           width: 30,
@@ -477,9 +387,9 @@ class _buildMergeState extends State<buildMerge> {
                                                     ])),
                                             onTap: () {
                                               setState(() => selectedData = i);
-                                              searchIdController.text = selectedData?.fullname ?? "";
-                                              searchIdController.selection =
-                                                  TextSelection.collapsed(offset: searchIdController.text.length);
+                                              searchNameController.text = selectedData?.fullname ?? "";
+                                              searchNameController.selection =
+                                                  TextSelection.collapsed(offset: searchNameController.text.length);
                                               _cubit.searchMergeTicket(requester: i.id.toString());
                                               _cubit.openSearchRequester(!state.isOpenSearch);
                                               // Navigator.of(context).pop();
@@ -496,12 +406,125 @@ class _buildMergeState extends State<buildMerge> {
     });
   }
 
+  Container buildSearchID(BuildContext context, TicketDetailState state) {
+    return Container(
+      height: 27.0,
+      padding: const EdgeInsets.only(left: 8.0),
+      width: MediaQuery.of(context).size.width * 0.43,
+      child: TextFormField(
+        cursorHeight: 15.0,
+        onChanged: onTextChangeIdMerge,
+        controller: searchIdController,
+        onFieldSubmitted: (value) {
+          _cubit.searchMergeTicket(id: searchIdController.text);
+        },
+        decoration: InputDecoration(
+            focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.black, width: 1.0)),
+            enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.black, width: 1.0)),
+            isDense: true,
+            contentPadding: const EdgeInsets.only(left: 8.0),
+            hintText: "${translation(context).search} ID Ticket",
+            hintStyle: const TextStyle(color: kCFCFCF, fontSize: 13.0),
+            suffixIcon: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                searchIdController.text.isEmpty
+                    ? IconButton(
+                        padding: EdgeInsets.zero,
+                        icon: const Icon(Icons.search),
+                        onPressed: () {},
+                      )
+                    : IconButton(
+                        padding: EdgeInsets.zero,
+                        icon: const Icon(Icons.clear),
+                        onPressed: () {
+                          searchIdController.clear();
+                          // _cubit.searchMergeTicket(reset: true);
+                          _cubit.getTicketContact(state.ticket.requester);
+                        },
+                      ),
+              ],
+            )),
+      ),
+    );
+  }
+
+  Container buildSearchName(BuildContext context, TicketDetailState state) {
+    return Container(
+        height: 27.0,
+        padding: const EdgeInsets.only(left: 8.0),
+        width: MediaQuery.of(context).size.width * 0.43,
+        child: TextFormField(
+          controller: searchNameController,
+          onTap: () {
+            _cubit.openSearchRequester(!state.isOpenSearch);
+          },
+          onChanged: onTextChangeNameMerge,
+          // onSaved: (value) => _cubit.searchContactsCubit(data: searchIdController.text),
+          onFieldSubmitted: (value) {
+            _cubit.openSearchRequester(true);
+            _cubit.searchContactsCubit(data: searchNameController.text);
+          },
+          cursorHeight: 15.0,
+          decoration: InputDecoration(
+            contentPadding: EdgeInsets.only(left: 8.0),
+            focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8.0), borderSide: BorderSide(color: Colors.black, width: 1.0)),
+            enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8.0), borderSide: BorderSide(color: Colors.black, width: 1.0)),
+            suffixIcon: IconButton(
+                padding: EdgeInsets.zero,
+                icon: searchNameController.text.isEmpty ? Icon(Icons.search) : Icon(Icons.clear, color: kredAccent),
+                onPressed: () {
+                  searchNameController.clear();
+                  // _cubit.searchContactsCubit(data: searchNameController.text);
+                  _cubit.searchMergeTicket(reset: true);
+                }),
+            hintText: translation(context).searchByName,
+            hintStyle: const TextStyle(color: kCFCFCF, fontSize: 13.0),
+            // border: OutlineInputBorder(borderSide: BorderSide(width: 1.0, color: kredAccent)),
+            isDense: true,
+          ),
+        ));
+  }
+
+  void onTextChangeNameMerge(String text) {
+    _debouncer.run(() {
+      if (text.isEmpty) {
+        _cubit.openSearchRequester(false);
+        _cubit.searchMergeTicket(reset: true);
+      } else {
+        _cubit.openSearchRequester(true);
+        _cubit.searchContactsCubit(data: searchNameController.text);
+      }
+    });
+  }
+
+  void onTextChangeIdMerge(String data) {
+    _debouncer.run(() {
+      if (data.isEmpty) {
+        _cubit.searchMergeTicket(reset: true);
+      } else {
+        _cubit.searchMergeTicket(id: searchIdController.text);
+      }
+    });
+  }
+
   Timer? _debounce;
   _onSearchChanged(String query) {
     if (_debounce?.isActive ?? false) _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 1000), () {
-      (query.isEmpty) ? _cubit.fetchRequester() : _cubit.searchContactsCubit(data: query);
+      // (query.isEmpty) ? _cubit.fetchRequester() : _cubit.searchContactsCubit(data: query);
       // do something with query
+      if (query.isEmpty) {
+        _cubit.openSearchRequester(false);
+        _cubit.searchMergeTicket(reset: true);
+      } else {
+        _cubit.openSearchRequester(true);
+        _cubit.searchContactsCubit(data: searchNameController.text);
+      }
     });
   }
 

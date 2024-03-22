@@ -5,6 +5,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:midesk/utils/funtion_common.dart';
 
 import '../../../../../accessories/size/size.dart';
 import '../../../../../accessories/style/HexColor.dart';
@@ -39,6 +40,28 @@ class _buildLinkState extends State<buildLink> {
     _debounce = Timer(const Duration(milliseconds: 1000), () {
       (query.isEmpty) ? _cubit.fetchRequester() : _cubit.searchContactsCubit(data: query);
       // do something with query
+    });
+  }
+
+  final _debouncer = Debouncers(milliseconds: 1000);
+  void onTextChangeNameLink(String text) {
+    _debouncer.run(() {
+      if (text.isEmpty) {
+        _cubit.searchMergeTicket(reset: true, isLink: true);
+      } else {
+        _cubit.openSearchRequester(true);
+        _cubit.searchContactsCubit(data: searchNameController.text);
+      }
+    });
+  }
+
+  void onTextChangeIdLink(String data) {
+    _debouncer.run(() {
+      if (data.isEmpty) {
+        _cubit.searchMergeTicket(reset: true, isLink: true);
+      } else {
+        _cubit.searchMergeTicket(id: searchIdController.text, isLink: true);
+      }
     });
   }
 
@@ -193,13 +216,23 @@ class _buildLinkState extends State<buildLink> {
                             padding: const EdgeInsets.all(5.0),
                             child: Stack(children: [
                               Column(children: [
+                                SizedBox(
+                                  height: 10,
+                                ),
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                                   children: [
                                     Expanded(
                                         child: Align(
                                             alignment: Alignment.centerLeft,
-                                            child: TextButton(onPressed: () {}, child: Icon(Icons.arrow_back)))),
+                                            child: TextButton(
+                                                onPressed: () {
+                                                  Navigator.pop(context);
+                                                },
+                                                child: const Icon(
+                                                  Icons.keyboard_backspace_rounded,
+                                                  color: Colors.black,
+                                                )))),
                                     Expanded(
                                       flex: 2,
                                       child: Text("${translation(context).linkTicket} ${state.ticket.ticketId}",
@@ -259,7 +292,7 @@ class _buildLinkState extends State<buildLink> {
                                   ],
                                 ),
                                 Padding(
-                                    padding: const EdgeInsets.only(top: 10.0, left: 12.0),
+                                    padding: const EdgeInsets.only(top: 10.0, left: 18.0),
                                     child: Row(children: [
                                       //dropdown kind search
                                       Container(
@@ -408,7 +441,8 @@ class _buildLinkState extends State<buildLink> {
                                     right: 0,
                                     child: Container(
                                         decoration: BoxDecoration(
-                                            color: Colors.grey.shade300, borderRadius: BorderRadius.all(Radius.circular(12.0))),
+                                            color: Colors.blueGrey.shade100,
+                                            borderRadius: BorderRadius.all(Radius.circular(12.0))),
                                         height: 250,
                                         width: size.width * 0.5,
                                         child: Column(
@@ -447,7 +481,7 @@ class _buildLinkState extends State<buildLink> {
                                                                     children: [
                                                                       Container(
                                                                           decoration: BoxDecoration(
-                                                                              color: Colors.grey[350],
+                                                                              color: kWhiteColor,
                                                                               borderRadius: BorderRadius.circular(15.0)),
                                                                           margin: const EdgeInsets.only(right: 8),
                                                                           height: 30,
@@ -471,21 +505,11 @@ class _buildLinkState extends State<buildLink> {
                                                                     ])),
                                                             onTap: () {
                                                               setState(() => selectedData = i);
-                                                              searchIdController.text = selectedData?.fullname ?? "";
-
-                                                              searchIdController.selection =
-                                                                  TextSelection.collapsed(offset: searchIdController.text.length);
+                                                              searchNameController.text = selectedData?.fullname ?? "";
+                                                              searchNameController.selection = TextSelection.collapsed(
+                                                                  offset: searchNameController.text.length);
                                                               _cubit.openSearchRequester(!state.isOpenSearch);
                                                               _cubit.searchMergeTicket(requester: i.id.toString(), isLink: true);
-                                                              // Navigator.of(context).pop();
-
-                                                              // setState(() => selectedData = i);
-                                                              // searchIdController.text = selectedData?.fullname ?? "";
-                                                              // searchIdController.selection =
-                                                              //     TextSelection.collapsed(offset: searchIdController.text.length);
-                                                              // _cubit.searchMergeTicket(requester: i.id.toString());
-                                                              // _cubit.openSearchRequester(!state.isOpenSearch);
-                                                              // Navigator.of(context).pop();
                                                             })),
                                                 if (state.contacts.data.isEmpty)
                                                   Padding(
@@ -501,16 +525,12 @@ class _buildLinkState extends State<buildLink> {
 
   Container buildSearchID(BuildContext context, TicketDetailState state) {
     return Container(
-        height: 30,
+        height: 27.0,
         padding: const EdgeInsets.only(left: 8.0),
         width: MediaQuery.of(context).size.width * 0.43,
         child: TextFormField(
-            cursorHeight: 18,
-            onChanged: (data) {
-              if (data.isEmpty) {
-                _cubit.getTicketContact(state.ticket.requester);
-              }
-            },
+            cursorHeight: 15.0,
+            onChanged: onTextChangeIdLink,
             controller: searchIdController,
             onFieldSubmitted: (value) {
               _cubit.searchMergeTicket(id: searchIdController.text, isLink: true);
@@ -525,28 +545,19 @@ class _buildLinkState extends State<buildLink> {
                 hintText: "${translation(context).search} ID Ticket",
                 hintStyle: const TextStyle(color: kCFCFCF, fontSize: 13.0),
                 suffixIcon: Row(mainAxisSize: MainAxisSize.min, children: [
-                  searchIdController.text.isNotEmpty
-                      ? IconButton(
-                          padding: EdgeInsets.zero,
-                          icon: const Icon(Icons.search),
-                          onPressed: () {
-                            _cubit.searchMergeTicket(id: searchIdController.text, isLink: true);
-                          },
-                        )
-                      : IconButton(
-                          padding: EdgeInsets.zero,
-                          icon: const Icon(Icons.clear),
-                          onPressed: () {
-                            searchIdController.clear();
-                            // _cubit.searchMergeTicket(reset: true);
-                            _cubit.getTicketContact(state.ticket.requester);
-                          })
+                  IconButton(
+                      padding: EdgeInsets.zero,
+                      icon: const Icon(Icons.clear),
+                      onPressed: () {
+                        searchIdController.clear();
+                        _cubit.searchMergeTicket(id: searchIdController.text, isLink: true, reset: true);
+                      })
                 ]))));
   }
 
   Container buildSearchRequester(BuildContext context, TicketDetailState state) {
     return Container(
-      height: 30,
+      height: 27,
       padding: const EdgeInsets.only(left: 8.0),
       width: MediaQuery.of(context).size.width * 0.43,
       child: TextFormField(
@@ -554,16 +565,12 @@ class _buildLinkState extends State<buildLink> {
           onTap: () {
             _cubit.openSearchRequester(!state.isOpenSearch);
           },
-          onChanged: (value) {
-            if (value.isEmpty) {
-              _cubit.openSearchRequester(false);
-            }
-          },
+          onChanged: onTextChangeNameLink,
           onFieldSubmitted: (value) {
             _cubit.openSearchRequester(true);
             _cubit.searchContactsCubit(data: searchNameController.text);
           },
-          cursorHeight: 18,
+          cursorHeight: 15.0,
           decoration: InputDecoration(
             contentPadding: EdgeInsets.only(left: 8.0),
             focusedBorder: OutlineInputBorder(
@@ -572,12 +579,14 @@ class _buildLinkState extends State<buildLink> {
                 borderRadius: BorderRadius.circular(8.0), borderSide: BorderSide(color: Colors.black, width: 1.0)),
             suffixIcon: IconButton(
                 padding: EdgeInsets.zero,
-                icon: Icon(Icons.search),
+                icon: Icon(Icons.clear),
                 onPressed: () {
-                  _cubit.searchContactsCubit(data: searchNameController.text);
-                  if (state.isOpenSearch == false) {
-                    _cubit.openSearchRequester(!state.isOpenSearch);
-                  }
+                  searchNameController.clear();
+                  _cubit.searchMergeTicket(reset: true, isLink: true);
+                  // _cubit.searchContactsCubit(data: searchNameController.text);
+                  // if (state.isOpenSearch == false) {
+                  //   _cubit.openSearchRequester(!state.isOpenSearch);
+                  // }
                 }),
             hintText: translation(context).searchByName,
             hintStyle: const TextStyle(color: kCFCFCF, fontSize: 13.0),

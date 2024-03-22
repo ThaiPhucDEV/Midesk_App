@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +12,22 @@ import 'package:midesk/utils/translateError.dart';
 
 import '../components/text_customize.dart';
 import '../lang/l10n/language_constant.dart';
+
+class Debouncers {
+  final int milliseconds;
+  Timer? _timer;
+
+  Debouncers({required this.milliseconds});
+
+  void run(VoidCallback action) {
+    _timer?.cancel();
+    _timer = Timer(Duration(milliseconds: milliseconds), action);
+  }
+
+  void dispose() {
+    _timer?.cancel();
+  }
+}
 
 class FunctionCommon {
   //text
