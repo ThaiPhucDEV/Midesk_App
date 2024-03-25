@@ -136,7 +136,7 @@ class _buildMergeState extends State<buildMerge> {
                                   Container(
                                       margin: const EdgeInsets.symmetric(vertical: 5.0),
                                       decoration: BoxDecoration(
-                                          border: Border.all(color: Colors.black, width: 1.0),
+                                          border: Border.all(color: Colors.grey, width: 1.0),
                                           borderRadius: BorderRadius.circular(8.0)),
                                       child: DropdownButtonHideUnderline(
                                           child: DropdownButton2(
@@ -336,7 +336,7 @@ class _buildMergeState extends State<buildMerge> {
                             right: 0,
                             child: Container(
                                 decoration: BoxDecoration(
-                                    color: Colors.blueGrey.shade100, borderRadius: BorderRadius.all(Radius.circular(12.0))),
+                                    color: Colors.grey.shade300, borderRadius: BorderRadius.all(Radius.circular(12.0))),
                                 height: 250,
                                 width: size.width * 0.5,
                                 child:
@@ -424,9 +424,9 @@ class _buildMergeState extends State<buildMerge> {
         },
         decoration: InputDecoration(
             focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.black, width: 1.0)),
+                borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.grey, width: 1.0)),
             enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.black, width: 1.0)),
+                borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.grey, width: 1.0)),
             isDense: true,
             contentPadding: const EdgeInsets.only(left: 8.0),
             hintText: "${translation(context).search} ID Ticket",
@@ -475,9 +475,9 @@ class _buildMergeState extends State<buildMerge> {
           decoration: InputDecoration(
             contentPadding: EdgeInsets.only(left: 8.0),
             focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8.0), borderSide: BorderSide(color: Colors.black, width: 1.0)),
+                borderRadius: BorderRadius.circular(8.0), borderSide: BorderSide(color: Colors.grey, width: 1.0)),
             enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8.0), borderSide: BorderSide(color: Colors.black, width: 1.0)),
+                borderRadius: BorderRadius.circular(8.0), borderSide: BorderSide(color: Colors.grey, width: 1.0)),
             suffixIcon: IconButton(
                 padding: EdgeInsets.zero,
                 icon: searchNameController.text.isEmpty ? Icon(Icons.search) : Icon(Icons.clear, color: kredAccent),

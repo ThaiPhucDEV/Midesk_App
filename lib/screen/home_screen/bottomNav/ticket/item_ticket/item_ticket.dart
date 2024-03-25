@@ -201,7 +201,7 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
     return BlocBuilder<TicketsCubit, TicketsState>(builder: (context, state) {
       return Container(
           decoration: const BoxDecoration(color: kWhiteColor),
-          padding: const EdgeInsets.only(right: 18.0, left: 18.0, top: 12 / 2.0, bottom: 6.0),
+          padding: const EdgeInsets.only(bottom: 6.0),
           child: Column(
               // mainAxisAlignment: MainAxisAlignment.start,
               children: [

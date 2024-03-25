@@ -1093,6 +1093,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                             itemBuilder: (context, index) {
                                                               var item = state.listMerges[index];
                                                               return ItemMerge(
+                                                                mergeHome: true,
                                                                 data: item,
                                                                 onTap: () {
                                                                   _cubit.changeItemMerge(data: item);

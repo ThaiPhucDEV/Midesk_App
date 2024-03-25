@@ -86,10 +86,10 @@ class _buildLinkState extends State<buildLink> {
                       height: 400,
                       child: Column(children: [
                         Container(
-                            margin: EdgeInsets.only(top: 10.0),
+                            margin: const EdgeInsets.only(top: 10.0),
                             height: 20,
                             child: Text(
-                                style: TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold),
+                                style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold),
                                 "${translation(context).search.toUpperCase()}\t${translation(context).requester.toUpperCase()}")),
                         Container(
                           height: 70.0,
@@ -99,7 +99,7 @@ class _buildLinkState extends State<buildLink> {
                             decoration: InputDecoration(
                                 hintText:
                                     '${translation(context).searchByName}\t,${translation(context).phone.toLowerCase()},email,...',
-                                hintStyle: TextStyle(fontSize: 12.0),
+                                hintStyle: const TextStyle(fontSize: 12.0),
                                 isDense: true,
                                 // enabledBorder: OutlineInputBorder(borderSide: BorderSide(width: 1.0, color: Colors.blue)),
                                 border: const OutlineInputBorder(
@@ -174,7 +174,7 @@ class _buildLinkState extends State<buildLink> {
                                           Navigator.of(context).pop();
                                         })),
                             if (!state.contacts.data.isNotEmpty)
-                              Padding(padding: EdgeInsets.only(top: 40), child: EmptyData(height: 60.0, width: 60.0))
+                              Padding(padding: const EdgeInsets.only(top: 40), child: EmptyData(height: 60.0, width: 60.0))
                           ]),
                         )),
                         Row(
@@ -216,7 +216,7 @@ class _buildLinkState extends State<buildLink> {
                             padding: const EdgeInsets.all(5.0),
                             child: Stack(children: [
                               Column(children: [
-                                SizedBox(
+                                const SizedBox(
                                   height: 10,
                                 ),
                                 Row(
@@ -286,7 +286,7 @@ class _buildLinkState extends State<buildLink> {
                                                             decoration: TextDecoration.underline,
                                                             color: kBlueColor))
                                                     .animate(effects: [FadeEffect(duration: 1.0.seconds)])
-                                                : Text('')),
+                                                : const Text('')),
                                       ),
                                     ),
                                   ],
@@ -298,7 +298,7 @@ class _buildLinkState extends State<buildLink> {
                                       Container(
                                           margin: const EdgeInsets.symmetric(vertical: 5.0),
                                           decoration: BoxDecoration(
-                                              border: Border.all(color: Colors.black, width: 1.0),
+                                              border: Border.all(color: Colors.grey, width: 1.0),
                                               borderRadius: BorderRadius.circular(8.0)),
                                           child: DropdownButtonHideUnderline(
                                               child: DropdownButton2(
@@ -441,8 +441,8 @@ class _buildLinkState extends State<buildLink> {
                                     right: 0,
                                     child: Container(
                                         decoration: BoxDecoration(
-                                            color: Colors.blueGrey.shade100,
-                                            borderRadius: BorderRadius.all(Radius.circular(12.0))),
+                                            color: Colors.grey.shade300,
+                                            borderRadius: const BorderRadius.all(Radius.circular(12.0))),
                                         height: 250,
                                         width: size.width * 0.5,
                                         child: Column(
@@ -452,11 +452,11 @@ class _buildLinkState extends State<buildLink> {
                                               Row(
                                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                 children: [
-                                                  SizedBox(width: 40.0),
+                                                  const SizedBox(width: 40.0),
                                                   Text(translation(context).listResult,
                                                       style: const TextStyle(fontWeight: FontWeight.bold)),
                                                   IconButton(
-                                                    icon: Icon(Icons.close),
+                                                    icon: const Icon(Icons.close),
                                                     onPressed: () {
                                                       _cubit.openSearchRequester(false);
                                                     },
@@ -465,7 +465,8 @@ class _buildLinkState extends State<buildLink> {
                                                 ],
                                               ),
                                               Expanded(
-                                                  child: ListView(padding: EdgeInsets.symmetric(horizontal: 10.0), children: [
+                                                  child:
+                                                      ListView(padding: const EdgeInsets.symmetric(horizontal: 10.0), children: [
                                                 if (state.contacts.data.isNotEmpty)
                                                   for (var i in state.contacts.data)
                                                     Padding(
@@ -516,7 +517,7 @@ class _buildLinkState extends State<buildLink> {
                                                       padding: const EdgeInsets.only(top: 28.0),
                                                       child: EmptyData(height: 60, width: 60))
                                               ])),
-                                              SizedBox(height: 10.0)
+                                              const SizedBox(height: 10.0)
                                             ])))
                             ]));
                       }))));
@@ -536,11 +537,11 @@ class _buildLinkState extends State<buildLink> {
               _cubit.searchMergeTicket(id: searchIdController.text, isLink: true);
             },
             decoration: InputDecoration(
-                contentPadding: EdgeInsets.only(left: 8.0),
+                contentPadding: const EdgeInsets.only(left: 8.0),
                 focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8.0), borderSide: BorderSide(color: Colors.black, width: 1.0)),
+                    borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.grey, width: 1.0)),
                 enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8.0), borderSide: BorderSide(color: Colors.black, width: 1.0)),
+                    borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.grey, width: 1.0)),
                 isDense: true,
                 hintText: "${translation(context).search} ID Ticket",
                 hintStyle: const TextStyle(color: kCFCFCF, fontSize: 13.0),
@@ -572,14 +573,14 @@ class _buildLinkState extends State<buildLink> {
           },
           cursorHeight: 15.0,
           decoration: InputDecoration(
-            contentPadding: EdgeInsets.only(left: 8.0),
+            contentPadding: const EdgeInsets.only(left: 8.0),
             focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8.0), borderSide: BorderSide(color: Colors.black, width: 1.0)),
+                borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.grey, width: 1.0)),
             enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8.0), borderSide: BorderSide(color: Colors.black, width: 1.0)),
+                borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.grey, width: 1.0)),
             suffixIcon: IconButton(
                 padding: EdgeInsets.zero,
-                icon: searchNameController.text.isEmpty ? Icon(Icons.search) : Icon(Icons.clear),
+                icon: searchNameController.text.isEmpty ? const Icon(Icons.search) : const Icon(Icons.clear),
                 onPressed: () {
                   searchNameController.clear();
                   _cubit.searchMergeTicket(reset: true, isLink: true);

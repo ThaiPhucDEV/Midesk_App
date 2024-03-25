@@ -100,9 +100,11 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
         content: SizedBox(
           width: 200,
           height: 200,
-          child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [const CircularProgressIndicator(), const SizedBox(height: 10.0), Text(text, style: const TextStyle(color: Colors.white))]),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            const CircularProgressIndicator(),
+            const SizedBox(height: 10.0),
+            Text(text, style: const TextStyle(color: Colors.white))
+          ]),
         ),
       )
     ]);
@@ -353,7 +355,8 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                                 margin: const EdgeInsets.symmetric(vertical: 5.0),
                                 padding: const EdgeInsets.all(10.0),
                                 decoration: BoxDecoration(
-                                    border: Border.all(width: 0.5, color: Colors.grey), borderRadius: const BorderRadius.all(Radius.circular(8.0))),
+                                    border: Border.all(width: 0.5, color: Colors.grey),
+                                    borderRadius: const BorderRadius.all(Radius.circular(8.0))),
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
