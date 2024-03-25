@@ -317,6 +317,7 @@
     "badRequest":"The request has temporarily failed. Please try again later!",
     "searchRequester":"Search requester",
     "searchByName":"Search by name",
-    "listResult":"List of results"
+    "listResult":"List of results",
+    "noInternetCreate":"You have been disconnected, data will be saved locally and will sync when internet connection is restored"
 
 }
