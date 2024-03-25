@@ -69,7 +69,7 @@ class _buildMergeState extends State<buildMerge> {
               child: Container(
                   decoration: const BoxDecoration(
                     borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                    color: kBackGroundParentChild,
+                    color: kWhiteColor,
                   ),
                   width: MediaQuery.of(context).size.width - 40,
                   height: MediaQuery.of(context).size.height * 0.7,
@@ -78,7 +78,7 @@ class _buildMergeState extends State<buildMerge> {
                       child: Stack(
                     children: [
                       Container(
-                          color: kBackGroundParentChild,
+                          color: kWhiteColor,
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                               Expanded(
@@ -413,7 +413,6 @@ class _buildMergeState extends State<buildMerge> {
   Container buildSearchID(BuildContext context, TicketDetailState state) {
     return Container(
       height: 27.0,
-      padding: const EdgeInsets.only(left: 8.0),
       width: MediaQuery.of(context).size.width * 0.43,
       child: TextFormField(
         cursorHeight: 15.0,

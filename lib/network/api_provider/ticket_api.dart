@@ -11,9 +11,11 @@ import 'package:midesk/model/user/user_locator.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/network/constants_base.dart';
 import 'package:midesk/network/rest_api.dart';
+import 'package:midesk/service/isar_service/isar_service.dart';
 
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../model/home/ticket/ticket/ticket_model.dart';
+import '../../model/home/ticket/ticket/tickets.dart';
 import '../../screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import '../../screen/home_screen/home_screen.dart';
 import '../../service/service_location.dart';

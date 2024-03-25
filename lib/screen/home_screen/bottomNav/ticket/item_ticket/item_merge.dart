@@ -41,24 +41,36 @@ class _ItemMergeState extends State<ItemMerge> with AutomaticKeepAliveClientMixi
         onTap: () {
           widget.onTap();
         },
-        child: ItemTicket(
-            indexx: 1,
-            ticket: item.title,
-            contentSystem: item.getTicketsDetail.isEmpty ? "" : item.getTicketsDetail.first.contentSystem,
-            channel: item.channel,
-            status: item.status,
-            fullnameContact: item.requesterInfo.fullname,
-            type: item.type,
-            priority: item.priority,
-            isDeleted: item.isDeleted,
-            title: item.title,
-            id: item.id,
-            stringCategory: "Nha khoa/Bac si",
-            hasView: true,
-            fullnameAssign: item.getTicketAssigncontact.fullname,
-            ticketId: item.ticketId,
-            content: item.getTicketsDetail.isEmpty ? "" : item.getTicketsDetail.first.content,
-            datecreate: item.datecreate)
+        child: Stack(
+          children: [
+            ItemTicket(
+                indexx: 1,
+                ticket: item.title,
+                contentSystem: item.getTicketsDetail.isEmpty ? "" : item.getTicketsDetail.first.contentSystem,
+                channel: item.channel,
+                status: item.status,
+                fullnameContact: item.requesterInfo.fullname,
+                type: item.type,
+                priority: item.priority,
+                isDeleted: item.isDeleted,
+                title: item.title,
+                id: item.id,
+                stringCategory: "Nha khoa/Bac si",
+                hasView: true,
+                fullnameAssign: item.getTicketAssigncontact.fullname,
+                ticketId: item.ticketId,
+                content: item.getTicketsDetail.isEmpty ? "" : item.getTicketsDetail.first.content,
+                datecreate: item.datecreate),
+            Positioned(
+                right: 10,
+                top: -2,
+                child: widget.selected == false
+                    ? widget.mergeHome
+                        ? Icon(Icons.check_circle, color: Colors.grey)
+                        : Icon(Icons.add_circle, color: Colors.grey)
+                    : const Icon(Icons.check_circle, color: Colors.green))
+          ],
+        )
         // Container(
         //   margin: const EdgeInsets.symmetric(vertical: 5.0),
         //   padding: const EdgeInsets.all(8.0),
