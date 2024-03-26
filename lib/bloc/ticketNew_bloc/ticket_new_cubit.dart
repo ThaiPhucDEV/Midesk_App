@@ -266,8 +266,11 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     await ticketRepo
         .createTicketRepo(
             title: title,
+            nameTag: state.tag,
             contact: contact,
+            nameLabel: state.label,
             idAssign: idAssign,
+            titleCategory: state.onTapCategory.toString(),
             nameAssign: state.department,
             nameRequester: state.request,
             content: content,

@@ -805,6 +805,9 @@ class TicketAPI {
       required String idCategory,
       String nameAssign = '',
       String nameRequester = '',
+      String titleCategory = '',
+      String nameTag = '',
+      String nameLabel = '',
       // List<XFile>? images,
       List<XFile>? files,
       required String idTag,
@@ -840,7 +843,7 @@ class TicketAPI {
       for (var item in files) {
         file.add(item.path.toString());
       }
-      saveDataLocal(title, idAssign, idPriority, content, nameAssign, file, nameRequester);
+      saveDataLocal(title, titleCategory, nameTag, nameLabel, idAssign, idPriority, content, nameAssign, file, nameRequester);
 
       Map<String, dynamic> jsonData = {
         "title": title,
@@ -878,6 +881,9 @@ class TicketAPI {
       required int idAssign,
       String nameAssign = '',
       String nameRequester = '',
+      String titleCategory = '',
+      String nameTag = '',
+      String nameLabel = '',
       required String content,
       NewScreen newScreen = NewScreen.newticket,
       required int idPriority,
@@ -928,7 +934,7 @@ class TicketAPI {
           file.add(item.path.toString());
         }
       }
-      saveDataLocal(title, idAssign, idPriority, content, nameAssign, file, nameRequester);
+      saveDataLocal(title, titleCategory, nameTag, nameLabel, idAssign, idPriority, content, nameAssign, file, nameRequester);
       Map<String, dynamic> jsonData = {
         "title": title,
         "assign": "$idAssign",
@@ -962,8 +968,8 @@ class TicketAPI {
     }
   }
 
-  void saveDataLocal(
-      String title, int idAssign, int idPriority, String content, String nameAssign, List<String> file, String nameRequester) {
+  void saveDataLocal(String title, String titleCategory, String nameTag, String nameLabel, int idAssign, int idPriority,
+      String content, String nameAssign, List<String> file, String nameRequester) {
     int idTicket = PreferenceUtils.getInt('idTicketOff') ?? 0;
     idTicket = idTicket + 1;
 
@@ -1009,11 +1015,15 @@ class TicketAPI {
     final ticketDetail = Ticketdetail(
         status: 'New',
         id: idTicket,
+        // label: nameLabel,
+        tags: [Tags(name: nameTag)],
+        getTicketCategory: GetTicketCategory(childrenLevel1: ChildrenLevel(name: titleCategory)),
         requesterInfo: RequesterInfo(fullname: nameRequester),
         channel: 'api',
         ticketId: "#**$idTicket",
         title: title,
         priority: idPriority,
+        getTicketLabel: Tags(name: nameLabel),
         assignAgent: idAssign,
         getTicketAssign: GetTicketAssign(id: idAssign, fullname: nameAssign),
         getTicketsDetail: [GetTicketsDetail(id: 1, content: content, audio: 'null', attaments: attaments)]);
