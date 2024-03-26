@@ -14,6 +14,7 @@ import 'package:midesk/model/home/ticket/ticket/tickets.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
 
+import '../../../../model/home/ticket/new_ticket/department.dart';
 import '../../../../model/home/ticket/ticket/tags.dart';
 import '../../../../model/user/User.dart';
 import '../../../../model/user/user_locator.dart';
@@ -877,7 +878,7 @@ class TicketsCubit extends Cubit<TicketsState> {
       await repository.fetchDepartmentsRepo().then((value) {
         departments = value;
         print('DEPARTMENTSSSSS: ${state.departments}');
-        emit(state.copyWith(status: StateStatus.success, departments: value));
+        emit(state.copyWith(status: StateStatus.success, departments: newData));
       }).onError((String error, stackTrace) {
         emit(state.copyWith(status: StateStatus.failure, message: error));
       }).onError((UnauthorisedException error, stackTrace) {
@@ -1186,7 +1187,6 @@ class TicketsCubit extends Cubit<TicketsState> {
   List<Tickets> parseJsonToList(String jsonString) {
     String json = '[$jsonString]';
     final parsed = jsonDecode(json);
-
     return List<Tickets>.from(parsed.map((userJson) => Tickets.fromRawJson(jsonDecode(userJson))));
   }
 

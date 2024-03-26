@@ -497,7 +497,15 @@ class _ItemCommentState extends State<ItemComment> {
                             child: Container(
                               padding: EdgeInsets.only(right: 5),
                               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                FunctionCommon().iconFile(i.fileExtension, i.link ?? ""),
+                                i.link == ''
+                                    ? Container(
+                                        height: 80.0,
+                                        width: 80.0,
+                                        decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(12.0),
+                                            image: DecorationImage(fit: BoxFit.cover, image: FileImage(File(i.fileOriginal)))),
+                                      )
+                                    : FunctionCommon().iconFile(i.fileExtension, i.link ?? ""),
                                 Container(
                                     width: 80,
                                     padding: const EdgeInsets.symmetric(horizontal: 4.0),

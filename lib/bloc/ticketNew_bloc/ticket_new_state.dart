@@ -44,8 +44,8 @@ class TicketNewState {
   final String email;
   final String colorTag;
   final List<NestedMenuItem> labels;
-  final List<dynamic> departments;
-  final List<dynamic> agents;
+  final List<Departments> departments;
+  final List<AssignAgents> agents;
   final List<Tags> tags;
   final String department;
   String title;
@@ -149,9 +149,9 @@ class TicketNewState {
       String? phone,
       String? email,
       List<dynamic>? searchedCategories,
-      List<dynamic>? departments,
+      List<Departments>? departments,
       List<dynamic>? departments2,
-      List<dynamic>? agents,
+      List<AssignAgents>? agents,
       List<Tags>? tags,
       List<NestedCategoryItem>? categorys}) {
     return TicketNewState(

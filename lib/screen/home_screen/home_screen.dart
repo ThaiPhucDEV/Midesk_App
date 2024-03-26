@@ -35,6 +35,7 @@ import '../../model/home/contacts/contacts.dart';
 import '../../model/user/user_locator.dart';
 import '../../network/api_provider/ticket_api.dart';
 import '../../network/app_exception.dart';
+import '../../service/isar_service/isar_service.dart';
 import '../../service/network_service/network_service.dart';
 import '../../service/service_location.dart';
 import '../../utils/preference_utils.dart';
@@ -184,6 +185,7 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
         priority: cubitTickets.priority,
         requesterId: cubitTickets.requesterId);
     PreferenceUtils.remove('ticketOff');
+    IsarService().deleteAllDetailTicket();
   }
 
   void initNetWork() async {

@@ -178,6 +178,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                           priority: _valuepriority,
                           requesterId: idRequesterSelected);
                     } else {
+                      // PreferenceUtils.remove('ticketsOff') ?? "";
+                      // PreferenceUtils.remove('ticketOff') ?? "";
                       _cubit.reloadDataLocal();
                     }
                   });

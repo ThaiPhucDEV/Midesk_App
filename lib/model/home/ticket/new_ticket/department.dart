@@ -1,0 +1,39 @@
+import 'package:isar/isar.dart';
+part 'department.g.dart';
+
+@collection
+class Departments {
+  Id teamId;
+  String teamName;
+  int countAgent;
+  Departments({this.teamId = 0, this.teamName = '', this.countAgent = 0});
+
+  factory Departments.fromJson(Map<String, dynamic> json) {
+    return Departments(countAgent: json['countAgent'] ?? 0, teamId: json['team_id'] ?? -1, teamName: json['team_name'] ?? "");
+  }
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> json = Map<String, dynamic>();
+    json['countAgent'] = this.countAgent;
+    json['team_id'] = this.teamId;
+    json['team_name'] = this.teamName;
+    return json;
+  }
+}
+
+@collection
+class AssignAgents {
+  Id idAgent;
+  String phone;
+  String name;
+  String email;
+  int createBy;
+  AssignAgents({this.idAgent = -1, this.createBy = -1, this.phone = '', this.name = '', this.email = ''});
+  factory AssignAgents.fromJson(Map<String, dynamic> json) {
+    return AssignAgents(
+        phone: json['phone'] ?? "",
+        createBy: json['createby'] ?? -1,
+        name: json['fullname'] ?? "",
+        idAgent: json['agent_id'] ?? 1,
+        email: json['email'] ?? "");
+  }
+}

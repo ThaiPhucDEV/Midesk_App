@@ -18,6 +18,7 @@ import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/action/actionStatus.dart';
 import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
 import 'package:midesk/main.dart';
+import 'package:midesk/model/home/ticket/new_ticket/department.dart';
 import 'package:midesk/model/home/ticket/ticket/newcontact.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/Ticket_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_details_ticket.dart';
@@ -35,6 +36,7 @@ import '../../../../../bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import '../../../../../components/text_customize.dart';
 import '../../../../../lang/l10n/language_constant.dart';
 import '../../../../../libs/widgets/nested_category_dialog.dart';
+import '../../../../../libs/widgets/widget_emptydata.dart';
 import '../../../../../model/home/contacts/contact.dart';
 import '../../../../../model/home/ticket/ticket/category.dart';
 import '../../../../../model/user/user_locator.dart';
@@ -826,23 +828,21 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                 return Card(
                                                     child: ListTile(
                                                   onTap: () async {
-                                                    var data = await cubit.fetchAgentByDepartmentsCubit(
-                                                        id: state.departments[index]['team_id']);
-                                                    if (mounted) {
-                                                      Navigator.pop(context);
-                                                    }
-                                                    // ignore: use_build_context_synchronously
-                                                    if (state.departments[index]['countAgent'] != 0) {
-                                                      if (mounted) {
-                                                        dialogAgent(
-                                                            id: state.departments[index]['team_id'],
-                                                            context: context,
-                                                            // state: state,
-                                                            data: data);
+                                                    await cubit
+                                                        .fetchAgentByDepartmentsCubit(id: state.departments[index].teamId)
+                                                        .then((data) {
+                                                      if (state.departments[index].countAgent != 0) {
+                                                        if (mounted) {
+                                                          Navigator.pop(context);
+                                                          dialogAgent(
+                                                              id: state.departments[index].teamId, context: context, data: data);
+                                                        }
+                                                      } else {
+                                                        Navigator.pop(context);
                                                       }
-                                                    }
+                                                    });
                                                   },
-                                                  title: Text(state.departments[index]['team_name'].toString(),
+                                                  title: Text(state.departments[index].teamName,
                                                       style: const TextStyle(
                                                         color: kAppBar,
                                                         fontSize: 16.0,
@@ -851,13 +851,13 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                       overflow: TextOverflow.ellipsis),
                                                   leading: CircleAvatar(
                                                       backgroundColor: Colors.amber,
-                                                      child: Text(state.departments[index]['team_name'].toString()[0])),
-                                                  subtitle: state.departments[index]['countAgent'] == null ||
-                                                          state.departments[index]['countAgent'] == 0
+                                                      child: Text(state.departments[index].teamName.toString()[0])),
+                                                  subtitle: state.departments[index].countAgent == null ||
+                                                          state.departments[index].countAgent == 0
                                                       ? const Text("0\tMembers", maxLines: 2, overflow: TextOverflow.ellipsis)
-                                                      : Text("${state.departments[index]['countAgent']}\tMembers",
+                                                      : Text("${state.departments[index].countAgent}\tMembers",
                                                           maxLines: 2, overflow: TextOverflow.ellipsis),
-                                                  trailing: state.departments[index]['countAgent'] == 0
+                                                  trailing: state.departments[index].countAgent == 0
                                                       ? null
                                                       : const Icon(Icons.arrow_right_sharp),
                                                 ));
@@ -1085,8 +1085,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
       {required BuildContext context,
       required int id,
       // required TicketNewState state
-      required List<dynamic> data}) {
-    cubit.fetchAgentByDepartmentsCubit(id: id);
+      required List<AssignAgents> data}) {
+    // cubit.fetchAgentByDepartmentsCubit(id: id);
     ContactHide contactHide =
         authPermission.hideInformation('config_hide'); //['config_hide']['contact']['phone']['start'] as int;
 
@@ -1150,11 +1150,11 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                         return Card(
                                           child: ListTile(
                                               onTap: () {
-                                                cubit.changeAssign(data: data[index]['fullname'], id: data[index]['id']);
+                                                cubit.changeAssign(data: data[index].name, id: data[index].idAgent);
                                                 Navigator.pop(context);
                                               },
                                               title: Text(
-                                                data[index]['fullname'] ?? "null name",
+                                                data[index].name ?? "null name",
                                                 style: TextStyle(
                                                   color: '#69BC86'.HexToColor(),
                                                   fontSize: 16.0,
@@ -1162,13 +1162,12 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                 maxLines: 2,
                                                 overflow: TextOverflow.ellipsis,
                                               ),
-                                              leading: CircleAvatar(
-                                                  backgroundColor: Colors.red,
-                                                  child: Text(data[index]['fullname'].toString()[0])),
+                                              leading:
+                                                  CircleAvatar(backgroundColor: Colors.red, child: Text(data[index].name[0])),
                                               subtitle:
                                                   // contactHide.email == const DataReplace.empty()
                                                   //     ?
-                                                  Text(data[index]['email'] ?? "null email",
+                                                  Text(data[index].email ?? "null email",
                                                       maxLines: 2, overflow: TextOverflow.ellipsis)
                                               // : Text(
                                               //     data[index]['email'].toString().replaceRange(contactHide.phone.start,

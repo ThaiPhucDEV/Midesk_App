@@ -14,6 +14,7 @@ import 'package:midesk/utils/app_string.dart';
 
 import '../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../model/home/contacts/contacts.dart';
+import '../model/home/ticket/new_ticket/department.dart';
 import '../model/home/ticket/ticket/category.dart';
 import '../model/home/ticket/ticket/tags.dart';
 import '../network/rest_api.dart';
@@ -132,6 +133,8 @@ class TicketRepository {
       required int idAssign,
       required String content,
       required int idPriority,
+      String nameAssign = '',
+      String nameRequester = '',
       int? parentId,
       required int private,
       required String idCategory,
@@ -144,6 +147,8 @@ class TicketRepository {
         .createTicketAPI(
             title: title,
             newScreen: newScreen,
+            nameRequester: nameRequester,
+            nameAssign: nameAssign,
             contact: contact,
             parentId: parentId,
             idAssign: idAssign,
@@ -596,6 +601,16 @@ class TicketRepository {
     }
   }
 
+  //-- fetch list department --//
+  Future fetchDepartmentsRepoNewTicket() async {
+    try {
+      var response = await api.fetchDepartmentsApi();
+      return response;
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
+
   Future<List<DataContacts>> fetchAgentByNameRepo(String name) async {
     final response = await api.fetchAgentByNameApi(name);
     List<dynamic> listRaw = response['data']['data'];
@@ -609,6 +624,17 @@ class TicketRepository {
 
   //-- get agent by department --//
   Future fetchAgentByDepartmentRepo({required int id}) async {
+    try {
+      var response = await api.fetchAgentByDepartmentApi(id: id);
+      return response['data'];
+    } on AppException catch (e) {
+      Future.error(e.toString());
+      return [];
+    }
+  }
+
+  //-- get agent by department --//
+  Future fetchAgentByDepartmentNewTicket({required int id}) async {
     try {
       var response = await api.fetchAgentByDepartmentApi(id: id);
       return response['data'];

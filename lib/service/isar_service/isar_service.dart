@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:isar/isar.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/home/contacts/contacts.dart';
+import 'package:midesk/model/home/ticket/new_ticket/department.dart';
 import 'package:midesk/model/home/ticket/ticket/tickets.dart';
 import 'package:midesk/model/user/user_locator.dart';
 import 'package:path_provider/path_provider.dart';
@@ -32,7 +33,16 @@ class IsarService<T> {
   Future<Isar> openDB() async {
     if (Isar.instanceNames.isEmpty) {
       final dir = await getApplicationDocumentsDirectory();
-      await Isar.open([TicketsSchema, ChatMessageSchema, BaseMessengerSchema, DataSchema, TicketdetailSchema, ContactsSchema],
+      await Isar.open([
+        TicketsSchema,
+        ChatMessageSchema,
+        BaseMessengerSchema,
+        DataSchema,
+        TicketdetailSchema,
+        ContactsSchema,
+        DepartmentsSchema,
+        AssignAgentsSchema
+      ],
           // inspector: true,
           directory: dir.path);
     }
@@ -341,6 +351,16 @@ class IsarService<T> {
     });
   }
 
+  Future deleteAllDetailTicket() async {
+    await openDB().then((value) async {
+      value.writeTxn(() async {
+        var result = await value.ticketdetails.where().filter().ticketIdContains('*').deleteAll();
+        print('DATA deleteAllDetailTicket ==>$result');
+      });
+      // IsarService().checkTime();
+    });
+  }
+
   Future saveAllChatMessage({required ChatMessage data}) async {
     await checkDataExists(data);
   }
@@ -361,6 +381,41 @@ class IsarService<T> {
       print('saveAllContacts ==>$data');
     });
   }
+
+  //Depatments
+  Future saveDepartments({required List<Departments> data}) async {
+    await openDB().then((value) async {
+      value.writeTxn(() => value.departments.putAll(data));
+      print('saveDepartments ==>$data');
+    });
+  }
+
+  //get Depatments
+  Future getDepartments() async {
+    return await openDB().then((value) async {
+      return await value.departments.where().findAll();
+    });
+  }
+
+  //save List Agent
+  Future saveAgents({required List<AssignAgents> data}) async {
+    await openDB().then((value) async {
+      value.writeTxn(() => value.assignAgents.putAll(data));
+      print('saveAgents ==>$data');
+    });
+  }
+
+  //get Agents
+  Future getAgentsByDepartment(int id) async {
+    return await openDB().then((value) async {
+      return await value.assignAgents.where().filter().createByEqualTo(id).findAll();
+    });
+  }
+  // Future getAgentsByDepartment({required int idDepartment}) async {
+  //   await openDB().then((value) async {
+  //     return await value.departments.where().findAll();
+  //   });
+  // }
 
   //get Requesters
   Future<Contacts> getAllContacts() async {

@@ -444,6 +444,19 @@ class Attaments {
   final String link;
 
   Attaments({this.fileSize = '', this.fileExtension = '', this.fileName = '', this.fileOriginal = '', this.link = ''});
+  Attaments copyWith({
+    String? fileExtension,
+    String? fileName,
+    String? fileOriginal,
+    String? link,
+  }) {
+    return Attaments(
+      fileExtension: fileExtension ?? this.fileExtension,
+      fileName: fileName ?? this.fileName,
+      fileOriginal: fileOriginal ?? this.fileOriginal,
+      link: link ?? this.link,
+    );
+  }
 
   const Attaments.empty(
       {this.fileSize = '', this.fileExtension = '', this.fileName = '', this.fileOriginal = '', this.link = ''});
