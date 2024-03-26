@@ -365,7 +365,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     }
   }
 
-  resetSearchRequester() async {
+  void resetSearchRequester() async {
     var data = await IsarService().getAllContacts();
     emit(state.copyWith(contacts: data, state: StateStatus.success));
   }

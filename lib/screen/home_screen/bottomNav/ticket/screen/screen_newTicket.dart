@@ -828,14 +828,18 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                   onTap: () async {
                                                     var data = await cubit.fetchAgentByDepartmentsCubit(
                                                         id: state.departments[index]['team_id']);
-                                                    Navigator.pop(context);
+                                                    if (mounted) {
+                                                      Navigator.pop(context);
+                                                    }
                                                     // ignore: use_build_context_synchronously
                                                     if (state.departments[index]['countAgent'] != 0) {
-                                                      dialogAgent(
-                                                          id: state.departments[index]['team_id'],
-                                                          context: context,
-                                                          // state: state,
-                                                          data: data);
+                                                      if (mounted) {
+                                                        dialogAgent(
+                                                            id: state.departments[index]['team_id'],
+                                                            context: context,
+                                                            // state: state,
+                                                            data: data);
+                                                      }
                                                     }
                                                   },
                                                   title: Text(state.departments[index]['team_name'].toString(),
