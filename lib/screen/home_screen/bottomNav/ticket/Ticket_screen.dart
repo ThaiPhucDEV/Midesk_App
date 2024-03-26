@@ -161,6 +161,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
             ? FloatingActionButton(
                 backgroundColor: Colors.green,
                 onPressed: () {
+                  // PreferenceUtils.remove('ticketsOff');
                   ArgNewTicket data = ArgNewTicket();
                   Navigator.pushNamed<String>(context, RoutePaths.screen_createTicket, arguments: data).whenComplete(() {
                     if (MyApp.network == NetworkStatus.connect) {
@@ -176,6 +177,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                               (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
                           priority: _valuepriority,
                           requesterId: idRequesterSelected);
+                    } else {
+                      _cubit.reloadDataLocal();
                     }
                   });
                 },

@@ -1,8 +1,22 @@
+import 'package:isar/isar.dart';
+part 'contacts.g.dart';
+
+@collection
 class Contacts {
+  final Id id;
   final List<DataContacts> data;
 
-  Contacts({required this.data});
-  const Contacts.empty({this.data = const []});
+  @override
+  String toString() {
+    return 'Contacts{id: $id, data: $data}';
+  }
+
+  Contacts copyWith({int? id, List<DataContacts>? data}) {
+    return Contacts(id: id ?? this.id, data: data ?? this.data);
+  }
+
+  Contacts({this.data = const [], this.id = -1});
+  const Contacts.empty({this.data = const [], this.id = -1});
 
   factory Contacts.fromJson(Map<dynamic, dynamic> json) {
     return Contacts(data: json['data'] != null ? (json['data'] as List).map((e) => DataContacts.fromJson(e)).toList() : []);
@@ -32,6 +46,7 @@ class DataContacts2 extends DataContacts {
       super.dateupdate = -1});
 }
 
+@embedded
 class DataContacts {
   final int id;
   final int groupid;
@@ -62,19 +77,19 @@ class DataContacts {
     this.address = ' ',
   });
   DataContacts(
-      {required this.id,
-      required this.groupid,
-      required this.contactId,
-      required this.honor,
-      required this.firstname,
-      required this.lastname,
-      required this.fullname,
-      required this.avatar,
-      required this.phone,
-      required this.email,
-      required this.address,
-      required this.datecreate,
-      required this.dateupdate});
+      {this.id = -1,
+      this.groupid = -1,
+      this.datecreate = -1,
+      this.dateupdate = -1,
+      this.contactId = ' ',
+      this.honor = ' ',
+      this.firstname = ' ',
+      this.lastname = ' ',
+      this.phone = '',
+      this.fullname = 'Requester',
+      this.avatar = ' ',
+      this.email = '',
+      this.address = ' '});
 
   factory DataContacts.fromJson(Map<String, dynamic> json) {
     return DataContacts(
@@ -115,6 +130,6 @@ class DataContacts {
 
   @override
   String toString() {
-    return '$fullname $contactId';
+    return 'DataContacts{id: $id, groupid: $groupid, contactId: $contactId, honor: $honor, firstname: $firstname, lastname: $lastname, fullname: $fullname, avatar: $avatar, phone: $phone, email: $email, address: $address, datecreate: $datecreate, dateupdate: $dateupdate}';
   }
 }

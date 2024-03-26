@@ -235,14 +235,16 @@ class _ItemCommentState extends State<ItemComment> {
     for (var i in numbers) {
       print('data $i \n');
     }
-    content2 = numbers[2];
-    content3 = numbers[3];
-    content4 = widget.title.isNotEmpty || widget.title != null
-        ? widget.title.contains('Queue')
-            ? "${numbers[5]}:${numbers[6]}:${numbers[7]}"
-            : "${numbers[4]}:${numbers[5]}:${numbers[6]}"
-        : "";
-    content6 = widget.title.split('<b>').last.replaceAll('</div>', '').replaceAll('</b>', '');
+    if (numbers.length > 5) {
+      content2 = numbers[2];
+      content3 = numbers[3];
+      content4 = widget.title.isNotEmpty || widget.title != null
+          ? widget.title.contains('Queue')
+              ? "${numbers[5]}:${numbers[6]}:${numbers[7]}"
+              : "${numbers[4]}:${numbers[5]}:${numbers[6]}"
+          : "";
+      content6 = widget.title.split('<b>').last.replaceAll('</div>', '').replaceAll('</b>', '');
+    }
 
     return audio.contains('null')
         ? const SizedBox()

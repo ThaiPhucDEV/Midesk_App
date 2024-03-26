@@ -187,6 +187,8 @@ class TicketRepository {
       required String idRequester,
       required int idAssign,
       required String content,
+      String nameAssign = '',
+      String nameRequester = '',
       required int idPriority,
       required int private,
       required String idCategory,
@@ -197,10 +199,12 @@ class TicketRepository {
     return await api
         .createTicketTakeMeAPI(
             title: title,
+            nameAssign: nameAssign,
             idRequester: idRequester,
             private: private,
             idAssign: idAssign,
             content: content,
+            nameRequester: nameRequester,
             // images: images,
             files: file,
             idPriority: idPriority + 1,

@@ -12,6 +12,7 @@ import 'package:midesk/main.dart';
 import 'package:midesk/model/home/ticket/ticket/category.dart';
 import 'package:midesk/model/user/user_locator.dart';
 import 'package:midesk/service/file_local_txt/read_write_label.dart';
+import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/utils/preference_utils.dart';
 
 import '../../libs/widgets/advanced_search.dart';
@@ -35,21 +36,23 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   final TicketRepository ticketRepo;
   final SocketChat socket;
   List<dynamic> departmentsBackup = [];
-  Contacts requestersBackup = Contacts.empty();
+  // Contacts requestersBackup = Contacts.empty();
   bool loadDepartmentFirst = true;
   bool loadRequesterFirst = true;
   Future fetchRequester() async {
     if (loadRequesterFirst) {
-      loadRequesterFirst = false;
       try {
+        loadRequesterFirst = false;
         var data = await ticketRepo.fetchRequester();
-        requestersBackup = data;
+
+        IsarService().saveAllContacts(data: data);
         emit(state.copyWith(contacts: data, state: StateStatus.success));
       } on AppException catch (e) {
         emit(state.copyWith(contacts: const Contacts.empty(), state: StateStatus.success));
       }
     } else {
-      emit(state.copyWith(contacts: requestersBackup, state: StateStatus.success));
+      Contacts data = await IsarService().getAllContacts();
+      emit(state.copyWith(contacts: data, state: StateStatus.success));
     }
   }
 
@@ -304,6 +307,8 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     await ticketRepo
         .createTicketTakeMeRepo(
             title: title,
+            nameAssign: state.department,
+            nameRequester: state.request,
             private: state.private,
             idRequester: idRequester,
             idAssign: idAssign,
@@ -336,12 +341,33 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   }
 
   Future searchContactsCubit({required String data}) async {
-    emit(state.copyWith(state: StateStatus.loadingDepartment));
-    await ticketRepo.searchContactsRepo(data).then((value) {
-      emit(state.copyWith(contacts: value, state: StateStatus.success));
-    }).onError((error, stackTrace) {
-      emit(state.copyWith(state: StateStatus.loadDepartmentFailed, message: AppString.textSearchFailNameContact));
-    });
+    if (MyApp.network == NetworkStatus.connect) {
+      emit(state.copyWith(state: StateStatus.loadingDepartment));
+      await ticketRepo.searchContactsRepo(data).then((value) {
+        emit(state.copyWith(contacts: value, state: StateStatus.success));
+      }).onError((error, stackTrace) {
+        emit(state.copyWith(state: StateStatus.loadDepartmentFailed, message: AppString.textSearchFailNameContact));
+      });
+    } else {
+      String query = data.toLowerCase();
+      List<DataContacts> newData = [];
+      query = AdvancedSearch.searchUnikey(query);
+      List<DataContacts> currentData = state.contacts.data.toList();
+
+      for (var item in currentData) {
+        var itemCurrent = item.fullname.toLowerCase();
+        itemCurrent = AdvancedSearch.searchUnikey(itemCurrent);
+        if (itemCurrent.contains(query)) {
+          newData.add(item);
+        }
+      }
+      emit(state.copyWith(contacts: state.contacts.copyWith(data: newData), state: StateStatus.success));
+    }
+  }
+
+  resetSearchRequester() async {
+    var data = await IsarService().getAllContacts();
+    emit(state.copyWith(contacts: data, state: StateStatus.success));
   }
 
   int a = 0;
@@ -373,7 +399,8 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   }
 
   changeRequester({String? requester, String? phone, int? idRequest, String? email, int? parentId}) {
-    emit(state.copyWith(request: requester, parentId: parentId, state: StateStatus.success, phone: phone, email: email, idRequester: idRequest));
+    emit(state.copyWith(
+        request: requester, parentId: parentId, state: StateStatus.success, phone: phone, email: email, idRequester: idRequest));
   }
 
   Future changeCategory({required String data, String? idcate}) async {
@@ -428,7 +455,8 @@ class TicketNewCubit extends Cubit<TicketNewState> {
             if (item.phone == contact.phone) {
               emit(state.copyWith(contacts: data, state: StateStatus.success, request: item.fullname, phone: item.phone));
             } else {
-              emit(state.copyWith(contacts: data, state: StateStatus.createRequesterFailed, message: 'Cant find ${contact.fullname}'));
+              emit(state.copyWith(
+                  contacts: data, state: StateStatus.createRequesterFailed, message: 'Cant find ${contact.fullname}'));
             }
           }
         } else {

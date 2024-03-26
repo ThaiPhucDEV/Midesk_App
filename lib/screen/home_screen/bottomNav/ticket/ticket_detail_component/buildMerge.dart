@@ -346,7 +346,7 @@ class _buildMergeState extends State<buildMerge> {
                                         child: Align(
                                             alignment: Alignment.centerRight,
                                             child: Text(translation(context).listResult,
-                                                style: TextStyle(fontWeight: FontWeight.bold)))),
+                                                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5)))),
                                     IconButton(
                                         padding: EdgeInsets.zero,
                                         icon: const Icon(Icons.close),

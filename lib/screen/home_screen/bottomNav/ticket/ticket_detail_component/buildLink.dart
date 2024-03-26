@@ -326,9 +326,12 @@ class _buildLinkState extends State<buildLink> {
                                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                             children: [
                                               const SizedBox(width: 40.0),
-                                              Text(translation(context).listResult,
-                                                  style: const TextStyle(fontWeight: FontWeight.bold)),
+                                              Flexible(
+                                                child: Text(translation(context).listResult,
+                                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5)),
+                                              ),
                                               IconButton(
+                                                padding: EdgeInsets.zero,
                                                 icon: const Icon(Icons.close),
                                                 onPressed: () {
                                                   _cubit.openSearchRequester(false);

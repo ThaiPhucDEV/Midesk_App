@@ -67,10 +67,12 @@ class DetailTicketScreen extends StatefulWidget {
     // this.indexx,
     required this.id,
     required this.types,
+    this.title = '',
   }) : super(key: key);
 
   // int? indexx;
   int id;
+  String title;
   List<String> types;
 
   @override
