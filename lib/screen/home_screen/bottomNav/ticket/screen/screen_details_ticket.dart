@@ -342,7 +342,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   }
 
   bool checkDelete = false;
-
+  //state.ticket.getTicketCategory.childrenLevel1
   Widget buildSuccess(BuildContext context) {
     return BlocConsumer<TicketDetailCubit, TicketDetailState>(
         bloc: _cubit,
@@ -361,6 +361,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           }
         },
         builder: (context, state) {
+          List<String> data = [];
+          if (MyApp.network != NetworkStatus.connect) {
+            String name = state.ticket.getTicketCategory.childrenLevel1.name;
+            var splitName = name.split(',');
+            data = splitName;
+          }
           return Stack(children: [
             Scaffold(
                 resizeToAvoidBottomInset: true,
@@ -760,28 +766,31 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                             children: [
                                                               Text('${translation(context).category}*',
                                                                   style: const TextStyle(color: k9E9E9E, fontSize: 13.0)),
-                                                              Text(
-                                                                  FunctionCommon.textCategory([
-                                                                    if (state.selectedCategories.isNotEmpty)
-                                                                      for (var category in state.selectedCategories) category
-                                                                    else ...[
-                                                                      if (state.ticket.getTicketCategory.childrenLevel1.name ==
-                                                                          '')
-                                                                        '-',
-                                                                      if (state.ticket.getTicketCategory.childrenLevel1.name
-                                                                          .isNotEmpty)
-                                                                        state.ticket.getTicketCategory.childrenLevel1.name,
-                                                                      if (state.ticket.getTicketCategory.childrenLevel2.name
-                                                                          .isNotEmpty)
-                                                                        state.ticket.getTicketCategory.childrenLevel2.name,
-                                                                      if (state.ticket.getTicketCategory.childrenLevel3.name
-                                                                          .isNotEmpty)
-                                                                        state.ticket.getTicketCategory.childrenLevel3.name
-                                                                    ]
-                                                                  ]),
-                                                                  style: const TextStyle(fontSize: 14.0),
-                                                                  overflow: TextOverflow.ellipsis,
-                                                                  maxLines: 2),
+                                                              MyApp.network != NetworkStatus.connect
+                                                                  ? Text(FunctionCommon.textCategory(data))
+                                                                  : Text(
+                                                                      FunctionCommon.textCategory([
+                                                                        if (state.selectedCategories.isNotEmpty)
+                                                                          for (var category in state.selectedCategories) category
+                                                                        else ...[
+                                                                          if (state
+                                                                                  .ticket.getTicketCategory.childrenLevel1.name ==
+                                                                              '')
+                                                                            '-',
+                                                                          if (state.ticket.getTicketCategory.childrenLevel1.name
+                                                                              .isNotEmpty)
+                                                                            state.ticket.getTicketCategory.childrenLevel1.name,
+                                                                          if (state.ticket.getTicketCategory.childrenLevel2.name
+                                                                              .isNotEmpty)
+                                                                            state.ticket.getTicketCategory.childrenLevel2.name,
+                                                                          if (state.ticket.getTicketCategory.childrenLevel3.name
+                                                                              .isNotEmpty)
+                                                                            state.ticket.getTicketCategory.childrenLevel3.name
+                                                                        ]
+                                                                      ]),
+                                                                      style: const TextStyle(fontSize: 14.0),
+                                                                      overflow: TextOverflow.ellipsis,
+                                                                      maxLines: 2),
                                                             ],
                                                           ),
                                                           Container(
