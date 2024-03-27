@@ -642,6 +642,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   Future removeTicket({required int id}) async {
+    await IsarService().deleteDetailTicket(id);
     await ticketRepo.removeTicketRepo(id: id).then((value) async {
       print('================== removeTicket =================');
       print(value);

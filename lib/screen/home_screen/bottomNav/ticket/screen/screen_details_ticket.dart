@@ -767,7 +767,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                               Text('${translation(context).category}*',
                                                                   style: const TextStyle(color: k9E9E9E, fontSize: 13.0)),
                                                               MyApp.network != NetworkStatus.connect
-                                                                  ? Text(FunctionCommon.textCategory(data))
+                                                                  ? data.contains("[]")
+                                                                      ? const Text('-')
+                                                                      : Text(FunctionCommon.textCategory(data))
                                                                   : Text(
                                                                       FunctionCommon.textCategory([
                                                                         if (state.selectedCategories.isNotEmpty)

@@ -57,6 +57,7 @@ class TicketsCubit extends Cubit<TicketsState> {
         List<Tickets> data = state.tickets.toList();
         for (var item in idTicket) {
           data.removeWhere((e) => e.id.toString() == item);
+          IsarService().deleteDetailTicket(int.parse(item));
         }
         // changeTicketFilter(
         //     refresh: false,
@@ -403,7 +404,7 @@ class TicketsCubit extends Cubit<TicketsState> {
           date: (startDate != null) ? "$startDate<=>$endDate" : null);
       List<Tickets> dataNew =
           data['data']['data'] != null ? (data['data']['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() : [];
-      IsarService().saveAllTickets(dataNew);
+      // IsarService().saveAllTickets(dataNew);
 
       int lengthTotal = data['data']['total'] ?? 0;
       int lengthTo = data['data']['to'] ?? lengthTotal;
@@ -965,7 +966,7 @@ class TicketsCubit extends Cubit<TicketsState> {
           .then((value) {
         List<Tickets>? data2 =
             value['data']['data'] != null ? (value['data']['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() : [];
-        IsarService().saveAllTickets(data2);
+        // IsarService().saveAllTickets(data2);
         int lengthTo = value['data']['to'] ?? value['data']['total'];
         int lengthTotal = value['data']['total'] ?? 0;
         if (lengthTo == lengthTotal) {

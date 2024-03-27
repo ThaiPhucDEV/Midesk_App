@@ -485,37 +485,38 @@ class _ItemCommentState extends State<ItemComment> {
                   : const SizedBox(),
               if (widget.file?.length != 0)
                 SizedBox(
-                    child: Wrap(
-                  children: [
-                    for (var i in widget.file ?? [])
-                      InkWell(
-                          onTap: () async {
-                            print("[TEST]");
-                            await openFile(context, name: i.fileName, url: i.link.toString(), fileName: i.fileName);
-                          },
-                          child: SingleChildScrollView(
+                    child: Wrap(children: [
+                  for (var i in widget.file ?? [])
+                    InkWell(
+                        onTap: () async {
+                          print("[TEST] openFile");
+                          await openFile(context, name: i.fileName, url: i.link.toString(), fileName: i.fileName);
+                        },
+                        child: SingleChildScrollView(
                             child: Container(
-                              padding: EdgeInsets.only(right: 5),
-                              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                i.link == ''
-                                    ? Container(
-                                        height: 80.0,
-                                        width: 80.0,
-                                        decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(12.0),
-                                            image: DecorationImage(fit: BoxFit.cover, image: FileImage(File(i.fileOriginal)))),
-                                      )
-                                    : FunctionCommon().iconFile(i.fileExtension, i.link ?? ""),
-                                Container(
-                                    width: 80,
-                                    padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                    child: Text(i.fileOriginal.toString() ?? "",
-                                        maxLines: 2, style: TextStyle(fontSize: textMiniSmall), overflow: TextOverflow.ellipsis)),
-                              ]),
-                            ),
-                          ))
-                  ],
-                ))
+                                padding: EdgeInsets.only(right: 5),
+                                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                  i.link == ''
+                                      ? Container(
+                                          height: 80.0,
+                                          width: 80.0,
+                                          decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(12.0),
+                                              image: DecorationImage(fit: BoxFit.cover, image: FileImage(File(i.fileOriginal)))),
+                                        )
+                                      : FunctionCommon().iconFile(i.fileExtension, i.link ?? ""),
+                                  Container(
+                                      width: 80,
+                                      padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                      child: Text(
+                                          i.link == ''
+                                              ? i.fileOriginal.toString().split('/').toString().split('-').last ?? ""
+                                              : i.fileOriginal.toString().split('-').last ?? "",
+                                          maxLines: 2,
+                                          style: TextStyle(fontSize: textMiniSmall),
+                                          overflow: TextOverflow.ellipsis))
+                                ]))))
+                ]))
             ])));
   }
 }

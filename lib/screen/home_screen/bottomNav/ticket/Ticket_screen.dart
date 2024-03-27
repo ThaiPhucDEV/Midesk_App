@@ -184,11 +184,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                     }
                   });
                 },
-                child: const Icon(
-                  Icons.add,
-                  color: Colors.white,
-                ),
-              )
+                child: const Icon(Icons.add, color: Colors.white))
             : null,
         body: BlocConsumer<TicketsCubit, TicketsState>(
           bloc: _cubit,

@@ -23,57 +23,69 @@ class ActionChild {
         transitionDuration: const Duration(milliseconds: 200),
         pageBuilder: (BuildContext buildContext, Animation animation, Animation secondaryAnimation) {
           return Center(
-              child: Container(
-                  decoration: const BoxDecoration(
-                    borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                    color: kWhiteColor,
-                  ),
-                  width: MediaQuery.of(context).size.width - 40,
-                  height: MediaQuery.of(context).size.height * 0.63,
-                  padding: const EdgeInsets.all(20),
-                  child: DefaultTextStyle(
-                      style: const TextStyle(),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        _buildItemParentChild(context, state),
-                        Expanded(
-                            child: Material(
-                                color: kWhiteColor,
-                                child: (state.tickestParent.isNotEmpty)
-                                    ? ListView.builder(
-                                        padding: EdgeInsets.zero,
-                                        itemBuilder: (context, index) {
-                                          var item = state.tickestParent[index];
-                                          return GestureDetector(
-                                            onTap: () {
-                                              print('index action child ${index}');
-                                              Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                                                  arguments: ArgDetailTicket(
-                                                      index: index, id: item.id, isDeleted: item.isDeleted, types: item.types));
-                                            },
-                                            child: ItemTicket(
-                                                indexx: 0,
-                                                ticket: item.title,
-                                                contentSystem: item.getTicketsComment.contentSystem,
-                                                channel: item.channel,
-                                                status: item.status,
-                                                fullnameContact: item.requesterInfo.fullname,
-                                                type: item.type,
-                                                priority: item.priority,
-                                                isDeleted: item.isDeleted,
-                                                title: item.title,
-                                                id: item.id,
-                                                stringCategory: item.stringCategory,
-                                                hasView: item.firstNotify.hasView,
-                                                fullnameAssign: item.getTicketsAssign.fullname,
-                                                ticketId: item.ticketId,
-                                                content: item.getTicketsComment.content,
-                                                datecreate: item.datecreate),
-                                          );
+            child: Container(
+              decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(15.0)), color: kWhiteColor),
+              width: MediaQuery.of(context).size.width - 40,
+              height: MediaQuery.of(context).size.height * 0.63,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Padding(
+                      padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0),
+                      child: DefaultTextStyle(
+                          style: const TextStyle(),
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            _buildItemParentChild(context, state),
+                          ]))),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 16.0),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                        child: Material(
+                            color: kWhiteColor,
+                            child: (state.tickestParent.isNotEmpty)
+                                ? ListView.builder(
+                                    padding: EdgeInsets.zero,
+                                    itemBuilder: (context, index) {
+                                      var item = state.tickestParent[index];
+                                      return GestureDetector(
+                                        onTap: () {
+                                          print('index action child ${index}');
+                                          Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
+                                              arguments: ArgDetailTicket(
+                                                  index: index, id: item.id, isDeleted: item.isDeleted, types: item.types));
                                         },
-                                        itemCount: state.tickestParent.length,
-                                        shrinkWrap: true)
-                                    : EmptyData()))
-                      ]))));
+                                        child: ItemTicket(
+                                            indexx: 0,
+                                            ticket: item.title,
+                                            contentSystem: item.getTicketsComment.contentSystem,
+                                            channel: item.channel,
+                                            status: item.status,
+                                            fullnameContact: item.requesterInfo.fullname,
+                                            type: item.type,
+                                            priority: item.priority,
+                                            isDeleted: item.isDeleted,
+                                            title: item.title,
+                                            id: item.id,
+                                            stringCategory: item.stringCategory,
+                                            hasView: item.firstNotify.hasView,
+                                            fullnameAssign: item.getTicketsAssign.fullname,
+                                            ticketId: item.ticketId,
+                                            content: item.getTicketsComment.content,
+                                            datecreate: item.datecreate),
+                                      );
+                                    },
+                                    itemCount: state.tickestParent.length,
+                                    shrinkWrap: true)
+                                : EmptyData()),
+                      ),
+                    ),
+                  )
+                ],
+              ),
+            ),
+          );
         });
   }
 
