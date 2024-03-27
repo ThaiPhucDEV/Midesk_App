@@ -342,7 +342,7 @@ class _buildLinkState extends State<buildLink> {
                                         Row(
                                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                           children: [
-                                            const SizedBox(width: 40.0),
+                                            const SizedBox(width: 30.0),
                                             Flexible(
                                               child: Text(translation(context).listResult,
                                                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5)),
@@ -385,12 +385,12 @@ class _buildLinkState extends State<buildLink> {
                                                                     mainAxisAlignment: MainAxisAlignment.center,
                                                                     children: [
                                                                       SizedBox(
-                                                                          width: size.width * 0.35,
+                                                                          width: size.width * 0.31,
                                                                           child: Text(i.fullname,
                                                                               style: const TextStyle(
                                                                                   color: Colors.black, fontSize: 12))),
                                                                       SizedBox(
-                                                                          width: size.width * 0.35,
+                                                                          width: size.width * 0.31,
                                                                           child: Text(i.email != "" ? i.email : "No email",
                                                                               style: const TextStyle(
                                                                                   color: Colors.black, fontSize: 12)))

@@ -65,8 +65,9 @@ class _ScreenCommentState extends State<ScreenComment> {
                                     color: kThemeApp,
                                   ),
                                 )
-                              : Text(
-                                  translation(context).noChatLoad,
+                              : const Text(
+                                  '',
+                                  // translation(context).noChatToLoad,
                                   style: TextStyle(fontSize: 14.0, color: Colors.black54),
                                 )),
                     );

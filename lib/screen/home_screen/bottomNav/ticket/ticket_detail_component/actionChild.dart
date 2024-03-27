@@ -71,7 +71,7 @@ class ActionChild {
                                             stringCategory: item.stringCategory,
                                             hasView: item.firstNotify.hasView,
                                             fullnameAssign: item.getTicketsAssign.fullname,
-                                            ticketId: item.ticketId,
+                                            ticketId: item.ticketId.replaceAll('#', ''),
                                             content: item.getTicketsComment.content,
                                             datecreate: item.datecreate),
                                       );

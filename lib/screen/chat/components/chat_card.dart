@@ -65,9 +65,14 @@ class ChatCard extends StatelessWidget {
                         padding: const EdgeInsets.only(left: 20.0),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           chats.seen
-                              ? Text(chats.name, style: TextStyle(fontWeight: FontWeight.w400))
-                              : Text(chats.name, style: TextStyle(fontWeight: FontWeight.bold)),
-                          const SizedBox(height: 8.0),
+                              ? Text(
+                                  chats.name,
+                                  style: TextStyle(fontWeight: FontWeight.w400),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                )
+                              : Text(chats.name, maxLines: 1, style: TextStyle(fontWeight: FontWeight.bold)),
+                          const SizedBox(height: 4.0),
                           Opacity(
                               opacity: 0.64,
                               child: Row(children: [
@@ -136,10 +141,9 @@ class ChatCard extends StatelessWidget {
                 Container(width: 50),
                 if (chats.tags.isNotEmpty)
                   Expanded(
-                    flex: 2,
                     child: Padding(
                       padding: const EdgeInsets.only(left: 20.0),
-                      child: Container(
+                      child: SizedBox(
                           // height: MediaQuery.of(context).size.height * 0.016,
                           height: 13.0,
                           child: ListView(
@@ -162,7 +166,6 @@ class ChatCard extends StatelessWidget {
                   ),
                 const SizedBox(width: 18.0),
                 Expanded(
-                    flex: 2,
                     child: Align(
                         alignment: Alignment.centerRight,
                         // ignore: avoid_unnecessary_containers
@@ -194,8 +197,7 @@ class ChatCard extends StatelessWidget {
               ]),
               Row(children: [
                 const Expanded(child: SizedBox()),
-                const Expanded(child: SizedBox()),
-                Expanded(flex: 9, child: Divider(color: Colors.grey[400]))
+                Expanded(flex: 4, child: Divider(indent: 2.0, color: Colors.grey[300]))
               ])
             ])));
   }

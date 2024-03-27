@@ -52,7 +52,7 @@ class _ScreenInboxState extends State<ScreenInbox> with TickerProviderStateMixin
           Expanded(
             child: ListView.builder(
               physics: AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.only(top: 16.0),
+              padding: const EdgeInsets.only(top: 12.0),
               shrinkWrap: true,
               controller: widget.scrollController,
               itemBuilder: (context, index) {
@@ -64,13 +64,12 @@ class _ScreenInboxState extends State<ScreenInbox> with TickerProviderStateMixin
                         child: (state.canLoadmore == true)
                             ? Container(
                                 margin: const EdgeInsets.symmetric(vertical: 15.0),
-                                child: const CircularProgressIndicator(
-                                  color: kThemeApp,
-                                ),
+                                child: const CircularProgressIndicator(color: kThemeApp),
                               )
-                            : Text(
-                                translation(context).noChatLoad,
-                                style: const TextStyle(fontSize: 14.0, color: Colors.black54),
+                            : const Text(
+                                '',
+                                // translation(context).noChatToLoad,
+                                style: TextStyle(fontSize: 14.0, color: Colors.black54),
                               )),
                   );
                 }

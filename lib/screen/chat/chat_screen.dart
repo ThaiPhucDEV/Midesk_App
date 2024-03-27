@@ -220,6 +220,12 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
   }
 
   Widget _buildBody(BuildContext ctt) {
+    List<String> tabData = [
+      translation(ctt).inbox,
+      translation(ctt).comment,
+      'Live Chat',
+      translation(ctt).solved,
+    ];
     return BlocBuilder<ChatCubit, ChatState>(builder: (context, state) {
       print('STATE ${state.status}');
       if (state.status == StateStatus.loading) {
@@ -254,29 +260,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                 },
                                 indicatorColor: kThemeApp,
                                 labelColor: Colors.black,
-                                tabs: <Widget>[
-                                  Tab(
-                                      child: Text(
-                                    textAlign: TextAlign.center,
-                                    translation(context).inbox,
-                                    style: const TextStyle(fontSize: 13.0),
-                                  )),
-                                  Tab(
-                                      child: Text(
-                                    translation(context).comment,
-                                    style: const TextStyle(fontSize: 13.0),
-                                  )),
-                                  const Tab(
-                                      child: Text(
-                                    "Live Chat",
-                                    style: TextStyle(fontSize: 13.0),
-                                  )),
-                                  Tab(
-                                      child: Text(
-                                    translation(context).solvedInbox,
-                                    style: const TextStyle(fontSize: 13.0),
-                                  )),
-                                ],
+                                tabs: <Widget>[for (var item in tabData) Text(item, style: const TextStyle(fontSize: 12.0))],
                                 controller: _tabbarController))),
                     Expanded(
                       child: (state.chats.isEmpty)

@@ -301,7 +301,6 @@ class _buildMergeState extends State<buildMerge> {
                                                   alignment: Alignment.centerRight,
                                                   icon: const Icon(FontAwesomeIcons.trash, color: Colors.black54, size: 18.0),
                                                   onPressed: () {
-                                                    print('ssss');
                                                     _cubit.resetMerge();
                                                   },
                                                 )
@@ -317,32 +316,29 @@ class _buildMergeState extends State<buildMerge> {
                       Expanded(
                           child: (state.tickets != const Datas1.empty())
                               ? Material(
-                                  child: ListView.builder(
-                                    padding: EdgeInsets.zero,
-                                    itemBuilder: (context, index) {
-                                      var indexes = state.tickets.data[index];
-                                      // return Text(state.tickets.data[index].title);
-                                      return ItemMerge(
-                                          data: indexes,
-                                          selected: state.merges.any((e) => e.id == indexes.id),
-                                          onTap: () {
-                                            _cubit.handleActionMerge(indexes);
-                                            state.merges.length >= 2
-                                                ? _cubit.changeSizeTicketMerge(true)
-                                                : _cubit.changeSizeTicketMerge(false);
-                                          });
-                                    },
-                                    itemCount: state.tickets.data.length,
-                                    shrinkWrap: true,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(bottom: 16.0),
+                                    child: ListView.builder(
+                                      padding: EdgeInsets.zero,
+                                      itemBuilder: (context, index) {
+                                        var indexes = state.tickets.data[index];
+                                        // return Text(state.tickets.data[index].title);
+                                        return ItemMerge(
+                                            data: indexes,
+                                            selected: state.merges.any((e) => e.id == indexes.id),
+                                            onTap: () {
+                                              _cubit.handleActionMerge(indexes);
+                                              state.merges.length >= 2
+                                                  ? _cubit.changeSizeTicketMerge(true)
+                                                  : _cubit.changeSizeTicketMerge(false);
+                                            });
+                                      },
+                                      itemCount: state.tickets.data.length,
+                                      shrinkWrap: true,
+                                    ),
                                   ),
                                 )
-                              : Center(
-                                  child: Material(
-                                      color: kWhiteColor,
-                                      child: EmptyData(
-                                        height: 60.0,
-                                        width: 60.0,
-                                      ))))
+                              : Center(child: Material(color: kWhiteColor, child: EmptyData(height: 60.0, width: 60.0))))
                     ],
                   ),
                   if (state.isOpenSearch)
@@ -396,11 +392,11 @@ class _buildMergeState extends State<buildMerge> {
                                                         mainAxisAlignment: MainAxisAlignment.center,
                                                         children: [
                                                           SizedBox(
-                                                              width: size.width * 0.35,
+                                                              width: size.width * 0.31,
                                                               child: Text(i.fullname,
                                                                   style: const TextStyle(color: Colors.black, fontSize: 12))),
                                                           SizedBox(
-                                                              width: size.width * 0.35,
+                                                              width: size.width * 0.31,
                                                               child: Text(i.email != "" ? i.email : "No email",
                                                                   style: const TextStyle(color: Colors.black, fontSize: 12)))
                                                         ])

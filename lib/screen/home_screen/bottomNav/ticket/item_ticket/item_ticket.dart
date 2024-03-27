@@ -250,7 +250,7 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
                                                   overflow: TextOverflow.ellipsis,
                                                   style: const TextStyle(fontSize: 15, color: Colors.grey))),
                                           Flexible(
-                                              child: Text(" ${widget.ticketId}",
+                                              child: Text(" #${widget.ticketId}",
                                                   // [widget.ticketId].toString() + widget.title.toString(),
                                                   maxLines: 1,
                                                   overflow: TextOverflow.ellipsis,

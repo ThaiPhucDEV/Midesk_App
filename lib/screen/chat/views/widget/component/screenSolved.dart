@@ -60,8 +60,9 @@ class _ScreenSolvedState extends State<ScreenSolved> {
                                   ? Container(
                                       margin: const EdgeInsets.symmetric(vertical: 15.0),
                                       child: const CircularProgressIndicator(color: kThemeApp))
-                                  : Text(translation(context).noChatLoad,
-                                      style: const TextStyle(fontSize: 14.0, color: Colors.black54))));
+                                  : const Text('',
+                                      // translation(context).noChatToLoad,
+                                      style: TextStyle(fontSize: 14.0, color: Colors.black54))));
                     }
                     return Padding(
                         padding: const EdgeInsets.only(top: 0.0),

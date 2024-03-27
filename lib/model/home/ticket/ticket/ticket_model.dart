@@ -563,6 +563,8 @@ class TicketLink {
       );
 }
 
+class TicketAssign {}
+
 @embedded
 class GetListTicketLink {
   final int id;

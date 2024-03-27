@@ -708,6 +708,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                 }
                               }
                               var item = state.tickets[index];
+
                               return Slidable(
                                   endActionPane: ActionPane(
                                     motion: const DrawerMotion(),
@@ -784,7 +785,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                           priority: item.priority,
                                           title: item.title,
                                           id: item.id,
-                                          ticketId: item.ticketId,
+                                          ticketId: item.ticketId.replaceAll('#', ''),
                                           content: item.getTicketsComment.content,
                                           contentSystem: item.getTicketsComment.contentSystem,
                                           datecreate: item.datecreate,

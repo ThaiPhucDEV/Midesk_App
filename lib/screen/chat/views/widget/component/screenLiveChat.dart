@@ -69,8 +69,9 @@ class _ScreenLiveChatState extends State<ScreenLiveChat> {
                                       color: kThemeApp,
                                     ),
                                   )
-                                : Text(translation(context).noChatLoad,
-                                    style: const TextStyle(fontSize: 14.0, color: Colors.black54))));
+                                : const Text('',
+                                    // translation(context).noChatToLoad,
+                                    style: TextStyle(fontSize: 14.0, color: Colors.black54))));
                   }
                   return Padding(
                     padding: const EdgeInsets.only(top: 0.0),

@@ -55,7 +55,7 @@ class _ItemMergeState extends State<ItemMerge> with AutomaticKeepAliveClientMixi
                 isDeleted: item.isDeleted,
                 title: item.title,
                 id: item.id,
-                stringCategory: "Nha khoa/Bac si",
+                stringCategory: "Kế toán/thu ngân",
                 hasView: true,
                 fullnameAssign: item.getTicketAssigncontact.fullname,
                 ticketId: item.ticketId,
