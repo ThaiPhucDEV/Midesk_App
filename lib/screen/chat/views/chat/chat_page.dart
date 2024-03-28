@@ -81,6 +81,7 @@ class ChatPageChild extends State<ChatPage> {
     _cubit.initData(widget.chats.id_key, false, dataChat: widget.newChats, countNewChat: widget.countNewChat);
     scrollController.addListener(setupScrollController);
     _cubit.changeIdKey(widget.idKey);
+    _cubit.fetchTags();
     // _cubit.fetchTicketClose(id: widget.chats.id.toString());
   }
 
@@ -551,6 +552,11 @@ class ChatPageChild extends State<ChatPage> {
                                 style: TextStyleCustom.dynamicBoldTextStyle(fontWeight: FontWeight.w500, fontSize: 16)))
                         // : const PopupMenuItem(child: CircularProgressIndicator()
                         // )
+                        ,
+                        PopupMenuItem(
+                            value: 5,
+                            child: Text('Add Tag',
+                                style: TextStyleCustom.dynamicBoldTextStyle(fontWeight: FontWeight.w500, fontSize: 16))),
                       ],
                   onSelected: (int menu) {
                     if (menu == 1) {
@@ -560,8 +566,7 @@ class ChatPageChild extends State<ChatPage> {
                       Navigator.pushNamed(context, RoutePaths.screen_inforContact, arguments: data).whenComplete(() {
                         _cubit.initData(widget.chats.id_key, true);
                       });
-                    }
-                    if (menu == 2) {
+                    } else if (menu == 2) {
                       Navigator.of(context).push(CupertinoPageRoute(builder: (context) {
                         return BlocProvider.value(
                           value: _cubit,
@@ -570,36 +575,68 @@ class ChatPageChild extends State<ChatPage> {
                               id: state.data.idChat, flag: widget.flag, idkey: widget.idKey, ticket: state.ticket),
                         );
                       }));
-                      // Navigator.of(context)
-                      //     .push(CupertinoPageRoute(builder: (context) {
-                      //   return BlocProvider(
-                      //     create: (context) => CloseChatCubit(TicketRepository()),
-                      //     child: ScreenCloseChat(
-                      //         flag: widget.flag,
-                      //         chat: widget.chats.id.toString(),
-                      //         ticket: state.ticket),
-                      //   );
-                      // }));
-                    }
-                    if (menu == 3) {
+                    } else if (menu == 3) {
                       ArgInforContact data = ArgInforContact(
                           tContact: TypeContact.fromChat,
                           id: state.chatContact.id,
                           type: TypeScreen.fromChat,
                           idKey: widget.idKey);
                       Navigator.pushNamed(context, RoutePaths.screen_inforContact, arguments: data);
-                    }
-                    if (menu == 4) {
+                    } else if (menu == 4) {
                       Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
                           arguments: ArgDetailTicket(id: state.ticket.id));
                     }
-                    // else if (menu == 2) {
-                    //   Navigator.of(context).push(
-                    //       CupertinoPageRoute(builder: (context) => TicketPage()));
-                    // } else if (menu == 3) {
-                    //   _buildActionPriority(context, 'Leave Conversation',
-                    //       _buildItemPriority(context, priority, colorPri));
-                    // }
+                    if (menu == 5) {
+                      showDialog(
+                          context: context,
+                          builder: (context) {
+                            return Center(
+                                child: Container(
+                                    padding: const EdgeInsets.only(top: 12, right: 8.0, left: 8.0),
+                                    height: 350,
+                                    width: 350,
+                                    child: Material(
+                                        color: kF4F4F4,
+                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+                                        child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                          Padding(
+                                              padding: const EdgeInsets.symmetric(vertical: 20.0),
+                                              child: Text(translation(context).listTags,
+                                                  style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold))),
+                                          Expanded(
+                                              child: ListView(
+                                                  children: state.tags
+                                                      .map((item) => InkWell(
+                                                          onTap: () {
+                                                            print(item.name);
+                                                          },
+                                                          child: Container(
+                                                              color: Colors.white,
+                                                              margin: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+                                                              padding: const EdgeInsets.all(10.0),
+                                                              child: Row(
+                                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                                  children: [
+                                                                    Text(item.name.toString()),
+                                                                    Container(
+                                                                        color: item.color.HexToColor(), height: 20.0, width: 20.0)
+                                                                  ]))))
+                                                      .toList())),
+                                          Align(
+                                            alignment: Alignment.centerRight,
+                                            child: Padding(
+                                              padding: const EdgeInsets.only(right: 12.0),
+                                              child: TextButton(
+                                                child: Text(translation(context).cancel),
+                                                onPressed: () {
+                                                  Navigator.pop(context);
+                                                },
+                                              ),
+                                            ),
+                                          )
+                                        ]))));
+                          });
+                    }
                   },
                   icon: const Icon(Icons.more_vert_rounded, color: kWhiteColor),
                   offset: const Offset(0, 40.0)),

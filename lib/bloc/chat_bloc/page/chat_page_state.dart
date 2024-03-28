@@ -5,6 +5,7 @@ enum Status { init, loading, success, loadmore, failure, noInternet, handleBySta
 class ChatsPageState extends Equatable {
   List<ChatDataChild> chatData;
   List<BaseMessenger> newListen;
+  List<Tags> tags;
   ChatContact chatContact;
   bool typing;
   String idKey;
@@ -29,6 +30,7 @@ class ChatsPageState extends Equatable {
       {this.chatData = const [],
       this.canLoadmore = false,
       this.isSended = false,
+      this.tags = const [],
       this.imageList = const [],
       this.newListen = const [],
       this.typing = false,
@@ -52,6 +54,7 @@ class ChatsPageState extends Equatable {
   ChatsPageState copyWith(
       {List<ChatDataChild>? chatData,
       List<BaseMessenger>? newListen,
+      List<Tags>? tags,
       bool? typing,
       List<File>? imageList,
       bool? canLoadmore,
@@ -75,6 +78,7 @@ class ChatsPageState extends Equatable {
     return ChatsPageState(
         isVisible: isVisible ?? this.isVisible,
         chatData: chatData ?? this.chatData,
+        tags: tags ?? this.tags,
         isSended: isSended ?? this.isSended,
         idTicket: idTicket ?? this.idTicket,
         sendByMe: sendByMe ?? this.sendByMe,
@@ -102,6 +106,7 @@ class ChatsPageState extends Equatable {
   List<Object?> get props => [
         chatData,
         canLoadmore,
+        tags,
         isSended,
         imageList,
         newListen,

@@ -318,6 +318,7 @@
     "searchByName":"Tìm theo tên",
     "listResult":"Kết quả tìm kiếm",
     "sendAMessage":"Đã gửi một tin nhắn",
+    "listTags":"Danh sách tag",
     "alertSearchIdOrRequester":"Vui lòng tìm kiếm id hoặc người yêu cầu",
     "noInternetCreate":"Bạn bị ngắt kết nối, dữ liệu sẽ được lưu cục bộ và sẽ đuợc đồng bộ khi có kết nối mạng trở lại"
 }

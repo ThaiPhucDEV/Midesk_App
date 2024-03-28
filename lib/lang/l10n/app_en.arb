@@ -319,6 +319,7 @@
     "searchByName":"Search by name",
     "listResult":"List of results",
     "sendAMessage":"Sent a message",
+    "listTags":"List of tags",
     "alertSearchIdOrRequester":"Please search by id or requester",
     "noInternetCreate":"You have been disconnected, data will be saved locally and will sync when internet connection is restored"
 

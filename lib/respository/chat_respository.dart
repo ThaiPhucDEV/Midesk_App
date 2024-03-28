@@ -6,6 +6,7 @@ import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/network/constants_base.dart';
 import 'package:midesk/network/rest_api.dart';
 
+import '../model/home/ticket/ticket/tags.dart';
 import '../service/service_location.dart';
 import '../utils/app_string.dart';
 
@@ -83,6 +84,16 @@ class ChatRepository {
     // } on NoPermissionException {
     //   return Future.error("You don't have access");
     // }
+  }
+
+  ///-Get Tags
+  Future fetchTags() async {
+    var param = {'order_by': 'id:asc,groupid:desc', 'search': 'type<like>chat'};
+    try {
+      return await apiDioHttpProvider.dioGetRequest(ConstantBase.fetchTags, params: param);
+    } on AppException catch (e) {
+      return Future.error(e.toString());
+    }
   }
 
   Future fetchingMessage(int page, String? id) async {

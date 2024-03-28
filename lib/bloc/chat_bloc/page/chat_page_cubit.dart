@@ -14,6 +14,7 @@ import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import '../../../model/chat/MessageDetail.dart';
+import '../../../model/home/ticket/ticket/tags.dart';
 import '../../../model/home/ticket/ticket/ticket_model.dart';
 import '../../../network/app_exception.dart';
 import '../../../respository/ticket_repository.dart';
@@ -116,6 +117,13 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
 
   void changeIdKey(String id) {
     emit(state.copyWith(idKey: id));
+  }
+
+  void fetchTags() async {
+    await _chatPageRepository.fetchTags().then((value) {
+      var data = (value['data']['data'] as List).map((e) => Tags.fromJson(e)).toList();
+      emit(state.copyWith(tags: data, status: Status.success));
+    });
   }
 
   void changeisVisible(bool data) {
