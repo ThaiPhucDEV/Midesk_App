@@ -5,8 +5,10 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:midesk/utils/funtion_common.dart';
 
+import '../../../../../accessories/size/scale_size.dart';
 import '../../../../../accessories/size/size.dart';
 import '../../../../../accessories/style/HexColor.dart';
 import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
@@ -130,34 +132,31 @@ class _buildLinkState extends State<buildLink> {
                                                   onPressed: () {
                                                     if (links.value.isNotEmpty) {
                                                       showDialog(
-                                                        context: context,
-                                                        barrierDismissible: false,
-                                                        builder: (context) {
-                                                          return AlertDialog(
-                                                            shape:
-                                                                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-                                                            title: Text(translation(context).linkTicket),
-                                                            content: Text(translation(context).alertLinkTicket),
-                                                            actions: [
-                                                              TextButton(
-                                                                  child: Text(translation(context).cancel),
-                                                                  onPressed: () {
-                                                                    Navigator.of(context).pop();
-                                                                  }),
-                                                              TextButton(
-                                                                  child: Text(translation(context).submit),
-                                                                  onPressed: () async {
-                                                                    if (links.value.isNotEmpty) {
-                                                                      _cubit.onLinkTicket(value, state.ticket.id);
-                                                                      Navigator.of(context).pop();
-                                                                    }
-                                                                    _cubit.fetchTicket(refresh: false, id: widget.id.toString());
-                                                                    Navigator.of(context).pop();
-                                                                  }),
-                                                            ],
-                                                          );
-                                                        },
-                                                      ).then((value) {
+                                                          context: context,
+                                                          barrierDismissible: false,
+                                                          builder: (context) {
+                                                            return AlertDialog(
+                                                                shape: RoundedRectangleBorder(
+                                                                    borderRadius: BorderRadius.circular(12.0)),
+                                                                title: Text(translation(context).linkTicket),
+                                                                content: Text(translation(context).alertLinkTicket),
+                                                                actions: [
+                                                                  TextButton(
+                                                                      child: Text(translation(context).submit),
+                                                                      onPressed: () async {
+                                                                        if (links.value.isNotEmpty) {
+                                                                          _cubit.onLinkTicket(value, state.ticket.id);
+                                                                          Navigator.of(context).pop();
+                                                                        }
+                                                                        _cubit.fetchTicket(
+                                                                            refresh: false, id: widget.id.toString());
+                                                                        Navigator.of(context).pop();
+                                                                      }),
+                                                                  TextButton(
+                                                                      child: Text(translation(context).cancel),
+                                                                      onPressed: () => Navigator.of(context).pop())
+                                                                ]);
+                                                          }).then((value) {
 // _cubit.alertSelectMerge(false);
 // Navigator.of(context)
 //     .pop();
@@ -212,45 +211,6 @@ class _buildLinkState extends State<buildLink> {
                                               : buildSearchID(context, state)
                                         ])),
                                     const Divider(indent: 20, endIndent: 20, color: Colors.black),
-// Row(mainAxisSize: MainAxisSize.min, children: [
-//   Container(
-//     width: 140.0,
-//     height: 30,
-//     margin: const EdgeInsets.symmetric(vertical: 5.0),
-//     decoration:
-//         BoxDecoration(border: Border.all(color: kBlackColor, width: 0.5), borderRadius: BorderRadius.circular(12.0)),
-//     child: DropdownButtonHideUnderline(
-//         child: DropdownButton2(
-//       hint: Padding(
-//           padding: const EdgeInsets.only(left: 5.0),
-//           child: Text(AppString.textRequester, style: TextStyle(fontSize: 12.0, color: Theme.of(context).hintColor))),
-//       items: itemsRequester
-//           .map((itemm) => DropdownMenuItem<String>(
-//               value: itemm,
-//               child: SizedBox(
-//                   width: MediaQuery.of(context).size.width * 0.15,
-//                   child: Text(itemm, style: const TextStyle(fontSize: 13.0)))))
-//           .toList(),
-//       value: selectedValue,
-//       onChanged: (value) {
-//         setState(() {
-//           selectedValue = value as String;
-//         });
-//       },
-//       buttonHeight: 25.0,
-//       itemHeight: 35.0,
-//     )),
-//   ),
-//   Container(
-//       width: 180.0,
-//       height: 30,
-//       margin: const EdgeInsets.only(bottom: 5.0, top: 5.0, left: 5.0),
-//       child: TextFormField(
-//           decoration: InputDecoration(
-//               hintText: "search...",
-//               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.0)),
-//               contentPadding: const EdgeInsets.only(left: 8.0))))
-// ]),
                                     Container(
                                         alignment: Alignment.centerLeft,
                                         padding: const EdgeInsets.only(left: 14.0),
@@ -271,17 +231,35 @@ class _buildLinkState extends State<buildLink> {
                                                         padding: const EdgeInsets.symmetric(vertical: 8.0),
                                                         child: Text("\t${translation(context).links} :",
                                                             style: const TextStyle(fontWeight: FontWeight.bold))),
-                                                Wrap(children: [
-                                                  for (var i in value)
-                                                    Padding(
-                                                        padding: const EdgeInsets.only(right: 8.0),
-                                                        child: InputChip(
-                                                            selectedColor: kThemeApp,
-                                                            label: Text(i.ticketId.toString()),
-                                                            onPressed: () {
-                                                              onTapInputLink(links, i, value, state);
-                                                            }))
-                                                ])
+                                                Row(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                  children: [
+                                                    SizedBox(
+                                                        width: SizeExtension.maxWidth * 0.7,
+                                                        child: Wrap(children: [
+                                                          for (var i in value)
+                                                            Padding(
+                                                                padding: const EdgeInsets.only(right: 8.0),
+                                                                child: InputChip(
+                                                                    padding: EdgeInsets.zero,
+                                                                    selectedColor: kThemeApp,
+                                                                    label: Text(i.ticketId.toString(),
+                                                                        style: const TextStyle(fontSize: 12.0)),
+                                                                    onPressed: () {
+                                                                      onTapInputLink(links, i, value, state);
+                                                                    }))
+                                                        ])),
+                                                    if (value.isNotEmpty)
+                                                      IconButton(
+                                                        icon:
+                                                            const Icon(FontAwesomeIcons.trash, color: Colors.black54, size: 18.0),
+                                                        onPressed: () {
+                                                          links.value = [];
+                                                        },
+                                                      )
+                                                  ],
+                                                ),
                                               ]);
                                             }))
                                   ])

@@ -4,7 +4,7 @@ enum StateNotifiCation { init, loading, success, noInternet, failure, successMar
 
 class NotificationState extends Equatable {
   final StateNotifiCation state;
-  final List<dynamic> notifications;
+  final List<DataNotification> notifications;
   final String message;
   final int total;
   final bool canLoadmore;
@@ -27,7 +27,7 @@ class NotificationState extends Equatable {
 
   NotificationState copyWith({
     StateNotifiCation? state,
-    List<dynamic>? notifications,
+    List<DataNotification>? notifications,
     int? total,
     int? page,
     String? message,

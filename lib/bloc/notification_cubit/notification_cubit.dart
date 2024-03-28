@@ -7,6 +7,8 @@ import 'package:midesk/respository/nofitication_repository.dart';
 import 'package:midesk/service/network_service/network_service.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 
+import '../../model/home/notification/notification.dart';
+
 part 'notification_state.dart';
 
 class NotificationCubit extends Cubit<NotificationState> {
@@ -29,11 +31,13 @@ class NotificationCubit extends Cubit<NotificationState> {
         var lengthTo = value['to'] ?? 0;
         int lengthTotal = value['total'] ?? 0;
         if (lengthTo == lengthTotal) {
-          emit(state.copyWith(canLoadmore: false));
+          emit(state.copyWith(state: StateNotifiCation.success, canLoadmore: false));
         } else {
-          emit(state.copyWith(canLoadmore: true));
+          emit(state.copyWith(state: StateNotifiCation.success, canLoadmore: true));
         }
-        emit(state.copyWith(state: StateNotifiCation.success, notifications: value['data'], total: value['countUnread'] ?? 0));
+        List<DataNotification> newData = (value['data'] as List).map((e) => DataNotification.fromJson(e)).toList();
+
+        emit(state.copyWith(state: StateNotifiCation.success, notifications: newData, total: value['countUnread']));
       }).onError((String error, stackTrace) {
         emit(state.copyWith(state: StateNotifiCation.failure, message: error));
       });
@@ -101,8 +105,8 @@ class NotificationCubit extends Cubit<NotificationState> {
       emit(state.copyWith(state: StateNotifiCation.successMarkAsRead));
       var oldData = state.notifications;
       for (var item in oldData) {
-        if (item['hasView'] == false) {
-          item['hasView'] = true;
+        if (item.hasView == false) {
+          item.copyWith(hasView: true);
         }
       }
       emit(state.copyWith(state: StateNotifiCation.success));

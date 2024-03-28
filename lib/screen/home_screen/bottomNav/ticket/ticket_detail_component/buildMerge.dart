@@ -279,26 +279,27 @@ class _buildMergeState extends State<buildMerge> {
                                               mainAxisSize: MainAxisSize.min,
                                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                               children: [
-                                                Container(
-                                                  width: SizeExtension.maxWidth * 0.65,
-                                                  alignment: Alignment.centerLeft,
-                                                  child: Wrap(children: [
-                                                    for (var i in state.merges)
-                                                      Padding(
-                                                          padding: const EdgeInsets.only(right: 8.0),
-                                                          child: InputChip(
-                                                                  selectedColor: kThemeApp,
-                                                                  label: Text('${i.ticketId}'),
-                                                                  onPressed: () {
-                                                                    _cubit.changeItemMainTicket(i);
-                                                                    _cubit.alertSelectMerge(true);
-                                                                  },
-                                                                  selected: state.selected == i)
-                                                              .animate(effects: [FadeEffect(duration: 300.ms)]))
-                                                  ]),
-                                                ),
+                                                const SizedBox(width: 10.0),
+                                                Expanded(
+                                                    child: Container(
+                                                        alignment: Alignment.centerLeft,
+                                                        child: Wrap(children: [
+                                                          for (var i in state.merges)
+                                                            Padding(
+                                                                padding: const EdgeInsets.only(right: 8.0),
+                                                                child: InputChip(
+                                                                        padding: EdgeInsets.zero,
+                                                                        selectedColor: kThemeApp,
+                                                                        label: Text('${i.ticketId}',
+                                                                            style: const TextStyle(fontSize: 12.0)),
+                                                                        onPressed: () {
+                                                                          _cubit.changeItemMainTicket(i);
+                                                                          _cubit.alertSelectMerge(true);
+                                                                        },
+                                                                        selected: state.selected == i)
+                                                                    .animate(effects: [FadeEffect(duration: 300.ms)]))
+                                                        ]))),
                                                 IconButton(
-                                                  alignment: Alignment.centerRight,
                                                   icon: const Icon(FontAwesomeIcons.trash, color: Colors.black54, size: 18.0),
                                                   onPressed: () {
                                                     _cubit.resetMerge();
