@@ -77,7 +77,7 @@ class ChatCard extends StatelessWidget {
                               opacity: 0.64,
                               child: Row(children: [
                                 Flexible(
-                                  child: Text(chats.message,
+                                  child: Text(chats.message == "" ? translation(context).sendAMessage : chats.message,
                                       maxLines: 1,
                                       style: TextStyle(fontWeight: chats.seen ? FontWeight.normal : FontWeight.bold),
                                       overflow: TextOverflow.ellipsis),

@@ -490,40 +490,49 @@ class _ItemCommentState extends State<ItemComment> {
                     InkWell(
                         onTap: () async {
                           print("[TEST] openFile");
-                          await openFile(context, name: i.fileName, url: i.link.toString(), fileName: i.fileName);
+                          await openFile(context,
+                              name: i.fileName,
+                              fileOriginal: i.fileOriginal.toString().split('-').last ?? "",
+                              url: i.link.toString(),
+                              fileName: i.fileName);
                         },
-                        child: SingleChildScrollView(
-                            child: Container(
-                                padding: EdgeInsets.only(right: 5),
-                                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                  i.link == ''
-                                      ? Container(
-                                          height: 80.0,
-                                          width: 80.0,
-                                          decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(12.0),
-                                              image: DecorationImage(fit: BoxFit.cover, image: FileImage(File(i.fileOriginal)))),
-                                        )
-                                      : FunctionCommon().iconFile(i.fileExtension, i.link ?? ""),
-                                  Container(
-                                      width: 80,
-                                      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                      child: Text(
-                                          i.link == ''
-                                              ? i.fileOriginal.toString().split('/').toString().split('-').last ?? ""
-                                              : i.fileOriginal.toString().split('-').last ?? "",
-                                          maxLines: 2,
-                                          style: TextStyle(fontSize: textMiniSmall),
-                                          overflow: TextOverflow.ellipsis))
-                                ]))))
+                        child: Hero(
+                          tag: i.link,
+                          child: SingleChildScrollView(
+                              child: Container(
+                                  padding: EdgeInsets.only(right: 5),
+                                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                    i.link == ''
+                                        ? Container(
+                                            height: 80.0,
+                                            width: 80.0,
+                                            decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(12.0),
+                                                image:
+                                                    DecorationImage(fit: BoxFit.cover, image: FileImage(File(i.fileOriginal)))),
+                                          )
+                                        : FunctionCommon().iconFile(i.fileExtension, i.link ?? ""),
+                                    Container(
+                                        width: 80,
+                                        padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                        child: Text(
+                                            i.link == ''
+                                                ? i.fileOriginal.toString().split('/').toString().split('-').last ?? ""
+                                                : i.fileOriginal.toString().split('-').last ?? "",
+                                            maxLines: 2,
+                                            style: TextStyle(fontSize: textMiniSmall),
+                                            overflow: TextOverflow.ellipsis))
+                                  ]))),
+                        ))
                 ]))
             ])));
   }
 }
 
-Future openFile(BuildContext context, {required String name, required String url, String? fileName}) async {
+Future openFile(BuildContext context,
+    {required String name, required String fileOriginal, required String url, String? fileName}) async {
   if (name.contains('png') || name.contains('jpg')) {
-    Navigator.push(context, MaterialPageRoute(builder: (context) => ImageMore(src: url)));
+    Navigator.push(context, MaterialPageRoute(builder: (context) => ImageMore(src: url, name: fileOriginal)));
   } else {
     final file = await downloadFile(url, fileName!);
     print('data file $file');

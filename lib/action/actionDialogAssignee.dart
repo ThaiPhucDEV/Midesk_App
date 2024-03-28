@@ -16,6 +16,7 @@ import '../libs/auths/authorize.dart';
 import '../model/user/user_locator.dart';
 import '../service/service_location.dart';
 import '../utils/app_string.dart';
+import '../utils/funtion_common.dart';
 import 'actionStatus.dart';
 
 class DialogAssignee {
@@ -23,6 +24,18 @@ class DialogAssignee {
   late TicketDetailCubit cubitDetails;
   late TicketNewCubit cubitNew;
   var action = actionChangeStatus();
+  final _debouncer = Debouncers(milliseconds: 1000);
+  void onSearchDebounce(String text) {
+    _debouncer.run(() {
+      if (text.isNotEmpty) {
+        cubitDetails.setLoading(true);
+        cubitDetails.searchContactsCubit(data: text).then((value) => cubitDetails.setLoading(false));
+      } else {
+        cubitDetails.fetchRequester();
+      }
+    });
+  }
+
   actionDialogAssignee(
       {required TicketsState state, required BuildContext context, required TextEditingController editingController}) {
     var size = MediaQuery.of(context).size;
@@ -327,9 +340,7 @@ class DialogAssignee {
                               // padding: const EdgeInsets.all(10.0),
                               child: TextFormField(
                                 controller: textController2,
-                                onChanged: (_) {
-                                  // _onSearchChange(textController);
-                                },
+                                onChanged: onSearchDebounce,
                                 // controller: txtQuery,
                                 decoration: InputDecoration(
                                     hintText: translation(context).search,

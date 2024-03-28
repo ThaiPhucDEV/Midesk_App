@@ -36,7 +36,7 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
     });
   }
 
-  var time = Debouncer();
+  var debouncer = Debouncer();
 
   List<String> listCategorySelected = [];
   Widget buildMenu(List<NestedCategoryItem> menuItems) {
@@ -131,7 +131,7 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
   @override
   void dispose() {
     // TODO: implement dispose
-    time.dispose();
+    debouncer.dispose();
     super.dispose();
   }
 
@@ -167,16 +167,13 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20.0),
                   child: TextFormField(
-                    onSaved: (data) {},
                     onChanged: (value) {
                       String query = controller.text.toLowerCase();
                       if (query.isEmpty || query == "") {
                         widget.menuItems = original;
                         updateMenu(widget.menuItems);
                       }
-                      time.run(milisecon: 500, () {
-                        hanldeSearch();
-                      });
+                      debouncer.run(milisecon: 1000, () => hanldeSearch());
                     },
                     controller: controller,
                     decoration: InputDecoration(

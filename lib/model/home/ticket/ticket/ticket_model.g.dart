@@ -167,7 +167,9 @@ const TicketdetailSchema = CollectionSchema(
     r'GetTicketCategory': GetTicketCategorySchema,
     r'ChildrenLevel': ChildrenLevelSchema,
     r'TicketLink': TicketLinkSchema,
-    r'GetListTicketLink': GetListTicketLinkSchema
+    r'GetListTicketLink': GetListTicketLinkSchema,
+    r'Assignee': AssigneeSchema,
+    r'GetTicketsComment': GetTicketsCommentSchema
   },
   getId: _ticketdetailGetId,
   getLinks: _ticketdetailGetLinks,
@@ -6043,6 +6045,268 @@ extension TicketLinkQueryObject
 // coverage:ignore-file
 // ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
 
+const AssigneeSchema = Schema(
+  name: r'Assignee',
+  id: -864792332117809034,
+  properties: {
+    r'id': PropertySchema(
+      id: 0,
+      name: r'id',
+      type: IsarType.long,
+    ),
+    r'nameAssign': PropertySchema(
+      id: 1,
+      name: r'nameAssign',
+      type: IsarType.string,
+    )
+  },
+  estimateSize: _assigneeEstimateSize,
+  serialize: _assigneeSerialize,
+  deserialize: _assigneeDeserialize,
+  deserializeProp: _assigneeDeserializeProp,
+);
+
+int _assigneeEstimateSize(
+  Assignee object,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  var bytesCount = offsets.last;
+  bytesCount += 3 + object.nameAssign.length * 3;
+  return bytesCount;
+}
+
+void _assigneeSerialize(
+  Assignee object,
+  IsarWriter writer,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  writer.writeLong(offsets[0], object.id);
+  writer.writeString(offsets[1], object.nameAssign);
+}
+
+Assignee _assigneeDeserialize(
+  Id id,
+  IsarReader reader,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  final object = Assignee(
+    id: reader.readLongOrNull(offsets[0]) ?? -1,
+    nameAssign: reader.readStringOrNull(offsets[1]) ?? '',
+  );
+  return object;
+}
+
+P _assigneeDeserializeProp<P>(
+  IsarReader reader,
+  int propertyId,
+  int offset,
+  Map<Type, List<int>> allOffsets,
+) {
+  switch (propertyId) {
+    case 0:
+      return (reader.readLongOrNull(offset) ?? -1) as P;
+    case 1:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    default:
+      throw IsarError('Unknown property with id $propertyId');
+  }
+}
+
+extension AssigneeQueryFilter
+    on QueryBuilder<Assignee, Assignee, QFilterCondition> {
+  QueryBuilder<Assignee, Assignee, QAfterFilterCondition> idEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'id',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Assignee, Assignee, QAfterFilterCondition> idGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'id',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Assignee, Assignee, QAfterFilterCondition> idLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'id',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Assignee, Assignee, QAfterFilterCondition> idBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'id',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<Assignee, Assignee, QAfterFilterCondition> nameAssignEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'nameAssign',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Assignee, Assignee, QAfterFilterCondition> nameAssignGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'nameAssign',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Assignee, Assignee, QAfterFilterCondition> nameAssignLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'nameAssign',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Assignee, Assignee, QAfterFilterCondition> nameAssignBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'nameAssign',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Assignee, Assignee, QAfterFilterCondition> nameAssignStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'nameAssign',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Assignee, Assignee, QAfterFilterCondition> nameAssignEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'nameAssign',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Assignee, Assignee, QAfterFilterCondition> nameAssignContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'nameAssign',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Assignee, Assignee, QAfterFilterCondition> nameAssignMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'nameAssign',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Assignee, Assignee, QAfterFilterCondition> nameAssignIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'nameAssign',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Assignee, Assignee, QAfterFilterCondition>
+      nameAssignIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'nameAssign',
+        value: '',
+      ));
+    });
+  }
+}
+
+extension AssigneeQueryObject
+    on QueryBuilder<Assignee, Assignee, QFilterCondition> {}
+
+// coverage:ignore-file
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+
 const GetListTicketLinkSchema = Schema(
   name: r'GetListTicketLink',
   id: -5804702336924960096,
@@ -6052,30 +6316,63 @@ const GetListTicketLinkSchema = Schema(
       name: r'assignAgent',
       type: IsarType.long,
     ),
-    r'datecreate': PropertySchema(
+    r'assignee': PropertySchema(
       id: 1,
+      name: r'assignee',
+      type: IsarType.object,
+      target: r'Assignee',
+    ),
+    r'datecreate': PropertySchema(
+      id: 2,
       name: r'datecreate',
       type: IsarType.long,
     ),
+    r'getTicketsComment': PropertySchema(
+      id: 3,
+      name: r'getTicketsComment',
+      type: IsarType.object,
+      target: r'GetTicketsComment',
+    ),
     r'id': PropertySchema(
-      id: 2,
+      id: 4,
       name: r'id',
       type: IsarType.long,
     ),
+    r'priority': PropertySchema(
+      id: 5,
+      name: r'priority',
+      type: IsarType.long,
+    ),
+    r'requesterInfo': PropertySchema(
+      id: 6,
+      name: r'requesterInfo',
+      type: IsarType.object,
+      target: r'RequesterInfo',
+    ),
     r'status': PropertySchema(
-      id: 3,
+      id: 7,
       name: r'status',
       type: IsarType.string,
     ),
+    r'stringCategory': PropertySchema(
+      id: 8,
+      name: r'stringCategory',
+      type: IsarType.string,
+    ),
     r'ticketId': PropertySchema(
-      id: 4,
+      id: 9,
       name: r'ticketId',
       type: IsarType.string,
     ),
     r'title': PropertySchema(
-      id: 5,
+      id: 10,
       name: r'title',
       type: IsarType.string,
+    ),
+    r'types': PropertySchema(
+      id: 11,
+      name: r'types',
+      type: IsarType.stringList,
     )
   },
   estimateSize: _getListTicketLinkEstimateSize,
@@ -6090,9 +6387,26 @@ int _getListTicketLinkEstimateSize(
   Map<Type, List<int>> allOffsets,
 ) {
   var bytesCount = offsets.last;
+  bytesCount += 3 +
+      AssigneeSchema.estimateSize(
+          object.assignee, allOffsets[Assignee]!, allOffsets);
+  bytesCount += 3 +
+      GetTicketsCommentSchema.estimateSize(
+          object.getTicketsComment, allOffsets[GetTicketsComment]!, allOffsets);
+  bytesCount += 3 +
+      RequesterInfoSchema.estimateSize(
+          object.requesterInfo, allOffsets[RequesterInfo]!, allOffsets);
   bytesCount += 3 + object.status.length * 3;
+  bytesCount += 3 + object.stringCategory.length * 3;
   bytesCount += 3 + object.ticketId.length * 3;
   bytesCount += 3 + object.title.length * 3;
+  bytesCount += 3 + object.types.length * 3;
+  {
+    for (var i = 0; i < object.types.length; i++) {
+      final value = object.types[i];
+      bytesCount += value.length * 3;
+    }
+  }
   return bytesCount;
 }
 
@@ -6103,11 +6417,32 @@ void _getListTicketLinkSerialize(
   Map<Type, List<int>> allOffsets,
 ) {
   writer.writeLong(offsets[0], object.assignAgent);
-  writer.writeLong(offsets[1], object.datecreate);
-  writer.writeLong(offsets[2], object.id);
-  writer.writeString(offsets[3], object.status);
-  writer.writeString(offsets[4], object.ticketId);
-  writer.writeString(offsets[5], object.title);
+  writer.writeObject<Assignee>(
+    offsets[1],
+    allOffsets,
+    AssigneeSchema.serialize,
+    object.assignee,
+  );
+  writer.writeLong(offsets[2], object.datecreate);
+  writer.writeObject<GetTicketsComment>(
+    offsets[3],
+    allOffsets,
+    GetTicketsCommentSchema.serialize,
+    object.getTicketsComment,
+  );
+  writer.writeLong(offsets[4], object.id);
+  writer.writeLong(offsets[5], object.priority);
+  writer.writeObject<RequesterInfo>(
+    offsets[6],
+    allOffsets,
+    RequesterInfoSchema.serialize,
+    object.requesterInfo,
+  );
+  writer.writeString(offsets[7], object.status);
+  writer.writeString(offsets[8], object.stringCategory);
+  writer.writeString(offsets[9], object.ticketId);
+  writer.writeString(offsets[10], object.title);
+  writer.writeStringList(offsets[11], object.types);
 }
 
 GetListTicketLink _getListTicketLinkDeserialize(
@@ -6118,11 +6453,32 @@ GetListTicketLink _getListTicketLinkDeserialize(
 ) {
   final object = GetListTicketLink(
     assignAgent: reader.readLongOrNull(offsets[0]) ?? 0,
-    datecreate: reader.readLongOrNull(offsets[1]) ?? 0,
-    id: reader.readLongOrNull(offsets[2]) ?? 0,
-    status: reader.readStringOrNull(offsets[3]) ?? '',
-    ticketId: reader.readStringOrNull(offsets[4]) ?? '',
-    title: reader.readStringOrNull(offsets[5]) ?? '',
+    assignee: reader.readObjectOrNull<Assignee>(
+          offsets[1],
+          AssigneeSchema.deserialize,
+          allOffsets,
+        ) ??
+        const Assignee.empty(),
+    datecreate: reader.readLongOrNull(offsets[2]) ?? 0,
+    getTicketsComment: reader.readObjectOrNull<GetTicketsComment>(
+          offsets[3],
+          GetTicketsCommentSchema.deserialize,
+          allOffsets,
+        ) ??
+        const GetTicketsComment.empty(),
+    id: reader.readLongOrNull(offsets[4]) ?? 0,
+    priority: reader.readLongOrNull(offsets[5]) ?? -1,
+    requesterInfo: reader.readObjectOrNull<RequesterInfo>(
+          offsets[6],
+          RequesterInfoSchema.deserialize,
+          allOffsets,
+        ) ??
+        const RequesterInfo.empty(),
+    status: reader.readStringOrNull(offsets[7]) ?? '',
+    stringCategory: reader.readStringOrNull(offsets[8]) ?? '',
+    ticketId: reader.readStringOrNull(offsets[9]) ?? '',
+    title: reader.readStringOrNull(offsets[10]) ?? '',
+    types: reader.readStringList(offsets[11]) ?? const [],
   );
   return object;
 }
@@ -6137,15 +6493,42 @@ P _getListTicketLinkDeserializeProp<P>(
     case 0:
       return (reader.readLongOrNull(offset) ?? 0) as P;
     case 1:
-      return (reader.readLongOrNull(offset) ?? 0) as P;
+      return (reader.readObjectOrNull<Assignee>(
+            offset,
+            AssigneeSchema.deserialize,
+            allOffsets,
+          ) ??
+          const Assignee.empty()) as P;
     case 2:
       return (reader.readLongOrNull(offset) ?? 0) as P;
     case 3:
-      return (reader.readStringOrNull(offset) ?? '') as P;
+      return (reader.readObjectOrNull<GetTicketsComment>(
+            offset,
+            GetTicketsCommentSchema.deserialize,
+            allOffsets,
+          ) ??
+          const GetTicketsComment.empty()) as P;
     case 4:
-      return (reader.readStringOrNull(offset) ?? '') as P;
+      return (reader.readLongOrNull(offset) ?? 0) as P;
     case 5:
+      return (reader.readLongOrNull(offset) ?? -1) as P;
+    case 6:
+      return (reader.readObjectOrNull<RequesterInfo>(
+            offset,
+            RequesterInfoSchema.deserialize,
+            allOffsets,
+          ) ??
+          const RequesterInfo.empty()) as P;
+    case 7:
       return (reader.readStringOrNull(offset) ?? '') as P;
+    case 8:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 9:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 10:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 11:
+      return (reader.readStringList(offset) ?? const []) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
@@ -6322,6 +6705,62 @@ extension GetListTicketLinkQueryFilter
   }
 
   QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      priorityEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'priority',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      priorityGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'priority',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      priorityLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'priority',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      priorityBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'priority',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
       statusEqualTo(
     String value, {
     bool caseSensitive = true,
@@ -6452,6 +6891,142 @@ extension GetListTicketLinkQueryFilter
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.greaterThan(
         property: r'status',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      stringCategoryEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'stringCategory',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      stringCategoryGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'stringCategory',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      stringCategoryLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'stringCategory',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      stringCategoryBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'stringCategory',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      stringCategoryStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'stringCategory',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      stringCategoryEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'stringCategory',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      stringCategoryContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'stringCategory',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      stringCategoryMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'stringCategory',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      stringCategoryIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'stringCategory',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      stringCategoryIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'stringCategory',
         value: '',
       ));
     });
@@ -6728,7 +7303,253 @@ extension GetListTicketLinkQueryFilter
       ));
     });
   }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      typesElementEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'types',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      typesElementGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'types',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      typesElementLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'types',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      typesElementBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'types',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      typesElementStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'types',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      typesElementEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'types',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      typesElementContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'types',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      typesElementMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'types',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      typesElementIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'types',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      typesElementIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'types',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      typesLengthEqualTo(int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'types',
+        length,
+        true,
+        length,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      typesIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'types',
+        0,
+        true,
+        0,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      typesIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'types',
+        0,
+        false,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      typesLengthLessThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'types',
+        0,
+        true,
+        length,
+        include,
+      );
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      typesLengthGreaterThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'types',
+        length,
+        include,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      typesLengthBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.listLength(
+        r'types',
+        lower,
+        includeLower,
+        upper,
+        includeUpper,
+      );
+    });
+  }
 }
 
 extension GetListTicketLinkQueryObject
-    on QueryBuilder<GetListTicketLink, GetListTicketLink, QFilterCondition> {}
+    on QueryBuilder<GetListTicketLink, GetListTicketLink, QFilterCondition> {
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      assignee(FilterQuery<Assignee> q) {
+    return QueryBuilder.apply(this, (query) {
+      return query.object(q, r'assignee');
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      getTicketsComment(FilterQuery<GetTicketsComment> q) {
+    return QueryBuilder.apply(this, (query) {
+      return query.object(q, r'getTicketsComment');
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      requesterInfo(FilterQuery<RequesterInfo> q) {
+    return QueryBuilder.apply(this, (query) {
+      return query.object(q, r'requesterInfo');
+    });
+  }
+}

@@ -26,6 +26,7 @@ import '../../../../service/service_location.dart';
 import '../../../../utils/app_string.dart';
 import '../../../navigation/router.dart';
 import '../ticket/component/shimmer.dart';
+import '../ticket/item_ticket/item_ticket.dart';
 import 'item_customer/item_sms.dart';
 import 'item_customer/item_zns.dart';
 
@@ -1232,10 +1233,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20.0),
                   child: Container(
-                      decoration: const BoxDecoration(
-                        borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                        color: kF4F4F4,
-                      ),
+                      decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(15.0)), color: kF4F4F4),
                       child: DefaultTextStyle(
                           style: const TextStyle(color: Colors.black),
                           child: Column(
@@ -1253,10 +1251,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                                   color: kF4F4F4,
                                   child: Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                                      child: const Divider(
-                                        thickness: 1.5,
-                                        color: Colors.black,
-                                      )
+                                      child: const Divider(thickness: 1.0, color: Colors.black26)
                                       // child: TextFormField(
                                       //   onChanged: (data) {
                                       //     if (data.isEmpty) {
@@ -1282,7 +1277,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                                 ),
                               ),
                               SizedBox(
-                                height: MediaQuery.of(context).size.height * 0.270,
+                                height: MediaQuery.of(context).size.height * 0.4,
                                 child: Padding(
                                   padding: const EdgeInsets.only(bottom: 15.0),
                                   child: isTag == true ? buildTag(state, context) : buildGroup(state, context),
@@ -1308,11 +1303,6 @@ class _ScreenProfileState extends State<ScreenProfile> {
             GestureDetector(
               onTap: () {
                 print('tagss+$item');
-                // for(var i in state.contact.getAllTag){
-                //   if(i.name==item.name){
-
-                //   }
-                // }
                 cubit.updatePhoneEmail(id: state.contact.id, idTag: item.idTag);
                 // cubit.changeTag(
                 //     data: item.name,
@@ -1381,51 +1371,31 @@ class _ScreenProfileState extends State<ScreenProfile> {
             return AlertDialog(
               shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
               insetPadding: const EdgeInsets.all(10),
-              title: Center(child: Text(title)),
+              title: Column(children: [
+                Text(title),
+                const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 12.0), child: Divider(thickness: 1.0, color: Colors.black26))
+              ]),
               content: SizedBox(
-                width: 300,
-                height: 400,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 12.0),
-                      child: Divider(
-                        thickness: 1.5,
-                        color: Colors.black,
-                      ),
-                    ),
-                    Expanded(
-                      child: ListView(
-                        children: [
-                          for (var item in state.relationships)
-                            InkWell(
-                              onTap: () async {
-                                print('ontap in $item');
-                                Navigator.pop(context);
-                                await cubit.addRelationship(idRelation: item.id, idContact: state.contact.id);
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 10.0),
-                                margin: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 12.0),
-                                decoration: BoxDecoration(
-                                  color: Colors.grey[350],
-                                ),
-                                child: Row(children: [
-                                  const SizedBox(width: 20),
-                                  Container(width: 30, height: 30, color: item.color.HexToColor()),
-                                  Expanded(
-                                    child: Container(padding: const EdgeInsets.only(left: 10), child: Text(item.title)),
-                                  ),
-                                ]),
-                              ),
-                            )
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+                  width: 250.0,
+                  height: 300.0,
+                  child: ListView(padding: EdgeInsets.zero, children: [
+                    for (var item in state.relationships)
+                      InkWell(
+                          onTap: () async {
+                            Navigator.pop(context);
+                            await cubit.addRelationship(idRelation: item.id, idContact: state.contact.id);
+                          },
+                          child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 8.0),
+                              margin: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 8.0),
+                              decoration: BoxDecoration(color: Colors.grey[350], borderRadius: BorderRadius.circular(12.0)),
+                              child: Row(children: [
+                                const SizedBox(width: 20),
+                                Container(width: 30, height: 30, color: item.color.HexToColor()),
+                                Expanded(child: Container(padding: const EdgeInsets.only(left: 10), child: Text(item.title)))
+                              ])))
+                  ])),
               actions: [
                 Padding(
                   padding: const EdgeInsets.only(bottom: 15, right: 25),
@@ -1476,20 +1446,23 @@ class _ScreenProfileState extends State<ScreenProfile> {
                             },
                             child: Container(
                                 margin: const EdgeInsets.symmetric(vertical: 6.0),
-                                decoration: BoxDecoration(
-                                    borderRadius: const BorderRadius.all(Radius.circular(8.0)), color: Colors.blue[50]),
-                                child: Row(children: [
-                                  const SizedBox(width: 12.0),
-                                  CircleAvatar(
-                                    backgroundColor: kThemeApp,
-                                    minRadius: 14,
-                                    child: Text(item['fullname'][0]),
-                                  ),
-                                  const SizedBox(width: 6.0),
-                                  Expanded(
-                                      child: Container(
-                                          padding: const EdgeInsets.all(10.0), child: Text(item['fullname'] ?? "nulls")))
-                                ])))
+                                decoration:
+                                    BoxDecoration(borderRadius: const BorderRadius.all(Radius.circular(8.0)), color: kF4F4F4),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(4.0),
+                                  child: Row(children: [
+                                    const SizedBox(width: 12.0),
+                                    CircleAvatar(
+                                      backgroundColor: ItemTicket.renderColorAvatar(item['fullname'].toString().length),
+                                      minRadius: 14,
+                                      child: Text(item['fullname'][0]),
+                                    ),
+                                    const SizedBox(width: 6.0),
+                                    Expanded(
+                                        child: Container(
+                                            padding: const EdgeInsets.all(10.0), child: Text(item['fullname'] ?? "null")))
+                                  ]),
+                                )))
                     ]))
                   ])),
               actions: [

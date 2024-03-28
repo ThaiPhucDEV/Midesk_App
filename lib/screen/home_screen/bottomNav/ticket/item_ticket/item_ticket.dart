@@ -59,54 +59,7 @@ class ItemTicket extends StatefulWidget {
 
   @override
   State<ItemTicket> createState() => _ItemTicketState();
-}
-
-class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMixin {
-  List<String> types = ['parent', 'child'];
-
-  @override
-  bool get wantKeepAlive => true;
-  bool isvalueColor = false;
-  late TicketsCubit _cubit;
-  var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
-
-  var delete = "Your browser does not support the audio element";
-
-  String _parseHtmlString(String htmlString) {
-    var document = parse(htmlString.replaceAll(delete, ""));
-    //var document = parse(htmlString);
-
-    String parsedString = parse(document.body?.text ?? "null").documentElement?.text ?? "null2";
-
-    return parsedString;
-  }
-
-  Widget _mainUI(bool isSelected, String name) {
-    var data = widget.ticketId.toString();
-    var data2 = widget.fullnameContact.length;
-    if (widget.isSelectedData) {
-      return CircleAvatar(
-        radius: 18.0,
-        // isSelected ? Icons.check_box : Icons.check_box_outline_blank,
-        backgroundColor: isSelected ? Colors.blue.withOpacity(1) : Colors.grey,
-        child: const Icon(
-          Icons.check,
-          color: Colors.white,
-        ),
-      );
-    } else {
-      return CircleAvatar(
-          radius: 18.0,
-          // backgroundColor: Color(Random().nextInt(0xffffffff)).withOpacity(0.7),
-          backgroundColor: renderColorAvatar(data2).withOpacity(0.7),
-          child: Text(
-            splitString(name),
-            style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
-          ));
-    }
-  }
-
-  Color renderColorAvatar(int idTicket) {
+  static Color renderColorAvatar(int idTicket) {
     switch (idTicket) {
       case 0:
         return Colors.pinkAccent;
@@ -152,6 +105,52 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
         return Colors.greenAccent;
       default:
         return kThemeApp;
+    }
+  }
+}
+
+class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMixin {
+  List<String> types = ['parent', 'child'];
+
+  @override
+  bool get wantKeepAlive => true;
+  bool isvalueColor = false;
+  late TicketsCubit _cubit;
+  var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
+
+  var delete = "Your browser does not support the audio element";
+
+  String _parseHtmlString(String htmlString) {
+    var document = parse(htmlString.replaceAll(delete, ""));
+    //var document = parse(htmlString);
+
+    String parsedString = parse(document.body?.text ?? "null").documentElement?.text ?? "null2";
+
+    return parsedString;
+  }
+
+  Widget _mainUI(bool isSelected, String name) {
+    var data = widget.ticketId.toString();
+    var data2 = widget.fullnameContact.length;
+    if (widget.isSelectedData) {
+      return CircleAvatar(
+        radius: 18.0,
+        // isSelected ? Icons.check_box : Icons.check_box_outline_blank,
+        backgroundColor: isSelected ? Colors.blue.withOpacity(1) : Colors.grey,
+        child: const Icon(
+          Icons.check,
+          color: Colors.white,
+        ),
+      );
+    } else {
+      return CircleAvatar(
+          radius: 18.0,
+          // backgroundColor: Color(Random().nextInt(0xffffffff)).withOpacity(0.7),
+          backgroundColor: ItemTicket.renderColorAvatar(data2).withOpacity(0.7),
+          child: Text(
+            splitString(name),
+            style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
+          ));
     }
   }
 
@@ -249,19 +248,18 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
                                                   maxLines: 1,
                                                   overflow: TextOverflow.ellipsis,
                                                   style: const TextStyle(fontSize: 15, color: Colors.grey))),
-                                          Flexible(
+                                          SizedBox(
+                                              width: 70.0,
                                               child: Text(" #${widget.ticketId}",
                                                   // [widget.ticketId].toString() + widget.title.toString(),
                                                   maxLines: 1,
                                                   overflow: TextOverflow.ellipsis,
                                                   style: const TextStyle(fontSize: 15, color: Colors.grey)))
                                         ])),
-                                    Padding(
-                                        padding: const EdgeInsets.only(left: 0.0),
-                                        child: Text((DateCommon.readTimestamp(widget.datecreate.toInt())),
-                                            // DateCommon.readTimestamp(
-                                            //     widget.datecreate.toInt()),
-                                            style: TextStyle(color: colors, fontSize: 11.0)))
+                                    Text((DateCommon.readTimestamp(widget.datecreate.toInt())),
+                                        // DateCommon.readTimestamp(
+                                        //     widget.datecreate.toInt()),
+                                        style: TextStyle(color: colors, fontSize: 11.0))
                                   ]),
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -449,13 +447,13 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
   Color buildColor() {
     Color color;
     var input = widget.status.toString();
-    if (input == 'Open') {
+    if (input == 'Open' || input == 'open') {
       color = kOpenStatus;
-    } else if (input == 'Closed') {
+    } else if (input == 'Closed' || input == 'closed') {
       color = kSolvedStatus;
-    } else if (input == 'New') {
+    } else if (input == 'New' || input == 'new') {
       color = kNewStatus;
-    } else if (input == 'Pending') {
+    } else if (input == 'Pending' || input == 'pending') {
       color = kPendingStatus;
     } else {
       color = kSolvedStatus;

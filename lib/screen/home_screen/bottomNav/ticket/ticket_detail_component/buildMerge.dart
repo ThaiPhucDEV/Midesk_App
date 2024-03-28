@@ -318,24 +318,27 @@ class _buildMergeState extends State<buildMerge> {
                               ? Material(
                                   child: Padding(
                                     padding: const EdgeInsets.only(bottom: 16.0),
-                                    child: ListView.builder(
-                                      padding: EdgeInsets.zero,
-                                      itemBuilder: (context, index) {
-                                        var indexes = state.tickets.data[index];
-                                        // return Text(state.tickets.data[index].title);
-                                        return ItemMerge(
-                                            data: indexes,
-                                            selected: state.merges.any((e) => e.id == indexes.id),
-                                            onTap: () {
-                                              _cubit.handleActionMerge(indexes);
-                                              state.merges.length >= 2
-                                                  ? _cubit.changeSizeTicketMerge(true)
-                                                  : _cubit.changeSizeTicketMerge(false);
-                                            });
-                                      },
-                                      itemCount: state.tickets.data.length,
-                                      shrinkWrap: true,
-                                    ),
+                                    child: state.tickets.data.isEmpty
+                                        ? EmptyData(
+                                            height: 60.0, width: 60.0, changeTitle: translation(context).alertSearchIdOrRequester)
+                                        : ListView.builder(
+                                            padding: EdgeInsets.zero,
+                                            itemBuilder: (context, index) {
+                                              var indexes = state.tickets.data[index];
+                                              // return Text(state.tickets.data[index].title);
+                                              return ItemMerge(
+                                                  data: indexes,
+                                                  selected: state.merges.any((e) => e.id == indexes.id),
+                                                  onTap: () {
+                                                    _cubit.handleActionMerge(indexes);
+                                                    state.merges.length >= 2
+                                                        ? _cubit.changeSizeTicketMerge(true)
+                                                        : _cubit.changeSizeTicketMerge(false);
+                                                  });
+                                            },
+                                            itemCount: state.tickets.data.length,
+                                            shrinkWrap: true,
+                                          ),
                                   ),
                                 )
                               : Center(child: Material(color: kWhiteColor, child: EmptyData(height: 60.0, width: 60.0))))
@@ -427,6 +430,7 @@ class _buildMergeState extends State<buildMerge> {
 
   Container buildSearchID(BuildContext context, TicketDetailState state) {
     return Container(
+      padding: EdgeInsets.only(left: 8.0),
       height: 27.0,
       width: MediaQuery.of(context).size.width * 0.43,
       child: TextFormField(

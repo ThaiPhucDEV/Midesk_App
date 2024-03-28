@@ -118,7 +118,7 @@ class _buildLinkState extends State<buildLink> {
                                                     color: Colors.black,
                                                   )))),
                                       Expanded(
-                                        flex: 2,
+                                        flex: 3,
                                         child: Text("${translation(context).linkTicket} ${state.ticket.ticketId}",
                                             textAlign: TextAlign.center,
                                             style: TextStyle(fontWeight: FontWeight.w500, fontSize: textMedium)),
@@ -252,49 +252,39 @@ class _buildLinkState extends State<buildLink> {
 //               contentPadding: const EdgeInsets.only(left: 8.0))))
 // ]),
                                     Container(
-                                      alignment: Alignment.centerLeft,
-                                      padding: const EdgeInsets.only(left: 14.0),
-                                      child: ValueListenableBuilder(
-                                          valueListenable: selectedLink,
-                                          builder: (context, values, child) {
-                                            return Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              children: [
+                                        alignment: Alignment.centerLeft,
+                                        padding: const EdgeInsets.only(left: 14.0),
+                                        child: ValueListenableBuilder(
+                                            valueListenable: selectedLink,
+                                            builder: (context, values, child) {
+                                              return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                                 (links.value.isEmpty)
-                                                    ? Row(
-                                                        mainAxisSize: MainAxisSize.min,
-                                                        children: [
-                                                          const Icon(size: 18, Icons.warning_rounded, color: kRedColor),
-                                                          Padding(
+                                                    ? Row(mainAxisSize: MainAxisSize.min, children: [
+                                                        const Icon(size: 18, Icons.warning_rounded, color: kRedColor),
+                                                        Padding(
                                                             padding: const EdgeInsets.symmetric(vertical: 8.0),
                                                             child: Text("\t${translation(context).alertSelectTicket}",
                                                                 style: const TextStyle(
-                                                                    fontWeight: FontWeight.bold, color: kRedColor)),
-                                                          )
-                                                        ],
-                                                      )
+                                                                    fontWeight: FontWeight.bold, color: kRedColor)))
+                                                      ])
                                                     : Padding(
                                                         padding: const EdgeInsets.symmetric(vertical: 8.0),
                                                         child: Text("\t${translation(context).links} :",
-                                                            style: const TextStyle(fontWeight: FontWeight.bold)),
-                                                      ),
+                                                            style: const TextStyle(fontWeight: FontWeight.bold))),
                                                 Wrap(children: [
                                                   for (var i in value)
                                                     Padding(
                                                         padding: const EdgeInsets.only(right: 8.0),
                                                         child: InputChip(
-                                                          selectedColor: kThemeApp,
-                                                          label: Text(i.ticketId.toString()),
-                                                          onPressed: () {
-                                                            onTapInputLink(links, i, value, state);
-                                                          },
-                                                        ))
-                                                ]),
-                                              ],
-                                            );
-                                          }),
-                                    ),
-                                  ]),
+                                                            selectedColor: kThemeApp,
+                                                            label: Text(i.ticketId.toString()),
+                                                            onPressed: () {
+                                                              onTapInputLink(links, i, value, state);
+                                                            }))
+                                                ])
+                                              ]);
+                                            }))
+                                  ])
                                 ])),
                             Expanded(
                                 child: state.tickets != const Datas1.empty()
@@ -302,21 +292,25 @@ class _buildLinkState extends State<buildLink> {
                                         padding: const EdgeInsets.only(bottom: 16.0),
                                         child: ClipRRect(
                                           borderRadius: BorderRadius.circular(15.0),
-                                          child: ListView.builder(
-                                            padding: EdgeInsets.zero,
-                                            shrinkWrap: true,
-                                            itemBuilder: (context, index) {
-                                              var item = state.dataLinks[index];
-                                              return Container(
-                                                  // margin: const EdgeInsets.symmetric(horizontal: 16.0),
-                                                  child: ItemMerge(
-                                                      data: item,
-                                                      selected: value.any((e) => e.id == item.id),
-                                                      //     selected: state.merges.any((e) => e.id == indexes.id),
-                                                      onTap: () => handleActionLink(links, item, value, state)));
-                                            },
-                                            itemCount: state.dataLinks.length,
-                                          ),
+                                          child: state.dataLinks.isEmpty
+                                              ? EmptyData(
+                                                  height: 60.0,
+                                                  width: 60.0,
+                                                  changeTitle: translation(context).alertSearchIdOrRequester,
+                                                )
+                                              : ListView.builder(
+                                                  padding: EdgeInsets.zero,
+                                                  shrinkWrap: true,
+                                                  itemBuilder: (context, index) {
+                                                    var item = state.dataLinks[index];
+                                                    return ItemMerge(
+                                                        data: item,
+                                                        selected: value.any((e) => e.id == item.id),
+                                                        //     selected: state.merges.any((e) => e.id == indexes.id),
+                                                        onTap: () => handleActionLink(links, item, value, state));
+                                                  },
+                                                  itemCount: state.dataLinks.length,
+                                                ),
                                         ),
                                       )
                                     : Center(
