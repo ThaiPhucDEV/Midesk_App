@@ -84,6 +84,7 @@ class _ScreenSolvedState extends State<ScreenSolved> {
             builder: (context) => BlocProvider(
                 create: (context) => ChatPageCubit(SocketChat(), ChatRepository(), TicketRepository()),
                 child: ChatPage(
+                    idChat: state.chats[index].id,
                     avatar: state.chats[index].avatarCard,
                     flag: state.chats[index].flag,
                     chats: state.chats[index],

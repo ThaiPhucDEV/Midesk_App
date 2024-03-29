@@ -298,7 +298,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           BlocProvider<ChatCubit>(create: (context) => ChatCubit(SocketChat()), child: ChatsScreen()),
           BlocProvider<ContactsCubit>(create: (context) => ContactsCubit(customersRepo), child: ContactScreen()),
           BlocProvider<SettingCubit>(create: (context) => SettingCubit(SettingRepo()), child: ContactScreen()),
-          BlocProvider<NotificationCubit>(create: (context) => NotificationCubit(notifiRepo, socketChat)),
+          // BlocProvider<NotificationCubit>(create: (context) => NotificationCubit(notifiRepo, socketChat)),
+          BlocProvider<NotificationCubit>(create: (context) => NotificationCubit(notifiRepo, socketChat), child: HomeScreen()),
           BlocProvider<TicketNewCubit>(
             create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat),
             child: ScreenNewTicket(newContact: const Contact.empty()),
@@ -308,8 +309,6 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           BlocProvider<ChatCubit>(create: (context) => ChatCubit(SocketChat()), child: TicketScreen()),
           BlocProvider<CloseChatCubit>(create: (context) => CloseChatCubit(TicketRepository()), child: ScreenCloseChat()),
           BlocProvider<ContactNewCubit>(create: (context) => ContactNewCubit(customersRepo), child: const ScreenNewContact()),
-          BlocProvider<NotificationCubit>(
-              create: (context) => NotificationCubit(notifiRepo, socketChat), child: const HomeScreen())
         ],
         child: ScreenUtilInit(
           designSize: const Size(360, 690),

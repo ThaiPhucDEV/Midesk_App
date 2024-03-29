@@ -580,6 +580,7 @@ class GetListTicketLink {
   final String ticketId;
   final String title;
   final String status;
+  final String channel;
   final int priority;
   final String stringCategory;
   final int assignAgent;
@@ -592,6 +593,7 @@ class GetListTicketLink {
     this.id = 0,
     this.priority = -1,
     this.ticketId = '',
+    this.channel = '',
     this.assignee = const Assignee.empty(),
     this.requesterInfo = const RequesterInfo.empty(),
     this.getTicketsComment = const GetTicketsComment.empty(),
@@ -607,6 +609,7 @@ class GetListTicketLink {
     this.priority = -1,
     this.stringCategory = '',
     this.types = const [],
+    this.channel = '',
     this.ticketId = '',
     this.requesterInfo = const RequesterInfo.empty(),
     this.assignee = const Assignee.empty(),
@@ -619,6 +622,7 @@ class GetListTicketLink {
 
   factory GetListTicketLink.fromJson(dynamic json) {
     return GetListTicketLink(
+        channel: json['channel'],
         id: json['id'],
         ticketId: json['ticket_id'],
         title: json['title'],
@@ -639,6 +643,7 @@ class GetListTicketLink {
 
   GetListTicketLink copyWith({
     int? id,
+    String? channel,
     String? ticketId,
     String? title,
     String? status,
@@ -647,6 +652,7 @@ class GetListTicketLink {
   }) =>
       GetListTicketLink(
         id: id ?? this.id,
+        channel: channel ?? this.channel,
         ticketId: ticketId ?? this.ticketId,
         title: title ?? this.title,
         status: status ?? this.status,

@@ -111,6 +111,7 @@ class _ScreenInboxState extends State<ScreenInbox> with TickerProviderStateMixin
                 newChats: widget.newChats,
                 avatar: state.chats[index].avatar,
                 countNewChat: widget.countNewChat,
+                idChat: state.chats[index].id,
                 chats: state.chats[index],
                 idKey: state.chats[index].id_key.toString()))
         .then((value) {

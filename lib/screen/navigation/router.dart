@@ -46,6 +46,7 @@ class AppRoute {
               child: ChatPage(
                   flag: arg.flag,
                   newChats: arg.newChats,
+                  idChat: arg.idChat,
                   avatar: arg.chats.avatar,
                   countNewChat: arg.countNewChat,
                   chats: arg.chats,
@@ -168,6 +169,7 @@ class AppRoute {
                 chats: agrument.chat,
                 idKey: agrument.key,
                 avatar: agrument.avatar,
+                idChat: agrument.idChat,
               ),
             );
           },

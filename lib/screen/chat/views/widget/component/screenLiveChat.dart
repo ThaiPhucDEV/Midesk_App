@@ -99,6 +99,7 @@ class _ScreenLiveChatState extends State<ScreenLiveChat> {
           create: (context) => ChatPageCubit(SocketChat(), ChatRepository(), TicketRepository()),
           child: ChatPage(
               flag: state.chats[index].flag,
+              idChat: state.chats[index].id,
               chats: state.chats[index],
               avatar: state.chats[index].avatarCard,
               idKey: state.chats[index].id_key.toString()),

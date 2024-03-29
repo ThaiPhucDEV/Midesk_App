@@ -97,6 +97,7 @@ class _ScreenCommentState extends State<ScreenComment> {
         builder: (context) => BlocProvider(
           create: (context) => ChatPageCubit(SocketChat(), ChatRepository(), TicketRepository()),
           child: ChatPage(
+              idChat: state.chats[index].id,
               flag: state.chats[index].flag,
               chats: state.chats[index],
               avatar: state.chats[index].avatarCard,

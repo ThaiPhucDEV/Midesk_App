@@ -167,7 +167,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
             ],
           );
         }
-        return Text(FunctionCommon.getAlert(state.message));
+        return EmptyData();
       }
           // return LoadingShimmer.loadingShimmer(type: TypeLoading.notification);
           // },

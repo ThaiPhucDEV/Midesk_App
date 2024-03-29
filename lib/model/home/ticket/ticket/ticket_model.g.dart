@@ -6322,55 +6322,60 @@ const GetListTicketLinkSchema = Schema(
       type: IsarType.object,
       target: r'Assignee',
     ),
-    r'datecreate': PropertySchema(
+    r'channel': PropertySchema(
       id: 2,
+      name: r'channel',
+      type: IsarType.string,
+    ),
+    r'datecreate': PropertySchema(
+      id: 3,
       name: r'datecreate',
       type: IsarType.long,
     ),
     r'getTicketsComment': PropertySchema(
-      id: 3,
+      id: 4,
       name: r'getTicketsComment',
       type: IsarType.object,
       target: r'GetTicketsComment',
     ),
     r'id': PropertySchema(
-      id: 4,
+      id: 5,
       name: r'id',
       type: IsarType.long,
     ),
     r'priority': PropertySchema(
-      id: 5,
+      id: 6,
       name: r'priority',
       type: IsarType.long,
     ),
     r'requesterInfo': PropertySchema(
-      id: 6,
+      id: 7,
       name: r'requesterInfo',
       type: IsarType.object,
       target: r'RequesterInfo',
     ),
     r'status': PropertySchema(
-      id: 7,
+      id: 8,
       name: r'status',
       type: IsarType.string,
     ),
     r'stringCategory': PropertySchema(
-      id: 8,
+      id: 9,
       name: r'stringCategory',
       type: IsarType.string,
     ),
     r'ticketId': PropertySchema(
-      id: 9,
+      id: 10,
       name: r'ticketId',
       type: IsarType.string,
     ),
     r'title': PropertySchema(
-      id: 10,
+      id: 11,
       name: r'title',
       type: IsarType.string,
     ),
     r'types': PropertySchema(
-      id: 11,
+      id: 12,
       name: r'types',
       type: IsarType.stringList,
     )
@@ -6390,6 +6395,7 @@ int _getListTicketLinkEstimateSize(
   bytesCount += 3 +
       AssigneeSchema.estimateSize(
           object.assignee, allOffsets[Assignee]!, allOffsets);
+  bytesCount += 3 + object.channel.length * 3;
   bytesCount += 3 +
       GetTicketsCommentSchema.estimateSize(
           object.getTicketsComment, allOffsets[GetTicketsComment]!, allOffsets);
@@ -6423,26 +6429,27 @@ void _getListTicketLinkSerialize(
     AssigneeSchema.serialize,
     object.assignee,
   );
-  writer.writeLong(offsets[2], object.datecreate);
+  writer.writeString(offsets[2], object.channel);
+  writer.writeLong(offsets[3], object.datecreate);
   writer.writeObject<GetTicketsComment>(
-    offsets[3],
+    offsets[4],
     allOffsets,
     GetTicketsCommentSchema.serialize,
     object.getTicketsComment,
   );
-  writer.writeLong(offsets[4], object.id);
-  writer.writeLong(offsets[5], object.priority);
+  writer.writeLong(offsets[5], object.id);
+  writer.writeLong(offsets[6], object.priority);
   writer.writeObject<RequesterInfo>(
-    offsets[6],
+    offsets[7],
     allOffsets,
     RequesterInfoSchema.serialize,
     object.requesterInfo,
   );
-  writer.writeString(offsets[7], object.status);
-  writer.writeString(offsets[8], object.stringCategory);
-  writer.writeString(offsets[9], object.ticketId);
-  writer.writeString(offsets[10], object.title);
-  writer.writeStringList(offsets[11], object.types);
+  writer.writeString(offsets[8], object.status);
+  writer.writeString(offsets[9], object.stringCategory);
+  writer.writeString(offsets[10], object.ticketId);
+  writer.writeString(offsets[11], object.title);
+  writer.writeStringList(offsets[12], object.types);
 }
 
 GetListTicketLink _getListTicketLinkDeserialize(
@@ -6459,26 +6466,27 @@ GetListTicketLink _getListTicketLinkDeserialize(
           allOffsets,
         ) ??
         const Assignee.empty(),
-    datecreate: reader.readLongOrNull(offsets[2]) ?? 0,
+    channel: reader.readStringOrNull(offsets[2]) ?? '',
+    datecreate: reader.readLongOrNull(offsets[3]) ?? 0,
     getTicketsComment: reader.readObjectOrNull<GetTicketsComment>(
-          offsets[3],
+          offsets[4],
           GetTicketsCommentSchema.deserialize,
           allOffsets,
         ) ??
         const GetTicketsComment.empty(),
-    id: reader.readLongOrNull(offsets[4]) ?? 0,
-    priority: reader.readLongOrNull(offsets[5]) ?? -1,
+    id: reader.readLongOrNull(offsets[5]) ?? 0,
+    priority: reader.readLongOrNull(offsets[6]) ?? -1,
     requesterInfo: reader.readObjectOrNull<RequesterInfo>(
-          offsets[6],
+          offsets[7],
           RequesterInfoSchema.deserialize,
           allOffsets,
         ) ??
         const RequesterInfo.empty(),
-    status: reader.readStringOrNull(offsets[7]) ?? '',
-    stringCategory: reader.readStringOrNull(offsets[8]) ?? '',
-    ticketId: reader.readStringOrNull(offsets[9]) ?? '',
-    title: reader.readStringOrNull(offsets[10]) ?? '',
-    types: reader.readStringList(offsets[11]) ?? const [],
+    status: reader.readStringOrNull(offsets[8]) ?? '',
+    stringCategory: reader.readStringOrNull(offsets[9]) ?? '',
+    ticketId: reader.readStringOrNull(offsets[10]) ?? '',
+    title: reader.readStringOrNull(offsets[11]) ?? '',
+    types: reader.readStringList(offsets[12]) ?? const [],
   );
   return object;
 }
@@ -6500,27 +6508,27 @@ P _getListTicketLinkDeserializeProp<P>(
           ) ??
           const Assignee.empty()) as P;
     case 2:
-      return (reader.readLongOrNull(offset) ?? 0) as P;
+      return (reader.readStringOrNull(offset) ?? '') as P;
     case 3:
+      return (reader.readLongOrNull(offset) ?? 0) as P;
+    case 4:
       return (reader.readObjectOrNull<GetTicketsComment>(
             offset,
             GetTicketsCommentSchema.deserialize,
             allOffsets,
           ) ??
           const GetTicketsComment.empty()) as P;
-    case 4:
-      return (reader.readLongOrNull(offset) ?? 0) as P;
     case 5:
-      return (reader.readLongOrNull(offset) ?? -1) as P;
+      return (reader.readLongOrNull(offset) ?? 0) as P;
     case 6:
+      return (reader.readLongOrNull(offset) ?? -1) as P;
+    case 7:
       return (reader.readObjectOrNull<RequesterInfo>(
             offset,
             RequesterInfoSchema.deserialize,
             allOffsets,
           ) ??
           const RequesterInfo.empty()) as P;
-    case 7:
-      return (reader.readStringOrNull(offset) ?? '') as P;
     case 8:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 9:
@@ -6528,6 +6536,8 @@ P _getListTicketLinkDeserializeProp<P>(
     case 10:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 11:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 12:
       return (reader.readStringList(offset) ?? const []) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -6588,6 +6598,142 @@ extension GetListTicketLinkQueryFilter
         includeLower: includeLower,
         upper: upper,
         includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      channelEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'channel',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      channelGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'channel',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      channelLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'channel',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      channelBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'channel',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      channelStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'channel',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      channelEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'channel',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      channelContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'channel',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      channelMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'channel',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      channelIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'channel',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<GetListTicketLink, GetListTicketLink, QAfterFilterCondition>
+      channelIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'channel',
+        value: '',
       ));
     });
   }

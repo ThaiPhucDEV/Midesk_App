@@ -197,7 +197,7 @@ class ChatCard extends StatelessWidget {
               ]),
               Row(children: [
                 const Expanded(child: SizedBox()),
-                Expanded(flex: 4, child: Divider(indent: 2.0, color: Colors.grey[300]))
+                Expanded(flex: 5, child: Divider(indent: 0.0, color: Colors.grey[300]))
               ])
             ])));
   }

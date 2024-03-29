@@ -24,6 +24,7 @@ import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/libs/dart_sip/src/mifone_helper.dart';
 import 'package:midesk/model/home/ticket/ticket/new_ticket_offline.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
+import 'package:midesk/respository/nofitication_repository.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/contact/Contact_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/Ticket_screen.dart';
@@ -95,7 +96,6 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
     bloc = CallBloc(helper: _helper);
     bloc.add(FetchConfigEvent());
     super.initState();
-    BlocProvider.of<NotificationCubit>(context).fetchNotifications(id: locator.get<UserLocator>().getId());
     initNetWork();
   }
 
@@ -263,6 +263,7 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
   @override
   Widget build(BuildContext context) {
     auth.init(locator.get<UserLocator>().getUserMap());
+
     SizeExtension().init(context);
     return BlocProvider(
         create: (context) => bloc,
@@ -271,11 +272,7 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
               listenWhen: (prev, curr) {
                 return curr is FetchConfigSuccess || curr is RegisterCallLoaded || curr is IncomingCallState;
               },
-              listener: (context, state) {
-                // if (state is IncomingCallState) {
-
-                // }
-              },
+              listener: (context, state) {},
               child: WillPopScope(
                   onWillPop: () async => false,
                   child: Scaffold(
@@ -343,48 +340,30 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
                                               height: SizeExtension.safeBlockHorizontal! * 6)),
                                       label: translation(context).notification,
                                       // label: translation(context).notification,
-                                      icon: StreamBuilder(
-                                          stream: context.read<NotificationCubit>().countReadStream.stream,
-                                          builder: (context, snapshot) {
-                                            if (snapshot.hasData) {
-                                              return (snapshot.data != 0)
-                                                  ? Stack(
-                                                      children: [
-                                                        Padding(
-                                                            padding: const EdgeInsets.only(bottom: 5),
-                                                            child: Stack(children: [
-                                                              Image.asset('assets/images/bell_ring.png',
-                                                                  width: SizeExtension.safeBlockVertical! * 8,
-                                                                  height: SizeExtension.safeBlockHorizontal! * 6)
-                                                            ])),
-                                                        Positioned(
-                                                          right: 18.0,
-                                                          child: Container(
-                                                              decoration: BoxDecoration(
-                                                                  color: Colors.red, borderRadius: BorderRadius.circular(5.0)),
-                                                              height: 12.0,
-                                                              width: 12.0,
-                                                              child: Text(
-                                                                  textAlign: TextAlign.center,
-                                                                  '${snapshot.data}',
-                                                                  style: const TextStyle(color: Colors.white, fontSize: 10.0))),
-                                                        )
-                                                      ],
-                                                    )
-                                                  : Padding(
-                                                      padding: const EdgeInsets.only(bottom: 5),
-                                                      child: Stack(children: [
-                                                        Image.asset('assets/images/bell_ring.png',
-                                                            width: SizeExtension.safeBlockVertical! * 8,
-                                                            height: SizeExtension.safeBlockHorizontal! * 6)
-                                                      ]));
-                                            }
-                                            return Padding(
-                                                padding: const EdgeInsets.only(bottom: 5),
-                                                child: Image.asset('assets/images/bell_ring.png',
-                                                    width: SizeExtension.safeBlockVertical! * 8,
-                                                    height: SizeExtension.safeBlockHorizontal! * 6));
-                                          })),
+                                      icon: BlocConsumer<TicketsCubit, TicketsState>(listener: (context, state) {
+                                        context
+                                            .read<NotificationCubit>()
+                                            .fetchNotifications(id: locator.get<UserLocator>().getId());
+                                      }, builder: (context, state) {
+                                        return BlocBuilder<NotificationCubit, NotificationState>(builder: (context, state) {
+                                          return state.countUnread == 0
+                                              ? Padding(
+                                                  padding: const EdgeInsets.only(bottom: 5),
+                                                  child: Image.asset('assets/images/bell_ring.png',
+                                                      width: SizeExtension.safeBlockVertical! * 8,
+                                                      height: SizeExtension.safeBlockHorizontal! * 6))
+                                              : Padding(
+                                                  padding: const EdgeInsets.only(bottom: 5),
+                                                  child: Badge(
+                                                      alignment: Alignment.topCenter,
+                                                      offset: Offset(8, -4),
+                                                      backgroundColor: kredAccent,
+                                                      label: Text('${state.countUnread}'),
+                                                      child: Image.asset('assets/images/bell_ring.png',
+                                                          width: SizeExtension.safeBlockVertical! * 8,
+                                                          height: SizeExtension.safeBlockHorizontal! * 6)));
+                                        });
+                                      })),
                                 BottomNavigationBarItem(
                                     activeIcon: Padding(
                                         padding: const EdgeInsets.only(bottom: 5),

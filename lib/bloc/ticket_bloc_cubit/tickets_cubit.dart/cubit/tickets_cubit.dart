@@ -19,10 +19,12 @@ import '../../../../model/home/ticket/ticket/tags.dart';
 import '../../../../model/user/User.dart';
 import '../../../../model/user/user_locator.dart';
 import '../../../../network/app_exception.dart';
+import '../../../../respository/nofitication_repository.dart';
 import '../../../../service/file_local_txt/read_write_tag.dart';
 import '../../../../service/service_location.dart';
 import '../../../../service/socket/socket_service_chat.dart';
 import '../../../../utils/preference_utils.dart';
+import '../../../notification_cubit/notification_cubit.dart';
 
 part 'tickets_state.dart';
 

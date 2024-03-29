@@ -48,6 +48,7 @@ class ChatPage extends StatefulWidget {
       {Key? key,
       required this.chats,
       required this.idKey,
+      required this.idChat,
       required this.avatar,
       required this.flag,
       this.countNewChat = -1,
@@ -58,6 +59,7 @@ class ChatPage extends StatefulWidget {
   String idKey;
   int countNewChat;
   int flag;
+  int idChat;
   List<ChatMessage> newChats;
 
   @override
@@ -115,6 +117,26 @@ class ChatPageChild extends State<ChatPage> {
         log('STATUS ${state.status}');
         if (state.status == Status.loadFileFail) {
           ScaffoldMessenger.of(ctt).showSnackBar(const SnackBar(content: Text('Cant load file ,because file more than 1MB')));
+        }
+        if (state.mess == 'add tag success') {
+          ScaffoldMessenger.of(ctt).showSnackBar(SnackBar(
+              padding: const EdgeInsets.all(6.0),
+              backgroundColor: kThemeApp.withOpacity(0.9),
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10.0),
+              ),
+              content: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                      height: 30.0,
+                      width: 30.0,
+                      child: Lottie.asset('assets/lottie/checked.json', animate: true, height: 35.0, width: 35.0)),
+                  const SizedBox(width: 5.0),
+                  Text(translation(context).addTagSuccess, textAlign: TextAlign.center),
+                ],
+              )));
         }
       },
       builder: (context, state) {
@@ -555,7 +577,7 @@ class ChatPageChild extends State<ChatPage> {
                         ,
                         PopupMenuItem(
                             value: 5,
-                            child: Text('Add Tag',
+                            child: Text('${translation(context).add}\tTag',
                                 style: TextStyleCustom.dynamicBoldTextStyle(fontWeight: FontWeight.w500, fontSize: 16))),
                       ],
                   onSelected: (int menu) {
@@ -601,7 +623,7 @@ class ChatPageChild extends State<ChatPage> {
                                         child: Column(mainAxisSize: MainAxisSize.min, children: [
                                           Padding(
                                               padding: const EdgeInsets.symmetric(vertical: 20.0),
-                                              child: Text(translation(context).listTags,
+                                              child: Text('${translation(context).add}\tTag',
                                                   style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold))),
                                           Expanded(
                                               child: ListView(
@@ -609,6 +631,8 @@ class ChatPageChild extends State<ChatPage> {
                                                       .map((item) => InkWell(
                                                           onTap: () {
                                                             print(item.name);
+                                                            _cubit.addTagToChat(idTag: item.idTag, idChat: widget.idChat);
+                                                            Navigator.of(context).pop();
                                                           },
                                                           child: Container(
                                                               color: Colors.white,

@@ -106,6 +106,7 @@ class DioHttpProvider {
     body,
     Map<String, dynamic>? params,
   }) async {
+    print("dioPatchRequest $url + $constantBase + $params");
     var responseJson;
     try {
       Response res = await dio!.patch(constantBase, data: body, queryParameters: params);

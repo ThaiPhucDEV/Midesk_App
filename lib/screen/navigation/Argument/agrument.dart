@@ -15,8 +15,9 @@ class ArgChatPage {
   ChatMessage chat;
   int flag;
   String key;
+  int idChat;
   String avatar;
-  ArgChatPage(this.chat, this.key, this.flag, this.avatar);
+  ArgChatPage(this.chat, this.key, this.flag, this.avatar, this.idChat);
 }
 
 class ArgNewTicket {
@@ -75,12 +76,14 @@ class ArgChatDetail {
   String avatar;
   String idKey;
   int countNewChat;
+  int idChat;
   int flag;
   List<ChatMessage> newChats;
 
   ArgChatDetail(
       {required this.chats,
       required this.idKey,
+      required this.idChat,
       required this.avatar,
       required this.flag,
       this.countNewChat = -1,

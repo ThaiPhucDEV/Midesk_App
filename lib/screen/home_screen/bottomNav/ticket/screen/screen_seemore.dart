@@ -352,7 +352,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                           ticketId: i.ticketId.replaceAll('#', ''),
                           datecreate: i.datecreate,
                           stringCategory: i.stringCategory,
-                          channel: 'api',
+                          channel: i.channel,
                           contentSystem: i.getTicketsComment.contentSystem,
                           id: i.id,
                           status: i.status,

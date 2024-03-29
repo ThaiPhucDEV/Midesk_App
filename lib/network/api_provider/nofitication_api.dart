@@ -29,6 +29,7 @@ class NotificationAPI {
       if (result != null) {
         return result;
       }
+      print('mask read $result');
       return;
     } on AppException catch (e) {
       throw (e.message);

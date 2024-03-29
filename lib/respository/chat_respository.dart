@@ -96,6 +96,19 @@ class ChatRepository {
     }
   }
 
+  ///-add Tags
+  Future addTagToChat({required int idTag, required int idChat}) async {
+    var param = {
+      'tag': {'new': '$idTag'}
+    };
+
+    try {
+      return await apiDioHttpProvider.dioPutRequest('v3/chat/$idChat', params: param);
+    } on AppException catch (e) {
+      return Future.error(e.toString());
+    }
+  }
+
   Future fetchingMessage(int page, String? id) async {
     try {
       Map<String, dynamic>? params = {
