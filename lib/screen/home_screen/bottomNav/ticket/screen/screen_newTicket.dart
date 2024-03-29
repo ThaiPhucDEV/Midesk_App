@@ -806,13 +806,18 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                     padding: const EdgeInsets.symmetric(horizontal: 10.0),
                                     child: TextFormField(
                                       controller: searchAssigneeController,
+                                      onChanged: (value) {
+                                        onSearchAssign(data: value);
+                                      },
                                       decoration: InputDecoration(
-                                          hintText: AppString.textSearch,
+                                          hintText: translation(context).search,
                                           hintStyle: const TextStyle(color: kCFCFCF),
                                           suffixIcon: IconButton(
-                                            icon: const Icon(Icons.search),
-                                            onPressed: () {},
-                                          )),
+                                              icon: const Icon(Icons.highlight_remove_sharp),
+                                              onPressed: () {
+                                                searchAssigneeController.clear();
+                                                onSearchAssign();
+                                              })),
                                     ),
                                   ),
                                 ),
@@ -824,24 +829,23 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                           ? ListView.builder(
                                               padding: EdgeInsets.zero,
                                               itemBuilder: (context, index) {
+                                                var item = state.departments[index];
                                                 return Card(
                                                     child: ListTile(
                                                   onTap: () async {
-                                                    await cubit
-                                                        .fetchAgentByDepartmentsCubit(id: state.departments[index].teamId)
-                                                        .then((data) {
-                                                      if (state.departments[index].countAgent != 0) {
+                                                    await cubit.fetchAgentByDepartmentsCubit(id: item.teamId).then((data) {
+                                                      if (item.countAgent != 0) {
                                                         if (mounted) {
                                                           Navigator.pop(context);
                                                           dialogAgent(
-                                                              id: state.departments[index].teamId, context: context, data: data);
+                                                              id: item.teamId, context: context, data: data, name: item.teamName);
                                                         }
                                                       } else {
                                                         Navigator.pop(context);
                                                       }
                                                     });
                                                   },
-                                                  title: Text(state.departments[index].teamName,
+                                                  title: Text(item.teamName,
                                                       style: const TextStyle(
                                                         color: kAppBar,
                                                         fontSize: 16.0,
@@ -849,27 +853,22 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                       maxLines: 2,
                                                       overflow: TextOverflow.ellipsis),
                                                   leading: CircleAvatar(
-                                                      backgroundColor: Colors.amber,
-                                                      child: Text(state.departments[index].teamName.toString()[0])),
-                                                  subtitle: state.departments[index].countAgent == null ||
-                                                          state.departments[index].countAgent == 0
+                                                      backgroundColor: Colors.amber, child: Text(item.teamName.toString()[0])),
+                                                  subtitle: item.countAgent == null || item.countAgent == 0
                                                       ? const Text("0\tMembers", maxLines: 2, overflow: TextOverflow.ellipsis)
-                                                      : Text("${state.departments[index].countAgent}\tMembers",
+                                                      : Text("${item.countAgent}\tMembers",
                                                           maxLines: 2, overflow: TextOverflow.ellipsis),
-                                                  trailing: state.departments[index].countAgent == 0
-                                                      ? null
-                                                      : const Icon(Icons.arrow_right_sharp),
+                                                  trailing: item.countAgent == 0 ? null : const Icon(Icons.arrow_right_sharp),
                                                 ));
                                               },
                                               itemCount: state.departments.length,
                                               shrinkWrap: true,
                                             )
-                                          : Center(
-                                              child: Text(
-                                              translation(context).emptyData,
-                                              style: TextStyleCustom.dynamicLightTextStyle(
-                                                  fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
-                                            ))
+                                          : EmptyData(
+                                              height: 60.0,
+                                              width: 60.0,
+                                              changeTitle: translation(context).textSearchFailNameContact,
+                                            )
                                       : const Center(child: CircularProgressIndicator(color: kThemeApp)),
                                 ),
                                 TextButton(
@@ -884,7 +883,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                               ])),
                         ));
                   })));
-        });
+        }).whenComplete(() {
+      searchAssigneeController.clear();
+    });
   }
 
   Container ItemLine(BuildContext context, {required title, required widget}) {
@@ -1083,6 +1084,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   dialogAgent(
       {required BuildContext context,
       required int id,
+      String? name,
       // required TicketNewState state
       required List<AssignAgents> data}) {
     // cubit.fetchAgentByDepartmentsCubit(id: id);
@@ -1114,7 +1116,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                               margin: const EdgeInsets.only(bottom: 10.0),
                               alignment: Alignment.center,
                               child: Text(
-                                translation(context).assignee,
+                                name ?? "",
                                 style: const TextStyle(color: Colors.black, fontSize: 18.0, fontWeight: FontWeight.bold),
                               ),
                             ),
@@ -1153,7 +1155,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                 Navigator.pop(context);
                                               },
                                               title: Text(
-                                                data[index].name ?? "null name",
+                                                data[index].name,
                                                 style: TextStyle(
                                                   color: '#69BC86'.HexToColor(),
                                                   fontSize: 16.0,
@@ -1207,177 +1209,167 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         transitionDuration: const Duration(milliseconds: 200),
         pageBuilder: (BuildContext buildContext, Animation animation, Animation secondaryAnimation) {
           return BlocProvider.value(
-            value: cubit,
-            child: BlocBuilder<TicketNewCubit, TicketNewState>(
-              builder: (context, state) {
+              value: cubit,
+              child: BlocBuilder<TicketNewCubit, TicketNewState>(builder: (context, state) {
                 return Center(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                    child: Container(
-                      decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(15.0)), color: kF4F4F4),
-                      padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
-                      child: DefaultTextStyle(
-                          style: const TextStyle(),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(title.toString(),
-                                  style: const TextStyle(color: Colors.black, fontSize: 18.0, fontWeight: FontWeight.bold)),
-                              Card(
-                                  elevation: 0,
-                                  color: kF4F4F4,
-                                  child: Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                                      // padding: const EdgeInsets.all(10.0),
-                                      child: TextFormField(
-                                          onChanged: (data) {
-                                            if (_text.length > data.length || data.isEmpty) {
-                                              cubit.resetSearchRequester();
-                                            } else {
-                                              _onSearchChange();
-                                            }
-                                            _text = data;
-                                          },
-                                          controller: txtQuery,
-                                          decoration: InputDecoration(
-                                              hintText: translation(context).search,
-                                              hintStyle: const TextStyle(color: kCFCFCF),
-                                              suffixIcon: IconButton(
-                                                  icon: const Icon(Icons.highlight_remove_sharp),
-                                                  onPressed: () {
-                                                    txtQuery.clear();
-                                                    if (txtQuery.text.isEmpty) {
-                                                      cubit.resetSearchRequester();
-                                                    }
-                                                    _onSearchChange();
-                                                  }))))),
-                              BlocBuilder<TicketNewCubit, TicketNewState>(
-                                builder: (context, state) {
-                                  if (state.state == StateStatus.loadingDepartment) {
-                                    return const SizedBox(height: 400.0, child: Center(child: CircularProgressIndicator()));
-                                  }
-                                  if (state.state == StateStatus.success) {
-                                    return SizedBox(
-                                      height: 400.0,
-                                      child: loading
-                                          ? const Center(child: CircularProgressIndicator())
-                                          : state.contacts.data.isNotEmpty
-                                              ? ListView.builder(
-                                                  padding: EdgeInsets.zero,
-                                                  itemBuilder: (context, index) {
-                                                    return Card(
-                                                      child: ListTile(
-                                                        onTap: () {
-                                                          // state.copyWith(request: req);
-                                                          cubit.changeKindSend(value: false);
-                                                          cubit.changeRequester(
-                                                              requester: state.contacts.data[index].fullname,
-                                                              phone: state.contacts.data[index].phone,
-                                                              idRequest: state.contacts.data[index].id);
-                                                          txtQuery.clear();
-                                                          Navigator.pop(context);
-                                                        },
-                                                        title: Text(
-                                                          state.contacts.data[index].fullname,
-                                                          style: const TextStyle(
-                                                            color: kAppBar,
-                                                            fontSize: 16.0,
+                    child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                        child: Container(
+                            decoration:
+                                const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(15.0)), color: kF4F4F4),
+                            padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
+                            child: DefaultTextStyle(
+                                style: const TextStyle(),
+                                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                  Text(title.toString(),
+                                      style: const TextStyle(color: Colors.black, fontSize: 18.0, fontWeight: FontWeight.bold)),
+                                  Card(
+                                      elevation: 0,
+                                      color: kF4F4F4,
+                                      child: Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                                          // padding: const EdgeInsets.all(10.0),
+                                          child: TextFormField(
+                                              onChanged: (data) {
+                                                if (_text.length > data.length || data.isEmpty) {
+                                                  cubit.resetSearchRequester();
+                                                } else {
+                                                  _onSearchChange();
+                                                }
+                                                _text = data;
+                                              },
+                                              controller: txtQuery,
+                                              decoration: InputDecoration(
+                                                  hintText: translation(context).search,
+                                                  hintStyle: const TextStyle(color: kCFCFCF),
+                                                  suffixIcon: IconButton(
+                                                      icon: const Icon(Icons.highlight_remove_sharp),
+                                                      onPressed: () {
+                                                        txtQuery.clear();
+                                                        if (txtQuery.text.isEmpty) {
+                                                          cubit.resetSearchRequester();
+                                                        }
+                                                        _onSearchChange();
+                                                      }))))),
+                                  BlocBuilder<TicketNewCubit, TicketNewState>(
+                                    builder: (context, state) {
+                                      if (state.state == StateStatus.loadingDepartment) {
+                                        return const SizedBox(height: 400.0, child: Center(child: CircularProgressIndicator()));
+                                      }
+                                      if (state.state == StateStatus.success) {
+                                        return SizedBox(
+                                          height: 400.0,
+                                          child: loading
+                                              ? const Center(child: CircularProgressIndicator())
+                                              : state.contacts.data.isNotEmpty
+                                                  ? ListView.builder(
+                                                      padding: EdgeInsets.zero,
+                                                      itemBuilder: (context, index) {
+                                                        return Card(
+                                                          child: ListTile(
+                                                            onTap: () {
+                                                              // state.copyWith(request: req);
+                                                              cubit.changeKindSend(value: false);
+                                                              cubit.changeRequester(
+                                                                  requester: state.contacts.data[index].fullname,
+                                                                  phone: state.contacts.data[index].phone,
+                                                                  idRequest: state.contacts.data[index].id);
+                                                              txtQuery.clear();
+                                                              Navigator.pop(context);
+                                                            },
+                                                            title: Text(
+                                                              state.contacts.data[index].fullname,
+                                                              style: const TextStyle(
+                                                                color: kAppBar,
+                                                                fontSize: 16.0,
+                                                              ),
+                                                              maxLines: 2,
+                                                              overflow: TextOverflow.ellipsis,
+                                                            ),
+                                                            leading: CircleAvatar(
+                                                              backgroundColor: Colors.blue,
+                                                              child: Text(state.contacts.data[index].fullname[0].toString()),
+                                                            ),
+                                                            subtitle: state.contacts.data[index].email == ""
+                                                                ? Text(translation(context).noEmail)
+                                                                : (data.email == const DataReplace.empty())
+                                                                    ? Text(state.contacts.data[index].email,
+                                                                        maxLines: 2, overflow: TextOverflow.ellipsis)
+                                                                    : Text(state.contacts.data[index].email
+                                                                        .replaceRange(data.phone.start, data.phone.replace,
+                                                                            '*' * data.phone.replace)
+                                                                        .toString()),
                                                           ),
-                                                          maxLines: 2,
-                                                          overflow: TextOverflow.ellipsis,
-                                                        ),
-                                                        leading: CircleAvatar(
-                                                          backgroundColor: Colors.blue,
-                                                          child: Text(state.contacts.data[index].fullname[0].toString()),
-                                                        ),
-                                                        subtitle: state.contacts.data[index].email == ""
-                                                            ? Text(translation(context).noEmail)
-                                                            : (data.email == const DataReplace.empty())
-                                                                ? Text(state.contacts.data[index].email,
-                                                                    maxLines: 2, overflow: TextOverflow.ellipsis)
-                                                                : Text(state.contacts.data[index].email
-                                                                    .replaceRange(data.phone.start, data.phone.replace,
-                                                                        '*' * data.phone.replace)
-                                                                    .toString()),
+                                                        );
+                                                      },
+                                                      itemCount: state.contacts.data.length,
+                                                      shrinkWrap: true,
+                                                    )
+                                                  : Center(
+                                                      child: Text(
+                                                        translation(context).emptyData,
+                                                        style: TextStyleCustom.dynamicLightTextStyle(
+                                                            fontStyle: FontStyle.italic,
+                                                            fontSize: 13,
+                                                            fontWeight: FontWeight.w300),
                                                       ),
-                                                    );
-                                                  },
-                                                  itemCount: state.contacts.data.length,
-                                                  shrinkWrap: true,
-                                                )
-                                              : Center(
-                                                  child: Text(
-                                                    translation(context).emptyData,
-                                                    style: TextStyleCustom.dynamicLightTextStyle(
-                                                        fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
-                                                  ),
-                                                ),
-                                    );
-                                  }
+                                                    ),
+                                        );
+                                      }
 
-                                  if (state.state == StateStatus.loadDepartmentFailed) {
-                                    return SizedBox(
-                                      height: 400,
-                                      child: Center(
-                                        child: Text(
-                                          translation(context).textSearchFailNameContact,
-                                          style: TextStyleCustom.dynamicLightTextStyle(
-                                              fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
-                                        ),
-                                      ),
-                                    );
-                                  }
-                                  return const SizedBox(height: 400.0, child: Center(child: CircularProgressIndicator()));
-                                },
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 8.0),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    (MyApp.network == NetworkStatus.connect)
-                                        ? TextButton(
+                                      if (state.state == StateStatus.loadDepartmentFailed) {
+                                        return SizedBox(
+                                          height: 400,
+                                          child: Center(
+                                            child: Text(
+                                              translation(context).textSearchFailNameContact,
+                                              style: TextStyleCustom.dynamicLightTextStyle(
+                                                  fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
+                                            ),
+                                          ),
+                                        );
+                                      }
+                                      return const SizedBox(height: 400.0, child: Center(child: CircularProgressIndicator()));
+                                    },
+                                  ),
+                                  Padding(
+                                      padding: const EdgeInsets.symmetric(vertical: 8.0),
+                                      child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                                        (MyApp.network == NetworkStatus.connect)
+                                            ? TextButton(
+                                                onPressed: () {
+                                                  Navigator.of(context).pop();
+                                                  addnewdialog();
+                                                },
+                                                child: Row(
+                                                  children: [
+                                                    const CircleAvatar(
+                                                      backgroundColor: Colors.blue,
+                                                      radius: 10.0,
+                                                      child: Icon(Icons.add, size: 14.0),
+                                                    ),
+                                                    Padding(
+                                                      padding: EdgeInsets.only(left: 5.0),
+                                                      child: Text(translation(context).addnew),
+                                                    )
+                                                  ],
+                                                ))
+                                            : const SizedBox(),
+                                        TextButton(
                                             onPressed: () {
-                                              Navigator.of(context).pop();
-                                              addnewdialog();
+                                              cubit.changeRequester(
+                                                  idRequest: locator.get<UserLocator>().getUser().data_user.agent_id,
+                                                  requester: locator.get<UserLocator>().getUser().data_user.fullname);
+                                              cubit.changeKindSend(value: true);
+                                              Navigator.pop(context);
                                             },
-                                            child: Row(
-                                              children: [
-                                                const CircleAvatar(
-                                                  backgroundColor: Colors.blue,
-                                                  radius: 10.0,
-                                                  child: Icon(Icons.add, size: 14.0),
-                                                ),
-                                                Padding(
-                                                  padding: EdgeInsets.only(left: 5.0),
-                                                  child: Text(translation(context).addnew),
-                                                )
-                                              ],
+                                            child: Text(
+                                              translation(context).takeme,
+                                              style: const TextStyle(color: Colors.blue),
                                             ))
-                                        : const SizedBox(),
-                                    TextButton(
-                                        onPressed: () {
-                                          cubit.changeRequester(
-                                              idRequest: locator.get<UserLocator>().getUser().data_user.agent_id,
-                                              requester: locator.get<UserLocator>().getUser().data_user.fullname);
-                                          cubit.changeKindSend(value: true);
-                                          Navigator.pop(context);
-                                        },
-                                        child: Text(
-                                          translation(context).takeme,
-                                          style: const TextStyle(color: Colors.blue),
-                                        ))
-                                  ],
-                                ),
-                              )
-                            ],
-                          )),
-                    ),
-                  ),
-                );
-              },
-            ),
-          );
+                                      ]))
+                                ])))));
+              }));
         }).whenComplete(() {
       txtQuery.clear();
     });
@@ -1386,6 +1378,19 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   void debouncing({required Function() function, int waitForMs = 1000}) {
     _debounceTimer?.cancel();
     _debounceTimer = Timer(Duration(milliseconds: waitForMs), function);
+  }
+
+  void onSearchAssign({String data = ''}) {
+    debouncing(
+      function: () {
+        if (data.isEmpty) {
+          cubit.fetchDepartmentsCubit();
+        } else {
+          print('get search from keyword onSearchAssign: ${data}');
+          cubit.fetchDepartmentsCubit(name: data);
+        }
+      },
+    );
   }
 
   void _onSearchChange() {

@@ -20,6 +20,7 @@ import '../../../libs/widgets/advanced_search.dart';
 import '../../../libs/widgets/nested_menu_dialog.dart';
 import '../../../model/home/contacts/contacts.dart';
 import '../../../model/home/contacts/ticket_contact.dart';
+import '../../../model/home/ticket/new_ticket/department.dart';
 import '../../../model/home/ticket/ticket/category.dart';
 import '../../../model/home/ticket/ticket/macros.dart';
 import '../../../model/home/ticket/ticket/tags.dart';
@@ -209,10 +210,12 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     // socketTicket.dispose();
   }
 
-  Future fetchDepartmentsCubit() async {
+  Future fetchDepartmentsCubit({String? name}) async {
     // emit(state.copyWith(ticketStatus: StatusDetail.loadedMacro));
-    var data = await ticketRepo.fetchDepartmentsRepo();
-    emit(state.copyWith(ticketStatus: StatusDetail.success, departments: data, mess: 'test'));
+    var data = await ticketRepo.fetchDepartmentsRepoNewTicket(name: name);
+    List<Departments> dataJson = (data['data']['data'] as List).map((e) => Departments.fromJson(e)).toList();
+    emit(state.copyWith(ticketStatus: StatusDetail.success, departments: dataJson));
+    // emit(state.copyWith(ticketStatus: StatusDetail.success, departments: data, mess: 'test'));
   }
 
   setLoading(bool load) {
@@ -235,10 +238,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     emit(state.copyWith(ticketStatus: StatusDetail.public, mess: 'Contacts.empty()'));
 
     await ticketRepo.searchContactsRepo(data).then((value) {
-      emit(state.copyWith(
-        ticketStatus: StatusDetail.success,
-        contacts: value,
-      ));
+      emit(state.copyWith(ticketStatus: StatusDetail.success, contacts: value, mess: 'empty data'));
     }).onError((String error, stackTrace) {
       emit(state.copyWith(ticketStatus: StatusDetail.failureSearch, mess: error));
     });

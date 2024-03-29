@@ -62,7 +62,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     }
   }
 
-  Future fetchDepartmentsCubit() async {
+  Future fetchDepartmentsCubit({String? name}) async {
     if (MyApp.network == NetworkStatus.connect) {
       if (loadDepartmentFirst) {
         try {
@@ -76,7 +76,14 @@ class TicketNewCubit extends Cubit<TicketNewState> {
           emit(state.copyWith(departments: [], state: StateStatus.success));
         }
       } else {
-        emit(state.copyWith(state: StateStatus.success, departments: departmentsBackup));
+        if (name != null) {
+          Map<String, dynamic> data = await ticketRepo.fetchDepartmentsRepoNewTicket(name: name);
+          List<Departments> dataJson = (data['data']['data'] as List).map((e) => Departments.fromJson(e)).toList();
+          emit(state.copyWith(state: StateStatus.success, departments: dataJson));
+        } else {
+          emit(state.copyWith(state: StateStatus.success, departments: departmentsBackup));
+        }
+//
       }
     } else {
       List<Departments> newValue = await IsarService().getDepartments();

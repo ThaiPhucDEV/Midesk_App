@@ -627,9 +627,14 @@ class TicketAPI {
   }
 
   /*--Get List Department--*/
-  Future fetchDepartmentsApi() async {
+  Future fetchDepartmentsApi({String? name}) async {
     try {
-      var params = {'page': 1, "limit": 50, "order_by": "team_id:asc,groupid:desc"};
+      var params = {
+        'page': 1,
+        "limit": 50,
+        "order_by": "team_id:asc,groupid:desc",
+        if (name != null) 'search': "team_name<like>$name"
+      };
       var response = await _apiDioHttpProvider.dioGetRequest(ConstantBase.fetchDepartmentsApi, params: params);
       return response;
     } on AppException catch (e) {

@@ -614,9 +614,9 @@ class TicketRepository {
   }
 
   //-- fetch list department --//
-  Future fetchDepartmentsRepoNewTicket() async {
+  Future fetchDepartmentsRepoNewTicket({String? name}) async {
     try {
-      var response = await api.fetchDepartmentsApi();
+      var response = await api.fetchDepartmentsApi(name: name);
       return response;
     } on AppException catch (e) {
       return Future.error(e);

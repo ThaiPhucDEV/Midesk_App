@@ -73,7 +73,7 @@ class TicketDetailState extends Equatable {
   bool isAnswerText;
   final List<XFile> files;
   StatusDetail ticketStatus;
-  final List<dynamic> departments;
+  final List<Departments> departments;
   final List<dynamic> agents;
   final List<Tags> tags;
   final List<NestedMenuItem> labels;
@@ -230,7 +230,7 @@ class TicketDetailState extends Equatable {
       int? tabLevelLabel,
       int? tabLevel,
       int? idRequester,
-      List<dynamic>? departments,
+      List<Departments>? departments,
       List<dynamic>? agents,
       bool? isShowOption,
       bool? isAssigne,
