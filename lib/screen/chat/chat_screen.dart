@@ -226,6 +226,9 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
       'Live Chat',
       translation(ctt).solved,
     ];
+    var size = SizeExtension.maxWidth;
+    ;
+    print('size chat $size');
     return BlocBuilder<ChatCubit, ChatState>(builder: (context, state) {
       print('STATE ${state.status}');
       if (state.status == StateStatus.loading) {
@@ -260,7 +263,9 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                 },
                                 indicatorColor: kThemeApp,
                                 labelColor: Colors.black,
-                                tabs: <Widget>[for (var item in tabData) Text(item, style: const TextStyle(fontSize: 12.0))],
+                                tabs: <Widget>[
+                                  for (var item in tabData) Text(item, style: TextStyle(fontSize: size < 375.0 ? 10.0 : 12.0))
+                                ],
                                 controller: _tabbarController))),
                     Expanded(
                       child: (state.chats.isEmpty)
