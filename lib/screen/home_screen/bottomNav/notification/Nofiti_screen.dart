@@ -44,7 +44,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
     // await Firebase.initializeApp();
     FirebaseMessaging.onMessage.listen(firebaseMessagingBackgroundHandler);
     id = locator.get<UserLocator>().getId();
-    cubit.fetchNotifications(id: locator.get<UserLocator>().getId());
+    cubit.fetchNotifications(id: id);
     widget.controllerScroll?.addListener(_scrollListener);
     cubit.initSocket();
     // bloc.initTotal();

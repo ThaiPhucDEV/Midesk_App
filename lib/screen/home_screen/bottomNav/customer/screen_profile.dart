@@ -300,15 +300,13 @@ class _ScreenProfileState extends State<ScreenProfile> {
     }).toList();
     var itemOwner = state.contact.getAssginAgent
         .map((e) => Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
-              child: itemTags(e.fullname, Colors.green, state, "Owner", id: e.id),
-            ))
+            padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
+            child: itemTags(e.fullname, Colors.green, state, "Owner", id: e.id)))
         .toList();
     var itemTag = state.contact.getAllTag
         .map<Widget>((e) => Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
-              child: itemTags(e.name, e.color.toString().HexToColor(), state, "Tag", id: e.idTag),
-            ))
+            padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
+            child: itemTags(e.name, e.color.toString().HexToColor(), state, "Tag", id: e.idTag)))
         .toList();
 
     return Column(
@@ -961,7 +959,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
       padding: const EdgeInsets.all(10.0),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
-          flex: 2,
+          flex: 3,
           child: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
         ),
         Expanded(
@@ -979,7 +977,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
       padding: const EdgeInsets.all(10.0),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
-            flex: 2,
+            flex: 3,
             child: Text(
               title.toString(),
               style: const TextStyle(fontWeight: FontWeight.bold),
@@ -999,7 +997,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
       padding: const EdgeInsets.all(10.0),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
-          flex: 2,
+          flex: 3,
           child: Text(title.toString(), style: const TextStyle(fontWeight: FontWeight.bold)),
         ),
         Expanded(

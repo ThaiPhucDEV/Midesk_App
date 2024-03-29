@@ -42,8 +42,8 @@ class ChatCard extends StatelessWidget {
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Stack(children: [
                   SizedBox(
-                    width: 50,
-                    height: 50,
+                    width: 45.0,
+                    height: 45.0,
                     child: PreviewCardImage(url: url, errorImage: const AssetImage('assets/images/userunknow.png')),
                   ),
                   Positioned(
@@ -62,7 +62,7 @@ class ChatCard extends StatelessWidget {
                 Expanded(
                     flex: 2,
                     child: Padding(
-                        padding: const EdgeInsets.only(left: 20.0),
+                        padding: const EdgeInsets.only(left: 15.0),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           chats.seen
                               ? Text(
@@ -142,7 +142,7 @@ class ChatCard extends StatelessWidget {
                 if (chats.tags.isNotEmpty)
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.only(left: 20.0),
+                      padding: const EdgeInsets.only(left: 11.0),
                       child: SizedBox(
                           // height: MediaQuery.of(context).size.height * 0.016,
                           height: 13.0,

@@ -80,6 +80,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   TextEditingController txtRequesterPhone = TextEditingController();
   TextEditingController txtRequesterEmail = TextEditingController();
   TextEditingController txtRequesterAddress = TextEditingController();
+  TextEditingController searchAssigneeController = TextEditingController();
   var action = actionChangeStatus();
   Object? selectedRadioStatus;
   bool? resultShowItemFile;
@@ -762,8 +763,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     }
   }
 
-  dialogAssigneeCreate(
-      {required BuildContext contextt, required TicketNewState state, TextEditingController? editingController}) {
+  dialogAssigneeCreate({required BuildContext contextt, required TicketNewState state}) {
     var size = MediaQuery.of(context).size;
     bool loading = true;
     cubit = context.read<TicketNewCubit>();
@@ -799,25 +799,24 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                     style: const TextStyle(color: Colors.black, fontSize: 18.0, fontWeight: FontWeight.bold),
                                   ),
                                 ),
-                                // Card(
-                                //   elevation: 0,
-                                //   color: kF4F4F4,
-                                //   child: Container(
-                                //     padding:
-                                //         const EdgeInsets.symmetric(horizontal: 10.0),
-                                //     child: TextFormField(
-                                //       controller: editingController,
-                                //       decoration: InputDecoration(
-                                //           hintText: AppString.textSearch,
-                                //           hintStyle: const TextStyle(color: kCFCFCF),
-                                //           suffixIcon: IconButton(
-                                //             icon: const Icon(Icons.search),
-                                //             onPressed: () {},
-                                //           )),
-                                //     ),
-                                //   ),
-                                // )
-                                const Divider(thickness: 1.0, color: Colors.black38),
+                                Card(
+                                  elevation: 0,
+                                  color: kF4F4F4,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                                    child: TextFormField(
+                                      controller: searchAssigneeController,
+                                      decoration: InputDecoration(
+                                          hintText: AppString.textSearch,
+                                          hintStyle: const TextStyle(color: kCFCFCF),
+                                          suffixIcon: IconButton(
+                                            icon: const Icon(Icons.search),
+                                            onPressed: () {},
+                                          )),
+                                    ),
+                                  ),
+                                ),
+                                // const Divider(thickness: 1.0, color: Colors.black38),
                                 SizedBox(
                                   height: size.height * 0.4,
                                   child: loading == false

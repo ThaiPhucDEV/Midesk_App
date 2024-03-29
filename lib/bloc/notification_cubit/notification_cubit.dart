@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -8,6 +10,7 @@ import 'package:midesk/service/network_service/network_service.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 
 import '../../model/home/notification/notification.dart';
+import '../../screen/home_screen/home_screen.dart';
 
 part 'notification_state.dart';
 
@@ -16,6 +19,7 @@ class NotificationCubit extends Cubit<NotificationState> {
   NotificationCubit(this.repo, this.socketChat) : super(const NotificationState());
   NotificationRepo repo;
   final SocketChat socketChat;
+  StreamController<int> countReadStream = StreamController<int>.broadcast();
 
   void fetchNotifications({required int id, bool refresh = false}) async {
     try {
@@ -28,6 +32,7 @@ class NotificationCubit extends Cubit<NotificationState> {
         emit(state.copyWith(state: StateNotifiCation.loading));
       }
       await repo.fetchNotifications(id: id, page: 1).then((value) {
+        countReadStream.sink.add(value['countUnread']);
         var lengthTo = value['to'] ?? 0;
         int lengthTotal = value['total'] ?? 0;
         if (lengthTo == lengthTotal) {
