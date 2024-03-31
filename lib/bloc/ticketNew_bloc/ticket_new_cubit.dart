@@ -462,8 +462,8 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     if (MyApp.network == NetworkStatus.connect) {
       var data = await ticketRepo.fetchAgentByDepartmentNewTicket(id: id);
       List<AssignAgents> newAgents = (data as List).map((e) => AssignAgents.fromJson(e)).toList();
-      emit(state.copyWith(state: StateStatus.success, agents: newAgents));
       IsarService().saveAgents(data: newAgents);
+      emit(state.copyWith(state: StateStatus.success, agents: newAgents));
       return newAgents;
     } else {
       List<AssignAgents> newAgents = await IsarService().getAgentsByDepartment(id);

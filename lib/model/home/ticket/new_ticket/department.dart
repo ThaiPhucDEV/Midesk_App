@@ -26,14 +26,21 @@ class AssignAgents {
   String phone;
   String name;
   String email;
+  int teamId;
   int createBy;
-  AssignAgents({this.idAgent = -1, this.createBy = -1, this.phone = '', this.name = '', this.email = ''});
+  AssignAgents({this.idAgent = -1, this.teamId = -1, this.createBy = -1, this.phone = '', this.name = '', this.email = ''});
   factory AssignAgents.fromJson(Map<String, dynamic> json) {
     return AssignAgents(
+        teamId: json['teamId'] ?? -1,
         phone: json['phone'] ?? "",
         createBy: json['createby'] ?? -1,
         name: json['fullname'] ?? "",
         idAgent: json['agent_id'] ?? 1,
         email: json['email'] ?? "");
+  }
+
+  @override
+  String toString() {
+    return 'AssignAgents{idAgent: $idAgent, phone: $phone, name: $name, email: $email, teamId: $teamId, createBy: $createBy}';
   }
 }

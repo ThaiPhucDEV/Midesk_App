@@ -854,7 +854,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                       overflow: TextOverflow.ellipsis),
                                                   leading: CircleAvatar(
                                                       backgroundColor: Colors.amber, child: Text(item.teamName.toString()[0])),
-                                                  subtitle: item.countAgent == null || item.countAgent == 0
+                                                  subtitle: item.countAgent == 0
                                                       ? const Text("0\tMembers", maxLines: 2, overflow: TextOverflow.ellipsis)
                                                       : Text("${item.countAgent}\tMembers",
                                                           maxLines: 2, overflow: TextOverflow.ellipsis),
