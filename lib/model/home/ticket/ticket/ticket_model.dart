@@ -444,6 +444,19 @@ class Attaments {
   final String link;
 
   Attaments({this.fileSize = '', this.fileExtension = '', this.fileName = '', this.fileOriginal = '', this.link = ''});
+  Attaments copyWith({
+    String? fileExtension,
+    String? fileName,
+    String? fileOriginal,
+    String? link,
+  }) {
+    return Attaments(
+      fileExtension: fileExtension ?? this.fileExtension,
+      fileName: fileName ?? this.fileName,
+      fileOriginal: fileOriginal ?? this.fileOriginal,
+      link: link ?? this.link,
+    );
+  }
 
   const Attaments.empty(
       {this.fileSize = '', this.fileExtension = '', this.fileName = '', this.fileOriginal = '', this.link = ''});
@@ -551,24 +564,56 @@ class TicketLink {
 }
 
 @embedded
+class Assignee {
+  final int id;
+  final String nameAssign;
+  Assignee({this.id = -1, this.nameAssign = ''});
+  const Assignee.empty({this.id = -1, this.nameAssign = ''});
+  factory Assignee.fromJson(Map<String, dynamic> json) {
+    return Assignee(id: json['id'] ?? -1, nameAssign: json['fullname'] ?? "");
+  }
+}
+
+@embedded
 class GetListTicketLink {
   final int id;
   final String ticketId;
   final String title;
   final String status;
+  final String channel;
+  final int priority;
+  final String stringCategory;
   final int assignAgent;
   final int datecreate;
+  final Assignee assignee;
+  final GetTicketsComment getTicketsComment;
+  final RequesterInfo requesterInfo;
+  final List<String> types;
   const GetListTicketLink.empty({
     this.id = 0,
+    this.priority = -1,
     this.ticketId = '',
+    this.channel = '',
+    this.assignee = const Assignee.empty(),
+    this.requesterInfo = const RequesterInfo.empty(),
+    this.getTicketsComment = const GetTicketsComment.empty(),
+    this.stringCategory = '',
     this.title = '',
     this.status = '',
+    this.types = const [],
     this.assignAgent = 0,
     this.datecreate = 0,
   });
   GetListTicketLink({
     this.id = 0,
+    this.priority = -1,
+    this.stringCategory = '',
+    this.types = const [],
+    this.channel = '',
     this.ticketId = '',
+    this.requesterInfo = const RequesterInfo.empty(),
+    this.assignee = const Assignee.empty(),
+    this.getTicketsComment = const GetTicketsComment.empty(),
     this.title = '',
     this.status = '',
     this.assignAgent = 0,
@@ -577,16 +622,28 @@ class GetListTicketLink {
 
   factory GetListTicketLink.fromJson(dynamic json) {
     return GetListTicketLink(
+        channel: json['channel'],
         id: json['id'],
         ticketId: json['ticket_id'],
         title: json['title'],
+        priority: json['priority'] ?? -1,
+        types: json['typeList'] != null ? (json['typeList'] as List).map((e) => e.toString()).toList() : const [],
+        stringCategory: json['category_string'],
+        requesterInfo: (json['requester_info'] != null && json['requester_info'] != '')
+            ? RequesterInfo.fromJson(json['requester_info'])
+            : const RequesterInfo.empty(),
+        getTicketsComment: (json['get_tickets_comment']) != null
+            ? GetTicketsComment.fromJson(json['get_tickets_comment'])
+            : const GetTicketsComment.empty(),
         status: json['status'],
+        assignee: Assignee.fromJson(json['ticket_assign']),
         assignAgent: json['assign_agent'],
         datecreate: json['datecreate']);
   }
 
   GetListTicketLink copyWith({
     int? id,
+    String? channel,
     String? ticketId,
     String? title,
     String? status,
@@ -595,6 +652,7 @@ class GetListTicketLink {
   }) =>
       GetListTicketLink(
         id: id ?? this.id,
+        channel: channel ?? this.channel,
         ticketId: ticketId ?? this.ticketId,
         title: title ?? this.title,
         status: status ?? this.status,

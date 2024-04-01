@@ -1,19 +1,17 @@
 class Notification {
   final List<DataNotification> data;
   final int currentPage;
-  Notification({required this.data, required this.currentPage});
+  final int countUnread;
+  Notification({required this.data, required this.countUnread, required this.currentPage});
 
   factory Notification.fromJson(Map<String, dynamic> json) {
     return Notification(
+        countUnread: json["countUnread"] ?? 1,
         currentPage: json["current_page"] ?? 1,
-        data: json['data'] != null
-            ? (json['data'] as List)
-                .map((e) => DataNotification.fromJson(e))
-                .toList()
-            : []);
+        data: json['data'] != null ? (json['data'] as List).map((e) => DataNotification.fromJson(e)).toList() : []);
   }
 
-  const Notification.empty({this.data = const [], this.currentPage = -1});
+  const Notification.empty({this.data = const [], this.countUnread = -1, this.currentPage = -1});
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = Map<String, dynamic>();
     if (this.data != null) {
@@ -60,6 +58,36 @@ class DataNotification {
       this.createdAt = 0,
       this.updatedAt = 0,
       this.content = ""});
+  DataNotification copyWith(
+      {int? ticketId,
+      String? channel,
+      String? custom,
+      String? view,
+      int? send,
+      String? delAgent,
+      int? createdAt,
+      int? updatedAt,
+      String? content,
+      bool? hasView}) {
+    return DataNotification(
+        id: id,
+        groupid: groupid,
+        idUser: idUser,
+        idTeam: idTeam,
+        title: title,
+        type: type,
+        hasView: hasView = false,
+        ticketId: ticketId = 0,
+        channel: channel = "",
+        custom: custom = "",
+        view: view = "",
+        send: send = 0,
+        delAgent: delAgent = "",
+        createdAt: createdAt = 0,
+        updatedAt: updatedAt = 0,
+        content: content = "");
+  }
+
   DataNotification(
       {required this.id,
       required this.groupid,

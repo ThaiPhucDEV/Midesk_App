@@ -11,9 +11,11 @@ import 'package:midesk/model/user/user_locator.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/network/constants_base.dart';
 import 'package:midesk/network/rest_api.dart';
+import 'package:midesk/service/isar_service/isar_service.dart';
 
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../model/home/ticket/ticket/ticket_model.dart';
+import '../../model/home/ticket/ticket/tickets.dart';
 import '../../screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import '../../screen/home_screen/home_screen.dart';
 import '../../service/service_location.dart';
@@ -625,9 +627,14 @@ class TicketAPI {
   }
 
   /*--Get List Department--*/
-  Future fetchDepartmentsApi() async {
+  Future fetchDepartmentsApi({String? name}) async {
     try {
-      var params = {'page': 1, "limit": 10, "order_by": "team_id:asc,groupid:desc"};
+      var params = {
+        'page': 1,
+        "limit": 50,
+        "order_by": "team_id:asc,groupid:desc",
+        if (name != null) 'search': "team_name<like>$name"
+      };
       var response = await _apiDioHttpProvider.dioGetRequest(ConstantBase.fetchDepartmentsApi, params: params);
       return response;
     } on AppException catch (e) {
@@ -801,6 +808,11 @@ class TicketAPI {
       required int idPriority,
       required int private,
       required String idCategory,
+      String nameAssign = '',
+      String nameRequester = '',
+      String titleCategory = '',
+      String nameTag = '',
+      String nameLabel = '',
       // List<XFile>? images,
       List<XFile>? files,
       required String idTag,
@@ -836,6 +848,7 @@ class TicketAPI {
       for (var item in files) {
         file.add(item.path.toString());
       }
+      saveDataLocal(title, titleCategory, nameTag, nameLabel, idAssign, idPriority, content, nameAssign, file, nameRequester);
 
       Map<String, dynamic> jsonData = {
         "title": title,
@@ -843,21 +856,12 @@ class TicketAPI {
         "priority": "$idPriority",
         "private": "$private",
         "category": idCategory,
-        "tag": idTag ?? "",
+        "tag": idTag,
         "label": idLabel,
         "user_id": idRequester,
         "content": content,
-        "file": file,
+        "file": file
       };
-      //old
-      /*
-        var data = json.encode(jsonData);
-      PreferenceUtils.setString('ticketOff', data);
-      print('data response error $e');
-      print('data json  $data');
-      return Future.error(e);
-
-       */
       String ticketOff = PreferenceUtils.getString('ticketOff') ?? "";
       if (ticketOff != '') {
         var data = jsonEncode(jsonData);
@@ -880,6 +884,11 @@ class TicketAPI {
       {required String title,
       required DataContacts contact,
       required int idAssign,
+      String nameAssign = '',
+      String nameRequester = '',
+      String titleCategory = '',
+      String nameTag = '',
+      String nameLabel = '',
       required String content,
       NewScreen newScreen = NewScreen.newticket,
       required int idPriority,
@@ -930,6 +939,7 @@ class TicketAPI {
           file.add(item.path.toString());
         }
       }
+      saveDataLocal(title, titleCategory, nameTag, nameLabel, idAssign, idPriority, content, nameAssign, file, nameRequester);
       Map<String, dynamic> jsonData = {
         "title": title,
         "assign": "$idAssign",
@@ -961,6 +971,68 @@ class TicketAPI {
       }
       return Future.error(e);
     }
+  }
+
+  void saveDataLocal(String title, String titleCategory, String nameTag, String nameLabel, int idAssign, int idPriority,
+      String content, String nameAssign, List<String> file, String nameRequester) {
+    int idTicket = PreferenceUtils.getInt('idTicketOff') ?? 0;
+    idTicket = idTicket + 1;
+
+    PreferenceUtils.setInt('idTicketOff', idTicket);
+    int date = int.parse((DateTime.now().millisecondsSinceEpoch).toString().substring(0, 10));
+    final ticket = Tickets(
+        title: title,
+        id: idTicket,
+        status: "New",
+        ticketId: "#**$idTicket",
+        channel: "api",
+        isDeleted: 0,
+        assignAgent: idAssign,
+        createby: locator<UserLocator>().getUser().data_user.fullname,
+        priority: idPriority,
+        getTicketsComment: GetTicketsComment(content: content, contentSystem: content),
+        datecreate: date,
+        getTicketsAssign: GetTicketsAssign(fullname: nameAssign, id: idAssign),
+        requesterInfo: RequesterInfo(
+            fullname: locator<UserLocator>().getUser().data_user.fullname,
+            phone: '0375019476',
+            email: locator<UserLocator>().getUser().data_user.email));
+    var encode = jsonEncode(ticket.toJson());
+    //get data list Ticket and addpend more ticket to convert List -> show data on screen
+    String ticketsOff = PreferenceUtils.getString('ticketsOff') ?? "";
+    if (ticketsOff != '') {
+      var data = jsonEncode(encode);
+      String newData = ticketsOff + ',' + data;
+      PreferenceUtils.setString('ticketsOff', newData);
+      String ticketOffs = PreferenceUtils.getString('ticketsOff') ?? "";
+      log('data ticketsOff $ticketOffs');
+    } else {
+      var data = json.encode(encode); //when data is empty // add new data
+      PreferenceUtils.setString('ticketsOff', data);
+      print('data json ticketsOff  $data');
+    }
+    //save data to IsarDB
+    List<Attaments> attaments = [];
+    for (var item in file) {
+      Attaments data = Attaments(fileOriginal: item);
+      attaments.add(data);
+    }
+    final ticketDetail = Ticketdetail(
+        status: 'New',
+        id: idTicket,
+        // label: nameLabel,
+        tags: [Tags(name: nameTag)],
+        getTicketCategory: GetTicketCategory(childrenLevel1: ChildrenLevel(name: titleCategory)),
+        requesterInfo: RequesterInfo(fullname: nameRequester),
+        channel: 'api',
+        ticketId: "#**$idTicket",
+        title: title,
+        priority: idPriority,
+        getTicketLabel: Tags(name: nameLabel),
+        assignAgent: idAssign,
+        getTicketAssign: GetTicketAssign(id: idAssign, fullname: nameAssign),
+        getTicketsDetail: [GetTicketsDetail(id: 1, content: content, audio: 'null', attaments: attaments)]);
+    IsarService().saveTicketDetail(ticketDetail);
   }
 
   Future getCategorys({int idParent = 0, String name = '', int? level}) async {
@@ -1054,11 +1126,13 @@ class TicketAPI {
   Future getTicketContact(int id) async {
     try {
       var param = {
-        // 'page': 1,
+        'limit': 100,
         'order_by': "id:desc",
+        'mergeType': true
         // 'datetime': filterTimeFilter.time,
         // 'search': 'status<like>${filterTicketStatus.status}'
       };
+      //{{url}}/api/v2/contact/ticket/1047?page=1&order_by=id:desc&limit=20&mergeType=true
       var res = await _apiDioHttpProvider.dioGetRequest('${ConstantBase.filterTicketsContactApi}$id', params: param);
       if (res != null) {
         print("RESULT $res");

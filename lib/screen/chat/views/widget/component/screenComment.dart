@@ -65,8 +65,9 @@ class _ScreenCommentState extends State<ScreenComment> {
                                     color: kThemeApp,
                                   ),
                                 )
-                              : Text(
-                                  translation(context).noChatLoad,
+                              : const Text(
+                                  '',
+                                  // translation(context).noChatToLoad,
                                   style: TextStyle(fontSize: 14.0, color: Colors.black54),
                                 )),
                     );
@@ -96,6 +97,7 @@ class _ScreenCommentState extends State<ScreenComment> {
         builder: (context) => BlocProvider(
           create: (context) => ChatPageCubit(SocketChat(), ChatRepository(), TicketRepository()),
           child: ChatPage(
+              idChat: state.chats[index].id,
               flag: state.chats[index].flag,
               chats: state.chats[index],
               avatar: state.chats[index].avatarCard,

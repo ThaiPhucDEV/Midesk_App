@@ -21,7 +21,7 @@
     "alertDeleteTicket": "Delete ticket?",
     "alertUpdateTicket": "This ticket has been deleted by another device, please update!",
     "alertTitleDeleteTicket": "Do you want to delete this Ticket?",
-    "alertTitleDeleteTheSelectedTickets": "Do you want to delete the selected tickets?",
+    "alertTitleDeleteTheSelectedTickets": "Do you want to delete the selected ticket(s)?",
     "unSolved": "Your unsolved",
     "unSolvedTeam": "Unsolved team",
     "unassigned": "Unassigned",
@@ -71,7 +71,6 @@
     "comment": "Comment",
     "solvedInbox": "Solved",
     "emptyData": "\t\t\tNo data yet\nPlease try again!",
-    "noChatLoad": "No chat to load!",
     "language": "Language",
     "filter": "Advanced Filters",
     "markAllRead": "Mark all as read",
@@ -302,6 +301,7 @@
     "noTicketToLoad":"No tickets to load!",
     "noNotifiToLoad":"No notifications to load!",
     "noContactToLoad":"No contact to load!",
+    "noChatToLoad":"No message to load!",
     "hasNetwork":"Connected to the network",
     "noNetwork":"Internet connection lost! Please check your internet and try again!",
     "disconnect":"Disconnected!",
@@ -316,6 +316,13 @@
     "createChildTickets":"Create child ticket",
     "badRequest":"The request has temporarily failed. Please try again later!",
     "searchRequester":"Search requester",
-    "searchByName":"Search by name"
+    "searchByName":"Search by name",
+    "listResult":"List of results",
+    "sentAMessage":"Sent a message",
+    "listTags":"List of tags",
+     "listMessageTags":"Message tag list",
+    "addTagSuccess":"Add Tag successfully",
+    "alertSearchIdOrRequester":"Please search by id or requester",
+    "noInternetCreate":"You have been disconnected, data will be saved locally and will sync when internet connection is restored"
 
 }

@@ -7,17 +7,20 @@ import 'package:bloc/bloc.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:equatable/equatable.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:midesk/main.dart';
 
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
+import 'package:midesk/service/network_service/network_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../libs/widgets/advanced_search.dart';
 import '../../../libs/widgets/nested_menu_dialog.dart';
 import '../../../model/home/contacts/contacts.dart';
 import '../../../model/home/contacts/ticket_contact.dart';
+import '../../../model/home/ticket/new_ticket/department.dart';
 import '../../../model/home/ticket/ticket/category.dart';
 import '../../../model/home/ticket/ticket/macros.dart';
 import '../../../model/home/ticket/ticket/tags.dart';
@@ -207,10 +210,12 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     // socketTicket.dispose();
   }
 
-  Future fetchDepartmentsCubit() async {
+  Future fetchDepartmentsCubit({String? name}) async {
     // emit(state.copyWith(ticketStatus: StatusDetail.loadedMacro));
-    var data = await ticketRepo.fetchDepartmentsRepo();
-    emit(state.copyWith(ticketStatus: StatusDetail.success, departments: data, mess: 'test'));
+    var data = await ticketRepo.fetchDepartmentsRepoNewTicket(name: name);
+    List<Departments> dataJson = (data['data']['data'] as List).map((e) => Departments.fromJson(e)).toList();
+    emit(state.copyWith(ticketStatus: StatusDetail.success, departments: dataJson));
+    // emit(state.copyWith(ticketStatus: StatusDetail.success, departments: data, mess: 'test'));
   }
 
   setLoading(bool load) {
@@ -233,10 +238,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     emit(state.copyWith(ticketStatus: StatusDetail.public, mess: 'Contacts.empty()'));
 
     await ticketRepo.searchContactsRepo(data).then((value) {
-      emit(state.copyWith(
-        ticketStatus: StatusDetail.success,
-        contacts: value,
-      ));
+      emit(state.copyWith(ticketStatus: StatusDetail.success, contacts: value, mess: 'empty data'));
     }).onError((String error, stackTrace) {
       emit(state.copyWith(ticketStatus: StatusDetail.failureSearch, mess: error));
     });
@@ -380,15 +382,22 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   void searchMergeTicket({String id = '', bool reset = false, String requester = '', bool isLink = false}) async {
     if (reset) {
-      emit(state.copyWith(tickets: state.mergesCopy));
+      emit(state.copyWith(tickets: state.mergesCopy, isOpenSearch: false));
+      if (isLink) {
+        emit(state.copyWith(ticketStatus: StatusDetail.success, dataLinks: state.mergesCopy.data, isOpenSearch: false));
+      }
     }
     if (isLink) {
       if (id != '') {
-        await ticketRepo.searchMergeTicket(id: int.parse(id), requester: requester).then((value) {
-          emit(state.copyWith(tickets: value));
-          List<Datas2> listLinks = state.tickets.dataLinks.toList();
-          emit(state.copyWith(ticketStatus: StatusDetail.success, dataLinks: listLinks));
-        });
+        try {
+          await ticketRepo.searchMergeTicket(id: int.parse(id), requester: requester).then((value) {
+            emit(state.copyWith(tickets: value));
+            List<Datas2> listLinks = state.tickets.dataLinks.toList();
+            emit(state.copyWith(ticketStatus: StatusDetail.success, dataLinks: listLinks));
+          });
+        } catch (e) {
+          emit(state.copyWith(tickets: Datas1.empty(), ticketStatus: StatusDetail.success));
+        }
       } else if (requester != '') {
         emit(state.copyWith(tickets: Datas1.empty()));
         await ticketRepo.searchMergeTicket(requester: requester).then((value) {
@@ -424,6 +433,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   changeItemMainTicket(Datas2 data) {
     emit(state.copyWith(selected: data));
+  }
+
+  void openSearchRequester(bool data) {
+    emit(state.copyWith(isOpenSearch: data, ticketStatus: StatusDetail.success));
   }
 
   handleActionMerge(Datas2 indexs) {
@@ -477,6 +490,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
           log('LOG $value');
           await IsarService().saveTicketDetail(value);
           emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: value, ticketCopy: value));
+
           await getTicketContact(state.ticket.requester);
         });
       } on AppException catch (e) {
@@ -490,7 +504,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     IsarService().getTicketDetail(int.parse(id)).then((valueIsar) async {
       if (valueIsar != const Ticketdetail.empty()) {
         emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: valueIsar, ticketCopy: valueIsar));
-        await getTicketContact(state.ticket.requester);
+        //if has disconnect will dont show alert disconnected
+        if (MyApp.network == NetworkStatus.connect) {
+          await getTicketContact(state.ticket.requester);
+        }
       } else {
         try {
           await ticketRepo.fetchTicketDetail(id).then((value) async {
@@ -625,6 +642,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   Future removeTicket({required int id}) async {
+    await IsarService().deleteDetailTicket(id);
     await ticketRepo.removeTicketRepo(id: id).then((value) async {
       print('================== removeTicket =================');
       print(value);

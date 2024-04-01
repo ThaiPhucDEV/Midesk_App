@@ -44,7 +44,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
     // await Firebase.initializeApp();
     FirebaseMessaging.onMessage.listen(firebaseMessagingBackgroundHandler);
     id = locator.get<UserLocator>().getId();
-    cubit.fetchNotifications(id: locator.get<UserLocator>().getId());
+    cubit.fetchNotifications(id: id);
     widget.controllerScroll?.addListener(_scrollListener);
     cubit.initSocket();
     // bloc.initTotal();
@@ -167,7 +167,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
             ],
           );
         }
-        return Text(FunctionCommon.getAlert(state.message));
+        return EmptyData();
       }
           // return LoadingShimmer.loadingShimmer(type: TypeLoading.notification);
           // },
@@ -213,24 +213,24 @@ class _NotifiScreenState extends State<NotifiScreen> {
                               return Padding(
                                 padding: const EdgeInsets.symmetric(horizontal: 12.0),
                                 child: ItemNotifications(
-                                    hasView: state.notifications[index]['hasView'],
-                                    date: state.notifications[index]['created_at'],
-                                    title: state.notifications[index]['title'],
-                                    ticket_title: state.notifications[index]['title'],
+                                    hasView: state.notifications[index].hasView,
+                                    date: state.notifications[index].createdAt,
+                                    title: state.notifications[index].title,
+                                    ticket_title: state.notifications[index].title,
                                     voidCallback: () async {
                                       var id = state.notifications[index];
-                                      cubit.maskReadCubit(id: data, idNoti: id['id']);
+                                      cubit.maskReadCubit(id: data, idNoti: id.id);
 
                                       // ignore: use_build_context_synchronously
                                       Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                                              arguments: ArgDetailTicket(id: id['ticket_id']))
+                                              arguments: ArgDetailTicket(id: id.ticketId))
                                           .then((value) {
                                         cubit.fetchNotifications(id: data);
                                         print('id notifi $data');
                                       });
                                     },
-                                    name: state.notifications[index]['id'].toString(),
-                                    description: state.notifications[index]['content'] ?? "Unknown"),
+                                    name: state.notifications[index].id.toString(),
+                                    description: state.notifications[index].content ?? "Unknown"),
                               );
                             },
                             itemCount: state.notifications.length + 1),

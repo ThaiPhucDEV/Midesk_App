@@ -100,6 +100,8 @@ class Datas2 extends Equatable {
   final int dateupdate;
   final int requester;
   final int isDeleted;
+  final List<String> types;
+  final String categoryString;
   final RequesterInfo requesterInfo;
 
   @override
@@ -151,11 +153,13 @@ class Datas2 extends Equatable {
   Datas2(
       {this.id = 0,
       this.getTicketsDetail = const [],
+      this.types = const [],
       this.getTicketAssigncontact = const GetTicketAssignContact.empty(),
       this.requesterInfo = const RequesterInfo.empty(),
       this.getTicketCreator = const GetTicketCreator.empty(),
       this.ticketId,
       this.isDeleted = 0,
+      this.categoryString = "",
       this.title = "",
       this.priority = -1,
       this.status = "",
@@ -168,6 +172,7 @@ class Datas2 extends Equatable {
 
   const Datas2.empty(
       {this.id = 0,
+      this.types = const [],
       this.getTicketsDetail = const [],
       this.getTicketAssigncontact = const GetTicketAssignContact.empty(),
       this.requesterInfo = const RequesterInfo.empty(),
@@ -179,6 +184,7 @@ class Datas2 extends Equatable {
       this.status = "",
       this.assignAgent = -1,
       this.channel = "",
+      this.categoryString = "",
       this.type = "",
       this.datecreate = -1,
       this.dateupdate = -1,
@@ -189,6 +195,8 @@ class Datas2 extends Equatable {
         json['ticket_id'] != null || json['ticket_id'] != '' ? json['ticket_id'].toString().replaceAll('#', '') : '';
     return Datas2(
         id: json['id'] ?? 0,
+        types: json['typeList'] != null ? (json['typeList'] as List).map((e) => e.toString()).toList() : const [],
+        categoryString: json['category_string'] ?? '',
         ticketId: json['ticket_id'] is int ? json['ticket_id'] : int.parse(idTicket),
         isDeleted: json['is_delete'] ?? 0,
         title: json['title'] ?? "",

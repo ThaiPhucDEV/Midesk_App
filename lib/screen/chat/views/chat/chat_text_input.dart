@@ -16,16 +16,20 @@ import 'package:midesk/service/service_location.dart';
 import 'package:open_file_plus/open_file_plus.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../../accessories/size/scale_size.dart';
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
+import '../../../../components/text_customize.dart';
 import '../../../../model/chat/ChatMessage.dart';
 import '../../../../model/chat/QuickChat.dart';
 import '../../../../utils/funtion_common.dart';
 
 // ignore: must_be_immutable
 class ChatTextInput extends StatefulWidget {
-  ChatTextInput({Key? key, required this.chats, this.quickChat, required this.onChatSubmitted}) : super(key: key);
+  ChatTextInput({Key? key, required this.chats, this.quickChat, required this.onChatSubmitted, required this.idChat})
+      : super(key: key);
   ChatMessage chats;
   QuickChat? quickChat;
+  int idChat;
   final Function(String value) onChatSubmitted;
 
   @override
@@ -47,19 +51,13 @@ class _InputMessage extends State<ChatTextInput> {
       size: 20);
   var result;
   late ChatPageCubit cubit;
-  final _status = [
-    "New",
-    "Open",
-    "Pending",
-    "Solved",
-  ];
-  final List<Color> _colorStatus = [kNewStatus, kOpenStatus, kPendingStatus, kSolvedStatus];
-  final _dbStatus = ValueNotifier<String>('');
-
+  var chatBackup = ChatMessage();
+  final scrollController = ScrollController();
   @override
   void initState() {
     super.initState();
     cubit = BlocProvider.of<ChatPageCubit>(context);
+    chatBackup = widget.chats;
     focusNode.addListener(() {
       if (focusNode.hasFocus) {
         setState(() {
@@ -202,6 +200,45 @@ class _InputMessage extends State<ChatTextInput> {
                                                   )))
                                         ]))));
                           }))),
+          if (chatBackup.tags.isNotEmpty)
+            SizedBox(
+              height: 40,
+              width: SizeExtension.maxWidth * 0.9,
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: EdgeInsets.zero,
+                child: Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    // direction: Axis.horizontal,
+                    children: chatBackup.tags.map((e) {
+                      return Container(
+                        padding: EdgeInsets.only(right: 5.0),
+                        height: 25.0,
+                        child: InputChip(
+                          padding: EdgeInsets.only(bottom: 7.0),
+                          onDeleted: () {
+                            for (var item in state.tags) {
+                              if (item.name.contains(e.name)) {
+                                var data = chatBackup.tags.toList();
+                                data.remove(e);
+                                setState(() {
+                                  chatBackup.tags = data;
+                                });
+                              }
+                            }
+                            cubit.addRemoveTagToChat(idTag: e.idTag, idChat: widget.idChat, remove: true);
+                            // Navigator.of(context).pop();
+                          },
+                          deleteIconColor: kWhiteColor,
+                          backgroundColor: e.color.HexToColor(),
+                          label: Container(
+                              alignment: Alignment.center,
+                              child: Text(e.name, style: const TextStyle(fontSize: 12.0, color: Colors.white))),
+                        ),
+                      );
+                    }).toList()),
+              ),
+            ),
           Container(
               padding: const EdgeInsets.symmetric(horizontal: 5),
               color: Colors.white,
@@ -253,6 +290,73 @@ class _InputMessage extends State<ChatTextInput> {
                         },
                         textCapitalization: TextCapitalization.sentences)),
                 Row(mainAxisSize: MainAxisSize.min, children: [
+                  IconButton(
+                      icon: Icon(FontAwesomeIcons.tags, color: Colors.grey[400], size: 20.0),
+                      onPressed: () {
+                        FocusScope.of(context).unfocus();
+                        showDialog(
+                            context: context,
+                            builder: (context) {
+                              return Center(
+                                child: SizedBox(
+                                    height: 350,
+                                    width: SizeExtension.maxWidth * 0.9,
+                                    child: Material(
+                                        color: kF4F4F4,
+                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.0)),
+                                        child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                          Padding(
+                                              padding: const EdgeInsets.only(top: 20.0, bottom: 15.0),
+                                              child: Text('${translation(context).add}\tTag',
+                                                  style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold))),
+                                          Expanded(
+                                              child: ListView(
+                                                  children: state.tags
+                                                      .map((item) => InkWell(
+                                                          onTap: () {
+                                                            //add tag
+                                                            print(item.name);
+                                                            var data = chatBackup.tags.toList();
+                                                            if (!data.any((element) => element.name == item.name)) {
+                                                              data.insert(0, item);
+                                                              setState(() {
+                                                                chatBackup.tags = data;
+                                                              });
+                                                              cubit.addRemoveTagToChat(idTag: item.idTag, idChat: widget.idChat);
+                                                              Navigator.of(context).pop();
+                                                            } else {
+                                                              Navigator.of(context).pop();
+                                                              cubit.eventAddTagFail();
+                                                            }
+                                                          },
+                                                          child: Container(
+                                                              color: Colors.white,
+                                                              margin: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+                                                              padding: const EdgeInsets.all(10.0),
+                                                              child: Row(
+                                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                                  children: [
+                                                                    Text(item.name.toString()),
+                                                                    Container(
+                                                                        color: item.color.HexToColor(), height: 20.0, width: 20.0)
+                                                                  ]))))
+                                                      .toList())),
+                                          Align(
+                                            alignment: Alignment.centerRight,
+                                            child: Padding(
+                                              padding: const EdgeInsets.only(right: 12.0),
+                                              child: TextButton(
+                                                child: Text(translation(context).cancel),
+                                                onPressed: () {
+                                                  Navigator.pop(context);
+                                                },
+                                              ),
+                                            ),
+                                          )
+                                        ]))),
+                              );
+                            });
+                      }),
                   IconButton(
                       icon: _emojiIcon,
                       onPressed: () {

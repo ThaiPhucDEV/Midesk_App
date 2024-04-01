@@ -235,14 +235,16 @@ class _ItemCommentState extends State<ItemComment> {
     for (var i in numbers) {
       print('data $i \n');
     }
-    content2 = numbers[2];
-    content3 = numbers[3];
-    content4 = widget.title.isNotEmpty || widget.title != null
-        ? widget.title.contains('Queue')
-            ? "${numbers[5]}:${numbers[6]}:${numbers[7]}"
-            : "${numbers[4]}:${numbers[5]}:${numbers[6]}"
-        : "";
-    content6 = widget.title.split('<b>').last.replaceAll('</div>', '').replaceAll('</b>', '');
+    if (numbers.length > 5) {
+      content2 = numbers[2];
+      content3 = numbers[3];
+      content4 = widget.title.isNotEmpty || widget.title != null
+          ? widget.title.contains('Queue')
+              ? "${numbers[5]}:${numbers[6]}:${numbers[7]}"
+              : "${numbers[4]}:${numbers[5]}:${numbers[6]}"
+          : "";
+      content6 = widget.title.split('<b>').last.replaceAll('</div>', '').replaceAll('</b>', '');
+    }
 
     return audio.contains('null')
         ? const SizedBox()
@@ -483,36 +485,64 @@ class _ItemCommentState extends State<ItemComment> {
                   : const SizedBox(),
               if (widget.file?.length != 0)
                 SizedBox(
-                    child: Wrap(
-                  children: [
-                    for (var i in widget.file ?? [])
-                      InkWell(
-                          onTap: () async {
-                            print("[TEST]");
-                            await openFile(context, name: i.fileName, url: i.link.toString(), fileName: i.fileName);
-                          },
+                    child: Wrap(children: [
+                  for (var i in widget.file ?? [])
+                    InkWell(
+                        onTap: () async {
+                          if (i.link == '') {
+                            print("[TEST] openFile offline");
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (context) => ImageMore(
+                                        name: i.fileOriginal.toString().split('-').last,
+                                        src: i.fileOriginal.toString(),
+                                        offline: true)));
+                          } else {
+                            await openFile(context,
+                                name: i.fileName,
+                                fileOriginal: i.fileOriginal.toString().split('-').last ?? "",
+                                url: i.link.toString(),
+                                fileName: i.fileName);
+                          }
+                        },
+                        child: Hero(
+                          tag: i.link,
                           child: SingleChildScrollView(
-                            child: Container(
-                              padding: EdgeInsets.only(right: 5),
-                              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                FunctionCommon().iconFile(i.fileExtension, i.link ?? ""),
-                                Container(
-                                    width: 80,
-                                    padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                    child: Text(i.fileOriginal.toString() ?? "",
-                                        maxLines: 2, style: TextStyle(fontSize: textMiniSmall), overflow: TextOverflow.ellipsis)),
-                              ]),
-                            ),
-                          ))
-                  ],
-                ))
+                              child: Container(
+                                  padding: EdgeInsets.only(right: 5),
+                                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                    i.link == ''
+                                        ? Container(
+                                            height: 80.0,
+                                            width: 80.0,
+                                            decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(12.0),
+                                                image:
+                                                    DecorationImage(fit: BoxFit.cover, image: FileImage(File(i.fileOriginal)))),
+                                          )
+                                        : FunctionCommon().iconFile(i.fileExtension, i.link ?? ""),
+                                    Container(
+                                        width: 80,
+                                        padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                        child: Text(
+                                            i.link == ''
+                                                ? i.fileOriginal.toString().split('/').toString().split('-').last ?? ""
+                                                : i.fileOriginal.toString().split('-').last ?? "",
+                                            maxLines: 2,
+                                            style: TextStyle(fontSize: textMiniSmall),
+                                            overflow: TextOverflow.ellipsis))
+                                  ]))),
+                        ))
+                ]))
             ])));
   }
 }
 
-Future openFile(BuildContext context, {required String name, required String url, String? fileName}) async {
+Future openFile(BuildContext context,
+    {required String name, required String fileOriginal, required String url, String? fileName}) async {
   if (name.contains('png') || name.contains('jpg')) {
-    Navigator.push(context, MaterialPageRoute(builder: (context) => ImageMore(src: url)));
+    Navigator.push(context, MaterialPageRoute(builder: (context) => ImageMore(src: url, name: fileOriginal)));
   } else {
     final file = await downloadFile(url, fileName!);
     print('data file $file');

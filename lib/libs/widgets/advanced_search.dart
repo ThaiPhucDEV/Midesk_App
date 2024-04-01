@@ -16,4 +16,11 @@ class AdvancedSearch {
     RegExp(r'ỳ|ý|ỵ|ỷ|ỹ'),
     RegExp(r'Ỳ|Ý|Ỵ|Ỷ|Ỹ')
   ];
+
+  static String searchUnikey(String input) {
+    for (var i = 0; i < AdvancedSearch.vietnamese.length; i++) {
+      input = input.replaceAll(AdvancedSearch.vietnameseRegex[i], AdvancedSearch.vietnamese[i]);
+    }
+    return input;
+  }
 }

@@ -14,6 +14,7 @@ import 'package:midesk/utils/app_string.dart';
 
 import '../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../model/home/contacts/contacts.dart';
+import '../model/home/ticket/new_ticket/department.dart';
 import '../model/home/ticket/ticket/category.dart';
 import '../model/home/ticket/ticket/tags.dart';
 import '../network/rest_api.dart';
@@ -132,6 +133,11 @@ class TicketRepository {
       required int idAssign,
       required String content,
       required int idPriority,
+      String nameAssign = '',
+      String nameRequester = '',
+      String titleCategory = '',
+      String nameTag = '',
+      String nameLabel = '',
       int? parentId,
       required int private,
       required String idCategory,
@@ -144,6 +150,11 @@ class TicketRepository {
         .createTicketAPI(
             title: title,
             newScreen: newScreen,
+            nameRequester: nameRequester,
+            nameAssign: nameAssign,
+            nameLabel: nameLabel,
+            nameTag: nameTag,
+            titleCategory: titleCategory,
             contact: contact,
             parentId: parentId,
             idAssign: idAssign,
@@ -187,6 +198,11 @@ class TicketRepository {
       required String idRequester,
       required int idAssign,
       required String content,
+      String nameAssign = '',
+      String nameRequester = '',
+      String nameTag = '',
+      String nameLabel = '',
+      String titleCategory = '',
       required int idPriority,
       required int private,
       required String idCategory,
@@ -197,10 +213,15 @@ class TicketRepository {
     return await api
         .createTicketTakeMeAPI(
             title: title,
+            nameAssign: nameAssign,
             idRequester: idRequester,
             private: private,
+            titleCategory: titleCategory,
             idAssign: idAssign,
+            nameLabel: nameLabel,
             content: content,
+            nameTag: nameTag,
+            nameRequester: nameRequester,
             // images: images,
             files: file,
             idPriority: idPriority + 1,
@@ -592,6 +613,16 @@ class TicketRepository {
     }
   }
 
+  //-- fetch list department --//
+  Future fetchDepartmentsRepoNewTicket({String? name}) async {
+    try {
+      var response = await api.fetchDepartmentsApi(name: name);
+      return response;
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
+
   Future<List<DataContacts>> fetchAgentByNameRepo(String name) async {
     final response = await api.fetchAgentByNameApi(name);
     List<dynamic> listRaw = response['data']['data'];
@@ -605,6 +636,17 @@ class TicketRepository {
 
   //-- get agent by department --//
   Future fetchAgentByDepartmentRepo({required int id}) async {
+    try {
+      var response = await api.fetchAgentByDepartmentApi(id: id);
+      return response['data'];
+    } on AppException catch (e) {
+      Future.error(e.toString());
+      return [];
+    }
+  }
+
+  //-- get agent by department --//
+  Future fetchAgentByDepartmentNewTicket({required int id}) async {
     try {
       var response = await api.fetchAgentByDepartmentApi(id: id);
       return response['data'];

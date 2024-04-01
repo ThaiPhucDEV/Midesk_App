@@ -1,8 +1,5 @@
-import 'package:dio/dio.dart';
 import 'package:midesk/network/api_provider/nofitication_api.dart';
-import 'package:midesk/model/home/notification/notification.dart';
 import 'package:midesk/network/app_exception.dart';
-import 'package:midesk/network/timeoutException.dart';
 
 import '../utils/app_string.dart';
 

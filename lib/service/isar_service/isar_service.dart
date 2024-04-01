@@ -2,6 +2,8 @@ import 'dart:developer';
 import 'package:flutter/foundation.dart';
 import 'package:isar/isar.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
+import 'package:midesk/model/home/contacts/contacts.dart';
+import 'package:midesk/model/home/ticket/new_ticket/department.dart';
 import 'package:midesk/model/home/ticket/ticket/tickets.dart';
 import 'package:midesk/model/user/user_locator.dart';
 import 'package:path_provider/path_provider.dart';
@@ -31,7 +33,16 @@ class IsarService<T> {
   Future<Isar> openDB() async {
     if (Isar.instanceNames.isEmpty) {
       final dir = await getApplicationDocumentsDirectory();
-      await Isar.open([TicketsSchema, ChatMessageSchema, BaseMessengerSchema, DataSchema, TicketdetailSchema],
+      await Isar.open([
+        TicketsSchema,
+        ChatMessageSchema,
+        BaseMessengerSchema,
+        DataSchema,
+        TicketdetailSchema,
+        ContactsSchema,
+        DepartmentsSchema,
+        AssignAgentsSchema
+      ],
           // inspector: true,
           directory: dir.path);
     }
@@ -203,6 +214,7 @@ class IsarService<T> {
               .where()
               .filter()
               .createbyEqualTo('$idUser')
+              .and()
               .isDeletedEqualTo(0)
               .sortByDatecreateDesc()
               .findAll();
@@ -242,6 +254,17 @@ class IsarService<T> {
       }
     });
   }
+
+  // Future<Ticketdetail> getTicketDetailByTitle(String title) async {
+  //   return await openDB().then((isar) async {
+  //     var result = await isar.ticketdetails.where().filter().titleContains(title).findFirst();
+  //     if (result != null) {
+  //       return result;
+  //     } else {
+  //       return const Ticketdetail.empty();
+  //     }
+  //   });
+  // }
 
   Future nofitiCloseChat(String idChats) async {
     await openDB().then((value) async {
@@ -328,6 +351,16 @@ class IsarService<T> {
     });
   }
 
+  Future deleteAllDetailTicket() async {
+    await openDB().then((value) async {
+      value.writeTxn(() async {
+        var result = await value.ticketdetails.where().filter().ticketIdContains('*').deleteAll();
+        print('DATA deleteAllDetailTicket ==>$result');
+      });
+      // IsarService().checkTime();
+    });
+  }
+
   Future saveAllChatMessage({required ChatMessage data}) async {
     await checkDataExists(data);
   }
@@ -337,6 +370,68 @@ class IsarService<T> {
       value.writeTxnSync(() => value.chatMessages.putSync(data));
       // IsarService().checkTime();
       print('DATA DUOC SAVE ==>' + data.toString());
+    });
+  }
+
+  //Requesters
+  Future saveAllContacts({required Contacts data}) async {
+    await openDB().then((value) async {
+      value.writeTxnSync(() => value.contacts.putSync(data));
+      // IsarService().checkTime();
+      print('saveAllContacts ==>$data');
+    });
+  }
+
+  //Depatments
+  Future saveDepartments({required List<Departments> data}) async {
+    await openDB().then((value) async {
+      value.writeTxn(() => value.departments.putAll(data));
+      print('saveDepartments ==>$data');
+    });
+  }
+
+  //get Depatments
+  Future getDepartments() async {
+    return await openDB().then((value) async {
+      return await value.departments.where().findAll();
+    });
+  }
+
+  //save List Agent
+  Future saveAgents({required List<AssignAgents> data}) async {
+    await openDB().then((value) async {
+      value.writeTxn(() => value.assignAgents.putAll(data));
+      print('saveAgents ==>$data');
+    });
+  }
+
+  //get Agents
+  Future getAgentsByDepartment(int id) async {
+    return await openDB().then((value) async {
+      return await value.assignAgents.where().filter().teamIdEqualTo(id).findAll();
+    });
+  } //get All Agents
+
+  Future getAllAgent(int id) async {
+    return await openDB().then((value) async {
+      return await value.assignAgents.where().filter().teamIdEqualTo(id).findAll();
+    });
+  }
+  // Future getAgentsByDepartment({required int idDepartment}) async {
+  //   await openDB().then((value) async {
+  //     return await value.departments.where().findAll();
+  //   });
+  // }
+
+  //get Requesters
+  Future<Contacts> getAllContacts() async {
+    return await openDB().then((value) async {
+      var result = await value.contacts.where().filter().idEqualTo(-1).findFirst();
+      if (result != null) {
+        print('value getAllContacts ${result.data.length}');
+        return result;
+      }
+      return Contacts.empty();
     });
   }
 

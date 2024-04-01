@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -6,6 +8,10 @@ import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/nofitication_repository.dart';
 import 'package:midesk/service/network_service/network_service.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
+import 'package:rxdart/rxdart.dart';
+
+import '../../model/home/notification/notification.dart';
+import '../../screen/home_screen/home_screen.dart';
 
 part 'notification_state.dart';
 
@@ -14,8 +20,8 @@ class NotificationCubit extends Cubit<NotificationState> {
   NotificationCubit(this.repo, this.socketChat) : super(const NotificationState());
   NotificationRepo repo;
   final SocketChat socketChat;
-
-  void fetchNotifications({required int id, bool refresh = false}) async {
+  static int unRead = 0;
+  Future<void> fetchNotifications({required int id, bool refresh = false}) async {
     try {
       if (firstRefresh == false) {
         emit(state.copyWith(state: StateNotifiCation.loading, notifications: []));
@@ -29,11 +35,14 @@ class NotificationCubit extends Cubit<NotificationState> {
         var lengthTo = value['to'] ?? 0;
         int lengthTotal = value['total'] ?? 0;
         if (lengthTo == lengthTotal) {
-          emit(state.copyWith(canLoadmore: false));
+          emit(state.copyWith(state: StateNotifiCation.success, canLoadmore: false));
         } else {
-          emit(state.copyWith(canLoadmore: true));
+          emit(state.copyWith(state: StateNotifiCation.success, canLoadmore: true));
         }
-        emit(state.copyWith(state: StateNotifiCation.success, notifications: value['data'], total: value['countUnread'] ?? 0));
+        List<DataNotification> newData = (value['data'] as List).map((e) => DataNotification.fromJson(e)).toList();
+        unRead = value['countUnread'];
+        unRead;
+        emit(state.copyWith(state: StateNotifiCation.success, notifications: newData, countUnread: value['countUnread'] as int));
       }).onError((String error, stackTrace) {
         emit(state.copyWith(state: StateNotifiCation.failure, message: error));
       });
@@ -101,15 +110,16 @@ class NotificationCubit extends Cubit<NotificationState> {
       emit(state.copyWith(state: StateNotifiCation.successMarkAsRead));
       var oldData = state.notifications;
       for (var item in oldData) {
-        if (item['hasView'] == false) {
-          item['hasView'] = true;
+        if (item.hasView == false) {
+          item.copyWith(hasView: true);
         }
       }
       emit(state.copyWith(state: StateNotifiCation.success));
       await repo.maskReadAllRepo(id: id);
-      emit(state.copyWith(state: StateNotifiCation.success));
-      var data = await repo.fetchNotifications(id: id);
-      emit(state.copyWith(state: StateNotifiCation.success, notifications: data['data'], total: data['countUnread'] ?? 0));
+      await fetchNotifications(id: id);
+      // List<DataNotification> newData = (data['data'] as List).map((e) => DataNotification.fromJson(e)).toList();
+
+      // emit(state.copyWith(state: StateNotifiCation.success, notifications: newData, total: data['countUnread'] ?? 0));
     } else {
       emit(state.copyWith(state: StateNotifiCation.success));
       emit(state.copyWith(state: StateNotifiCation.noInternet, message: "NoInternet"));

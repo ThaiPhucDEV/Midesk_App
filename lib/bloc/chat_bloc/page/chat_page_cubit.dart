@@ -14,6 +14,7 @@ import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import '../../../model/chat/MessageDetail.dart';
+import '../../../model/home/ticket/ticket/tags.dart';
 import '../../../model/home/ticket/ticket/ticket_model.dart';
 import '../../../network/app_exception.dart';
 import '../../../respository/ticket_repository.dart';
@@ -106,6 +107,18 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     emit(state.copyWith(content: data));
   }
 
+  Future<void> addRemoveTagToChat({required int idTag, required int idChat, bool remove = false}) async {
+    await _chatPageRepository.addRemoveTagToChat(idTag: idTag, idChat: idChat, remove: remove).then((value) {
+      emit(state.copyWith(status: Status.success, mess: 'add tag success'));
+      emit(state.copyWith(mess: 'double'));
+    });
+  }
+
+  void eventAddTagFail() {
+    emit(state.copyWith(status: Status.success, mess: 'add tag fail'));
+    emit(state.copyWith(status: Status.success, mess: ''));
+  }
+
   void resetContent() {
     emit(state.copyWith(content: ''));
   }
@@ -116,6 +129,13 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
 
   void changeIdKey(String id) {
     emit(state.copyWith(idKey: id));
+  }
+
+  void fetchTags() async {
+    await _chatPageRepository.fetchTags().then((value) {
+      var data = (value['data']['data'] as List).map((e) => Tags.fromJson(e)).toList();
+      emit(state.copyWith(tags: data, status: Status.success));
+    });
   }
 
   void changeisVisible(bool data) {

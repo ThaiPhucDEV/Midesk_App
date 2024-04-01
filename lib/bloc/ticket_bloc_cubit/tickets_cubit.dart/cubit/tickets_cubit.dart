@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:developer';
 
 import 'package:bloc/bloc.dart';
@@ -13,14 +14,17 @@ import 'package:midesk/model/home/ticket/ticket/tickets.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
 
+import '../../../../model/home/ticket/new_ticket/department.dart';
 import '../../../../model/home/ticket/ticket/tags.dart';
 import '../../../../model/user/User.dart';
 import '../../../../model/user/user_locator.dart';
 import '../../../../network/app_exception.dart';
+import '../../../../respository/nofitication_repository.dart';
 import '../../../../service/file_local_txt/read_write_tag.dart';
 import '../../../../service/service_location.dart';
 import '../../../../service/socket/socket_service_chat.dart';
 import '../../../../utils/preference_utils.dart';
+import '../../../notification_cubit/notification_cubit.dart';
 
 part 'tickets_state.dart';
 
@@ -55,6 +59,7 @@ class TicketsCubit extends Cubit<TicketsState> {
         List<Tickets> data = state.tickets.toList();
         for (var item in idTicket) {
           data.removeWhere((e) => e.id.toString() == item);
+          IsarService().deleteDetailTicket(int.parse(item));
         }
         // changeTicketFilter(
         //     refresh: false,
@@ -401,7 +406,7 @@ class TicketsCubit extends Cubit<TicketsState> {
           date: (startDate != null) ? "$startDate<=>$endDate" : null);
       List<Tickets> dataNew =
           data['data']['data'] != null ? (data['data']['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() : [];
-      IsarService().saveAllTickets(dataNew);
+      // IsarService().saveAllTickets(dataNew);
 
       int lengthTotal = data['data']['total'] ?? 0;
       int lengthTo = data['data']['to'] ?? lengthTotal;
@@ -578,8 +583,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   //   if (filters == TicketsFilter.yourUnresolved) {
   //     Future.delayed(const Duration(milliseconds: 500), () {
   //       selectIndex = 0;
-  //       requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority,
-  //           requesterId);
+  //       requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority, requesterId);
   //     });
   //   } else if (filters == TicketsFilter.unresolvedDepartment) {
   //     selectIndex = 1;
@@ -596,8 +600,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   //           requesterId: requesterId);
   //       changeStateFirst(firstUnSTeam: true);
   //     } else {
-  //       requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority,
-  //           requesterId);
+  //       requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority, requesterId);
   //     }
   //   } else if (filters == TicketsFilter.unassigned) {
   //     selectIndex = 2;
@@ -614,8 +617,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   //           requesterId: requesterId);
   //       changeStateFirst(firstUnassignTeam: true);
   //     } else {
-  //       requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority,
-  //           requesterId);
+  //       requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority, requesterId);
   //     }
   //   } else if (filters == TicketsFilter.pending) {
   //     selectIndex = 3;
@@ -632,8 +634,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   //           requesterId: requesterId);
   //       changeStateFirst(firstPenTeam: true);
   //     } else {
-  //       requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority,
-  //           requesterId);
+  //       requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority, requesterId);
   //     }
   //   } else if (filters == TicketsFilter.ticketSolved) {
   //     selectIndex = 4;
@@ -650,8 +651,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   //           requesterId: requesterId);
   //       changeStateFirst(firstSolved: true);
   //     } else {
-  //       requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority,
-  //           requesterId);
+  //       requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority, requesterId);
   //     }
   //   } else if (filters == TicketsFilter.follow) {
   //     selectIndex = 5;
@@ -668,8 +668,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   //           requesterId: requesterId);
   //       changeStateFirst(firstFl: true);
   //     } else {
-  //       requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority,
-  //           requesterId,
+  //       requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority, requesterId,
   //           idTicketFl: idFollows);
   //     }
   //   } else if (filters == TicketsFilter.created) {
@@ -687,8 +686,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   //           requesterId: requesterId);
   //       changeStateFirst(firstCreated: true);
   //     } else {
-  //       requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority,
-  //           requesterId);
+  //       requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority, requesterId);
   //     }
   //   } else if (filters == TicketsFilter.closed) {
   //     selectIndex = 7;
@@ -705,8 +703,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   //           requesterId: requesterId);
   //       changeStateFirst(firstClosed: true);
   //     } else {
-  //       requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority,
-  //           requesterId);
+  //       requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority, requesterId);
   //     }
   //   } else if (filters == TicketsFilter.deleted) {
   //     selectIndex = 8;
@@ -723,13 +720,12 @@ class TicketsCubit extends Cubit<TicketsState> {
   //           requesterId: requesterId);
   //       changeStateFirst(firstDeleted: true);
   //     } else {
-  //       requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority,
-  //           requesterId);
+  //       requestIsar(idUser, selectIndex, idAssignTeam, filters, refresh, id, time, status, assigneeId, departmentId, priority, requesterId);
   //     }
   //   }
   //   emit(state.copyWith(filter: filters, status: StateStatus.success));
   // }
-
+  //
   Future<void> changeTicketFilter(
       {TicketsFilter? filters,
       int? id,
@@ -885,7 +881,7 @@ class TicketsCubit extends Cubit<TicketsState> {
       await repository.fetchDepartmentsRepo().then((value) {
         departments = value;
         print('DEPARTMENTSSSSS: ${state.departments}');
-        emit(state.copyWith(status: StateStatus.success, departments: value));
+        emit(state.copyWith(status: StateStatus.success, departments: newData));
       }).onError((String error, stackTrace) {
         emit(state.copyWith(status: StateStatus.failure, message: error));
       }).onError((UnauthorisedException error, stackTrace) {
@@ -972,7 +968,7 @@ class TicketsCubit extends Cubit<TicketsState> {
           .then((value) {
         List<Tickets>? data2 =
             value['data']['data'] != null ? (value['data']['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() : [];
-        IsarService().saveAllTickets(data2);
+        // IsarService().saveAllTickets(data2);
         int lengthTo = value['data']['to'] ?? value['data']['total'];
         int lengthTotal = value['data']['total'] ?? 0;
         if (lengthTo == lengthTotal) {
@@ -1189,5 +1185,22 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   void onChangeValueDropdown() {
     emit(state.copyWith(status: StateStatus.success));
+  }
+
+  List<Tickets> parseJsonToList(String jsonString) {
+    String json = '[$jsonString]';
+    final parsed = jsonDecode(json);
+    return List<Tickets>.from(parsed.map((userJson) => Tickets.fromRawJson(jsonDecode(userJson))));
+  }
+
+  void reloadDataLocal() {
+    var data = PreferenceUtils.getString('ticketsOff') ?? "";
+    if (data != '') {
+      List<Tickets> users = parseJsonToList(data);
+      var tickets = state.tickets.toList();
+      emit(state.copyWith(status: StateStatus.success, tickets: [...users, ...tickets], canLoadmore: false));
+      PreferenceUtils.remove('ticketsOff');
+      emit(state.copyWith(status: StateStatus.success, canLoadmore: false));
+    }
   }
 }

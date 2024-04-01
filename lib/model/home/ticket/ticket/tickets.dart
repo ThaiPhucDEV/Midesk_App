@@ -290,28 +290,34 @@ class Tickets {
             ? GetTicketContact.fromJson(json['get_ticket_contact'])
             : const GetTicketContact.empty());
   }
+
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = Map<String, dynamic>();
+    final Map<String, dynamic> data = new Map<String, dynamic>();
     data['id'] = this.id;
-    data['type'] = this.type;
     data['ticket_id'] = this.ticketId;
     data['title'] = this.title;
     data['priority'] = this.priority;
     data['status'] = this.status;
     data['assign_agent'] = this.assignAgent;
     data['assign_team'] = this.assignTeam;
-    data['channel'] = this.channel;
     data['createby'] = this.createby;
+    data['channel'] = this.channel;
+    data['type'] = this.type;
     data['datecreate'] = this.datecreate;
     data['dateupdate'] = this.dateupdate;
-
-    if (this.getTicketContact != null) {
-      data['get_ticket_contact'] = this.getTicketContact.toJson();
-    }
+    data['is_delete_date'] = this.isDeleteDate;
     if (this.requesterInfo != null) {
-      data['requester_info'] = this.requesterInfo.toJson();
+      data['requester_info'] = this.requesterInfo!.toJson();
     }
-
+    if (this.firstNotify != null) {
+      data['first_notify'] = this.firstNotify!.toMap();
+    }
+    if (this.getTicketsComment != null) {
+      data['get_tickets_comment'] = this.getTicketsComment!.toJson();
+    }
+    if (this.getTicketsAssign != null) {
+      data['get_ticket_assign'] = this.getTicketsAssign!.toJson();
+    }
     return data;
   }
 

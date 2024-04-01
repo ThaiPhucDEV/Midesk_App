@@ -42,52 +42,47 @@ class _ScreenInboxState extends State<ScreenInbox> with TickerProviderStateMixin
     // _cubit.fetchChats(index: 0, first: false);
   }
 
+  final List<String> popupRoutes = <String>["My Home", "Favorite Room 1", "Favorite Room 2"];
   Widget buildSuccess(ChatState state, {int? index = -1}) {
     return RefreshIndicator(
-      onRefresh: () async {
-        _cubit.fetchChats(index: 0, first: true, isBackChat: true, loadingShadow: true);
-      },
-      child: Column(
-        children: [
+        onRefresh: () async {
+          _cubit.fetchChats(index: 0, first: true, isBackChat: true, loadingShadow: true);
+        },
+        child: Column(children: [
           Expanded(
-            child: ListView.builder(
-              physics: AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.only(top: 16.0),
-              shrinkWrap: true,
-              controller: widget.scrollController,
-              itemBuilder: (context, index) {
-                if (index == state.chats.length) {
-                  return Container(
-                    color: Colors.white,
-                    child: Align(
-                        alignment: Alignment.center,
-                        child: (state.canLoadmore == true)
-                            ? Container(
-                                margin: const EdgeInsets.symmetric(vertical: 15.0),
-                                child: const CircularProgressIndicator(
-                                  color: kThemeApp,
-                                ),
-                              )
-                            : Text(
-                                translation(context).noChatLoad,
-                                style: const TextStyle(fontSize: 14.0, color: Colors.black54),
-                              )),
-                  );
-                }
-                return ChatCard(
-                    avatar: state.chats[index].avatar,
-                    chats: state.chats[index],
-                    press: () {
-                      onTap(context, state, index);
-                      // onTap(state.chats[index]);
-                    });
-              },
-              itemCount: state.chats.length + 1,
-            ),
-          ),
-        ],
-      ),
-    );
+              child: ListView.builder(
+                  physics: AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.only(top: 12.0),
+                  shrinkWrap: true,
+                  controller: widget.scrollController,
+                  itemBuilder: (context, index) {
+                    if (index == state.chats.length) {
+                      return Container(
+                        color: Colors.white,
+                        child: Align(
+                            alignment: Alignment.center,
+                            child: (state.canLoadmore == true)
+                                ? Container(
+                                    margin: const EdgeInsets.symmetric(vertical: 15.0),
+                                    child: const CircularProgressIndicator(color: kThemeApp),
+                                  )
+                                : const Text(
+                                    '',
+                                    // translation(context).noChatToLoad,
+                                    style: TextStyle(fontSize: 14.0, color: Colors.black54),
+                                  )),
+                      );
+                    }
+                    return ChatCard(
+                        avatar: state.chats[index].avatar,
+                        chats: state.chats[index],
+                        press: () {
+                          onTap(context, state, index);
+                          // onTap(state.chats[index]);
+                        });
+                  },
+                  itemCount: state.chats.length + 1))
+        ]));
   }
 
   void onTap(BuildContext context, ChatState state, int index) {
@@ -112,6 +107,7 @@ class _ScreenInboxState extends State<ScreenInbox> with TickerProviderStateMixin
                 newChats: widget.newChats,
                 avatar: state.chats[index].avatar,
                 countNewChat: widget.countNewChat,
+                idChat: state.chats[index].id,
                 chats: state.chats[index],
                 idKey: state.chats[index].id_key.toString()))
         .then((value) {

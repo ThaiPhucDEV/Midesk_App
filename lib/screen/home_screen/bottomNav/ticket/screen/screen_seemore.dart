@@ -70,6 +70,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+        backgroundColor: Colors.white,
         appBar: AppBar(
           elevation: 0,
           leading: IconButton(
@@ -100,9 +101,11 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
         content: SizedBox(
           width: 200,
           height: 200,
-          child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [const CircularProgressIndicator(), const SizedBox(height: 10.0), Text(text, style: const TextStyle(color: Colors.white))]),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            const CircularProgressIndicator(),
+            const SizedBox(height: 10.0),
+            Text(text, style: const TextStyle(color: Colors.white))
+          ]),
         ),
       )
     ]);
@@ -330,6 +333,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
             ),
             if (state.ticket.ticketLink.getListTicketLink.isNotEmpty)
               Container(
+                color: Colors.white,
                 padding: EdgeInsets.only(top: 10.0),
                 height: MediaQuery.of(context).size.height * 0.6,
                 width: MediaQuery.of(context).size.width - 20,
@@ -337,146 +341,34 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                   controller: scrollBar,
                   thumbVisibility: true,
                   child: ListView(
+                    physics: AlwaysScrollableScrollPhysics(),
                     padding: EdgeInsets.only(top: 10.0),
                     controller: scrollBar,
                     // padding: EdgeInsets.zero,
                     children: [
                       for (var i in state.ticket.ticketLink.getListTicketLink)
-                        GestureDetector(
+                        ItemTicket(
+                          title: i.title,
+                          ticketId: i.ticketId.replaceAll('#', ''),
+                          datecreate: i.datecreate,
+                          stringCategory: i.stringCategory,
+                          channel: i.channel,
+                          contentSystem: i.getTicketsComment.contentSystem,
+                          id: i.id,
+                          status: i.status,
+                          fullnameAssign: i.assignee.nameAssign,
+                          fullnameContact: i.requesterInfo.fullname,
+                          hasView: true,
+                          isDeleted: 1,
+                          ticket: i.title,
+                          type: 's',
                           onTap: () {
                             Navigator.pushNamed(context, RoutePaths.screen_ticketDetail, arguments: ArgDetailTicket(id: i.id));
-                            // cubit.fetchTicket(id: i.id.toString(), refresh: true);
                           },
-                          child: Container(
-                              padding: EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
-                              child: Container(
-                                margin: const EdgeInsets.symmetric(vertical: 5.0),
-                                padding: const EdgeInsets.all(10.0),
-                                decoration: BoxDecoration(
-                                    border: Border.all(width: 0.5, color: Colors.grey), borderRadius: const BorderRadius.all(Radius.circular(8.0))),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Padding(
-                                        padding: const EdgeInsets.only(right: 0.0),
-                                        child: CircleAvatar(
-                                            maxRadius: 16,
-                                            backgroundColor: Colors.blue,
-                                            child: Text(i.title[0] == '[' ? i.title[1] : i.title[0],
-                                                // i.requesterInfo.fullname[0]
-                                                //     .toUpperCase(),
-                                                style: const TextStyle(color: kWhiteColor)))),
-                                    Padding(
-                                      padding: const EdgeInsets.only(right: 00.0),
-                                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                        Row(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Container(
-                                              width: MediaQuery.of(context).size.width * 0.45,
-                                              padding: const EdgeInsets.symmetric(horizontal: 5.0, vertical: 3.0),
-                                              // color: kBackGroundItemMerge,
-                                              child: Text(
-                                                "[${i.ticketId}] ${i.title}",
-                                                style: TextStyle(
-                                                  fontSize: textSmall,
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                              ),
-                                            ),
-
-                                            // const SizedBox(width: 14.0),
-                                            // Padding(
-                                            //   padding: const EdgeInsets.only(
-                                            //       left: 10.0),
-                                            //   child: GestureDetector(
-                                            //     onTap: () {
-                                            //       // widget.onTap();
-                                            //     },
-                                            //     child: const Icon(
-                                            //         Icons.check_circle,
-                                            //         color: Colors.green),
-                                            //   ),
-                                            // ),
-                                          ],
-                                        ),
-                                        Container(
-                                            // width: 250,
-                                            padding: const EdgeInsets.only(top: 4.0, bottom: 4.0),
-                                            child: Text(
-                                              '\t\t${translation(context).clickSeeDetails}',
-                                              style: TextStyle(fontSize: 12.0, color: Colors.grey[400]),
-                                            )
-                                            // i.getTicketsDetail.isEmpty
-                                            //
-                                            //     ? const SizedBox()
-                                            //     : Text(
-                                            //         i.getTicketsDetail.last
-                                            //                     .content ==
-                                            //                 ""
-                                            //             ? i.getTicketsDetail.last
-                                            //                 .contentSystem
-                                            //             : i.getTicketsDetail.last
-                                            //                 .content,
-                                            //         maxLines: 1,
-                                            //         style: TextStyle(
-                                            //             color: Colors.grey,
-                                            //             fontSize: textMini)),
-                                            ),
-                                        Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Container(
-                                                decoration: BoxDecoration(
-                                                    color: buildColor(i.status),
-                                                    border: Border.all(width: 0.5, color: Colors.black26),
-                                                    borderRadius: const BorderRadius.all(Radius.circular(8.0))),
-                                                padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 6.0),
-                                                child: Text(
-                                                    overflow: TextOverflow.ellipsis,
-                                                    FunctionCommon.titleStatus(i.status).toUpperCase(),
-                                                    style: const TextStyle(color: Colors.white, fontSize: 10.0))),
-                                            Padding(
-                                              padding: const EdgeInsets.only(right: 5.0, left: 5.0),
-                                              child: Container(
-                                                  decoration: BoxDecoration(
-                                                      border: Border.all(color: Colors.black26),
-                                                      borderRadius: const BorderRadius.all(Radius.circular(8.0))),
-                                                  padding: const EdgeInsets.symmetric(vertical: 0.0, horizontal: 1.0),
-                                                  child: colorPriotiry(null)),
-                                            ),
-                                            Container(
-                                                decoration: BoxDecoration(
-                                                    borderRadius: const BorderRadius.all(Radius.circular(8.0)),
-                                                    border: Border.all(color: Colors.black26, width: 1.0)),
-                                                padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 6.0),
-                                                child: Text(
-                                                    overflow: TextOverflow.ellipsis,
-                                                    "-",
-                                                    // "${i.channel}",
-                                                    style: const TextStyle(color: Colors.black26, fontSize: 10.0))),
-                                          ],
-                                        ),
-
-                                        // const Text("Từ: Thảo - 23/06/2022 11:30pm",
-                                        //     style: TextStyle(fontSize: 12.0, fontStyle: FontStyle.italic))
-                                      ]),
-                                    ),
-                                    SizedBox(width: 30),
-                                    Container(
-                                      padding: EdgeInsets.only(top: 5),
-                                      width: 40,
-                                      child: Text(
-                                          style: TextStyle(color: Colors.grey, fontSize: 11.0),
-                                          maxLines: 2,
-                                          textAlign: TextAlign.end,
-                                          (DateCommon.readTimestamp(i.datecreate.toInt()))),
-                                    ),
-                                  ],
-                                ),
-                              )),
+                          types: i.types,
+                          content: i.getTicketsComment.content,
+                          priority: i.priority,
+                          indexx: 1,
                         )
                     ],
                   ),

@@ -12,10 +12,12 @@ import 'package:midesk/main.dart';
 import 'package:midesk/model/home/ticket/ticket/category.dart';
 import 'package:midesk/model/user/user_locator.dart';
 import 'package:midesk/service/file_local_txt/read_write_label.dart';
+import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/utils/preference_utils.dart';
 
 import '../../libs/widgets/advanced_search.dart';
 import '../../model/home/contacts/contacts.dart';
+import '../../model/home/ticket/new_ticket/department.dart';
 import '../../model/home/ticket/ticket/macros.dart';
 import '../../model/home/ticket/ticket/tags.dart';
 import '../../network/app_exception.dart';
@@ -34,47 +36,85 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   TicketNewCubit({required this.ticketRepo, required this.socket}) : super(TicketNewState());
   final TicketRepository ticketRepo;
   final SocketChat socket;
-  List<dynamic> departmentsBackup = [];
-  Contacts requestersBackup = Contacts.empty();
+  List<Departments> departmentsBackup = [];
+  // Contacts requestersBackup = Contacts.empty();
   bool loadDepartmentFirst = true;
   bool loadRequesterFirst = true;
   Future fetchRequester() async {
-    if (loadRequesterFirst) {
-      loadRequesterFirst = false;
-      try {
-        var data = await ticketRepo.fetchRequester();
-        requestersBackup = data;
+    if (MyApp.network == NetworkStatus.connect) {
+      if (loadRequesterFirst) {
+        try {
+          loadRequesterFirst = false;
+          var data = await ticketRepo.fetchRequester();
+
+          IsarService().saveAllContacts(data: data);
+          emit(state.copyWith(contacts: data, state: StateStatus.success));
+        } on AppException catch (e) {
+          emit(state.copyWith(contacts: const Contacts.empty(), state: StateStatus.success));
+        }
+      } else {
+        Contacts data = await IsarService().getAllContacts();
         emit(state.copyWith(contacts: data, state: StateStatus.success));
-      } on AppException catch (e) {
-        emit(state.copyWith(contacts: const Contacts.empty(), state: StateStatus.success));
       }
     } else {
-      emit(state.copyWith(contacts: requestersBackup, state: StateStatus.success));
+      Contacts data = await IsarService().getAllContacts();
+      emit(state.copyWith(contacts: data, state: StateStatus.success));
     }
   }
 
-  Future fetchDepartmentsCubit() async {
-    if (loadDepartmentFirst) {
-      loadDepartmentFirst = false;
-      try {
-        var data = await ticketRepo.fetchDepartmentsRepo();
-        departmentsBackup = data;
-        emit(state.copyWith(state: StateStatus.success, departments: data));
-      } on AppException catch (e) {
-        emit(state.copyWith(departments: [], state: StateStatus.success));
+  Future fetchDepartmentsCubit({String? name}) async {
+    if (MyApp.network == NetworkStatus.connect) {
+      if (loadDepartmentFirst) {
+        try {
+          loadDepartmentFirst = false;
+          Map<String, dynamic> data = await ticketRepo.fetchDepartmentsRepoNewTicket();
+          List<Departments> dataJson = (data['data']['data'] as List).map((e) => Departments.fromJson(e)).toList();
+          departmentsBackup = dataJson;
+          IsarService().saveDepartments(data: dataJson);
+          emit(state.copyWith(state: StateStatus.success, departments: dataJson));
+        } on AppException catch (e) {
+          emit(state.copyWith(departments: [], state: StateStatus.success));
+        }
+      } else {
+        if (name != null) {
+          Map<String, dynamic> data = await ticketRepo.fetchDepartmentsRepoNewTicket(name: name);
+          List<Departments> dataJson = (data['data']['data'] as List).map((e) => Departments.fromJson(e)).toList();
+          emit(state.copyWith(state: StateStatus.success, departments: dataJson));
+        } else {
+          emit(state.copyWith(state: StateStatus.success, departments: departmentsBackup));
+        }
+//
       }
     } else {
-      emit(state.copyWith(state: StateStatus.success, departments: departmentsBackup));
+      if (name != null) {
+        List<Departments> newValue = await IsarService().getDepartments();
+        List<Departments> newValue2 = [];
+
+        name = AdvancedSearch.searchUnikey(name);
+        for (var element in newValue) {
+          var data = element.teamName.toLowerCase();
+          data = AdvancedSearch.searchUnikey(data);
+          if (data.contains(name.toLowerCase())) {
+            newValue2.add(element);
+          }
+        }
+        emit(state.copyWith(state: StateStatus.success, departments: newValue2));
+      } else {
+        List<Departments> newValue = await IsarService().getDepartments();
+        emit(state.copyWith(state: StateStatus.success, departments: newValue));
+      }
     }
   }
 
-  changeTitleMacros(String data) {
+// change title of macros when onTap it
+  String changeTitleMacros(String data) {
+    String result = '';
     for (var i in state.macros) {
       if (i.action.value == data) {
-        return i.title;
+        return result = i.title;
       }
     }
-    return;
+    return result;
   }
 
   void changeContent({String content = ''}) {
@@ -248,8 +288,13 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     await ticketRepo
         .createTicketRepo(
             title: title,
+            nameTag: state.tag,
             contact: contact,
+            nameLabel: state.label,
             idAssign: idAssign,
+            titleCategory: state.onTapCategory.toString(),
+            nameAssign: state.department,
+            nameRequester: state.request,
             content: content,
             file: db,
             parentId: parentId,
@@ -277,7 +322,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
         if (MyApp.network == NetworkStatus.connect) {
           emit(state.copyWith(message: 'New creation failed, please try again!', state: StateStatus.failure));
         } else {
-          emit(state.copyWith(message: "no internet", state: StateStatus.noInternet));
+          emit(state.copyWith(message: "no internet create", state: StateStatus.noInternet));
         }
       }
     });
@@ -304,12 +349,16 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     await ticketRepo
         .createTicketTakeMeRepo(
             title: title,
+            nameAssign: state.department,
+            nameRequester: state.request,
+            nameTag: state.tag,
+            nameLabel: state.label,
+            titleCategory: state.onTapCategory.toString(),
             private: state.private,
             idRequester: idRequester,
             idAssign: idAssign,
             content: content,
             file: db,
-            // images: dataImage,
             idPriority: idPriority,
             idCategory: idCategory,
             idTag: idTag,
@@ -324,25 +373,45 @@ class TicketNewCubit extends Cubit<TicketNewState> {
       emit(state.copyWith(idTicket: value['data']['id'], state: StateStatus.submitted));
       print('id created takeme ${state.idTicket}');
     }).onError((AppException error, stackTrace) async {
-      // if (error.errorCode != 200) {
-      var isConnect = await NetWorkService.listenConnect();
-      if (isConnect.toString() != "NetworkStatus.connect") {
-        emit(state.copyWith(message: "noInternet", state: StateStatus.noInternet));
-        // emit(state.copyWith(message: 'New creation failed, please try again!', state: StateStatus.failure));
-      } else {
-        tryCatchError(error);
+      if (error.errorCode != 200) {
+        var isConnect = await NetWorkService.listenConnect();
+        if (MyApp.network == NetworkStatus.connect) {
+          emit(state.copyWith(message: 'New creation failed, please try again!', state: StateStatus.failure));
+        } else {
+          emit(state.copyWith(message: "no internet create", state: StateStatus.noInternet));
+        }
       }
-      // }
     });
   }
 
   Future searchContactsCubit({required String data}) async {
-    emit(state.copyWith(state: StateStatus.loadingDepartment));
-    await ticketRepo.searchContactsRepo(data).then((value) {
-      emit(state.copyWith(contacts: value, state: StateStatus.success));
-    }).onError((error, stackTrace) {
-      emit(state.copyWith(state: StateStatus.loadDepartmentFailed, message: AppString.textSearchFailNameContact));
-    });
+    if (MyApp.network == NetworkStatus.connect) {
+      emit(state.copyWith(state: StateStatus.loadingDepartment));
+      await ticketRepo.searchContactsRepo(data).then((value) {
+        emit(state.copyWith(contacts: value, state: StateStatus.success));
+      }).onError((error, stackTrace) {
+        emit(state.copyWith(state: StateStatus.loadDepartmentFailed, message: AppString.textSearchFailNameContact));
+      });
+    } else {
+      String query = data.toLowerCase();
+      List<DataContacts> newData = [];
+      query = AdvancedSearch.searchUnikey(query);
+      List<DataContacts> currentData = state.contacts.data.toList();
+
+      for (var item in currentData) {
+        var itemCurrent = item.fullname.toLowerCase();
+        itemCurrent = AdvancedSearch.searchUnikey(itemCurrent);
+        if (itemCurrent.contains(query)) {
+          newData.add(item);
+        }
+      }
+      emit(state.copyWith(contacts: state.contacts.copyWith(data: newData), state: StateStatus.success));
+    }
+  }
+
+  void resetSearchRequester() async {
+    var data = await IsarService().getAllContacts();
+    emit(state.copyWith(contacts: data, state: StateStatus.success));
   }
 
   int a = 0;
@@ -405,9 +474,16 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   // }
 
   Future fetchAgentByDepartmentsCubit({required int id}) async {
-    var data = await ticketRepo.fetchAgentByDepartmentRepo(id: id);
-    emit(state.copyWith(state: StateStatus.success, agents: data));
-    return data;
+    if (MyApp.network == NetworkStatus.connect) {
+      var data = await ticketRepo.fetchAgentByDepartmentNewTicket(id: id);
+      List<AssignAgents> newAgents = (data as List).map((e) => AssignAgents.fromJson(e)).toList();
+      IsarService().saveAgents(data: newAgents);
+      emit(state.copyWith(state: StateStatus.success, agents: newAgents));
+      return newAgents;
+    } else {
+      List<AssignAgents> newAgents = await IsarService().getAgentsByDepartment(id);
+      return newAgents;
+    }
   }
 
   changeAssign({required String data, int? id}) {

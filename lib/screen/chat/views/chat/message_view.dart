@@ -209,7 +209,14 @@ class ImageMessage extends StatelessWidget {
       // uriImage = '$uri_server_image${message.groupid}/$year/$month/$day/$result';
     }
 
-    return NetworkImageHandlerViewer(imageURL: uriImage, name: name, sender: sender);
+    return Hero(
+      tag: uriImage,
+      child: NetworkImageHandlerViewer(
+        imageURL: uriImage,
+        name: name,
+        sender: sender,
+      ),
+    );
   }
 }
 
@@ -447,52 +454,40 @@ class _NetworkImageHandlerViewerState extends State<NetworkImageHandlerViewer> {
   Widget build(BuildContext context) {
     var size = MediaQuery.of(context).size;
 
-    return HeroMode(
-        enabled: false,
-        child: Hero(
-            tag: "photo",
-            child: InkWell(
-                onTap: () {
-                  Navigator.push(context, CupertinoPageRoute(builder: (context) {
-                    return Scaffold(
-                        backgroundColor: Colors.black,
-                        appBar: AppBar(
-                          title: Text(widget.imageURL.split('/').last),
-                        ),
-                        body: SafeArea(
-                            child: Center(
-                          child: SingleChildScrollView(
-                              child: HeroMode(
-                                  enabled: false,
-                                  child: Hero(tag: 'photo', child: Column(children: [Image.network(widget.imageURL)])))),
-                        )));
-                  }));
-                },
-                child: Column(
-                  crossAxisAlignment: widget.sender ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 5.0, right: 5.0),
-                      child: Text((widget.name),
-                          style: TextStyle(
-                              fontSize: 13.0,
-                              fontWeight: FontWeight.w400,
-                              color: widget.sender ? Colors.green : Colors.red[400])),
-                    ),
-                    ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: SizedBox(
-                            height: 200.0,
-                            width: 100.0,
-                            child: CachedNetworkImage(
-                              errorWidget: (context, url, error) {
-                                return const Text("Error image");
-                              },
-                              placeholder: (context, url) => Container(),
-                              imageUrl: widget.imageURL,
-                              fit: BoxFit.cover,
-                            ))),
-                  ],
-                ))));
+    return GestureDetector(
+        onTap: () {
+          Navigator.push(context, CupertinoPageRoute(
+            builder: (context) {
+              return ImageMore(
+                src: widget.imageURL,
+                name: widget.imageURL.split('/').last,
+              );
+            },
+          ));
+        },
+        child: Column(
+          crossAxisAlignment: widget.sender ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: 5.0, right: 5.0),
+              child: Text((widget.name),
+                  style: TextStyle(
+                      fontSize: 13.0, fontWeight: FontWeight.w400, color: widget.sender ? Colors.green : Colors.red[400])),
+            ),
+            ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: SizedBox(
+                    height: 200.0,
+                    width: 100.0,
+                    child: CachedNetworkImage(
+                      errorWidget: (context, url, error) {
+                        return const Text("Error image");
+                      },
+                      placeholder: (context, url) => Container(),
+                      imageUrl: widget.imageURL,
+                      fit: BoxFit.cover,
+                    ))),
+          ],
+        ));
   }
 }
