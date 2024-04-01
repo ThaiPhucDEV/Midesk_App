@@ -460,7 +460,11 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         ShowHideBottomBar(
             scrollController: widget.scrollController!,
-            height: state.hideTime == true ? 70 : 110,
+            height: state.hideTime == true
+                ? 70
+                : state.showPin || showPin
+                    ? 125.0
+                    : 110.0, //hide and show timepicker when filter advanced
             // height: 110,
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
               Container(
@@ -489,7 +493,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                           TicketsCubit.valueFilterSelected == TicketsFilter.pending),
                     ],
                   )),
-              Container(color: kWhiteColor, height: 5.0),
+              Container(color: kWhiteColor, height: 3.0),
               Container(
                 color: kWhiteColor,
                 child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
@@ -629,12 +633,12 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(fontSize: textSmall, fontWeight: FontWeight.bold)))
                           ])),
-                      GestureDetector(
-                          onTap: () {
+                      IconButton(
+                          onPressed: () {
                             _cubit.resetPin();
                             setState(() {});
                           },
-                          child: const Icon(Icons.highlight_remove_outlined, color: Colors.grey, size: 22.0))
+                          icon: const Icon(Icons.highlight_remove_outlined, color: Colors.grey, size: 22.0))
                     ]))
                 ]),
               )

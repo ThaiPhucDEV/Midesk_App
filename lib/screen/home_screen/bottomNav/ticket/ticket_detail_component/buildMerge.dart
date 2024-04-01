@@ -274,13 +274,16 @@ class _buildMergeState extends State<buildMerge> {
                                             // state.sizeTicketMerge == true
                                             //     ? const SizedBox()
                                             //     : Text('\t\t${translation(context).selectOneTicket}', style: const TextStyle(color: kredAccent)),
-                                            Row(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              mainAxisSize: MainAxisSize.min,
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                              children: [
-                                                const SizedBox(width: 10.0),
-                                                Expanded(
+                                            SizedBox(
+                                              height: 80,
+                                              child: Row(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                mainAxisSize: MainAxisSize.min,
+                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                children: [
+                                                  const SizedBox(width: 10.0),
+                                                  Expanded(
+                                                      child: SingleChildScrollView(
                                                     child: Container(
                                                         alignment: Alignment.centerLeft,
                                                         child: Wrap(children: [
@@ -298,15 +301,18 @@ class _buildMergeState extends State<buildMerge> {
                                                                         },
                                                                         selected: state.selected == i)
                                                                     .animate(effects: [FadeEffect(duration: 300.ms)]))
-                                                        ]))),
-                                                IconButton(
-                                                  icon: const Icon(FontAwesomeIcons.trash, color: Colors.black54, size: 18.0),
-                                                  onPressed: () {
-                                                    _cubit.resetMerge();
-                                                  },
-                                                )
-                                              ],
+                                                        ])),
+                                                  )),
+                                                  IconButton(
+                                                    icon: const Icon(FontAwesomeIcons.trash, color: Colors.black54, size: 18.0),
+                                                    onPressed: () {
+                                                      _cubit.resetMerge();
+                                                    },
+                                                  )
+                                                ],
+                                              ),
                                             ),
+                                            const SizedBox(height: 10.0)
                                           ])
                                     : Padding(
                                         padding: const EdgeInsets.symmetric(vertical: 8.0),

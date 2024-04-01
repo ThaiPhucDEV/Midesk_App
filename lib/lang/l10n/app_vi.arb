@@ -317,9 +317,10 @@
     "searchRequester":"Tìm kiếm người yêu cầu",
     "searchByName":"Tìm theo tên",
     "listResult":"Kết quả tìm kiếm",
-    "sendAMessage":"Đã gửi một tin nhắn",
+    "sentAMessage":"Đã gửi một tin nhắn",
     "listTags":"Danh sách tag",
+    "listMessageTags":"Danh sách tag của tin nhắn",
     "addTagSuccess":"Thêm Tag thành công",
     "alertSearchIdOrRequester":"Vui lòng tìm kiếm id hoặc người yêu cầu",
-    "noInternetCreate":"Bạn bị ngắt kết nối, dữ liệu sẽ được lưu cục bộ và sẽ đuợc đồng bộ khi có kết nối mạng trở lại"
+    "noInternetCreate":"Bạn bị ngắt kết nối, dữ liệu sẽ được lưu cục bộ và sẽ được đồng bộ khi có kết nối mạng trở lại"
 }

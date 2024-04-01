@@ -245,28 +245,30 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                   children: [
                     Material(
                         color: Colors.grey[200],
-                        child: SizedBox(
-                            height: 30,
-                            child: TabBar(
-                                onTap: (index) {
-                                  switch (index) {
-                                    case 0:
-                                      _cubit.fetchChats(index: 0, first: false);
-                                    case 1:
-                                      _cubit.fetchChats(index: 1);
-                                    case 2:
-                                      _cubit.fetchChats(index: 2);
-                                    case 3:
-                                      _cubit.fetchChats(index: 3);
-                                  }
-                                  _cubit.changeIndex(index);
-                                },
-                                indicatorColor: kThemeApp,
-                                labelColor: Colors.black,
-                                tabs: <Widget>[
-                                  for (var item in tabData) Text(item, style: TextStyle(fontSize: size < 375.0 ? 10.0 : 12.0))
-                                ],
-                                controller: _tabbarController))),
+                        child: TabBar(
+                            onTap: (index) {
+                              switch (index) {
+                                case 0:
+                                  _cubit.fetchChats(index: 0, first: false);
+                                case 1:
+                                  _cubit.fetchChats(index: 1);
+                                case 2:
+                                  _cubit.fetchChats(index: 2);
+                                case 3:
+                                  _cubit.fetchChats(index: 3);
+                              }
+                              _cubit.changeIndex(index);
+                            },
+                            indicatorColor: kThemeApp,
+                            labelColor: Colors.black,
+                            tabs: <Widget>[
+                              for (var item in tabData)
+                                Container(
+                                    alignment: Alignment.center,
+                                    height: 40,
+                                    child: Text(item, style: TextStyle(fontSize: size < 375.0 ? 10.0 : 12.0)))
+                            ],
+                            controller: _tabbarController)),
                     Expanded(
                       child: (state.chats.isEmpty)
                           ? EmptyData()
@@ -332,48 +334,30 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                 children: [
                   Material(
                       color: Colors.grey[200],
-                      child: SizedBox(
-                          height: 30,
-                          child: TabBar(
-                              onTap: (index) {
-                                switch (index) {
-                                  case 0:
-                                    _cubit.fetchChats(index: 0, first: false);
-                                  case 1:
-                                    _cubit.fetchChats(index: 1);
-                                  case 2:
-                                    _cubit.fetchChats(index: 2);
-                                  case 3:
-                                    _cubit.fetchChats(index: 3);
-                                }
-                                _cubit.changeIndex(index);
-                              },
-                              indicatorColor: kThemeApp,
-                              labelColor: Colors.black,
-                              tabs: <Widget>[
-                                Tab(
-                                    child: Text(
-                                  textAlign: TextAlign.center,
-                                  translation(context).inbox,
-                                  style: const TextStyle(fontSize: 13.0),
-                                )),
-                                Tab(
-                                    child: Text(
-                                  translation(context).comment,
-                                  style: const TextStyle(fontSize: 13.0),
-                                )),
-                                const Tab(
-                                    child: Text(
-                                  "Live Chat",
-                                  style: TextStyle(fontSize: 13.0),
-                                )),
-                                Tab(
-                                    child: Text(
-                                  translation(context).solvedInbox,
-                                  style: const TextStyle(fontSize: 13.0),
-                                )),
-                              ],
-                              controller: _tabbarController))),
+                      child: TabBar(
+                          onTap: (index) {
+                            switch (index) {
+                              case 0:
+                                _cubit.fetchChats(index: 0, first: false);
+                              case 1:
+                                _cubit.fetchChats(index: 1);
+                              case 2:
+                                _cubit.fetchChats(index: 2);
+                              case 3:
+                                _cubit.fetchChats(index: 3);
+                            }
+                            _cubit.changeIndex(index);
+                          },
+                          indicatorColor: kThemeApp,
+                          labelColor: Colors.black,
+                          tabs: <Widget>[
+                            for (var item in tabData)
+                              Container(
+                                  alignment: Alignment.center,
+                                  height: 40,
+                                  child: Text(item, style: TextStyle(fontSize: size < 375.0 ? 10.0 : 12.0)))
+                          ],
+                          controller: _tabbarController)),
                   Expanded(
                     child: (state.chats.isEmpty)
                         ? EmptyData()

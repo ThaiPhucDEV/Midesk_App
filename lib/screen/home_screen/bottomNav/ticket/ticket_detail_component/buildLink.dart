@@ -212,6 +212,7 @@ class _buildLinkState extends State<buildLink> {
                                         ])),
                                     const Divider(indent: 20, endIndent: 20, color: Colors.black),
                                     Container(
+                                        height: links.value.isEmpty ? 50.0 : 120.0,
                                         alignment: Alignment.centerLeft,
                                         padding: const EdgeInsets.only(left: 14.0),
                                         child: ValueListenableBuilder(
@@ -231,34 +232,39 @@ class _buildLinkState extends State<buildLink> {
                                                         padding: const EdgeInsets.symmetric(vertical: 8.0),
                                                         child: Text("\t${translation(context).links} :",
                                                             style: const TextStyle(fontWeight: FontWeight.bold))),
-                                                Row(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                  children: [
-                                                    SizedBox(
-                                                        width: SizeExtension.maxWidth * 0.7,
-                                                        child: Wrap(children: [
-                                                          for (var i in value)
-                                                            Padding(
-                                                                padding: const EdgeInsets.only(right: 8.0),
-                                                                child: InputChip(
-                                                                    padding: EdgeInsets.zero,
-                                                                    selectedColor: kThemeApp,
-                                                                    label: Text(i.ticketId.toString(),
-                                                                        style: const TextStyle(fontSize: 12.0)),
-                                                                    onPressed: () {
-                                                                      onTapInputLink(links, i, value, state);
-                                                                    }))
-                                                        ])),
-                                                    if (value.isNotEmpty)
-                                                      IconButton(
-                                                        icon:
-                                                            const Icon(FontAwesomeIcons.trash, color: Colors.black54, size: 18.0),
-                                                        onPressed: () {
-                                                          links.value = [];
-                                                        },
-                                                      )
-                                                  ],
+                                                Flexible(
+                                                  child: Row(
+                                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                    children: [
+                                                      Expanded(
+                                                        child: SingleChildScrollView(
+                                                          child: SizedBox(
+                                                              child: Wrap(children: [
+                                                            for (var i in value)
+                                                              Padding(
+                                                                  padding: const EdgeInsets.only(right: 8.0),
+                                                                  child: InputChip(
+                                                                      padding: EdgeInsets.zero,
+                                                                      selectedColor: kThemeApp,
+                                                                      label: Text(i.ticketId.toString(),
+                                                                          style: const TextStyle(fontSize: 12.0)),
+                                                                      onPressed: () {
+                                                                        onTapInputLink(links, i, value, state);
+                                                                      }))
+                                                          ])),
+                                                        ),
+                                                      ),
+                                                      if (value.isNotEmpty)
+                                                        IconButton(
+                                                          icon: const Icon(FontAwesomeIcons.trash,
+                                                              color: Colors.black54, size: 18.0),
+                                                          onPressed: () {
+                                                            links.value = [];
+                                                          },
+                                                        )
+                                                    ],
+                                                  ),
                                                 ),
                                               ]);
                                             }))

@@ -97,9 +97,9 @@ class ChatRepository {
   }
 
   ///-add Tags
-  Future addTagToChat({required int idTag, required int idChat}) async {
+  Future addRemoveTagToChat({required int idTag, required int idChat, bool remove = false}) async {
     var param = {
-      'tag': {'new': '$idTag'}
+      'tag': {remove ? 'delete' : 'new': '$idTag'}
     };
 
     try {

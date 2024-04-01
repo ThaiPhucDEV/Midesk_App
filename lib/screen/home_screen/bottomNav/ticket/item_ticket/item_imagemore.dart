@@ -1,12 +1,15 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/src/foundation/key.dart';
 import 'package:flutter/src/widgets/framework.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 class ImageMore extends StatelessWidget {
-  ImageMore({Key? key, required this.src, this.name = ''}) : super(key: key);
+  ImageMore({Key? key, required this.src, this.name = '', this.offline = false}) : super(key: key);
   String src;
   String name;
+  bool offline;
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +22,7 @@ class ImageMore extends StatelessWidget {
       body: Hero(
         tag: src,
         child: Center(
-          child: Image.network(src, fit: BoxFit.contain),
+          child: offline ? Image.file(File(src), fit: BoxFit.contain) : Image.network(src, fit: BoxFit.contain),
         ),
         // placeholderBuilder: (context, heroSize, child) {
         //   return Container(

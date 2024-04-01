@@ -10,6 +10,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:lottie/lottie.dart';
+import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/constants.dart';
@@ -74,7 +75,7 @@ class ChatPageChild extends State<ChatPage> {
   List<DataQuick> dataQuickChat = [];
   bool typing = false;
   bool onScrollController = false;
-
+  var chatBackup = ChatMessage();
   @override
   void initState() {
     super.initState();
@@ -84,6 +85,7 @@ class ChatPageChild extends State<ChatPage> {
     scrollController.addListener(setupScrollController);
     _cubit.changeIdKey(widget.idKey);
     _cubit.fetchTags();
+    chatBackup = widget.chats;
     // _cubit.fetchTicketClose(id: widget.chats.id.toString());
   }
 
@@ -118,23 +120,26 @@ class ChatPageChild extends State<ChatPage> {
         if (state.status == Status.loadFileFail) {
           ScaffoldMessenger.of(ctt).showSnackBar(const SnackBar(content: Text('Cant load file ,because file more than 1MB')));
         }
-        if (state.mess == 'add tag success') {
+        if (state.mess == 'add tag success' || state.mess == 'add tag fail') {
           ScaffoldMessenger.of(ctt).showSnackBar(SnackBar(
               padding: const EdgeInsets.all(6.0),
-              backgroundColor: kThemeApp.withOpacity(0.9),
+              backgroundColor: state.mess == 'add tag success' ? kThemeApp : kredAccent,
               behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10.0),
-              ),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
               content: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SizedBox(
-                      height: 30.0,
-                      width: 30.0,
-                      child: Lottie.asset('assets/lottie/checked.json', animate: true, height: 35.0, width: 35.0)),
+                  (state.mess == 'add tag success')
+                      ? SizedBox(
+                          height: 30.0,
+                          width: 30.0,
+                          child: Lottie.asset('assets/lottie/checked.json', animate: true, height: 35.0, width: 35.0))
+                      : const SizedBox(
+                          height: 30.0,
+                        ),
                   const SizedBox(width: 5.0),
-                  Text(translation(context).addTagSuccess, textAlign: TextAlign.center),
+                  Text(state.mess == 'add tag success' ? translation(context).success : translation(context).existsData,
+                      textAlign: TextAlign.center),
                 ],
               )));
         }
@@ -176,8 +181,8 @@ class ChatPageChild extends State<ChatPage> {
               if (onScrollController)
                 Padding(
                     padding: Platform.isAndroid
-                        ? EdgeInsets.only(bottom: state.countNewMess != 0 ? 20.0 : 80.0)
-                        : EdgeInsets.only(bottom: state.countNewMess != 0 ? 10.0 : 40.0),
+                        ? EdgeInsets.only(bottom: state.countNewMess != 0 ? 20.0 : 120.0)
+                        : EdgeInsets.only(bottom: state.countNewMess != 0 ? 10.0 : 80.0),
                     child: SizedBox(
                         height: 40.0,
                         width: 40.0,
@@ -380,6 +385,7 @@ class ChatPageChild extends State<ChatPage> {
                           color: Colors.white,
                           padding: const EdgeInsets.only(bottom: 30),
                           child: ChatTextInput(
+                              idChat: widget.idChat,
                               onChatSubmitted: (value) {
                                 print('submit on chat page $value');
                                 // if (value  && value.isNotEmpty) {
@@ -496,6 +502,7 @@ class ChatPageChild extends State<ChatPage> {
     );
   }
 
+  List<String> ds = ['ABC', 'DEF', 'AAS', 'DSDS', 'DSDS', 'DSDS', 'DSDS', 'DSDS'];
   AppBar buildAppBar(BuildContext context, ChatsPageState state) {
     print('[CHAT PAGE]  ${widget.chats.toString()}');
     return AppBar(
@@ -575,10 +582,6 @@ class ChatPageChild extends State<ChatPage> {
                         // : const PopupMenuItem(child: CircularProgressIndicator()
                         // )
                         ,
-                        PopupMenuItem(
-                            value: 5,
-                            child: Text('${translation(context).add}\tTag',
-                                style: TextStyleCustom.dynamicBoldTextStyle(fontWeight: FontWeight.w500, fontSize: 16))),
                       ],
                   onSelected: (int menu) {
                     if (menu == 1) {
@@ -607,80 +610,6 @@ class ChatPageChild extends State<ChatPage> {
                     } else if (menu == 4) {
                       Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
                           arguments: ArgDetailTicket(id: state.ticket.id));
-                    }
-                    if (menu == 5) {
-                      showDialog(
-                          context: context,
-                          builder: (context) {
-                            return Center(
-                                child: Container(
-                                    padding: const EdgeInsets.only(top: 12, right: 8.0, left: 8.0),
-                                    height: 350,
-                                    width: 350,
-                                    child: Material(
-                                        color: kF4F4F4,
-                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-                                        child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                          Padding(
-                                              padding: const EdgeInsets.symmetric(vertical: 20.0),
-                                              child: Text('${translation(context).add}\tTag',
-                                                  style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold))),
-                                          SizedBox(
-                                              // height: MediaQuery.of(context).size.height * 0.016,
-                                              height: 20.0,
-                                              width: 50,
-                                              child: ListView(
-                                                  padding: EdgeInsets.zero,
-                                                  physics: const BouncingScrollPhysics(),
-                                                  shrinkWrap: true,
-                                                  scrollDirection: Axis.horizontal,
-                                                  children: [
-                                                    Container(
-                                                        alignment: Alignment.center,
-                                                        padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 2.0),
-                                                        decoration: BoxDecoration(
-                                                            borderRadius: const BorderRadius.all(Radius.circular(4.0))),
-                                                        margin: const EdgeInsets.only(right: 2.0),
-                                                        child: FittedBox(
-                                                            fit: BoxFit.contain,
-                                                            child: Text('e.name',
-                                                                style: const TextStyle(fontSize: 14.0, color: Colors.cyan))))
-                                                  ])),
-                                          Expanded(
-                                              child: ListView(
-                                                  children: state.tags
-                                                      .map((item) => InkWell(
-                                                          onTap: () {
-                                                            print(item.name);
-                                                            _cubit.addTagToChat(idTag: item.idTag, idChat: widget.idChat);
-                                                            Navigator.of(context).pop();
-                                                          },
-                                                          child: Container(
-                                                              color: Colors.white,
-                                                              margin: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-                                                              padding: const EdgeInsets.all(10.0),
-                                                              child: Row(
-                                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                                  children: [
-                                                                    Text(item.name.toString()),
-                                                                    Container(
-                                                                        color: item.color.HexToColor(), height: 20.0, width: 20.0)
-                                                                  ]))))
-                                                      .toList())),
-                                          Align(
-                                            alignment: Alignment.centerRight,
-                                            child: Padding(
-                                              padding: const EdgeInsets.only(right: 12.0),
-                                              child: TextButton(
-                                                child: Text(translation(context).cancel),
-                                                onPressed: () {
-                                                  Navigator.pop(context);
-                                                },
-                                              ),
-                                            ),
-                                          )
-                                        ]))));
-                          });
                     }
                   },
                   icon: const Icon(Icons.more_vert_rounded, color: kWhiteColor),

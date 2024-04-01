@@ -107,11 +107,16 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     emit(state.copyWith(content: data));
   }
 
-  Future<void> addTagToChat({required int idTag, required int idChat}) async {
-    await _chatPageRepository.addTagToChat(idTag: idTag, idChat: idChat).then((value) {
+  Future<void> addRemoveTagToChat({required int idTag, required int idChat, bool remove = false}) async {
+    await _chatPageRepository.addRemoveTagToChat(idTag: idTag, idChat: idChat, remove: remove).then((value) {
       emit(state.copyWith(status: Status.success, mess: 'add tag success'));
       emit(state.copyWith(mess: 'double'));
     });
+  }
+
+  void eventAddTagFail() {
+    emit(state.copyWith(status: Status.success, mess: 'add tag fail'));
+    emit(state.copyWith(status: Status.success, mess: ''));
   }
 
   void resetContent() {

@@ -489,12 +489,22 @@ class _ItemCommentState extends State<ItemComment> {
                   for (var i in widget.file ?? [])
                     InkWell(
                         onTap: () async {
-                          print("[TEST] openFile");
-                          await openFile(context,
-                              name: i.fileName,
-                              fileOriginal: i.fileOriginal.toString().split('-').last ?? "",
-                              url: i.link.toString(),
-                              fileName: i.fileName);
+                          if (i.link == '') {
+                            print("[TEST] openFile offline");
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (context) => ImageMore(
+                                        name: i.fileOriginal.toString().split('-').last,
+                                        src: i.fileOriginal.toString(),
+                                        offline: true)));
+                          } else {
+                            await openFile(context,
+                                name: i.fileName,
+                                fileOriginal: i.fileOriginal.toString().split('-').last ?? "",
+                                url: i.link.toString(),
+                                fileName: i.fileName);
+                          }
                         },
                         child: Hero(
                           tag: i.link,
