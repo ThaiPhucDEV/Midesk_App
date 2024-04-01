@@ -86,8 +86,23 @@ class TicketNewCubit extends Cubit<TicketNewState> {
 //
       }
     } else {
-      List<Departments> newValue = await IsarService().getDepartments();
-      emit(state.copyWith(state: StateStatus.success, departments: newValue));
+      if (name != null) {
+        List<Departments> newValue = await IsarService().getDepartments();
+        List<Departments> newValue2 = [];
+
+        name = AdvancedSearch.searchUnikey(name);
+        for (var element in newValue) {
+          var data = element.teamName.toLowerCase();
+          data = AdvancedSearch.searchUnikey(data);
+          if (data.contains(name.toLowerCase())) {
+            newValue2.add(element);
+          }
+        }
+        emit(state.copyWith(state: StateStatus.success, departments: newValue2));
+      } else {
+        List<Departments> newValue = await IsarService().getDepartments();
+        emit(state.copyWith(state: StateStatus.success, departments: newValue));
+      }
     }
   }
 

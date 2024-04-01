@@ -410,6 +410,12 @@ class IsarService<T> {
     return await openDB().then((value) async {
       return await value.assignAgents.where().filter().teamIdEqualTo(id).findAll();
     });
+  } //get All Agents
+
+  Future getAllAgent(int id) async {
+    return await openDB().then((value) async {
+      return await value.assignAgents.where().filter().teamIdEqualTo(id).findAll();
+    });
   }
   // Future getAgentsByDepartment({required int idDepartment}) async {
   //   await openDB().then((value) async {

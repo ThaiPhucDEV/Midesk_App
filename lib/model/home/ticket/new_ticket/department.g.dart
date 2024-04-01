@@ -564,18 +564,23 @@ const AssignAgentsSchema = CollectionSchema(
       name: r'email',
       type: IsarType.string,
     ),
-    r'name': PropertySchema(
+    r'id': PropertySchema(
       id: 2,
+      name: r'id',
+      type: IsarType.long,
+    ),
+    r'name': PropertySchema(
+      id: 3,
       name: r'name',
       type: IsarType.string,
     ),
     r'phone': PropertySchema(
-      id: 3,
+      id: 4,
       name: r'phone',
       type: IsarType.string,
     ),
     r'teamId': PropertySchema(
-      id: 4,
+      id: 5,
       name: r'teamId',
       type: IsarType.long,
     )
@@ -614,9 +619,10 @@ void _assignAgentsSerialize(
 ) {
   writer.writeLong(offsets[0], object.createBy);
   writer.writeString(offsets[1], object.email);
-  writer.writeString(offsets[2], object.name);
-  writer.writeString(offsets[3], object.phone);
-  writer.writeLong(offsets[4], object.teamId);
+  writer.writeLong(offsets[2], object.id);
+  writer.writeString(offsets[3], object.name);
+  writer.writeString(offsets[4], object.phone);
+  writer.writeLong(offsets[5], object.teamId);
 }
 
 AssignAgents _assignAgentsDeserialize(
@@ -628,11 +634,12 @@ AssignAgents _assignAgentsDeserialize(
   final object = AssignAgents(
     createBy: reader.readLongOrNull(offsets[0]) ?? -1,
     email: reader.readStringOrNull(offsets[1]) ?? '',
-    idAgent: id,
-    name: reader.readStringOrNull(offsets[2]) ?? '',
-    phone: reader.readStringOrNull(offsets[3]) ?? '',
-    teamId: reader.readLongOrNull(offsets[4]) ?? -1,
+    id: reader.readLongOrNull(offsets[2]) ?? -1,
+    name: reader.readStringOrNull(offsets[3]) ?? '',
+    phone: reader.readStringOrNull(offsets[4]) ?? '',
+    teamId: reader.readLongOrNull(offsets[5]) ?? -1,
   );
+  object.idAgent = id;
   return object;
 }
 
@@ -648,10 +655,12 @@ P _assignAgentsDeserializeProp<P>(
     case 1:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 2:
-      return (reader.readStringOrNull(offset) ?? '') as P;
+      return (reader.readLongOrNull(offset) ?? -1) as P;
     case 3:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 4:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 5:
       return (reader.readLongOrNull(offset) ?? -1) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -939,6 +948,59 @@ extension AssignAgentsQueryFilter
       return query.addFilterCondition(FilterCondition.greaterThan(
         property: r'email',
         value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<AssignAgents, AssignAgents, QAfterFilterCondition> idEqualTo(
+      int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'id',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<AssignAgents, AssignAgents, QAfterFilterCondition> idGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'id',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<AssignAgents, AssignAgents, QAfterFilterCondition> idLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'id',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<AssignAgents, AssignAgents, QAfterFilterCondition> idBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'id',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
       ));
     });
   }
@@ -1355,6 +1417,18 @@ extension AssignAgentsQuerySortBy
     });
   }
 
+  QueryBuilder<AssignAgents, AssignAgents, QAfterSortBy> sortById() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'id', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AssignAgents, AssignAgents, QAfterSortBy> sortByIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'id', Sort.desc);
+    });
+  }
+
   QueryBuilder<AssignAgents, AssignAgents, QAfterSortBy> sortByName() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'name', Sort.asc);
@@ -1415,6 +1489,18 @@ extension AssignAgentsQuerySortThenBy
   QueryBuilder<AssignAgents, AssignAgents, QAfterSortBy> thenByEmailDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'email', Sort.desc);
+    });
+  }
+
+  QueryBuilder<AssignAgents, AssignAgents, QAfterSortBy> thenById() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'id', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AssignAgents, AssignAgents, QAfterSortBy> thenByIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'id', Sort.desc);
     });
   }
 
@@ -1482,6 +1568,12 @@ extension AssignAgentsQueryWhereDistinct
     });
   }
 
+  QueryBuilder<AssignAgents, AssignAgents, QDistinct> distinctById() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'id');
+    });
+  }
+
   QueryBuilder<AssignAgents, AssignAgents, QDistinct> distinctByName(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
@@ -1520,6 +1612,12 @@ extension AssignAgentsQueryProperty
   QueryBuilder<AssignAgents, String, QQueryOperations> emailProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'email');
+    });
+  }
+
+  QueryBuilder<AssignAgents, int, QQueryOperations> idProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'id');
     });
   }
 

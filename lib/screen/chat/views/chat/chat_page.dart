@@ -625,6 +625,27 @@ class ChatPageChild extends State<ChatPage> {
                                               padding: const EdgeInsets.symmetric(vertical: 20.0),
                                               child: Text('${translation(context).add}\tTag',
                                                   style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold))),
+                                          SizedBox(
+                                              // height: MediaQuery.of(context).size.height * 0.016,
+                                              height: 20.0,
+                                              width: 50,
+                                              child: ListView(
+                                                  padding: EdgeInsets.zero,
+                                                  physics: const BouncingScrollPhysics(),
+                                                  shrinkWrap: true,
+                                                  scrollDirection: Axis.horizontal,
+                                                  children: [
+                                                    Container(
+                                                        alignment: Alignment.center,
+                                                        padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 2.0),
+                                                        decoration: BoxDecoration(
+                                                            borderRadius: const BorderRadius.all(Radius.circular(4.0))),
+                                                        margin: const EdgeInsets.only(right: 2.0),
+                                                        child: FittedBox(
+                                                            fit: BoxFit.contain,
+                                                            child: Text('e.name',
+                                                                style: const TextStyle(fontSize: 14.0, color: Colors.cyan))))
+                                                  ])),
                                           Expanded(
                                               child: ListView(
                                                   children: state.tags

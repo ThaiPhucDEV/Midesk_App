@@ -1151,7 +1151,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                         return Card(
                                           child: ListTile(
                                               onTap: () {
-                                                cubit.changeAssign(data: data[index].name, id: data[index].idAgent);
+                                                cubit.changeAssign(data: data[index].name, id: data[index].id);
                                                 Navigator.pop(context);
                                               },
                                               title: Text(

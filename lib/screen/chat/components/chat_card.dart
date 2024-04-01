@@ -109,7 +109,7 @@ class ChatCard extends StatelessWidget {
                               child: chats.seen
                                   ? Text(
                                       '${TranslateMinHours.numberMinHours} ${DateMonthLanguage.getTitle(TranslateMinHours.displayMinHours(chats.datecreate))}',
-                                      style: const TextStyle(fontWeight: FontWeight.w400, fontSize: 12.0, color: Colors.grey),
+                                      style: const TextStyle(fontWeight: FontWeight.w400, fontSize: 11.0, color: Colors.grey),
                                     )
                                   // getDateMonthLanguage.getTitle(data))
                                   : Text(
@@ -138,62 +138,58 @@ class ChatCard extends StatelessWidget {
                 ]))
               ]),
               Row(children: [
-                Container(width: 50),
                 if (chats.tags.isNotEmpty)
                   Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 11.0),
-                      child: SizedBox(
-                          // height: MediaQuery.of(context).size.height * 0.016,
-                          height: 13.0,
-                          child: ListView(
-                              padding: EdgeInsets.zero,
-                              physics: const BouncingScrollPhysics(),
-                              shrinkWrap: true,
-                              scrollDirection: Axis.horizontal,
-                              children: chats.tags.map((e) {
-                                return Container(
-                                    alignment: Alignment.center,
-                                    padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 2.0),
-                                    decoration: BoxDecoration(
-                                        color: e.color.HexToColor(), borderRadius: const BorderRadius.all(Radius.circular(4.0))),
-                                    margin: const EdgeInsets.only(right: 2.0),
-                                    child: FittedBox(
-                                        fit: BoxFit.contain,
-                                        child: Text(e.name, style: const TextStyle(fontSize: 12.0, color: kWhiteColor))));
-                              }).toList())),
-                    ),
-                  ),
-                const SizedBox(width: 18.0),
-                Expanded(
-                    child: Align(
-                        alignment: Alignment.centerRight,
-                        // ignore: avoid_unnecessary_containers
-                        child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 5.0),
-                            child: Opacity(
-                                opacity: 0.64,
-                                child: RichText(
-                                    textAlign: TextAlign.right,
-                                    maxLines: 1,
-                                    // chats.assign_name.length >= 11 ? 2 : 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    text: TextSpan(style: DefaultTextStyle.of(context).style, children: <TextSpan>[
-                                      if (chats.assign_name != '')
-                                        TextSpan(text: '${translation(context).assignTo}: ', style: TextStyle(fontSize: 11.0)),
-                                      chats.seen
-                                          ? TextSpan(
-                                              text: chats.assign_name,
-                                              style: const TextStyle(
-                                                  overflow: TextOverflow.ellipsis, fontWeight: FontWeight.w500, fontSize: 10.0))
-                                          : TextSpan(
-                                              text: chats.assign_name,
-                                              style: const TextStyle(
-                                                  overflow: TextOverflow.ellipsis,
-                                                  color: Colors.black,
-                                                  fontWeight: FontWeight.bold,
-                                                  fontSize: 10.0))
-                                    ]))))))
+                      child: Padding(
+                    padding: const EdgeInsets.only(left: 60.0),
+                    child: SizedBox(
+                        // height: MediaQuery.of(context).size.height * 0.016,
+                        height: 13.0,
+                        child: ListView(
+                            padding: EdgeInsets.zero,
+                            physics: const BouncingScrollPhysics(),
+                            shrinkWrap: true,
+                            scrollDirection: Axis.horizontal,
+                            children: chats.tags.map((e) {
+                              return Container(
+                                  alignment: Alignment.center,
+                                  padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 2.0),
+                                  decoration: BoxDecoration(
+                                      color: e.color.HexToColor(), borderRadius: const BorderRadius.all(Radius.circular(4.0))),
+                                  margin: const EdgeInsets.only(right: 2.0),
+                                  child: FittedBox(
+                                      fit: BoxFit.contain,
+                                      child: Text(e.name, style: const TextStyle(fontSize: 12.0, color: kWhiteColor))));
+                            }).toList())),
+                  )),
+                const SizedBox(width: 60.0),
+                Align(
+                    alignment: Alignment.centerRight,
+                    // ignore: avoid_unnecessary_containers
+                    child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 5.0),
+                        child: Opacity(
+                            opacity: 0.64,
+                            child: RichText(
+                                textAlign: TextAlign.right,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                text: TextSpan(style: DefaultTextStyle.of(context).style, children: <TextSpan>[
+                                  if (chats.assign_name != '')
+                                    TextSpan(text: '${translation(context).assignTo}: ', style: const TextStyle(fontSize: 11.0)),
+                                  chats.seen
+                                      ? TextSpan(
+                                          text: chats.assign_name,
+                                          style: const TextStyle(
+                                              overflow: TextOverflow.ellipsis, fontWeight: FontWeight.w500, fontSize: 10.0))
+                                      : TextSpan(
+                                          text: chats.assign_name,
+                                          style: const TextStyle(
+                                              overflow: TextOverflow.ellipsis,
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 10.0))
+                                ])))))
               ]),
               Row(children: [
                 const Expanded(child: SizedBox()),
