@@ -177,67 +177,7 @@ class ChatPageChild extends State<ChatPage> {
           );
         }
         return Scaffold(
-            floatingActionButton: Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
-              if (onScrollController)
-                Padding(
-                    padding: Platform.isAndroid
-                        ? EdgeInsets.only(bottom: state.countNewMess != 0 ? 20.0 : 120.0)
-                        : EdgeInsets.only(bottom: state.countNewMess != 0 ? 10.0 : 80.0),
-                    child: SizedBox(
-                        height: 40.0,
-                        width: 40.0,
-                        child: Tooltip(
-                          message: "Jump to bottom",
-                          child: FloatingActionButton(
-                                  backgroundColor: Colors.blueGrey,
-                                  onPressed: () {
-                                    _onScrollHiden();
-                                  },
-                                  child: const Icon(Icons.keyboard_double_arrow_down, size: 16))
-                              .animate(effects: [FadeEffect(duration: 1.0.seconds)]),
-                        ))),
-              if (state.countNewMess != 0)
-                Padding(
-                  padding: Platform.isAndroid ? const EdgeInsets.only(bottom: 20.0) : const EdgeInsets.only(bottom: 0.0),
-                  child: Stack(alignment: AlignmentDirectional.topEnd, children: [
-                    GestureDetector(
-                      onTap: () async {
-                        _cubit.addNewChat(widget.idKey);
-                        await IsarService().changeSeenChatMessage(widget.idKey);
-                      },
-                      child: Container(
-                          padding: const EdgeInsets.all(3.0),
-                          decoration: BoxDecoration(color: Colors.blueAccent, borderRadius: BorderRadius.circular(12.0)),
-                          margin: const EdgeInsets.only(bottom: 60.0),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Padding(
-                                  padding: const EdgeInsets.only(bottom: 2.0),
-                                  child: Lottie.asset('assets/lottie/dropdown-arrows.json',
-                                      animate: true, height: 22.0, width: 22.0)),
-                              Text(translation(context).addNewChat, style: const TextStyle(fontSize: 12.0, color: kWhiteColor)),
-                              const SizedBox(width: 4.0)
-                            ],
-                          )),
-                    ),
-                    // child: const Icon(Icons.maps_ugc_outlined))),
-                    Positioned(
-                        top: 0.0,
-                        child: Container(
-                            decoration:
-                                const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0)), color: Colors.red),
-                            height: 8.0,
-                            width: 8.0
-                            // alignment: Alignment.center,
-                            // child: Text(
-                            //   '${state.countNewMess}',
-                            //   style: const TextStyle(color: kWhiteColor),
-                            // ),
-                            ))
-                  ]),
-                )
-            ]),
+            // floatingActionButton: ,
             appBar: buildAppBar(context, state),
             body: NotificationListener<UserScrollNotification>(
                 onNotification: (notification) {
@@ -375,7 +315,75 @@ class ChatPageChild extends State<ChatPage> {
                                                 const TextStyle(fontSize: 9.0, color: Colors.green, fontStyle: FontStyle.italic),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis)),
-                                  ]))
+                                  ])),
+                        Positioned(
+                          bottom: 0.0,
+                          right: 20,
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
+                            if (onScrollController)
+                              Padding(
+                                  padding: Platform.isAndroid
+                                      ? EdgeInsets.only(bottom: state.countNewMess != 0 ? 20.0 : 120.0)
+                                      : EdgeInsets.only(bottom: state.countNewMess != 0 ? 10.0 : 80.0),
+                                  child: SizedBox(
+                                      height: 40.0,
+                                      width: 40.0,
+                                      child: Tooltip(
+                                        message: "Jump to bottom",
+                                        child: FloatingActionButton(
+                                                backgroundColor: Colors.blueGrey,
+                                                onPressed: () {
+                                                  _onScrollHiden();
+                                                },
+                                                child: const Icon(Icons.keyboard_double_arrow_down, size: 16))
+                                            .animate(effects: [FadeEffect(duration: 1.0.seconds)]),
+                                      ))),
+                            if (state.countNewMess != 0)
+                              Padding(
+                                padding:
+                                    Platform.isAndroid ? const EdgeInsets.only(bottom: 20.0) : const EdgeInsets.only(bottom: 0.0),
+                                child: Stack(alignment: AlignmentDirectional.topEnd, children: [
+                                  GestureDetector(
+                                    onTap: () async {
+                                      _cubit.addNewChat(widget.idKey);
+                                      await IsarService().changeSeenChatMessage(widget.idKey);
+                                    },
+                                    child: Container(
+                                        padding: const EdgeInsets.all(3.0),
+                                        decoration:
+                                            BoxDecoration(color: Colors.blueAccent, borderRadius: BorderRadius.circular(12.0)),
+                                        margin: const EdgeInsets.only(bottom: 60.0),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Padding(
+                                                padding: const EdgeInsets.only(bottom: 2.0),
+                                                child: Lottie.asset('assets/lottie/dropdown-arrows.json',
+                                                    animate: true, height: 22.0, width: 22.0)),
+                                            Text(translation(context).addNewChat,
+                                                style: const TextStyle(fontSize: 12.0, color: kWhiteColor)),
+                                            const SizedBox(width: 4.0)
+                                          ],
+                                        )),
+                                  ),
+                                  // child: const Icon(Icons.maps_ugc_outlined))),
+                                  Positioned(
+                                      top: 0.0,
+                                      child: Container(
+                                          decoration: const BoxDecoration(
+                                              borderRadius: BorderRadius.all(Radius.circular(10.0)), color: Colors.red),
+                                          height: 8.0,
+                                          width: 8.0
+                                          // alignment: Alignment.center,
+                                          // child: Text(
+                                          //   '${state.countNewMess}',
+                                          //   style: const TextStyle(color: kWhiteColor),
+                                          // ),
+                                          ))
+                                ]),
+                              )
+                          ]),
+                        )
                       ],
                     ),
                   )),

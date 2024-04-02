@@ -108,7 +108,7 @@ android {
             def version = flutterVersionName
             def versionCode = flutterVersionCode
 
-            outputFileName = "midesk-android-${variant.buildType.name}-${version}(8).apk"
+            outputFileName = "midesk-android-${variant.buildType.name}-${version}(9).apk"
         }
     }
         /* if (variant.buildType.name == "release") {

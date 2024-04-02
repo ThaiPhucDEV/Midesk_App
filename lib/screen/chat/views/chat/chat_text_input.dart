@@ -212,9 +212,17 @@ class _InputMessage extends State<ChatTextInput> {
                     // direction: Axis.horizontal,
                     children: chatBackup.tags.map((e) {
                       return Container(
-                        padding: EdgeInsets.only(right: 5.0),
+                        padding: const EdgeInsets.only(right: 5.0),
                         height: 25.0,
                         child: InputChip(
+                          elevation: 0,
+                          onPressed: () {
+                            showDialog(
+                                context: context,
+                                builder: (context) {
+                                  return buildDialogTag(context, state);
+                                });
+                          },
                           padding: EdgeInsets.only(bottom: 7.0),
                           onDeleted: () {
                             for (var item in state.tags) {
@@ -297,64 +305,7 @@ class _InputMessage extends State<ChatTextInput> {
                         showDialog(
                             context: context,
                             builder: (context) {
-                              return Center(
-                                child: SizedBox(
-                                    height: 350,
-                                    width: SizeExtension.maxWidth * 0.9,
-                                    child: Material(
-                                        color: kF4F4F4,
-                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.0)),
-                                        child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                          Padding(
-                                              padding: const EdgeInsets.only(top: 20.0, bottom: 15.0),
-                                              child: Text('${translation(context).add}\tTag',
-                                                  style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold))),
-                                          Expanded(
-                                              child: ListView(
-                                                  children: state.tags
-                                                      .map((item) => InkWell(
-                                                          onTap: () {
-                                                            //add tag
-                                                            print(item.name);
-                                                            var data = chatBackup.tags.toList();
-                                                            if (!data.any((element) => element.name == item.name)) {
-                                                              data.insert(0, item);
-                                                              setState(() {
-                                                                chatBackup.tags = data;
-                                                              });
-                                                              cubit.addRemoveTagToChat(idTag: item.idTag, idChat: widget.idChat);
-                                                              Navigator.of(context).pop();
-                                                            } else {
-                                                              Navigator.of(context).pop();
-                                                              cubit.eventAddTagFail();
-                                                            }
-                                                          },
-                                                          child: Container(
-                                                              color: Colors.white,
-                                                              margin: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-                                                              padding: const EdgeInsets.all(10.0),
-                                                              child: Row(
-                                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                                  children: [
-                                                                    Text(item.name.toString()),
-                                                                    Container(
-                                                                        color: item.color.HexToColor(), height: 20.0, width: 20.0)
-                                                                  ]))))
-                                                      .toList())),
-                                          Align(
-                                            alignment: Alignment.centerRight,
-                                            child: Padding(
-                                              padding: const EdgeInsets.only(right: 12.0),
-                                              child: TextButton(
-                                                child: Text(translation(context).cancel),
-                                                onPressed: () {
-                                                  Navigator.pop(context);
-                                                },
-                                              ),
-                                            ),
-                                          )
-                                        ]))),
-                              );
+                              return buildDialogTag(context, state);
                             });
                       }),
                   IconButton(
@@ -392,6 +343,67 @@ class _InputMessage extends State<ChatTextInput> {
         // return const CircularProgressIndicator();
         // },
         );
+  }
+
+  Center buildDialogTag(BuildContext context, ChatsPageState state) {
+    return Center(
+      child: SizedBox(
+          height: 350,
+          width: SizeExtension.maxWidth * 0.9,
+          child: Material(
+              color: kF4F4F4,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.0)),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Padding(
+                    padding: const EdgeInsets.only(top: 20.0, bottom: 15.0),
+                    child: Text('${translation(context).add}\tTag',
+                        style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold))),
+                Expanded(
+                    child: ListView(
+                        children: state.tags
+                            .map((item) => InkWell(
+                                onTap: () {
+                                  //add tag
+                                  print(item.name);
+                                  var data = chatBackup.tags.toList();
+                                  if (!data.any((element) => element.name == item.name)) {
+                                    data.insert(0, item);
+                                    setState(() {
+                                      chatBackup.tags = data;
+                                    });
+                                    cubit.addRemoveTagToChat(idTag: item.idTag, idChat: widget.idChat);
+                                    Navigator.of(context).pop();
+                                  } else {
+                                    Navigator.of(context).pop();
+                                    //   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                                    //       content: Text('Cant load file ,because file more than 1MB')));
+
+                                    cubit.eventAddTagFail();
+                                  }
+                                },
+                                child: Container(
+                                    color: Colors.white,
+                                    margin: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+                                    padding: const EdgeInsets.all(10.0),
+                                    child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                                      Text(item.name.toString()),
+                                      Container(color: item.color.HexToColor(), height: 20.0, width: 20.0)
+                                    ]))))
+                            .toList())),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 12.0),
+                    child: TextButton(
+                      child: Text(translation(context).cancel),
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                    ),
+                  ),
+                )
+              ]))),
+    );
   }
 
   @override

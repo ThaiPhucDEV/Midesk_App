@@ -559,28 +559,33 @@ const AssignAgentsSchema = CollectionSchema(
       name: r'createBy',
       type: IsarType.long,
     ),
-    r'email': PropertySchema(
+    r'dateCreate': PropertySchema(
       id: 1,
+      name: r'dateCreate',
+      type: IsarType.long,
+    ),
+    r'email': PropertySchema(
+      id: 2,
       name: r'email',
       type: IsarType.string,
     ),
     r'id': PropertySchema(
-      id: 2,
+      id: 3,
       name: r'id',
       type: IsarType.long,
     ),
     r'name': PropertySchema(
-      id: 3,
+      id: 4,
       name: r'name',
       type: IsarType.string,
     ),
     r'phone': PropertySchema(
-      id: 4,
+      id: 5,
       name: r'phone',
       type: IsarType.string,
     ),
     r'teamId': PropertySchema(
-      id: 5,
+      id: 6,
       name: r'teamId',
       type: IsarType.long,
     )
@@ -618,11 +623,12 @@ void _assignAgentsSerialize(
   Map<Type, List<int>> allOffsets,
 ) {
   writer.writeLong(offsets[0], object.createBy);
-  writer.writeString(offsets[1], object.email);
-  writer.writeLong(offsets[2], object.id);
-  writer.writeString(offsets[3], object.name);
-  writer.writeString(offsets[4], object.phone);
-  writer.writeLong(offsets[5], object.teamId);
+  writer.writeLong(offsets[1], object.dateCreate);
+  writer.writeString(offsets[2], object.email);
+  writer.writeLong(offsets[3], object.id);
+  writer.writeString(offsets[4], object.name);
+  writer.writeString(offsets[5], object.phone);
+  writer.writeLong(offsets[6], object.teamId);
 }
 
 AssignAgents _assignAgentsDeserialize(
@@ -633,11 +639,12 @@ AssignAgents _assignAgentsDeserialize(
 ) {
   final object = AssignAgents(
     createBy: reader.readLongOrNull(offsets[0]) ?? -1,
-    email: reader.readStringOrNull(offsets[1]) ?? '',
-    id: reader.readLongOrNull(offsets[2]) ?? -1,
-    name: reader.readStringOrNull(offsets[3]) ?? '',
-    phone: reader.readStringOrNull(offsets[4]) ?? '',
-    teamId: reader.readLongOrNull(offsets[5]) ?? -1,
+    dateCreate: reader.readLongOrNull(offsets[1]) ?? -1,
+    email: reader.readStringOrNull(offsets[2]) ?? '',
+    id: reader.readLongOrNull(offsets[3]) ?? -1,
+    name: reader.readStringOrNull(offsets[4]) ?? '',
+    phone: reader.readStringOrNull(offsets[5]) ?? '',
+    teamId: reader.readLongOrNull(offsets[6]) ?? -1,
   );
   object.idAgent = id;
   return object;
@@ -653,14 +660,16 @@ P _assignAgentsDeserializeProp<P>(
     case 0:
       return (reader.readLongOrNull(offset) ?? -1) as P;
     case 1:
-      return (reader.readStringOrNull(offset) ?? '') as P;
-    case 2:
       return (reader.readLongOrNull(offset) ?? -1) as P;
-    case 3:
+    case 2:
       return (reader.readStringOrNull(offset) ?? '') as P;
+    case 3:
+      return (reader.readLongOrNull(offset) ?? -1) as P;
     case 4:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 5:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 6:
       return (reader.readLongOrNull(offset) ?? -1) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -810,6 +819,62 @@ extension AssignAgentsQueryFilter
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.between(
         property: r'createBy',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<AssignAgents, AssignAgents, QAfterFilterCondition>
+      dateCreateEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'dateCreate',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<AssignAgents, AssignAgents, QAfterFilterCondition>
+      dateCreateGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'dateCreate',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<AssignAgents, AssignAgents, QAfterFilterCondition>
+      dateCreateLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'dateCreate',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<AssignAgents, AssignAgents, QAfterFilterCondition>
+      dateCreateBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'dateCreate',
         lower: lower,
         includeLower: includeLower,
         upper: upper,
@@ -1405,6 +1470,19 @@ extension AssignAgentsQuerySortBy
     });
   }
 
+  QueryBuilder<AssignAgents, AssignAgents, QAfterSortBy> sortByDateCreate() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'dateCreate', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AssignAgents, AssignAgents, QAfterSortBy>
+      sortByDateCreateDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'dateCreate', Sort.desc);
+    });
+  }
+
   QueryBuilder<AssignAgents, AssignAgents, QAfterSortBy> sortByEmail() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'email', Sort.asc);
@@ -1477,6 +1555,19 @@ extension AssignAgentsQuerySortThenBy
   QueryBuilder<AssignAgents, AssignAgents, QAfterSortBy> thenByCreateByDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'createBy', Sort.desc);
+    });
+  }
+
+  QueryBuilder<AssignAgents, AssignAgents, QAfterSortBy> thenByDateCreate() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'dateCreate', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AssignAgents, AssignAgents, QAfterSortBy>
+      thenByDateCreateDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'dateCreate', Sort.desc);
     });
   }
 
@@ -1561,6 +1652,12 @@ extension AssignAgentsQueryWhereDistinct
     });
   }
 
+  QueryBuilder<AssignAgents, AssignAgents, QDistinct> distinctByDateCreate() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'dateCreate');
+    });
+  }
+
   QueryBuilder<AssignAgents, AssignAgents, QDistinct> distinctByEmail(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
@@ -1606,6 +1703,12 @@ extension AssignAgentsQueryProperty
   QueryBuilder<AssignAgents, int, QQueryOperations> createByProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'createBy');
+    });
+  }
+
+  QueryBuilder<AssignAgents, int, QQueryOperations> dateCreateProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'dateCreate');
     });
   }
 

@@ -367,8 +367,6 @@ class GetTicketsDetail {
   final String audio;
   @ignore
   final List<dynamic> tag_content;
-
-  //
   final List<Attaments> attaments;
   final int private;
   final GetTicketsCreator getTicketCreator;
@@ -383,6 +381,27 @@ class GetTicketsDetail {
       this.attaments = const [],
       this.private = -1,
       this.getTicketCreator = const GetTicketsCreator.empty()});
+  GetTicketsDetail copyWith(
+      {int? id,
+      String? content,
+      String? type,
+      int? dateCreate,
+      String? audio,
+      List<dynamic>? tag_content,
+      List<Attaments>? attaments,
+      int? private,
+      GetTicketsCreator? getTicketsCreator}) {
+    return GetTicketsDetail(
+        id: id ?? this.id,
+        content: content ?? this.content,
+        type: type ?? this.type,
+        dateCreate: dateCreate ?? this.dateCreate,
+        audio: audio ?? this.audio,
+        tag_content: tag_content ?? this.tag_content,
+        attaments: attaments ?? this.attaments,
+        private: private ?? this.private,
+        getTicketCreator: getTicketCreator ?? this.getTicketCreator);
+  }
 
   GetTicketsDetail(
       {this.id = -1,
@@ -396,7 +415,6 @@ class GetTicketsDetail {
       this.getTicketCreator = const GetTicketsCreator.empty()});
 
   factory GetTicketsDetail.fromJson(Map<String, dynamic> json) {
-    List<String> ss = [];
     return GetTicketsDetail(
         private: json['private'] ?? -1,
         id: json['id'] ?? 0,
@@ -494,6 +512,10 @@ class GetTicketsCreator {
   final String level;
 
   GetTicketsCreator({this.id = 0, this.fullname = 'Unknow', this.path = '', this.level = ''});
+  GetTicketsCreator copyWith({int? id, String? fullname, String? path, String? level}) {
+    return GetTicketsCreator(
+        id: id ?? this.id, fullname: fullname ?? this.fullname, level: level ?? this.level, path: path ?? this.path);
+  }
 
   const GetTicketsCreator.empty({this.id = 0, this.fullname = 'Unknow', this.path = '', this.level = ''});
 

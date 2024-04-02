@@ -34,7 +34,7 @@ class _ItemDropDownState extends State<ItemDropDown> {
     return BlocBuilder<TicketsCubit, TicketsState>(
       builder: (context, state) {
         return state.hideTime == true
-            ? Text(translation(context).filter, style: TextStyle(fontSize: 18.0))
+            ? Text(translation(context).filter, style: const TextStyle(fontSize: 18.0))
             : DropdownButtonHideUnderline(
                 child: DropdownButton2<TicketsFilter>(
                   // isExpanded: true,
@@ -64,14 +64,14 @@ class _ItemDropDownState extends State<ItemDropDown> {
                           child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
                             Text(getFilterName(TicketsFilter.values[i].name),
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(fontSize: size ? 12.0 : 15.0, fontWeight: FontWeight.w500, color: kWhiteColor)),
+                                style: TextStyle(fontSize: size ? 13.0 : 15.0, fontWeight: FontWeight.w500, color: kWhiteColor)),
                             valuess.isEmpty
                                 ? const Text("\t\t\t\t\t\t")
                                 //number ticket
                                 : Text("\t${valuess[i].values}",
                                     style:
-                                        TextStyle(fontSize: size ? 10.0 : 13.0, fontWeight: FontWeight.w500, color: kWhiteColor)),
-                          ])),
+                                        TextStyle(fontSize: size ? 13.0 : 13.0, fontWeight: FontWeight.w500, color: kWhiteColor))
+                          ]))
                   ],
                   onChanged: (value) {
                     if (value != null) {

@@ -65,7 +65,7 @@ class TicketDetailState extends Equatable {
   bool loading;
   int? dataPriority;
   int idCategory = 0;
-  final Ticketdetail ticket;
+  final mod.Ticketdetail ticket;
   final String mess;
   final String department;
   final String agent;
@@ -93,7 +93,7 @@ class TicketDetailState extends Equatable {
   final List<dynamic> searchedCategories;
   Datas1 tickets; //ticket of list merge
   Datas1 mergesCopy; //ticket of list merge
-  Ticketdetail ticketsCopy; //ticket of list merge
+  mod.Ticketdetail ticketsCopy; //ticket of list merge
   List<Datas2> dataLinks; //ticket of list merge
   Datas2 selected;
   List<Datas2> merges;
@@ -117,7 +117,7 @@ class TicketDetailState extends Equatable {
       this.selected = const Datas2.empty(),
       this.merges = const [],
       this.tickestParent = const [],
-      this.ticketsCopy = const Ticketdetail.empty(),
+      this.ticketsCopy = const mod.Ticketdetail.empty(),
       this.mergesCopy = const Datas1.empty(),
       this.tickets = const Datas1.empty(),
       this.idLabel = 0,
@@ -173,10 +173,10 @@ class TicketDetailState extends Equatable {
       this.tags = const [],
       this.departments = const [],
       this.agents = const [],
-      this.ticket = const Ticketdetail.empty()});
+      this.ticket = const mod.Ticketdetail.empty()});
 
   TicketDetailState copyWith(
-      {Ticketdetail? ticket,
+      {mod.Ticketdetail? ticket,
       StatusDetail? ticketStatus,
       List<String>? selectedCategories,
       List<dynamic>? selectedLabels,
@@ -184,7 +184,7 @@ class TicketDetailState extends Equatable {
       bool? checkLoad,
       bool? isSelect,
       List<Tickets>? tickestParent,
-      TicketLink? ticketLinks,
+      mod.TicketLink? ticketLinks,
       bool? isOpenSearch,
       bool? isAnswerText,
       bool? checkItemMergeFirst,
@@ -193,7 +193,7 @@ class TicketDetailState extends Equatable {
       Datas1? tickets,
       Datas2? selected,
       Datas1? mergesCopy,
-      Ticketdetail? ticketCopy,
+      mod.Ticketdetail? ticketCopy,
       int? selectId,
       String? mess,
       String? titleFirst,

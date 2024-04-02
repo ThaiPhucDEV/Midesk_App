@@ -202,7 +202,7 @@ class Tickets {
   final int assignTeam;
   final String channel;
   final String createby;
-  final int isDeleteDate; // change become int
+  final int isDeleteDate;
   final int datecreate;
   final int dateupdate;
   final int isDeleted;

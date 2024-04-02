@@ -9,7 +9,7 @@ import 'package:equatable/equatable.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/main.dart';
 
-import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
+import 'package:midesk/model/home/ticket/ticket/ticket_model.dart' as mod;
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
@@ -26,19 +26,14 @@ import '../../../model/home/ticket/ticket/macros.dart';
 import '../../../model/home/ticket/ticket/tags.dart';
 import '../../../model/home/ticket/ticket/ticket_socket.dart';
 import '../../../model/home/ticket/ticket/tickets.dart';
-import '../../../model/user/User.dart';
 import '../../../model/user/user_locator.dart';
 import '../../../service/file_local_txt/read_write_category.dart';
 import '../../../service/file_local_txt/read_write_label.dart';
 import '../../../service/file_local_txt/read_write_tag.dart';
 import '../../../service/service_location.dart';
 import '../../../service/socket/socket_service_chat.dart';
-import '../../../service/socket/socket_service_viewticket.dart';
 import '../../../utils/aes_cruypto.dart';
 import '../../../utils/app_string.dart';
-import '../../../utils/preference_utils.dart';
-import '../../ticketNew_bloc/ticket_new_cubit.dart';
-
 part 'ticket_detail_state.dart';
 
 class TicketDetailCubit extends Cubit<TicketDetailState> {
@@ -276,7 +271,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   initSeemore(String id) async {
     IsarService().getTicketDetail(int.parse(id)).then((valueIsar) async {
-      if (valueIsar != const Ticketdetail.empty()) {
+      if (valueIsar != const mod.Ticketdetail.empty()) {
         emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: valueIsar));
         // await getTicketContact(state.ticket.requester);
       } else {
@@ -287,7 +282,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     });
   }
 
-  Future changeRequest({required Ticketdetail ticket, int? idAgent, String? name}) async {
+  Future changeRequest({required mod.Ticketdetail ticket, int? idAgent, String? name}) async {
     emit(state.copyWith(
         ticket: ticket.copyWith(requesterInfo: ticket.requesterInfo.copyWith(fullname: name)),
         ticketStatus: StatusDetail.success,
@@ -304,7 +299,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     emit(state.copyWith(idRequester: idRequest));
   }
 
-  Future changeName({required Ticketdetail ticket, String name = ''}) async {
+  Future changeName({required mod.Ticketdetail ticket, String name = ''}) async {
     emit(state.copyWith(ticket: ticket.copyWith(getTicketAssign: ticket.getTicketAssign.copyWith(fullname: name))));
   }
 
@@ -318,7 +313,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     print('POST IMAGE');
     return await ticketRepo.uploadFile(value, id).whenComplete(() async {
       emit(state.copyWith(isSendFile: false));
-      Ticketdetail data = await ticketRepo.fetchTicketDetail(id.toString());
+      mod.Ticketdetail data = await ticketRepo.fetchTicketDetail(id.toString());
 
       emit(state.copyWith(images: [], files: [], ticketStatus: StatusDetail.success, ticket: data));
     });
@@ -502,9 +497,17 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     }
     // emit(state.copyWith(ticketstatus: StatusDetail.loading));
     IsarService().getTicketDetail(int.parse(id)).then((valueIsar) async {
-      if (valueIsar != const Ticketdetail.empty()) {
+      if (valueIsar != const mod.Ticketdetail.empty()) {
+        // if (valueIsar.ticketId.contains('*')) {
+        //   mod.GetTicketsCreator ss = valueIsar.getTicketsDetail.first.getTicketCreator.copyWith(fullname: 'hando');
+        //   List<mod.GetTicketsDetail> ds = [mod.GetTicketsDetail(getTicketCreator: ss, audio: 'null', content: 'valueIsar.t')];
+        //   emit(state.copyWith(
+        //       ticketStatus: StatusDetail.success,
+        //       ticket: valueIsar.copyWith(getTicketsDetail: [ds.first.copyWith(getTicketsCreator: ss)]),
+        //       ticketCopy: valueIsar));
+        // }
         emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: valueIsar, ticketCopy: valueIsar));
-        //if has disconnect will dont show alert disconnected
+        //if has disconnect will dont show alert disconnected->dont call this function,will trycatch error(showDialogError)
         if (MyApp.network == NetworkStatus.connect) {
           await getTicketContact(state.ticket.requester);
         }
@@ -718,11 +721,11 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   Future updateCategoryTicketCubit({
     required int id,
     int? idCategory,
-    Ticketdetail? ticket,
+    mod.Ticketdetail? ticket,
   }) async {
     emit(state.copyWith(ticketStatus: StatusDetail.loadingImage));
     await ticketRepo.updateTicketRepo(id: id, idCategory: idCategory).then((value) async {
-      Ticketdetail data = await ticketRepo.fetchTicketDetail(id.toString());
+      mod.Ticketdetail data = await ticketRepo.fetchTicketDetail(id.toString());
       emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: data, idCategory: idCategory));
     }).onError((AppException error, stackTrace) {
       emit(state.copyWith(ticketStatus: StatusDetail.failure, mess: 'Please check data!'));
@@ -1032,8 +1035,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
               status: data.status == "" ? state.ticket.status : data.status,
               category: idCate,
               getTicketAssign: data.assignee.agent.nameAgent != ""
-                  ? GetTicketAssign(fullname: data.assignee.agent.nameAgent, id: data.assignee.agent.id)
-                  : GetTicketAssign(fullname: state.ticket.getTicketAssign.fullname, id: state.ticket.getTicketAssign.id)),
+                  ? mod.GetTicketAssign(fullname: data.assignee.agent.nameAgent, id: data.assignee.agent.id)
+                  : mod.GetTicketAssign(fullname: state.ticket.getTicketAssign.fullname, id: state.ticket.getTicketAssign.id)),
           selectedCategories: dataCate,
           dataMic: data,
           // department: data.assignee.agent.nameAgent,

@@ -472,14 +472,19 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   //     emit(state.copyWith(state: StateStatus.success, tags: data));
   //   });
   // }
-
   Future fetchAgentByDepartmentsCubit({required int id}) async {
     if (MyApp.network == NetworkStatus.connect) {
-      var data = await ticketRepo.fetchAgentByDepartmentNewTicket(id: id);
-      List<AssignAgents> newAgents = (data as List).map((e) => AssignAgents.fromJson(e)).toList();
-      IsarService().saveAgents(data: newAgents);
-      emit(state.copyWith(state: StateStatus.success, agents: newAgents));
-      return newAgents;
+      List<AssignAgents> newAgents = await IsarService().getAgentsByDepartment(id);
+      if (newAgents.isEmpty) {
+        var data = await ticketRepo.fetchAgentByDepartmentNewTicket(id: id);
+        List<AssignAgents> newAgents = (data as List).map((e) => AssignAgents.fromJson(e)).toList();
+        IsarService().saveAgents(data: newAgents);
+        // emit(state.copyWith(state: StateStatus.success, agents: newAgents));
+        return newAgents;
+      } else {
+        List<AssignAgents> newAgents = await IsarService().getAgentsByDepartment(id);
+        return newAgents;
+      }
     } else {
       List<AssignAgents> newAgents = await IsarService().getAgentsByDepartment(id);
       return newAgents;

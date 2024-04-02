@@ -64,13 +64,10 @@ class _ScreenInboxState extends State<ScreenInbox> with TickerProviderStateMixin
                             child: (state.canLoadmore == true)
                                 ? Container(
                                     margin: const EdgeInsets.symmetric(vertical: 15.0),
-                                    child: const CircularProgressIndicator(color: kThemeApp),
-                                  )
-                                : const Text(
-                                    '',
+                                    child: const CircularProgressIndicator(color: kThemeApp))
+                                : const Text('',
                                     // translation(context).noChatToLoad,
-                                    style: TextStyle(fontSize: 14.0, color: Colors.black54),
-                                  )),
+                                    style: TextStyle(fontSize: 14.0, color: Colors.black54))),
                       );
                     }
                     return ChatCard(

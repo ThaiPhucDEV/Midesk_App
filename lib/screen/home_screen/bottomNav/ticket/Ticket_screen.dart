@@ -149,7 +149,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
               Visibility(
                 visible: _cubit.departments.isNotEmpty,
                 child: IconButton(
-                    padding: const EdgeInsets.all(8.0),
+                    padding: EdgeInsets.zero,
                     icon: const Icon(Icons.filter_alt),
                     onPressed: () {
                       showDialogFilter();
@@ -707,8 +707,9 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                       color: kWhiteColor,
                                       padding: const EdgeInsets.all(10.0),
                                       alignment: Alignment.center,
-                                      child: Text(translation(context).noTicketToLoad,
-                                          style: const TextStyle(fontSize: 14.0, color: Colors.black54)));
+                                      child: Text('',
+                                          //  translation(context).noTicketToLoad,
+                                          style: TextStyle(fontSize: 14.0, color: Colors.black54)));
                                 }
                               }
                               var item = state.tickets[index];
