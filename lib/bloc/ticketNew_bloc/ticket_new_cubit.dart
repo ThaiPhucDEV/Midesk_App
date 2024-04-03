@@ -34,6 +34,7 @@ part 'ticket_new_state.dart';
 
 class TicketNewCubit extends Cubit<TicketNewState> {
   TicketNewCubit({required this.ticketRepo, required this.socket}) : super(TicketNewState());
+
   final TicketRepository ticketRepo;
   final SocketChat socket;
   List<Departments> departmentsBackup = [];
@@ -42,18 +43,17 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   bool loadRequesterFirst = true;
   Future fetchRequester() async {
     if (MyApp.network == NetworkStatus.connect) {
-      if (loadRequesterFirst) {
+      Contacts data = await IsarService().getAllContacts();
+      emit(state.copyWith(contacts: data, state: StateStatus.success));
+      if (data.data.isEmpty) {
         try {
-          loadRequesterFirst = false;
           var data = await ticketRepo.fetchRequester();
-
           IsarService().saveAllContacts(data: data);
           emit(state.copyWith(contacts: data, state: StateStatus.success));
         } on AppException catch (e) {
           emit(state.copyWith(contacts: const Contacts.empty(), state: StateStatus.success));
         }
       } else {
-        Contacts data = await IsarService().getAllContacts();
         emit(state.copyWith(contacts: data, state: StateStatus.success));
       }
     } else {

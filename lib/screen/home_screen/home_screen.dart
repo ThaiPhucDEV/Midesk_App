@@ -97,6 +97,8 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
     bloc.add(FetchConfigEvent());
     super.initState();
     initNetWork();
+    //init data contact for isar
+    context.read<TicketNewCubit>().fetchRequester();
   }
 
   List<TicketOffline> parseJsonToList(String jsonString) {

@@ -1934,6 +1934,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   // String initMic = "Báo giá";
   _offsetPopup(TicketNewState state) => DropdownButtonHideUnderline(
           child: Material(
+        color: kF4F4F4,
         child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           DropdownButton2(
               itemPadding: const EdgeInsets.only(left: 10),

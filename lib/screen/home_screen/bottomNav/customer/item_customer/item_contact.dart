@@ -19,7 +19,7 @@ class ItemContact extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String date1 = DateCommon.formatTime(date);
+    String date1 = DateCommon.convertTimeToDMY(date);
     final authPermission = Authorize();
     authPermission.init(locator.get<UserLocator>().getUserMap());
     // String date2 = DateCommon.formatTime(date).substring(3);

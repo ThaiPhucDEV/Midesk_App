@@ -643,10 +643,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                             },
                             icon: const Icon(Icons.highlight_remove_outlined, color: Colors.grey, size: 22.0)),
                       ),
-                      if (state.ticketMerges.isNotEmpty)
-                        SizedBox(
-                          width: 10,
-                        )
+                      if (state.ticketMerges.isNotEmpty) const SizedBox(width: 10)
                     ]))
                 ]),
               )

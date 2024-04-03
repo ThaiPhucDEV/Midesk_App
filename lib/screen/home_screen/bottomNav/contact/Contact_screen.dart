@@ -285,7 +285,7 @@ class _ContactScreenState extends State<ContactScreen> {
                                       name: state.contacts[index].fullname,
                                       phone: state.contacts[index].phone.isEmpty ? "No phone" : state.contacts[index].phone,
                                       email: state.contacts[index].email.toString(),
-                                      date: state.contacts[index].dateupdate));
+                                      date: state.contacts[index].datecreate));
                             },
                             itemCount: state.contacts.length + 1),
                       )
