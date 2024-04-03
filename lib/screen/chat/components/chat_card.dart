@@ -60,7 +60,7 @@ class ChatCard extends StatelessWidget {
                                 child: Padding(padding: const EdgeInsets.all(2.0), child: _icons(chats.channel)))))
                   ]),
                   Expanded(
-                      flex: 2,
+                      flex: 3,
                       child: Padding(
                           padding: const EdgeInsets.only(left: 15.0),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -69,21 +69,22 @@ class ChatCard extends StatelessWidget {
                                     chats.name,
                                     style: const TextStyle(fontWeight: FontWeight.w400),
                                     maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                                    overflow: TextOverflow.ellipsis, //fontFamily: 'Inter-Light',
                                   )
-                                : Text(chats.name, maxLines: 1, style: const TextStyle(fontWeight: FontWeight.bold)),
+                                : Text(chats.name, maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w500)),
                             const SizedBox(height: 4.0),
-                            Opacity(
-                                opacity: 0.64,
-                                child: Row(children: [
-                                  Flexible(
-                                    child: Text(chats.message == "" ? translation(context).sendAMessage : chats.message,
-                                        maxLines: 1,
-                                        style: TextStyle(fontWeight: chats.seen ? FontWeight.normal : FontWeight.bold),
-                                        overflow: TextOverflow.ellipsis),
-                                  ),
-                                  // isPageReply   ////   if (isPageReply == 1) const SizedBox(width: 15.0, child: Icon(Icons.reply, size: 16.0, color: Colors.green))
-                                ]))
+                            Row(children: [
+                              Flexible(
+                                child: Text(chats.message == "" ? translation(context).sendAMessage : chats.message,
+                                    maxLines: 1,
+                                    style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: chats.seen ? null : FontWeight.w500,
+                                        color: chats.seen ? kGreyText : null),
+                                    overflow: TextOverflow.ellipsis),
+                              ),
+                              // isPageReply   ////   if (isPageReply == 1) const SizedBox(width: 15.0, child: Icon(Icons.reply, size: 16.0, color: Colors.green))
+                            ])
                           ]))),
                   // Padding(
                   //     padding: const EdgeInsets.only(top: 12.0),
@@ -114,7 +115,7 @@ class ChatCard extends StatelessWidget {
                                     // getDateMonthLanguage.getTitle(data))
                                     : Text(
                                         '${TranslateMinHours.numberMinHours} ${DateMonthLanguage.getTitle(TranslateMinHours.displayMinHours(chats.datecreate))}',
-                                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.0),
+                                        style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 12.0),
                                       )))),
                     if (chats.countNew != 0)
                       Padding(
@@ -141,7 +142,7 @@ class ChatCard extends StatelessWidget {
                   if (chats.tags.isNotEmpty)
                     Expanded(
                         child: Padding(
-                      padding: const EdgeInsets.only(left: 62.0),
+                      padding: const EdgeInsets.only(left: 61.0),
                       child: SizedBox(
                           // height: MediaQuery.of(context).size.height * 0.016,
                           height: 13.0,
@@ -162,36 +163,40 @@ class ChatCard extends StatelessWidget {
                                         child: Text(e.name, style: const TextStyle(fontSize: 12.0, color: kWhiteColor))));
                               }).toList())),
                     )),
-                  const SizedBox(width: 60.0),
-                  Align(
-                      alignment: Alignment.centerRight,
-                      // ignore: avoid_unnecessary_containers
-                      child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 5.0),
-                          child: Opacity(
-                              opacity: 0.64,
-                              child: RichText(
-                                  textAlign: TextAlign.right,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  text: TextSpan(style: DefaultTextStyle.of(context).style, children: <TextSpan>[
-                                    if (chats.assign_name != '')
-                                      TextSpan(
-                                          text: '${translation(context).assignTo}: ', style: const TextStyle(fontSize: 11.0)),
-                                    chats.seen
-                                        ? TextSpan(
-                                            text: chats.assign_name,
-                                            style: const TextStyle(
-                                                overflow: TextOverflow.ellipsis, fontWeight: FontWeight.w500, fontSize: 10.0))
-                                        : TextSpan(
-                                            text: chats.assign_name,
-                                            style: const TextStyle(
-                                                overflow: TextOverflow.ellipsis,
-                                                color: Colors.black,
-                                                fontWeight: FontWeight.bold,
-                                                fontSize: 10.0))
-                                  ])))))
                 ]),
+                Row(
+                  children: [
+                    const SizedBox(width: 60.0),
+                    Align(
+                        alignment: Alignment.centerRight,
+                        // ignore: avoid_unnecessary_containers
+                        child: Container(
+                            padding: EdgeInsets.only(top: chats.tags.isNotEmpty ? 5.0 : 0.0),
+                            child: Opacity(
+                                opacity: 0.64,
+                                child: RichText(
+                                    textAlign: TextAlign.right,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    text: TextSpan(style: DefaultTextStyle.of(context).style, children: <TextSpan>[
+                                      if (chats.assign_name != '')
+                                        TextSpan(
+                                            text: '${translation(context).assignTo}: ', style: const TextStyle(fontSize: 11.0)),
+                                      chats.seen
+                                          ? TextSpan(
+                                              text: chats.assign_name,
+                                              style: const TextStyle(
+                                                  overflow: TextOverflow.ellipsis, fontWeight: FontWeight.w500, fontSize: 10.0))
+                                          : TextSpan(
+                                              text: chats.assign_name,
+                                              style: const TextStyle(
+                                                  overflow: TextOverflow.ellipsis,
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 10.0))
+                                    ])))))
+                  ],
+                )
               ])),
           Row(children: [
             const Expanded(child: SizedBox()),

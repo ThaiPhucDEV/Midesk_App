@@ -407,10 +407,10 @@ class IsarService<T> {
             return value.assignAgents.putAll(data);
           } else {
             for (var c in db) {
-              if (c.name == item.name) {
-                if (c.teamId != item.teamId) {
-                  return value.assignAgents.putAll(data);
-                }
+              if (c.name == item.name && c.teamId != item.teamId) {
+                // if () {
+                return value.assignAgents.putAll(data);
+                // }
               }
             }
           }

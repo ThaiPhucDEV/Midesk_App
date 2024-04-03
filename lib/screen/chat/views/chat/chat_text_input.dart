@@ -104,8 +104,9 @@ class _InputMessage extends State<ChatTextInput> {
   Widget build(BuildContext context) {
     return BlocBuilder<ChatPageCubit, ChatsPageState>(builder: (context, state) {
       // if (state.status == Status.success) {
-      return Stack(children: [
-        Column(children: [
+      return Container(
+        color: kF4F4F4,
+        child: Column(children: [
           // state.imageList.isEmpty
           //     ? const Text('ss')
           //     : const Padding(padding: EdgeInsets.only(left: 5.0, bottom: 3.0), child: SizedBox()),
@@ -200,53 +201,7 @@ class _InputMessage extends State<ChatTextInput> {
                                                   )))
                                         ]))));
                           }))),
-          if (chatBackup.tags.isNotEmpty)
-            SizedBox(
-              height: 40,
-              width: SizeExtension.maxWidth * 0.9,
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: EdgeInsets.zero,
-                child: Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    // direction: Axis.horizontal,
-                    children: chatBackup.tags.map((e) {
-                      return Container(
-                        padding: const EdgeInsets.only(right: 5.0),
-                        height: 25.0,
-                        child: InputChip(
-                          elevation: 0,
-                          onPressed: () {
-                            showDialog(
-                                context: context,
-                                builder: (context) {
-                                  return buildDialogTag(context, state);
-                                });
-                          },
-                          padding: EdgeInsets.only(bottom: 7.0),
-                          onDeleted: () {
-                            for (var item in state.tags) {
-                              if (item.name.contains(e.name)) {
-                                var data = chatBackup.tags.toList();
-                                data.remove(e);
-                                setState(() {
-                                  chatBackup.tags = data;
-                                });
-                              }
-                            }
-                            cubit.addRemoveTagToChat(idTag: e.idTag, idChat: widget.idChat, remove: true);
-                            // Navigator.of(context).pop();
-                          },
-                          deleteIconColor: kWhiteColor,
-                          backgroundColor: e.color.HexToColor(),
-                          label: Container(
-                              alignment: Alignment.center,
-                              child: Text(e.name, style: const TextStyle(fontSize: 12.0, color: Colors.white))),
-                        ),
-                      );
-                    }).toList()),
-              ),
-            ),
+
           Container(
               padding: const EdgeInsets.symmetric(horizontal: 5),
               color: Colors.white,
@@ -337,15 +292,15 @@ class _InputMessage extends State<ChatTextInput> {
                 ])
               ])),
           showEmoji ? showEmojiPicker() : const SizedBox()
-        ])
-      ]);
+        ]),
+      );
     }
         // return const CircularProgressIndicator();
         // },
         );
   }
 
-  Center buildDialogTag(BuildContext context, ChatsPageState state) {
+  buildDialogTag(BuildContext context, ChatsPageState state) {
     return Center(
       child: SizedBox(
           height: 350,

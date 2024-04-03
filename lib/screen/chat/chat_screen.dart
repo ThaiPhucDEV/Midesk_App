@@ -265,8 +265,9 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                               for (var item in tabData)
                                 Container(
                                     alignment: Alignment.center,
-                                    height: 40,
-                                    child: Text(item, style: TextStyle(fontSize: size < 375.0 ? 10.0 : 12.0)))
+                                    height: 30,
+                                    // width: 60,
+                                    child: Text(item, style: TextStyle(fontSize: 12.0))) //size < 375.0 ? 10.0 : 12.0
                             ],
                             controller: _tabbarController)),
                     Expanded(
@@ -353,9 +354,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                           tabs: <Widget>[
                             for (var item in tabData)
                               Container(
-                                  alignment: Alignment.center,
-                                  height: 40,
-                                  child: Text(item, style: TextStyle(fontSize: size < 375.0 ? 10.0 : 12.0)))
+                                  alignment: Alignment.center, height: 30, child: Text(item, style: TextStyle(fontSize: 12.0)))
                           ],
                           controller: _tabbarController)),
                   Expanded(
