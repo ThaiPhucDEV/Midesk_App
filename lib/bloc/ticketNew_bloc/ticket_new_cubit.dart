@@ -306,7 +306,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
             idTag: idTag,
             idLabel: idLabel)
         .then((value) {
-      print('DATA CREATED ${value['data']['id']}');
+      // print('DATA CREATED ${value['data']['id']}');
 
       socket.connect();
       socket.sendInsertTicket(

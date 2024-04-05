@@ -325,7 +325,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         if (state.state == StateStatus.submitted) {
           // Navigator.of(context).pop();
           Navigator.pushReplacement(
-              context, MaterialPageRoute(builder: (BuildContext context) => DetailTicketScreen(id: state.idTicket, types: []))
+              context, MaterialPageRoute(builder: (BuildContext context) => DetailTicketScreen(id: state.idTicket))
               // RoutePaths.screen_ticketDetail,
               // arguments: ArgDetailTicket(
               //   // index: index,

@@ -145,10 +145,8 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                             id: item.id,
                             ticketId: item.ticketId,
                             content: item.getTicketsDetail.isNotEmpty ? item.getTicketsDetail.last.content : "",
-                            onTap: () {
-                              Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                                  arguments: ArgDetailTicket(index: index, id: item.id, isDeleted: item.isDeleted));
-                            },
+                            onTap: () => Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
+                                arguments: ArgDetailTicket(index: index, id: item.id, isDeleted: item.isDeleted)),
                             datecreate: item.datecreate);
                       },
                       itemCount: state.contacts.data.length + 1,

@@ -44,8 +44,7 @@ class ActionChild {
                                       return ItemTicket(
                                           onTap: () {
                                             Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                                                arguments: ArgDetailTicket(
-                                                    index: index, id: item.id, isDeleted: item.isDeleted, types: item.types));
+                                                arguments: ArgDetailTicket(index: index, id: item.id, isDeleted: item.isDeleted));
                                           },
                                           indexx: 0,
                                           ticket: item.title,

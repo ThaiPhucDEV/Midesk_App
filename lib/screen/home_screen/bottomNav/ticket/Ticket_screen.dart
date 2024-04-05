@@ -859,12 +859,11 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                 isAlert = false;
                                               });
                                               Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                                                      arguments: ArgDetailTicket(
-                                                          index: index,
-                                                          id: item.id,
-                                                          isDeleted: item.isDeleted,
-                                                          types: item.types))
-                                                  .whenComplete(() {
+                                                  arguments: ArgDetailTicket(
+                                                    index: index,
+                                                    id: item.id,
+                                                    isDeleted: item.isDeleted,
+                                                  )).whenComplete(() {
                                                 if (MyApp.network == NetworkStatus.connect) {
                                                   BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
                                                       refresh: false,

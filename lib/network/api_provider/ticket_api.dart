@@ -5,6 +5,7 @@ import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
+import 'package:midesk/main.dart';
 import 'package:midesk/model/home/contacts/contacts.dart';
 import 'package:midesk/model/home/ticket/ticket/tags.dart';
 import 'package:midesk/model/user/user_locator.dart';
@@ -12,6 +13,7 @@ import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/network/constants_base.dart';
 import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
+import 'package:midesk/service/network_service/network_service.dart';
 
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../model/home/ticket/ticket/ticket_model.dart';
@@ -844,40 +846,42 @@ class TicketAPI {
       print(respone.toString());
       return respone;
     } on AppException catch (e) {
-      List<String> file = [];
-      for (var item in files) {
-        file.add(item.path.toString());
-      }
-      saveDataLocal(
-          title, titleCategory, nameTag, nameLabel, idAssign, idPriority, content, nameAssign, file, nameRequester, private);
+      if (MyApp.network == NetworkStatus.disconnect) {
+        List<String> file = [];
+        for (var item in files) {
+          file.add(item.path.toString());
+        }
+        saveDataLocal(
+            title, titleCategory, nameTag, nameLabel, idAssign, idPriority, content, nameAssign, file, nameRequester, private);
 
-      Map<String, dynamic> jsonData = {
-        "title": title,
-        "assign": "$idAssign",
-        "priority": "$idPriority",
-        "private": "$private",
-        "category": idCategory,
-        "tag": idTag,
-        "label": idLabel,
-        "user_id": idRequester,
-        "content": content,
-        "file": file
-      };
-      String ticketOff = PreferenceUtils.getString('ticketOff') ?? "";
-      if (ticketOff != '') {
-        var data = jsonEncode(jsonData);
-        String newData = ticketOff + ',' + data;
-        PreferenceUtils.setString('ticketOff', newData);
+        Map<String, dynamic> jsonData = {
+          "title": title,
+          "assign": "$idAssign",
+          "priority": "$idPriority",
+          "private": "$private",
+          "category": idCategory,
+          "tag": idTag,
+          "label": idLabel,
+          "user_id": idRequester,
+          "content": content,
+          "file": file
+        };
+        String ticketOff = PreferenceUtils.getString('ticketOff') ?? "";
+        if (ticketOff != '') {
+          var data = jsonEncode(jsonData);
+          String newData = ticketOff + ',' + data;
+          PreferenceUtils.setString('ticketOff', newData);
 
-        String ticketOffs = PreferenceUtils.getString('ticketOff') ?? "";
-        log('data ticketOff $ticketOffs');
-      } else {
-        //when data is empty // add new data
-        var data = json.encode(jsonData);
-        PreferenceUtils.setString('ticketOff', data);
-        print('data json ticketOff  $data');
+          String ticketOffs = PreferenceUtils.getString('ticketOff') ?? "";
+          log('data ticketOff $ticketOffs');
+        } else {
+          //when data is empty // add new data
+          var data = json.encode(jsonData);
+          PreferenceUtils.setString('ticketOff', data);
+          print('data json ticketOff  $data');
+        }
+        return Future.error(e);
       }
-      return Future.error(e);
     }
   }
 
@@ -934,44 +938,49 @@ class TicketAPI {
       print('data response ' + respone.toString());
       return respone;
     } on AppException catch (e) {
-      List<String> file = [];
-      if (files != null) {
-        for (var item in files) {
-          file.add(item.path.toString());
+      print('bug when create ticket $e');
+      if (MyApp.network == NetworkStatus.disconnect) {
+        List<String> file = [];
+        if (files != null) {
+          for (var item in files) {
+            file.add(item.path.toString());
+          }
         }
-      }
-      saveDataLocal(
-          title, titleCategory, nameTag, nameLabel, idAssign, idPriority, content, nameAssign, file, nameRequester, private);
-      Map<String, dynamic> jsonData = {
-        "title": title,
-        "assign": "$idAssign",
-        "priority": "$idPriority",
-        "private": "$private",
-        "category": idCategory,
-        "tag": idTag ?? "",
-        "label": idLabel,
-        "phone": contact.phone,
-        "name": contact.fullname,
-        "contactId": "${contact.id}",
-        "content": content,
-        "file": file
-      };
-      String ticketOff = PreferenceUtils.getString('ticketOff') ?? "";
-      if (ticketOff != '') {
-        String data = json.encode(jsonData);
+        saveDataLocal(
+            title, titleCategory, nameTag, nameLabel, idAssign, idPriority, content, nameAssign, file, nameRequester, private);
+        Map<String, dynamic> jsonData = {
+          "title": title,
+          "assign": "$idAssign",
+          "priority": "$idPriority",
+          "private": "$private",
+          "category": idCategory,
+          "tag": idTag ?? "",
+          "label": idLabel,
+          "phone": contact.phone,
+          "name": contact.fullname,
+          "contactId": "${contact.id}",
+          "content": content,
+          "file": file
+        };
+        String ticketOff = PreferenceUtils.getString('ticketOff') ?? "";
+        if (ticketOff != '') {
+          String data = json.encode(jsonData);
 
-        String newData = ticketOff + ',' + data;
-        PreferenceUtils.setString('ticketOff', newData);
+          String newData = ticketOff + ',' + data;
+          PreferenceUtils.setString('ticketOff', newData);
 
-        //print value to check
-        String ticketOffs = PreferenceUtils.getString('ticketOff') ?? "";
-        log('data create Ticket API: $ticketOffs');
+          //print value to check
+          String ticketOffs = PreferenceUtils.getString('ticketOff') ?? "";
+          log('data create Ticket API: $ticketOffs');
+        } else {
+          String data = json.encode(jsonData);
+          PreferenceUtils.setString('ticketOff', data);
+          print('data json ticketOff  $data');
+        }
+        return Future.error(e);
       } else {
-        String data = json.encode(jsonData);
-        PreferenceUtils.setString('ticketOff', data);
-        print('data json ticketOff  $data');
+        print('offline');
       }
-      return Future.error(e);
     }
   }
 

@@ -32,7 +32,7 @@ class TicketDetails {
 @collection
 class Ticketdetail {
   final Id id;
-  final String type;
+  final List<String> types;
   final String ticketId;
   final String title;
   final int eventId;
@@ -67,7 +67,7 @@ class Ticketdetail {
       this.isDeleted = 0,
       this.eventId = -1,
       this.priority = -1,
-      this.type = '',
+      this.types = const [],
       this.status = '',
       this.assignAgent = 0,
       this.assignTeam = -1,
@@ -92,7 +92,7 @@ class Ticketdetail {
       {this.id = -1,
       this.ticketId = '',
       this.isChild = false,
-      this.type = '',
+      this.types = const [],
       this.title = '',
       this.isDeleted = 0,
       this.eventId = -1,
@@ -120,7 +120,7 @@ class Ticketdetail {
     return Ticketdetail(
         id: json['id'] ?? -1,
         isChild: json['isChild'] ?? false,
-        type: json['type'] ?? "",
+        types: json['typeList'] != null ? (json['typeList'] as List).map((e) => e.toString()).toList() : const [],
         isDeleted: json['is_delete'] ?? -1,
         ticketId: json['ticket_id'] ?? "",
         title: json['title'] ?? "",
@@ -213,7 +213,7 @@ class Ticketdetail {
     int? eventId,
     int? priority,
     String? status,
-    String? type,
+    List<String>? types,
     int? assignAgent,
     int? assignTeam,
     int? category,
@@ -238,7 +238,7 @@ class Ticketdetail {
       id: id ?? this.id,
       isChild: isChild ?? this.isChild,
       isDeleted: isDeleted ?? this.isDeleted,
-      type: type ?? this.type,
+      types: types ?? this.types,
       ticketId: ticketId ?? this.ticketId,
       title: title ?? this.title,
       eventId: eventId ?? this.eventId,
@@ -266,7 +266,7 @@ class Ticketdetail {
 
   @override
   String toString() {
-    return 'Ticketdetail{id: $id,isChild:$isChild, type: $type, ticketId: $ticketId, title: $title, eventId: $eventId, priority: $priority, status: $status, assignAgent: $assignAgent, assignTeam: $assignTeam, category: $category, label: $label, isDeleted: $isDeleted, channel: $channel, labelCreby: $labelCreby, requester: $requester, requesterType: $requesterType, datecreate: $datecreate, dateupdate: $dateupdate, requesterInfo: $requesterInfo, tags: $tags, getTicketsDetail: $getTicketsDetail, getTicketAssign: $getTicketAssign, getTicketCategory: $getTicketCategory, getTicketLabel: $getTicketLabel, ticketLink: $ticketLink}';
+    return 'Ticketdetail{id: $id,isChild:$isChild, types: $types, ticketId: $ticketId, title: $title, eventId: $eventId, priority: $priority, status: $status, assignAgent: $assignAgent, assignTeam: $assignTeam, category: $category, label: $label, isDeleted: $isDeleted, channel: $channel, labelCreby: $labelCreby, requester: $requester, requesterType: $requesterType, datecreate: $datecreate, dateupdate: $dateupdate, requesterInfo: $requesterInfo, tags: $tags, getTicketsDetail: $getTicketsDetail, getTicketAssign: $getTicketAssign, getTicketCategory: $getTicketCategory, getTicketLabel: $getTicketLabel, ticketLink: $ticketLink}';
   }
 }
 
@@ -658,7 +658,7 @@ class GetListTicketLink {
             ? GetTicketsComment.fromJson(json['get_tickets_comment'])
             : const GetTicketsComment.empty(),
         status: json['status'],
-        assignee: Assignee.fromJson(json['ticket_assign']),
+        assignee: json['ticket_assign'] != null ? Assignee.fromJson(json['ticket_assign']) : Assignee.empty(),
         assignAgent: json['assign_agent'],
         datecreate: json['datecreate']);
   }

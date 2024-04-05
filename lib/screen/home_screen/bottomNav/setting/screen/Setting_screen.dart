@@ -40,6 +40,7 @@ import '../../../../../model/user/user_locator.dart';
 import '../../../../../service/network_service/network_service.dart';
 import '../../../../../service/service_location.dart';
 import '../../../../../utils/funtion_common.dart';
+import '../chartScreen/chart_screen.dart';
 import 'advanced_setting/menu_setting.dart';
 
 class SettingScreen extends StatefulWidget {
@@ -566,6 +567,13 @@ class _SettingScreenState extends State<SettingScreen> {
                               MaterialPageRoute(
                                   builder: (context) => BlocProvider(
                                       create: (context) => SettingCubit(SettingRepo()), child: const ChangePasswordScreen())));
+                        }),
+                    GestureDetector(
+                        // borderRadius:
+                        //     const BorderRadius.all(Radius.circular(5.0)),
+                        child: buildButton(icon: FontAwesomeIcons.chartColumn, data: "\t" 'Report'),
+                        onTap: () {
+                          Navigator.push(context, MaterialPageRoute(builder: (context) => ChartScreenMain()));
                         })
                   ])),
               Container(
@@ -643,11 +651,11 @@ class _SettingScreenState extends State<SettingScreen> {
     Navigator.pushNamed(context, RoutePaths.screen_webView, arguments: ArgWebView(url, title));
   }
 
-  Widget buildButton({required String data, IconData icon = Icons.abc}) {
+  Widget buildButton({required String data, IconData icon = Icons.abc, double size = 14.0}) {
     return Padding(
         padding: const EdgeInsets.only(bottom: 10.0),
         child: Row(children: [
-          Icon(icon, size: 14, color: Colors.black54),
+          Icon(icon, size: size, color: Colors.black54),
           const SizedBox(width: 5.0),
           Text(data, style: const TextStyle(color: Color.fromARGB(255, 93, 153, 95), fontWeight: FontWeight.w500))
         ]));

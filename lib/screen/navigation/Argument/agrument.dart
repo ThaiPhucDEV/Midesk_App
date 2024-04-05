@@ -66,9 +66,12 @@ class ArgDetailTicket {
   final int id;
   final int index;
   final int isDeleted;
-  final List<String> types;
 
-  ArgDetailTicket({this.id = 0, this.index = -1, this.isDeleted = 0, this.types = const []});
+  ArgDetailTicket({
+    this.id = 0,
+    this.index = -1,
+    this.isDeleted = 0,
+  });
 }
 
 class ArgChatDetail {
