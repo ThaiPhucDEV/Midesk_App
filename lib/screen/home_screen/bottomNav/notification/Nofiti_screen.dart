@@ -205,7 +205,8 @@ class _NotifiScreenState extends State<NotifiScreen> {
                                       padding: const EdgeInsets.all(10.0),
                                       alignment: Alignment.center,
                                       child: Text(
-                                        translation(context).noNotifiToLoad,
+                                        '',
+                                        // translation(context).noNotifiToLoad,
                                         style: TextStyle(fontSize: 14.0, color: Colors.black54),
                                       ));
                                 }

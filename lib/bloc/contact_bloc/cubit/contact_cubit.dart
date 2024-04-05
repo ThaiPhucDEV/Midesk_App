@@ -365,10 +365,8 @@ class ContactsCubit extends Cubit<ContactsState> {
         int lengthTotal = value['data']['total'];
         int lengthTo = value['data']['to'] ?? value['data']['total'];
 
-        emit(
-          state.copyWith(
-              status: StateContact.success, contacts: [...state.contacts, ...newData], canLoadmore: true, page: state.page),
-        );
+        emit(state.copyWith(
+            status: StateContact.success, contacts: [...state.contacts, ...newData], canLoadmore: true, page: state.page));
         if (lengthTo == lengthTotal) {
           emit(state.copyWith(canLoadmore: false, status: StateContact.success));
         } else {
@@ -401,32 +399,37 @@ class ContactsCubit extends Cubit<ContactsState> {
     });
   }
 
+  List<DataContacts> dataBackup = [];
   Future fetchContacts({int page = 1, bool refresh = false}) async {
     emit(state.copyWith(page: 1));
     if (firstRefresh == false) {
       emit(state.copyWith(status: StateContact.loading, contacts: [], page: 1));
+      try {
+        await contactsRepo.fetchContacts(page: page).then((value) {
+          int lengthTotal = value['data']['total'] ?? 0;
+          int lengthTo = value['data']['to'] ?? 0;
+          List<DataContacts> data =
+              value['data']['data'] != null ? (value['data']['data'] as List).map((e) => DataContacts.fromJson(e)).toList() : [];
+          dataBackup = data;
+          if (lengthTo == lengthTotal) {
+            emit(state.copyWith(canLoadmore: false));
+          } else {
+            emit(state.copyWith(canLoadmore: true));
+          }
+          emit(state.copyWith(status: StateContact.success, contacts: data, message: 'success'));
+        }).onError((String error, stackTrace) {
+          emit(state.copyWith(status: StateContact.failure, message: error));
+        });
+      } on AppException catch (e) {
+        tryCatchError(e);
+      }
       firstRefresh = true;
+    } else {
+      Contacts data = await IsarService().getAllContacts();
+      emit(state.copyWith(status: StateContact.success, contacts: data.data, message: 'success'));
     }
     if (refresh) {
       emit(state.copyWith(status: StateContact.loading, page: 1));
-    }
-    try {
-      await contactsRepo.fetchContacts(page: page).then((value) {
-        int lengthTotal = value['data']['total'] ?? 0;
-        int lengthTo = value['data']['to'] ?? 0;
-        List<DataContacts> data =
-            value['data']['data'] != null ? (value['data']['data'] as List).map((e) => DataContacts.fromJson(e)).toList() : [];
-        if (lengthTo == lengthTotal) {
-          emit(state.copyWith(canLoadmore: false));
-        } else {
-          emit(state.copyWith(canLoadmore: true));
-        }
-        emit(state.copyWith(status: StateContact.success, contacts: data, message: 'success'));
-      }).onError((String error, stackTrace) {
-        emit(state.copyWith(status: StateContact.failure, message: error));
-      });
-    } on AppException catch (e) {
-      tryCatchError(e);
     }
   }
 

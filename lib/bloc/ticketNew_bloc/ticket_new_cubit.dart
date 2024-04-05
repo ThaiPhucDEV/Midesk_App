@@ -34,6 +34,7 @@ part 'ticket_new_state.dart';
 
 class TicketNewCubit extends Cubit<TicketNewState> {
   TicketNewCubit({required this.ticketRepo, required this.socket}) : super(TicketNewState());
+
   final TicketRepository ticketRepo;
   final SocketChat socket;
   List<Departments> departmentsBackup = [];
@@ -42,18 +43,17 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   bool loadRequesterFirst = true;
   Future fetchRequester() async {
     if (MyApp.network == NetworkStatus.connect) {
-      if (loadRequesterFirst) {
+      Contacts data = await IsarService().getAllContacts();
+      emit(state.copyWith(contacts: data, state: StateStatus.success));
+      if (data.data.isEmpty) {
         try {
-          loadRequesterFirst = false;
           var data = await ticketRepo.fetchRequester();
-
           IsarService().saveAllContacts(data: data);
           emit(state.copyWith(contacts: data, state: StateStatus.success));
         } on AppException catch (e) {
           emit(state.copyWith(contacts: const Contacts.empty(), state: StateStatus.success));
         }
       } else {
-        Contacts data = await IsarService().getAllContacts();
         emit(state.copyWith(contacts: data, state: StateStatus.success));
       }
     } else {
@@ -472,14 +472,18 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   //     emit(state.copyWith(state: StateStatus.success, tags: data));
   //   });
   // }
-
   Future fetchAgentByDepartmentsCubit({required int id}) async {
     if (MyApp.network == NetworkStatus.connect) {
-      var data = await ticketRepo.fetchAgentByDepartmentNewTicket(id: id);
-      List<AssignAgents> newAgents = (data as List).map((e) => AssignAgents.fromJson(e)).toList();
-      IsarService().saveAgents(data: newAgents);
-      emit(state.copyWith(state: StateStatus.success, agents: newAgents));
-      return newAgents;
+      List<AssignAgents> newAgents = await IsarService().getAgentsByDepartment(id);
+      if (newAgents.isEmpty) {
+        var data = await ticketRepo.fetchAgentByDepartmentNewTicket(id: id);
+        List<AssignAgents> newAgents = (data as List).map((e) => AssignAgents.fromJson(e)).toList();
+        IsarService().saveAgents(data: newAgents);
+        return newAgents;
+      } else {
+        List<AssignAgents> newAgents = await IsarService().getAgentsByDepartment(id);
+        return newAgents;
+      }
     } else {
       List<AssignAgents> newAgents = await IsarService().getAgentsByDepartment(id);
       return newAgents;

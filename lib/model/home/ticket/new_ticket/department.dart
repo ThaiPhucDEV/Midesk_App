@@ -29,12 +29,21 @@ class AssignAgents {
   String email;
   int teamId;
   int createBy;
-  AssignAgents({this.id = -1, this.teamId = -1, this.createBy = -1, this.phone = '', this.name = '', this.email = ''});
+  int dateCreate;
+  AssignAgents(
+      {this.id = -1,
+      this.dateCreate = -1,
+      this.teamId = -1,
+      this.createBy = -1,
+      this.phone = '',
+      this.name = '',
+      this.email = ''});
   factory AssignAgents.fromJson(Map<String, dynamic> json) {
     return AssignAgents(
         teamId: json['teamId'] ?? -1,
         id: json['id'] ?? -1,
         phone: json['phone'] ?? "",
+        dateCreate: json['datecreate'] ?? -1,
         createBy: json['createby'] ?? -1,
         name: json['fullname'] ?? "",
         email: json['email'] ?? "");
@@ -42,6 +51,6 @@ class AssignAgents {
 
   @override
   String toString() {
-    return 'AssignAgents{idAgent: $idAgent, phone: $phone, name: $name, email: $email, teamId: $teamId, createBy: $createBy}';
+    return 'AssignAgents{  phone: $phone, name: $name, email: $email, teamId: $teamId, createBy: $createBy}';
   }
 }

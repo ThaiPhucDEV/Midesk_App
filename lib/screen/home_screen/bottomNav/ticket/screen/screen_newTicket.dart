@@ -831,35 +831,40 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                               itemBuilder: (context, index) {
                                                 var item = state.departments[index];
                                                 return Card(
+                                                    margin: EdgeInsets.all(4),
                                                     child: ListTile(
-                                                  onTap: () async {
-                                                    await cubit.fetchAgentByDepartmentsCubit(id: item.teamId).then((data) {
-                                                      if (item.countAgent != 0) {
-                                                        if (mounted) {
-                                                          Navigator.pop(context);
-                                                          dialogAgent(
-                                                              id: item.teamId, context: context, data: data, name: item.teamName);
-                                                        }
-                                                      } else {
-                                                        Navigator.pop(context);
-                                                      }
-                                                    });
-                                                  },
-                                                  title: Text(item.teamName,
-                                                      style: const TextStyle(
-                                                        color: kAppBar,
-                                                        fontSize: 16.0,
-                                                      ),
-                                                      maxLines: 2,
-                                                      overflow: TextOverflow.ellipsis),
-                                                  leading: CircleAvatar(
-                                                      backgroundColor: Colors.amber, child: Text(item.teamName.toString()[0])),
-                                                  subtitle: item.countAgent == 0
-                                                      ? const Text("0\tMembers", maxLines: 2, overflow: TextOverflow.ellipsis)
-                                                      : Text("${item.countAgent}\tMembers",
-                                                          maxLines: 2, overflow: TextOverflow.ellipsis),
-                                                  trailing: item.countAgent == 0 ? null : const Icon(Icons.arrow_right_sharp),
-                                                ));
+                                                      onTap: () async {
+                                                        await cubit.fetchAgentByDepartmentsCubit(id: item.teamId).then((data) {
+                                                          if (item.countAgent != 0) {
+                                                            if (mounted) {
+                                                              Navigator.pop(context);
+                                                              dialogAgent(
+                                                                  id: item.teamId,
+                                                                  context: context,
+                                                                  data: data,
+                                                                  name: item.teamName);
+                                                            }
+                                                          } else {
+                                                            Navigator.pop(context);
+                                                          }
+                                                        });
+                                                      },
+                                                      title: Text(item.teamName,
+                                                          style: const TextStyle(
+                                                            color: kAppBar,
+                                                            fontSize: 16.0,
+                                                          ),
+                                                          maxLines: 2,
+                                                          overflow: TextOverflow.ellipsis),
+                                                      leading: CircleAvatar(
+                                                          backgroundColor: Colors.amber,
+                                                          child: Text(item.teamName.toString()[0])),
+                                                      subtitle: item.countAgent == 0
+                                                          ? const Text("0\tMembers", maxLines: 2, overflow: TextOverflow.ellipsis)
+                                                          : Text("${item.countAgent}\tMembers",
+                                                              maxLines: 2, overflow: TextOverflow.ellipsis),
+                                                      trailing: item.countAgent == 0 ? null : const Icon(Icons.arrow_right_sharp),
+                                                    ));
                                               },
                                               itemCount: state.departments.length,
                                               shrinkWrap: true,
@@ -1279,10 +1284,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                             },
                                                             title: Text(
                                                               state.contacts.data[index].fullname,
-                                                              style: const TextStyle(
-                                                                color: kAppBar,
-                                                                fontSize: 16.0,
-                                                              ),
+                                                              style: const TextStyle(color: kAppBar, fontSize: 16.0),
                                                               maxLines: 2,
                                                               overflow: TextOverflow.ellipsis,
                                                             ),
@@ -1932,6 +1934,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   // String initMic = "Báo giá";
   _offsetPopup(TicketNewState state) => DropdownButtonHideUnderline(
           child: Material(
+        color: kF4F4F4,
         child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           DropdownButton2(
               itemPadding: const EdgeInsets.only(left: 10),

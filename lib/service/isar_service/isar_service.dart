@@ -400,7 +400,22 @@ class IsarService<T> {
   //save List Agent
   Future saveAgents({required List<AssignAgents> data}) async {
     await openDB().then((value) async {
-      value.writeTxn(() => value.assignAgents.putAll(data));
+      value.writeTxn(() async {
+        for (var item in data) {
+          var db = await value.assignAgents.where().filter().nameEqualTo(item.name).findAll();
+          if (db.isEmpty) {
+            return value.assignAgents.putAll(data);
+          } else {
+            for (var c in db) {
+              if (c.name == item.name && c.teamId != item.teamId) {
+                // if () {
+                return value.assignAgents.putAll(data);
+                // }
+              }
+            }
+          }
+        }
+      });
       print('saveAgents ==>$data');
     });
   }

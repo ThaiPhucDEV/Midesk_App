@@ -109,292 +109,429 @@ class ChatPageChild extends State<ChatPage> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<ChatPageCubit, ChatsPageState>(
-      listener: (ctt, state) {
-        if (state.status == Status.handleByStatusCode || state.status == Status.noInternet) {
-          FunctionCommon().dialogHandleByStatusCode(state.mess, state.mess, () {
-            Navigator.pop(context);
-          });
-        }
-        log('STATUS ${state.status}');
-        if (state.status == Status.loadFileFail) {
-          ScaffoldMessenger.of(ctt).showSnackBar(const SnackBar(content: Text('Cant load file ,because file more than 1MB')));
-        }
-        if (state.mess == 'add tag success' || state.mess == 'add tag fail') {
-          ScaffoldMessenger.of(ctt).showSnackBar(SnackBar(
-              padding: const EdgeInsets.all(6.0),
-              backgroundColor: state.mess == 'add tag success' ? kThemeApp : kredAccent,
-              behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
-              content: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  (state.mess == 'add tag success')
-                      ? SizedBox(
-                          height: 30.0,
-                          width: 30.0,
-                          child: Lottie.asset('assets/lottie/checked.json', animate: true, height: 35.0, width: 35.0))
-                      : const SizedBox(
-                          height: 30.0,
-                        ),
-                  const SizedBox(width: 5.0),
-                  Text(state.mess == 'add tag success' ? translation(context).success : translation(context).existsData,
-                      textAlign: TextAlign.center),
-                ],
-              )));
-        }
-      },
-      builder: (context, state) {
-        String timeCreate = (DateTime.now().millisecondsSinceEpoch ~/ 1000).toString();
-        print("State screen: ${state.status}");
-        if (state.status == Status.loading) {
-          return Scaffold(
-            appBar: AppBar(
-              title: const Text(
-                AppString.textLoading,
-                style: TextStyle(fontSize: 15.0, color: kWhiteColor),
+    return GestureDetector(
+      onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+      child: BlocConsumer<ChatPageCubit, ChatsPageState>(
+        listener: (ctt, state) {
+          if (state.status == Status.handleByStatusCode || state.status == Status.noInternet) {
+            FunctionCommon().dialogHandleByStatusCode(state.mess, state.mess, () {
+              Navigator.pop(context);
+            });
+          }
+          log('STATUS ${state.status}');
+          if (state.status == Status.loadFileFail) {
+            ScaffoldMessenger.of(ctt).showSnackBar(const SnackBar(content: Text('Cant load file ,because file more than 1MB')));
+          }
+          if (state.mess == 'add tag success' || state.mess == 'add tag fail') {
+            ScaffoldMessenger.of(ctt).showSnackBar(SnackBar(
+                padding: const EdgeInsets.all(6.0),
+                backgroundColor: state.mess == 'add tag success' ? kThemeApp : kredAccent,
+                behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
+                content: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    (state.mess == 'add tag success')
+                        ? SizedBox(
+                            height: 30.0,
+                            width: 30.0,
+                            child: Lottie.asset('assets/lottie/checked.json', animate: true, height: 35.0, width: 35.0))
+                        : const SizedBox(
+                            height: 30.0,
+                          ),
+                    const SizedBox(width: 5.0),
+                    Text(state.mess == 'add tag success' ? translation(context).success : translation(context).existsData,
+                        textAlign: TextAlign.center),
+                  ],
+                )));
+          }
+        },
+        builder: (context, state) {
+          String timeCreate = (DateTime.now().millisecondsSinceEpoch ~/ 1000).toString();
+          print("State screen: ${state.status}");
+          if (state.status == Status.loading) {
+            return Scaffold(
+              appBar: AppBar(
+                title: const Text(
+                  AppString.textLoading,
+                  style: TextStyle(fontSize: 15.0, color: kWhiteColor),
+                ),
+                elevation: 0,
+                centerTitle: true,
               ),
-              elevation: 0,
-              centerTitle: true,
-            ),
-            body: LoadingShimmer.loadingShimmer(type: TypeLoading.chatdetail),
-          );
-          // return Scaffold(
-          //   appBar: buildAppBar(context, state),
-          //   body: loadingInprocess(),
-          // );
-        }
+              body: LoadingShimmer.loadingShimmer(type: TypeLoading.chatdetail),
+            );
+            // return Scaffold(
+            //   appBar: buildAppBar(context, state),
+            //   body: loadingInprocess(),
+            // );
+          }
 
-        if (state.status == Status.success) {
-          messageChat = state.chatData;
-        }
-        if (state.status == Status.failure) {
+          if (state.status == Status.success) {
+            messageChat = state.chatData;
+          }
+          if (state.status == Status.failure) {
+            return Scaffold(
+              appBar: buildAppBar(context, state),
+              body: Center(
+                child: Text(state.mess),
+              ),
+            );
+          }
           return Scaffold(
-            appBar: buildAppBar(context, state),
-            body: Center(
-              child: Text(state.mess),
-            ),
-          );
-        }
-        return Scaffold(
-            floatingActionButton: Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
-              if (onScrollController)
-                Padding(
-                    padding: Platform.isAndroid
-                        ? EdgeInsets.only(bottom: state.countNewMess != 0 ? 20.0 : 120.0)
-                        : EdgeInsets.only(bottom: state.countNewMess != 0 ? 10.0 : 80.0),
-                    child: SizedBox(
-                        height: 40.0,
-                        width: 40.0,
-                        child: Tooltip(
-                          message: "Jump to bottom",
-                          child: FloatingActionButton(
-                                  backgroundColor: Colors.blueGrey,
-                                  onPressed: () {
-                                    _onScrollHiden();
-                                  },
-                                  child: const Icon(Icons.keyboard_double_arrow_down, size: 16))
-                              .animate(effects: [FadeEffect(duration: 1.0.seconds)]),
-                        ))),
-              if (state.countNewMess != 0)
-                Padding(
-                  padding: Platform.isAndroid ? const EdgeInsets.only(bottom: 20.0) : const EdgeInsets.only(bottom: 0.0),
-                  child: Stack(alignment: AlignmentDirectional.topEnd, children: [
-                    GestureDetector(
-                      onTap: () async {
-                        _cubit.addNewChat(widget.idKey);
-                        await IsarService().changeSeenChatMessage(widget.idKey);
-                      },
-                      child: Container(
-                          padding: const EdgeInsets.all(3.0),
-                          decoration: BoxDecoration(color: Colors.blueAccent, borderRadius: BorderRadius.circular(12.0)),
-                          margin: const EdgeInsets.only(bottom: 60.0),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
+              // floatingActionButton: ,
+              appBar: buildAppBar(context, state),
+              body: NotificationListener<UserScrollNotification>(
+                  onNotification: (notification) {
+                    if (notification.direction == ScrollDirection.forward) {
+                      setState(() => onScrollController = true);
+                    } else if (notification.direction == ScrollDirection.reverse) {
+                      setState(() => onScrollController = true);
+                    }
+                    return true;
+                  },
+                  child: Stack(
+                    children: [
+                      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Expanded(
+                            child: Container(
+                          color: kThemeApp.withOpacity(0.15),
+                          child: Stack(
                             children: [
-                              Padding(
-                                  padding: const EdgeInsets.only(bottom: 2.0),
-                                  child: Lottie.asset('assets/lottie/dropdown-arrows.json',
-                                      animate: true, height: 22.0, width: 22.0)),
-                              Text(translation(context).addNewChat, style: const TextStyle(fontSize: 12.0, color: kWhiteColor)),
-                              const SizedBox(width: 4.0)
-                            ],
-                          )),
-                    ),
-                    // child: const Icon(Icons.maps_ugc_outlined))),
-                    Positioned(
-                        top: 0.0,
-                        child: Container(
-                            decoration:
-                                const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0)), color: Colors.red),
-                            height: 8.0,
-                            width: 8.0
-                            // alignment: Alignment.center,
-                            // child: Text(
-                            //   '${state.countNewMess}',
-                            //   style: const TextStyle(color: kWhiteColor),
-                            // ),
-                            ))
-                  ]),
-                )
-            ]),
-            appBar: buildAppBar(context, state),
-            body: NotificationListener<UserScrollNotification>(
-                onNotification: (notification) {
-                  if (notification.direction == ScrollDirection.forward) {
-                    setState(() => onScrollController = true);
-                  } else if (notification.direction == ScrollDirection.reverse) {
-                    setState(() => onScrollController = true);
-                  }
-                  return true;
-                },
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Expanded(
-                      child: Container(
-                    color: kThemeApp.withOpacity(0.15),
-                    child: Stack(
-                      children: [
-                        ListView(
-                            reverse: true,
-                            padding: Platform.isIOS ? const EdgeInsets.only(bottom: 0.0) : const EdgeInsets.only(bottom: 30.0),
-                            physics: const BouncingScrollPhysics(),
-                            controller: scrollController,
-                            children: [
-                              if (state.sendByMe == 1 && !state.isSended)
-                                Container(
-                                    padding: const EdgeInsets.only(right: 8.0),
-                                    alignment: Alignment.centerRight,
-                                    child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                                      const SizedBox(),
+                              ListView(
+                                  reverse: true,
+                                  padding:
+                                      Platform.isIOS ? const EdgeInsets.only(bottom: 0.0) : const EdgeInsets.only(bottom: 30.0),
+                                  physics: const BouncingScrollPhysics(),
+                                  controller: scrollController,
+                                  children: [
+                                    if (state.sendByMe == 1 && !state.isSended)
+                                      Container(
+                                          padding: const EdgeInsets.only(right: 8.0),
+                                          alignment: Alignment.centerRight,
+                                          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                                            const SizedBox(),
+                                            Padding(
+                                                padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 4.0),
+                                                // child: Text('Sending', style: const TextStyle(fontSize: 9.0)),
+                                                child: Row(
+                                                  children: [
+                                                    Text(
+                                                      translation(context).sent,
+                                                      style: const TextStyle(fontSize: 9.0),
+                                                    ),
+                                                    const SizedBox(width: 2.0),
+                                                    Icon(Icons.check_circle, color: kThemeApp.withOpacity(0.8), size: 10.0)
+                                                  ],
+                                                )
+                                                // AnimatedTextKit(animatedTexts: [
+                                                //   TyperAnimatedText(
+                                                //     translation(context).sending,
+                                                //     textStyle: const TextStyle(fontSize: 9.0),
+                                                //   )
+                                                // ])
+                                                )
+                                          ])),
+                                    if (state.loadChatCheckTime)
                                       Padding(
-                                          padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 4.0),
-                                          // child: Text('Sending', style: const TextStyle(fontSize: 9.0)),
-                                          child: Row(
-                                            children: [
-                                              Text(
-                                                translation(context).sent,
-                                                style: const TextStyle(fontSize: 9.0),
-                                              ),
-                                              const SizedBox(width: 2.0),
-                                              Icon(Icons.check_circle, color: kThemeApp.withOpacity(0.8), size: 10.0)
-                                            ],
-                                          )
-                                          // AnimatedTextKit(animatedTexts: [
-                                          //   TyperAnimatedText(
-                                          //     translation(context).sending,
-                                          //     textStyle: const TextStyle(fontSize: 9.0),
-                                          //   )
-                                          // ])
-                                          )
-                                    ])),
-                              if (state.loadChatCheckTime)
-                                Padding(
-                                    padding: const EdgeInsets.symmetric(vertical: 6.0),
-                                    child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                      loadingWidget(),
-                                      // AnimatedTextKit(animatedTexts: [
-                                      //   TyperAnimatedText(
-                                      //       'Loading new messages',
-                                      //       textStyle: const TextStyle(
-                                      //           color: Colors.grey))
-                                      // ])
-                                    ])),
-                              if (state.isSended) sendingWidget(state, timeCreate, context),
-                              for (var data in state.newListen)
-                                MessageView(
-                                  chat: data,
-                                  datetime: data.datecreate.toString(),
-                                  idKey: widget.idKey,
-                                  id: state.chatContact.id,
-                                ),
-                              for (var item in messageChat) ...[
-                                for (var chatView in item.data)
-                                  MessageView(
-                                      chat: chatView,
-                                      datetime: item.data.first.datecreate.toString(),
-                                      idKey: widget.idKey,
-                                      id: state.chatContact.id),
-                                // Container(
-                                //   margin: const EdgeInsets.only(right: 12),
-                                //   alignment: Alignment.centerRight,
-                                //   child: Text(
-                                //     (item.first.name ?? ''),
-                                //     style: const TextStyle(
-                                //         fontSize: 13, fontWeight: FontWeight.bold),
-                                //   ),
-                                // ),
-                                // Align(
-                                //   alignment: Alignment.center,
-                                //   child: item.data.isNotEmpty
-                                //       ? Text(
-                                //           '${DateCommon.dateTime(item.data.first.datecreate)}',
-                                //           style: const TextStyle(fontSize: 10),
-                                //         )
-                                //       : const Text(''),
-                                // ),
-                              ],
-                              (state.canLoadmore == true)
-                                  ? loadingWidget()
-                                  : Container(
-                                      alignment: Alignment.center,
-                                      margin: const EdgeInsets.symmetric(vertical: 8.0),
-                                      child: const Text('No more chat to load ',
-                                          style: TextStyle(fontStyle: FontStyle.italic, fontSize: 14.0, color: Colors.black54)))
-                            ]),
-                        if (state.newMess == true
-                            // &&
-                            // state.newListen.isNotEmpty &&
-                            // (state.newListen.first.replyby != locator.get<UserLocator>().getUser().data_user.agent_id)
-                            )
-                          Align(
-                              alignment: Alignment.bottomCenter,
-                              child: Container(
-                                  margin: const EdgeInsets.only(bottom: 6.0),
-                                  decoration: const BoxDecoration(
-                                      color: Colors.black45, borderRadius: BorderRadius.all(Radius.circular(20))),
-                                  child: const Padding(
-                                      padding: EdgeInsets.symmetric(vertical: 2.0, horizontal: 6.0),
-                                      child: Text('New message',
-                                          style: TextStyle(fontSize: 15.0, color: Colors.white, fontStyle: FontStyle.italic),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis)))),
-                        Container(
-                            alignment: Alignment.bottomCenter,
-                            padding: const EdgeInsets.only(
-                              left: 10.0,
+                                          padding: const EdgeInsets.symmetric(vertical: 6.0),
+                                          child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                            loadingWidget(),
+                                            // AnimatedTextKit(animatedTexts: [
+                                            //   TyperAnimatedText(
+                                            //       'Loading new messages',
+                                            //       textStyle: const TextStyle(
+                                            //           color: Colors.grey))
+                                            // ])
+                                          ])),
+                                    if (state.isSended) sendingWidget(state, timeCreate, context),
+                                    for (var data in state.newListen)
+                                      MessageView(
+                                        chat: data,
+                                        datetime: data.datecreate.toString(),
+                                        idKey: widget.idKey,
+                                        id: state.chatContact.id,
+                                      ),
+                                    for (var item in messageChat) ...[
+                                      for (var chatView in item.data)
+                                        MessageView(
+                                            chat: chatView,
+                                            datetime: item.data.first.datecreate.toString(),
+                                            idKey: widget.idKey,
+                                            id: state.chatContact.id),
+                                      // Container(
+                                      //   margin: const EdgeInsets.only(right: 12),
+                                      //   alignment: Alignment.centerRight,
+                                      //   child: Text(
+                                      //     (item.first.name ?? ''),
+                                      //     style: const TextStyle(
+                                      //         fontSize: 13, fontWeight: FontWeight.bold),
+                                      //   ),
+                                      // ),
+                                      // Align(
+                                      //   alignment: Alignment.center,
+                                      //   child: item.data.isNotEmpty
+                                      //       ? Text(
+                                      //           '${DateCommon.dateTime(item.data.first.datecreate)}',
+                                      //           style: const TextStyle(fontSize: 10),
+                                      //         )
+                                      //       : const Text(''),
+                                      // ),
+                                    ],
+                                    (state.canLoadmore == true)
+                                        ? loadingWidget()
+                                        : Container(
+                                            alignment: Alignment.center,
+                                            margin: const EdgeInsets.symmetric(vertical: 8.0),
+                                            child: const Text('No more chat to load ',
+                                                style: TextStyle(
+                                                    fontStyle: FontStyle.italic, fontSize: 14.0, color: Colors.black54)))
+                                  ]),
+                              if (state.newMess == true
+                                  // &&
+                                  // state.newListen.isNotEmpty &&
+                                  // (state.newListen.first.replyby != locator.get<UserLocator>().getUser().data_user.agent_id)
+                                  )
+                                Align(
+                                    alignment: Alignment.bottomCenter,
+                                    child: Container(
+                                        margin: const EdgeInsets.only(bottom: 6.0),
+                                        decoration: const BoxDecoration(
+                                            color: Colors.black45, borderRadius: BorderRadius.all(Radius.circular(20))),
+                                        child: const Padding(
+                                            padding: EdgeInsets.symmetric(vertical: 2.0, horizontal: 6.0),
+                                            child: Text('New message',
+                                                style:
+                                                    TextStyle(fontSize: 15.0, color: Colors.white, fontStyle: FontStyle.italic),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis)))),
+                              Container(
+                                  alignment: Alignment.bottomCenter,
+                                  padding: const EdgeInsets.only(
+                                    left: 10.0,
+                                  ),
+                                  child: !state.typing
+                                      ? null
+                                      : Stack(children: [
+                                          const TypingIndicator(showIndicator: true),
+                                          Positioned(
+                                              top: 28.0,
+                                              left: 15.0,
+                                              child: Text('${state.fullname} is typing...',
+                                                  style: const TextStyle(
+                                                      fontSize: 9.0, color: Colors.green, fontStyle: FontStyle.italic),
+                                                  maxLines: 1,
+                                                  overflow: TextOverflow.ellipsis)),
+                                        ])),
+                              Positioned(
+                                bottom: 0.0,
+                                right: 20,
+                                child:
+                                    Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
+                                  if (onScrollController)
+                                    Padding(
+                                        padding: Platform.isAndroid
+                                            ? EdgeInsets.only(bottom: state.countNewMess != 0 ? 20.0 : 120.0)
+                                            : EdgeInsets.only(bottom: state.countNewMess != 0 ? 10.0 : 80.0),
+                                        child: SizedBox(
+                                            height: 40.0,
+                                            width: 40.0,
+                                            child: Tooltip(
+                                              message: "Jump to bottom",
+                                              child: FloatingActionButton(
+                                                      backgroundColor: Colors.grey,
+                                                      onPressed: () {
+                                                        _onScrollHiden();
+                                                      },
+                                                      child: const Icon(Icons.keyboard_double_arrow_down, size: 16))
+                                                  .animate(effects: [FadeEffect(duration: 1.0.seconds)]),
+                                            ))),
+                                  if (state.countNewMess != 0)
+                                    Padding(
+                                      padding: Platform.isAndroid
+                                          ? const EdgeInsets.only(bottom: 20.0)
+                                          : const EdgeInsets.only(bottom: 0.0),
+                                      child: Stack(alignment: AlignmentDirectional.topEnd, children: [
+                                        GestureDetector(
+                                          onTap: () async {
+                                            _cubit.addNewChat(widget.idKey);
+                                            await IsarService().changeSeenChatMessage(widget.idKey);
+                                          },
+                                          child: Container(
+                                              padding: const EdgeInsets.all(3.0),
+                                              decoration: BoxDecoration(
+                                                  color: Colors.blueAccent, borderRadius: BorderRadius.circular(12.0)),
+                                              margin: const EdgeInsets.only(bottom: 60.0),
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Padding(
+                                                      padding: const EdgeInsets.only(bottom: 2.0),
+                                                      child: Lottie.asset('assets/lottie/dropdown-arrows.json',
+                                                          animate: true, height: 22.0, width: 22.0)),
+                                                  Text(translation(context).addNewChat,
+                                                      style: const TextStyle(fontSize: 12.0, color: kWhiteColor)),
+                                                  const SizedBox(width: 4.0)
+                                                ],
+                                              )),
+                                        ),
+                                        // child: const Icon(Icons.maps_ugc_outlined))),
+                                        Positioned(
+                                            top: 0.0,
+                                            child: Container(
+                                                decoration: const BoxDecoration(
+                                                    borderRadius: BorderRadius.all(Radius.circular(10.0)), color: Colors.red),
+                                                height: 8.0,
+                                                width: 8.0
+                                                // alignment: Alignment.center,
+                                                // child: Text(
+                                                //   '${state.countNewMess}',
+                                                //   style: const TextStyle(color: kWhiteColor),
+                                                // ),
+                                                ))
+                                      ]),
+                                    )
+                                ]),
+                              )
+                            ],
+                          ),
+                        )),
+                        BlocProvider.value(
+                            value: _cubit,
+                            child: Container(
+                                color: Colors.white,
+                                padding: const EdgeInsets.only(bottom: 30),
+                                child: ChatTextInput(
+                                    idChat: widget.idChat,
+                                    onChatSubmitted: (value) {
+                                      print('submit on chat page $value');
+                                      // if (value  && value.isNotEmpty) {
+                                      _cubit.sendMessage(widget.chats, value);
+                                      // }
+                                    },
+                                    chats: widget.chats)))
+                      ]),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                              color: chatBackup.tags.isNotEmpty ? Colors.grey.shade300 : null,
+                              margin: const EdgeInsets.only(bottom: 10),
+                              height: 26.0,
+                              width: SizeExtension.maxWidth * 0.9,
+                              child: SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                padding: EdgeInsets.zero,
+                                child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.start,
+                                    // direction: Axis.horizontal,
+                                    children: chatBackup.tags.map((e) {
+                                      return Container(
+                                        padding: const EdgeInsets.only(right: 8.0),
+                                        height: 16.0,
+                                        child: InputChip(
+                                          pressElevation: 4.0,
+                                          onPressed: () {
+                                            showDialog(
+                                                context: context,
+                                                builder: (context) {
+                                                  return buildDialogTag(context, state);
+                                                });
+                                          },
+                                          padding: const EdgeInsets.only(bottom: 16.0),
+                                          onDeleted: () {
+                                            for (var item in state.tags) {
+                                              if (item.name.contains(e.name)) {
+                                                var data = chatBackup.tags.toList();
+                                                data.remove(e);
+                                                setState(() {
+                                                  chatBackup.tags = data;
+                                                });
+                                              }
+                                            }
+                                            _cubit.addRemoveTagToChat(idTag: e.idTag, idChat: widget.idChat, remove: true);
+                                          },
+                                          deleteIconColor: kWhiteColor,
+                                          deleteIcon: Icon(Icons.highlight_remove, size: 14.0),
+                                          backgroundColor: e.color.HexToColor(),
+                                          label: Padding(
+                                            padding: const EdgeInsets.only(bottom: 2.0),
+                                            child: Text(e.name, style: const TextStyle(fontSize: 10.0, color: Colors.white)),
+                                          ),
+                                        ),
+                                      );
+                                    }).toList()),
+                              ),
                             ),
-                            child: !state.typing
-                                ? null
-                                : Stack(children: [
-                                    const TypingIndicator(showIndicator: true),
-                                    Positioned(
-                                        top: 28.0,
-                                        left: 15.0,
-                                        child: Text('${state.fullname} is typing...',
-                                            style:
-                                                const TextStyle(fontSize: 9.0, color: Colors.green, fontStyle: FontStyle.italic),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis)),
-                                  ]))
-                      ],
+                          ),
+                        ],
+                      ),
+                    ],
+                  )));
+        },
+      ),
+    );
+  }
+
+  buildDialogTag(BuildContext context, ChatsPageState state) {
+    return Center(
+      child: SizedBox(
+          height: 350,
+          width: SizeExtension.maxWidth * 0.9,
+          child: Material(
+              color: kF4F4F4,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.0)),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Padding(
+                    padding: const EdgeInsets.only(top: 20.0, bottom: 15.0),
+                    child: Text('${translation(context).add}\tTag',
+                        style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold))),
+                Expanded(
+                    child: ListView(
+                        children: state.tags
+                            .map((item) => InkWell(
+                                onTap: () {
+                                  //add tag
+                                  print(item.name);
+                                  var data = chatBackup.tags.toList();
+                                  if (!data.any((element) => element.name == item.name)) {
+                                    data.insert(0, item);
+                                    setState(() {
+                                      chatBackup.tags = data;
+                                    });
+                                    _cubit.addRemoveTagToChat(idTag: item.idTag, idChat: widget.idChat);
+                                    Navigator.of(context).pop();
+                                  } else {
+                                    Navigator.of(context).pop();
+                                    //   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                                    //       content: Text('Cant load file ,because file more than 1MB')));
+
+                                    _cubit.eventAddTagFail();
+                                  }
+                                },
+                                child: Container(
+                                    color: Colors.white,
+                                    margin: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+                                    padding: const EdgeInsets.all(10.0),
+                                    child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                                      Text(item.name.toString()),
+                                      Container(color: item.color.HexToColor(), height: 20.0, width: 20.0)
+                                    ]))))
+                            .toList())),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 12.0),
+                    child: TextButton(
+                      child: Text(translation(context).cancel),
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
                     ),
-                  )),
-                  BlocProvider.value(
-                      value: _cubit,
-                      child: Container(
-                          color: Colors.white,
-                          padding: const EdgeInsets.only(bottom: 30),
-                          child: ChatTextInput(
-                              idChat: widget.idChat,
-                              onChatSubmitted: (value) {
-                                print('submit on chat page $value');
-                                // if (value  && value.isNotEmpty) {
-                                _cubit.sendMessage(widget.chats, value);
-                                // }
-                              },
-                              chats: widget.chats)))
-                ])));
-      },
+                  ),
+                )
+              ]))),
     );
   }
 

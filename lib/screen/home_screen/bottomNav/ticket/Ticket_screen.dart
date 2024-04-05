@@ -149,7 +149,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
               Visibility(
                 visible: _cubit.departments.isNotEmpty,
                 child: IconButton(
-                    padding: const EdgeInsets.all(8.0),
+                    padding: EdgeInsets.zero,
                     icon: const Icon(Icons.filter_alt),
                     onPressed: () {
                       showDialogFilter();
@@ -463,7 +463,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
             height: state.hideTime == true
                 ? 70
                 : state.showPin || showPin
-                    ? 125.0
+                    ? 110.0
                     : 110.0, //hide and show timepicker when filter advanced
             // height: 110,
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -633,12 +633,17 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(fontSize: textSmall, fontWeight: FontWeight.bold)))
                           ])),
-                      IconButton(
-                          onPressed: () {
-                            _cubit.resetPin();
-                            setState(() {});
-                          },
-                          icon: const Icon(Icons.highlight_remove_outlined, color: Colors.grey, size: 22.0))
+                      ConstrainedBox(
+                        constraints: BoxConstraints.expand(width: 20, height: 20),
+                        child: IconButton(
+                            padding: EdgeInsets.zero,
+                            onPressed: () {
+                              _cubit.resetPin();
+                              setState(() {});
+                            },
+                            icon: const Icon(Icons.highlight_remove_outlined, color: Colors.grey, size: 22.0)),
+                      ),
+                      if (state.ticketMerges.isNotEmpty) const SizedBox(width: 10)
                     ]))
                 ]),
               )
@@ -707,8 +712,9 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                       color: kWhiteColor,
                                       padding: const EdgeInsets.all(10.0),
                                       alignment: Alignment.center,
-                                      child: Text(translation(context).noTicketToLoad,
-                                          style: const TextStyle(fontSize: 14.0, color: Colors.black54)));
+                                      child: Text('',
+                                          //  translation(context).noTicketToLoad,
+                                          style: TextStyle(fontSize: 14.0, color: Colors.black54)));
                                 }
                               }
                               var item = state.tickets[index];
@@ -731,6 +737,11 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                         actions: [
                                                           TextButton(
                                                               onPressed: () {
+                                                                setState(() {
+                                                                  selectedItem = {};
+                                                                  isSelectItem = false;
+                                                                  _cubit.addItemMergesAndClear(isClearMerges: true);
+                                                                });
                                                                 _cubit.addItemToPin(item);
                                                                 Navigator.pop(context);
                                                                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(

@@ -848,7 +848,8 @@ class TicketAPI {
       for (var item in files) {
         file.add(item.path.toString());
       }
-      saveDataLocal(title, titleCategory, nameTag, nameLabel, idAssign, idPriority, content, nameAssign, file, nameRequester);
+      saveDataLocal(
+          title, titleCategory, nameTag, nameLabel, idAssign, idPriority, content, nameAssign, file, nameRequester, private);
 
       Map<String, dynamic> jsonData = {
         "title": title,
@@ -939,7 +940,8 @@ class TicketAPI {
           file.add(item.path.toString());
         }
       }
-      saveDataLocal(title, titleCategory, nameTag, nameLabel, idAssign, idPriority, content, nameAssign, file, nameRequester);
+      saveDataLocal(
+          title, titleCategory, nameTag, nameLabel, idAssign, idPriority, content, nameAssign, file, nameRequester, private);
       Map<String, dynamic> jsonData = {
         "title": title,
         "assign": "$idAssign",
@@ -974,10 +976,10 @@ class TicketAPI {
   }
 
   void saveDataLocal(String title, String titleCategory, String nameTag, String nameLabel, int idAssign, int idPriority,
-      String content, String nameAssign, List<String> file, String nameRequester) {
+      String content, String nameAssign, List<String> file, String nameRequester, int private) {
     int idTicket = PreferenceUtils.getInt('idTicketOff') ?? 0;
     idTicket = idTicket + 1;
-
+    var dataUser = locator<UserLocator>().getUser();
     PreferenceUtils.setInt('idTicketOff', idTicket);
     int date = int.parse((DateTime.now().millisecondsSinceEpoch).toString().substring(0, 10));
     final ticket = Tickets(
@@ -988,15 +990,14 @@ class TicketAPI {
         channel: "api",
         isDeleted: 0,
         assignAgent: idAssign,
-        createby: locator<UserLocator>().getUser().data_user.fullname,
+        createby: dataUser.data_user.fullname,
         priority: idPriority,
+        stringCategory: titleCategory,
         getTicketsComment: GetTicketsComment(content: content, contentSystem: content),
         datecreate: date,
         getTicketsAssign: GetTicketsAssign(fullname: nameAssign, id: idAssign),
-        requesterInfo: RequesterInfo(
-            fullname: locator<UserLocator>().getUser().data_user.fullname,
-            phone: '0375019476',
-            email: locator<UserLocator>().getUser().data_user.email));
+        requesterInfo:
+            RequesterInfo(fullname: dataUser.data_user.fullname, phone: '0909090909', email: dataUser.data_user.email));
     var encode = jsonEncode(ticket.toJson());
     //get data list Ticket and addpend more ticket to convert List -> show data on screen
     String ticketsOff = PreferenceUtils.getString('ticketsOff') ?? "";
@@ -1031,7 +1032,16 @@ class TicketAPI {
         getTicketLabel: Tags(name: nameLabel),
         assignAgent: idAssign,
         getTicketAssign: GetTicketAssign(id: idAssign, fullname: nameAssign),
-        getTicketsDetail: [GetTicketsDetail(id: 1, content: content, audio: 'null', attaments: attaments)]);
+        getTicketsDetail: [
+          GetTicketsDetail(
+              id: 1,
+              content: content,
+              audio: 'null',
+              dateCreate: date,
+              private: private,
+              attaments: attaments,
+              getTicketCreator: GetTicketsCreator(fullname: dataUser.data_user.fullname))
+        ]);
     IsarService().saveTicketDetail(ticketDetail);
   }
 
