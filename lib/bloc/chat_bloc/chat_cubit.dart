@@ -461,7 +461,6 @@ class ChatCubit extends Cubit<ChatState> {
         List<ChatMessage> data = newsChat['data']['data'] != null
             ? (newsChat['data']['data'] as List).map((e) => ChatMessage.fromRawJson(e)).toList()
             : [];
-
         int lengthTo = (newsChat['data']['to']) != null ? newsChat['data']['to'] : newsChat['data']['total'];
         int lengthTotal = newsChat['data']['total'];
 
@@ -470,12 +469,11 @@ class ChatCubit extends Cubit<ChatState> {
         } else {
           emit(state.copyWith(canLoadmore: true));
         }
-        if (data.isEmpty || data == []) {
+        if (data.isEmpty) {
           emit(state.copyWith(status: StateStatus.searchFailure, mess: AppString.textSearchFailNameContact, canLoadmore: false));
+        } else {
+          emit(state.copyWith(status: StateStatus.loaded, chats: data, page: state.page));
         }
-        emit(
-          state.copyWith(status: StateStatus.loaded, chats: data, page: state.page),
-        );
       });
     } on AppException catch (e) {
       tryCatchError(e);

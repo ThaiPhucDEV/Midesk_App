@@ -1413,9 +1413,18 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       PopupMenuItem(
                           onTap: () async {
                             print('isCHild ${state.ticket.isChild}');
-                            return Future(() => ActionChild().buildActionCon(context, state)).whenComplete(() {
-                              _cubit.fetchParentChild(widget.id);
-                            });
+                            return Future(() => showGeneralDialog(
+                                context: context,
+                                barrierDismissible: true,
+                                barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+                                barrierColor: Colors.black45,
+                                transitionDuration: const Duration(milliseconds: 200),
+                                pageBuilder: (BuildContext buildContext, Animation animation, Animation secondaryAnimation) {
+                                  return BlocProvider.value(value: _cubit, child: ActionChild().buildActionCon(context));
+                                }));
+                            //     .whenComplete(() {
+                            //   _cubit.fetchParentChild(widget.id);
+                            // });
                           },
                           value: 2,
                           child: Row(mainAxisSize: MainAxisSize.min, children: [

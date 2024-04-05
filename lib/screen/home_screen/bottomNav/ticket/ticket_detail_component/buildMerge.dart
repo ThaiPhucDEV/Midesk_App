@@ -275,7 +275,7 @@ class _buildMergeState extends State<buildMerge> {
                                             //     ? const SizedBox()
                                             //     : Text('\t\t${translation(context).selectOneTicket}', style: const TextStyle(color: kredAccent)),
                                             SizedBox(
-                                              height: 80,
+                                              height: state.merges.length > 4 ? 90 : 40,
                                               child: Row(
                                                 crossAxisAlignment: CrossAxisAlignment.start,
                                                 mainAxisSize: MainAxisSize.min,
@@ -369,6 +369,7 @@ class _buildMergeState extends State<buildMerge> {
                                           alignment: Alignment.centerRight,
                                           child: Text(translation(context).listResult,
                                               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5)))),
+                                  const SizedBox(width: 10.0),
                                   IconButton(
                                       padding: EdgeInsets.zero,
                                       icon: const Icon(Icons.close),

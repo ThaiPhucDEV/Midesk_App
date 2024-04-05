@@ -21,6 +21,7 @@ import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import '../../../../components/text_customize.dart';
 import '../../../../model/chat/ChatMessage.dart';
 import '../../../../model/chat/QuickChat.dart';
+import '../../../../model/home/ticket/ticket/tags.dart';
 import '../../../../utils/funtion_common.dart';
 
 // ignore: must_be_immutable
@@ -322,7 +323,7 @@ class _InputMessage extends State<ChatTextInput> {
                                   print(item.name);
                                   var data = chatBackup.tags.toList();
                                   if (!data.any((element) => element.name == item.name)) {
-                                    data.insert(0, item);
+                                    data.insert(0, Tags().convertTagsChatToTag(item));
                                     setState(() {
                                       chatBackup.tags = data;
                                     });

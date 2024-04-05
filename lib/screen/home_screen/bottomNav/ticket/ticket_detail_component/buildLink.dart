@@ -212,7 +212,11 @@ class _buildLinkState extends State<buildLink> {
                                         ])),
                                     const Divider(indent: 20, endIndent: 20, color: Colors.black),
                                     Container(
-                                        height: links.value.isEmpty ? 50.0 : 120.0,
+                                        height: links.value.isEmpty
+                                            ? 50.0
+                                            : links.value.length > 4
+                                                ? 125.0
+                                                : 80,
                                         alignment: Alignment.centerLeft,
                                         padding: const EdgeInsets.only(left: 14.0),
                                         child: ValueListenableBuilder(

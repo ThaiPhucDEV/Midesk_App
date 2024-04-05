@@ -5,7 +5,7 @@ enum Status { init, loading, success, loadmore, failure, noInternet, handleBySta
 class ChatsPageState extends Equatable {
   List<ChatDataChild> chatData;
   List<BaseMessenger> newListen;
-  List<Tags> tags;
+  List<TagsChat> tags;
   ChatContact chatContact;
   bool typing;
   String idKey;
@@ -54,7 +54,7 @@ class ChatsPageState extends Equatable {
   ChatsPageState copyWith(
       {List<ChatDataChild>? chatData,
       List<BaseMessenger>? newListen,
-      List<Tags>? tags,
+      List<TagsChat>? tags,
       bool? typing,
       List<File>? imageList,
       bool? canLoadmore,

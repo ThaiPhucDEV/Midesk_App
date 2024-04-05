@@ -132,9 +132,18 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   }
 
   void fetchTags() async {
-    await _chatPageRepository.fetchTags().then((value) {
-      var data = (value['data']['data'] as List).map((e) => Tags.fromJson(e)).toList();
-      emit(state.copyWith(tags: data, status: Status.success));
+    IsarService().getTagsChat().then((value) {
+      if (value.isEmpty) {
+        _chatPageRepository.fetchTags().then((value) {
+          var data = (value['data']['data'] as List).map((e) {
+            IsarService().saveTagsChat(TagsChat.fromJson(e));
+            return TagsChat.fromJson(e);
+          }).toList();
+          emit(state.copyWith(tags: data, status: Status.success));
+        });
+      } else {
+        emit(state.copyWith(tags: value, status: Status.success));
+      }
     });
   }
 
