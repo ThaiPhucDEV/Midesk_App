@@ -4,6 +4,8 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/screen/home_screen/bottomNav/setting/chartScreen/chart_screen.dart';
 import 'package:flutter/material.dart';
 
+import 'chartt.dart';
+
 class PieChartItem extends StatefulWidget {
   PieChartItem({super.key, required this.title, required this.dataPieChart});
   String title;

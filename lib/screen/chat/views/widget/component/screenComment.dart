@@ -48,8 +48,8 @@ class _ScreenCommentState extends State<ScreenComment> {
           children: [
             Expanded(
               child: ListView.builder(
-                physics: AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.only(top: 16.0),
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.only(top: 14.0),
                 shrinkWrap: true,
                 controller: widget.scrollController,
                 itemBuilder: (context, index) {

@@ -38,7 +38,7 @@ class ChatCard extends StatelessWidget {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Container(
               decoration: const BoxDecoration(color: Colors.white),
-              padding: const EdgeInsets.fromLTRB(20.0, 10.0, 20.0, 4.0),
+              padding: const EdgeInsets.fromLTRB(20.0, 10.0, 20.0, 10.0),
               child: Column(children: <Widget>[
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Stack(children: [
@@ -62,7 +62,7 @@ class ChatCard extends StatelessWidget {
                   Expanded(
                       flex: 3,
                       child: Padding(
-                          padding: const EdgeInsets.only(left: 15.0),
+                          padding: const EdgeInsets.only(left: 20.0),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             chats.seen
                                 ? Text(
@@ -142,7 +142,7 @@ class ChatCard extends StatelessWidget {
                   if (chats.tags.isNotEmpty)
                     Expanded(
                         child: Padding(
-                      padding: const EdgeInsets.only(left: 61.0),
+                      padding: const EdgeInsets.only(left: 66.0),
                       child: SizedBox(
                           // height: MediaQuery.of(context).size.height * 0.016,
                           height: 13.0,
@@ -166,7 +166,7 @@ class ChatCard extends StatelessWidget {
                 ]),
                 Row(
                   children: [
-                    const SizedBox(width: 60.0),
+                    const SizedBox(width: 65.0),
                     Align(
                         alignment: Alignment.centerRight,
                         // ignore: avoid_unnecessary_containers
@@ -203,7 +203,7 @@ class ChatCard extends StatelessWidget {
             Expanded(
                 flex: 4,
                 child: Divider(
-                  color: Colors.grey[350],
+                  color: Colors.grey[250],
                   indent: 2.0,
                   endIndent: 20.0,
                 )) //[300]

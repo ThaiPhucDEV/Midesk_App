@@ -47,7 +47,7 @@ class _ScreenSolvedState extends State<ScreenSolved> {
           Expanded(
               child: ListView.builder(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.only(top: 16.0),
+                  padding: const EdgeInsets.only(top: 14.0),
                   shrinkWrap: true,
                   controller: widget.scrollController,
                   itemBuilder: (context, index) {

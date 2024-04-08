@@ -52,7 +52,7 @@ class _ScreenInboxState extends State<ScreenInbox> with TickerProviderStateMixin
           Expanded(
               child: ListView.builder(
                   physics: AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.only(top: 12.0),
+                  padding: const EdgeInsets.only(top: 14.0),
                   shrinkWrap: true,
                   controller: widget.scrollController,
                   itemBuilder: (context, index) {

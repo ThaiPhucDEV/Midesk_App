@@ -412,9 +412,9 @@ class ChatPageChild extends State<ChatPage> {
                       Expanded(
                           child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                              color: chatBackup.tags.isNotEmpty ? Colors.grey.shade300 : null,
+                              color: chatBackup.tags.isNotEmpty ? Colors.white : null,
                               margin: const EdgeInsets.only(bottom: 10),
-                              height: 26.0,
+                              height: 36.0,
                               width: SizeExtension.maxWidth * 0.9,
                               child: SingleChildScrollView(
                                   scrollDirection: Axis.horizontal,
