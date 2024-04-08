@@ -341,6 +341,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   Future fetchAgentByDepartmentsCubit({required int id}) async {
+    emit(state.copyWith(mess: 'loading'));
     var data = await ticketRepo.fetchAgentByDepartmentRepo(id: id);
     emit(state.copyWith(ticketStatus: StatusDetail.success, agents: data, mess: ''));
   }

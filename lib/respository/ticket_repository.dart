@@ -425,6 +425,8 @@ class TicketRepository {
       int page = 1,
       String? idAssign,
       String? valueChannel,
+      String? timeStart,
+      String? timeEnd,
       String? ticketId,
       String? priority,
       String? status,
@@ -438,6 +440,8 @@ class TicketRepository {
           page: page,
           isLoadMore: isLoadMore,
           assigneeId: idAssign,
+          timeStart: timeStart,
+          timeEnd: timeEnd,
           datecreate: datecreate,
           ticketId: ticketId,
           isFilterAdvance: isFilterAdvance,
@@ -637,7 +641,7 @@ class TicketRepository {
   //-- get agent by department --//
   Future fetchAgentByDepartmentRepo({required int id}) async {
     try {
-      var response = await api.fetchAgentByDepartmentApi(id: id);
+      var response = await api.fetchAgentByDepartmentApiNewTicket(id: id);
       return response['data'];
     } on AppException catch (e) {
       Future.error(e.toString());
@@ -648,7 +652,7 @@ class TicketRepository {
   //-- get agent by department --//
   Future fetchAgentByDepartmentNewTicket({required int id}) async {
     try {
-      var response = await api.fetchAgentByDepartmentApi(id: id);
+      var response = await api.fetchAgentByDepartmentApiNewTicket(id: id);
       return response['data'];
     } on AppException catch (e) {
       Future.error(e.toString());

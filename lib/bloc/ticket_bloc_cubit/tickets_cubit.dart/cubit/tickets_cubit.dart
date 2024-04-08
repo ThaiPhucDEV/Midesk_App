@@ -356,6 +356,9 @@ class TicketsCubit extends Cubit<TicketsState> {
     String? ticketId,
     String? status,
     String? channel,
+    String? timeEnd,
+    String? timeStart,
+    String? isSelectDate,
     String? requesterId,
     String? assignAgents,
     String? departmentId,
@@ -369,10 +372,11 @@ class TicketsCubit extends Cubit<TicketsState> {
       emit(state.copyWith(page: state.page + 1));
       String? startDate;
       String? endDate;
-      if (time != null) {
+      String? newValue = time ?? isSelectDate;
+      if (time != null || isSelectDate != null) {
         DateTime endDateObj = DateTime.now();
         DateTime? startDateObj;
-        switch (time) {
+        switch (newValue) {
           case "Today":
             startDateObj = endDateObj;
             break;
@@ -393,6 +397,8 @@ class TicketsCubit extends Cubit<TicketsState> {
           isLoadMore: isLoadMore,
           ticketId: ticketId,
           valueChannel: channel,
+          timeEnd: timeEnd,
+          timeStart: timeStart,
           page: page,
           departmentId: departmentId,
           priority: priority,
@@ -730,6 +736,7 @@ class TicketsCubit extends Cubit<TicketsState> {
       {TicketsFilter? filters,
       int? id,
       String? time,
+      String? isSelectDate,
       bool isFilterAdvance = false,
       String? status,
       required User userMap,
@@ -737,6 +744,8 @@ class TicketsCubit extends Cubit<TicketsState> {
       String? assigneeId,
       String? departmentId,
       String? priority,
+      String? timeStart,
+      String? timeEnd,
       String? dataChannel,
       String? idTicket,
       bool? refresh}) async {
@@ -773,8 +782,11 @@ class TicketsCubit extends Cubit<TicketsState> {
         refresh: refresh ?? false,
         filter: filters,
         id: id,
+        isSelectDate: isSelectDate,
         time: time,
         status: status,
+        timeStart: timeStart,
+        timeEnd: timeEnd,
         valueChannel: dataChannel,
         isFilterAdvance: this.isFilterAdvance,
         ticketId: idTicket,
@@ -920,10 +932,13 @@ class TicketsCubit extends Cubit<TicketsState> {
       String? ticketId,
       bool isFilterAdvance = false,
       String? status,
+      String? timeStart,
+      String? timeEnd,
       String? requesterId,
       String? assigneeId,
       String? departmentId,
       String? priority,
+      String? isSelectDate,
       String? time,
       bool isLoadingTime = false}) async {
     //emit(state.copyWith(page: 1, status: StateStatus.loading));
@@ -933,10 +948,11 @@ class TicketsCubit extends Cubit<TicketsState> {
     TicketsCubit.valueFilterSelected = filter ?? TicketsFilter.yourUnresolved;
     String? startDate;
     String? endDate;
-    if (time != null) {
+    if (time != null || isSelectDate != null) {
       DateTime endDateObj = DateTime.now();
       DateTime? startDateObj;
-      switch (time) {
+      String? newValue = time ?? isSelectDate;
+      switch (newValue) {
         case "Today":
           startDateObj = endDateObj;
           break;
@@ -956,6 +972,8 @@ class TicketsCubit extends Cubit<TicketsState> {
               departmentId: departmentId,
               isFilterAdvance: isFilterAdvance,
               priority: priority,
+              timeStart: timeStart,
+              timeEnd: timeEnd,
               requesterId: requesterId,
               status: status,
               valueChannel: valueChannel,

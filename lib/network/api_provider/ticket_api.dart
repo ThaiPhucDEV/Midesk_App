@@ -140,6 +140,8 @@ class TicketAPI {
       int? datecreate,
       String? valueChannel,
       String? ticketId,
+      String? timeStart,
+      String? timeEnd,
       String? priority,
       String? status,
       bool isFilterAdvance = false,
@@ -158,6 +160,7 @@ class TicketAPI {
     };
 
     params['search'] = '';
+    params['date'] = '';
     params['search_or'] = '';
     if (status != null) {
       params['search_or'] = 'status<like>${status.toLowerCase()},';
@@ -172,6 +175,9 @@ class TicketAPI {
       params['search'] += 'assign_agent<=>$assigneeId,';
     } else {
       assigneeId = locator.get<UserLocator>().getUser().data_user.agent_id.toString();
+    }
+    if (timeStart != null) {
+      params['date'] += '$timeStart<=>$timeEnd';
     }
 
     if (valueChannel != null) {
@@ -664,6 +670,16 @@ class TicketAPI {
 
   ///--- Get Agent by id Department--
   Future fetchAgentByDepartmentApi({required int id}) async {
+    url = 'team/agent/$id';
+    try {
+      var response = await _apiDioHttpProvider.dioGetRequest("${ConstantBase.fetchAgentByDepartmentApi}$id");
+      return (response['data'] as List).map((e) => DataContacts.fromJson(e)).toList();
+    } on AppException catch (e) {
+      return Future.error(e.toString());
+    }
+  }
+
+  Future fetchAgentByDepartmentApiNewTicket({required int id}) async {
     url = 'team/agent/$id';
     try {
       var response = await _apiDioHttpProvider.dioGetRequest("${ConstantBase.fetchAgentByDepartmentApi}$id");

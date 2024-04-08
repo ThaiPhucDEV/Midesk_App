@@ -63,6 +63,9 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   List name = ['Kỳ trân', 'Hoàng Thiên', 'Thị minh', 'Tráng sỹ', 'Văn Hưng'];
   List<String> listStatus = ["New", "Open", "Pending", "Solved"];
   List<String> priorities = ['Urgent', 'High', 'Normal', 'Low'];
+  List<String> date = ['Today', '1 week', '1 month', 'Custom'];
+  String? isSelectDate;
+  String? selectedDate;
   bool isSelectItem = false;
   Map<int, bool> selectedItem = {};
 
@@ -74,6 +77,19 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
         return translation(context).oneWeek;
       case "1 month":
         return translation(context).oneMonth;
+      case "Custom":
+        return translation(context).custom;
+      default:
+        return '';
+    }
+  }
+
+  String getStringCustom(String data) {
+    switch (data) {
+      case "Custom":
+        return translation(context).custom;
+      case "Tuỳ chỉnh":
+        return translation(context).custom;
       default:
         return '';
     }
@@ -111,9 +127,11 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   void _scrollListener() {
     if (mounted) {
       if (widget.scrollController!.position.pixels == widget.scrollController!.position.maxScrollExtent) {
-        var data = locator.get<UserLocator>().getUser();
         String idFilterAdv = controllerIdFilterAdvance.text;
         _cubit.loadmoreTicket(
+            timeEnd: timeEnd,
+            timeStart: timeStart,
+            isSelectDate: isSelectDate,
             ticketId: (idFilterAdv.isEmpty) ? null : idFilterAdv,
             channel: _valueChannel,
             assignAgents: idAssigneeSelected,
@@ -125,6 +143,40 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
             filter: TicketsCubit.valueFilterSelected);
       }
     }
+  }
+
+  resetTimeSearch() {
+    setState(() {
+      timeStart = null;
+      timeEnd = null;
+      selectedDate = null;
+      isSelectDate = null;
+    });
+  }
+
+  DateTimeRange dateTimeRange = DateTimeRange(start: DateTime.now(), end: DateTime.now());
+  String? timeStart;
+  String? timeEnd;
+  Future pickDate() async {
+    DateTimeRange? newDateTimeRange = await showDateRangePicker(
+        // builder: (context, child) {
+        //   // Apply constraints to the date picker dialog
+        // },
+        context: context,
+        initialDateRange: dateTimeRange,
+        firstDate: DateTime(1900),
+        lastDate: DateTime(2100));
+    if (newDateTimeRange == null) return;
+
+    setState(() {
+      dateTimeRange = newDateTimeRange;
+      print('pickDate data $dateTimeRange');
+      var start = dateTimeRange.start;
+      var end = dateTimeRange.end;
+      selectedDate = 'from ${start.day}/${start.month}/${start.year} to ${end.day}/${end.month}/${end.year}';
+      timeStart = '${start.day}/${start.month}/${start.year}';
+      timeEnd = '${end.day}/${end.month}/${end.year}';
+    });
   }
 
   @override
@@ -1173,6 +1225,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   TextEditingController controllerIdFilterModule = TextEditingController();
 
   showDialogFilter() {
+    var start = dateTimeRange.start;
     showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -1209,7 +1262,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                   textAlignVertical: TextAlignVertical.center,
                                   decoration: InputDecoration(
                                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                                    hintText: ' ${translation(context).searchByIdTicket}',
+                                    hintText: ' ID Ticket',
                                     border: InputBorder.none,
                                     suffixIcon: (controllerIdFilterAdvance.text.isNotEmpty)
                                         ? GestureDetector(
@@ -1417,6 +1470,67 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                 }).toList(),
                                 value: _valueChannel,
                               ),
+                              Stack(
+                                children: [
+                                  dropDownSelector(
+                                    onChange: (newValue) {
+                                      if (newValue == 'Tuỳ chỉnh' || newValue == 'Custom') {
+                                        print('isSelectDate ${newValue}');
+                                        setState(() {
+                                          isSelectDate = null;
+                                          // _cubit.priority = _valuepriority;//
+                                        });
+                                        pickDate().then((value) => setState(() {}));
+                                      } else {
+                                        setState(() {
+                                          isSelectDate = newValue.toString();
+                                          // _cubit.priority = _valuepriority;//
+                                        });
+                                      }
+                                    },
+                                    hint: "Date",
+                                    onClear: () {
+                                      setState(() {
+                                        isSelectDate = null;
+                                      });
+                                    },
+                                    menuItems: date.map<DropdownMenuItem<String>>((value) {
+                                      return DropdownMenuItem(
+                                        value: value,
+                                        child: Container(
+                                          height: 32,
+                                          width: 200,
+                                          color: Colors.white,
+                                          margin: const EdgeInsets.only(bottom: 4),
+                                          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                                          child: Row(
+                                            mainAxisAlignment: MainAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                getStringListPicker(value),
+                                                style: const TextStyle(fontSize: 12),
+                                              ),
+                                              const Spacer(),
+                                              const SizedBox(width: 15, height: 15)
+                                            ],
+                                          ),
+                                        ),
+                                      );
+                                    }).toList(),
+                                    value: isSelectDate,
+                                  ),
+                                  if (isSelectDate == null)
+                                    Positioned(
+                                      top: 21,
+                                      left: 80,
+                                      child: InkWell(
+                                          onTap: () {
+                                            pickDate().then((value) => setState(() {}));
+                                          },
+                                          child: Text(selectedDate ?? "")),
+                                    )
+                                ],
+                              ),
                               Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                                 Padding(
                                     padding: const EdgeInsets.only(right: 20, top: 10, bottom: 8),
@@ -1432,6 +1546,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                           resetFilter();
                                           _cubit.hideTime(false);
                                           Navigator.pop(context);
+                                          resetTimeSearch();
                                         },
                                         colortext: kBlackColor,
                                         colorbutton: Colors.grey.shade200)),
@@ -1440,6 +1555,9 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                       BlocProvider.of<ShowhidebottomCubit>(context).emitHide(true);
                                       String idFilterAdv = controllerIdFilterAdvance.text;
                                       _cubit.changeTicketFilter(
+                                          isSelectDate: isSelectDate,
+                                          timeEnd: timeEnd,
+                                          timeStart: timeStart,
                                           refresh: false,
                                           filters: TicketsCubit.valueFilterSelected,
                                           time: _valueTime,
