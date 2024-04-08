@@ -513,6 +513,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         }
       } else {
         try {
+          emit(state.copyWith(ticketStatus: StatusDetail.loading));
           await ticketRepo.fetchTicketDetail(id).then((value) async {
             log('log detail $value');
             await IsarService().saveTicketDetail(value);
@@ -528,7 +529,6 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       }
       // await getTicketContact(state.ticket.requester, state.ticket.id);
     });
-
     initDropdown();
   }
 

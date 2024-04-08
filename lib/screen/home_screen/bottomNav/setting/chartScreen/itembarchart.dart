@@ -18,13 +18,14 @@ class _PieChartItemState extends State<PieChartItem> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 8.0),
+      padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
       child: Column(
         children: [
           Row(children: [Text(widget.title, style: TextStyle(fontWeight: FontWeight.bold))]),
+          const SizedBox(height: 10.0),
           Container(
             padding: EdgeInsets.only(top: 10),
-            constraints: BoxConstraints(maxHeight: 130.0),
+            constraints: BoxConstraints.expand(height: 150.0, width: 150),
             child: PieChart(PieChartData(
                 pieTouchData: PieTouchData(touchCallback: (FlTouchEvent event, pieTouchResponse) {
                   setState(() {
@@ -39,14 +40,25 @@ class _PieChartItemState extends State<PieChartItem> {
                 }),
                 sections: showingSections())),
           ),
-          for (var i in widget.dataPieChart)
-            Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-              Container(color: i.color.HexToColor(), height: 14.0, width: 14.0),
-              Container(
-                  padding: const EdgeInsets.only(left: 5.0, bottom: 2.0),
-                  width: 130.0,
-                  child: Text('${i.title} ', textAlign: TextAlign.start))
-            ]),
+          const SizedBox(height: 20.0),
+          Wrap(children: [
+            for (var i in widget.dataPieChart)
+              Padding(
+                padding: const EdgeInsets.only(
+                  top: 4.0,
+                ),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Container(
+                    height: 14.0,
+                    width: 14.0,
+                    decoration: BoxDecoration(color: i.color.HexToColor(), borderRadius: BorderRadius.circular(12)),
+                  ),
+                  Container(
+                      padding: const EdgeInsets.only(left: 5.0, bottom: 2.0, right: 20),
+                      child: Text('${i.title} ', textAlign: TextAlign.start))
+                ]),
+              )
+          ]),
           const SizedBox(height: 18),
           const Divider(color: Colors.grey),
         ],
@@ -54,24 +66,25 @@ class _PieChartItemState extends State<PieChartItem> {
     );
   }
 
-  List<PieChartSectionData> showingSections() {
+  showingSections() {
     return widget.dataPieChart.map((i) {
       int idx = widget.dataPieChart.indexOf(i);
+
       final isTouched = idx == touchedIndex;
-      final fontSize = isTouched ? 14.0 : 14.0;
-      final radius = isTouched ? 55.0 : 60.0;
-      const shadows = [Shadow(color: Colors.black, blurRadius: 2)];
+      final fontSize = isTouched ? 12.0 : 12.0;
+      final radius = isTouched ? 38.0 : 35.0;
+      const shadows = [Shadow(color: Colors.black, blurRadius: 1.0)];
 
       return PieChartSectionData(
-        color: '${i.color}'.HexToColor(),
+        color: i.color.HexToColor(),
         value: double.parse(i.value),
-        title: i.value,
-        // showTitle: !true,
+        title: "${i.value}%",
+        //showTitle: !true,
         radius: radius,
-        titleStyle: TextStyle(
-          fontSize: fontSize,
+        titleStyle: const TextStyle(
+          fontSize: 12.0,
           fontWeight: FontWeight.bold,
-          color: const Color(0xffffffff),
+          color: Color(0xffffffff),
           shadows: shadows,
         ),
         badgePositionPercentageOffset: .98,
