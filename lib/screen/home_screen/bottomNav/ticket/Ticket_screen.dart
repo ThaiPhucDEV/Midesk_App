@@ -1433,43 +1433,6 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                 }).toList(),
                                 value: _valuepriority,
                               ),
-                              dropDownSelector(
-                                onChange: (newValue) {
-                                  setState(() {
-                                    _valueChannel = newValue;
-                                  });
-                                },
-                                hint: translation(context).channel,
-                                onClear: () {
-                                  setState(() {
-                                    _valueChannel = null;
-                                  });
-                                },
-                                menuItems: _cubit.state.channels.map<DropdownMenuItem<String>>((value) {
-                                  return DropdownMenuItem(
-                                      value: value.name,
-                                      child: Container(
-                                          height: 32,
-                                          width: 200,
-                                          color: Colors.white,
-                                          margin: const EdgeInsets.only(bottom: 4),
-                                          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-                                          child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
-                                            Text(
-                                              value.title ?? "",
-                                              style: const TextStyle(fontSize: 12),
-                                            ),
-                                            const Spacer(),
-                                            SizedBox(
-                                                width: 15,
-                                                height: 15,
-                                                child: FunctionCommon().iconChannel(
-                                                  value.name?.toLowerCase(),
-                                                ))
-                                          ])));
-                                }).toList(),
-                                value: _valueChannel,
-                              ),
                               Stack(
                                 children: [
                                   dropDownSelector(
@@ -1530,6 +1493,43 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                           child: Text(selectedDate ?? "")),
                                     )
                                 ],
+                              ),
+                              dropDownSelector(
+                                onChange: (newValue) {
+                                  setState(() {
+                                    _valueChannel = newValue;
+                                  });
+                                },
+                                hint: translation(context).channel,
+                                onClear: () {
+                                  setState(() {
+                                    _valueChannel = null;
+                                  });
+                                },
+                                menuItems: _cubit.state.channels.map<DropdownMenuItem<String>>((value) {
+                                  return DropdownMenuItem(
+                                      value: value.name,
+                                      child: Container(
+                                          height: 32,
+                                          width: 200,
+                                          color: Colors.white,
+                                          margin: const EdgeInsets.only(bottom: 4),
+                                          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                                          child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
+                                            Text(
+                                              value.title ?? "",
+                                              style: const TextStyle(fontSize: 12),
+                                            ),
+                                            const Spacer(),
+                                            SizedBox(
+                                                width: 15,
+                                                height: 15,
+                                                child: FunctionCommon().iconChannel(
+                                                  value.name?.toLowerCase(),
+                                                ))
+                                          ])));
+                                }).toList(),
+                                value: _valueChannel,
                               ),
                               Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                                 Padding(
@@ -1904,6 +1904,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
         widget: Row(children: [
       DropdownButtonHideUnderline(
           child: DropdownButton2(
+              scrollbarAlwaysShow: true,
               dropdownMaxHeight: 200,
               iconSize: 0,
               hint: Text(
