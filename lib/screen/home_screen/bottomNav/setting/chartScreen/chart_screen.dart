@@ -6,6 +6,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 
+import '../../../../../lang/l10n/language_constant.dart';
 import '../../../../../utils/customeRangePicker.dart';
 import '../../../../../utils/date_common.dart';
 import 'chartt.dart';
@@ -170,7 +171,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
       if (newDateTimeRange == null) return;
       setState(() {
         dateTimeRange = newDateTimeRange;
-        print('dadadada $dateTimeRange');
+        print('dateTimeRange $dateTimeRange');
         setState(() {
           var dayStart = dateTimeRange.start;
           var dayEnd = dateTimeRange.end;
@@ -183,7 +184,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
     return Scaffold(
         appBar: AppBar(
           elevation: 0,
-          title: const Text("Report"),
+          title: Text(translation(context).report),
         ),
         body: Column(
           children: [
@@ -195,15 +196,23 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 child: Column(children: [
                   SizedBox(
-                    height: 50,
+                    height: 10,
+                  ),
+                  SizedBox(
                     child: Scrollbar(
                       child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          IconButton(
-                              onPressed: () {
-                                showDialog(context: context, builder: (context) => dropdownSelect());
-                              },
-                              icon: buildIconFilter()),
+                          Container(
+                            decoration: BoxDecoration(borderRadius: BorderRadius.circular(16.0), color: Colors.grey[300]),
+                            child: IconButton(
+                                padding: EdgeInsets.zero,
+                                onPressed: () {
+                                  showDialog(context: context, builder: (context) => dropdownSelect());
+                                },
+                                icon: buildIconFilter()),
+                          ),
+                          SizedBox(width: 10),
                           // Row(children: [
                           //   PopupMenuButton<int>(
                           //     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.0)),
@@ -264,135 +273,45 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                           //   )
                           // ]),
                           Expanded(
-                            child: ListView(scrollDirection: Axis.horizontal, children: [
-                              Container(
-                                  height: 40,
-                                  margin: const EdgeInsets.only(top: 10, right: 10),
-                                  decoration: BoxDecoration(
-                                      border: Border.all(color: Colors.grey, width: 1.0),
-                                      borderRadius: BorderRadius.circular(8.0)),
-                                  child: DropdownButtonHideUnderline(
-                                    child: DropdownButton2(
-                                        dropdownDecoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(10),
-                                        ),
-                                        dropdownMaxHeight: 200,
-                                        isDense: true,
-                                        // padding: const EdgeInsets.only(left: 10.0),
-                                        // borderRadius: BorderRadius.circular(12.0),    buttonDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12.0)),
-                                        value: dropdownTimes,
-                                        hint: Text(dropdownTimesBackup ?? "$formattedDate - $formattedDate"),
-                                        items: date
-                                            .map((e) => DropdownMenuItem(
-                                                onTap: () {
-                                                  setState(() {
-                                                    dropdownTimes = e;
-                                                  });
-                                                },
-                                                value: e,
-                                                child: Text(e, style: const TextStyle(fontSize: 13))))
-                                            .toList(),
-                                        onChanged: (data) {
-                                          if (data == 'Tuỳ chỉnh') {
-                                            showCustomeDialogRangePicker(context, setState);
-                                            setState(() {
-                                              dropdownTimes = null;
-                                            });
-                                          } else {
-                                            setState(() {
-                                              dropdownTimes = data!;
-                                            });
-                                          }
-                                        }),
-                                  )),
-                              const SizedBox(width: 5.0),
-                              if (isFilterDepartment)
-                                Stack(
-                                  children: [
-                                    Container(
-                                        margin: const EdgeInsets.only(top: 10, right: 10),
-                                        height: 40,
-                                        decoration: BoxDecoration(
-                                            border: Border.all(color: Colors.grey, width: 1.0),
-                                            borderRadius: BorderRadius.circular(8.0)),
-                                        child: DropdownButtonHideUnderline(
-                                            child: DropdownButton2(
-                                                dropdownDecoration: BoxDecoration(
-                                                  borderRadius: BorderRadius.circular(10),
-                                                ),
-                                                isDense: true,
-                                                // padding: const EdgeInsets.only(left: 10.0),
-                                                // borderRadius: BorderRadius.circular(12.0),
-                                                // hint:  Text('sss'),
-                                                value: dropdownDepartments,
-                                                hint: const Text("Tất cả bộ phận"),
-                                                items: department
-                                                    .map((e) => DropdownMenuItem(
-                                                        value: e,
-                                                        child: Text(
-                                                          e,
-                                                          style: const TextStyle(fontSize: 13),
-                                                        )))
-                                                    .toList(),
-                                                onChanged: (data) {}))),
-                                    Positioned(
-                                      right: 0,
-                                      top: 4.0,
-                                      child: GestureDetector(
-                                          onTap: () {
-                                            setState(() {
-                                              isFilterDepartment = !isFilterDepartment;
-                                            });
-                                          },
-                                          child: const Icon(Icons.remove_circle, color: Colors.red)),
-                                    )
-                                  ],
-                                ),
-                              const SizedBox(width: 5.0),
-                              if (isFilterAgent)
-                                Stack(
-                                  children: [
-                                    Container(
-                                        margin: const EdgeInsets.only(top: 10, right: 10),
-                                        height: 40,
-                                        decoration: BoxDecoration(
-                                            border: Border.all(color: Colors.grey, width: 1.0),
-                                            borderRadius: BorderRadius.circular(8.0)),
-                                        child: DropdownButtonHideUnderline(
-                                            child: DropdownButton2(
-                                                dropdownDecoration: BoxDecoration(
-                                                  borderRadius: BorderRadius.circular(10),
-                                                ),
-                                                isDense: true,
-                                                value: dropdownAgents,
-                                                hint: const Text("Tất cả nhân viên"),
-                                                items: agents
-                                                    .map((e) => DropdownMenuItem(
-                                                        value: e,
-                                                        child: SizedBox(
-                                                          child: Text(
-                                                            e,
-                                                            maxLines: 1,
-                                                            style: const TextStyle(fontSize: 13),
-                                                            overflow: TextOverflow.ellipsis,
-                                                          ),
-                                                        )))
-                                                    .toList(),
-                                                onChanged: (data) {}))),
-                                    Positioned(
-                                      right: 0,
-                                      top: 4.0,
-                                      child: GestureDetector(
-                                          onTap: () {
-                                            setState(() {
-                                              isFilterAgent = !isFilterAgent;
-                                            });
-                                          },
-                                          child: const Icon(Icons.remove_circle, color: Colors.red)),
-                                    )
-                                  ],
-                                )
-                            ]),
+                            child: Container(
+                                height: 40,
+                                margin: const EdgeInsets.only(top: 0, right: 10),
+                                decoration: BoxDecoration(
+                                    border: Border.all(color: Colors.grey, width: 1.0), borderRadius: BorderRadius.circular(8.0)),
+                                child: DropdownButtonHideUnderline(
+                                  child: DropdownButton2(
+                                      dropdownDecoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      dropdownMaxHeight: 200,
+                                      isDense: true,
+                                      // padding: const EdgeInsets.only(left: 10.0),
+                                      // borderRadius: BorderRadius.circular(12.0),    buttonDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12.0)),
+                                      value: dropdownTimes,
+                                      hint: Text(dropdownTimesBackup ?? "$formattedDate - $formattedDate"),
+                                      items: date
+                                          .map((e) => DropdownMenuItem(
+                                              onTap: () {
+                                                setState(() {
+                                                  dropdownTimes = e;
+                                                });
+                                              },
+                                              value: e,
+                                              child: Text(e, style: const TextStyle(fontSize: 13))))
+                                          .toList(),
+                                      onChanged: (data) {
+                                        if (data == 'Tuỳ chỉnh') {
+                                          showCustomeDialogRangePicker(context, setState);
+                                          setState(() {
+                                            dropdownTimes = null;
+                                          });
+                                        } else {
+                                          setState(() {
+                                            dropdownTimes = data!;
+                                          });
+                                        }
+                                      }),
+                                )),
                           ),
                         ],
                       ),
@@ -414,20 +333,16 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
         ));
   }
 
-  Stack buildIconFilter() {
+  buildIconFilter() {
     return const Stack(
       children: [
-        Positioned(
-          right: 10,
-          top: 6,
-          child: Icon(
-            Icons.filter_alt_outlined,
-            color: Colors.blue,
-          ),
+        Icon(
+          Icons.filter_alt_outlined,
+          color: Colors.blue,
         ),
         Positioned(
-            top: 16,
-            right: 7,
+            top: 10,
+            right: 0,
             child: Icon(
               color: Colors.blue,
               Icons.add_circle_outline,

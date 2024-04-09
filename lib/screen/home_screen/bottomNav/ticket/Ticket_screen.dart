@@ -1242,7 +1242,6 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
 
   showDialogFilter() {
     // var start = dateTimeRange.start;
-
     showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -1320,7 +1319,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                   ),
                                   if (isSelectDate == null)
                                     Positioned(
-                                      top: 14,
+                                      top: 9.0,
                                       left: 80,
                                       child: Container(
                                         constraints: BoxConstraints(maxWidth: 235.0),
@@ -1340,8 +1339,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                       resetTimeSearch();
                                                     });
                                                   },
-                                                  child: Padding(
-                                                    padding: const EdgeInsets.all(4.0),
+                                                  child: const Padding(
+                                                    padding: EdgeInsets.fromLTRB(4.0, 4.0, 15.0, 4.0),
                                                     child: Icon(Icons.highlight_remove),
                                                   )),
                                           ],
@@ -1351,36 +1350,41 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                 ],
                               ),
                               _paddingDropDown(
-                                widget: TextField(
-                                  controller: controllerIdFilterAdvance,
-                                  onChanged: (string) {
-                                    setState(() {});
-                                  },
-                                  style: TextStyle(
-                                    color: Colors.black,
-                                    fontSize: textSmall,
-                                  ),
-                                  textAlignVertical: TextAlignVertical.center,
-                                  decoration: InputDecoration(
-                                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                                    hintText: ' ID Ticket',
-                                    border: InputBorder.none,
-                                    suffixIcon: (controllerIdFilterAdvance.text.isNotEmpty)
-                                        ? GestureDetector(
-                                            onTap: () {
-                                              setState(() {
-                                                controllerIdFilterAdvance.text = "";
-                                              });
-                                            },
-                                            child: const Icon(
-                                              Icons.highlight_remove,
-                                              color: Colors.black,
-                                            ))
-                                        : const Icon(null),
-                                    hintStyle: TextStyle(
-                                      fontWeight: FontWeight.w500,
-                                      color: Colors.grey,
-                                      fontSize: textMini,
+                                widget: Padding(
+                                  padding: const EdgeInsets.only(left: 2.0),
+                                  child: TextFormField(
+                                    controller: controllerIdFilterAdvance,
+                                    onChanged: (string) {
+                                      setState(() {});
+                                    },
+                                    style: TextStyle(
+                                      color: Colors.black,
+                                      fontSize: textSmall,
+                                    ),
+                                    textAlignVertical: TextAlignVertical.center,
+                                    decoration: InputDecoration(
+                                      isDense: true,
+                                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                      hintText: ' ID Ticket',
+                                      border: InputBorder.none,
+                                      suffixIcon: (controllerIdFilterAdvance.text.isNotEmpty)
+                                          ? GestureDetector(
+                                              onTap: () {
+                                                setState(() {
+                                                  controllerIdFilterAdvance.text = "";
+                                                });
+                                              },
+                                              child: const Icon(
+                                                size: 23.0,
+                                                Icons.highlight_remove,
+                                                color: Colors.black,
+                                              ))
+                                          : const Icon(null),
+                                      hintStyle: TextStyle(
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.grey,
+                                        fontSize: textMini,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -1408,7 +1412,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                   return DropdownMenuItem(
                                       value: value,
                                       child: Container(
-                                          padding: const EdgeInsets.only(top: 4, bottom: 4, left: 8, right: 8),
+                                          padding: const EdgeInsets.only(top: 4, bottom: 4, left: 0, right: 8),
                                           height: 32,
                                           width: 200,
                                           decoration: const BoxDecoration(color: Colors.white),
@@ -1507,7 +1511,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                       width: 200,
                                       color: Colors.white,
                                       margin: const EdgeInsets.only(bottom: 4),
-                                      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                                      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 0),
                                       child: Row(
                                         mainAxisAlignment: MainAxisAlignment.start,
                                         children: [
@@ -1554,7 +1558,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                           width: 200,
                                           color: Colors.white,
                                           margin: const EdgeInsets.only(bottom: 4),
-                                          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                                          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 0),
                                           child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
                                             Text(
                                               value.title ?? "",
@@ -1890,7 +1894,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
       child: Container(
-        height: 50,
+        height: 40,
         decoration: BoxDecoration(
             color: Colors.white, border: Border.all(width: 1, color: Colors.white), borderRadius: BorderRadius.circular(5)),
         child: widget,
@@ -1910,7 +1914,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
         setState(() {});
       },
       child: Container(
-        height: 50,
+        height: 40,
         margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 20),
         padding: const EdgeInsets.all(4),
         decoration: const BoxDecoration(
