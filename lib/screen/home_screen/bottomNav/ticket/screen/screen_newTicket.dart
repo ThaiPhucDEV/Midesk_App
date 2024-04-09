@@ -2239,7 +2239,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   _buildItemsOption(BuildContext context, TicketNewState state) {
     return Container(
         color: kF4F4F4,
-        padding: const EdgeInsets.only(right: 15, left: 8, top: 12, bottom: 12),
+        padding: const EdgeInsets.only(right: 15, left: 10, top: 12, bottom: 12),
         child: Row(children: [
           Expanded(
               flex: 3,

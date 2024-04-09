@@ -1,4 +1,6 @@
 {
+    "date": "Date",
+    "selectDate": "Please select date",
     "custom": "Custom",
     "settings": "Settings",
     "advanced_setting": "Advanced Settings",

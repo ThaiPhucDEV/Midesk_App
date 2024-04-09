@@ -3,8 +3,11 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 
+import '../../../../../utils/customeRangePicker.dart';
+import '../../../../../utils/date_common.dart';
 import 'chartt.dart';
 import 'itembarchart.dart';
 
@@ -59,18 +62,108 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
     DataPieChart(title: 'Pending', value: '25', color: '#9CCC65'),
     DataPieChart(title: 'Solved', value: '15', color: '#CC3FF2'),
   ];
-  String? valueDropDate;
-  String? valueDropDateBackup;
-  String? valueDropDepartment;
-  String? valueDropAgent;
+  String? dropdownTimes;
+  String? dropdownTimesBackup;
+  String? dropdownDepartments;
+  String? dropdownAgents;
   DateTimeRange dateTimeRange = DateTimeRange(start: DateTime.now(), end: DateTime.now());
   bool isFilterDepartment = false;
   bool isFilterAgent = false;
+  String? timeStart;
+  String? timeEnd;
+  DateTime? start;
+  String? selectedDate;
+  DateTime? end;
+  DateTime now = DateTime.now();
+  List<String> departments = ["Lọc theo bộ phận", "Lọc theo agent"];
+
+  //item filter
+  Widget dropdownSelect() {
+    return Center(
+      child: Center(
+        child: AlertDialog(
+          actions: [
+            TextButton(onPressed: () {}, child: const Text("Cancel")),
+            TextButton(onPressed: () {}, child: const Text("OK"))
+          ],
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          title: const Text('Filter report'),
+          content: StatefulBuilder(
+            builder: (context, setState) => Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                itemFilter(
+                    clear: () {
+                      setState(() {
+                        isFilterDepartment = false;
+                      });
+                    },
+                    onTapItem: () {
+                      setState(() {
+                        isFilterDepartment = true;
+                      });
+                    },
+                    isRemove: isFilterDepartment,
+                    title: 'Lọc theo bộ phận'),
+                itemFilter(
+                    clear: () {
+                      setState(() {
+                        isFilterAgent = false;
+                      });
+                    },
+                    isRemove: isFilterAgent,
+                    onTapItem: () {
+                      setState(() {
+                        isFilterAgent = true;
+                      });
+                      print('bophan2');
+                    },
+                    title: 'Lọc theo nhân viên'),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  itemFilter({required Function clear, required Function onTapItem, String? title, required bool isRemove}) {
+    return Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          color: Colors.grey[200],
+        ),
+        margin: const EdgeInsets.only(bottom: 10.0),
+        padding: const EdgeInsets.only(left: 8.0),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+                flex: 2,
+                child: InkWell(
+                    onTap: () {
+                      onTapItem();
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Text(title ?? ""),
+                    ))),
+            IconButton(
+              splashColor: Colors.transparent,
+              highlightColor: Colors.transparent,
+              padding: EdgeInsets.zero,
+              icon: isRemove ? const Icon(Icons.highlight_remove) : Icon(null),
+              onPressed: () {
+                clear();
+              },
+            )
+          ],
+        ));
+  }
 
   @override
   Widget build(BuildContext context) {
-    var start = dateTimeRange.start;
-    var end = dateTimeRange.end;
+    String formattedDate = DateFormat('d/M/yyyy').format(now);
     Future pickDate() async {
       DateTimeRange? newDateTimeRange = await showDateRangePicker(
           context: context, initialDateRange: dateTimeRange, firstDate: DateTime(1900), lastDate: DateTime(2100));
@@ -78,6 +171,12 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
       setState(() {
         dateTimeRange = newDateTimeRange;
         print('dadadada $dateTimeRange');
+        setState(() {
+          var dayStart = dateTimeRange.start;
+          var dayEnd = dateTimeRange.end;
+          dropdownTimesBackup =
+              "${dayStart.day}/${dayStart.month}/${dayStart.year} - ${dayEnd.day}/${dayEnd.month}/${dayEnd.year}";
+        });
       });
     }
 
@@ -100,64 +199,75 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                     child: Scrollbar(
                       child: Row(
                         children: [
-                          Row(children: [
-                            PopupMenuButton<int>(
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.0)),
-                              icon: const Stack(
-                                children: [
-                                  Positioned(
-                                    right: 10,
-                                    top: 6,
-                                    child: Icon(
-                                      Icons.filter_alt_outlined,
-                                      color: Colors.blue,
-                                    ),
-                                  ),
-                                  Positioned(
-                                      top: 16,
-                                      right: 7,
-                                      child: Icon(
-                                        color: Colors.blue,
-                                        Icons.add_circle_outline,
-                                        size: 14,
-                                      ))
-                                ],
-                              ),
-                              itemBuilder: (context) => [
-                                // popupmenu item 1
-                                PopupMenuItem(
-                                  padding: EdgeInsets.only(left: 8.0),
-                                  value: 1,
-                                  onTap: () {
-                                    setState(() {
-                                      isFilterDepartment = !isFilterDepartment;
-                                    });
-                                  },
-                                  // row has two child icon and text.
-                                  child: Text(isFilterDepartment ? "Bỏ lọc bộ phận" : "Lọc theo bộ phận"),
-                                ),
-                                // popupmenu item 2
-                                PopupMenuItem(
-                                  padding: EdgeInsets.only(left: 8.0),
-                                  onTap: () {
-                                    setState(() {
-                                      isFilterAgent = !isFilterAgent;
-                                    });
-                                  },
-                                  value: 2,
-                                  // row has two child icon and text
-                                  child: Text(isFilterAgent ? "Bỏ lọc nhân viên" : "Lọc theo nhân viên"),
-                                )
-                              ],
-                              offset: const Offset(0, 55),
-                              elevation: 2,
-                            )
-                          ]),
+                          IconButton(
+                              onPressed: () {
+                                showDialog(context: context, builder: (context) => dropdownSelect());
+                              },
+                              icon: buildIconFilter()),
+                          // Row(children: [
+                          //   PopupMenuButton<int>(
+                          //     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.0)),
+                          //     icon: const Stack(
+                          //       children: [
+                          //         Positioned(
+                          //           right: 10,
+                          //           top: 6,
+                          //           child: Icon(
+                          //             Icons.filter_alt_outlined,
+                          //             color: Colors.blue,
+                          //           ),
+                          //         ),
+                          //         Positioned(
+                          //             top: 16,
+                          //             right: 7,
+                          //             child: Icon(
+                          //               color: Colors.blue,
+                          //               Icons.add_circle_outline,
+                          //               size: 14,
+                          //             ))
+                          //       ],
+                          //     ),
+                          //     itemBuilder: (context) => [
+                          //       // popupmenu item 1
+                          //       PopupMenuItem(
+                          //         padding: EdgeInsets.only(left: 8.0),
+                          //         value: 1,
+                          //         onTap: () {
+                          //           setState(() {
+                          //             isFilterDepartment = !isFilterDepartment;
+                          //           });
+                          //         },
+                          //         // row has two child icon and text.
+                          //         child: Padding(
+                          //           padding: const EdgeInsets.only(left: 8.0),
+                          //           child: Text(isFilterDepartment ? "Bỏ lọc bộ phận" : "Lọc theo bộ phận"),
+                          //         ),
+                          //       ),
+                          //       // popupmenu item 2
+                          //       PopupMenuItem(
+                          //         padding: const EdgeInsets.only(left: 8.0),
+                          //         onTap: () {
+                          //           setState(() {
+                          //             isFilterAgent = !isFilterAgent;
+                          //           });
+                          //         },
+                          //         value: 2,
+                          //         // row has two child icon and text
+                          //         child: Padding(
+                          //           padding: const EdgeInsets.only(left: 8.0),
+                          //           child: Text(isFilterAgent ? "Bỏ lọc nhân viên" : "Lọc theo nhân viên"),
+                          //         ),
+                          //       )
+                          //     ],
+                          //     offset: const Offset(0, 55),
+                          //     elevation: 2,
+                          //   )
+                          // ]),
                           Expanded(
                             child: ListView(scrollDirection: Axis.horizontal, children: [
                               Container(
                                   height: 40,
-                                  margin: EdgeInsets.only(top: 10, right: 10),
+                                  margin: const EdgeInsets.only(top: 10, right: 10),
                                   decoration: BoxDecoration(
                                       border: Border.all(color: Colors.grey, width: 1.0),
                                       borderRadius: BorderRadius.circular(8.0)),
@@ -170,30 +280,27 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                         isDense: true,
                                         // padding: const EdgeInsets.only(left: 10.0),
                                         // borderRadius: BorderRadius.circular(12.0),    buttonDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12.0)),
-                                        value: valueDropDate,
-                                        hint: Text("$valueDropDateBackup"),
+                                        value: dropdownTimes,
+                                        hint: Text(dropdownTimesBackup ?? "$formattedDate - $formattedDate"),
                                         items: date
                                             .map((e) => DropdownMenuItem(
                                                 onTap: () {
                                                   setState(() {
-                                                    valueDropDate = e;
+                                                    dropdownTimes = e;
                                                   });
                                                 },
                                                 value: e,
                                                 child: Text(e, style: const TextStyle(fontSize: 13))))
                                             .toList(),
                                         onChanged: (data) {
-                                          if (data == 'Tuỳ chỉnh' || data == 'Custom') {
-                                            pickDate();
+                                          if (data == 'Tuỳ chỉnh') {
+                                            showCustomeDialogRangePicker(context, setState);
                                             setState(() {
-                                              valueDropDate = null;
-                                              String dayStart = "${start.day}/${start.month}/${start.year}";
-                                              String dayEnd = "${end.day}/${end.month}/${end.year}";
-                                              valueDropDateBackup = '$dayStart - $dayEnd';
+                                              dropdownTimes = null;
                                             });
                                           } else {
                                             setState(() {
-                                              valueDropDate = data!;
+                                              dropdownTimes = data!;
                                             });
                                           }
                                         }),
@@ -203,7 +310,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                 Stack(
                                   children: [
                                     Container(
-                                        margin: EdgeInsets.only(top: 10, right: 10),
+                                        margin: const EdgeInsets.only(top: 10, right: 10),
                                         height: 40,
                                         decoration: BoxDecoration(
                                             border: Border.all(color: Colors.grey, width: 1.0),
@@ -217,8 +324,8 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                                 // padding: const EdgeInsets.only(left: 10.0),
                                                 // borderRadius: BorderRadius.circular(12.0),
                                                 // hint:  Text('sss'),
-                                                value: valueDropDepartment,
-                                                hint: Text("Tất cả bộ phận"),
+                                                value: dropdownDepartments,
+                                                hint: const Text("Tất cả bộ phận"),
                                                 items: department
                                                     .map((e) => DropdownMenuItem(
                                                         value: e,
@@ -237,7 +344,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                               isFilterDepartment = !isFilterDepartment;
                                             });
                                           },
-                                          child: Icon(Icons.remove_circle, color: Colors.red)),
+                                          child: const Icon(Icons.remove_circle, color: Colors.red)),
                                     )
                                   ],
                                 ),
@@ -246,7 +353,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                 Stack(
                                   children: [
                                     Container(
-                                        margin: EdgeInsets.only(top: 10, right: 10),
+                                        margin: const EdgeInsets.only(top: 10, right: 10),
                                         height: 40,
                                         decoration: BoxDecoration(
                                             border: Border.all(color: Colors.grey, width: 1.0),
@@ -257,8 +364,8 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                                   borderRadius: BorderRadius.circular(10),
                                                 ),
                                                 isDense: true,
-                                                value: valueDropAgent,
-                                                hint: Text("Tất cả nhân viên"),
+                                                value: dropdownAgents,
+                                                hint: const Text("Tất cả nhân viên"),
                                                 items: agents
                                                     .map((e) => DropdownMenuItem(
                                                         value: e,
@@ -281,7 +388,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                               isFilterAgent = !isFilterAgent;
                                             });
                                           },
-                                          child: Icon(Icons.remove_circle, color: Colors.red)),
+                                          child: const Icon(Icons.remove_circle, color: Colors.red)),
                                     )
                                   ],
                                 )
@@ -304,6 +411,57 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
             ]))),
           ],
         ));
+  }
+
+  Stack buildIconFilter() {
+    return const Stack(
+      children: [
+        Positioned(
+          right: 10,
+          top: 6,
+          child: Icon(
+            Icons.filter_alt_outlined,
+            color: Colors.blue,
+          ),
+        ),
+        Positioned(
+            top: 16,
+            right: 7,
+            child: Icon(
+              color: Colors.blue,
+              Icons.add_circle_outline,
+              size: 14,
+            ))
+      ],
+    );
+  }
+
+  void showCustomeDialogRangePicker(BuildContext context, StateSetter setState) {
+    showCustomDateRangePicker(
+      context,
+      dismissible: true,
+      minimumDate: DateTime.now().subtract(const Duration(days: 1000)),
+      maximumDate: DateTime.now().add(const Duration(days: 1130)),
+      endDate: end,
+      startDate: start,
+      backgroundColor: Colors.white,
+      primaryColor: kThemeApp,
+      onApplyClick: (start, end) {
+        setState(() {
+          selectedDate = '${start.day}/${start.month}/${start.year} - ${end.day}/${end.month}/${end.year}';
+          timeStart = '${start.day}/${start.month}/${start.year}';
+          timeEnd = '${end.day}/${end.month}/${end.year}';
+          dropdownTimesBackup = selectedDate;
+        });
+      },
+      onCancelClick: () {
+        setState(() {
+          end = null;
+          start = null;
+          resetTimeSearch();
+        });
+      },
+    );
   }
 
   Container buttonTicket(String i, String icon, String subtitle) {
@@ -335,6 +493,14 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                 Text(subtitle, style: const TextStyle(fontSize: 8), textAlign: TextAlign.center)
               ],
             )));
+  }
+
+  void resetTimeSearch() {
+    setState(() {
+      timeStart = null;
+      timeEnd = null;
+      selectedDate = null;
+    });
   }
 }
 

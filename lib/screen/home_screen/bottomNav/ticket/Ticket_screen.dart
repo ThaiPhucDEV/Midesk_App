@@ -30,6 +30,7 @@ import '../../../../model/home/contacts/ticket_contact.dart';
 import '../../../../model/user/user_locator.dart';
 import '../../../../service/network_service/network_service.dart';
 import '../../../../service/service_location.dart';
+import '../../../../utils/customeRangePicker.dart';
 import '../../../../utils/funtion_common.dart';
 import '../../../navigation/router.dart';
 import 'component/shimmer.dart';
@@ -68,6 +69,12 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   String? selectedDate;
   bool isSelectItem = false;
   Map<int, bool> selectedItem = {};
+  //search range datetime
+  DateTimeRange dateTimeRange = DateTimeRange(start: DateTime.now(), end: DateTime.now());
+  String? timeStart;
+  String? timeEnd;
+  DateTime? start;
+  DateTime? end;
 
   String getStringListPicker(String data) {
     switch (data) {
@@ -99,6 +106,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   void initState() {
     super.initState();
     _cubit = BlocProvider.of<TicketsCubit>(context);
+    _cubit.hideTime(false);
     var data = locator.get<UserLocator>().getUser();
     var id = data.data_user.agent_id;
     authPermission.init(locator.get<UserLocator>().getUserMap());
@@ -145,7 +153,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     }
   }
 
-  resetTimeSearch() {
+  void resetTimeSearch() {
     setState(() {
       timeStart = null;
       timeEnd = null;
@@ -154,14 +162,21 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     });
   }
 
-  DateTimeRange dateTimeRange = DateTimeRange(start: DateTime.now(), end: DateTime.now());
-  String? timeStart;
-  String? timeEnd;
   Future pickDate() async {
     DateTimeRange? newDateTimeRange = await showDateRangePicker(
-        // builder: (context, child) {
-        //   // Apply constraints to the date picker dialog
-        // },
+        builder: (context, child) {
+          return Center(
+            child: Scaffold(
+                backgroundColor: Colors.transparent,
+                body: Center(
+                    child: Dialog(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: const BorderRadius.all(Radius.circular(24.0)),
+                  ),
+                  child: Container(height: 600, decoration: BoxDecoration(), padding: const EdgeInsets.all(0.0), child: child),
+                ))),
+          );
+        },
         context: context,
         initialDateRange: dateTimeRange,
         firstDate: DateTime(1900),
@@ -171,11 +186,11 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     setState(() {
       dateTimeRange = newDateTimeRange;
       print('pickDate data $dateTimeRange');
-      var start = dateTimeRange.start;
-      var end = dateTimeRange.end;
-      selectedDate = 'from ${start.day}/${start.month}/${start.year} to ${end.day}/${end.month}/${end.year}';
-      timeStart = '${start.day}/${start.month}/${start.year}';
-      timeEnd = '${end.day}/${end.month}/${end.year}';
+      start = dateTimeRange.start;
+      end = dateTimeRange.end;
+      selectedDate = 'from ${start!.day}/${start!.month}/${start!.year} to ${end!.day}/${end!.month}/${end!.year}';
+      timeStart = '${start!.day}/${start!.month}/${start!.year}';
+      timeEnd = '${end!.day}/${end!.month}/${end!.year}';
     });
   }
 
@@ -432,6 +447,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
           }
           clearFilterTime();
           resetFilter();
+          resetTimeSearch();
           _cubit.hideTime(false);
           _cubit.changeTicketFilter(
               refresh: false,
@@ -545,7 +561,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                           TicketsCubit.valueFilterSelected == TicketsFilter.pending),
                     ],
                   )),
-              Container(color: kWhiteColor, height: 3.0),
+              // Container(color: kWhiteColor, height: 3.0),
               Container(
                   color: kWhiteColor,
                   child: Material(
@@ -1225,7 +1241,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   TextEditingController controllerIdFilterModule = TextEditingController();
 
   showDialogFilter() {
-    var start = dateTimeRange.start;
+    // var start = dateTimeRange.start;
+
     showDialog(
         context: context,
         builder: (BuildContext context) {
@@ -1248,6 +1265,70 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
+                              ),
+                              Stack(
+                                children: [
+                                  dropDownSelector(
+                                    onChange: (newValue) {
+                                      if (newValue == 'Tuỳ chỉnh' || newValue == 'Custom') {
+                                        print('isSelectDate ${newValue}');
+                                        setState(() {
+                                          isSelectDate = null;
+                                          // _cubit.priority = _valuepriority;//
+                                        });
+                                        showCustomeDialogRangePicker(context, setState);
+                                        // pickDate().then((value) => setState(() {}));
+                                      } else {
+                                        setState(() {
+                                          isSelectDate = newValue.toString();
+                                          // _cubit.priority = _valuepriority;//
+                                        });
+                                      }
+                                    },
+                                    hint: translation(context).date,
+                                    onClear: () {
+                                      setState(() {
+                                        isSelectDate = null;
+                                      });
+                                    },
+                                    menuItems: date.map<DropdownMenuItem<String>>((value) {
+                                      return DropdownMenuItem(
+                                        value: value,
+                                        child: Container(
+                                          height: 32,
+                                          width: 200,
+                                          color: Colors.white,
+                                          margin: const EdgeInsets.only(bottom: 4),
+                                          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                                          child: Row(
+                                            mainAxisAlignment: MainAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                getStringListPicker(value),
+                                                style: const TextStyle(fontSize: 12),
+                                              ),
+                                              const Spacer(),
+                                              const SizedBox(width: 15, height: 15)
+                                            ],
+                                          ),
+                                        ),
+                                      );
+                                    }).toList(),
+                                    value: isSelectDate,
+                                  ),
+                                  if (isSelectDate == null)
+                                    Positioned(
+                                      top: 21,
+                                      left: 80,
+                                      child: InkWell(
+                                          onTap: () {
+                                            // pickDate().then((value) => setState(() {}));
+
+                                            showCustomeDialogRangePicker(context, setState);
+                                          },
+                                          child: Text(selectedDate ?? "")),
+                                    )
+                                ],
                               ),
                               _paddingDropDown(
                                 widget: TextField(
@@ -1433,67 +1514,6 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                 }).toList(),
                                 value: _valuepriority,
                               ),
-                              Stack(
-                                children: [
-                                  dropDownSelector(
-                                    onChange: (newValue) {
-                                      if (newValue == 'Tuỳ chỉnh' || newValue == 'Custom') {
-                                        print('isSelectDate ${newValue}');
-                                        setState(() {
-                                          isSelectDate = null;
-                                          // _cubit.priority = _valuepriority;//
-                                        });
-                                        pickDate().then((value) => setState(() {}));
-                                      } else {
-                                        setState(() {
-                                          isSelectDate = newValue.toString();
-                                          // _cubit.priority = _valuepriority;//
-                                        });
-                                      }
-                                    },
-                                    hint: "Date",
-                                    onClear: () {
-                                      setState(() {
-                                        isSelectDate = null;
-                                      });
-                                    },
-                                    menuItems: date.map<DropdownMenuItem<String>>((value) {
-                                      return DropdownMenuItem(
-                                        value: value,
-                                        child: Container(
-                                          height: 32,
-                                          width: 200,
-                                          color: Colors.white,
-                                          margin: const EdgeInsets.only(bottom: 4),
-                                          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-                                          child: Row(
-                                            mainAxisAlignment: MainAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                getStringListPicker(value),
-                                                style: const TextStyle(fontSize: 12),
-                                              ),
-                                              const Spacer(),
-                                              const SizedBox(width: 15, height: 15)
-                                            ],
-                                          ),
-                                        ),
-                                      );
-                                    }).toList(),
-                                    value: isSelectDate,
-                                  ),
-                                  if (isSelectDate == null)
-                                    Positioned(
-                                      top: 21,
-                                      left: 80,
-                                      child: InkWell(
-                                          onTap: () {
-                                            pickDate().then((value) => setState(() {}));
-                                          },
-                                          child: Text(selectedDate ?? "")),
-                                    )
-                                ],
-                              ),
                               dropDownSelector(
                                 onChange: (newValue) {
                                   setState(() {
@@ -1594,6 +1614,33 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                             ]))));
               }));
         });
+  }
+
+  void showCustomeDialogRangePicker(BuildContext context, StateSetter setState) {
+    showCustomDateRangePicker(
+      context,
+      dismissible: true,
+      minimumDate: DateTime.now().subtract(const Duration(days: 1000)),
+      maximumDate: DateTime.now().add(const Duration(days: 1130)),
+      endDate: end,
+      startDate: start,
+      backgroundColor: Colors.white,
+      primaryColor: kThemeApp,
+      onApplyClick: (start, end) {
+        setState(() {
+          selectedDate = '${start.day}/${start.month}/${start.year} - ${end.day}/${end.month}/${end.year}';
+          timeStart = '${start.day}/${start.month}/${start.year}';
+          timeEnd = '${end.day}/${end.month}/${end.year}';
+        });
+      },
+      onCancelClick: () {
+        setState(() {
+          end = null;
+          start = null;
+          resetTimeSearch();
+        });
+      },
+    );
   }
 
   List<Color> colorPriority = [kUrgentPriority, kHighPriority, kNormalPriority, kLowPriority];

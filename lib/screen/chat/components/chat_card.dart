@@ -71,7 +71,7 @@ class ChatCard extends StatelessWidget {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis, //fontFamily: 'Inter-Light',
                                   )
-                                : Text(chats.name, maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w500)),
+                                : Text(chats.name, maxLines: 1, style: const TextStyle(fontWeight: FontWeight.bold)),
                             const SizedBox(height: 4.0),
                             Row(children: [
                               Flexible(
@@ -204,7 +204,7 @@ class ChatCard extends StatelessWidget {
                 flex: 4,
                 child: Divider(
                   color: Colors.grey[250],
-                  indent: 2.0,
+                  indent: 8.0,
                   endIndent: 20.0,
                 )) //[300]
           ])
