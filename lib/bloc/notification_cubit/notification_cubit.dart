@@ -40,8 +40,7 @@ class NotificationCubit extends Cubit<NotificationState> {
           emit(state.copyWith(state: StateNotifiCation.success, canLoadmore: true));
         }
         List<DataNotification> newData = (value['data'] as List).map((e) => DataNotification.fromJson(e)).toList();
-        unRead = value['countUnread'];
-        unRead;
+
         emit(state.copyWith(state: StateNotifiCation.success, notifications: newData, countUnread: value['countUnread'] as int));
       }).onError((String error, stackTrace) {
         emit(state.copyWith(state: StateNotifiCation.failure, message: error));

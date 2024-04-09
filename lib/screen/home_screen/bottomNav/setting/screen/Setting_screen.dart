@@ -7,6 +7,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -568,13 +569,14 @@ class _SettingScreenState extends State<SettingScreen> {
                                   builder: (context) => BlocProvider(
                                       create: (context) => SettingCubit(SettingRepo()), child: const ChangePasswordScreen())));
                         }),
-                    GestureDetector(
-                        // borderRadius:
-                        //     const BorderRadius.all(Radius.circular(5.0)),
-                        child: buildButton(icon: FontAwesomeIcons.chartColumn, data: "\t" 'Report'),
-                        onTap: () {
-                          Navigator.push(context, MaterialPageRoute(builder: (context) => ChartScreenMain()));
-                        })
+                    if (kDebugMode)
+                      GestureDetector(
+                          // borderRadius:
+                          //     const BorderRadius.all(Radius.circular(5.0)),
+                          child: buildButton(icon: FontAwesomeIcons.chartColumn, data: "\t" 'Report'),
+                          onTap: () {
+                            Navigator.push(context, MaterialPageRoute(builder: (context) => ChartScreenMain()));
+                          })
                   ])),
               Container(
                 padding: const EdgeInsets.only(right: 8.0),

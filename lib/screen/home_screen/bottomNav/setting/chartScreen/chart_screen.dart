@@ -400,6 +400,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                   ),
                   const SizedBox(height: 10),
                   Wrap(children: [for (var i in dataTicket) buttonTicket(i.number, i.img, i.subtitle)]),
+                  const SizedBox(height: 20)
                 ])),
             Expanded(
                 child: SingleChildScrollView(
@@ -464,35 +465,38 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
     );
   }
 
-  Container buttonTicket(String i, String icon, String subtitle) {
-    return Container(
-        constraints: const BoxConstraints(maxHeight: 55, maxWidth: 80),
-        margin: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 8.0),
-        decoration: BoxDecoration(color: kThemeApp.withOpacity(0.4), borderRadius: BorderRadius.circular(18.0)),
-        child: Container(
-            alignment: Alignment.center,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+  buttonTicket(String i, String icon, String subtitle) {
+    return Column(
+      children: [
+        Container(
+            constraints: const BoxConstraints(maxHeight: 35, maxWidth: 68),
+            margin: const EdgeInsets.symmetric(horizontal: 15.0, vertical: 8.0),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8.0)),
+            child: Container(
+                alignment: Alignment.center,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    icon != ''
-                        ? icon.contains('svg')
-                            ? SvgPicture.asset(icon, width: 18, height: 18)
-                            : Image.asset(icon, width: 18, height: 18)
-                        : const Text(''),
-                    const SizedBox(width: 5),
-                    Text(
-                      i,
-                      style: const TextStyle(fontSize: 12.0),
-                    )
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        icon != ''
+                            ? icon.contains('svg')
+                                ? SvgPicture.asset(icon, width: 18, height: 18)
+                                : Image.asset(icon, width: 18, height: 18)
+                            : const Text(''),
+                        const SizedBox(width: 5),
+                        Text(
+                          i,
+                          style: const TextStyle(fontSize: 12.0),
+                        )
+                      ],
+                    ),
                   ],
-                ),
-                const SizedBox(height: 4.0),
-                Text(subtitle, style: const TextStyle(fontSize: 8), textAlign: TextAlign.center)
-              ],
-            )));
+                ))),
+        Text(subtitle, style: const TextStyle(fontSize: 8), textAlign: TextAlign.center)
+      ],
+    );
   }
 
   void resetTimeSearch() {

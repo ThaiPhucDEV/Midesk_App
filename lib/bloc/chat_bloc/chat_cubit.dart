@@ -259,6 +259,9 @@ class ChatCubit extends Cubit<ChatState> {
     emit(state.copyWith(page: 1));
     if (index == 0) {
       if (state.firstInbox == false || isBackChat == true) {
+        if (!state.firstInbox) {
+          emit(state.copyWith(status: StateStatus.loading));
+        }
         emit(state.copyWith(firstInbox: true, pageIndex: 0));
         print('state.firstInbox1 ${state.firstInbox}');
         await fetchChatFromNetwork(page: page, index: index);
@@ -271,6 +274,9 @@ class ChatCubit extends Cubit<ChatState> {
     } else if (index == 1) {
       if (state.firstComment == false || isBackChat == true) {
         print('firstComment false');
+        if (!state.firstComment) {
+          emit(state.copyWith(status: StateStatus.loadingShadow));
+        }
         await fetchChatFromNetwork(
           page: page,
           index: index,
@@ -285,6 +291,9 @@ class ChatCubit extends Cubit<ChatState> {
       }
     } else if (index == 2) {
       if (state.firstLChat == false || isBackChat == true) {
+        if (!state.firstLChat) {
+          emit(state.copyWith(status: StateStatus.loadingShadow));
+        }
         final chatMessage = await fetchChatFromNetwork(
           page: page,
           index: index,
@@ -394,7 +403,9 @@ class ChatCubit extends Cubit<ChatState> {
 
   void getChatsSolved(int page, int index, bool isBackChat) async {
     if (state.firstSolved == false || isBackChat == true) {
-      // emit(state.copyWith(status: StateStatus.loadingShadow));
+      if (!state.firstSolved) {
+        emit(state.copyWith(status: StateStatus.loadingShadow));
+      }
       await fetchChatFromNetwork(page: page, index: 3, isComment: true);
       // await IsarService().checkTime();
       emit(state.copyWith(firstSolved: true, pageIndex: 3));
@@ -455,7 +466,7 @@ class ChatCubit extends Cubit<ChatState> {
   }
 
   Future searchContactsCubit({required String data}) async {
-    emit(state.copyWith(status: StateStatus.loading));
+    emit(state.copyWith(status: StateStatus.loadingShadow));
     try {
       await ChatRepository().fetchChat(value: data, index: state.index).then((newsChat) {
         List<ChatMessage> data = newsChat['data']['data'] != null
@@ -470,7 +481,8 @@ class ChatCubit extends Cubit<ChatState> {
           emit(state.copyWith(canLoadmore: true));
         }
         if (data.isEmpty) {
-          emit(state.copyWith(status: StateStatus.searchFailure, mess: AppString.textSearchFailNameContact, canLoadmore: false));
+          emit(state.copyWith(
+              status: StateStatus.searchFailure, isVisibi: false, mess: AppString.textSearchFailNameContact, canLoadmore: false));
         } else {
           emit(state.copyWith(status: StateStatus.loaded, chats: data, page: state.page));
         }

@@ -318,14 +318,6 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
           style: TextStyleCustom.dynamicLightTextStyle(fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
         ));
       }
-      if (state.status == StateStatus.searchFailure) {
-        return Center(
-          child: Text(
-            state.mess,
-            style: TextStyleCustom.dynamicLightTextStyle(fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
-          ),
-        );
-      }
       return Stack(children: [
         Stack(
           children: [
@@ -377,6 +369,23 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                 ],
               ),
             ),
+            if (state.status == StateStatus.searchFailure)
+              Container(
+                color: Colors.black26.withOpacity(0.2),
+                child: CupertinoAlertDialog(
+                  actions: [
+                    TextButton(
+                        onPressed: () {
+                          _cubit.dismissDialog();
+                        },
+                        child: const Text("OK"))
+                  ],
+                  title: Text(TranslateError.changeLanguageError(state.mess),
+                      style: TextStyleCustom.dynamicLightTextStyle(
+                        fontSize: 13,
+                      )),
+                ),
+              ),
             if (state.status == StateStatus.loadingShadow) loadingWidget(title: "Loading")
           ],
         ),
