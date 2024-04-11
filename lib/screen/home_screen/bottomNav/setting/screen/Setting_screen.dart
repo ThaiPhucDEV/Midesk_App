@@ -624,8 +624,10 @@ class _SettingScreenState extends State<SettingScreen> {
                           MaterialPageRoute(
                               builder: (context) => BlocProvider(
                                     create: (context) => ChartCubit(),
-                                    child: ChartScreenMain(),
-                                  )));
+                                    child: const ChartScreenMain(),
+                                  ))).then((data) {
+                        BlocProvider.of<TicketsCubit>(context).fetchAgentByName('');
+                      });
                     })
             ])),
         Container(

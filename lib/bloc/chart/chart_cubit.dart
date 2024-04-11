@@ -5,18 +5,26 @@ import 'chart_state.dart';
 
 class ChartCubit extends Cubit<ChartState> {
   ChartCubit() : super(ChartState());
-
-  initData({List<dynamic>? dataDepartment, List<DataContacts>? dataContact}) {
-    emit(state.copyWith(state: StateChart.loading));
+  List<DataContacts>? data = [];
+  bool loadDataBackup = false;
+  void initData({List<dynamic>? dataDepartment, List<DataContacts>? dataContact}) {
+    if (loadDataBackup == false) {
+      data = dataContact;
+      loadDataBackup = true;
+    }
     emit(state.copyWith(dataDepartments: dataDepartment, dataContact: dataContact, state: StateChart.loaded));
   }
 
-  changeSelectedAgents(String? data) {
+  void loadDataContacts() {
+    emit(state.copyWith(dataContact: data, state: StateChart.loaded));
+  }
+
+  void changeSelectedAgents(String? data) {
     emit(state.copyWith(message: 'data'));
     emit(state.copyWith(selectedAgents: data ?? (state.selectedAgents = null), state: StateChart.loaded, message: 'null'));
   }
 
-  changeSelectedDepartment(Map<String, dynamic>? data) {
+  void changeSelectedDepartment(Map<String, dynamic>? data) {
     if (data != null) {
       emit(state.copyWith(selectedDepartment: data, message: 'data', state: StateChart.loaded));
     } else {

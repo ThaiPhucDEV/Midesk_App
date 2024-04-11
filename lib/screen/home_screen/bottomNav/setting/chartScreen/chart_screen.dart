@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:intl/intl.dart';
+import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/chart/chart_cubit.dart';
 
@@ -101,29 +102,57 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                     child: const Text("OK"))
               ],
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  title: const Text('Filter report'),
+                  title: Row(
+                    children: [
+                      const Icon(Icons.filter_alt_outlined, size: 20.0),
+                      const SizedBox(width: 4.0),
+                      Text(
+                        translation(context).filter,
+                        style: const TextStyle(fontSize: 18.0),
+                      ),
+                    ],
+                  ),
                   content: Column(mainAxisSize: MainAxisSize.min, children: [
                     Row(
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: [
                         Expanded(
                           child: SizedBox(
-                            height: 40,
+                            height: 38.0,
                             child: DropdownButtonHideUnderline(
                                 child: DropdownButton2(
+                                    buttonDecoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(14),
+                                        border: Border.all(color: Colors.black26)),
                                     scrollbarAlwaysShow: true,
                                     dropdownMaxHeight: 200,
-                                    buttonWidth: 180,
-                                    icon: const Icon(
-                                      Icons.arrow_drop_down_outlined,
-                                      color: Colors.blueGrey,
-                                    ),
+                                    // buttonWidth: SizeExtension.maxWidth * 0.3,
+                                    icon: ((state.selectedDepartment != null))
+                                        ? SizedBox(
+                                            height: 20,
+                                            child: IconButton(
+                                                padding: EdgeInsets.zero,
+                                                iconSize: 20,
+                                                onPressed: () {
+                                                  cubitChart.loadDataContacts();
+                                                  cubitChart.changeSelectedDepartment(null);
+                                                  cubitChart.changeSelectedAgents(null);
+                                                },
+                                                icon: Icon(Icons.highlight_remove)))
+                                        : const Padding(
+                                            padding: EdgeInsets.only(right: 8.0),
+                                            child: Icon(
+                                              Icons.arrow_drop_down_outlined,
+                                              color: Colors.blueGrey,
+                                            ),
+                                          ),
                                     hint: const Text(
                                       'Tất cả bộ phận',
                                       style: TextStyle(fontWeight: FontWeight.w500, color: Colors.grey, fontSize: 14),
                                     ),
                                     dropdownDecoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(5),
+                                      borderRadius: BorderRadius.circular(12),
                                     ),
                                     isExpanded: false,
                                     onChanged: (newValue) {
@@ -141,39 +170,61 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                     items: state.dataDepartments
                                         .map((e) => DropdownMenuItem<dynamic>(
                                               value: e,
-                                              child: Text(e['team_name']),
+                                              child: Column(
+                                                mainAxisSize: MainAxisSize.min,
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(e['team_name'], style: TextStyle(fontSize: 14.0)),
+                                                  e['countAgent'] != null
+                                                      ? Text("${e['countAgent']} members", style: TextStyle(fontSize: 10))
+                                                      : const SizedBox()
+                                                ],
+                                              ),
                                             ))
                                         .toList())),
                           ),
-                        ),
-                        if ((state.selectedDepartment != null))
-                          IconButton(
-                              onPressed: () {
-                                cubitChart.changeSelectedDepartment(null);
-                                cubitChart.changeSelectedAgents(null);
-                              },
-                              icon: Icon(Icons.highlight_remove))
+                        )
                       ],
                     ),
+                    SizedBox(height: 10.0),
                     Row(mainAxisAlignment: MainAxisAlignment.start, children: [
                       Expanded(
                         child: SizedBox(
-                          height: 40,
+                          height: 38.0,
                           child: DropdownButtonHideUnderline(
                               child: DropdownButton2(
+                                  buttonDecoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(color: Colors.black26),
+                                  ),
                                   scrollbarAlwaysShow: true,
                                   dropdownMaxHeight: 200,
-                                  buttonWidth: 180,
-                                  icon: const Icon(
-                                    Icons.arrow_drop_down_outlined,
-                                    color: Colors.blueGrey,
-                                  ),
+                                  // buttonWidth: 180,
+                                  icon: (state.selectedAgents != null)
+                                      ? SizedBox(
+                                          height: 20,
+                                          child: IconButton(
+                                              iconSize: 20,
+                                              padding: EdgeInsets.zero,
+                                              onPressed: () {
+                                                cubitChart.changeSelectedAgents(null);
+                                              },
+                                              icon: Icon(Icons.highlight_remove)),
+                                        )
+                                      : const Padding(
+                                          padding: EdgeInsets.only(right: 8.0),
+                                          child: Icon(
+                                            Icons.arrow_drop_down_outlined,
+                                            color: Colors.blueGrey,
+                                          ),
+                                        ),
                                   hint: const Text(
                                     'Tất cả nhân viên',
                                     style: TextStyle(fontWeight: FontWeight.w500, color: Colors.grey, fontSize: 14),
                                   ),
                                   dropdownDecoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(5),
+                                    borderRadius: BorderRadius.circular(12),
                                   ),
                                   isExpanded: false,
                                   onChanged: (newValue) {
@@ -184,17 +235,14 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                   items: state.dataContact
                                       .map((e) => DropdownMenuItem<String>(
                                             value: e.fullname,
-                                            child: Text(e.fullname),
+                                            child: Text(
+                                              e.fullname,
+                                              style: TextStyle(fontSize: 14),
+                                            ),
                                           ))
                                       .toList())),
                         ),
-                      ),
-                      if (state.selectedAgents != null)
-                        IconButton(
-                            onPressed: () {
-                              cubitChart.changeSelectedAgents(null);
-                            },
-                            icon: Icon(Icons.highlight_remove))
+                      )
                     ])
                   ])));
         }
@@ -258,9 +306,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                     borderRadius: BorderRadius.only(bottomLeft: Radius.circular(12), bottomRight: Radius.circular(12))),
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 child: Column(children: [
-                  const SizedBox(
-                    height: 10,
-                  ),
+                  const SizedBox(height: 10),
                   SizedBox(
                     child: Scrollbar(
                       child: Row(
@@ -284,47 +330,46 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                 icon: buildIconFilter()),
                           ),
                           const SizedBox(width: 10),
-                          Expanded(
-                            child: Container(
-                                height: 40,
-                                margin: const EdgeInsets.only(top: 0, right: 10),
-                                decoration: BoxDecoration(
-                                    border: Border.all(color: Colors.grey, width: 1.0), borderRadius: BorderRadius.circular(8.0)),
-                                child: DropdownButtonHideUnderline(
-                                  child: DropdownButton2(
-                                      dropdownDecoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                      dropdownMaxHeight: 200,
-                                      isDense: true,
-                                      // padding: const EdgeInsets.only(left: 10.0),
-                                      // borderRadius: BorderRadius.circular(12.0),    buttonDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12.0)),
-                                      value: dropdownTimes,
-                                      hint: Text(dropdownTimesBackup ?? "$formattedDate - $formattedDate"),
-                                      items: date
-                                          .map((e) => DropdownMenuItem(
-                                              onTap: () {
-                                                setState(() {
-                                                  dropdownTimes = e;
-                                                });
-                                              },
-                                              value: e,
-                                              child: Text(e, style: const TextStyle(fontSize: 13))))
-                                          .toList(),
-                                      onChanged: (data) {
-                                        if (data == 'Tuỳ chỉnh') {
-                                          showCustomeDialogRangePicker(context, setState);
-                                          setState(() {
-                                            dropdownTimes = null;
-                                          });
-                                        } else {
-                                          setState(() {
-                                            dropdownTimes = data!;
-                                          });
-                                        }
-                                      }),
-                                )),
-                          ),
+                          Container(
+                              height: 40,
+                              margin: const EdgeInsets.only(top: 0, right: 10),
+                              decoration: BoxDecoration(
+                                  border: Border.all(color: Colors.grey, width: 1.0), borderRadius: BorderRadius.circular(8.0)),
+                              child: DropdownButtonHideUnderline(
+                                child: DropdownButton2(
+                                    dropdownDecoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    dropdownMaxHeight: 200,
+                                    isDense: true,
+                                    // padding: const EdgeInsets.only(left: 10.0),
+                                    // borderRadius: BorderRadius.circular(12.0),    buttonDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12.0)),
+                                    value: dropdownTimes,
+                                    hint: Text(dropdownTimesBackup ?? "$formattedDate - $formattedDate",
+                                        style: const TextStyle(fontSize: 14)),
+                                    items: date
+                                        .map((e) => DropdownMenuItem(
+                                            onTap: () {
+                                              setState(() {
+                                                dropdownTimes = e;
+                                              });
+                                            },
+                                            value: e,
+                                            child: Text(e, style: const TextStyle(fontSize: 13))))
+                                        .toList(),
+                                    onChanged: (data) {
+                                      if (data == 'Tuỳ chỉnh') {
+                                        showCustomeDialogRangePicker(context, setState);
+                                        setState(() {
+                                          dropdownTimes = null;
+                                        });
+                                      } else {
+                                        setState(() {
+                                          dropdownTimes = data!;
+                                        });
+                                      }
+                                    }),
+                              )),
                         ],
                       ),
                     ),

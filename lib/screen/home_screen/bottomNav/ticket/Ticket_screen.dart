@@ -1267,90 +1267,9 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                   ),
                                 ),
                               ),
-                              Stack(
-                                children: [
-                                  dropDownSelector(
-                                    onChange: (newValue) {
-                                      if (newValue == 'Tuỳ chỉnh' || newValue == 'Custom') {
-                                        print('isSelectDate ${newValue}');
-                                        setState(() {
-                                          isSelectDate = null;
-                                          // _cubit.priority = _valuepriority;//
-                                        });
-                                        showCustomeDialogRangePicker(context, setState);
-                                        // pickDate().then((value) => setState(() {}));
-                                      } else {
-                                        setState(() {
-                                          isSelectDate = newValue.toString();
-                                          // _cubit.priority = _valuepriority;//
-                                        });
-                                      }
-                                    },
-                                    hint: translation(context).date,
-                                    onClear: () {
-                                      setState(() {
-                                        isSelectDate = null;
-                                      });
-                                    },
-                                    menuItems: (selectedDate == null)
-                                        ? date.map<DropdownMenuItem<String>>((value) {
-                                            return DropdownMenuItem(
-                                              value: value,
-                                              child: Container(
-                                                height: 32,
-                                                width: 200,
-                                                color: Colors.white,
-                                                margin: const EdgeInsets.only(bottom: 4),
-                                                padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-                                                child: Row(
-                                                  mainAxisAlignment: MainAxisAlignment.start,
-                                                  children: [
-                                                    Text(
-                                                      getStringListPicker(value),
-                                                      style: const TextStyle(fontSize: 12),
-                                                    ),
-                                                    const Spacer(),
-                                                    const SizedBox(width: 15, height: 15)
-                                                  ],
-                                                ),
-                                              ),
-                                            );
-                                          }).toList()
-                                        : [],
-                                    value: isSelectDate,
-                                  ),
-                                  if (isSelectDate == null)
-                                    Positioned(
-                                      top: 9.0,
-                                      left: 80,
-                                      child: Container(
-                                        constraints: BoxConstraints(maxWidth: 235.0),
-                                        child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            InkWell(
-                                                onTap: () {
-                                                  // pickDate().then((value) => setState(() {}));
-                                                  showCustomeDialogRangePicker(context, setState);
-                                                },
-                                                child: Text(selectedDate ?? "")),
-                                            if (selectedDate != null)
-                                              GestureDetector(
-                                                  onTap: () {
-                                                    setState(() {
-                                                      resetTimeSearch();
-                                                    });
-                                                  },
-                                                  child: const Padding(
-                                                    padding: EdgeInsets.fromLTRB(4.0, 4.0, 15.0, 4.0),
-                                                    child: Icon(Icons.highlight_remove),
-                                                  )),
-                                          ],
-                                        ),
-                                      ),
-                                    )
-                                ],
-                              ),
+                              itemDateRange(setState, context, title: 'Ngày'),
+                              itemDateRange(setState, context, title: 'Ngày cập nhật gần nhất'),
+                              itemDateRange(setState, context, title: 'Ngày chưa được cập nhật gần nhất'),
                               _paddingDropDown(
                                 widget: Padding(
                                   padding: const EdgeInsets.only(left: 2.0),
@@ -1639,6 +1558,84 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                             ]))));
               }));
         });
+  }
+
+  Stack itemDateRange(StateSetter setState, BuildContext context, {String? title}) {
+    return Stack(
+      children: [
+        dropDownSelector(
+            onChange: (newValue) {
+              if (newValue == 'Tuỳ chỉnh' || newValue == 'Custom') {
+                print('isSelectDate ${newValue}');
+                setState(() {
+                  isSelectDate = null;
+                });
+                showCustomeDialogRangePicker(context, setState);
+              } else {
+                setState(() {
+                  isSelectDate = newValue.toString();
+                });
+              }
+            },
+            hint: title ?? "",
+            onClear: () {
+              setState(() {
+                isSelectDate = null;
+              });
+            },
+            menuItems: (selectedDate == null)
+                ? date.map<DropdownMenuItem<String>>((value) {
+                    return DropdownMenuItem(
+                        value: value,
+                        child: Container(
+                            height: 32,
+                            width: 200,
+                            color: Colors.white,
+                            margin: const EdgeInsets.only(bottom: 4),
+                            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                            child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
+                              Text(
+                                getStringListPicker(value),
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                              const Spacer(),
+                              const SizedBox(width: 15, height: 15)
+                            ])));
+                  }).toList()
+                : [],
+            value: isSelectDate),
+        if (isSelectDate == null)
+          Positioned(
+            top: 9.0,
+            left: 80,
+            child: Container(
+              constraints: BoxConstraints(maxWidth: 235.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  InkWell(
+                      onTap: () {
+                        // pickDate().then((value) => setState(() {}));
+                        showCustomeDialogRangePicker(context, setState);
+                      },
+                      child: Text(selectedDate ?? "")),
+                  if (selectedDate != null)
+                    GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            resetTimeSearch();
+                          });
+                        },
+                        child: const Padding(
+                          padding: EdgeInsets.fromLTRB(4.0, 4.0, 15.0, 4.0),
+                          child: Icon(Icons.highlight_remove),
+                        )),
+                ],
+              ),
+            ),
+          )
+      ],
+    );
   }
 
   void showCustomeDialogRangePicker(BuildContext context, StateSetter setState) {
