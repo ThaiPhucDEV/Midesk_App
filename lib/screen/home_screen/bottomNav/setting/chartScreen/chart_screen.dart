@@ -1,15 +1,16 @@
 import 'package:dropdown_button2/dropdown_button2.dart';
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/bloc/chart/chart_cubit.dart';
 
+import '../../../../../bloc/chart/chart_state.dart';
+import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../../lang/l10n/language_constant.dart';
+import '../../../../../model/home/contacts/contacts.dart';
 import '../../../../../utils/customeRangePicker.dart';
-import '../../../../../utils/date_common.dart';
-import 'chartt.dart';
 import 'itembarchart.dart';
 
 class ItemNumber {
@@ -31,6 +32,8 @@ class ChartScreenMain extends StatefulWidget {
 }
 
 class _ChartScreenMainState extends State<ChartScreenMain> {
+  late TicketsCubit cubit;
+  late ChartCubit cubitChart;
   int touchedIndex = -1;
   List<String> date = ['Hôm nay', 'Hom qua', 'Tuỳ chỉnh'];
   List<String> department = ['Kế toán', 'Nhan su', 'Thu ngan'];
@@ -76,90 +79,150 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
   String? selectedDate;
   DateTime? end;
   DateTime now = DateTime.now();
-  List<String> departments = ["Lọc theo bộ phận", "Lọc theo agent"];
-
   //item filter
+
   Widget dropdownSelect() {
-    return Center(
-      child: Center(
-        child: AlertDialog(
-          actions: [
-            TextButton(onPressed: () {}, child: const Text("Cancel")),
-            TextButton(onPressed: () {}, child: const Text("OK"))
-          ],
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          title: const Text('Filter report'),
-          content: StatefulBuilder(
-            builder: (context, setState) => Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                itemFilter(
-                    clear: () {
-                      setState(() {
-                        isFilterDepartment = false;
-                      });
+    return Center(child: BlocBuilder<ChartCubit, ChartState>(
+      builder: (context, state) {
+        print('state chart ${state.state}');
+        if (state.state == StateChart.loaded) {
+          return Center(
+              child: AlertDialog(
+                  actions: [
+                TextButton(
+                    onPressed: () {
+                      Navigator.pop(context);
                     },
-                    onTapItem: () {
-                      setState(() {
-                        isFilterDepartment = true;
-                      });
+                    child: const Text("Cancel")),
+                TextButton(
+                    onPressed: () {
+                      Navigator.pop(context);
                     },
-                    isRemove: isFilterDepartment,
-                    title: 'Lọc theo bộ phận'),
-                itemFilter(
-                    clear: () {
-                      setState(() {
-                        isFilterAgent = false;
-                      });
-                    },
-                    isRemove: isFilterAgent,
-                    onTapItem: () {
-                      setState(() {
-                        isFilterAgent = true;
-                      });
-                      print('bophan2');
-                    },
-                    title: 'Lọc theo nhân viên'),
+                    child: const Text("OK"))
               ],
-            ),
-          ),
-        ),
-      ),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  title: const Text('Filter report'),
+                  content: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: SizedBox(
+                            height: 40,
+                            child: DropdownButtonHideUnderline(
+                                child: DropdownButton2(
+                                    scrollbarAlwaysShow: true,
+                                    dropdownMaxHeight: 200,
+                                    buttonWidth: 180,
+                                    icon: const Icon(
+                                      Icons.arrow_drop_down_outlined,
+                                      color: Colors.blueGrey,
+                                    ),
+                                    hint: const Text(
+                                      'Tất cả bộ phận',
+                                      style: TextStyle(fontWeight: FontWeight.w500, color: Colors.grey, fontSize: 14),
+                                    ),
+                                    dropdownDecoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(5),
+                                    ),
+                                    isExpanded: false,
+                                    onChanged: (newValue) {
+                                      cubitChart.changeSelectedDepartment(newValue);
+                                      var teamId = newValue['team_id'];
+                                      List<DataContacts> data = [];
+                                      Future(() async {
+                                        data = await cubit.fetchAgentByDepartmentsCubit(id: teamId);
+                                        cubitChart.initData(dataContact: data);
+                                        cubitChart.changeSelectedAgents(null);
+                                        cubitChart.insertFirstItem(addItemAgents: addItemAgents);
+                                      });
+                                    },
+                                    value: state.selectedDepartment,
+                                    items: state.dataDepartments
+                                        .map((e) => DropdownMenuItem<dynamic>(
+                                              value: e,
+                                              child: Text(e['team_name']),
+                                            ))
+                                        .toList())),
+                          ),
+                        ),
+                        if ((state.selectedDepartment != null))
+                          IconButton(
+                              onPressed: () {
+                                cubitChart.changeSelectedDepartment(null);
+                                cubitChart.changeSelectedAgents(null);
+                              },
+                              icon: Icon(Icons.highlight_remove))
+                      ],
+                    ),
+                    Row(mainAxisAlignment: MainAxisAlignment.start, children: [
+                      Expanded(
+                        child: SizedBox(
+                          height: 40,
+                          child: DropdownButtonHideUnderline(
+                              child: DropdownButton2(
+                                  scrollbarAlwaysShow: true,
+                                  dropdownMaxHeight: 200,
+                                  buttonWidth: 180,
+                                  icon: const Icon(
+                                    Icons.arrow_drop_down_outlined,
+                                    color: Colors.blueGrey,
+                                  ),
+                                  hint: const Text(
+                                    'Tất cả nhân viên',
+                                    style: TextStyle(fontWeight: FontWeight.w500, color: Colors.grey, fontSize: 14),
+                                  ),
+                                  dropdownDecoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(5),
+                                  ),
+                                  isExpanded: false,
+                                  onChanged: (newValue) {
+                                    cubitChart.insertFirstItem(addItemAgents: addItemAgents);
+                                    cubitChart.changeSelectedAgents(newValue ?? "");
+                                  },
+                                  value: state.selectedAgents,
+                                  items: state.dataContact
+                                      .map((e) => DropdownMenuItem<String>(
+                                            value: e.fullname,
+                                            child: Text(e.fullname),
+                                          ))
+                                      .toList())),
+                        ),
+                      ),
+                      if (state.selectedAgents != null)
+                        IconButton(
+                            onPressed: () {
+                              cubitChart.changeSelectedAgents(null);
+                            },
+                            icon: Icon(Icons.highlight_remove))
+                    ])
+                  ])));
+        }
+        return Text('loading');
+      },
+    ));
+  }
+
+  Map<String, dynamic> addItemDepartments = {'team_name': 'Tất cả bộ phận'};
+  DataContacts addItemAgents = DataContacts(fullname: 'Tất cả nhân viên', id: 0);
+  @override
+  void initState() {
+    super.initState();
+    cubit = context.read<TicketsCubit>();
+    cubitChart = context.read<ChartCubit>();
+    cubitChart.initData(dataDepartment: cubit.departments, dataContact: cubit.agents);
+    // departments = cubit.departments;
+    // agentsCopy = cubit.agents;
+    cubitChart.insertFirstItem(
+      addItemDepartments: addItemDepartments,
+      addItemAgents: addItemAgents,
     );
   }
 
-  itemFilter({required Function clear, required Function onTapItem, String? title, required bool isRemove}) {
-    return Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
-          color: Colors.grey[200],
-        ),
-        margin: const EdgeInsets.only(bottom: 10.0),
-        padding: const EdgeInsets.only(left: 8.0),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-                flex: 2,
-                child: InkWell(
-                    onTap: () {
-                      onTapItem();
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Text(title ?? ""),
-                    ))),
-            IconButton(
-              splashColor: Colors.transparent,
-              highlightColor: Colors.transparent,
-              padding: EdgeInsets.zero,
-              icon: isRemove ? const Icon(Icons.highlight_remove) : Icon(null),
-              onPressed: () {
-                clear();
-              },
-            )
-          ],
-        ));
+  @override
+  void dispose() {
+    // TODO: implement dispose
+    super.dispose();
   }
 
   @override
@@ -195,7 +258,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                     borderRadius: BorderRadius.only(bottomLeft: Radius.circular(12), bottomRight: Radius.circular(12))),
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 child: Column(children: [
-                  SizedBox(
+                  const SizedBox(
                     height: 10,
                   ),
                   SizedBox(
@@ -208,70 +271,19 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                             child: IconButton(
                                 padding: EdgeInsets.zero,
                                 onPressed: () {
-                                  showDialog(context: context, builder: (context) => dropdownSelect());
+                                  showDialog(
+                                      context: context,
+                                      builder: (context) => BlocProvider.value(
+                                            value: cubitChart,
+                                            child: dropdownSelect(),
+                                          )).whenComplete(() {
+                                    cubitChart.changeSelectedAgents(null);
+                                    cubitChart.changeSelectedDepartment(null);
+                                  });
                                 },
                                 icon: buildIconFilter()),
                           ),
-                          SizedBox(width: 10),
-                          // Row(children: [
-                          //   PopupMenuButton<int>(
-                          //     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.0)),
-                          //     icon: const Stack(
-                          //       children: [
-                          //         Positioned(
-                          //           right: 10,
-                          //           top: 6,
-                          //           child: Icon(
-                          //             Icons.filter_alt_outlined,
-                          //             color: Colors.blue,
-                          //           ),
-                          //         ),
-                          //         Positioned(
-                          //             top: 16,
-                          //             right: 7,
-                          //             child: Icon(
-                          //               color: Colors.blue,
-                          //               Icons.add_circle_outline,
-                          //               size: 14,
-                          //             ))
-                          //       ],
-                          //     ),
-                          //     itemBuilder: (context) => [
-                          //       // popupmenu item 1
-                          //       PopupMenuItem(
-                          //         padding: EdgeInsets.only(left: 8.0),
-                          //         value: 1,
-                          //         onTap: () {
-                          //           setState(() {
-                          //             isFilterDepartment = !isFilterDepartment;
-                          //           });
-                          //         },
-                          //         // row has two child icon and text.
-                          //         child: Padding(
-                          //           padding: const EdgeInsets.only(left: 8.0),
-                          //           child: Text(isFilterDepartment ? "Bỏ lọc bộ phận" : "Lọc theo bộ phận"),
-                          //         ),
-                          //       ),
-                          //       // popupmenu item 2
-                          //       PopupMenuItem(
-                          //         padding: const EdgeInsets.only(left: 8.0),
-                          //         onTap: () {
-                          //           setState(() {
-                          //             isFilterAgent = !isFilterAgent;
-                          //           });
-                          //         },
-                          //         value: 2,
-                          //         // row has two child icon and text
-                          //         child: Padding(
-                          //           padding: const EdgeInsets.only(left: 8.0),
-                          //           child: Text(isFilterAgent ? "Bỏ lọc nhân viên" : "Lọc theo nhân viên"),
-                          //         ),
-                          //       )
-                          //     ],
-                          //     offset: const Offset(0, 55),
-                          //     elevation: 2,
-                          //   )
-                          // ]),
+                          const SizedBox(width: 10),
                           Expanded(
                             child: Container(
                                 height: 40,

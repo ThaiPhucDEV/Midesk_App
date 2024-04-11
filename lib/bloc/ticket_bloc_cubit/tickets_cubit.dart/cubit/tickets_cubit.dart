@@ -41,6 +41,10 @@ class TicketsCubit extends Cubit<TicketsState> {
   }
   int? idSelectedDepartment;
   int? idSelectedAgent;
+  List departments = [];
+  List<DataContacts> agents = [];
+  bool isLoadMore = false;
+  int page = 1;
 
   Future initLabelTag() async {
     await TagService().deleteFile();
@@ -238,9 +242,6 @@ class TicketsCubit extends Cubit<TicketsState> {
     socket.listenMessageTicket(
       (newData) async {
         String groupId = locator.get<UserLocator>().getGroupId().toString();
-
-        print('idGroup1 ${groupId}');
-        print('idGroup11 ${newData.first.groupdId}');
         if (groupId == newData.first.groupdId.toString()) {
           emit(state.copyWith(status: StateStatus.notifiSocket, message: 'new_update_ticket'));
           socketEvent = true;
@@ -341,12 +342,6 @@ class TicketsCubit extends Cubit<TicketsState> {
       emit(state.copyWith(canLoadmore: true));
     }
   }
-
-  List departments = [];
-
-  bool isLoadMore = false;
-
-  int page = 1;
 
 /*-----tickets------*/
   void loadmoreTicket({
@@ -870,12 +865,11 @@ class TicketsCubit extends Cubit<TicketsState> {
     emit(state.copyWith(tickets: value, status: StateStatus.success));
   }
 
-  List<DataContacts> agents = [];
-
-  Future fetchAgentByDepartmentsCubit({required int id}) async {
+  Future<List<DataContacts>> fetchAgentByDepartmentsCubit({required int id}) async {
     var data = await repository.fetchAgentByTeamRepoTicket(id: id);
     agents = data;
     emit(state.copyWith(status: StateStatus.success, agents: data));
+    return data;
   }
 
   Future getTicketByDepartmentCubit({required int id}) async {

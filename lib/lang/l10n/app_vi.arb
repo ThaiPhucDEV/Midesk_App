@@ -74,7 +74,7 @@
     "inbox": "Inbox",
     "comment": "Bình luận",
     "solvedInbox": "Đã xử lý",
-    "emptyData": "\t\tChưa có dữ liệu\nXin hãy thử lại sau ! ",
+    "emptyData": "\t\t\tChưa có dữ liệu\n\tXin hãy thử lại sau ! ",
     "language": "Ngôn ngữ",
     "filter": "Lọc nâng cao",
     "markAllRead": "Đánh dấu tất cả là đã đọc",

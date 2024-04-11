@@ -26,6 +26,7 @@ import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubi
 import '../../../../components/text_customize.dart';
 import '../../../../libs/auths/authorize.dart';
 import '../../../../main.dart';
+import '../../../../model/home/contacts/contacts.dart';
 import '../../../../model/home/contacts/ticket_contact.dart';
 import '../../../../model/user/user_locator.dart';
 import '../../../../service/network_service/network_service.dart';
@@ -107,6 +108,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     super.initState();
     _cubit = BlocProvider.of<TicketsCubit>(context);
     _cubit.hideTime(false);
+    _cubit.fetchAgentByName("");
     var data = locator.get<UserLocator>().getUser();
     var id = data.data_user.agent_id;
     authPermission.init(locator.get<UserLocator>().getUserMap());
@@ -572,9 +574,9 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                             height: 30.0,
                             margin: const EdgeInsets.only(left: 12),
                             child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
-                              const Padding(
+                              Padding(
                                 padding: EdgeInsets.symmetric(horizontal: 8.0),
-                                child: Icon(Icons.calendar_month, color: Colors.blueGrey, size: 20),
+                                child: Icon(Icons.calendar_month, color: Colors.blueGrey.shade400, size: 20),
                               ),
                               DropdownButtonHideUnderline(
                                   child: DropdownButton2(
@@ -1444,7 +1446,6 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                   print('IDIDID: $teamId');
                                   _cubit.departmentId = teamId.toString();
                                   setState(() {});
-                                  await _cubit.fetchAgentByDepartmentsCubit(id: teamId);
                                 },
                                 onClear: () {
                                   setState(() {
@@ -1683,7 +1684,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     if (_valueDepartmentSelected == null) {
       if (type == AGENT_ASSIGNEE) {
         print("CALLED ASSIGNEEEEEEEEEEE=========================");
-        _cubit.fetchAgentByName("");
+        // _cubit.fetchAgentByName(""); //init in initstate to get data in filter chart(chart screen)
       } else {
         _cubit.fetchRequester();
       }
@@ -1873,21 +1874,16 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
 
   _button({required text, required onpressed, required colortext, required colorbutton}) {
     return ElevatedButton(
-      onPressed: () {
-        onpressed();
-      },
-      style: ElevatedButton.styleFrom(
-        shape: const StadiumBorder(),
-        primary: colorbutton,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 5),
-        child: Text(
-          text,
-          style: TextStyle(color: colortext, fontWeight: FontWeight.w500),
+        onPressed: () {
+          onpressed();
+        },
+        style: ElevatedButton.styleFrom(
+          shape: const StadiumBorder(),
+          primary: colorbutton,
         ),
-      ),
-    );
+        child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 5),
+            child: Text(text, style: TextStyle(color: colortext, fontWeight: FontWeight.w500))));
   }
 
   Widget _paddingDropDown({required widget}) {

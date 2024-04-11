@@ -18,6 +18,7 @@ import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
+import 'package:midesk/bloc/chart/chart_cubit.dart';
 import 'package:midesk/bloc/setting_bloc/cubit/setting_cubit.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/model/user/User.dart';
@@ -618,7 +619,13 @@ class _SettingScreenState extends State<SettingScreen> {
                     //     const BorderRadius.all(Radius.circular(5.0)),
                     child: buildButton(icon: FontAwesomeIcons.chartColumn, data: "\t" '${translation(context).report}'),
                     onTap: () {
-                      Navigator.push(context, MaterialPageRoute(builder: (context) => ChartScreenMain()));
+                      Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) => BlocProvider(
+                                    create: (context) => ChartCubit(),
+                                    child: ChartScreenMain(),
+                                  )));
                     })
             ])),
         Container(
