@@ -587,11 +587,7 @@ class _buildMergeState extends State<buildMerge> {
                   Navigator.of(context).pop();
                 });
               }),
-          TextButton(
-              child: Text(translation(context).cancel),
-              onPressed: () {
-                Navigator.of(context).pop();
-              })
+          TextButton(child: Text(translation(context).cancel), onPressed: () => Navigator.of(context).pop())
         ]);
   }
 }

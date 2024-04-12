@@ -701,6 +701,11 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
             child: RefreshIndicator(
                 onRefresh: (MyApp.network == NetworkStatus.connect)
                     ? () async {
+                        //call this function to close the advanced filter
+                        _cubit.hideTime(false);
+                        resetFilter();
+                        resetTimeSearch();
+                        //
                         clearFilterTime();
                         selectedItem = {};
                         isSelectItem = false;
