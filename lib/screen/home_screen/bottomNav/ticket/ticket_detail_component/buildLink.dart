@@ -138,8 +138,19 @@ class _buildLinkState extends State<buildLink> {
                                                             return AlertDialog(
                                                                 shape: RoundedRectangleBorder(
                                                                     borderRadius: BorderRadius.circular(12.0)),
-                                                                title: Text(translation(context).linkTicket),
-                                                                content: Text(translation(context).alertLinkTicket),
+                                                                title: Row(
+                                                                  children: [
+                                                                    const Padding(
+                                                                      padding: EdgeInsets.only(right: 6.0),
+                                                                      child: Icon(FontAwesomeIcons.link,
+                                                                          size: 14, color: kBlackColor),
+                                                                    ),
+                                                                    Text(translation(context).linkTicket,
+                                                                        style: const TextStyle(fontSize: 16.0))
+                                                                  ],
+                                                                ),
+                                                                content: Text(translation(context).alertLinkTicket,
+                                                                    style: const TextStyle(fontSize: 14.0)),
                                                                 actions: [
                                                                   TextButton(
                                                                       child: Text(translation(context).submit),

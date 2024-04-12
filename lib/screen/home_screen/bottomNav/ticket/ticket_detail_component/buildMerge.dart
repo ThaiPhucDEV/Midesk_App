@@ -54,7 +54,7 @@ class _buildMergeState extends State<buildMerge> {
   bool checkboxContent = true;
   bool checkboxEvent = true;
   String selectedRequester = '';
-
+  int closeDialog = 0;
   List<String> itemsRequester = [AppString.textRequester, "ID Ticket"];
   final _debouncer = Debouncers(milliseconds: 1000);
   DataContacts? selectedData;
@@ -129,7 +129,7 @@ class _buildMergeState extends State<buildMerge> {
                                                 FadeEffect(duration: 1.0.seconds)
                                                 // ScaleEffect(begin: Offset.zero,end:Offset(1,1),),
                                               ])))
-                                      : Expanded(child: SizedBox())
+                                      : const Expanded(child: SizedBox())
                                 ]),
                                 Padding(
                                     padding: const EdgeInsets.only(top: 10.0, left: 12.0),
@@ -358,7 +358,7 @@ class _buildMergeState extends State<buildMerge> {
                         child: Material(
                           child: Container(
                               decoration: BoxDecoration(
-                                  color: Colors.grey.shade300, borderRadius: BorderRadius.all(Radius.circular(12.0))),
+                                  color: Colors.grey.shade300, borderRadius: const BorderRadius.all(Radius.circular(12.0))),
                               height: 250,
                               width: size.width * 0.5,
                               child:
@@ -368,7 +368,7 @@ class _buildMergeState extends State<buildMerge> {
                                       child: Align(
                                           alignment: Alignment.centerRight,
                                           child: Text(translation(context).listResult,
-                                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5)))),
+                                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5)))),
                                   const SizedBox(width: 10.0),
                                   IconButton(
                                       padding: EdgeInsets.zero,
@@ -438,7 +438,7 @@ class _buildMergeState extends State<buildMerge> {
 
   Container buildSearchID(BuildContext context, TicketDetailState state) {
     return Container(
-      padding: EdgeInsets.only(left: 8.0),
+      padding: const EdgeInsets.only(left: 8.0),
       height: 27.0,
       width: MediaQuery.of(context).size.width * 0.43,
       child: TextFormField(
@@ -499,14 +499,14 @@ class _buildMergeState extends State<buildMerge> {
           },
           cursorHeight: 15.0,
           decoration: InputDecoration(
-            contentPadding: EdgeInsets.only(left: 8.0),
+            contentPadding: const EdgeInsets.only(left: 8.0),
             focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8.0), borderSide: BorderSide(color: Colors.grey, width: 1.0)),
+                borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.grey, width: 1.0)),
             enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8.0), borderSide: BorderSide(color: Colors.grey, width: 1.0)),
+                borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.grey, width: 1.0)),
             suffixIcon: IconButton(
                 padding: EdgeInsets.zero,
-                icon: searchNameController.text.isEmpty ? Icon(Icons.search) : Icon(Icons.clear, color: kredAccent),
+                icon: searchNameController.text.isEmpty ? const Icon(Icons.search) : const Icon(Icons.clear, color: kredAccent),
                 onPressed: () {
                   searchNameController.clear();
                   // _cubit.searchContactsCubit(data: searchNameController.text);
@@ -560,40 +560,38 @@ class _buildMergeState extends State<buildMerge> {
 
   AlertDialog buildDialogMerge(List<Datas2> value, BuildContext context, TicketDetailState state) {
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-      title: Row(
-        children: [
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+        title: Row(children: [
           Image.asset('assets/images/merge.png', width: 14.0, height: 14.0),
           const SizedBox(width: 8.0),
-          Text(translation(context).mergeTicket),
-        ],
-      ),
-      content: Text(translation(context).alertMergeTicket),
-      actions: [
-        TextButton(
-            child: Text(translation(context).submit),
-            onPressed: () async {
-              _cubit.onMergeTicket(value, checkboxContent, checkboxEvent, state.selected).then((value) {
-                Navigator.of(context).pop();
-                if (state.ticket.id == state.selected.id) {
+          Text(translation(context).mergeTicket, style: const TextStyle(fontSize: 16.0))
+        ]),
+        content: Text(translation(context).alertMergeTicket, style: const TextStyle(fontSize: 14.0)),
+        actions: [
+          TextButton(
+              child: Text(translation(context).submit),
+              onPressed: () async {
+                _cubit.onMergeTicket(value, checkboxContent, checkboxEvent, state.selected).then((value) {
                   Navigator.of(context).pop();
-                  _cubit.fetchTicket(refresh: false, id: widget.id.toString());
-                } else {
+                  if (state.ticket.id == state.selected.id) {
+                    Navigator.of(context).pop();
+                    _cubit.fetchTicket(refresh: false, id: widget.id.toString());
+                  } else {
+                    Navigator.of(context).popUntil((_) => closeDialog++ >= 2);
+                    // Navigator.of(context).pop();
+                    // Navigator.of(context).pop();
+                  }
+                  FocusScope.of(context).unfocus();
+                }).onError((error, stackTrace) {
                   Navigator.of(context).pop();
                   Navigator.of(context).pop();
-                }
-                FocusScope.of(context).unfocus();
-              }).onError((error, stackTrace) {
+                });
+              }),
+          TextButton(
+              child: Text(translation(context).cancel),
+              onPressed: () {
                 Navigator.of(context).pop();
-                Navigator.of(context).pop();
-              });
-            }),
-        TextButton(
-            child: Text(translation(context).cancel),
-            onPressed: () {
-              Navigator.of(context).pop();
-            })
-      ],
-    );
+              })
+        ]);
   }
 }

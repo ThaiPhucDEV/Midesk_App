@@ -1071,19 +1071,16 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                                             return AlertDialog(
                                                                                 shape: RoundedRectangleBorder(
                                                                                     borderRadius: BorderRadius.circular(12.0)),
-                                                                                title: Row(
-                                                                                  children: [
-                                                                                    Image.asset('assets/images/merge.png',
-                                                                                        width: 14.0, height: 14.0),
-                                                                                    const SizedBox(
-                                                                                      width: 6.0,
-                                                                                    ),
-                                                                                    Text(translation(context).mergeTicket,
-                                                                                        style:
-                                                                                            TextStyleCustom.dynamicBoldTextStyle(
-                                                                                                fontSize: 16.0)),
-                                                                                  ],
-                                                                                ),
+                                                                                title: Row(children: [
+                                                                                  Image.asset('assets/images/merge.png',
+                                                                                      width: 14.0, height: 14.0),
+                                                                                  const SizedBox(
+                                                                                    width: 6.0,
+                                                                                  ),
+                                                                                  Text(translation(context).mergeTicket,
+                                                                                      style: TextStyleCustom.dynamicBoldTextStyle(
+                                                                                          fontSize: 16.0))
+                                                                                ]),
                                                                                 actions: [
                                                                                   TextButton(
                                                                                     onPressed: () async {
@@ -1118,7 +1115,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                                                     child: Column(
                                                                                         mainAxisSize: MainAxisSize.min,
                                                                                         children: [
-                                                                                      Text(translation(context).alertMergeTicket)
+                                                                                      Text(translation(context).alertMergeTicket,
+                                                                                          style: TextStyle(fontSize: 14.0))
                                                                                     ])));
                                                                           });
                                                                     },

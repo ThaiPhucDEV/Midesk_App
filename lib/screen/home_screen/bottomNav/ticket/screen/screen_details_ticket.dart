@@ -1292,7 +1292,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         Text(translation(context).alertDeleteTicket)
                                       ]),
                                       content: SingleChildScrollView(
-                                          child: ListBody(children: [Text(translation(context).alertTitleDeleteTicket)])),
+                                          child: ListBody(children: [
+                                        Padding(
+                                            padding: const EdgeInsets.only(top: 4.0),
+                                            child: Text(translation(context).alertTitleDeleteTicket))
+                                      ])),
                                       actions: [
                                         TextButton(
                                             child: Text(translation(context).delete, style: const TextStyle(color: Colors.black)),
