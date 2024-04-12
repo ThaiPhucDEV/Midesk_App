@@ -194,7 +194,7 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
                                     fontWeight: FontWeight.bold,
                                   )))),
                       Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 20.0),
+                        padding: EdgeInsets.symmetric(horizontal: 30.0),
                         child: TextFormField(
                           onSaved: (data) {},
                           onChanged: (value) {

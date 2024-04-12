@@ -26,7 +26,6 @@ import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubi
 import '../../../../components/text_customize.dart';
 import '../../../../libs/auths/authorize.dart';
 import '../../../../main.dart';
-import '../../../../model/home/contacts/contacts.dart';
 import '../../../../model/home/contacts/ticket_contact.dart';
 import '../../../../model/user/user_locator.dart';
 import '../../../../service/network_service/network_service.dart';
@@ -66,8 +65,12 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   List<String> listStatus = ["New", "Open", "Pending", "Solved"];
   List<String> priorities = ['Urgent', 'High', 'Normal', 'Low'];
   List<String> date = ['Today', '1 week', '1 month', 'Custom'];
+  List<String> dateOutCustom = ['Today', '1 week', '1 month'];
   String? isSelectDate;
   String? selectedDate;
+  //
+  String? isSelectDateMost;
+  String? selectDateMost;
   bool isSelectItem = false;
   Map<int, bool> selectedItem = {};
   //search range datetime
@@ -160,39 +163,9 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
       timeStart = null;
       timeEnd = null;
       selectedDate = null;
+      selectDateMost = null;
       isSelectDate = null;
-    });
-  }
-
-  Future pickDate() async {
-    DateTimeRange? newDateTimeRange = await showDateRangePicker(
-        builder: (context, child) {
-          return Center(
-            child: Scaffold(
-                backgroundColor: Colors.transparent,
-                body: Center(
-                    child: Dialog(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: const BorderRadius.all(Radius.circular(24.0)),
-                  ),
-                  child: Container(height: 600, decoration: BoxDecoration(), padding: const EdgeInsets.all(0.0), child: child),
-                ))),
-          );
-        },
-        context: context,
-        initialDateRange: dateTimeRange,
-        firstDate: DateTime(1900),
-        lastDate: DateTime(2100));
-    if (newDateTimeRange == null) return;
-
-    setState(() {
-      dateTimeRange = newDateTimeRange;
-      print('pickDate data $dateTimeRange');
-      start = dateTimeRange.start;
-      end = dateTimeRange.end;
-      selectedDate = 'from ${start!.day}/${start!.month}/${start!.year} to ${end!.day}/${end!.month}/${end!.year}';
-      timeStart = '${start!.day}/${start!.month}/${start!.year}';
-      timeEnd = '${end!.day}/${end!.month}/${end!.year}';
+      isSelectDateMost = null;
     });
   }
 
@@ -1250,392 +1223,456 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
           return BlocProvider.value(
               value: _cubit,
               child: StatefulBuilder(builder: (context, setState) {
-                return SizedBox(
-                    height: heightDialog,
-                    child: _dialog(
-                        color: Colors.grey[100],
-                        widget: SingleChildScrollView(
-                            scrollDirection: Axis.vertical,
-                            child: Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 5.0),
-                                child: Text(
-                                  translation(context).filter,
-                                  style: TextStyle(
-                                    fontSize: textLarge,
-                                    fontWeight: FontWeight.w500,
+                return Animate(
+                  child: SizedBox(
+                      height: heightDialog,
+                      child: _dialog(
+                          color: Colors.grey[100],
+                          widget: SingleChildScrollView(
+                              scrollDirection: Axis.vertical,
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 5.0),
+                                  child: Text(
+                                    translation(context).filter,
+                                    style: TextStyle(
+                                      fontSize: textLarge,
+                                      fontWeight: FontWeight.w500,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              itemDateRange(setState, context, title: 'Ngày'),
-                              itemDateRange(setState, context, title: 'Ngày cập nhật gần nhất'),
-                              itemDateRange(setState, context, title: 'Ngày chưa được cập nhật gần nhất'),
-                              _paddingDropDown(
-                                widget: Padding(
-                                  padding: const EdgeInsets.only(left: 2.0),
-                                  child: TextFormField(
-                                    controller: controllerIdFilterAdvance,
-                                    onChanged: (string) {
-                                      setState(() {});
-                                    },
-                                    style: TextStyle(
-                                      color: Colors.black,
-                                      fontSize: textSmall,
-                                    ),
-                                    textAlignVertical: TextAlignVertical.center,
-                                    decoration: InputDecoration(
-                                      isDense: true,
-                                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                                      hintText: ' ID Ticket',
-                                      border: InputBorder.none,
-                                      suffixIcon: (controllerIdFilterAdvance.text.isNotEmpty)
-                                          ? GestureDetector(
-                                              onTap: () {
+                                if (isSelectDateMost == null)
+                                  Stack(children: [
+                                    dropDownSelector(
+                                        onChange: (newValue) {
+                                          if (newValue == 'Tuỳ chỉnh' || newValue == 'Custom') {
+                                            print('isSelectDate $newValue');
+                                            setState(() {
+                                              isSelectDate = null;
+                                            });
+                                            showCustomeDialogRangePicker(context, setState);
+                                          } else {
+                                            setState(() {
+                                              isSelectDate = newValue.toString();
+                                            });
+                                          }
+                                        },
+                                        hint: translation(context).date,
+                                        onClear: () {
+                                          setState(() {
+                                            isSelectDate = null;
+                                          });
+                                        },
+                                        menuItems: (selectedDate == null)
+                                            ? date.map<DropdownMenuItem<String>>((value) {
+                                                return DropdownMenuItem(
+                                                    value: value,
+                                                    child: Container(
+                                                        height: 32,
+                                                        width: 200,
+                                                        color: Colors.white,
+                                                        margin: const EdgeInsets.only(bottom: 4),
+                                                        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                                                        child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
+                                                          Text(
+                                                            getStringListPicker(value),
+                                                            style: const TextStyle(fontSize: 12),
+                                                          ),
+                                                          const Spacer(),
+                                                          const SizedBox(width: 15, height: 15)
+                                                        ])));
+                                              }).toList()
+                                            : [],
+                                        value: isSelectDate),
+                                    if (isSelectDate == null)
+                                      Positioned(
+                                          top: 9.0,
+                                          left: 80,
+                                          child: Container(
+                                              constraints: BoxConstraints(maxWidth: 235.0),
+                                              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                                                InkWell(
+                                                    onTap: () {
+                                                      // pickDate().then((value) => setState(() {}));
+                                                      showCustomeDialogRangePicker(context, setState);
+                                                    },
+                                                    child: Text(selectedDate ?? "")),
+                                                if (selectedDate != null)
+                                                  GestureDetector(
+                                                      onTap: () {
+                                                        setState(() {
+                                                          resetTimeSearch();
+                                                        });
+                                                      },
+                                                      child: const Padding(
+                                                          padding: EdgeInsets.fromLTRB(4.0, 4.0, 15.0, 4.0),
+                                                          child: Icon(Icons.highlight_remove)))
+                                              ])))
+                                  ]).animate(effects: [FadeEffect(duration: 500.milliseconds)]),
+                                (timeStart != null || isSelectDate != null)
+                                    ? const SizedBox()
+                                    : Stack(
+                                        children: [
+                                          dropDownSelector(
+                                              onChange: (newValue) {
+                                                if (newValue == 'Tuỳ chỉnh' || newValue == 'Custom') {
+                                                  print('isSelectDate $newValue');
+                                                  setState(() {
+                                                    isSelectDateMost = null;
+                                                  });
+                                                  showCustomeDialogRangePicker(context, setState);
+                                                } else {
+                                                  setState(() {
+                                                    isSelectDateMost = newValue.toString();
+                                                  });
+                                                }
+                                              },
+                                              hint: translation(context).dateMostUpdate,
+                                              onClear: () {
                                                 setState(() {
-                                                  controllerIdFilterAdvance.text = "";
+                                                  isSelectDateMost = null;
                                                 });
                                               },
-                                              child: const Icon(
-                                                size: 23.0,
-                                                Icons.highlight_remove,
-                                                color: Colors.black,
-                                              ))
-                                          : const Icon(null),
-                                      hintStyle: TextStyle(
-                                        fontWeight: FontWeight.w500,
-                                        color: Colors.grey,
-                                        fontSize: textMini,
+                                              menuItems: (selectDateMost == null)
+                                                  ? dateOutCustom.map<DropdownMenuItem<String>>((value) {
+                                                      return DropdownMenuItem(
+                                                          value: value,
+                                                          child: Container(
+                                                              height: 32,
+                                                              width: 200,
+                                                              color: Colors.white,
+                                                              margin: const EdgeInsets.only(bottom: 4),
+                                                              padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                                                              child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
+                                                                Text(
+                                                                  getStringListPicker(value),
+                                                                  style: const TextStyle(fontSize: 12),
+                                                                ),
+                                                                const Spacer(),
+                                                                const SizedBox(width: 15, height: 15)
+                                                              ])));
+                                                    }).toList()
+                                                  : [],
+                                              value: isSelectDateMost),
+                                          if (isSelectDateMost == null)
+                                            Positioned(
+                                              top: 9.0,
+                                              left: 80,
+                                              child: Container(
+                                                constraints: BoxConstraints(maxWidth: 235.0),
+                                                child: Row(
+                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                  children: [
+                                                    InkWell(
+                                                        onTap: () {
+                                                          // pickDate().then((value) => setState(() {}));
+                                                          showCustomeDialogRangePicker(context, setState);
+                                                        },
+                                                        child: Text(selectDateMost ?? "")),
+                                                    if (selectDateMost != null)
+                                                      GestureDetector(
+                                                          onTap: () {
+                                                            setState(() {
+                                                              resetTimeSearch();
+                                                            });
+                                                          },
+                                                          child: const Padding(
+                                                            padding: EdgeInsets.fromLTRB(4.0, 4.0, 15.0, 4.0),
+                                                            child: Icon(Icons.highlight_remove),
+                                                          )),
+                                                  ],
+                                                ),
+                                              ),
+                                            )
+                                        ],
+                                      ).animate(effects: [FadeEffect(duration: 500.milliseconds)]),
+                                _paddingDropDown(
+                                  widget: Padding(
+                                    padding: const EdgeInsets.only(left: 2.0),
+                                    child: TextFormField(
+                                      controller: controllerIdFilterAdvance,
+                                      onChanged: (string) {
+                                        setState(() {});
+                                      },
+                                      style: TextStyle(color: Colors.black, fontSize: textSmall),
+                                      textAlignVertical: TextAlignVertical.center,
+                                      decoration: InputDecoration(
+                                        isDense: true,
+                                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                        hintText: ' ID Ticket',
+                                        border: InputBorder.none,
+                                        suffixIcon: (controllerIdFilterAdvance.text.isNotEmpty)
+                                            ? GestureDetector(
+                                                onTap: () {
+                                                  setState(() {
+                                                    controllerIdFilterAdvance.text = "";
+                                                  });
+                                                },
+                                                child: const Icon(
+                                                  size: 23.0,
+                                                  Icons.highlight_remove,
+                                                  color: Colors.black,
+                                                ))
+                                            : const Icon(null),
+                                        hintStyle: TextStyle(
+                                          fontWeight: FontWeight.w500,
+                                          color: Colors.grey,
+                                          fontSize: textMini,
+                                        ),
                                       ),
                                     ),
                                   ),
                                 ),
-                              ),
-                              dropDownSelector(
-                                hint: translation(context).status,
-                                value: _valuestatus,
-                                onChange: (newValue) {
-                                  setState(() {
-                                    statusList.clear();
-                                    statusList.add(newValue.toString());
-                                    _valuestatus = newValue.toString();
-                                    _cubit.status = _valuestatus;
-                                    _cubit.onChangeValueDropdown();
-                                  });
-                                },
-                                onClear: () {
-                                  setState(() {
-                                    _valuestatus = null;
-                                    statusList.clear();
-                                    _cubit.onChangeValueDropdown();
-                                  });
-                                },
-                                menuItems: listStatus.map<DropdownMenuItem<String>>((value) {
-                                  return DropdownMenuItem(
+                                dropDownSelector(
+                                  hint: translation(context).status,
+                                  value: _valuestatus,
+                                  onChange: (newValue) {
+                                    setState(() {
+                                      statusList.clear();
+                                      statusList.add(newValue.toString());
+                                      _valuestatus = newValue.toString();
+                                      _cubit.status = _valuestatus;
+                                      _cubit.onChangeValueDropdown();
+                                    });
+                                  },
+                                  onClear: () {
+                                    setState(() {
+                                      _valuestatus = null;
+                                      statusList.clear();
+                                      _cubit.onChangeValueDropdown();
+                                    });
+                                  },
+                                  menuItems: listStatus.map<DropdownMenuItem<String>>((value) {
+                                    return DropdownMenuItem(
+                                        value: value,
+                                        child: Container(
+                                            padding: const EdgeInsets.only(top: 4, bottom: 4, left: 0, right: 8),
+                                            height: 32,
+                                            width: 200,
+                                            decoration: const BoxDecoration(color: Colors.white),
+                                            child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
+                                              Text(
+                                                FunctionCommon.titleStatus(value),
+                                                style: const TextStyle(fontSize: 12),
+                                              ),
+                                              const Spacer(),
+                                              Container(
+                                                  width: 15,
+                                                  height: 15,
+                                                  color: (value == "New")
+                                                      ? colorStatus[0]
+                                                      : (value == "Open")
+                                                          ? colorStatus[1]
+                                                          : (value == "Pending")
+                                                              ? colorStatus[2]
+                                                              : colorStatus[3])
+                                            ])));
+                                  }).toList(),
+                                ),
+                                dropDownSelector(
+                                  hint: translation(context).departmentst,
+                                  value: _valueDepartmentSelected,
+                                  onChange: (newValue) async {
+                                    _valueDepartmentSelected = newValue;
+                                    int teamId = _valueDepartmentSelected['team_id'];
+                                    print('IDIDID: $teamId');
+                                    _cubit.departmentId = teamId.toString();
+                                    setState(() {});
+                                  },
+                                  onClear: () {
+                                    setState(() {
+                                      _valueDepartmentSelected = null;
+                                    });
+                                  },
+                                  menuItems: _cubit.departments.map<DropdownMenuItem<Object>>((e) {
+                                    return DropdownMenuItem(
+                                        value: e,
+                                        child: SizedBox(
+                                          width: 200,
+                                          child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            children: [
+                                              Text(
+                                                e['team_name'],
+                                                style: const TextStyle(
+                                                  color: Colors.black,
+                                                  fontSize: 12,
+                                                ),
+                                              ),
+                                              const Padding(padding: EdgeInsets.only(bottom: 4)),
+                                              Text(
+                                                '${e['countAgent']} member',
+                                                style: const TextStyle(color: Colors.grey, fontSize: 10),
+                                              )
+                                            ],
+                                          ),
+                                        ));
+                                  }).toList(),
+                                ),
+                                agentSelector(
+                                  value: _nameRequesterSelected,
+                                  id: idRequesterSelected,
+                                  type: AGENT_REQUESTER,
+                                  setState: setState,
+                                ),
+                                agentSelector(
+                                  value: _nameAssigneeSelected,
+                                  id: idAssigneeSelected,
+                                  type: AGENT_ASSIGNEE,
+                                  setState: setState,
+                                ),
+                                dropDownSelector(
+                                  onChange: (newValue) {
+                                    setState(() {
+                                      _valuepriority = newValue.toString();
+                                      _cubit.priority = _valuepriority;
+                                    });
+                                  },
+                                  hint: translation(context).priority,
+                                  onClear: () {
+                                    setState(() {
+                                      _valuepriority = null;
+                                    });
+                                  },
+                                  menuItems: priorities.map<DropdownMenuItem<String>>((value) {
+                                    return DropdownMenuItem(
                                       value: value,
                                       child: Container(
-                                          padding: const EdgeInsets.only(top: 4, bottom: 4, left: 0, right: 8),
-                                          height: 32,
-                                          width: 200,
-                                          decoration: const BoxDecoration(color: Colors.white),
-                                          child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
+                                        height: 32,
+                                        width: 200,
+                                        color: Colors.white,
+                                        margin: const EdgeInsets.only(bottom: 4),
+                                        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 0),
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.start,
+                                          children: [
                                             Text(
-                                              FunctionCommon.titleStatus(value),
+                                              FunctionCommon.titlePriority(value),
                                               style: const TextStyle(fontSize: 12),
                                             ),
                                             const Spacer(),
                                             Container(
-                                                width: 15,
-                                                height: 15,
-                                                color: (value == "New")
-                                                    ? colorStatus[0]
-                                                    : (value == "Open")
-                                                        ? colorStatus[1]
-                                                        : (value == "Pending")
-                                                            ? colorStatus[2]
-                                                            : colorStatus[3])
-                                          ])));
-                                }).toList(),
-                              ),
-                              dropDownSelector(
-                                hint: translation(context).departmentst,
-                                value: _valueDepartmentSelected,
-                                onChange: (newValue) async {
-                                  _valueDepartmentSelected = newValue;
-                                  int teamId = _valueDepartmentSelected['team_id'];
-                                  print('IDIDID: $teamId');
-                                  _cubit.departmentId = teamId.toString();
-                                  setState(() {});
-                                },
-                                onClear: () {
-                                  setState(() {
-                                    _valueDepartmentSelected = null;
-                                  });
-                                },
-                                menuItems: _cubit.departments.map<DropdownMenuItem<Object>>((e) {
-                                  return DropdownMenuItem(
-                                      value: e,
-                                      child: SizedBox(
-                                        width: 200,
-                                        child: Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          mainAxisAlignment: MainAxisAlignment.center,
-                                          children: [
-                                            Text(
-                                              e['team_name'],
-                                              style: const TextStyle(
-                                                color: Colors.black,
-                                                fontSize: 12,
-                                              ),
-                                            ),
-                                            const Padding(padding: EdgeInsets.only(bottom: 4)),
-                                            Text(
-                                              '${e['countAgent']} member',
-                                              style: const TextStyle(color: Colors.grey, fontSize: 10),
+                                              width: 15,
+                                              height: 15,
+                                              color: (value == "Urgent")
+                                                  ? colorPriority[0]
+                                                  : (value == "High")
+                                                      ? colorPriority[1]
+                                                      : (value == "Normal")
+                                                          ? colorPriority[2]
+                                                          : colorPriority[3],
                                             )
                                           ],
                                         ),
-                                      ));
-                                }).toList(),
-                              ),
-                              agentSelector(
-                                value: _nameRequesterSelected,
-                                id: idRequesterSelected,
-                                type: AGENT_REQUESTER,
-                                setState: setState,
-                              ),
-                              agentSelector(
-                                value: _nameAssigneeSelected,
-                                id: idAssigneeSelected,
-                                type: AGENT_ASSIGNEE,
-                                setState: setState,
-                              ),
-                              dropDownSelector(
-                                onChange: (newValue) {
-                                  setState(() {
-                                    _valuepriority = newValue.toString();
-                                    _cubit.priority = _valuepriority;
-                                  });
-                                },
-                                hint: translation(context).priority,
-                                onClear: () {
-                                  setState(() {
-                                    _valuepriority = null;
-                                  });
-                                },
-                                menuItems: priorities.map<DropdownMenuItem<String>>((value) {
-                                  return DropdownMenuItem(
-                                    value: value,
-                                    child: Container(
-                                      height: 32,
-                                      width: 200,
-                                      color: Colors.white,
-                                      margin: const EdgeInsets.only(bottom: 4),
-                                      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 0),
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            FunctionCommon.titlePriority(value),
-                                            style: const TextStyle(fontSize: 12),
-                                          ),
-                                          const Spacer(),
-                                          Container(
-                                            width: 15,
-                                            height: 15,
-                                            color: (value == "Urgent")
-                                                ? colorPriority[0]
-                                                : (value == "High")
-                                                    ? colorPriority[1]
-                                                    : (value == "Normal")
-                                                        ? colorPriority[2]
-                                                        : colorPriority[3],
-                                          )
-                                        ],
                                       ),
-                                    ),
-                                  );
-                                }).toList(),
-                                value: _valuepriority,
-                              ),
-                              dropDownSelector(
-                                onChange: (newValue) {
-                                  setState(() {
-                                    _valueChannel = newValue;
-                                  });
-                                },
-                                hint: translation(context).channel,
-                                onClear: () {
-                                  setState(() {
-                                    _valueChannel = null;
-                                  });
-                                },
-                                menuItems: _cubit.state.channels.map<DropdownMenuItem<String>>((value) {
-                                  return DropdownMenuItem(
-                                      value: value.name,
-                                      child: Container(
-                                          height: 32,
-                                          width: 200,
-                                          color: Colors.white,
-                                          margin: const EdgeInsets.only(bottom: 4),
-                                          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 0),
-                                          child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
-                                            Text(
-                                              value.title ?? "",
-                                              style: const TextStyle(fontSize: 12),
-                                            ),
-                                            const Spacer(),
-                                            SizedBox(
-                                                width: 15,
-                                                height: 15,
-                                                child: FunctionCommon().iconChannel(
-                                                  value.name?.toLowerCase(),
-                                                ))
-                                          ])));
-                                }).toList(),
-                                value: _valueChannel,
-                              ),
-                              Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                                Padding(
-                                    padding: const EdgeInsets.only(right: 20, top: 10, bottom: 8),
-                                    child: _button(
-                                        text: translation(context).cancel,
-                                        onpressed: () {
-                                          _cubit.changeTicketFilter(
-                                              refresh: false,
-                                              userMap: locator.get<UserLocator>().getUser(),
-                                              id: locator.get<UserLocator>().getId(),
-                                              time: _valueTime,
-                                              filters: TicketsFilter.yourUnresolved);
-                                          resetFilter();
-                                          _cubit.hideTime(false);
-                                          Navigator.pop(context);
-                                          resetTimeSearch();
-                                        },
-                                        colortext: kBlackColor,
-                                        colorbutton: Colors.grey.shade200)),
-                                ElevatedButton(
-                                    onPressed: () {
-                                      BlocProvider.of<ShowhidebottomCubit>(context).emitHide(true);
-                                      String idFilterAdv = controllerIdFilterAdvance.text;
-                                      _cubit.changeTicketFilter(
-                                          isSelectDate: isSelectDate,
-                                          timeEnd: timeEnd,
-                                          timeStart: timeStart,
-                                          refresh: false,
-                                          filters: TicketsCubit.valueFilterSelected,
-                                          time: _valueTime,
-                                          userMap: locator.get<UserLocator>().getUser(),
-                                          status: _valuestatus,
-                                          id: locator.get<UserLocator>().getId(),
-                                          dataChannel: _valueChannel?.toLowerCase(),
-                                          isFilterAdvance: true,
-                                          assigneeId: idAssigneeSelected,
-                                          idTicket: (idFilterAdv.isEmpty) ? null : idFilterAdv,
-                                          departmentId: (_valueDepartmentSelected != null)
-                                              ? _valueDepartmentSelected['team_id'].toString()
-                                              : null,
-                                          priority: _valuepriority,
-                                          requesterId: idRequesterSelected);
-                                      _cubit.hideTime(true);
-                                      setState(() {
-                                        isSelectItem = false;
-                                        selectedItem = {};
-                                      });
-                                      _cubit.addItemMergesAndClear(isClearMerges: true);
-                                      Navigator.pop(context);
-                                    },
-                                    style: ElevatedButton.styleFrom(
-                                      shape: const StadiumBorder(),
-                                      primary: Colors.green[400],
-                                    ),
-                                    child: Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 5),
-                                        child: Text(translation(context).submit,
-                                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500)))),
-                                const Padding(padding: EdgeInsets.only(right: 12))
-                              ])
-                            ]))));
+                                    );
+                                  }).toList(),
+                                  value: _valuepriority,
+                                ),
+                                dropDownSelector(
+                                  onChange: (newValue) {
+                                    setState(() {
+                                      _valueChannel = newValue;
+                                    });
+                                  },
+                                  hint: translation(context).channel,
+                                  onClear: () {
+                                    setState(() {
+                                      _valueChannel = null;
+                                    });
+                                  },
+                                  menuItems: _cubit.state.channels.map<DropdownMenuItem<String>>((value) {
+                                    return DropdownMenuItem(
+                                        value: value.name,
+                                        child: Container(
+                                            height: 32,
+                                            width: 200,
+                                            color: Colors.white,
+                                            margin: const EdgeInsets.only(bottom: 4),
+                                            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 0),
+                                            child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
+                                              Text(
+                                                value.title ?? "",
+                                                style: const TextStyle(fontSize: 12),
+                                              ),
+                                              const Spacer(),
+                                              SizedBox(
+                                                  width: 15,
+                                                  height: 15,
+                                                  child: FunctionCommon().iconChannel(
+                                                    value.name?.toLowerCase(),
+                                                  ))
+                                            ])));
+                                  }).toList(),
+                                  value: _valueChannel,
+                                ),
+                                Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                                  Padding(
+                                      padding: const EdgeInsets.only(right: 20, top: 10, bottom: 8),
+                                      child: _button(
+                                          text: translation(context).cancel,
+                                          onpressed: () {
+                                            _cubit.changeTicketFilter(
+                                                refresh: false,
+                                                userMap: locator.get<UserLocator>().getUser(),
+                                                id: locator.get<UserLocator>().getId(),
+                                                time: _valueTime,
+                                                filters: TicketsFilter.yourUnresolved);
+                                            resetFilter();
+                                            _cubit.hideTime(false);
+                                            Navigator.pop(context);
+                                            resetTimeSearch();
+                                          },
+                                          colortext: kBlackColor,
+                                          colorbutton: Colors.grey.shade200)),
+                                  ElevatedButton(
+                                      onPressed: () {
+                                        BlocProvider.of<ShowhidebottomCubit>(context).emitHide(true);
+                                        String idFilterAdv = controllerIdFilterAdvance.text;
+                                        _cubit.changeTicketFilter(
+                                            isSelectDate: isSelectDate,
+                                            isSelectDateMost: isSelectDateMost,
+                                            timeEnd: timeEnd,
+                                            timeStart: timeStart,
+                                            refresh: false,
+                                            filters: TicketsCubit.valueFilterSelected,
+                                            time: _valueTime,
+                                            userMap: locator.get<UserLocator>().getUser(),
+                                            status: _valuestatus,
+                                            id: locator.get<UserLocator>().getId(),
+                                            dataChannel: _valueChannel?.toLowerCase(),
+                                            isFilterAdvance: true,
+                                            assigneeId: idAssigneeSelected,
+                                            idTicket: (idFilterAdv.isEmpty) ? null : idFilterAdv,
+                                            departmentId: (_valueDepartmentSelected != null)
+                                                ? _valueDepartmentSelected['team_id'].toString()
+                                                : null,
+                                            priority: _valuepriority,
+                                            requesterId: idRequesterSelected);
+                                        _cubit.hideTime(true);
+                                        setState(() {
+                                          isSelectItem = false;
+                                          selectedItem = {};
+                                        });
+                                        _cubit.addItemMergesAndClear(isClearMerges: true);
+                                        Navigator.pop(context);
+                                      },
+                                      style: ElevatedButton.styleFrom(
+                                        shape: const StadiumBorder(),
+                                        primary: Colors.green[400],
+                                      ),
+                                      child: Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal: 5),
+                                          child: Text(translation(context).submit,
+                                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500)))),
+                                  const Padding(padding: EdgeInsets.only(right: 12))
+                                ])
+                              ])))),
+                );
               }));
         });
-  }
-
-  Stack itemDateRange(StateSetter setState, BuildContext context, {String? title}) {
-    return Stack(
-      children: [
-        dropDownSelector(
-            onChange: (newValue) {
-              if (newValue == 'Tuỳ chỉnh' || newValue == 'Custom') {
-                print('isSelectDate ${newValue}');
-                setState(() {
-                  isSelectDate = null;
-                });
-                showCustomeDialogRangePicker(context, setState);
-              } else {
-                setState(() {
-                  isSelectDate = newValue.toString();
-                });
-              }
-            },
-            hint: title ?? "",
-            onClear: () {
-              setState(() {
-                isSelectDate = null;
-              });
-            },
-            menuItems: (selectedDate == null)
-                ? date.map<DropdownMenuItem<String>>((value) {
-                    return DropdownMenuItem(
-                        value: value,
-                        child: Container(
-                            height: 32,
-                            width: 200,
-                            color: Colors.white,
-                            margin: const EdgeInsets.only(bottom: 4),
-                            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-                            child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
-                              Text(
-                                getStringListPicker(value),
-                                style: const TextStyle(fontSize: 12),
-                              ),
-                              const Spacer(),
-                              const SizedBox(width: 15, height: 15)
-                            ])));
-                  }).toList()
-                : [],
-            value: isSelectDate),
-        if (isSelectDate == null)
-          Positioned(
-            top: 9.0,
-            left: 80,
-            child: Container(
-              constraints: BoxConstraints(maxWidth: 235.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  InkWell(
-                      onTap: () {
-                        // pickDate().then((value) => setState(() {}));
-                        showCustomeDialogRangePicker(context, setState);
-                      },
-                      child: Text(selectedDate ?? "")),
-                  if (selectedDate != null)
-                    GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            resetTimeSearch();
-                          });
-                        },
-                        child: const Padding(
-                          padding: EdgeInsets.fromLTRB(4.0, 4.0, 15.0, 4.0),
-                          child: Icon(Icons.highlight_remove),
-                        )),
-                ],
-              ),
-            ),
-          )
-      ],
-    );
   }
 
   void showCustomeDialogRangePicker(BuildContext context, StateSetter setState) {

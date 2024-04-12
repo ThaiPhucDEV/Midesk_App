@@ -613,22 +613,22 @@ class _SettingScreenState extends State<SettingScreen> {
                             builder: (context) => BlocProvider(
                                 create: (context) => SettingCubit(SettingRepo()), child: const ChangePasswordScreen())));
                   }),
-              if (kDebugMode)
-                GestureDetector(
-                    // borderRadius:
-                    //     const BorderRadius.all(Radius.circular(5.0)),
-                    child: buildButton(icon: FontAwesomeIcons.chartColumn, data: "\t" '${translation(context).report}'),
-                    onTap: () {
-                      Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => BlocProvider(
-                                    create: (context) => ChartCubit(),
-                                    child: const ChartScreenMain(),
-                                  ))).then((data) {
-                        BlocProvider.of<TicketsCubit>(context).fetchAgentByName('');
-                      });
-                    })
+              // if (kDebugMode)
+              GestureDetector(
+                  // borderRadius:
+                  //     const BorderRadius.all(Radius.circular(5.0)),
+                  child: buildButton(icon: FontAwesomeIcons.chartColumn, data: "\t" '${translation(context).report}'),
+                  onTap: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => BlocProvider(
+                                  create: (context) => ChartCubit(),
+                                  child: const ChartScreenMain(),
+                                ))).then((data) {
+                      BlocProvider.of<TicketsCubit>(context).fetchAgentByName('');
+                    });
+                  })
             ])),
         Container(
           padding: const EdgeInsets.only(right: 8.0),

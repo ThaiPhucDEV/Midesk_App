@@ -36,13 +36,13 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
   late TicketsCubit cubit;
   late ChartCubit cubitChart;
   int touchedIndex = -1;
-  List<String> date = ['Hôm nay', 'Hom qua', 'Tuỳ chỉnh'];
+  List<String> date = ['Hôm nay', 'Hôm qua', 'Tháng trước', 'Tuỳ chỉnh'];
   List<String> department = ['Kế toán', 'Nhan su', 'Thu ngan'];
   List<String> agents = ['Nguyễn thu thảo', 'Thi nga', 'Tan trung'];
   //'23', '33', '123', '45', '66', '31'
   List<ItemNumber> dataTicket = [
     ItemNumber(img: '', number: '32', subtitle: "Phiếu chưa xử lí"),
-    ItemNumber(img: 'assets/icon/ticket_new.svg', number: '122', subtitle: 'Phiếu mở mới'),
+    ItemNumber(img: 'assets/icon/ticket_new.svg', number: '63', subtitle: 'Phiếu mở mới'),
     ItemNumber(img: 'assets/icon/ticket_over_time.svg', number: '122', subtitle: "Phiếu quá hạn"),
     ItemNumber(img: 'assets/icon/ticket_not_assign.svg', number: '55', subtitle: "Phiếu chưa phân công"),
     ItemNumber(img: 'assets/icon/ticket_pending.svg', number: '12', subtitle: "Phiếu đang chờ"),
@@ -50,7 +50,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
   ];
   List<DataPieChart> dbSLA = [
     DataPieChart(title: 'Đạt SLA', value: '60', color: '#D32F2F'),
-    DataPieChart(title: 'Không đạt SLA', value: '40', color: '#616161'),
+    DataPieChart(title: 'Không đạt SLA', value: '40', color: '#616161')
   ];
   List<DataPieChart> dbChannel = [
     DataPieChart(title: 'API', value: '50', color: '#ca87de'),
@@ -65,6 +65,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
     DataPieChart(title: 'Open', value: '40', color: '#F2887F'),
     DataPieChart(title: 'New', value: '20', color: '#6ac1b9'),
     DataPieChart(title: 'Pending', value: '25', color: '#9CCC65'),
+    DataPieChart(title: 'Solved', value: '15', color: '#CC3FF2'),
     DataPieChart(title: 'Solved', value: '15', color: '#CC3FF2'),
   ];
   String? dropdownTimes;
@@ -334,7 +335,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                               height: 40,
                               margin: const EdgeInsets.only(top: 0, right: 10),
                               decoration: BoxDecoration(
-                                  border: Border.all(color: Colors.grey, width: 1.0), borderRadius: BorderRadius.circular(8.0)),
+                                  border: Border.all(color: Colors.grey, width: 1.0), borderRadius: BorderRadius.circular(14.0)),
                               child: DropdownButtonHideUnderline(
                                 child: DropdownButton2(
                                     dropdownDecoration: BoxDecoration(
@@ -441,7 +442,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
     return Column(
       children: [
         Container(
-            constraints: const BoxConstraints(maxHeight: 35, maxWidth: 68),
+            constraints: const BoxConstraints(maxHeight: 38.0, maxWidth: 68),
             margin: const EdgeInsets.symmetric(horizontal: 15.0, vertical: 8.0),
             decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8.0)),
             child: Container(

@@ -731,6 +731,7 @@ class TicketsCubit extends Cubit<TicketsState> {
       {TicketsFilter? filters,
       int? id,
       String? time,
+      String? isSelectDateMost,
       String? isSelectDate,
       bool isFilterAdvance = false,
       String? status,
@@ -780,6 +781,7 @@ class TicketsCubit extends Cubit<TicketsState> {
         isSelectDate: isSelectDate,
         time: time,
         status: status,
+        isSelectDateMost: isSelectDateMost,
         timeStart: timeStart,
         timeEnd: timeEnd,
         valueChannel: dataChannel,
@@ -933,6 +935,7 @@ class TicketsCubit extends Cubit<TicketsState> {
       String? departmentId,
       String? priority,
       String? isSelectDate,
+      String? isSelectDateMost,
       String? time,
       bool isLoadingTime = false}) async {
     //emit(state.copyWith(page: 1, status: StateStatus.loading));
@@ -942,10 +945,10 @@ class TicketsCubit extends Cubit<TicketsState> {
     TicketsCubit.valueFilterSelected = filter ?? TicketsFilter.yourUnresolved;
     String? startDate;
     String? endDate;
-    if (time != null || isSelectDate != null) {
+    if (time != null || isSelectDate != null || isSelectDateMost != null) {
       DateTime endDateObj = DateTime.now();
       DateTime? startDateObj;
-      String? newValue = time ?? isSelectDate;
+      String? newValue = time ?? isSelectDate ?? isSelectDateMost;
       switch (newValue) {
         case "Today":
           startDateObj = endDateObj;
@@ -975,8 +978,17 @@ class TicketsCubit extends Cubit<TicketsState> {
               idAssign: assigneeId,
               filter: filter ?? TicketsFilter.yourUnresolved,
               datecreate: 0,
+              isSelectDateMost: isSelectDateMost != null
+                  ? (startDate != null)
+                      ? "$startDate<=>$endDate"
+                      : null
+                  : null,
               // datecreate: state.page,
-              date: (startDate != null) ? "$startDate<=>$endDate" : null)
+              date: isSelectDateMost == null
+                  ? (startDate != null)
+                      ? "$startDate<=>$endDate"
+                      : null
+                  : null)
           .then((value) {
         List<Tickets>? data2 =
             value['data']['data'] != null ? (value['data']['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() : [];

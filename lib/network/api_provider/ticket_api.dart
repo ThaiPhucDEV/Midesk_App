@@ -148,6 +148,7 @@ class TicketAPI {
       String? requesterId,
       String? departmentId,
       String? assigneeId,
+      String? isSelectDateMost,
       String? date}) async {
     String? valueSearchOrLoadMore;
 
@@ -161,6 +162,7 @@ class TicketAPI {
 
     params['search'] = '';
     params['date'] = '';
+    params['dateupdate'] = '';
     params['search_or'] = '';
     if (status != null) {
       params['search_or'] = 'status<like>${status.toLowerCase()},';
@@ -175,6 +177,9 @@ class TicketAPI {
       params['search'] += 'assign_agent<=>$assigneeId,';
     } else {
       assigneeId = locator.get<UserLocator>().getUser().data_user.agent_id.toString();
+    }
+    if (isSelectDateMost != null) {
+      params['dateupdate'] += 'new<:>$isSelectDateMost';
     }
     if (timeStart != null) {
       params['date'] += '$timeStart<=>$timeEnd';

@@ -165,7 +165,7 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                         padding: EdgeInsets.fromLTRB(0, 10, 0, 0),
                         child: Text(translation(context).category, style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 20.0)))),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                  padding: const EdgeInsets.symmetric(horizontal: 30.0),
                   child: TextFormField(
                     onChanged: (value) {
                       String query = controller.text.toLowerCase();
