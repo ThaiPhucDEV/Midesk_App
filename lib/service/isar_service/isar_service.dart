@@ -323,7 +323,7 @@ class IsarService<T> {
     await openDB().then((isar) async {
       isar.writeTxn(() async {
         await isar.clear();
-        // await value.tickets.where().deleteAll();
+        // await isar.contacts.where().deleteAll();
         // await value.baseMessengers.where().deleteAll();
         // await value.ticketdetails.where().deleteAll();
         // await value.chatMessages.where().deleteAll();

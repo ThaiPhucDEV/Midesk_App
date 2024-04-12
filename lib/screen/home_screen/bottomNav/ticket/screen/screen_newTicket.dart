@@ -1505,7 +1505,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                 keyboardType: type,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return translation(context).emptyData;
+                    return translation(context).alertEmpty;
                   }
                   // return null;
                   if (type == TextInputType.number) {

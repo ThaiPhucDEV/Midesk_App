@@ -496,8 +496,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       //   emit(state.copyWith(ticketStatus: StatusDetail.failure, mess: error));
       // });
     }
-    // emit(state.copyWith(ticketstatus: StatusDetail.loading));
     IsarService().getTicketDetail(int.parse(id)).then((valueIsar) async {
+      //have data
       if (valueIsar != const mod.Ticketdetail.empty()) {
         // if (valueIsar.ticketId.contains('*')) {
         //   mod.GetTicketsCreator ss = valueIsar.getTicketsDetail.first.getTicketCreator.copyWith(fullname: 'hando');

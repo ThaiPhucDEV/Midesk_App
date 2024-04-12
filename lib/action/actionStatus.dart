@@ -97,41 +97,27 @@ class actionChangeStatus {
         transitionDuration: const Duration(milliseconds: 200),
         pageBuilder: (BuildContext buildContext, Animation animation, Animation secondaryAnimation) {
           return BlocProvider.value(
-            value: cubit,
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                child: Container(
-                    child: DefaultTextStyle(
-                        style: const TextStyle(color: Colors.black),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              child: Text(txt, style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold)),
-                              alignment: Alignment.center,
-                              padding: const EdgeInsets.only(top: 20.0, bottom: 15.0),
-                            ),
-                            const Divider(
-                              thickness: 1,
-                              indent: 20.0,
-                              color: kBlackColor,
-                              endIndent: 20.0,
-                            ),
-                            Container(
-                              height: MediaQuery.of(context).size.height * 0.285,
-                              padding: const EdgeInsets.only(bottom: 15.0),
-                              child: widget,
-                            )
-                          ],
-                        )),
-                    decoration: const BoxDecoration(
-                      borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                      color: kF4F4F4,
-                    )),
-              ),
-            ),
-          );
+              value: cubit,
+              child: Center(
+                  child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      child: Container(
+                          child: DefaultTextStyle(
+                              style: const TextStyle(color: Colors.black),
+                              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                Container(
+                                  child: Text(txt, style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold)),
+                                  alignment: Alignment.center,
+                                  padding: const EdgeInsets.only(top: 20.0, bottom: 15.0),
+                                ),
+                                const Divider(thickness: 1, indent: 20.0, color: kBlackColor, endIndent: 20.0),
+                                Container(
+                                    height: MediaQuery.of(context).size.height * 0.285,
+                                    padding: const EdgeInsets.only(bottom: 15.0),
+                                    child: widget)
+                              ])),
+                          decoration:
+                              const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(15.0)), color: kF4F4F4)))));
         });
   }
 
@@ -148,111 +134,88 @@ class actionChangeStatus {
         transitionDuration: const Duration(milliseconds: 200),
         pageBuilder: (BuildContext buildContext, Animation animation, Animation secondaryAnimation) {
           return BlocProvider.value(
-            value: cubit,
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                child: Container(
-                    child: DefaultTextStyle(
-                        style: const TextStyle(color: Colors.black),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              child: Text(txt, style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold)),
-                              alignment: Alignment.center,
-                              padding: const EdgeInsets.only(top: 20.0, bottom: 15.0),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                              child: Card(
-                                elevation: 0,
-                                color: kF4F4F4,
-                                child: TextFormField(
-                                  onChanged: (value) {
-                                    if (value.isEmpty) {
-                                      cubit.getTagsCubit();
-                                    }
-                                    _onSearchTag(value);
-                                  },
-                                  controller: txtTagController,
-                                  decoration: InputDecoration(
-                                      enabledBorder: const UnderlineInputBorder(
-                                        borderSide: BorderSide(color: kBlackColor),
-                                      ),
-                                      focusedBorder: const UnderlineInputBorder(
-                                        borderSide: BorderSide(color: kBlackColor),
-                                      ),
-                                      hintText: translation(context).search,
-                                      hintStyle: const TextStyle(color: kCFCFCF),
-                                      suffixIcon: IconButton(
-                                        icon: const Icon(Icons.highlight_remove_sharp),
-                                        onPressed: () {
-                                          txtTagController.clear();
-                                          cubit.getTagsCubit();
-                                        },
-                                      )),
+              value: cubit,
+              child: Center(
+                  child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      child: Container(
+                          child: DefaultTextStyle(
+                              style: const TextStyle(color: Colors.black),
+                              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                Container(
+                                  child: Text(txt, style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold)),
+                                  alignment: Alignment.center,
+                                  padding: const EdgeInsets.only(top: 20.0, bottom: 15.0),
                                 ),
-                              ),
-                            ),
-                            Container(
-                                height: MediaQuery.of(context).size.height * 0.266,
-                                padding: const EdgeInsets.only(bottom: 15.0),
-                                child: Padding(
-                                  padding: const EdgeInsets.only(bottom: 6.0),
-                                  child: BlocConsumer<TicketDetailCubit, TicketDetailState>(
-                                    listener: (context, state) {},
-                                    builder: (context, state) {
-                                      if (state.ticketStatus == StatusDetail.failureSearch) {
-                                        return Column(
-                                          children: [
-                                            Padding(
-                                              padding: const EdgeInsets.symmetric(vertical: 8.0),
-                                              child: Center(
-                                                child: Text(
-                                                  AppString.textSearchFailNameContact,
-                                                  style: TextStyleCustom.dynamicLightTextStyle(
-                                                    fontStyle: FontStyle.italic,
-                                                  ),
+                                Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 30.0),
+                                    child: Card(
+                                        elevation: 0,
+                                        color: kF4F4F4,
+                                        child: TextFormField(
+                                            onChanged: (value) {
+                                              if (value.isEmpty) {
+                                                cubit.getTagsCubit();
+                                              }
+                                              _onSearchTag(value);
+                                            },
+                                            controller: txtTagController,
+                                            decoration: InputDecoration(
+                                                enabledBorder: const UnderlineInputBorder(
+                                                  borderSide: BorderSide(color: kBlackColor),
                                                 ),
-                                              ),
-                                            ),
-                                            Row(
-                                              mainAxisAlignment: MainAxisAlignment.end,
-                                              children: [
-                                                Padding(
-                                                  padding: const EdgeInsets.only(right: 24.0),
-                                                  child: Text(
-                                                    'Suggest',
-                                                    style: TextStyleCustom.dynamicLightTextStyle(
-                                                        fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w400),
-                                                  ),
+                                                focusedBorder: const UnderlineInputBorder(
+                                                  borderSide: BorderSide(color: kBlackColor),
                                                 ),
-                                              ],
-                                            ),
-                                            Expanded(child: buildSuccess(state))
-                                          ],
-                                        );
-                                      }
-                                      if (state.ticketStatus == StatusDetail.loadingTag) {
-                                        return ItemLoading(title: '');
-                                      }
-                                      if (state.ticketStatus == StatusDetail.success) {
-                                        return loading ? buildSuccess(state) : ItemLoading(title: ' ');
-                                      }
-                                      return ItemLoading(title: ' ');
-                                    },
-                                  ),
-                                ))
-                          ],
-                        )),
-                    decoration: const BoxDecoration(
-                      borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                      color: kF4F4F4,
-                    )),
-              ),
-            ),
-          );
+                                                hintText: translation(context).search,
+                                                hintStyle: const TextStyle(color: kCFCFCF),
+                                                suffixIcon: IconButton(
+                                                    icon: const Icon(Icons.highlight_remove_sharp),
+                                                    onPressed: () {
+                                                      txtTagController.clear();
+                                                      cubit.getTagsCubit();
+                                                    }))))),
+                                Container(
+                                    height: MediaQuery.of(context).size.height * 0.266,
+                                    padding: const EdgeInsets.only(bottom: 15.0),
+                                    child: Padding(
+                                        padding: const EdgeInsets.only(bottom: 6.0),
+                                        child: BlocConsumer<TicketDetailCubit, TicketDetailState>(
+                                            listener: (context, state) {},
+                                            builder: (context, state) {
+                                              if (state.ticketStatus == StatusDetail.failureSearch) {
+                                                return Column(children: [
+                                                  Padding(
+                                                      padding: const EdgeInsets.symmetric(vertical: 8.0),
+                                                      child: Center(
+                                                          child: Text(AppString.textSearchFailNameContact,
+                                                              style: TextStyleCustom.dynamicLightTextStyle(
+                                                                  fontStyle: FontStyle.italic)))),
+                                                  Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                                                    Padding(
+                                                        padding: const EdgeInsets.only(right: 24.0),
+                                                        child: Text(
+                                                          'Suggest',
+                                                          style: TextStyleCustom.dynamicLightTextStyle(
+                                                              fontStyle: FontStyle.italic,
+                                                              fontSize: 13,
+                                                              fontWeight: FontWeight.w400),
+                                                        ))
+                                                  ]),
+                                                  Expanded(child: buildSuccess(state))
+                                                ]);
+                                              }
+                                              if (state.ticketStatus == StatusDetail.loadingTag) {
+                                                return ItemLoading(title: '');
+                                              }
+                                              if (state.ticketStatus == StatusDetail.success) {
+                                                return loading ? buildSuccess(state) : ItemLoading(title: ' ');
+                                              }
+                                              return ItemLoading(title: '');
+                                            })))
+                              ])),
+                          decoration:
+                              const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(15.0)), color: kF4F4F4)))));
           // ignore: void_checks
         }).whenComplete(() {
       return txtTagController.text = '';
@@ -264,27 +227,19 @@ class actionChangeStatus {
         padding: EdgeInsets.zero,
         itemBuilder: (context, index) {
           return GestureDetector(
-            onTap: () {
-              var db = state.tags;
-              cubit.updateTagCubit(tag: db[index], idTag: state.tags[index].idTag, idTicket: state.ticket.id);
-              Navigator.pop(context);
-            },
-            child: Container(
-                color: Colors.white,
-                margin: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-                padding: const EdgeInsets.all(10.0),
-                child: Row(
-                  children: [
+              onTap: () {
+                var db = state.tags;
+                cubit.updateTagCubit(tag: db[index], idTag: state.tags[index].idTag, idTicket: state.ticket.id);
+                Navigator.pop(context);
+              },
+              child: Container(
+                  color: Colors.white,
+                  margin: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+                  padding: const EdgeInsets.all(10.0),
+                  child: Row(children: [
                     Text(state.tags[index].name.toString()),
-                    Container(
-                      color: state.tags[index].color.toString().HexToColor(),
-                      height: 20.0,
-                      width: 20.0,
-                    )
-                  ],
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                )),
-          );
+                    Container(color: state.tags[index].color.toString().HexToColor(), height: 20.0, width: 20.0)
+                  ], mainAxisAlignment: MainAxisAlignment.spaceBetween)));
         },
         itemCount: state.tags.length,
         shrinkWrap: true);
