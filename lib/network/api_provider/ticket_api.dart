@@ -27,6 +27,7 @@ class TicketAPI {
   final _apiDioHttpProvider = locator<DioHttpProvider>();
   String url = '';
 
+  var id = locator.get<UserLocator>().getUser().data_user.agent_id;
   Future<dynamic> filterTicketsContactApi(
       {FilterTimeTicketContact filterTimeFilter = FilterTimeTicketContact.home,
       required int page,
@@ -176,7 +177,7 @@ class TicketAPI {
     if (assigneeId != null) {
       params['search'] += 'assign_agent<=>$assigneeId,';
     } else {
-      assigneeId = locator.get<UserLocator>().getUser().data_user.agent_id.toString();
+      assigneeId = '$id';
     }
     if (isSelectDateMost != null) {
       params['dateupdate'] += 'new<:>$isSelectDateMost';
@@ -524,7 +525,6 @@ class TicketAPI {
       required int idRequester,
       required int idAgent,
       required int idTicket}) async {
-    var id = locator.get<UserLocator>().getUser().data_user.agent_id;
     try {
       String data = '';
       if (id == idRequester) {

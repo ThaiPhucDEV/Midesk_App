@@ -945,10 +945,13 @@ class TicketsCubit extends Cubit<TicketsState> {
     TicketsCubit.valueFilterSelected = filter ?? TicketsFilter.yourUnresolved;
     String? startDate;
     String? endDate;
-    if (time != null || isSelectDate != null || isSelectDateMost != null) {
+    String? startDateMost;
+    String? endDateMost;
+    if (time != null || isSelectDate != null) {
+      //|| isSelectDateMost != null
       DateTime endDateObj = DateTime.now();
       DateTime? startDateObj;
-      String? newValue = time ?? isSelectDate ?? isSelectDateMost;
+      String? newValue = time ?? isSelectDate;
       switch (newValue) {
         case "Today":
           startDateObj = endDateObj;
@@ -962,6 +965,24 @@ class TicketsCubit extends Cubit<TicketsState> {
       }
       startDate = "${startDateObj!.day}/${startDateObj.month}/${startDateObj.year}";
       endDate = "${endDateObj.day}/${endDateObj.month}/${endDateObj.year}";
+    }
+    if (isSelectDateMost != null) {
+      DateTime endDateObj = DateTime.now();
+      DateTime? startDateObj;
+      String? newValue = isSelectDateMost;
+      switch (newValue) {
+        case "Today":
+          startDateObj = endDateObj;
+          break;
+        case "1 week":
+          startDateObj = endDateObj.subtract(const Duration(days: 6));
+          break;
+        case "1 month":
+          startDateObj = endDateObj.subtract(const Duration(days: 29));
+          break;
+      }
+      startDateMost = "${startDateObj!.day}/${startDateObj.month}/${startDateObj.year}";
+      endDateMost = "${endDateObj.day}/${endDateObj.month}/${endDateObj.year}";
     }
     try {
       await repository
@@ -978,17 +999,8 @@ class TicketsCubit extends Cubit<TicketsState> {
               idAssign: assigneeId,
               filter: filter ?? TicketsFilter.yourUnresolved,
               datecreate: 0,
-              isSelectDateMost: isSelectDateMost != null
-                  ? (startDate != null)
-                      ? "$startDate<=>$endDate"
-                      : null
-                  : null,
-              // datecreate: state.page,
-              date: isSelectDateMost == null
-                  ? (startDate != null)
-                      ? "$startDate<=>$endDate"
-                      : null
-                  : null)
+              isSelectDateMost: (isSelectDateMost != null) ? "$startDateMost<=>$endDateMost" : null,
+              date: (startDate != null) ? "$startDate<=>$endDate" : null)
           .then((value) {
         List<Tickets>? data2 =
             value['data']['data'] != null ? (value['data']['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() : [];

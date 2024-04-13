@@ -1235,39 +1235,104 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                               scrollDirection: Axis.vertical,
                               child: Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
                                 Padding(
-                                  padding: const EdgeInsets.only(bottom: 5.0),
-                                  child: Text(
-                                    translation(context).filter,
-                                    style: TextStyle(
-                                      fontSize: textLarge,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ),
-                                if (isSelectDateMost == null)
-                                  Stack(children: [
+                                    padding: const EdgeInsets.only(bottom: 5.0),
+                                    child: Text(translation(context).filter,
+                                        style: TextStyle(fontSize: textLarge, fontWeight: FontWeight.w500))),
+                                // if (isSelectDateMost == null)
+                                Stack(children: [
+                                  dropDownSelector(
+                                      onChange: (newValue) {
+                                        if (newValue == 'Tuỳ chỉnh' || newValue == 'Custom') {
+                                          print('isSelectDate $newValue');
+                                          setState(() {
+                                            isSelectDate = null;
+                                          });
+                                          showCustomeDialogRangePicker(context, setState);
+                                        } else {
+                                          setState(() {
+                                            isSelectDate = newValue.toString();
+                                          });
+                                        }
+                                      },
+                                      hint: translation(context).date,
+                                      onClear: () {
+                                        setState(() {
+                                          isSelectDate = null;
+                                        });
+                                      },
+                                      menuItems: (selectedDate == null)
+                                          ? date.map<DropdownMenuItem<String>>((value) {
+                                              return DropdownMenuItem(
+                                                  value: value,
+                                                  child: Container(
+                                                      height: 32,
+                                                      width: 200,
+                                                      color: Colors.white,
+                                                      margin: const EdgeInsets.only(bottom: 4),
+                                                      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                                                      child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
+                                                        Text(
+                                                          getStringListPicker(value),
+                                                          style: const TextStyle(fontSize: 12),
+                                                        ),
+                                                        const Spacer(),
+                                                        const SizedBox(width: 15, height: 15)
+                                                      ])));
+                                            }).toList()
+                                          : [],
+                                      value: isSelectDate),
+                                  if (isSelectDate == null)
+                                    Positioned(
+                                        top: 9.0,
+                                        left: 80,
+                                        child: Container(
+                                            constraints: BoxConstraints(maxWidth: 235.0),
+                                            child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                                              InkWell(
+                                                  onTap: () {
+                                                    // pickDate().then((value) => setState(() {}));
+                                                    showCustomeDialogRangePicker(context, setState);
+                                                  },
+                                                  child: Text(selectedDate ?? "")),
+                                              if (selectedDate != null)
+                                                GestureDetector(
+                                                    onTap: () {
+                                                      setState(() {
+                                                        resetTimeSearch();
+                                                      });
+                                                    },
+                                                    child: const Padding(
+                                                        padding: EdgeInsets.fromLTRB(4.0, 4.0, 15.0, 4.0),
+                                                        child: Icon(Icons.highlight_remove)))
+                                            ])))
+                                ]),
+                                // (timeStart != null || isSelectDate != null)
+                                //     ? const SizedBox()
+                                //     :
+                                Stack(
+                                  children: [
                                     dropDownSelector(
                                         onChange: (newValue) {
                                           if (newValue == 'Tuỳ chỉnh' || newValue == 'Custom') {
                                             print('isSelectDate $newValue');
                                             setState(() {
-                                              isSelectDate = null;
+                                              isSelectDateMost = null;
                                             });
                                             showCustomeDialogRangePicker(context, setState);
                                           } else {
                                             setState(() {
-                                              isSelectDate = newValue.toString();
+                                              isSelectDateMost = newValue.toString();
                                             });
                                           }
                                         },
-                                        hint: translation(context).date,
+                                        hint: translation(context).dateMostUpdate,
                                         onClear: () {
                                           setState(() {
-                                            isSelectDate = null;
+                                            isSelectDateMost = null;
                                           });
                                         },
-                                        menuItems: (selectedDate == null)
-                                            ? date.map<DropdownMenuItem<String>>((value) {
+                                        menuItems: (selectDateMost == null)
+                                            ? dateOutCustom.map<DropdownMenuItem<String>>((value) {
                                                 return DropdownMenuItem(
                                                     value: value,
                                                     child: Container(
@@ -1286,109 +1351,39 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                         ])));
                                               }).toList()
                                             : [],
-                                        value: isSelectDate),
-                                    if (isSelectDate == null)
+                                        value: isSelectDateMost),
+                                    if (isSelectDateMost == null)
                                       Positioned(
-                                          top: 9.0,
-                                          left: 80,
-                                          child: Container(
-                                              constraints: BoxConstraints(maxWidth: 235.0),
-                                              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                                                InkWell(
+                                        top: 9.0,
+                                        left: 80,
+                                        child: Container(
+                                          constraints: BoxConstraints(maxWidth: 235.0),
+                                          child: Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              InkWell(
+                                                  onTap: () {
+                                                    // pickDate().then((value) => setState(() {}));
+                                                    showCustomeDialogRangePicker(context, setState);
+                                                  },
+                                                  child: Text(selectDateMost ?? "")),
+                                              if (selectDateMost != null)
+                                                GestureDetector(
                                                     onTap: () {
-                                                      // pickDate().then((value) => setState(() {}));
-                                                      showCustomeDialogRangePicker(context, setState);
+                                                      setState(() {
+                                                        resetTimeSearch();
+                                                      });
                                                     },
-                                                    child: Text(selectedDate ?? "")),
-                                                if (selectedDate != null)
-                                                  GestureDetector(
-                                                      onTap: () {
-                                                        setState(() {
-                                                          resetTimeSearch();
-                                                        });
-                                                      },
-                                                      child: const Padding(
-                                                          padding: EdgeInsets.fromLTRB(4.0, 4.0, 15.0, 4.0),
-                                                          child: Icon(Icons.highlight_remove)))
-                                              ])))
-                                  ]).animate(effects: [FadeEffect(duration: 500.milliseconds)]),
-                                (timeStart != null || isSelectDate != null)
-                                    ? const SizedBox()
-                                    : Stack(
-                                        children: [
-                                          dropDownSelector(
-                                              onChange: (newValue) {
-                                                if (newValue == 'Tuỳ chỉnh' || newValue == 'Custom') {
-                                                  print('isSelectDate $newValue');
-                                                  setState(() {
-                                                    isSelectDateMost = null;
-                                                  });
-                                                  showCustomeDialogRangePicker(context, setState);
-                                                } else {
-                                                  setState(() {
-                                                    isSelectDateMost = newValue.toString();
-                                                  });
-                                                }
-                                              },
-                                              hint: translation(context).dateMostUpdate,
-                                              onClear: () {
-                                                setState(() {
-                                                  isSelectDateMost = null;
-                                                });
-                                              },
-                                              menuItems: (selectDateMost == null)
-                                                  ? dateOutCustom.map<DropdownMenuItem<String>>((value) {
-                                                      return DropdownMenuItem(
-                                                          value: value,
-                                                          child: Container(
-                                                              height: 32,
-                                                              width: 200,
-                                                              color: Colors.white,
-                                                              margin: const EdgeInsets.only(bottom: 4),
-                                                              padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-                                                              child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
-                                                                Text(
-                                                                  getStringListPicker(value),
-                                                                  style: const TextStyle(fontSize: 12),
-                                                                ),
-                                                                const Spacer(),
-                                                                const SizedBox(width: 15, height: 15)
-                                                              ])));
-                                                    }).toList()
-                                                  : [],
-                                              value: isSelectDateMost),
-                                          if (isSelectDateMost == null)
-                                            Positioned(
-                                              top: 9.0,
-                                              left: 80,
-                                              child: Container(
-                                                constraints: BoxConstraints(maxWidth: 235.0),
-                                                child: Row(
-                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                  children: [
-                                                    InkWell(
-                                                        onTap: () {
-                                                          // pickDate().then((value) => setState(() {}));
-                                                          showCustomeDialogRangePicker(context, setState);
-                                                        },
-                                                        child: Text(selectDateMost ?? "")),
-                                                    if (selectDateMost != null)
-                                                      GestureDetector(
-                                                          onTap: () {
-                                                            setState(() {
-                                                              resetTimeSearch();
-                                                            });
-                                                          },
-                                                          child: const Padding(
-                                                            padding: EdgeInsets.fromLTRB(4.0, 4.0, 15.0, 4.0),
-                                                            child: Icon(Icons.highlight_remove),
-                                                          )),
-                                                  ],
-                                                ),
-                                              ),
-                                            )
-                                        ],
-                                      ).animate(effects: [FadeEffect(duration: 500.milliseconds)]),
+                                                    child: const Padding(
+                                                      padding: EdgeInsets.fromLTRB(4.0, 4.0, 15.0, 4.0),
+                                                      child: Icon(Icons.highlight_remove),
+                                                    )),
+                                            ],
+                                          ),
+                                        ),
+                                      )
+                                  ],
+                                ),
                                 _paddingDropDown(
                                   widget: Padding(
                                     padding: const EdgeInsets.only(left: 2.0),
