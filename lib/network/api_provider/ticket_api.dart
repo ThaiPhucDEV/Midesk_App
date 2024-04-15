@@ -149,6 +149,7 @@ class TicketAPI {
       String? departmentId,
       String? assigneeId,
       String? isSelectDateMost,
+      String? isSelectNoDateMost,
       String? date}) async {
     String? valueSearchOrLoadMore;
 
@@ -181,6 +182,9 @@ class TicketAPI {
     }
     if (isSelectDateMost != null) {
       params['dateupdate'] += 'new<:>$isSelectDateMost';
+    }
+    if (isSelectNoDateMost != null) {
+      params['dateupdate'] += 'last<:>$isSelectNoDateMost';
     }
     if (timeStart != null) {
       params['date'] += '$timeStart<=>$timeEnd';

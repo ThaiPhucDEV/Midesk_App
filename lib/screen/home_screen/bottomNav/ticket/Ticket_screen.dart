@@ -71,6 +71,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   String? selectedDate;
   //
   String? isSelectDateMost;
+  String? isSelectNoDateMost;
 
   bool isSelectItem = false;
   Map<int, bool> selectedItem = {};
@@ -149,6 +150,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
             ticketId: (idFilterAdv.isEmpty) ? null : idFilterAdv,
             channel: _valueChannel,
             isSelectDateMost: isSelectDateMost,
+            isSelectNoDateMost: isSelectNoDateMost,
             assignAgents: idAssigneeSelected,
             time: _valueTime,
             requesterId: idRequesterSelected,
@@ -167,6 +169,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
       selectedDate = null;
       isSelectDate = null;
       isSelectDateMost = null;
+      isSelectNoDateMost = null;
     });
   }
 
@@ -1314,17 +1317,9 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                   children: [
                                     dropDownSelector(
                                         onChange: (newValue) {
-                                          if (newValue == 'Tuỳ chỉnh' || newValue == 'Custom') {
-                                            print('isSelectDate $newValue');
-                                            setState(() {
-                                              isSelectDateMost = null;
-                                            });
-                                            showCustomeDialogRangePicker(context, setState);
-                                          } else {
-                                            setState(() {
-                                              isSelectDateMost = newValue.toString();
-                                            });
-                                          }
+                                          setState(() {
+                                            isSelectDateMost = newValue.toString();
+                                          });
                                         },
                                         hint: translation(context).dateMostUpdate,
                                         onClear: () {
@@ -1351,6 +1346,41 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                   ])));
                                         }).toList(),
                                         value: isSelectDateMost),
+                                  ],
+                                ),
+                                Stack(
+                                  children: [
+                                    dropDownSelector(
+                                        onChange: (newValue) {
+                                          setState(() {
+                                            isSelectNoDateMost = newValue.toString();
+                                          });
+                                        },
+                                        hint: 'Chưa ${translation(context).dateMostUpdate}',
+                                        onClear: () {
+                                          setState(() {
+                                            isSelectNoDateMost = null;
+                                          });
+                                        },
+                                        menuItems: dateOutCustom.map<DropdownMenuItem<String>>((value) {
+                                          return DropdownMenuItem(
+                                              value: value,
+                                              child: Container(
+                                                  height: 32,
+                                                  width: 200,
+                                                  color: Colors.white,
+                                                  margin: const EdgeInsets.only(bottom: 4),
+                                                  padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                                                  child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
+                                                    Text(
+                                                      getStringListPicker(value),
+                                                      style: const TextStyle(fontSize: 12),
+                                                    ),
+                                                    const Spacer(),
+                                                    const SizedBox(width: 15, height: 15)
+                                                  ])));
+                                        }).toList(),
+                                        value: isSelectNoDateMost),
                                   ],
                                 ),
                                 _paddingDropDown(
@@ -1601,6 +1631,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                         _cubit.changeTicketFilter(
                                             isSelectDate: isSelectDate,
                                             isSelectDateMost: isSelectDateMost,
+                                            isSelectNoDateMost: isSelectNoDateMost,
                                             timeEnd: timeEnd,
                                             timeStart: timeStart,
                                             refresh: false,
