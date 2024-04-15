@@ -418,23 +418,24 @@ class TicketRepository {
     }
   }
 
-  Future fetchTicketsRepo(
-      {required TicketsFilter filter,
-      bool isLoadMore = false,
-      required int datecreate,
-      int page = 1,
-      String? idAssign,
-      String? valueChannel,
-      String? timeStart,
-      String? timeEnd,
-      String? isSelectDateMost,
-      String? ticketId,
-      String? priority,
-      String? status,
-      bool isFilterAdvance = false,
-      String? requesterId,
-      String? departmentId,
-      String? date}) async {
+  Future fetchTicketsRepo({
+    required TicketsFilter filter,
+    bool isLoadMore = false,
+    required int datecreate,
+    int page = 1,
+    String? idAssign,
+    String? valueChannel,
+    String? timeStart,
+    String? timeEnd,
+    String? isSelectDateMost,
+    String? ticketId,
+    String? priority,
+    String? status,
+    bool isFilterAdvance = false,
+    String? requesterId,
+    String? departmentId,
+    String? date,
+  }) async {
     try {
       var result = await api.filterTicket(
           filter: filter,

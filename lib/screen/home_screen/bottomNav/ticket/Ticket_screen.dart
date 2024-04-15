@@ -66,11 +66,12 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   List<String> priorities = ['Urgent', 'High', 'Normal', 'Low'];
   List<String> date = ['Today', '1 week', '1 month', 'Custom'];
   List<String> dateOutCustom = ['Today', '1 week', '1 month'];
+
   String? isSelectDate;
   String? selectedDate;
   //
   String? isSelectDateMost;
-  String? selectDateMost;
+
   bool isSelectItem = false;
   Map<int, bool> selectedItem = {};
   //search range datetime
@@ -147,6 +148,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
             isSelectDate: isSelectDate,
             ticketId: (idFilterAdv.isEmpty) ? null : idFilterAdv,
             channel: _valueChannel,
+            isSelectDateMost: isSelectDateMost,
             assignAgents: idAssigneeSelected,
             time: _valueTime,
             requesterId: idRequesterSelected,
@@ -163,7 +165,6 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
       timeStart = null;
       timeEnd = null;
       selectedDate = null;
-      selectDateMost = null;
       isSelectDate = null;
       isSelectDateMost = null;
     });
@@ -1331,57 +1332,25 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                             isSelectDateMost = null;
                                           });
                                         },
-                                        menuItems: (selectDateMost == null)
-                                            ? dateOutCustom.map<DropdownMenuItem<String>>((value) {
-                                                return DropdownMenuItem(
-                                                    value: value,
-                                                    child: Container(
-                                                        height: 32,
-                                                        width: 200,
-                                                        color: Colors.white,
-                                                        margin: const EdgeInsets.only(bottom: 4),
-                                                        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-                                                        child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
-                                                          Text(
-                                                            getStringListPicker(value),
-                                                            style: const TextStyle(fontSize: 12),
-                                                          ),
-                                                          const Spacer(),
-                                                          const SizedBox(width: 15, height: 15)
-                                                        ])));
-                                              }).toList()
-                                            : [],
+                                        menuItems: dateOutCustom.map<DropdownMenuItem<String>>((value) {
+                                          return DropdownMenuItem(
+                                              value: value,
+                                              child: Container(
+                                                  height: 32,
+                                                  width: 200,
+                                                  color: Colors.white,
+                                                  margin: const EdgeInsets.only(bottom: 4),
+                                                  padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                                                  child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
+                                                    Text(
+                                                      getStringListPicker(value),
+                                                      style: const TextStyle(fontSize: 12),
+                                                    ),
+                                                    const Spacer(),
+                                                    const SizedBox(width: 15, height: 15)
+                                                  ])));
+                                        }).toList(),
                                         value: isSelectDateMost),
-                                    if (isSelectDateMost == null)
-                                      Positioned(
-                                        top: 9.0,
-                                        left: 80,
-                                        child: Container(
-                                          constraints: BoxConstraints(maxWidth: 235.0),
-                                          child: Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              InkWell(
-                                                  onTap: () {
-                                                    // pickDate().then((value) => setState(() {}));
-                                                    showCustomeDialogRangePicker(context, setState);
-                                                  },
-                                                  child: Text(selectDateMost ?? "")),
-                                              if (selectDateMost != null)
-                                                GestureDetector(
-                                                    onTap: () {
-                                                      setState(() {
-                                                        resetTimeSearch();
-                                                      });
-                                                    },
-                                                    child: const Padding(
-                                                      padding: EdgeInsets.fromLTRB(4.0, 4.0, 15.0, 4.0),
-                                                      child: Icon(Icons.highlight_remove),
-                                                    )),
-                                            ],
-                                          ),
-                                        ),
-                                      )
                                   ],
                                 ),
                                 _paddingDropDown(

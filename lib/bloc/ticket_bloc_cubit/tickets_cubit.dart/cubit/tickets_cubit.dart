@@ -354,6 +354,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     String? timeEnd,
     String? timeStart,
     String? isSelectDate,
+    String? isSelectDateMost,
     String? requesterId,
     String? assignAgents,
     String? departmentId,
@@ -367,6 +368,8 @@ class TicketsCubit extends Cubit<TicketsState> {
       emit(state.copyWith(page: state.page + 1));
       String? startDate;
       String? endDate;
+      String? startDateMost;
+      String? endDateMost;
       String? newValue = time ?? isSelectDate;
       if (time != null || isSelectDate != null) {
         DateTime endDateObj = DateTime.now();
@@ -384,6 +387,25 @@ class TicketsCubit extends Cubit<TicketsState> {
         }
         startDate = "${startDateObj!.day}/${startDateObj.month}/${startDateObj.year}";
         endDate = "${endDateObj.day}/${endDateObj.month}/${endDateObj.year}";
+      }
+      DateTime endDateObj = DateTime.now();
+      DateTime? startDateObj;
+      if (isSelectDateMost != null) {
+        String? newValue = isSelectDateMost;
+        switch (newValue) {
+          case "Today":
+            startDateObj = endDateObj;
+            break;
+          case "1 week":
+            startDateObj = endDateObj.subtract(const Duration(days: 6));
+            startDateObj;
+            break;
+          case "1 month":
+            startDateObj = endDateObj.subtract(const Duration(days: 29));
+            break;
+        }
+        startDateMost = "${startDateObj!.day}/${startDateObj.month}/${startDateObj.year}";
+        endDateMost = "${endDateObj.day}/${endDateObj.month}/${endDateObj.year}";
       }
       var dataTickets = state.tickets.isNotEmpty ? state.tickets.last.datecreate : 0;
       int dateCreate = dataTickets;
@@ -404,7 +426,8 @@ class TicketsCubit extends Cubit<TicketsState> {
           filter: filter ?? TicketsFilter.yourUnresolved,
           // filter: state.filter,
           datecreate: dateCreate,
-          date: (startDate != null) ? "$startDate<=>$endDate" : null);
+          date: (startDate != null) ? "$startDate<=>$endDate" : null,
+          isSelectDateMost: (endDateMost != null) ? "$startDateMost<=>$endDateMost" : null);
       List<Tickets> dataNew =
           data['data']['data'] != null ? (data['data']['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() : [];
       // IsarService().saveAllTickets(dataNew);

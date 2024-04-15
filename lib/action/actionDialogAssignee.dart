@@ -674,122 +674,109 @@ class DialogAssignee {
         transitionDuration: const Duration(milliseconds: 200),
         pageBuilder: (BuildContext buildContext, Animation animation, Animation secondaryAnimation) {
           return BlocProvider.value(
-            value: BlocProvider.of<TicketDetailCubit>(context),
-            child: BlocBuilder<TicketDetailCubit, TicketDetailState>(
-              builder: (context, state) {
-                return Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 170.0),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: const BorderRadius.all(Radius.circular(15.0)),
-                      color: '#F4F4F4'.HexToColor(),
-                    ),
-                    //  padding: EdgeInsets.all(15.0),   padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
-                    padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0),
+              value: BlocProvider.of<TicketDetailCubit>(context),
+              child: BlocBuilder<TicketDetailCubit, TicketDetailState>(builder: (context, state) {
+                return Dialog(
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    child: Container(
+                        decoration: BoxDecoration(
+                          borderRadius: const BorderRadius.all(Radius.circular(15.0)),
+                          color: '#F4F4F4'.HexToColor(),
+                        ),
+                        //  padding: EdgeInsets.all(15.0),   padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
+                        padding: const EdgeInsets.all(20.0),
+                        child: DefaultTextStyle(
+                            style: const TextStyle(),
+                            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                              Container(
+                                  margin: const EdgeInsets.only(bottom: 10),
+                                  alignment: Alignment.center,
+                                  child: Text(
+                                    name,
+                                    style: TextStyle(color: Colors.black, fontSize: 18.0, fontWeight: FontWeight.bold),
+                                  )),
+                              const Divider(thickness: 1.0, color: Colors.black26),
+                              // Card(
+                              //   elevation: 0,
+                              //   color: '#F4F4F4'.HextoColor(),
+                              //   child: Container(
+                              //     padding: EdgeInsets.symmetric(horizontal: 10.0),
 
-                    child: DefaultTextStyle(
-                        style: const TextStyle(),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Container(
-                              margin: const EdgeInsets.only(bottom: 10),
-                              alignment: Alignment.center,
-                              child: Text(
-                                name,
-                                style: TextStyle(color: Colors.black, fontSize: 18.0, fontWeight: FontWeight.bold),
-                              ),
-                            ),
-                            const Divider(thickness: 1.0, color: Colors.black26),
-                            // Card(
-                            //   elevation: 0,
-                            //   color: '#F4F4F4'.HextoColor(),
-                            //   child: Container(
-                            //     padding: EdgeInsets.symmetric(horizontal: 10.0),
+                              //     //    padding: const EdgeInsets.all(10.0),
+                              //     child: TextFormField(
+                              //       decoration: InputDecoration(
+                              //           hintText: 'Search',
+                              //           hintStyle: TextStyle(
+                              //               color: '#CFCFCF'.HextoColor()),
+                              //           suffixIcon: IconButton(
+                              //             color: Colors.green,
+                              //             icon: const Icon(Icons.search),
+                              //             onPressed: () {},
+                              //           )),
+                              //     ),
+                              //   ),
+                              // ),
+                              SizedBox(
+                                  height: MediaQuery.of(context).size.height * 0.37,
+                                  child: check == true
+                                      ? const Center(
+                                          child: CircularProgressIndicator(),
+                                        )
+                                      : ListView.builder(
+                                          padding: const EdgeInsets.symmetric(vertical: 5),
+                                          itemBuilder: (context, index) {
+                                            return state.agents.isEmpty
+                                                ? const Text('Empty data')
+                                                : Card(
+                                                    child: ListTile(
+                                                        onTap: () {
+                                                          // cubitDetails
+                                                          //     .updateAssignAgent(
+                                                          //         id: int.parse(idTicket),
+                                                          //         idAgent: state
+                                                          //             .agents[index]['id'])
+                                                          // .whenComplete(() =>
+                                                          cubitDetails.changeIdAgent(
+                                                            idAgent: state.agents[index]['id'],
+                                                          );
+                                                          cubitDetails.changeName(
+                                                              ticket: state.ticket, name: state.agents[index]['fullname']);
 
-                            //     //    padding: const EdgeInsets.all(10.0),
-                            //     child: TextFormField(
-                            //       decoration: InputDecoration(
-                            //           hintText: 'Search',
-                            //           hintStyle: TextStyle(
-                            //               color: '#CFCFCF'.HextoColor()),
-                            //           suffixIcon: IconButton(
-                            //             color: Colors.green,
-                            //             icon: const Icon(Icons.search),
-                            //             onPressed: () {},
-                            //           )),
-                            //     ),
-                            //   ),
-                            // ),
-                            SizedBox(
-                              height: MediaQuery.of(context).size.height * 0.37,
-                              child: check == true
-                                  ? const Center(
-                                      child: CircularProgressIndicator(),
-                                    )
-                                  : ListView.builder(
-                                      padding: const EdgeInsets.symmetric(vertical: 5),
-                                      itemBuilder: (context, index) {
-                                        return state.agents.isEmpty
-                                            ? const Text('Empty data')
-                                            : Card(
-                                                child: ListTile(
-                                                    onTap: () {
-                                                      // cubitDetails
-                                                      //     .updateAssignAgent(
-                                                      //         id: int.parse(idTicket),
-                                                      //         idAgent: state
-                                                      //             .agents[index]['id'])
-                                                      // .whenComplete(() =>
-                                                      cubitDetails.changeIdAgent(
-                                                        idAgent: state.agents[index]['id'],
-                                                      );
-                                                      cubitDetails.changeName(
-                                                          ticket: state.ticket, name: state.agents[index]['fullname']);
-
-                                                      cubitDetails.isSend(valueNew: true);
-                                                      cubitDetails.isAssigne(payload: true);
-
-                                                      // );
-                                                      Navigator.pop(context);
-                                                    },
-                                                    title: Text(
-                                                      state.agents[index]['fullname'] ?? "null name",
-                                                      style: TextStyle(
-                                                        color: '#69BC86'.HexToColor(),
-                                                        fontSize: 16.0,
-                                                      ),
-                                                      maxLines: 2,
-                                                      overflow: TextOverflow.ellipsis,
-                                                    ),
-                                                    leading: CircleAvatar(
-                                                        backgroundColor: Colors.red,
-                                                        child: Text(state.agents[index]['fullname'][0])),
-                                                    subtitle:
-                                                        // data.email == const DataReplace.empty()
-                                                        //     ?
-                                                        Text(
-                                                      state.agents[index]['email'] ?? "null email",
-                                                      maxLines: 2,
-                                                      overflow: TextOverflow.ellipsis,
-                                                    )
-                                                    // : Text(state.agents[index]['email'].toString().replaceRange(
-                                                    //     data.phone.start, data.phone.replace, '*' * data.phone.replace)),
-                                                    ),
-                                              );
-                                      },
-                                      itemCount: state.agents.length,
-                                      shrinkWrap: true,
-                                    ),
-                            ),
-                          ],
-                        )),
-                  ),
-                );
-              },
-            ),
-          );
+                                                          cubitDetails.isSend(valueNew: true);
+                                                          cubitDetails.isAssigne(payload: true);
+                                                          // );
+                                                          Navigator.pop(context);
+                                                        },
+                                                        title: Text(
+                                                          state.agents[index]['fullname'] ?? "null name",
+                                                          style: TextStyle(
+                                                            color: '#69BC86'.HexToColor(),
+                                                            fontSize: 16.0,
+                                                          ),
+                                                          maxLines: 2,
+                                                          overflow: TextOverflow.ellipsis,
+                                                        ),
+                                                        leading: CircleAvatar(
+                                                            maxRadius: 16,
+                                                            backgroundColor: Colors.red,
+                                                            child: Text(state.agents[index]['fullname'][0])),
+                                                        subtitle:
+                                                            // data.email == const DataReplace.empty()
+                                                            //     ?
+                                                            Text(
+                                                          state.agents[index]['email'] ?? "null email",
+                                                          maxLines: 2,
+                                                          overflow: TextOverflow.ellipsis,
+                                                        )
+                                                        // : Text(state.agents[index]['email'].toString().replaceRange(
+                                                        //     data.phone.start, data.phone.replace, '*' * data.phone.replace)),
+                                                        ),
+                                                  );
+                                          },
+                                          itemCount: state.agents.length,
+                                          shrinkWrap: true))
+                            ]))));
+              }));
         });
   }
 
