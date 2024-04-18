@@ -184,7 +184,7 @@ class TicketAPI {
       params['dateupdate'] += 'new<:>$isSelectDateMost';
     }
     if (isSelectNoDateMost != null) {
-      params['dateupdate'] += 'last<:>$isSelectNoDateMost';
+      params['dateupdate'] += isSelectDateMost != null ? ',last<:>$isSelectNoDateMost' : 'last<:>$isSelectNoDateMost';
     }
     if (timeStart != null) {
       params['date'] += '$timeStart<=>$timeEnd';

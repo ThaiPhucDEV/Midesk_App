@@ -1310,9 +1310,6 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                         child: Icon(Icons.highlight_remove)))
                                             ])))
                                 ]),
-                                // (timeStart != null || isSelectDate != null)
-                                //     ? const SizedBox()
-                                //     :
                                 Stack(
                                   children: [
                                     dropDownSelector(
@@ -1356,7 +1353,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                             isSelectNoDateMost = newValue.toString();
                                           });
                                         },
-                                        hint: 'Chưa ${translation(context).dateMostUpdate}',
+                                        hint: translation(context).dateNoMostUpdate,
                                         onClear: () {
                                           setState(() {
                                             isSelectNoDateMost = null;

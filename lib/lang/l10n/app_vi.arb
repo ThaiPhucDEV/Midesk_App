@@ -1,6 +1,7 @@
 {
     "report": "Báo cáo",
     "dateMostUpdate": "Ngày cập nhật gần nhất",
+    "dateNoMostUpdate": "Chưa được cập nhật gần nhất",
     "date": "Ngày",
     "selectDate": "Vui lòng chọn ngày",
     "custom": "Tuỳ chỉnh",

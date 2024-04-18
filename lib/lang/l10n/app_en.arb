@@ -1,6 +1,7 @@
 {
     "report": "Report",
     "dateMostUpdate": "Last updated date",
+    "dateNoMostUpdate": "Has not been updated recently",
     "date": "Date",
     "selectDate": "Please select date",
     "custom": "Custom",
