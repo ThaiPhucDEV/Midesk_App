@@ -21,50 +21,52 @@ class _PieChartItemState extends State<PieChartItem> {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
-      child: Column(
-        children: [
-          Row(children: [Text(widget.title, style: TextStyle(fontWeight: FontWeight.bold))]),
-          const SizedBox(height: 10.0),
-          Container(
-            padding: EdgeInsets.only(top: 10),
-            constraints: BoxConstraints.expand(height: 150.0, width: 150),
-            child: PieChart(PieChartData(
-                pieTouchData: PieTouchData(touchCallback: (FlTouchEvent event, pieTouchResponse) {
-                  setState(() {
-                    if (!event.isInterestedForInteractions ||
-                        pieTouchResponse == null ||
-                        pieTouchResponse.touchedSection == null) {
-                      touchedIndex = -1;
-                      return;
-                    }
-                    touchedIndex = pieTouchResponse.touchedSection!.touchedSectionIndex;
-                  });
-                }),
-                sections: showingSections())),
-          ),
-          const SizedBox(height: 20.0),
-          Wrap(children: [
-            for (var i in widget.dataPieChart)
-              Padding(
-                padding: const EdgeInsets.only(
-                  top: 4.0,
+      child: Column(children: [
+        Row(children: [Text(widget.title, style: const TextStyle(fontWeight: FontWeight.bold))]),
+        const SizedBox(height: 10.0),
+        // (widget.dataPieChart[0].value == '0' && widget.dataPieChart[1].value == '0')
+        //     ? const SizedBox(
+        //         // width: 20,
+        //         height: 20,
+        //         child: Text('Chưa có dữ liệu', style: TextStyle(color: Colors.grey)))
+        //     :
+        Container(
+          padding: const EdgeInsets.only(top: 10),
+          constraints: const BoxConstraints.expand(height: 150.0, width: 150),
+          child: PieChart(PieChartData(
+              pieTouchData: PieTouchData(touchCallback: (FlTouchEvent event, pieTouchResponse) {
+                setState(() {
+                  if (!event.isInterestedForInteractions || pieTouchResponse == null || pieTouchResponse.touchedSection == null) {
+                    touchedIndex = -1;
+                    return;
+                  }
+                  touchedIndex = pieTouchResponse.touchedSection!.touchedSectionIndex;
+                });
+              }),
+              sections: showingSections())),
+        ),
+        const SizedBox(height: 20.0),
+        Wrap(children: [
+          for (var i in widget.dataPieChart)
+            Padding(
+              padding: const EdgeInsets.only(
+                top: 4.0,
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Container(
+                  height: 14.0,
+                  width: 14.0,
+                  decoration: BoxDecoration(color: i.color.HexToColor(), borderRadius: BorderRadius.circular(12)),
                 ),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Container(
-                    height: 14.0,
-                    width: 14.0,
-                    decoration: BoxDecoration(color: i.color.HexToColor(), borderRadius: BorderRadius.circular(12)),
-                  ),
-                  Container(
-                      padding: const EdgeInsets.only(left: 5.0, bottom: 2.0, right: 20),
-                      child: Text('${i.title} ', textAlign: TextAlign.start))
-                ]),
-              )
-          ]),
-          const SizedBox(height: 18),
-          const Divider(color: Colors.grey),
-        ],
-      ),
+                Container(
+                    padding: const EdgeInsets.only(left: 5.0, bottom: 2.0, right: 20),
+                    child: Text('${i.title} ', textAlign: TextAlign.start))
+              ]),
+            )
+        ]),
+        const SizedBox(height: 18),
+        const Divider(color: Colors.grey),
+      ]),
     );
   }
 

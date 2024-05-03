@@ -1,5 +1,6 @@
 import 'package:midesk/network/api_provider/setting_api.dart';
 
+import '../model/home/setting/report.dart';
 import '../network/app_exception.dart';
 import '../utils/app_string.dart';
 
@@ -26,5 +27,10 @@ class SettingRepo {
     //   return Future.error(
     //       'Character length error! Characters must be more than 6');
     // }
+  }
+
+  Future getDataChart() async {
+    var data = await settingAPI.getDataChart();
+    return (DataReport.fromJson(data['data']));
   }
 }

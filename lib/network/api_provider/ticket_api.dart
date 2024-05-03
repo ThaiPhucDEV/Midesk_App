@@ -716,6 +716,7 @@ class TicketAPI {
       //     await _apiDioHttpProvider.dioGetRequestWithV2(ConstantBase.fetchTicketAgent, params: params);
 
       var response = await _apiDioHttpProvider.dioGetRequest(ConstantBase.fetchTicketAgent, params: params);
+
       return response;
     } on AppException catch (e) {
       Future.error(e.toString());

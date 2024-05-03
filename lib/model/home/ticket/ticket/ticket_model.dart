@@ -481,11 +481,11 @@ class Attaments {
 
   factory Attaments.fromJson(Map<String, dynamic> json) {
     return Attaments(
-        fileSize: json['file_size'],
-        fileExtension: json['file_extension'],
-        fileName: json['file_name'],
-        fileOriginal: json['file_original'],
-        link: json['link']);
+        fileSize: json['file_size'] ?? "",
+        fileExtension: json['file_extension'] ?? "",
+        fileName: json['file_name'] ?? "",
+        fileOriginal: json['file_original'] ?? "",
+        link: json['link'] ?? "");
   }
 
   Map<String, dynamic> toJson() {
