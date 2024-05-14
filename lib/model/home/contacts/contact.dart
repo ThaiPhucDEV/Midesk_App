@@ -325,7 +325,7 @@ class FieldData extends Equatable {
   String hint;
   TextEditingController controllerText = TextEditingController();
   FieldData({required this.hint}) {
-    this.controllerText.text = '';
+    controllerText.text = '';
     // this.controllerText.text = label;
   }
   factory FieldData.fromJson(Map<String, dynamic> json) {

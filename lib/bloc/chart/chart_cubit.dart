@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:midesk/respository/setting_repository.dart';
 
 import '../../model/home/contacts/contacts.dart';
+import '../../model/home/setting/report.dart';
 import '../../screen/home_screen/bottomNav/setting/chartScreen/chart_screen.dart';
 import 'chart_state.dart';
 
@@ -16,23 +17,24 @@ class ChartCubit extends Cubit<ChartState> {
       data = dataContact;
       loadDataBackup = true;
     }
-    emit(state.copyWith(dataDepartments: dataDepartment, dataContact: dataContact, state: StateChart.loaded));
+    emit(state.copyWith(dataDepartments: dataDepartment, dataContact: dataContact, statusChart: StateChart.loaded));
   }
 
   void loadDataContacts() {
-    emit(state.copyWith(dataContact: data, state: StateChart.loaded));
+    emit(state.copyWith(dataContact: data, statusChart: StateChart.loaded));
   }
 
   void changeSelectedAgents(String? data) {
     emit(state.copyWith(message: 'data'));
-    emit(state.copyWith(selectedAgents: data ?? (state.selectedAgents = null), state: StateChart.loaded, message: 'null'));
+    emit(state.copyWith(selectedAgents: data ?? (state.selectedAgents = null), statusChart: StateChart.loaded, message: 'null'));
   }
 
   void changeSelectedDepartment(Map<String, dynamic>? data) {
     if (data != null) {
-      emit(state.copyWith(selectedDepartment: data, message: 'data', state: StateChart.loaded));
+      emit(state.copyWith(selectedDepartment: data, message: 'data', statusChart: StateChart.loaded));
     } else {
-      emit(state.copyWith(selectedDepartment: state.selectedDepartment = null, message: 'null data', state: StateChart.loaded));
+      emit(state.copyWith(
+          selectedDepartment: state.selectedDepartment = null, message: 'null data', statusChart: StateChart.loaded));
     }
   }
 
@@ -49,58 +51,110 @@ class ChartCubit extends Cubit<ChartState> {
     emit(state.copyWith(dataDepartments: data1, dataContact: data2));
   }
 
-  Future getDataChart() async {
-    await settingRepo.getDataChart().then((value) => emit(state.copyWith(state: StateChart.reportLoaded, report: value)));
-    print('data2 ${state.report}');
+  void resetState() {
+    emit(state.copyWith(statusChart: StateChart.loaded));
+  }
 
-    int pass = state.report.sla.fail ?? 0;
-    int fail = state.report.sla.success ?? 0;
+  Future getDataChart({String? rangeDate}) async {
+    try {
+      emit(state.copyWith(statusChart: StateChart.reportLoaded));
+      await settingRepo
+          .getDataChart(rangeDate: rangeDate)
+          .then((value) => emit(state.copyWith(statusChart: StateChart.reportLoaded, report: value, message: 'success')));
+      print('data2 ${state.report}');
 
-    List<DataPieChart> dbSLA = [
-      DataPieChart(title: 'Đạt SLA', value: '$pass', color: '#D32F2F'),
-      DataPieChart(title: 'Không đạt SLA', value: '$fail', color: '#616161')
-    ];
-    //
+      int pass = state.report.sla.success;
+      int fail = state.report.sla.fail;
+      String colorSuccess = state.report.sla.sucessColor;
+      String colorFail = state.report.sla.failColor;
 
-    int newData = state.report.newData ?? 0;
-    int open = state.report.open ?? 0;
-    int pending = state.report.pending ?? 0;
-    int solved = state.report.solved ?? 0;
-    int closed = state.report.closed ?? 0;
+      List<DataPieChart> dbSLA = [
+        DataPieChart(title: 'Đạt SLA', value: '$pass', color: colorSuccess),
+        DataPieChart(title: 'Không đạt SLA', value: '$fail', color: colorFail)
+      ];
+      //
+      int newData = state.report.newData;
+      int open = state.report.open;
+      int pending = state.report.pending;
+      int solved = state.report.solved;
+      StatusColor indexColor = state.report.statusColor;
 
-    List<DataPieChart> dbStatus = [
-      DataPieChart(title: 'New', value: '$newData', color: '#6ac1b9'),
-      DataPieChart(title: 'Open', value: '$open', color: '#F2887F'),
-      DataPieChart(title: 'Pending', value: '$pending', color: '#9CCC65'),
-      DataPieChart(title: 'Solved', value: '$solved', color: '#CC3FF2'),
-      DataPieChart(title: 'Close', value: '$closed', color: '#616161')
-    ];
-    //
-    int api = state.report.channel.api.total;
-    int chat = state.report.channel.chat.total;
-    int email = state.report.channel.email.total;
-    int instagram = state.report.channel.instagram.total;
-    int event = state.report.channel.event.total;
-    int fb = state.report.channel.facebook.total;
-    int zalo = state.report.channel.zalo.total;
-    int sms = state.report.channel.sms.total;
-    int voice = state.report.channel.voice.total;
-    int webform = state.report.channel.webform.total;
-    int web = state.report.channel.web.total;
+      List<DataPieChart> dbStatus = [
+        DataPieChart(title: 'New', value: '$newData', color: indexColor.newData),
+        DataPieChart(title: 'Open', value: '$open', color: indexColor.open),
+        DataPieChart(title: 'Pending', value: '$pending', color: indexColor.pending),
+        DataPieChart(title: 'Solved', value: '$solved', color: indexColor.solved)
+      ];
+      //
+      Channel index = state.report.channel;
+      int api = index.api.total;
+      int chat = index.chat.total;
+      int email = index.email.total;
+      int instagram = index.instagram.total;
+      int event = index.event.total;
+      int fb = index.facebook.total;
+      int zalo = index.zalo.total;
+      int sms = index.sms.total;
+      int voice = index.voice.total;
+      int webform = index.webform.total;
+      int web = index.web.total;
 //
-    List<DataPieChart> dbChannel = [
-      DataPieChart(title: 'API', value: '$api', color: '#6ac1b9'),
-      DataPieChart(title: 'Chat', value: '$chat', color: '#6ac1b9'),
-      DataPieChart(title: 'Email', value: '$email', color: '#6ac1b9'),
-      DataPieChart(title: 'Instagram', value: '$instagram', color: '#6ac1b9'),
-      DataPieChart(title: 'Event', value: '$event', color: '#6ac1b9'),
-      DataPieChart(title: 'Facebook', value: '$fb', color: '#6ac1b9'),
-      DataPieChart(title: 'Zalo', value: '$zalo', color: '#6ac1b9'),
-      DataPieChart(title: 'SMS', value: '$sms', color: '#6ac1b9'),
-      DataPieChart(title: 'Voice', value: '$voice', color: '#CC3FF2'),
-      DataPieChart(title: 'Webform', value: '$webform', color: '#6ac1b9'),
-      DataPieChart(title: 'Wen', value: '$web', color: '#6ac1b9'),
-    ];
-    emit(state.copyWith(chartSla: dbSLA, chartChannel: dbChannel, chartStatus: dbStatus));
+      List<DataPieChart> dbChannel = [
+        DataPieChart(title: 'API', value: '$api', color: index.api.color),
+        DataPieChart(title: 'Chat', value: '$chat', color: index.chat.color),
+        DataPieChart(title: 'Email', value: '$email', color: index.email.color),
+        DataPieChart(title: 'Instagram', value: '$instagram', color: index.instagram.color),
+        DataPieChart(title: 'Event', value: '$event', color: index.event.color),
+        DataPieChart(title: 'Facebook', value: '$fb', color: index.facebook.color),
+        DataPieChart(title: 'Zalo', value: '$zalo', color: index.zalo.color),
+        DataPieChart(title: 'SMS', value: '$sms', color: index.sms.color),
+        DataPieChart(title: 'Voice', value: '$voice', color: index.voice.color),
+        DataPieChart(title: 'Webform', value: '$webform', color: index.webform.color),
+        DataPieChart(title: 'Web', value: '$web', color: index.web.color),
+      ];
+      var indexHeader = state.report.header;
+      List<ItemNumber> dataTicket = [
+        ItemNumber(img: '', number: '${indexHeader.unsolved}', subtitle: "Phiếu chưa xử lí"),
+        ItemNumber(img: 'assets/icon/ticket_new.svg', number: '${indexHeader.newHeader}', subtitle: 'Phiếu mở mới'),
+        ItemNumber(
+            img: 'assets/icon/ticket_over_time.svg', number: '${indexHeader.failSlaButNotSolved}', subtitle: "Phiếu quá hạn"),
+        ItemNumber(
+            img: 'assets/icon/ticket_not_assign.svg', number: '${indexHeader.notAssign}', subtitle: "Phiếu chưa phân công"),
+        ItemNumber(img: 'assets/icon/ticket_pending.svg', number: '${indexHeader.pending}', subtitle: "Phiếu đang chờ"),
+        ItemNumber(img: 'assets/images/bell_ring.png', number: '${indexHeader.solved}', subtitle: "Phiếu đã xử lí"),
+      ];
+      emit(state.copyWith(
+          chartSla: dbSLA,
+          chartChannel: dbChannel,
+          chartStatus: dbStatus,
+          statusChart: StateChart.loaded,
+          itemNumbers: dataTicket));
+    } catch (e) {
+      emit(state.copyWith(statusChart: StateChart.failure));
+    }
+  }
+
+  static String date = '';
+  selectFilter(String input) {
+    DateTime end = DateTime.now();
+    DateTime outPut = DateTime.now();
+    String result = '';
+    switch (input) {
+      case "Hôm nay":
+        result = 'this:day';
+      // outPut = end;
+      case "Hôm qua":
+        result = 'this:yesterday';
+      // outPut = end.subtract(const Duration(days: 1));
+      case "Tháng trước":
+        result = 'last:month';
+      // outPut = end.subtract(const Duration(days: 29));
+      default:
+        result = input;
+    }
+
+    String data = result.replaceAll('-', "<=>").replaceAll(' ', '');
+    emit(state.copyWith(statusChart: StateChart.loaded, dataFiler: data));
+    getDataChart(rangeDate: data);
   }
 }

@@ -1,5 +1,8 @@
 {
     "report": "Report",
+    "chartSLA": "Filter chart by SLA",
+    "chartStatus": "Filter chart by status",
+    "chartChannel": "Filter chart by channel",
     "dateMostUpdate": "Last updated date",
     "dateNoMostUpdate": "Has not been updated recently",
     "date": "Date",

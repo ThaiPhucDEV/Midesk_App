@@ -1,5 +1,9 @@
 {
     "report": "Báo cáo",
+    "chartSLA": "Biểu đồ lọc theo SLA",
+    "chartStatus": "Biểu đồ lọc theo trạng thái",
+    "chartChannel": "Biểu đồ lọc theo kênh",
+    "UnsolvedTickets": "Phiếu chưa xử lý",
     "dateMostUpdate": "Ngày cập nhật gần nhất",
     "dateNoMostUpdate": "Chưa được cập nhật gần nhất",
     "date": "Ngày",

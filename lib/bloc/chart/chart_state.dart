@@ -7,7 +7,7 @@ import '../../screen/home_screen/bottomNav/setting/chartScreen/chart_screen.dart
 enum StateChart { init, loading, loaded, failure, reportLoaded }
 
 class ChartState extends Equatable {
-  StateChart state;
+  StateChart statusChart;
   List<DataContacts> dataContact;
   String message;
   String? selectedAgents;
@@ -17,34 +17,42 @@ class ChartState extends Equatable {
   List<DataPieChart> chartSla = [];
   List<DataPieChart> chartStatus = [];
   List<DataPieChart> chartChannel = [];
+  List<ItemNumber> itemNumbers = [];
+  String dataFiler = '';
 
   ChartState(
       {this.selectedDepartment,
+      this.dataFiler = '',
       this.message = '',
       this.report = const DataReport.empty(),
       this.selectedAgents,
       this.dataContact = const [],
       this.chartSla = const [],
+      this.itemNumbers = const [],
       this.chartStatus = const [],
       this.chartChannel = const [],
-      this.state = StateChart.init,
+      this.statusChart = StateChart.init,
       this.dataDepartments = const []});
   ChartState copyWith(
       {String? selectedAgents,
       Map<String, dynamic>? selectedDepartment,
-      StateChart? state,
+      StateChart? statusChart,
       DataReport? report,
       List<DataPieChart>? chartSla,
       List<DataPieChart>? chartStatus,
+      List<ItemNumber>? itemNumbers,
       List<DataPieChart>? chartChannel,
       String? message,
+      String? dataFiler,
       List<DataContacts>? dataContact,
       List<dynamic>? dataDepartments}) {
     return ChartState(
         selectedAgents: selectedAgents ?? this.selectedAgents,
-        state: state ?? this.state,
+        statusChart: statusChart ?? this.statusChart,
         report: report ?? this.report,
         chartSla: chartSla ?? this.chartSla,
+        dataFiler: dataFiler ?? this.dataFiler,
+        itemNumbers: itemNumbers ?? this.itemNumbers,
         chartChannel: chartChannel ?? this.chartChannel,
         chartStatus: chartStatus ?? this.chartStatus,
         message: message ?? this.message,
@@ -58,13 +66,15 @@ class ChartState extends Equatable {
   List<Object?> get props => [
         dataContact,
         chartChannel,
+        itemNumbers,
         chartSla,
+        dataFiler,
         chartStatus,
         report,
         message,
         dataDepartments,
         selectedDepartment,
         selectedAgents,
-        state
+        statusChart
       ];
 }

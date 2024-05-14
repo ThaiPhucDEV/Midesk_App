@@ -7,9 +7,10 @@ import 'package:flutter/material.dart';
 import 'chartt.dart';
 
 class PieChartItem extends StatefulWidget {
-  PieChartItem({super.key, required this.title, required this.dataPieChart});
+  PieChartItem({super.key, required this.title, required this.isHidden, required this.dataPieChart});
   String title;
   List<DataPieChart> dataPieChart;
+  bool isHidden;
 
   @override
   State<PieChartItem> createState() => _PieChartItemState();
@@ -30,21 +31,29 @@ class _PieChartItemState extends State<PieChartItem> {
         //         height: 20,
         //         child: Text('Chưa có dữ liệu', style: TextStyle(color: Colors.grey)))
         //     :
-        Container(
-          padding: const EdgeInsets.only(top: 10),
-          constraints: const BoxConstraints.expand(height: 150.0, width: 150),
-          child: PieChart(PieChartData(
-              pieTouchData: PieTouchData(touchCallback: (FlTouchEvent event, pieTouchResponse) {
-                setState(() {
-                  if (!event.isInterestedForInteractions || pieTouchResponse == null || pieTouchResponse.touchedSection == null) {
-                    touchedIndex = -1;
-                    return;
-                  }
-                  touchedIndex = pieTouchResponse.touchedSection!.touchedSectionIndex;
-                });
-              }),
-              sections: showingSections())),
-        ),
+        widget.isHidden
+            ? const Center(
+                child: Text(
+                '\tDữ liệu trống\nXin hãy thử lại',
+                style: TextStyle(color: Colors.grey, fontSize: 12),
+              ))
+            : Container(
+                padding: const EdgeInsets.only(top: 10),
+                constraints: const BoxConstraints.expand(height: 150.0, width: 150),
+                child: PieChart(PieChartData(
+                    pieTouchData: PieTouchData(touchCallback: (FlTouchEvent event, pieTouchResponse) {
+                      setState(() {
+                        if (!event.isInterestedForInteractions ||
+                            pieTouchResponse == null ||
+                            pieTouchResponse.touchedSection == null) {
+                          touchedIndex = -1;
+                          return;
+                        }
+                        touchedIndex = pieTouchResponse.touchedSection!.touchedSectionIndex;
+                      });
+                    }),
+                    sections: showingSections())),
+              ),
         const SizedBox(height: 20.0),
         Wrap(children: [
           for (var i in widget.dataPieChart)
@@ -85,10 +94,9 @@ class _PieChartItemState extends State<PieChartItem> {
         title: "${i.value}%",
         //showTitle: !true,
         radius: radius,
-        titleStyle: const TextStyle(
-          fontSize: 12.0,
-          fontWeight: FontWeight.bold,
-          color: Color(0xffffffff),
+        titleStyle: TextStyle(
+          fontSize: isTouched ? 11.0 : 9.0,
+          // color: Color(0xffffffff),
           shadows: shadows,
         ),
         badgePositionPercentageOffset: .98,

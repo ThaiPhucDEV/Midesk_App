@@ -25,6 +25,7 @@ import 'package:midesk/utils/preference_utils.dart';
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../components/text_customize.dart';
 import '../../../../libs/auths/authorize.dart';
+import '../../../../libs/item_loading.dart';
 import '../../../../main.dart';
 import '../../../../model/home/contacts/ticket_contact.dart';
 import '../../../../model/user/user_locator.dart';
@@ -804,20 +805,29 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                                 });
                                                                 _cubit.addItemToPin(item);
                                                                 Navigator.pop(context);
-                                                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                                                                    backgroundColor: kThemeApp,
-                                                                    shape: const RoundedRectangleBorder(
-                                                                        borderRadius: BorderRadius.all(Radius.circular(15.0))),
-                                                                    behavior: SnackBarBehavior.floating,
-                                                                    duration: const Duration(milliseconds: 2800),
-                                                                    content: Row(mainAxisSize: MainAxisSize.min, children: [
-                                                                      Icon(
-                                                                        FontAwesomeIcons.circleExclamation,
-                                                                        color: Colors.red.withOpacity(0.8),
-                                                                      ),
-                                                                      const SizedBox(width: 8.0),
-                                                                      Text(translation(context).alertPined(item.ticketId)),
-                                                                    ])));
+                                                                MySnackBar.showSnackBar(
+                                                                  context,
+                                                                  translation(context).alertPined(item.ticketId),
+                                                                  kThemeApp,
+                                                                  Icon(
+                                                                    FontAwesomeIcons.circleExclamation,
+                                                                    color: Colors.red.withOpacity(0.8),
+                                                                  ),
+                                                                );
+                                                                // ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                                                                //     backgroundColor: kThemeApp,
+                                                                //     shape: const RoundedRectangleBorder(
+                                                                //         borderRadius: BorderRadius.all(Radius.circular(15.0))),
+                                                                //     behavior: SnackBarBehavior.floating,
+                                                                //     duration: const Duration(milliseconds: 2800),
+                                                                //     content: Row(mainAxisSize: MainAxisSize.min, children: [
+                                                                //       Icon(
+                                                                //         FontAwesomeIcons.circleExclamation,
+                                                                //         color: Colors.red.withOpacity(0.8),
+                                                                //       ),
+                                                                //       const SizedBox(width: 8.0),
+                                                                //       Text(translation(context).alertPined(item.ticketId)),
+                                                                //     ])));
                                                               },
                                                               child: Text(translation(context).submit)),
                                                           TextButton(

@@ -29,8 +29,8 @@ class SettingRepo {
     // }
   }
 
-  Future getDataChart() async {
-    var data = await settingAPI.getDataChart();
+  Future getDataChart({String? rangeDate}) async {
+    var data = await settingAPI.getDataChart(rangeDate: rangeDate);
     return (DataReport.fromJson(data['data']));
   }
 }
