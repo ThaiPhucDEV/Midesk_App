@@ -34,7 +34,7 @@ class _PieChartItemState extends State<PieChartItem> {
         widget.isHidden
             ? const Center(
                 child: Text(
-                '\tDữ liệu trống\nXin hãy thử lại',
+                'Chưa có dữ liệu ! ',
                 style: TextStyle(color: Colors.grey, fontSize: 12),
               ))
             : Container(
