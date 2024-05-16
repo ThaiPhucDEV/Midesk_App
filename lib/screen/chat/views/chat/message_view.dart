@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:intl/intl.dart';
+import 'package:isar/isar.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
@@ -18,24 +19,37 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../../home_screen/bottomNav/ticket/item_ticket/item_imagemore.dart';
 import '../../../navigation/router.dart';
+import 'chat_page.dart';
 
-class MessageView extends StatelessWidget {
+List<String> idChat = [];
+
+class MessageView extends StatefulWidget {
   String idKey;
   String datetime;
   BaseMessenger chat;
   int id;
+  int index;
 
-  MessageView({Key? key, required this.id, required this.chat, this.idKey = '', this.datetime = ''}) : super(key: key);
+  MessageView({Key? key, required this.index, required this.id, required this.chat, this.idKey = '', this.datetime = ''})
+      : super(key: key);
+
+  @override
+  State<MessageView> createState() => _MessageViewState();
+}
+
+class _MessageViewState extends State<MessageView> {
   final f = DateFormat('hh:mm a');
+
+  bool isPin = false;
 
   @override
   Widget build(BuildContext context) {
-    if (chat.id == null) {
+    if (widget.chat.id == null) {
       return Center(
           child: Padding(
         padding: const EdgeInsets.all(8.0),
         child: Text(
-          chat.message,
+          widget.chat.message,
           style: const TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.bold,
@@ -43,9 +57,15 @@ class MessageView extends StatelessWidget {
         ),
       ));
     }
-    bool isSendByUser = _isSenderMe(chat.reply);
+    bool isSendByUser = _isSenderMe(widget.chat.reply);
     return GestureDetector(
         onLongPress: () {
+          setState(() {
+            isPin = !isPin;
+            // ChatPageChild.pinnedMessageIndex = widget.index;
+          });
+          print('indexx ${widget.index}');
+          // print("pagee ${ChatPageChild.pinnedMessageIndex}");
           //FocusScope.of(context).unfocus();
 
           // showDialog(
@@ -75,7 +95,7 @@ class MessageView extends StatelessWidget {
           //               ]))));
           //     });
         },
-        child: (chat.reply != 2)
+        child: (widget.chat.reply != 2)
             ? Column(children: [
                 Align(
                     alignment: isSendByUser ? Alignment.centerRight : Alignment.centerLeft,
@@ -86,22 +106,79 @@ class MessageView extends StatelessWidget {
                             children: [
                               const SizedBox(height: 10),
                               (!isSendByUser)
-                                  ? Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                      // if (!isSendByUser)
-                                      GestureDetector(
-                                          onTap: () {
-                                            ArgInforContact data =
-                                                ArgInforContact(id: id, tContact: TypeContact.fromChat, idKey: idKey);
-                                            Navigator.pushNamed(context, RoutePaths.screen_inforContact, arguments: data);
-                                          },
-                                          child: Container(
-                                              padding: const EdgeInsets.only(right: 8),
-                                              child: CircleAvatar(
-                                                  radius: 14.0, backgroundImage: CachedNetworkImageProvider(chat.avatar)))),
-                                      buildContentMessage(chat, isSendByUser, id, datetime)
-                                    ])
+                                  ? Row(
+                                      children: [
+                                        Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              // if (!isSendByUser)
+                                              GestureDetector(
+                                                  onTap: () {
+                                                    ArgInforContact data = ArgInforContact(
+                                                        id: widget.id, tContact: TypeContact.fromChat, idKey: widget.idKey);
+                                                    Navigator.pushNamed(context, RoutePaths.screen_inforContact, arguments: data);
+                                                  },
+                                                  child: Container(
+                                                      padding: const EdgeInsets.only(right: 8),
+                                                      child: CircleAvatar(
+                                                          radius: 14.0,
+                                                          backgroundImage: CachedNetworkImageProvider(widget.chat.avatar)))),
+                                              buildContentMessage(widget.chat, isSendByUser, widget.id, widget.datetime)
+                                            ]),
+                                        if (isPin)
+                                          RotationTransition(
+                                            turns: AlwaysStoppedAnimation(45 / 360),
+                                            child: InkResponse(
+                                              radius: 18,
+                                              onTap: () {
+                                                showDialog(
+                                                  context: context,
+                                                  builder: (context) => Center(
+                                                    child: CupertinoAlertDialog(
+                                                      content: const Text(
+                                                        'Bạn có muốn ghim tin này không',
+                                                        style: TextStyle(fontSize: 16),
+                                                      ),
+                                                      actions: [
+                                                        TextButton(
+                                                            onPressed: () {
+                                                              if (!idChat.contains(widget.chat.id.toString())) {
+                                                                setState(() {
+                                                                  isPin = !isPin;
+                                                                  // ChatPageChild.pinnedMessageIndex = widget.index;
+                                                                });
+                                                                idChat.add('${widget.chat.id}');
+                                                                print('list idCHat $idChat');
+                                                              } else {
+                                                                setState(() {
+                                                                  isPin = !isPin;
+                                                                  // ChatPageChild.pinnedMessageIndex = widget.index;
+                                                                });
+                                                              }
+                                                              Navigator.of(context).pop();
+                                                            },
+                                                            child: Text("OK")),
+                                                        TextButton(
+                                                            onPressed: () {
+                                                              Navigator.of(context).pop();
+                                                            },
+                                                            child: Text("Cancel")),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                );
+                                              },
+                                              child: Icon(
+                                                Icons.push_pin,
+                                                color: Colors.red,
+                                              ),
+                                            ),
+                                          )
+                                      ],
+                                    )
                                   : Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                      buildContentMessage(chat, isSendByUser, id, datetime),
+                                      buildContentMessage(widget.chat, isSendByUser, widget.id, widget.datetime),
                                       // if (!isSendByUser)
                                       // Container(
                                       //   padding: const EdgeInsets.only(left: 8),
@@ -118,7 +195,7 @@ class MessageView extends StatelessWidget {
             : Container(
                 padding: const EdgeInsets.symmetric(vertical: 12.0),
                 alignment: Alignment.center,
-                child: HtmlWidget(chat.message,
+                child: HtmlWidget(widget.chat.message,
                     textStyle: const TextStyle(
                         fontSize: (10.0),
                         textBaseline: TextBaseline.ideographic,
@@ -168,11 +245,18 @@ class MessageView extends StatelessWidget {
         ]),
         const SizedBox(height: 6.0),
         TextMessage(
-            message: chatMessage, idKey: idKey, datetime: datetime, id: id, isSender: isSendByUser, name: chat.name, image: !true)
+            message: chatMessage,
+            idKey: widget.idKey,
+            datetime: datetime,
+            id: id,
+            isSender: isSendByUser,
+            name: widget.chat.name,
+            image: !true)
       ]);
     } else {
       print("BUILD MESSAGE TEXTT-----------------------------------------------------");
-      return TextMessage(message: chatMessage, idKey: idKey, datetime: datetime, id: id, isSender: isSendByUser, name: chat.name);
+      return TextMessage(
+          message: chatMessage, idKey: widget.idKey, datetime: datetime, id: id, isSender: isSendByUser, name: widget.chat.name);
     }
   }
 }

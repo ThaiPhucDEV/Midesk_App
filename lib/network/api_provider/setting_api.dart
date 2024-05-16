@@ -19,9 +19,9 @@ class SettingAPI {
     }
   }
 
-  Future getDataChart({String? rangeDate}) async {
+  Future getDataChart({String? rangeDate, String idAgent = '', String idTeam = ''}) async {
     //{{url}}api/v2/report/ReportAll
-    var params = {'date': rangeDate};
+    var params = {'date': rangeDate, 'team': idTeam, 'agent': idAgent};
     var data = await _apiDioHttpProvider.dioGetRequest('v2/report/ReportAll', params: params);
     print('data report $data');
     return data;

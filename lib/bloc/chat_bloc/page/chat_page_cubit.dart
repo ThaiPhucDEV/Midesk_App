@@ -10,6 +10,7 @@ import 'package:isar/isar.dart';
 import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/respository/chat_respository.dart';
+import 'package:midesk/screen/chat/views/chat/chat_page.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 import 'package:midesk/utils/preference_utils.dart';
@@ -366,7 +367,19 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         }
       }
     });
+    for (var i in state.chatData) {
+      for (var i2 in i.data) {
+        ss.add(i2);
+      }
+    }
+    for (int i = 0; i < ss.length; i++) {
+      // ChatPageChild.keys[i] = GlobalKey();
+    }
+    // print("keyy ${ChatPageChild.keys}");
+    // print("length ${ChatPageChild.keys.length}");
   }
+
+  List<BaseMessenger> ss = [];
 
   void tryCatchError(AppException e) {
     if (e is TimeOutException) {

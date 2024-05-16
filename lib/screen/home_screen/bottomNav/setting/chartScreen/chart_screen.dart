@@ -90,6 +90,10 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                 TextButton(
                     onPressed: () {
                       Navigator.pop(context);
+                      cubitChart.getDataChart(
+                          rangeDate: state.dataFiler == '' ? "this:day" : state.dataFiler,
+                          idAgent: '${state.selectedAgents?.id ?? ""}',
+                          idTeam: '${state.selectedDepartment?['team_id'] ?? ""}');
                     },
                     child: const Text("OK"))
               ],
@@ -148,10 +152,14 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                     ),
                                     isExpanded: false,
                                     onChanged: (newValue) {
+                                      print('department $newValue');
                                       cubitChart.changeSelectedDepartment(newValue);
                                       var teamId = newValue['team_id'];
                                       List<DataContacts> data = [];
                                       Future(() async {
+                                        // if (teamId == null) {
+                                        //   cubitChart.initData(dataDepartment: cubit.departments, dataContact: cubit.agents);
+                                        // }
                                         data = await cubit.fetchAgentByDepartmentsCubit(id: teamId);
                                         cubitChart.initData(dataContact: data);
                                         cubitChart.changeSelectedAgents(null);
@@ -184,7 +192,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                         child: SizedBox(
                           height: 38.0,
                           child: DropdownButtonHideUnderline(
-                              child: DropdownButton2(
+                              child: DropdownButton2<DataContacts>(
                                   buttonDecoration: BoxDecoration(
                                     color: Colors.white,
                                     borderRadius: BorderRadius.circular(14),
@@ -211,7 +219,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                             color: Colors.blueGrey,
                                           ),
                                         ),
-                                  hint: const Text(
+                                  hint: Text(
                                     'Tất cả nhân viên',
                                     style: TextStyle(fontWeight: FontWeight.w500, color: Colors.grey, fontSize: 14),
                                   ),
@@ -220,13 +228,14 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                   ),
                                   isExpanded: false,
                                   onChanged: (newValue) {
+                                    print('agents $newValue');
                                     cubitChart.insertFirstItem(addItemAgents: addItemAgents);
-                                    cubitChart.changeSelectedAgents(newValue ?? "");
+                                    cubitChart.changeSelectedAgents((newValue));
                                   },
                                   value: state.selectedAgents,
                                   items: state.dataContact
-                                      .map((e) => DropdownMenuItem<String>(
-                                            value: e.fullname,
+                                      .map((e) => DropdownMenuItem<DataContacts>(
+                                            value: e,
                                             child: Text(
                                               e.fullname,
                                               style: const TextStyle(fontSize: 14),
@@ -324,8 +333,8 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                                     value: cubitChart,
                                                     child: dropdownSelect(),
                                                   )).whenComplete(() {
-                                            cubitChart.changeSelectedAgents(null);
-                                            cubitChart.changeSelectedDepartment(null);
+                                            // cubitChart.changeSelectedAgents(null);
+                                            // cubitChart.changeSelectedDepartment(null);
                                           });
                                         },
                                         icon: buildIconFilter()),

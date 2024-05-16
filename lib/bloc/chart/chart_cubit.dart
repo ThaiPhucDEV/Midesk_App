@@ -24,7 +24,7 @@ class ChartCubit extends Cubit<ChartState> {
     emit(state.copyWith(dataContact: data, statusChart: StateChart.loaded));
   }
 
-  void changeSelectedAgents(String? data) {
+  void changeSelectedAgents(DataContacts? data) {
     emit(state.copyWith(message: 'data'));
     emit(state.copyWith(selectedAgents: data ?? (state.selectedAgents = null), statusChart: StateChart.loaded, message: 'null'));
   }
@@ -55,11 +55,12 @@ class ChartCubit extends Cubit<ChartState> {
     emit(state.copyWith(statusChart: StateChart.loaded));
   }
 
-  Future getDataChart({String? rangeDate}) async {
+  Future getDataChart({String? rangeDate, String idAgent = '', String idTeam = ''}) async {
+    print('VALUE2 $idAgent $idTeam');
     try {
       emit(state.copyWith(statusChart: StateChart.reportLoaded));
       await settingRepo
-          .getDataChart(rangeDate: rangeDate)
+          .getDataChart(rangeDate: rangeDate, idAgent: idAgent, idTeam: idTeam)
           .then((value) => emit(state.copyWith(statusChart: StateChart.reportLoaded, report: value, message: 'success')));
       print('data2 ${state.report}');
 
@@ -155,6 +156,9 @@ class ChartCubit extends Cubit<ChartState> {
 
     String data = result.replaceAll('-', "<=>").replaceAll(' ', '');
     emit(state.copyWith(statusChart: StateChart.loaded, dataFiler: data));
-    getDataChart(rangeDate: data);
+    getDataChart(
+        rangeDate: data,
+        idTeam: state.selectedDepartment?['team_id'].toString() ?? "",
+        idAgent: state.selectedAgents?.id.toString() ?? "");
   }
 }

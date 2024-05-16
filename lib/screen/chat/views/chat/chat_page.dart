@@ -77,6 +77,7 @@ class ChatPageChild extends State<ChatPage> {
   bool typing = false;
   bool onScrollController = false;
   var chatBackup = ChatMessage();
+  static Map<int, GlobalKey> keys = {};
   @override
   void initState() {
     super.initState();
@@ -105,9 +106,20 @@ class ChatPageChild extends State<ChatPage> {
     }
   }
 
+  void _scrollToMessage(int index) {
+    final key = keys[index];
+    if (key != null && key.currentContext != null) {
+      Scrollable.ensureVisible(
+        key.currentContext!,
+        duration: Duration(seconds: 1),
+        curve: Curves.easeInOut,
+      );
+    }
+  }
+
   // ignore: unused_field
   late String _selectedPriority = '';
-
+  static int? pinnedMessageIndex;
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -243,20 +255,23 @@ class ChatPageChild extends State<ChatPage> {
                                           // ])
                                         ])),
                                   if (state.isSended) sendingWidget(state, timeCreate, context),
-                                  for (var data in state.newListen)
+                                  // for (var data in state.newListen)
+                                  for (int i = 0; i < state.newListen.length; i++)
                                     MessageView(
-                                      chat: data,
-                                      datetime: data.datecreate.toString(),
+                                      index: i,
+                                      chat: state.newListen[i],
+                                      datetime: state.newListen[i].datecreate.toString(),
                                       idKey: widget.idKey,
                                       id: state.chatContact.id,
                                     ),
                                   for (var item in messageChat) ...[
-                                    for (var chatView in item.data)
+                                    for (int i = 0; i < item.data.length; i++)
                                       MessageView(
-                                          chat: chatView,
+                                          index: i,
+                                          chat: item.data[i],
                                           datetime: item.data.first.datecreate.toString(),
                                           idKey: widget.idKey,
-                                          id: state.chatContact.id),
+                                          id: state.chatContact.id)
                                     // Container(
                                     //   margin: const EdgeInsets.only(right: 12),
                                     //   alignment: Alignment.centerRight,
@@ -338,7 +353,8 @@ class ChatPageChild extends State<ChatPage> {
                                             child: FloatingActionButton(
                                                     backgroundColor: Colors.grey,
                                                     onPressed: () {
-                                                      _onScrollHiden();
+                                                      // _onScrollHiden();
+                                                      _scrollToMessage(pinnedMessageIndex!);
                                                     },
                                                     child: const Icon(Icons.keyboard_double_arrow_down, size: 16))
                                                 .animate(effects: [FadeEffect(duration: 1.0.seconds)]),
@@ -556,6 +572,7 @@ class ChatPageChild extends State<ChatPage> {
       padding: const EdgeInsets.only(right: 10.0),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
         MessageView(
+            index: 0,
             chat: BaseMessenger()
                 .copyWith(message: state.content, reply: 1, name: locator.get<UserLocator>().getUser().data_user.fullname),
             datetime: timeCreate,
@@ -660,7 +677,7 @@ class ChatPageChild extends State<ChatPage> {
               const SizedBox(width: kDefaultPadding * 0.7),
               Expanded(
                   flex: 3,
-                  child: Text(widget.chats.name, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14.0)))
+                  child: Text(widget.chats.name, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14.0))),
             ]),
           );
         },

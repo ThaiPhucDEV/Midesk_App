@@ -10,7 +10,7 @@ class ChartState extends Equatable {
   StateChart statusChart;
   List<DataContacts> dataContact;
   String message;
-  String? selectedAgents;
+  DataContacts? selectedAgents;
   List<dynamic> dataDepartments;
   Map<String, dynamic>? selectedDepartment;
   DataReport report;
@@ -34,7 +34,7 @@ class ChartState extends Equatable {
       this.statusChart = StateChart.init,
       this.dataDepartments = const []});
   ChartState copyWith(
-      {String? selectedAgents,
+      {DataContacts? selectedAgents,
       Map<String, dynamic>? selectedDepartment,
       StateChart? statusChart,
       DataReport? report,
