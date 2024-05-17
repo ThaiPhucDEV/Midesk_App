@@ -3,6 +3,7 @@
 import 'dart:convert';
 import 'dart:developer';
 
+import 'package:equatable/equatable.dart';
 import 'package:isar/isar.dart';
 
 import 'package:midesk/service/isar_service/isar_service.dart';
@@ -31,7 +32,7 @@ class ResponseMessage {
 }
 
 @Collection()
-class BaseMessenger {
+class BaseMessenger extends Equatable {
   String channel;
   String message;
   int groupid;
@@ -41,6 +42,55 @@ class BaseMessenger {
   String idKey;
   int userId;
   String createdBy;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      super == other &&
+          other is BaseMessenger &&
+          runtimeType == other.runtimeType &&
+          channel == other.channel &&
+          message == other.message &&
+          groupid == other.groupid &&
+          pageId == other.pageId &&
+          keyId == other.keyId &&
+          photo == other.photo &&
+          idKey == other.idKey &&
+          userId == other.userId &&
+          createdBy == other.createdBy &&
+          id == other.id &&
+          reply == other.reply &&
+          replyby == other.replyby &&
+          name == other.name &&
+          item == other.item &&
+          datecreate == other.datecreate &&
+          avatar == other.avatar &&
+          sender == other.sender &&
+          link == other.link &&
+          image == other.image;
+
+  @override
+  int get hashCode =>
+      super.hashCode ^
+      channel.hashCode ^
+      message.hashCode ^
+      groupid.hashCode ^
+      pageId.hashCode ^
+      keyId.hashCode ^
+      photo.hashCode ^
+      idKey.hashCode ^
+      userId.hashCode ^
+      createdBy.hashCode ^
+      id.hashCode ^
+      reply.hashCode ^
+      replyby.hashCode ^
+      name.hashCode ^
+      item.hashCode ^
+      datecreate.hashCode ^
+      avatar.hashCode ^
+      sender.hashCode ^
+      link.hashCode ^
+      image.hashCode;
   Id id;
   int reply;
   int replyby;
@@ -166,6 +216,30 @@ class BaseMessenger {
       sender: sender ?? this.sender,
     );
   }
+
+  @override
+  // TODO: implement props
+  List<Object?> get props => [
+        channel,
+        link,
+        message,
+        item,
+        photo,
+        avatar,
+        datecreate,
+        idKey,
+        groupid,
+        reply,
+        replyby,
+        id,
+        name,
+        image,
+        pageId,
+        sender,
+        keyId,
+        userId,
+        createdBy
+      ];
 }
 
 //send zalo

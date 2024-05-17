@@ -22,6 +22,7 @@ import '../../../navigation/router.dart';
 import 'chat_page.dart';
 
 List<String> idChat = [];
+List<BaseMessenger> pinChats = [];
 
 class MessageView extends StatefulWidget {
   String idKey;

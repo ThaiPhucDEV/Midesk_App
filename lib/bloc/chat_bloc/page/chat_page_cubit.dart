@@ -14,13 +14,17 @@ import 'package:midesk/screen/chat/views/chat/chat_page.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 import 'package:midesk/utils/preference_utils.dart';
+import 'package:path_provider/path_provider.dart';
 import '../../../model/chat/MessageDetail.dart';
 import '../../../model/home/ticket/ticket/tags.dart';
 import '../../../model/home/ticket/ticket/ticket_model.dart';
 import '../../../network/app_exception.dart';
 import '../../../respository/ticket_repository.dart';
+import '../../../screen/chat/views/chat/chat_text_input.dart';
+import '../../../screen/chat/views/chat/message_view.dart';
 import '../../../screen/home_screen/home_screen.dart';
 
+import 'package:http/http.dart' show get;
 part 'chat_page_state.dart';
 
 class ChatPageCubit extends Cubit<ChatsPageState> {
@@ -157,8 +161,14 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     emit(state.copyWith(status: Status.success));
   }
 
-  void loadingFile(List<File> image) {
-    emit(state.copyWith(imageList: []));
+  void loadingFileSuccess() {
+    emit(state.copyWith(status: Status.loadingBlur, mess: '1'));
+  }
+
+  void loadingFile(List<File> image, {bool isClear = false}) {
+    if (isClear) {
+      emit(state.copyWith(imageList: []));
+    }
     var data = state.imageList.toList();
     data.addAll(image);
     emit(state.copyWith(imageList: data, status: Status.success));
@@ -367,19 +377,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         }
       }
     });
-    for (var i in state.chatData) {
-      for (var i2 in i.data) {
-        ss.add(i2);
-      }
-    }
-    for (int i = 0; i < ss.length; i++) {
-      // ChatPageChild.keys[i] = GlobalKey();
-    }
-    // print("keyy ${ChatPageChild.keys}");
-    // print("length ${ChatPageChild.keys.length}");
   }
-
-  List<BaseMessenger> ss = [];
 
   void tryCatchError(AppException e) {
     if (e is TimeOutException) {

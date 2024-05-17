@@ -157,9 +157,9 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                       var teamId = newValue['team_id'];
                                       List<DataContacts> data = [];
                                       Future(() async {
-                                        // if (teamId == null) {
-                                        //   cubitChart.initData(dataDepartment: cubit.departments, dataContact: cubit.agents);
-                                        // }
+                                        if (teamId == null) {
+                                          cubitChart.changeSelectedDepartment(null);
+                                        }
                                         data = await cubit.fetchAgentByDepartmentsCubit(id: teamId);
                                         cubitChart.initData(dataContact: data);
                                         cubitChart.changeSelectedAgents(null);
@@ -219,7 +219,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                             color: Colors.blueGrey,
                                           ),
                                         ),
-                                  hint: Text(
+                                  hint: const Text(
                                     'Tất cả nhân viên',
                                     style: TextStyle(fontWeight: FontWeight.w500, color: Colors.grey, fontSize: 14),
                                   ),
@@ -229,8 +229,12 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                   isExpanded: false,
                                   onChanged: (newValue) {
                                     print('agents $newValue');
-                                    cubitChart.insertFirstItem(addItemAgents: addItemAgents);
-                                    cubitChart.changeSelectedAgents((newValue));
+                                    if (newValue?.groupid == -1) {
+                                      cubitChart.changeSelectedAgents(null);
+                                    } else {
+                                      cubitChart.insertFirstItem(addItemAgents: addItemAgents);
+                                      cubitChart.changeSelectedAgents((newValue));
+                                    }
                                   },
                                   value: state.selectedAgents,
                                   items: state.dataContact

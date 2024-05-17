@@ -1385,14 +1385,27 @@ class _ScreenProfileState extends State<ScreenProfile> {
                             await cubit.addRelationship(idRelation: item.id, idContact: state.contact.id);
                           },
                           child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 8.0),
-                              margin: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 8.0),
-                              decoration: BoxDecoration(color: Colors.grey[350], borderRadius: BorderRadius.circular(12.0)),
-                              child: Row(children: [
-                                const SizedBox(width: 20),
-                                Container(width: 30, height: 30, color: item.color.HexToColor()),
-                                Expanded(child: Container(padding: const EdgeInsets.only(left: 10), child: Text(item.title)))
-                              ])))
+                              color: Colors.grey.shade300,
+                              margin: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+                              padding: const EdgeInsets.all(10.0),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(item.title),
+                                  Container(color: item.color.toString().HexToColor(), height: 20.0, width: 20.0)
+                                ],
+                              ))
+                          // Container(
+                          //     padding: const EdgeInsets.symmetric(vertical: 8.0),
+                          //     margin: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 8.0),
+                          //     decoration: BoxDecoration(color: Colors.grey[350], borderRadius: BorderRadius.circular(12.0)),
+                          //     child: Row(children: [
+                          //       const SizedBox(width: 20),
+                          //       Container(width: 30, height: 30, color: item.color.HexToColor()),
+                          //       Expanded(child: Container(padding: const EdgeInsets.only(left: 10), child: Text(item.title)))
+                          //     ]))
+
+                          )
                   ])),
               actions: [
                 Padding(
