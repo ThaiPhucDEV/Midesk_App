@@ -1051,12 +1051,12 @@ var jsonTem = {
   "data": [
     {
       "shortcut": "/3",
-      "topic": {"content": "Flutter is an open-source UI software development kit created by Google", "img": null}
+      "topic": {"content": " UI software development Flutter is an open-source", "img": null}
     },
     {
       "shortcut": "/2",
       "topic": {
-        "content": "Flutter is an open-source UI software development kit created by Google",
+        "content": "software development kit created by Google",
         "img": [
           "https://image.lag.vn/upload/news/23/10/05/anime-doraemon-the-movie-2024-1_TMNU.jpg",
           "https://uat2022.midesk.vn/upload/social/2/1656474397_z35282757982807f3d852b1e8153d634b8db7d462d0353jpg.jpg",

@@ -24,7 +24,6 @@ import 'package:midesk/main.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_profile.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_comment.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_merge.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status_detail.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/ticket_detail_component/buildItemsOption.dart';
@@ -681,7 +680,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
                                                                     child: Container(
                                                                         alignment: Alignment.topCenter,
-                                                                        child: Icon(Icons.edit, color: k9E9E9E, size: 15))),
+                                                                        child: const Icon(Icons.edit, color: k9E9E9E, size: 15))),
                                                               )
                                                             ]),
                                                           )
@@ -825,7 +824,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                   color: changeColorStatus(state.ticket.status.toString()),
                                                                   label: ItemStatusDetail(
                                                                       selectedRadioStatus: state.ticket.status.toString()),
-                                                                  icon: SizedBox())),
+                                                                  icon: const SizedBox())),
                                                           InkWell(
                                                               onTap: checkDelete
                                                                   ? () {
@@ -1035,7 +1034,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 color: Colors.black26.withOpacity(0.2),
                 child: CupertinoAlertDialog(
                   title: Text(FunctionCommon.getAlert(state.mess)),
-                  actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text("OK"))],
+                  actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text("OK"))],
                   content: Center(
                       child: Text(
                     TranslateError.changeLanguageError(state.mess),
@@ -1424,9 +1423,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 pageBuilder: (BuildContext buildContext, Animation animation, Animation secondaryAnimation) {
                                   return BlocProvider.value(value: _cubit, child: ActionChild().buildActionCon(context));
                                 }));
-                            //     .whenComplete(() {
-                            //   _cubit.fetchParentChild(widget.id);
-                            // });
                           },
                           value: 2,
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -1438,7 +1434,31 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   //create child tickets
                                   style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0)),
                             )
-                          ]))
+                          ])),
+                    PopupMenuItem(
+                        onTap: () async {
+                          Future(() => showModalBottomSheet(
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.vertical(top: Radius.circular(10.0)),
+                              ),
+                              backgroundColor: Colors.white,
+                              context: context,
+                              builder: (context) => Container(
+                                    padding: const EdgeInsets.all(8.0),
+                                    child: buildEvent(),
+                                  )));
+                        },
+                        value: 4,
+                        child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                          Icon(FontAwesomeIcons.calendar, color: Colors.black87, size: 14.0),
+                          SizedBox(width: 8.0),
+                          SizedBox(
+                            width: 100.0,
+                            child: Text('Tạo sự kiện',
+                                //create child tickets
+                                style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0)),
+                          )
+                        ]))
                   ],
               icon: const Icon(Icons.more_vert_rounded, color: kWhiteColor),
               offset: const Offset(40, 50.0));
@@ -1653,7 +1673,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   ),
                                   if (state.isSelectMacro)
                                     IconButton(
-                                        icon: Icon(Icons.highlight_remove_rounded, size: 18.0),
+                                        icon: const Icon(Icons.highlight_remove_rounded, size: 18.0),
                                         onPressed: () {
                                           setState(() {
                                             isSelected = null;
@@ -2075,5 +2095,129 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   void debouncing({required Function() function}) {
     timer?.cancel();
     timer = Timer(const Duration(milliseconds: 1000), function);
+  }
+
+  DateTime? timePicker;
+  TimeOfDay? timeOfday;
+  final controllerTime = TextEditingController();
+  DateTime selectedDate = DateTime.now();
+  Widget buildEvent() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: const Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.settings_suggest_sharp, color: Colors.grey),
+              Text("\tThêm sự kiện", style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+            ],
+          ),
+        ),
+        Row(
+          children: [
+            Expanded(child: const Text("\t\tTiêu đề *")),
+            Expanded(
+              flex: 3,
+              child: TextFormField(
+                maxLines: 3,
+                minLines: 1,
+                decoration: InputDecoration(hintText: 'Tiêu đề'),
+              ),
+            )
+          ],
+        ),
+        Row(
+          children: [
+            Expanded(child: const Text("\t\tPhân loại*")),
+            Expanded(
+              flex: 3,
+              child: TextFormField(
+                decoration: InputDecoration(hintText: ''),
+              ),
+            )
+          ],
+        ),
+        Row(
+          children: [
+            Expanded(child: const Text("\t\tGhi chú*")),
+            Expanded(
+              flex: 3,
+              child: TextFormField(
+                decoration: InputDecoration(hintText: 'Ghi chú'),
+              ),
+            )
+          ],
+        ),
+        Row(
+          children: [
+            Expanded(child: const Text("\t\tĐịa điểm*")),
+            Expanded(
+              flex: 3,
+              child: TextFormField(
+                decoration: InputDecoration(hintText: 'Địa điểm'),
+              ),
+            )
+          ],
+        ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 16.0),
+              child: const Text("\t\tThời gian*\t\t\t\t"),
+            ),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextFormField(
+                    controller: controllerTime,
+                    readOnly: true,
+                    onTap: () async {
+                      timePicker = await showDatePicker(
+                          context: context, initialDate: DateTime.now(), firstDate: DateTime(2022), lastDate: DateTime(2030));
+
+                      if (timePicker != null && timePicker != selectedDate) {
+                        setState(() {
+                          selectedDate = timePicker!;
+                          print('timee $selectedDate');
+                          // controllerTime.text = "${"${selectedDate.toLocal()}".split(' ')[0]}${timeOfday!.hour} ${timeOfday!.minute}";
+                        });
+                      }
+                      TimeOfDay? picked = await showTimePicker(
+                        context: context,
+                        initialTime: TimeOfDay.now(),
+                        builder: (BuildContext context, Widget? child) {
+                          return MediaQuery(
+                            data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+                            child: child!,
+                          );
+                        },
+                      );
+                      if (picked != null) {
+                        setState(() {
+                          timeOfday = picked;
+                          controllerTime.text =
+                              "${"${selectedDate.toLocal()}".split(' ')[0]} ${timeOfday!.hour}:${timeOfday!.minute}";
+                        });
+                      }
+                    },
+                    decoration: InputDecoration(hintText: "Chọn"),
+                  ),
+                  TextFormField(
+                    decoration: InputDecoration(hintText: 'Loại nhắc nhở'),
+                  )
+                ],
+              ),
+            ),
+          ],
+        ),
+        SizedBox(
+          height: 80,
+        )
+      ],
+    );
   }
 }
