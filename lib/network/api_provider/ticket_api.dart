@@ -1226,4 +1226,17 @@ class TicketAPI {
       return Future.error(e);
     }
   }
+
+  getTemplateMessage()async {
+    try {
+      var param = {"page": 1, 'limit': 10};//{{url}}api/v3/sample-message?page=1&limit=10
+      var res = await _apiDioHttpProvider.dioGetRequest('v3/sample-message', params: param);
+      if (res != null) {
+        print("RESULT getTemplateMessage $res");
+        return res;
+      }
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
 }

@@ -137,7 +137,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                       child: Center(
                         child: Text(
                           state.mess,
-                          style: const TextStyle(fontStyle: FontStyle.italic),
+                          style: const TextStyle(fontStyle: FontStyle.normal),
                         ),
                       ),
                     ));

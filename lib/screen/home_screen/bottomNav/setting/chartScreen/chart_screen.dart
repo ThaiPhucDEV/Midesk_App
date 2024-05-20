@@ -159,11 +159,12 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                       Future(() async {
                                         if (teamId == null) {
                                           cubitChart.changeSelectedDepartment(null);
+                                        } else {
+                                          data = await cubit.fetchAgentByDepartmentsCubit(id: teamId);
+                                          cubitChart.initData(dataContact: data);
+                                          cubitChart.changeSelectedAgents(null);
+                                          cubitChart.insertFirstItem(addItemAgents: addItemAgents);
                                         }
-                                        data = await cubit.fetchAgentByDepartmentsCubit(id: teamId);
-                                        cubitChart.initData(dataContact: data);
-                                        cubitChart.changeSelectedAgents(null);
-                                        cubitChart.insertFirstItem(addItemAgents: addItemAgents);
                                       });
                                     },
                                     value: state.selectedDepartment,
@@ -358,6 +359,8 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                                       setState(() {
                                                         dropdownTimes = null;
                                                         selectedDate = null;
+                                                        cubitChart.changeSelectedAgents(null);
+                                                        cubitChart.changeSelectedDepartment(null);
                                                         setState(() {
                                                           dropdownTimesBackup = "$formattedDate - $formattedDate";
                                                         });

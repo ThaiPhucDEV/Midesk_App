@@ -74,26 +74,12 @@ class _InputMessage extends State<ChatTextInput> {
     });
   }
 
-  List<TemplateChat> temps = [];
-  List<TemplateChat> searchTemps = [];
+  //
+  // List<TemplateChat> temps = [];
+  // List<TemplateChat> searchTemps = [];
   initTemp() {
-    temps = (jsonTem['data'] as List).map((e) => TemplateChat.fromJson(e)).toList();
-    print('temps $temps');
-  }
-
-  TemplateChat searchTemplate(String content) {
-    for (var item in temps) {
-      if (item.shortcut.contains(content.trim())) {
-        // outPut = item.copyWith();
-        TemplateChat outPut = TemplateChat(topic: item.topic, shortcut: item.shortcut);
-        print('searchTemplate $outPut');
-        setState(() {
-          searchTemps.add(outPut);
-        });
-        return outPut;
-      }
-    }
-    return const TemplateChat.empty();
+    // temps = (jsonTem['data'] as List).map((e) => TemplateChat.fromJson(e)).toList();
+    // print('temps $temps');
   }
 
   static Future<List<dynamic>> convertFile(List<XFile> xFile) async {
@@ -297,42 +283,53 @@ class _InputMessage extends State<ChatTextInput> {
                         },
                         textCapitalization: TextCapitalization.sentences)),
                 Row(mainAxisSize: MainAxisSize.min, children: [
-                  IconButton(
-                      padding: EdgeInsets.zero,
-                      icon: Icon(FontAwesomeIcons.rectangleList, color: Colors.grey[400], size: 20.0),
-                      onPressed: () {
-                        FocusScope.of(context).unfocus();
-                        showDialog(
-                            context: context,
-                            builder: (context) {
-                              return buildChatTemplate(context, state);
-                            }).whenComplete(() {
-                          setState(() {
-                            searchTemps = [];
-                          });
-                        });
-                      }),
-                  IconButton(
-                      padding: EdgeInsets.zero,
-                      icon: Icon(FontAwesomeIcons.tags, color: Colors.grey[400], size: 20.0),
-                      onPressed: () {
-                        FocusScope.of(context).unfocus();
-                        showDialog(
-                            context: context,
-                            builder: (context) {
-                              return buildDialogTag(context, state);
+                  Padding(
+                    padding: const EdgeInsets.only(right: 20.0),
+                    child: Material(
+                      child: InkResponse(
+                          child: Icon(FontAwesomeIcons.rectangleList, color: Colors.grey[400], size: 20.0),
+                          onTap: () {
+                            FocusScope.of(context).unfocus();
+                            showDialog(
+                                context: context,
+                                builder: (context) {
+                                  return buildChatTemplate(context, state);
+                                }).whenComplete(() {
+                              setState(() {
+                                // searchTemps = [];
+                              });
                             });
-                      }),
-                  IconButton(
-                      icon: _emojiIcon,
-                      onPressed: () {
-                        FocusScope.of(context).unfocus();
-                        focusNode.canRequestFocus = false;
-                        setState(() {
-                          showEmoji = !showEmoji;
-                          _emojiIcon = Icon((!showEmoji) ? FontAwesomeIcons.smileWink : FontAwesomeIcons.keyboard);
-                        });
-                      }),
+                          }),
+                    ),
+                  ),
+                  Material(
+                    child: InkResponse(
+                        // padding: EdgeInsets.zero,
+                        child: Icon(FontAwesomeIcons.tags, color: Colors.grey[400], size: 20.0),
+                        onTap: () {
+                          FocusScope.of(context).unfocus();
+                          showDialog(
+                              context: context,
+                              builder: (context) {
+                                return buildDialogTag(context, state);
+                              });
+                        }),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 20.0),
+                    child: Material(
+                      child: InkResponse(
+                          child: _emojiIcon,
+                          onTap: () {
+                            FocusScope.of(context).unfocus();
+                            focusNode.canRequestFocus = false;
+                            setState(() {
+                              showEmoji = !showEmoji;
+                              _emojiIcon = Icon((!showEmoji) ? FontAwesomeIcons.smileWink : FontAwesomeIcons.keyboard);
+                            });
+                          }),
+                    ),
+                  ),
                   IconButton(
                       icon: const Icon(Icons.send),
                       iconSize: 25,
@@ -744,14 +741,21 @@ class _InputMessage extends State<ChatTextInput> {
   }
 
   String splitPathFile(String url) {
-    int index = url.indexOf('.jpg');
-    int index2 = url.indexOf('.png');
-    int index3 = url.indexOf('.jpe');
-
+    int? mainIndex;
+    int indexJpg = url.indexOf('.jpg');
+    int indexPng = url.indexOf('.png');
+    int indexJpe = url.indexOf('.jpe');
+    print('index Path $indexJpg $indexPng $indexJpe');
     // Kiểm tra nếu tìm thấy '.jpg'
-    if (index != -1 || index2 != -1 || index3 != -1) {
-      // Lấy chuỗi từ đầu đến trước '.jpg'
-      return url.substring(0, index + 4); // +4 để bao gồm '.jpg'
+    if (indexJpg != -1 || indexPng != -1 || indexJpe != -1) {
+      if (indexJpg != -1) {
+        mainIndex = indexJpg;
+      } else if (indexPng != -1) {
+        mainIndex = indexPng;
+      } else if (indexJpe != -1) {
+        mainIndex = indexJpe;
+      }
+      return url.substring(0, mainIndex! + 4);
     } else {
       print("Không tìm thấy '.jpg' trong chuỗi");
       return '';
@@ -772,7 +776,7 @@ class _InputMessage extends State<ChatTextInput> {
             TextFormField(
               controller: searchTemplateController,
               expands: false,
-              onFieldSubmitted: (value) => searchTemplate(value),
+              onFieldSubmitted: (value) => (),
               decoration: InputDecoration(
                   isDense: true,
                   contentPadding: const EdgeInsets.only(left: 10),
@@ -793,7 +797,7 @@ class _InputMessage extends State<ChatTextInput> {
                     onPressed: () {
                       searchTemplateController.clear();
                       setState(() {
-                        searchTemps = [];
+                        // searchTemps = [];
                       });
                     },
                   )),
@@ -818,45 +822,39 @@ class _InputMessage extends State<ChatTextInput> {
                 child: ListView(
                   padding: EdgeInsets.only(top: 8.0),
                   children: [
-                    if (searchTemps.isEmpty)
-                      for (var i in temps.reversed)
-                        InkWell(
-                          onTap: () async {
-                            cubit.loadingFileSuccess();
-                            File image2 = File('');
-                            List<File> ab = [];
-                            Navigator.of(context).pop();
-                            for (var item in i.topic.img) {
-                              if (item.isNotEmpty) {
-                                String name = splitPathFile(item.split('/').last);
-                                print("itmm ${name}");
-                                print('item name img==>  $name');
-                                // File image = File(item);
-                                image2 = await downloadFile(item, name);
-                                ab.add(image2);
-                              }
+                    for (var i in state.templates)
+                      InkWell(
+                        onTap: () async {
+                          cubit.loadingFileSuccess();
+                          File image2 = File('');
+                          List<File> ab = [];
+                          Navigator.of(context).pop();
+                          for (var item in i.images) {
+                            if (item.isNotEmpty) {
+                              String name = splitPathFile(item.split('/').last);
+                              print('item name img==>  $name');
+                              image2 = await downloadFile(item, name);
+                              ab.add(image2);
                             }
-                            textController.text = i.topic.content;
-                            cubit.loadingFile(ab, isClear: true);
-                          },
-                          child: Tooltip(
-                            waitDuration: const Duration(seconds: 1),
-                            showDuration: const Duration(seconds: 2),
-                            margin: const EdgeInsets.all(12),
-                            message: '${i.topic.content}',
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 5.0),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    i.shortcut,
-                                    style: TextStyle(fontSize: 12),
-                                  ),
-                                  const SizedBox(width: 60.0),
-                                  (i.topic.img.isNotEmpty)
-                                      ? Stack(
+                          }
+                          textController.text = i.content;
+                          cubit.loadingFile(ab, isClear: true);
+                        },
+                        child: Tooltip(
+                          waitDuration: const Duration(seconds: 1),
+                          showDuration: const Duration(seconds: 2),
+                          margin: const EdgeInsets.all(12),
+                          message: i.content,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 5.0),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Expanded(child: Text("/${i.keyWord}", style: TextStyle(fontSize: 12))),
+                                (i.images.isNotEmpty)
+                                    ? Expanded(
+                                        child: Stack(
                                           alignment: Alignment.center,
                                           children: [
                                             Positioned(
@@ -864,12 +862,12 @@ class _InputMessage extends State<ChatTextInput> {
                                                 child: Image.network(
                                                   height: 40,
                                                   width: 40,
-                                                  i.topic.img.first,
+                                                  i.images.first,
                                                   fit: BoxFit.cover,
                                                 ),
                                               ),
                                             ),
-                                            if (i.topic.img.length > 1)
+                                            if (i.images.length > 1)
                                               Positioned(
                                                 child: ClipOval(
                                                   child: Container(
@@ -879,113 +877,32 @@ class _InputMessage extends State<ChatTextInput> {
                                                   ),
                                                 ),
                                               ),
-                                            if (i.topic.img.length > 1)
+                                            if (i.images.length > 1)
                                               Text(
-                                                "${i.topic.img.length - 1}+",
+                                                "${i.images.length - 1}+",
                                                 style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                                               )
                                           ],
-                                        )
-                                      : const SizedBox(height: 40, width: 40),
-                                  const SizedBox(width: 10),
-                                  SizedBox(
-                                      height: 40,
-                                      width: MediaQuery.of(context).size.width * 0.3,
-                                      child: Align(
-                                          alignment: Alignment.centerLeft,
-                                          child: Text(
-                                            i.topic.content,
-                                            style: TextStyle(fontSize: 12),
-                                          ))),
-                                ],
-                              ),
+                                        ),
+                                      )
+                                    : const Expanded(child: SizedBox(height: 40, width: 40)),
+                                const SizedBox(width: 10),
+                                Container(
+                                    constraints: BoxConstraints(
+                                      maxHeight: 40,
+                                      maxWidth: MediaQuery.of(context).size.width * 0.3,
+                                    ),
+                                    child: Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: Text(
+                                          i.title,
+                                          style: const TextStyle(fontSize: 12),
+                                        ))),
+                              ],
                             ),
                           ),
                         ),
-                    if (searchTemps.isNotEmpty)
-                      for (var i in searchTemps)
-                        InkWell(
-                          onTap: () async {
-                            cubit.loadingFileSuccess();
-                            File image2 = File('');
-                            List<File> ab = [];
-                            Navigator.of(context).pop();
-                            for (var item in i.topic.img) {
-                              if (item.isNotEmpty) {
-                                String name = splitPathFile(item.split('/').last);
-                                print("itmm ${name}");
-                                print('item name img==>  $name');
-                                // File image = File(item);
-                                image2 = await downloadFile(item, name);
-                                ab.add(image2);
-                              }
-                            }
-                            textController.text = i.topic.content;
-                            cubit.loadingFile(ab);
-                          },
-                          child: Tooltip(
-                            waitDuration: const Duration(seconds: 1),
-                            showDuration: const Duration(seconds: 2),
-                            margin: const EdgeInsets.all(12),
-                            message: '${i.topic.content}',
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 5.0),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    i.shortcut,
-                                    style: TextStyle(fontSize: 12),
-                                  ),
-                                  const SizedBox(width: 60.0),
-                                  (i.topic.img.isNotEmpty)
-                                      ? Stack(
-                                          alignment: Alignment.center,
-                                          children: [
-                                            Positioned(
-                                              child: ClipOval(
-                                                child: Image.network(
-                                                  height: 40,
-                                                  width: 40,
-                                                  i.topic.img.first,
-                                                  fit: BoxFit.cover,
-                                                ),
-                                              ),
-                                            ),
-                                            if (i.topic.img.length > 1)
-                                              Positioned(
-                                                child: ClipOval(
-                                                  child: Container(
-                                                    color: Colors.grey.withOpacity(0.7),
-                                                    height: 40,
-                                                    width: 40,
-                                                  ),
-                                                ),
-                                              ),
-                                            if (i.topic.img.length > 1)
-                                              Text(
-                                                "${i.topic.img.length - 1}+",
-                                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                                              )
-                                          ],
-                                        )
-                                      : const SizedBox(height: 40, width: 40),
-                                  const SizedBox(width: 10),
-                                  SizedBox(
-                                      height: 40,
-                                      width: MediaQuery.of(context).size.width * 0.3,
-                                      child: Align(
-                                          alignment: Alignment.centerLeft,
-                                          child: Text(
-                                            i.topic.content,
-                                            style: TextStyle(fontSize: 12),
-                                          ))),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
+                      )
                   ],
                 ),
               ),
@@ -996,56 +913,59 @@ class _InputMessage extends State<ChatTextInput> {
     );
   }
 }
-
-class TemplateChat {
-  final String shortcut;
-  final Topic topic;
-  TemplateChat({this.shortcut = '', this.topic = const Topic.empty()});
-  const TemplateChat.empty({this.shortcut = '', this.topic = const Topic.empty()});
-  TemplateChat copyWith({
-    String? shortcut,
-    Topic? topic,
-  }) {
-    return TemplateChat(
-      shortcut: shortcut ?? this.shortcut,
-      topic: topic ?? this.topic,
-    );
-  }
-
-  factory TemplateChat.fromJson(Map<String, dynamic> json) {
-    return TemplateChat(shortcut: json['shortcut'] ?? "", topic: Topic.fromJson(json['topic']));
-  }
-
-  @override
-  String toString() {
-    return 'TemplateChat{shortcut: $shortcut, topic: $topic}';
-  }
-}
-
-class Topic {
-  final String content;
-  final List<String> img;
-  Topic({required this.content, required this.img});
-  const Topic.empty({this.content = '', this.img = const []});
-  Topic copyWith({
-    String? content,
-    List<String>? img,
-  }) {
-    return Topic(
-      content: content ?? this.content,
-      img: img ?? this.img,
-    );
-  }
-
-  factory Topic.fromJson(Map<String, dynamic> json) {
-    return Topic(content: json['content'] ?? "", img: json['img'] ?? []);
-  }
-
-  @override
-  String toString() {
-    return 'Topic{content: $content, img: $img}';
-  }
-}
+//
+// class TemplateChat {
+//   final String title;
+//   final String content;
+//   final List<String> img;
+//   TemplateChat({this.content = '', this.title = '', this.img = const []});
+//   const TemplateChat.empty({this.content = '', this.title = '', this.img = const []});
+//   TemplateChat copyWith({
+//     String? title,
+//     String? content,
+//     List<String>? img,
+//   }) {
+//     return TemplateChat(
+//       title: title ?? this.title,
+//       content: content ?? this.title,
+//       img: img ?? this.img,
+//     );
+//   }
+//
+//   factory TemplateChat.fromJson(Map<String, dynamic> json) {
+//     return TemplateChat(content: json['content'] ?? "", title: json['title'] ?? "", img: json['img'] ?? []);
+//   }
+//
+//   @override
+//   String toString() {
+//     return 'TemplateChat{shortcut: $title, topic: $img}';
+//   }
+// }
+//
+// class Topic {
+//   final String content;
+//   final List<String> img;
+//   Topic({required this.content, required this.img});
+//   const Topic.empty({this.content = '', this.img = const []});
+//   Topic copyWith({
+//     String? content,
+//     List<String>? img,
+//   }) {
+//     return Topic(
+//       content: content ?? this.content,
+//       img: img ?? this.img,
+//     );
+//   }
+//
+//   factory Topic.fromJson(Map<String, dynamic> json) {
+//     return Topic(content: json['content'] ?? "", img: json['img'] ?? []);
+//   }
+//
+//   @override
+//   String toString() {
+//     return 'Topic{content: $content, img: $img}';
+//   }
+// }
 
 var jsonTem = {
   "data": [

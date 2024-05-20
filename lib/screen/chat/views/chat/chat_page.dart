@@ -86,10 +86,12 @@ class ChatPageChild extends State<ChatPage> {
     _cubit = context.read<ChatPageCubit>();
     cubitTicket = context.read<TicketsCubit>();
     _cubit.chatId = widget.chats.id;
-    _cubit.initData(widget.chats.id_key, false, dataChat: widget.newChats, countNewChat: widget.countNewChat);
+    _cubit.initData(widget.chats.id_key, false, dataChat: widget.newChats, countNewChat: widget.countNewChat).then((value) {
+      _cubit.changeIdKey(widget.idKey);
+      _cubit.getTemplateMessage();
+      _cubit.fetchTags();
+    });
     scrollController.addListener(setupScrollController);
-    _cubit.changeIdKey(widget.idKey);
-    _cubit.fetchTags();
     chatBackup = widget.chats;
     // _cubit.fetchTicketClose(id: widget.chats.id.toString());
   }
@@ -856,7 +858,7 @@ class ChatPageChild extends State<ChatPage> {
                                             child: Container(
                                               decoration: BoxDecoration(
                                                 borderRadius: BorderRadius.circular(6),
-                                                color: Colors.grey.shade300,
+                                                color: Colors.grey.shade200,
                                               ),
                                               padding: const EdgeInsets.all(8),
                                               margin: const EdgeInsets.all(6),

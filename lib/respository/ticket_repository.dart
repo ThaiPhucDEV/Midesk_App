@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
+import 'package:midesk/model/chat/TemplateMess.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket/channel1.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
@@ -858,5 +859,11 @@ class TicketRepository {
     } on ErrorServer {
       return Future.error('You can not merge the child type ticket');
     }
+  }
+
+  Future<List<Template>> getTemplateMessage() async {
+    var res = await api.getTemplateMessage();
+
+    return (res['data']['data'] as List).map((e) => Template.fromJson(e)).toList();
   }
 }

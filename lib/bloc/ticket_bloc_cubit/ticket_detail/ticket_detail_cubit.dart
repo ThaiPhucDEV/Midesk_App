@@ -568,7 +568,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     }
   }
 
-  handlePick(int ticketId) {
+  void handlePick(int ticketId) {
     print('ID select ${ticketId}');
     if (state.listIdTicket.contains(ticketId)) {
       removeIdTicket(ticketId);
@@ -580,11 +580,11 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     print("ID list ${state.listIdTicket}");
   }
 
-  resetListIdTicket() {
+  void resetListIdTicket() {
     emit(state.copyWith(listIdTicket: [], ticketStatus: StatusDetail.success));
   }
 
-  resetMacros() {
+  void resetMacros() {
     emit(state.copyWith(ticket: state.ticketsCopy, ticketStatus: StatusDetail.success));
   }
 

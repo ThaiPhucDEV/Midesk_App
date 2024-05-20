@@ -16,6 +16,7 @@ import 'package:midesk/service/socket/socket_service_chat.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:path_provider/path_provider.dart';
 import '../../../model/chat/MessageDetail.dart';
+import '../../../model/chat/TemplateMess.dart';
 import '../../../model/home/ticket/ticket/tags.dart';
 import '../../../model/home/ticket/ticket/ticket_model.dart';
 import '../../../network/app_exception.dart';
@@ -136,7 +137,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     emit(state.copyWith(idKey: id));
   }
 
-  void fetchTags() async {
+  Future<void> fetchTags() async {
     IsarService().getTagsChat().then((value) {
       if (value.isEmpty) {
         _chatPageRepository.fetchTags().then((value) {
@@ -186,6 +187,12 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     if (state.imageList.isNotEmpty) {
       state.imageList.clear();
     }
+  }
+
+  getTemplateMessage() async {
+    var data = await ticketRepo.getTemplateMessage();
+    emit(state.copyWith(templates: data, status: Status.success));
+    print('templates ${state.templates}');
   }
 
   void sendMessage(ChatMessage chat, String message) {
