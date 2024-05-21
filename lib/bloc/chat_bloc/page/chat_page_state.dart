@@ -5,6 +5,7 @@ enum Status { init, loading, loadingBlur, success, loadmore, failure, noInternet
 class ChatsPageState extends Equatable {
   List<ChatDataChild> chatData;
   List<BaseMessenger> newListen;
+  List<BaseMessenger> chatData2;
   List<Template> templates;
   List<TagsChat> tags;
   ChatContact chatContact;
@@ -33,6 +34,7 @@ class ChatsPageState extends Equatable {
       this.isSended = false,
       this.tags = const [],
       this.templates = const [],
+      this.chatData2 = const [],
       this.imageList = const [],
       this.newListen = const [],
       this.typing = false,
@@ -56,6 +58,7 @@ class ChatsPageState extends Equatable {
   ChatsPageState copyWith(
       {List<ChatDataChild>? chatData,
       List<BaseMessenger>? newListen,
+      List<BaseMessenger>? chatData2,
       List<TagsChat>? tags,
       bool? typing,
       List<File>? imageList,
@@ -80,6 +83,7 @@ class ChatsPageState extends Equatable {
       Status? status}) {
     return ChatsPageState(
         isVisible: isVisible ?? this.isVisible,
+        chatData2: chatData2 ?? this.chatData2,
         chatData: chatData ?? this.chatData,
         tags: tags ?? this.tags,
         templates: templates ?? this.templates,
@@ -111,6 +115,7 @@ class ChatsPageState extends Equatable {
         chatData,
         canLoadmore,
         templates,
+        chatData2,
         tags,
         isSended,
         imageList,

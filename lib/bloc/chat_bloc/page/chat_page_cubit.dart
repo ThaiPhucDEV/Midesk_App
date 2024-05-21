@@ -189,9 +189,9 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     }
   }
 
-  getTemplateMessage() async {
-    var data = await ticketRepo.getTemplateMessage();
-    emit(state.copyWith(templates: data, status: Status.success));
+  void getTemplateMessage({String? dataSearch}) async {
+    var data = await ticketRepo.getTemplateMessage(dataSearch);
+    emit(state.copyWith(templates: data, status: Status.success, mess: 'search template'));
     print('templates ${state.templates}');
   }
 
@@ -316,12 +316,9 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         String output = nanosecondsSinceEpoch.toString().substring(0, 10);
         int date = int.parse(output);
         await _chatPageRepository.fetchingMessage2(id, date);
-
-        ///
         if (input == false) {
           lengthOffset = values.length;
           emit(state.copyWith(loadChatCheckTime: true));
-
           try {
             await _chatPageRepository.fetchingMessage2(id, date).then((value) {
               var newData = ResponseMessage.fromJson(value);
@@ -337,7 +334,6 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
                   var results = values.map((e) => ChatDataChild(data: [e])).toList();
                   emit(state.copyWith(
                       data: newData.data, status: Status.success, chatContact: newData.data.chatContact, chatData: results));
-
                   emit(state.copyWith(loadChatCheckTime: false)); //
                 });
               } else {

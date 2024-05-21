@@ -861,8 +861,8 @@ class TicketRepository {
     }
   }
 
-  Future<List<Template>> getTemplateMessage() async {
-    var res = await api.getTemplateMessage();
+  Future<List<Template>> getTemplateMessage(String? data) async {
+    var res = await api.getTemplateMessage(data);
 
     return (res['data']['data'] as List).map((e) => Template.fromJson(e)).toList();
   }

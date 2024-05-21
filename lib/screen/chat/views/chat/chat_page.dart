@@ -79,7 +79,6 @@ class ChatPageChild extends State<ChatPage> {
   bool typing = false;
   bool onScrollController = false;
   var chatBackup = ChatMessage();
-  static Map<int, GlobalKey> keys = {};
   @override
   void initState() {
     super.initState();
@@ -677,61 +676,68 @@ class ChatPageChild extends State<ChatPage> {
               Expanded(
                   flex: 3,
                   child: Text(widget.chats.name, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14.0))),
-              // IconButton(
-              //     onPressed: () {
-              //       // scrollController.animateTo(
-              //       //   scrollController.position.maxScrollExtent,
-              //       //   duration: Duration(seconds: 2),
-              //       //   curve: Curves.easeOut,
-              //       // );
-              //       // showDialog(
-              //       //   context: context,
-              //       //   builder: (context) => Dialog(
-              //       //     child: Column(
-              //       //       children: [
-              //       //         for (var i in pinChats)
-              //       //           ListTile(
-              //       //             title: Card(child: Text(i.message)),
-              //       //             onTap: () {
-              //       //               for (var i in state.chatData) {
-              //       //                 for (var i2 in i.data) {
-              //       //                   if (pinChats.any((element) => element.id == i2.id)) {
-              //       //                     // print('contain $i2');
-              //       //                     // List<String> p = ['10', '20', '30'];
-              //       //                     // int aa = pinChats.indexOf(i2);
-              //       //                     // print('aa1 $aa');
-              //       //                     scrollController.animateTo(
-              //       //                       scrollController.position.maxScrollExtent,
-              //       //                       duration: Duration(seconds: 2),
-              //       //                       curve: Curves.easeOut,
-              //       //                     );
-              //       //                   } else {}
-              //       //                 }
-              //       //               }
-              //       //               Navigator.pop(context);
-              //       //             },
-              //       //           )
-              //       //       ],
-              //       //     ),
-              //       //   ),
-              //       // );
-              //       print('maxScrollExtent ${scrollController.position.maxScrollExtent}');
-              //       print('position ${scrollController.position.pixels}');
-              //       scrollController.animateTo(
-              //         scrollController.position.maxScrollExtent + 20,
-              //         duration: Duration(seconds: 2),
-              //         curve: Curves.easeOut,
-              //       );
-              //       Future.delayed(Duration(seconds: 2), () {
-              //         print('delayed');
-              //         scrollController.animateTo(
-              //           scrollController.position.maxScrollExtent + 20,
-              //           duration: const Duration(seconds: 2),
-              //           curve: Curves.easeOut,
-              //         );
-              //       });
-              //     },
-              //     icon: const Icon(Icons.push_pin, color: Colors.red))
+              IconButton(
+                  onPressed: () {
+                    showDialog(
+                        context: context,
+                        builder: (context) => Dialog(
+                              child: Column(
+                                children: [],
+                              ),
+                            ));
+                    // scrollController.animateTo(
+                    //   scrollController.position.maxScrollExtent,
+                    //   duration: Duration(seconds: 2),
+                    //   curve: Curves.easeOut,
+                    // );
+                    // showDialog(
+                    //   context: context,
+                    //   builder: (context) => Dialog(
+                    //     child: Column(
+                    //       children: [
+                    //         for (var i in pinChats)
+                    //           ListTile(
+                    //             title: Card(child: Text(i.message)),
+                    //             onTap: () {
+                    //               for (var i in state.chatData) {
+                    //                 for (var i2 in i.data) {
+                    //                   if (pinChats.any((element) => element.id == i2.id)) {
+                    //                     // print('contain $i2');
+                    //                     // List<String> p = ['10', '20', '30'];
+                    //                     // int aa = pinChats.indexOf(i2);
+                    //                     // print('aa1 $aa');
+                    //                     scrollController.animateTo(
+                    //                       scrollController.position.maxScrollExtent,
+                    //                       duration: Duration(seconds: 2),
+                    //                       curve: Curves.easeOut,
+                    //                     );
+                    //                   } else {}
+                    //                 }
+                    //               }
+                    //               Navigator.pop(context);
+                    //             },
+                    //           )
+                    //       ],
+                    //     ),
+                    //   ),
+                    // );
+                    // print('maxScrollExtent ${scrollController.position.maxScrollExtent}');
+                    // print('position ${scrollController.position.pixels}');
+                    // scrollController.animateTo(
+                    //   scrollController.position.maxScrollExtent + 20,
+                    //   duration: Duration(seconds: 2),
+                    //   curve: Curves.easeOut,
+                    // );
+                    // Future.delayed(Duration(seconds: 2), () {
+                    //   print('delayed');
+                    //   scrollController.animateTo(
+                    //     scrollController.position.maxScrollExtent + 20,
+                    //     duration: const Duration(seconds: 2),
+                    //     curve: Curves.easeOut,
+                    //   );
+                    // });
+                  },
+                  icon: const Icon(Icons.push_pin, color: Colors.red))
             ]),
           );
         },

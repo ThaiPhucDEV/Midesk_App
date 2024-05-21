@@ -12,6 +12,7 @@ import 'package:http/http.dart' show get;
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
+import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:open_file_plus/open_file_plus.dart';
@@ -21,6 +22,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../../../accessories/size/scale_size.dart';
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import '../../../../components/text_customize.dart';
+import '../../../../libs/debounce.dart';
 import '../../../../model/chat/ChatMessage.dart';
 import '../../../../model/chat/QuickChat.dart';
 import '../../../../model/home/ticket/ticket/tags.dart';
@@ -58,6 +60,7 @@ class _InputMessage extends State<ChatTextInput> {
   late ChatPageCubit cubit;
   var chatBackup = ChatMessage();
   final scrollController = ScrollController();
+  Debouncer timer = Debouncer();
   @override
   void initState() {
     super.initState();
@@ -294,7 +297,10 @@ class _InputMessage extends State<ChatTextInput> {
                             showDialog(
                                 context: context,
                                 builder: (context) {
-                                  return buildChatTemplate(context, state);
+                                  return BlocProvider.value(
+                                    value: cubit,
+                                    child: buildChatTemplate(context),
+                                  );
                                 }).whenComplete(() {
                               setState(() {
                                 // searchTemps = [];
@@ -422,6 +428,7 @@ class _InputMessage extends State<ChatTextInput> {
   @override
   void dispose() {
     // TODO: implement dispose
+    timer.dispose();
     super.dispose();
   }
 
@@ -764,153 +771,163 @@ class _InputMessage extends State<ChatTextInput> {
   }
 
   TextEditingController searchTemplateController = TextEditingController();
-  Widget buildChatTemplate(BuildContext context, ChatsPageState state) {
-    return StatefulBuilder(
-      builder: (context, setState) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text("Trả lời mẫu"),
-            const SizedBox(height: 10.0),
-            TextFormField(
-              controller: searchTemplateController,
-              expands: false,
-              onFieldSubmitted: (value) => (),
-              decoration: InputDecoration(
-                  isDense: true,
-                  contentPadding: const EdgeInsets.only(left: 10),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    // width: 0.0 produces a thin "hairline" border
-                    borderSide: const BorderSide(color: Colors.grey, width: 0.0),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    // width: 0.0 produces a thin "hairline" border
-                    borderSide: const BorderSide(color: Colors.grey, width: 0.0),
-                  ),
-                  hintText: AppString.textSearch,
-                  hintStyle: TextStyle(color: kCFCFCF),
-                  suffixIcon: IconButton(
-                    icon: Icon(Icons.highlight_remove),
-                    onPressed: () {
-                      searchTemplateController.clear();
-                      setState(() {
-                        // searchTemps = [];
-                      });
-                    },
-                  )),
-            ),
-          ],
-        ),
-        content: SizedBox(
-          height: 300,
-          width: 300,
-          child: Column(
-            children: [
-              const Row(
-                children: [
-                  Text('Phím tắt', style: TextStyle(fontWeight: FontWeight.bold)),
-                  SizedBox(
-                    width: 60,
-                  ),
-                  Text('Chủ đề', style: TextStyle(fontWeight: FontWeight.bold)),
-                ],
-              ),
-              Expanded(
-                child: ListView(
-                  padding: EdgeInsets.only(top: 8.0),
-                  children: [
-                    for (var i in state.templates)
-                      InkWell(
-                        onTap: () async {
-                          cubit.loadingFileSuccess();
-                          File image2 = File('');
-                          List<File> ab = [];
-                          Navigator.of(context).pop();
-                          for (var item in i.images) {
-                            if (item.isNotEmpty) {
-                              String name = splitPathFile(item.split('/').last);
-                              print('item name img==>  $name');
-                              image2 = await downloadFile(item, name);
-                              ab.add(image2);
-                            }
-                          }
-                          textController.text = i.content;
-                          cubit.loadingFile(ab, isClear: true);
+  Widget buildChatTemplate(BuildContext context) {
+    return BlocBuilder<ChatPageCubit, ChatsPageState>(
+      builder: (context, state) {
+        return StatefulBuilder(
+          builder: (context, setState) => AlertDialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text("Trả lời mẫu"),
+                const SizedBox(height: 10.0),
+                TextFormField(
+                  controller: searchTemplateController,
+                  expands: false,
+                  onFieldSubmitted: (value) => (),
+                  onChanged: (value) {
+                    timer.run(() {
+                      cubit.getTemplateMessage(dataSearch: value);
+                    }, milisecon: 2000);
+                  },
+                  decoration: InputDecoration(
+                      isDense: true,
+                      contentPadding: const EdgeInsets.only(left: 10),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        // width: 0.0 produces a thin "hairline" border
+                        borderSide: const BorderSide(color: Colors.grey, width: 0.0),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        // width: 0.0 produces a thin "hairline" border
+                        borderSide: const BorderSide(color: Colors.grey, width: 0.0),
+                      ),
+                      hintText: AppString.textSearch,
+                      hintStyle: TextStyle(color: kCFCFCF),
+                      suffixIcon: IconButton(
+                        icon: Icon(Icons.highlight_remove),
+                        onPressed: () {
+                          searchTemplateController.clear();
+                          cubit.getTemplateMessage();
                         },
-                        child: Tooltip(
-                          waitDuration: const Duration(seconds: 1),
-                          showDuration: const Duration(seconds: 2),
-                          margin: const EdgeInsets.all(12),
-                          message: i.content,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 5.0),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Expanded(child: Text("/${i.keyWord}", style: TextStyle(fontSize: 12))),
-                                (i.images.isNotEmpty)
-                                    ? Expanded(
-                                        child: Stack(
-                                          alignment: Alignment.center,
-                                          children: [
-                                            Positioned(
-                                              child: ClipOval(
-                                                child: Image.network(
-                                                  height: 40,
-                                                  width: 40,
-                                                  i.images.first,
-                                                  fit: BoxFit.cover,
-                                                ),
-                                              ),
-                                            ),
-                                            if (i.images.length > 1)
-                                              Positioned(
-                                                child: ClipOval(
-                                                  child: Container(
-                                                    color: Colors.grey.withOpacity(0.7),
-                                                    height: 40,
-                                                    width: 40,
-                                                  ),
-                                                ),
-                                              ),
-                                            if (i.images.length > 1)
-                                              Text(
-                                                "${i.images.length - 1}+",
-                                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                                              )
-                                          ],
-                                        ),
-                                      )
-                                    : const Expanded(child: SizedBox(height: 40, width: 40)),
-                                const SizedBox(width: 10),
-                                Container(
-                                    constraints: BoxConstraints(
-                                      maxHeight: 40,
-                                      maxWidth: MediaQuery.of(context).size.width * 0.3,
-                                    ),
-                                    child: Align(
-                                        alignment: Alignment.centerLeft,
-                                        child: Text(
-                                          i.title,
-                                          style: const TextStyle(fontSize: 12),
-                                        ))),
-                              ],
+                      )),
+                ),
+              ],
+            ),
+            content: SizedBox(
+              height: 300,
+              width: 300,
+              child: (state.templates.isEmpty)
+                  ? EmptyData()
+                  : Column(
+                      children: [
+                        const Row(
+                          children: [
+                            Text('Phím tắt', style: TextStyle(fontWeight: FontWeight.bold)),
+                            SizedBox(
+                              width: 60,
                             ),
+                            Text('Chủ đề', style: TextStyle(fontWeight: FontWeight.bold)),
+                          ],
+                        ),
+                        Expanded(
+                          child: ListView(
+                            padding: EdgeInsets.only(top: 8.0),
+                            children: [
+                              for (var i in state.templates)
+                                InkWell(
+                                  onTap: () async {
+                                    cubit.loadingFileSuccess();
+                                    File image2 = File('');
+                                    List<File> ab = [];
+                                    Navigator.of(context).pop();
+                                    for (var item in i.images) {
+                                      if (item.isNotEmpty) {
+                                        String name = splitPathFile(item.split('/').last);
+                                        print('item name img==>  $name');
+                                        image2 = await downloadFile(item, name);
+                                        ab.add(image2);
+                                      }
+                                    }
+                                    textController.text = i.content;
+                                    cubit.loadingFile(ab, isClear: true);
+                                  },
+                                  child: Tooltip(
+                                    waitDuration: const Duration(seconds: 1),
+                                    showDuration: const Duration(seconds: 2),
+                                    margin: const EdgeInsets.all(12),
+                                    message: i.content,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(vertical: 5.0),
+                                      child: Row(
+                                        crossAxisAlignment: CrossAxisAlignment.center,
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Expanded(child: Text("/${i.keyWord}", style: TextStyle(fontSize: 12))),
+                                          (i.images.isNotEmpty)
+                                              ? Expanded(
+                                                  child: Stack(
+                                                    alignment: Alignment.center,
+                                                    children: [
+                                                      Positioned(
+                                                        child: ClipOval(
+                                                          child: Image.network(
+                                                            height: 40,
+                                                            width: 40,
+                                                            i.images.first,
+                                                            fit: BoxFit.cover,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      if (i.images.length > 1)
+                                                        Positioned(
+                                                          child: ClipOval(
+                                                            child: Container(
+                                                              color: Colors.grey.withOpacity(0.7),
+                                                              height: 40,
+                                                              width: 40,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      if (i.images.length > 1)
+                                                        Text(
+                                                          "${i.images.length - 1}+",
+                                                          style:
+                                                              const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                                                        )
+                                                    ],
+                                                  ),
+                                                )
+                                              : const Expanded(child: SizedBox(height: 40, width: 40)),
+                                          const SizedBox(width: 10),
+                                          Container(
+                                              constraints: BoxConstraints(
+                                                maxHeight: 40,
+                                                maxWidth: MediaQuery.of(context).size.width * 0.3,
+                                              ),
+                                              child: Align(
+                                                  alignment: Alignment.centerLeft,
+                                                  child: Text(
+                                                    i.title,
+                                                    style: const TextStyle(fontSize: 12),
+                                                  ))),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
                           ),
                         ),
-                      )
-                  ],
-                ),
-              ),
-            ],
+                      ],
+                    ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
