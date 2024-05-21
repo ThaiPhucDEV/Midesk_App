@@ -38,7 +38,7 @@ class _ListEventTicketState extends State<ListEventTicket> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text("Danh sách sự kiện", style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                      const Text("Danh sách sự kiện", style: TextStyle(fontSize: 18.0, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 4.0),
                       DefaultTextStyle(
                         style: const TextStyle(fontSize: 11, color: Colors.black),

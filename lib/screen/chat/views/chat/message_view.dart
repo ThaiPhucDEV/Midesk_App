@@ -122,9 +122,14 @@ class _MessageViewState extends State<MessageView> {
                                                   },
                                                   child: Container(
                                                       padding: const EdgeInsets.only(right: 8),
-                                                      child: CircleAvatar(
-                                                          radius: 14.0,
-                                                          backgroundImage: CachedNetworkImageProvider(widget.chat.avatar)))),
+                                                      child: (widget.chat.avatar.isEmpty)
+                                                          ? const SizedBox.square(
+                                                              dimension: 30.0,
+                                                              child: CircleAvatar(
+                                                                  backgroundImage: AssetImage('assets/images/userunknow.png')))
+                                                          : CircleAvatar(
+                                                              radius: 14.0,
+                                                              backgroundImage: CachedNetworkImageProvider(widget.chat.avatar)))),
                                               buildContentMessage(widget.chat, isSendByUser, widget.id, widget.datetime)
                                             ]),
                                         if (isPin)
