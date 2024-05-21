@@ -187,6 +187,7 @@ class _InputMessage extends State<ChatTextInput> {
                                     },
                                     child: Stack(children: [
                                       Container(
+                                          margin: EdgeInsets.only(top: 10.0, right: 4.0),
                                           decoration: item.split('/').last.contains('png') || item.split('/').last.contains('jpg')
                                               ? null
                                               : BoxDecoration(

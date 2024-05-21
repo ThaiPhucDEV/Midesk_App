@@ -1835,7 +1835,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         },
                                         child: Stack(children: [
                                           Container(
-                                              margin: const EdgeInsets.only(left: 20.0),
+                                              margin: const EdgeInsets.only(left: 15.0, top: 8.0, right: 6.0),
                                               child: Column(children: [
                                                 Expanded(
                                                     flex: 5,
