@@ -105,6 +105,7 @@ class ChatPageChild extends State<ChatPage> {
     // _cubit.fetchTicketClose(id: widget.chats.id.toString());
   }
 
+  bool? isEqual;
   void scrollListener() {
     final indices = itemPositionsListener.itemPositions.value.map((position) => position.index).toList();
     if (indices.contains(_cubit.state.chatData2.length - 1)) {
@@ -112,16 +113,25 @@ class ChatPageChild extends State<ChatPage> {
       if (_debounce?.isActive ?? false) _debounce?.cancel();
       _debounce = Timer(const Duration(milliseconds: 2000), () async {
         // do something with query
-        await _cubit.fetchDetailLoadMore(id: widget.idKey);
         print('Đã cuộn đến cuối danh sách');
-        for (int item = 0; item < _cubit.state.chatData2.length; item++) {
-          if (_cubit.state.selectedPin != item) {
-            itemScrollController.scrollTo(
-                index: _cubit.state.chatData2.length, duration: const Duration(seconds: 2), curve: Curves.easeInOutCubic);
-          } else {
-            itemScrollController.scrollTo(index: item, duration: const Duration(seconds: 2), curve: Curves.easeInOutCubic);
-          }
-        }
+
+        await _cubit.fetchDetailLoadMore(id: widget.idKey);
+        // for (int item = 0; item < _cubit.state.chatData2.length; item++) {
+        // if (_cubit.state.selectedPin <= _cubit.state.chatData2.length) {
+        //   itemScrollController.scrollTo(
+        //       index: _cubit.state.selectedPin, duration: const Duration(seconds: 2), curve: Curves.easeOut);
+        // } else if (_cubit.state.selectedPin > _cubit.state.chatData2.length) {
+        //   itemScrollController.scrollTo(
+        //       index: _cubit.state.chatData2.length, duration: const Duration(seconds: 2), curve: Curves.easeOut);
+        // }
+        // }
+        // if (isEqual!) {
+        //   itemScrollController.scrollTo(
+        //       index: _cubit.state.selectedPin, duration: const Duration(seconds: 2), curve: Curves.easeInOutCubic);
+        // } else {
+        //   itemScrollController.scrollTo(
+        //       index: _cubit.state.chatData2.length, duration: const Duration(seconds: 2), curve: Curves.easeInOutCubic);
+        // }
       });
     }
   }
@@ -235,15 +245,18 @@ class ChatPageChild extends State<ChatPage> {
                               scrollOffsetController: scrollOffsetController,
                               itemPositionsListener: itemPositionsListener,
                               scrollOffsetListener: scrollOffsetListener,
-                              itemBuilder: (context, i) => MessageView(
-                                  onTap: () {
-                                    _cubit.updateMessPins(index: i);
-                                  },
-                                  index: i,
-                                  chat: state.chatData2[i],
-                                  datetime: state.chatData2.first.datecreate.toString(),
-                                  idKey: widget.idKey,
-                                  id: state.chatContact.id),
+                              itemBuilder: (context, i) {
+                                print('index $i, text ${state.chatData2[i].message}');
+                                return MessageView(
+                                    onTap: () {
+                                      _cubit.updateMessPins(index: i);
+                                    },
+                                    index: i,
+                                    chat: state.chatData2[i],
+                                    datetime: state.chatData2.first.datecreate.toString(),
+                                    idKey: widget.idKey,
+                                    id: state.chatContact.id);
+                              },
                               itemCount: state.chatData2.length,
                               reverse: true,
                               padding: Platform.isIOS ? const EdgeInsets.only(bottom: 0.0) : const EdgeInsets.only(bottom: 30.0),
@@ -730,7 +743,7 @@ class ChatPageChild extends State<ChatPage> {
                   child: Text(widget.chats.name, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14.0))),
               IconButton(
                   onPressed: () {
-                    _cubit.updateMessPins(index: 30);
+                    _cubit.updateMessPins(index: 20);
                     // itemScrollController.scrollTo(index: 5, duration: const Duration(seconds: 2), curve: Curves.easeInOutCubic);
                     // scrollController.animateTo(
                     //   scrollController.position.maxScrollExtent,
