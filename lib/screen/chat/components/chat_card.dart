@@ -65,13 +65,13 @@ class ChatCard extends StatelessWidget {
                           padding: const EdgeInsets.only(left: 20.0),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             chats.seen
-                                ? Text(
-                                    chats.name,
-                                    style: const TextStyle(fontWeight: FontWeight.w400),
+                                ? Text(chats.name,
+                                    style: const TextStyle(fontWeight: FontWeight.normal), //fontWeight: FontWeight.w400
                                     maxLines: 1,
-                                    overflow: TextOverflow.ellipsis, //fontFamily: 'Inter-Light',
-                                  )
-                                : Text(chats.name, maxLines: 1, style: const TextStyle(fontWeight: FontWeight.bold)),
+                                    overflow: TextOverflow.ellipsis //fontFamily: 'Inter-Light',
+                                    )
+                                : Text(chats.name,
+                                    maxLines: 1, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
                             const SizedBox(height: 4.0),
                             Row(children: [
                               Flexible(

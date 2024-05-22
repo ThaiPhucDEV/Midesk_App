@@ -74,6 +74,25 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
   DateTime now = DateTime.now();
   //item filter
 
+  String getStringListPicker(String data) {
+    switch (data) {
+      // case "Today":
+      case "Hôm nay":
+        return translation(context).today;
+      // case "Yesterday":
+      case "Hôm qua":
+        return translation(context).yesterday;
+      case "Tháng trước":
+        // case "Last month":
+        return translation(context).lastMonth;
+      case "Tuỳ chỉnh":
+        // case "Custom":
+        return translation(context).custom;
+      default:
+        return '';
+    }
+  }
+
   Widget dropdownSelect() {
     return Center(child: BlocBuilder<ChartCubit, ChartState>(
       builder: (context, state) {
@@ -300,159 +319,162 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
     }
 
     return Scaffold(
-        appBar: AppBar(
-          elevation: 0,
-          title: Text(translation(context).report),
-        ),
+        // appBar: AppBar(
+        //     // elevation: 0,
+        //     // title: Text(translation(context).report),
+        //     ),
         body: BlocBuilder<ChartCubit, ChartState>(
-          builder: (context, state) {
-            if (state.statusChart == StateChart.loaded ||
-                state.statusChart == StateChart.reportLoaded ||
-                state.statusChart == StateChart.failure) {
-              return Stack(
+      builder: (context, state) {
+        if (state.statusChart == StateChart.loaded ||
+            state.statusChart == StateChart.reportLoaded ||
+            state.statusChart == StateChart.failure) {
+          return Stack(
+            children: [
+              Column(
                 children: [
-                  Column(
-                    children: [
-                      // BarChartSample4(),
-                      // if (state.statusChart == StateChart.loaded)
-                      Container(
-                          decoration: const BoxDecoration(
-                              color: kF4F4F4,
-                              borderRadius: BorderRadius.only(bottomLeft: Radius.circular(12), bottomRight: Radius.circular(12))),
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                          child: Column(children: [
-                            const SizedBox(height: 10),
-                            SizedBox(
-                              child: Row(
-                                children: [
-                                  Container(
-                                    height: 40,
-                                    width: 40,
-                                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(16.0), color: Colors.grey[300]),
-                                    child: IconButton(
-                                        padding: EdgeInsets.zero,
-                                        onPressed: () {
-                                          showDialog(
-                                              context: context,
-                                              builder: (context) => BlocProvider.value(
-                                                    value: cubitChart,
-                                                    child: dropdownSelect(),
-                                                  )).whenComplete(() {
-                                            // cubitChart.changeSelectedAgents(null);
-                                            // cubitChart.changeSelectedDepartment(null);
-                                          });
-                                        },
-                                        icon: buildIconFilter()),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Container(
-                                      height: 40,
-                                      margin: const EdgeInsets.only(top: 0, right: 10),
-                                      decoration: BoxDecoration(
-                                          border: Border.all(color: Colors.grey, width: 1.0),
-                                          borderRadius: BorderRadius.circular(14.0)),
-                                      child: DropdownButtonHideUnderline(
-                                        child: DropdownButton2(
-                                            icon: dropdownTimes != null || selectedDate != null
-                                                ? IconButton(
-                                                    onPressed: () {
-                                                      setState(() {
-                                                        dropdownTimes = null;
-                                                        selectedDate = null;
-                                                        cubitChart.changeSelectedAgents(null);
-                                                        cubitChart.changeSelectedDepartment(null);
-                                                        setState(() {
-                                                          dropdownTimesBackup = "$formattedDate - $formattedDate";
-                                                        });
-                                                      });
-                                                      cubitChart.getDataChart();
-                                                    },
-                                                    icon: const Icon(Icons.highlight_remove, color: Colors.black54))
-                                                : const Icon(Icons.arrow_drop_down_outlined, color: Colors.black54),
-                                            dropdownDecoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(12),
-                                            ),
-                                            dropdownMaxHeight: 200,
-                                            isDense: true,
-                                            // padding: const EdgeInsets.only(left: 10.0),
-                                            // borderRadius: BorderRadius.circular(12.0),    buttonDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12.0)),
-                                            value: dropdownTimes,
-                                            hint: Text(dropdownTimesBackup ?? "$formattedDate - $formattedDate",
-                                                style: const TextStyle(fontSize: 14)),
-                                            items: date
-                                                .map((e) => DropdownMenuItem(
-                                                    onTap: () {
-                                                      setState(() {
-                                                        dropdownTimes = e;
-                                                      });
-                                                    },
-                                                    value: e,
-                                                    child: Text(e, style: const TextStyle(fontSize: 13))))
-                                                .toList(),
-                                            onChanged: (data) {
-                                              if (data == 'Tuỳ chỉnh') {
-                                                showCustomeDialogRangePicker(context, setState);
-                                                setState(() {
-                                                  dropdownTimes = null;
-                                                });
-                                              } else {
-                                                setState(() {
-                                                  dropdownTimes = data!;
-                                                  cubitChart.selectFilter(dropdownTimes ?? "");
-                                                });
-                                              }
-                                            }),
-                                      )),
-                                ],
+                  // BarChartSample4(),
+                  // if (state.statusChart == StateChart.loaded)
+                  Container(
+                      decoration: const BoxDecoration(
+                          color: kF4F4F4,
+                          borderRadius: BorderRadius.only(bottomLeft: Radius.circular(12), bottomRight: Radius.circular(12))),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5.0),
+                      child: Column(children: [
+                        const SizedBox(height: 10),
+                        SizedBox(
+                          child: Row(
+                            // mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                  height: 40,
+                                  margin: const EdgeInsets.only(top: 0, right: 10.0),
+                                  decoration: BoxDecoration(
+                                      border: Border.all(color: Colors.grey, width: 1.0),
+                                      borderRadius: BorderRadius.circular(14.0)),
+                                  child: DropdownButtonHideUnderline(
+                                    child: DropdownButton2(
+                                        icon: dropdownTimes != null || selectedDate != null
+                                            ? IconButton(
+                                                onPressed: () {
+                                                  setState(() {
+                                                    dropdownTimes = null;
+                                                    selectedDate = null;
+                                                    cubitChart.changeSelectedAgents(null);
+                                                    cubitChart.changeSelectedDepartment(null);
+                                                    setState(() {
+                                                      dropdownTimesBackup = "$formattedDate - $formattedDate";
+                                                    });
+                                                  });
+                                                  cubitChart.getDataChart();
+                                                },
+                                                icon: const Icon(Icons.highlight_remove, color: Colors.black54))
+                                            : const Icon(Icons.arrow_drop_down_outlined, color: Colors.black54),
+                                        dropdownDecoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                        // dropdownMaxHeight: 200,
+                                        // padding: const EdgeInsets.only(left: 10.0),
+                                        // borderRadius: BorderRadius.circular(12.0),    buttonDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12.0)),
+                                        value: dropdownTimes,
+                                        hint: Text(dropdownTimesBackup ?? "$formattedDate - $formattedDate",
+                                            style: const TextStyle(fontSize: 14)),
+                                        items: date
+                                            .map((e) => DropdownMenuItem(
+                                                onTap: () {
+                                                  setState(() {
+                                                    dropdownTimes = e;
+                                                  });
+                                                },
+                                                value: e,
+                                                child: Text(getStringListPicker(e), style: const TextStyle(fontSize: 13))))
+                                            .toList(),
+                                        onChanged: (data) {
+                                          if (data == 'Tuỳ chỉnh') {
+                                            showCustomeDialogRangePicker(context, setState);
+                                            setState(() {
+                                              dropdownTimes = null;
+                                            });
+                                          } else {
+                                            setState(() {
+                                              dropdownTimes = data!;
+                                              cubitChart.selectFilter(dropdownTimes ?? "");
+                                            });
+                                          }
+                                        }),
+                                  )),
+                              // const SizedBox(width: 10),
+                              Container(
+                                height: 40,
+                                width: 40,
+                                decoration: BoxDecoration(borderRadius: BorderRadius.circular(16.0), color: Colors.grey[300]),
+                                child: IconButton(
+                                    padding: EdgeInsets.zero,
+                                    onPressed: () {
+                                      showDialog(
+                                          context: context,
+                                          builder: (context) => BlocProvider.value(
+                                                value: cubitChart,
+                                                child: dropdownSelect(),
+                                              )).whenComplete(() {
+                                        // cubitChart.changeSelectedAgents(null);
+                                        // cubitChart.changeSelectedDepartment(null);
+                                      });
+                                    },
+                                    icon: buildIconFilter()),
                               ),
-                            ),
-                            const SizedBox(height: 10),
-                            Wrap(children: [for (var i in state.itemNumbers) buttonTicket(i.number, i.img, i.subtitle)]),
-                            const SizedBox(height: 20)
-                          ])),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Wrap(
+                            spacing: 5.0,
+                            runSpacing: 5.0,
+                            children: [for (var i in state.itemNumbers) buttonTicket(i.number, i.img, i.subtitle)]),
+                        const SizedBox(height: 20)
+                      ])),
 
-                      Expanded(
-                          child: SingleChildScrollView(
-                              child: Column(children: [
-                        const SizedBox(height: 20),
-                        PieChartItem(
-                            title: "${translation(context).chartSLA}:",
-                            dataPieChart: state.chartSla,
-                            isHidden: state.chartSla.every((element) => element.value == '0')),
-                        PieChartItem(
-                            title: "${translation(context).chartStatus}:",
-                            dataPieChart: state.chartStatus,
-                            isHidden: state.chartStatus.every((element) => element.value == '0')),
-                        PieChartItem(
-                            title: translation(context).chartChannel + ":",
-                            dataPieChart: state.chartChannel,
-                            isHidden: state.chartChannel.every((element) => element.value == '0')),
-                      ]))),
+                  Expanded(
+                      child: SingleChildScrollView(
+                          child: Column(children: [
+                    const SizedBox(height: 20),
+                    PieChartItem(
+                        title: "${translation(context).chartSLA}:",
+                        dataPieChart: state.chartSla,
+                        isHidden: state.chartSla.every((element) => element.value == '0')),
+                    PieChartItem(
+                        title: "${translation(context).chartStatus}:",
+                        dataPieChart: state.chartStatus,
+                        isHidden: state.chartStatus.every((element) => element.value == '0')),
+                    PieChartItem(
+                        title: translation(context).chartChannel + ":",
+                        dataPieChart: state.chartChannel,
+                        isHidden: state.chartChannel.every((element) => element.value == '0')),
+                  ]))),
+                ],
+              ),
+              if (state.statusChart == StateChart.reportLoaded) loadingWidget(title: translation(context).loading),
+              if (state.statusChart == StateChart.failure)
+                Container(
+                  color: Colors.grey.withOpacity(0.5),
+                  child: CupertinoAlertDialog(
+                    title: const Text("Filter failed"),
+                    content: const Text('Error , please try again!'),
+                    actions: [
+                      TextButton(
+                          onPressed: () {
+                            cubitChart.resetState();
+                          },
+                          child: const Text("OK"))
                     ],
                   ),
-                  if (state.statusChart == StateChart.reportLoaded) loadingWidget(title: translation(context).loading),
-                  if (state.statusChart == StateChart.failure)
-                    Container(
-                      color: Colors.grey.withOpacity(0.5),
-                      child: CupertinoAlertDialog(
-                        title: const Text("Filter failed"),
-                        content: const Text('Error , please try again!'),
-                        actions: [
-                          TextButton(
-                              onPressed: () {
-                                cubitChart.resetState();
-                              },
-                              child: const Text("OK"))
-                        ],
-                      ),
-                    )
-                ],
-              );
-            }
+                )
+            ],
+          );
+        }
 
-            return loadingWidget(title: 'no status');
-          },
-        ));
+        return loadingWidget(title: 'no status');
+      },
+    ));
   }
 
   buildIconFilter() {
@@ -505,13 +527,32 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
     );
   }
 
-  buttonTicket(String i, String icon, String subtitle) {
+  String getFilterName(String name) {
+    switch (name) {
+      case "Phiếu chưa xử lí":
+        return translation(context).unsolvedTickets;
+      case 'Phiếu mở mới':
+        return translation(context).newOpenTicket;
+      case "Phiếu quá hạn":
+        return translation(context).overdueTickets;
+      case 'Phiếu chưa phân công':
+        return translation(context).unassignedTickets;
+      case 'Phiếu đang chờ':
+        return translation(context).pendingTickets;
+      case 'Phiếu đã xử lí':
+        return translation(context).solvedTickets;
+      default:
+        return '';
+    }
+  }
+
+  Widget buttonTicket(String i, String icon, String subtitle) {
     return Column(
       children: [
         Container(
-            constraints: const BoxConstraints(maxHeight: 38.0, maxWidth: 68),
-            margin: const EdgeInsets.symmetric(horizontal: 15.0, vertical: 8.0),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8.0)),
+            constraints: const BoxConstraints(maxHeight: 25.0, maxWidth: 68.0),
+            margin: const EdgeInsets.symmetric(horizontal: 15.0, vertical: 2.0),
+            // decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8.0)),
             child: Container(
                 alignment: Alignment.center,
                 child: Column(
@@ -534,7 +575,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                     ),
                   ],
                 ))),
-        Text(subtitle, style: const TextStyle(fontSize: 8), textAlign: TextAlign.center)
+        Text(getFilterName(subtitle), style: const TextStyle(fontSize: 8), textAlign: TextAlign.center)
       ],
     );
   }

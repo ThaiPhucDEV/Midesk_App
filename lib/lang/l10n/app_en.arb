@@ -1,8 +1,14 @@
 {
+    "passSLA": "SLA reached",
+    "failSLA": "SLA failed",
     "report": "Report",
+    "account": "Account",
     "chartSLA": "Filter chart by SLA",
     "chartStatus": "Filter chart by status",
     "chartChannel": "Filter chart by channel",
+    "unsolvedTickets": "Unsolved tickets",
+    "newOpenTicket": "New tickets",
+    "overdueTickets": "Overdue unsolved",
     "dateMostUpdate": "Last updated date",
     "dateNoMostUpdate": "Has not been updated recently",
     "date": "Date",
@@ -333,5 +339,4 @@
     "addTagSuccess":"Add Tag successfully",
     "alertSearchIdOrRequester":"Please search by id or requester",
     "noInternetCreate":"You have been disconnected, data will be saved locally and will sync when internet connection is restored"
-
 }

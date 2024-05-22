@@ -4,6 +4,7 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/screen/home_screen/bottomNav/setting/chartScreen/chart_screen.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../../lang/l10n/language_constant.dart';
 import 'chartt.dart';
 
 class PieChartItem extends StatefulWidget {
@@ -69,7 +70,7 @@ class _PieChartItemState extends State<PieChartItem> {
                 ),
                 Container(
                     padding: const EdgeInsets.only(left: 5.0, bottom: 2.0, right: 20),
-                    child: Text('${i.title} ', textAlign: TextAlign.start))
+                    child: Text(getNameChart('${i.title}'), textAlign: TextAlign.start))
               ]),
             )
         ]),
@@ -77,6 +78,17 @@ class _PieChartItemState extends State<PieChartItem> {
         const Divider(color: Colors.grey),
       ]),
     );
+  }
+
+  String getNameChart(String name) {
+    switch (name) {
+      case "Đạt SLA":
+        return translation(context).passSLA;
+      case 'Không đạt SLA':
+        return translation(context).failSLA;
+      default:
+        return name;
+    }
   }
 
   showingSections() {

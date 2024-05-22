@@ -30,8 +30,10 @@ class MessageView extends StatefulWidget {
   BaseMessenger chat;
   int id;
   int index;
+  Function? onTap;
 
-  MessageView({Key? key, required this.index, required this.id, required this.chat, this.idKey = '', this.datetime = ''})
+  MessageView(
+      {Key? key, this.onTap, required this.index, required this.id, required this.chat, this.idKey = '', this.datetime = ''})
       : super(key: key);
 
   @override
@@ -154,7 +156,9 @@ class _MessageViewState extends State<MessageView> {
                                                                   isPin = !isPin;
                                                                   // ChatPageChild.pinnedMessageIndex = widget.index;
                                                                 });
+                                                                widget.onTap!();
                                                                 idChat.add('${widget.chat.id}');
+
                                                                 print('list idCHat $idChat');
                                                               } else {
                                                                 setState(() {

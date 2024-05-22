@@ -28,6 +28,8 @@ class ChatsPageState extends Equatable {
   String content;
   int countNewMess;
   int sendByMe;
+  List<int> messPins;
+  int selectedPin;
   ChatsPageState(
       {this.chatData = const [],
       this.canLoadmore = false,
@@ -35,6 +37,7 @@ class ChatsPageState extends Equatable {
       this.tags = const [],
       this.templates = const [],
       this.chatData2 = const [],
+      this.messPins = const [],
       this.imageList = const [],
       this.newListen = const [],
       this.typing = false,
@@ -50,6 +53,7 @@ class ChatsPageState extends Equatable {
       this.chatContact = const ChatContact.empty(),
       this.page = 1,
       this.sendByMe = 1,
+      this.selectedPin = 0,
       this.countNewMess = 0,
       this.idTicket = false,
       this.status = Status.init,
@@ -62,6 +66,7 @@ class ChatsPageState extends Equatable {
       List<TagsChat>? tags,
       bool? typing,
       List<File>? imageList,
+      List<int>? messPins,
       List<Template>? templates,
       bool? canLoadmore,
       bool? newMess,
@@ -74,6 +79,7 @@ class ChatsPageState extends Equatable {
       Ticketdetail? ticket,
       ChatContact? chatContact,
       int? countNewMess,
+      int? selectedPin,
       int? page,
       int? sendByMe,
       bool? idTicket,
@@ -86,6 +92,8 @@ class ChatsPageState extends Equatable {
         chatData2: chatData2 ?? this.chatData2,
         chatData: chatData ?? this.chatData,
         tags: tags ?? this.tags,
+        selectedPin: selectedPin ?? this.selectedPin,
+        messPins: messPins ?? this.messPins,
         templates: templates ?? this.templates,
         isSended: isSended ?? this.isSended,
         idTicket: idTicket ?? this.idTicket,
@@ -114,6 +122,8 @@ class ChatsPageState extends Equatable {
   List<Object?> get props => [
         chatData,
         canLoadmore,
+        messPins,
+        selectedPin,
         templates,
         chatData2,
         tags,
