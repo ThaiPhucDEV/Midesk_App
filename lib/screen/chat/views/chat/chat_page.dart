@@ -111,16 +111,24 @@ class ChatPageChild extends State<ChatPage> {
     if (indices.contains(_cubit.state.chatData2.length - 1)) {
       // Người dùng đã cuộn đến cuối danh sách
       if (_debounce?.isActive ?? false) _debounce?.cancel();
-      _debounce = Timer(const Duration(milliseconds: 2000), () async {
+      _debounce = Timer(const Duration(milliseconds: 500), () async {
         // do something with query
         print('Đã cuộn đến cuối danh sách');
 
         await _cubit.fetchDetailLoadMore(id: widget.idKey);
         // for (int item = 0; item < _cubit.state.chatData2.length; item++) {
-        // if (_cubit.state.selectedPin <= _cubit.state.chatData2.length) {
-        //   itemScrollController.scrollTo(
-        //       index: _cubit.state.selectedPin, duration: const Duration(seconds: 2), curve: Curves.easeOut);
-        // } else if (_cubit.state.selectedPin > _cubit.state.chatData2.length) {
+        // print('selectPin ${_cubit.state.selectedPin} chatData2 ${_cubit.state.chatData2.length}');
+        print('selectedPin ${_cubit.state.selectedPin} chatData2 ${_cubit.state.chatData2.length}');
+        if (_cubit.state.selectedPin >= _cubit.state.chatData2.length) {
+          Future.delayed(const Duration(milliseconds: 100), () {
+            itemScrollController.scrollTo(
+                index: _cubit.state.chatData2.length, duration: const Duration(seconds: 3), curve: Curves.easeOut);
+          });
+        } else {
+          itemScrollController.scrollTo(
+              index: _cubit.state.selectedPin, duration: const Duration(seconds: 2), curve: Curves.easeOut);
+        }
+        // else if (_cubit.state.selectedPin > _cubit.state.chatData2.length) {
         //   itemScrollController.scrollTo(
         //       index: _cubit.state.chatData2.length, duration: const Duration(seconds: 2), curve: Curves.easeOut);
         // }
@@ -743,7 +751,7 @@ class ChatPageChild extends State<ChatPage> {
                   child: Text(widget.chats.name, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14.0))),
               IconButton(
                   onPressed: () {
-                    _cubit.updateMessPins(index: 20);
+                    _cubit.updateMessPins(index: 50);
                     // itemScrollController.scrollTo(index: 5, duration: const Duration(seconds: 2), curve: Curves.easeInOutCubic);
                     // scrollController.animateTo(
                     //   scrollController.position.maxScrollExtent,

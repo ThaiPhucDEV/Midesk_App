@@ -44,9 +44,9 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         if (idNewMess == currentIdKey) {
           print('idNewMess == currentIdKey $idNewMess$currentIdKey');
           mountedSocket = true;
-          var msg = state.newListen.toList();
+          List<BaseMessenger> msg = [];
           msg.insertAll(0, newMessages);
-          emit(state.copyWith(newListen: msg, status: Status.success, isSended: false));
+          emit(state.copyWith(chatData2: [...msg, ...state.chatData2], status: Status.success, isSended: false));
           ChatPageCubit.imagesSending = [];
           switch (newMessages.first.reply) {
             case 1:
