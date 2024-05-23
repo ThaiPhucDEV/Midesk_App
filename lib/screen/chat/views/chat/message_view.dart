@@ -6,6 +6,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:isar/isar.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
@@ -134,9 +135,10 @@ class _MessageViewState extends State<MessageView> {
                                                               backgroundImage: CachedNetworkImageProvider(widget.chat.avatar)))),
                                               buildContentMessage(widget.chat, isSendByUser, widget.id, widget.datetime)
                                             ]),
+                                        const SizedBox(width: 10.0),
                                         if (isPin)
                                           RotationTransition(
-                                            turns: AlwaysStoppedAnimation(45 / 360),
+                                            turns: const AlwaysStoppedAnimation(45 / 360),
                                             child: InkResponse(
                                               radius: 18,
                                               onTap: () {
@@ -168,36 +170,81 @@ class _MessageViewState extends State<MessageView> {
                                                               }
                                                               Navigator.of(context).pop();
                                                             },
-                                                            child: Text("OK")),
+                                                            child: const Text("OK")),
                                                         TextButton(
                                                             onPressed: () {
                                                               Navigator.of(context).pop();
                                                             },
-                                                            child: Text("Cancel")),
+                                                            child: const Text("Cancel")),
                                                       ],
                                                     ),
                                                   ),
                                                 );
                                               },
-                                              child: Icon(
-                                                Icons.push_pin,
-                                                color: Colors.red,
+                                              child: const Icon(
+                                                FontAwesomeIcons.thumbtack,
+                                                color: Colors.redAccent,
+                                                size: 18.0,
                                               ),
                                             ),
                                           )
                                       ],
                                     )
                                   : Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                      if (isPin)
+                                        RotationTransition(
+                                          turns: const AlwaysStoppedAnimation(45 / 360),
+                                          child: InkResponse(
+                                            radius: 18,
+                                            onTap: () {
+                                              showDialog(
+                                                context: context,
+                                                builder: (context) => Center(
+                                                  child: CupertinoAlertDialog(
+                                                    content: const Text(
+                                                      'Bạn có muốn ghim tin này không',
+                                                      style: TextStyle(fontSize: 16),
+                                                    ),
+                                                    actions: [
+                                                      TextButton(
+                                                          onPressed: () {
+                                                            if (!idChat.contains(widget.chat.id.toString())) {
+                                                              setState(() {
+                                                                isPin = !isPin;
+                                                                // ChatPageChild.pinnedMessageIndex = widget.index;
+                                                              });
+                                                              widget.onTap!();
+                                                              idChat.add('${widget.chat.id}');
+
+                                                              print('list idCHat $idChat');
+                                                            } else {
+                                                              setState(() {
+                                                                isPin = !isPin;
+                                                                // ChatPageChild.pinnedMessageIndex = widget.index;
+                                                              });
+                                                            }
+                                                            Navigator.of(context).pop();
+                                                          },
+                                                          child: const Text("OK")),
+                                                      TextButton(
+                                                          onPressed: () {
+                                                            Navigator.of(context).pop();
+                                                          },
+                                                          child: const Text("Cancel")),
+                                                    ],
+                                                  ),
+                                                ),
+                                              );
+                                            },
+                                            child: const Icon(
+                                              FontAwesomeIcons.thumbtack,
+                                              color: Colors.redAccent,
+                                              size: 18.0,
+                                            ),
+                                          ),
+                                        ),
+                                      const SizedBox(width: 10.0),
                                       buildContentMessage(widget.chat, isSendByUser, widget.id, widget.datetime),
-                                      // if (!isSendByUser)
-                                      // Container(
-                                      //   padding: const EdgeInsets.only(left: 8),
-                                      //   child: const CircleAvatar(
-                                      //     radius: 14.0,
-                                      //     backgroundImage: AssetImage(
-                                      //         "assets/images/userunknow.png"),
-                                      //   ),
-                                      // ),
                                     ]),
                               const SizedBox(height: 4.0)
                             ])))

@@ -21,7 +21,7 @@ class ChatsPageState extends Equatable {
   bool canLoadmore;
   bool loadChatCheckTime;
   List<File> imageList;
-  bool isSended;
+  bool? isSended;
   bool idTicket;
   bool newMess;
   String idChat;

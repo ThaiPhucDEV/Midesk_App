@@ -425,7 +425,13 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       var result = value.map((e) {
         return ChatDataChild(data: [e]);
       }).toList();
-      emit(state.copyWith(status: Status.success, chatData: result));
+      List<BaseMessenger> dataNew = [];
+      for (var item in result) {
+        for (var indexs in item.data) {
+          dataNew.add(indexs);
+        }
+      }
+      emit(state.copyWith(status: Status.success, chatData2: dataNew));
     });
     var data = PreferenceUtils.getString('newChat') ?? "";
     List<ChatMessage> value = ChatMessage.decode(data);
@@ -448,7 +454,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   updateMessPins({int index = 0, int? selectPin}) {
     if (selectPin != null) {
       emit(state.copyWith(selectedPin: selectPin, status: Status.success));
-      print('selectedPin $selectPin');
+      print('selectedPinn $selectPin');
     } else {
       List<int> payload = state.messPins.toList();
       if (!payload.contains(index)) {
@@ -493,5 +499,10 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       });
     });
     print('%offset $lengthOffset');
+  }
+
+  void resetSentWidget(int senByme, bool? isSened) {
+    print('sendd widget');
+    emit(state.copyWith(status: Status.success, sendByMe: senByme, isSended: isSened));
   }
 }

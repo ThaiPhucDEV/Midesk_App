@@ -468,9 +468,10 @@ class _SettingScreenState extends State<SettingScreen> {
           ])),
       body: Container(
         height: _pageSize,
-        padding: EdgeInsets.symmetric(horizontal: 14, vertical: 6.0),
+        padding: EdgeInsets.symmetric(horizontal: 14),
         child: ListView(padding: EdgeInsets.zero, children: [
           Column(children: [
+            const SizedBox(height: 20.0),
             checkimg
                 ? Container(
                     padding: const EdgeInsets.only(top: 10, bottom: 0),
