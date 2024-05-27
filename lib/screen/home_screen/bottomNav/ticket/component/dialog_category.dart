@@ -3,17 +3,13 @@ import 'package:flutter/src/widgets/framework.dart';
 import 'package:flutter/src/widgets/placeholder.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../../accessories/size/scale_size.dart';
+import '../../../../../utils/accessories/size/scale_size.dart';
 import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../../../components/text_customize.dart';
 import '../../../../../utils/app_string.dart';
 
 class showCategories extends StatelessWidget {
-  showCategories(
-      {super.key,
-      required this.ticketId,
-      required this.parentId,
-      required this.list});
+  showCategories({super.key, required this.ticketId, required this.parentId, required this.list});
   int ticketId;
   int parentId;
   List<dynamic> list;
@@ -33,8 +29,7 @@ class showCategories extends StatelessWidget {
       builder: (context, state) {
         return Dialog(
           backgroundColor: Color(0xFFEFEFEF),
-          shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.all(Radius.circular(10.0))),
+          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(10.0))),
           alignment: Alignment.center,
           child: Container(
             height: 350,
@@ -46,8 +41,7 @@ class showCategories extends StatelessWidget {
                       padding: const EdgeInsets.only(top: 12.0),
                       child: Text(
                         AppString.textCategory,
-                        style: TextStyleCustom.dynamicRegularTextStyle(
-                            fontSize: 18, fontWeight: FontWeight.w500),
+                        style: TextStyleCustom.dynamicRegularTextStyle(fontSize: 18, fontWeight: FontWeight.w500),
                       ),
                     ),
                     Padding(
@@ -80,8 +74,7 @@ class showCategories extends StatelessWidget {
                         padding: const EdgeInsets.only(top: 12.0),
                         child: Text(
                           AppString.textCategory,
-                          style: TextStyleCustom.dynamicRegularTextStyle(
-                              fontSize: 18, fontWeight: FontWeight.w500),
+                          style: TextStyleCustom.dynamicRegularTextStyle(fontSize: 18, fontWeight: FontWeight.w500),
                         ),
                       ),
                       Padding(
@@ -111,25 +104,17 @@ class showCategories extends StatelessWidget {
                                 InkWell(
                                   onTap: () async {
                                     _cubit.isSend(valueNew: true);
-                                    if (item['childs'] == null ||
-                                        item['childs'].isEmpty) {
+                                    if (item['childs'] == null || item['childs'].isEmpty) {
                                       _cubit.changeIdCategory(item['id']);
                                       _cubit.selectCategory(item['name']);
                                       Navigator.of(context).pop();
                                     } else {
                                       Navigator.of(context).pop();
-                                      await _cubit
-                                          .getCategorysCubit(
-                                              idParent: item['id'])
-                                          .then((va) {
+                                      await _cubit.getCategorysCubit(idParent: item['id']).then((va) {
                                         showGeneralDialog(
                                           context: context,
-                                          pageBuilder: (contextt, animation,
-                                              secondaryAnimation) {
-                                            return showCategories(
-                                                ticketId: ticketId,
-                                                parentId: va['id'],
-                                                list: va);
+                                          pageBuilder: (contextt, animation, secondaryAnimation) {
+                                            return showCategories(ticketId: ticketId, parentId: va['id'], list: va);
                                           },
                                         );
                                         return _cubit.isSend(valueNew: true);
@@ -140,22 +125,16 @@ class showCategories extends StatelessWidget {
                                   },
                                   child: Container(
                                     color: Colors.white,
-                                    margin: EdgeInsets.symmetric(
-                                        horizontal: 5.0, vertical: 5.0),
+                                    margin: EdgeInsets.symmetric(horizontal: 5.0, vertical: 5.0),
                                     padding: EdgeInsets.all(10.0),
                                     child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
                                         SizedBox(
                                           width: SizeExtension.maxWidth * 0.55,
-                                          child: Text(item['name'],
-                                              overflow: TextOverflow.ellipsis),
+                                          child: Text(item['name'], overflow: TextOverflow.ellipsis),
                                         ),
-                                        (item['childs'] == null ||
-                                                item['childs'].isEmpty)
-                                            ? Icon(null)
-                                            : Icon(Icons.arrow_right)
+                                        (item['childs'] == null || item['childs'].isEmpty) ? Icon(null) : Icon(Icons.arrow_right)
                                       ],
                                     ),
                                   ),
@@ -164,26 +143,21 @@ class showCategories extends StatelessWidget {
                               for (var item in state.searchedCategories)
                                 InkWell(
                                   onTap: () async {
-                                    if (item['childs'] == null ||
-                                        item['childs'].isEmpty) {
+                                    if (item['childs'] == null || item['childs'].isEmpty) {
                                       _cubit.changeIdCategory(item['id']);
                                       _cubit.selectCategory(item['name']);
 
                                       Navigator.of(context).pop();
                                     } else {
                                       Navigator.of(context).pop();
-                                      var list2 = await _cubit
-                                          .getCategorysCubit(
-                                              idParent: item['id'])
-                                          .whenComplete(() {
+                                      var list2 = await _cubit.getCategorysCubit(idParent: item['id']).whenComplete(() {
                                         return _cubit.isSend(valueNew: true);
                                       });
                                       _cubit.selectCategory(item['name']);
                                       _cubit.plusLevel();
                                       showGeneralDialog(
                                         context: context,
-                                        pageBuilder: (contextt, animation,
-                                            secondaryAnimation) {
+                                        pageBuilder: (contextt, animation, secondaryAnimation) {
                                           return showCategories(
                                             ticketId: ticketId,
                                             parentId: item['id'],
@@ -195,22 +169,16 @@ class showCategories extends StatelessWidget {
                                   },
                                   child: Container(
                                     color: Colors.white,
-                                    margin: EdgeInsets.symmetric(
-                                        horizontal: 5.0, vertical: 5.0),
+                                    margin: EdgeInsets.symmetric(horizontal: 5.0, vertical: 5.0),
                                     padding: EdgeInsets.all(10.0),
                                     child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
                                         SizedBox(
                                           width: SizeExtension.maxWidth * 0.55,
-                                          child: Text(item['name'],
-                                              overflow: TextOverflow.ellipsis),
+                                          child: Text(item['name'], overflow: TextOverflow.ellipsis),
                                         ),
-                                        (item['childs'] == null ||
-                                                item['childs'].isEmpty)
-                                            ? Icon(null)
-                                            : Icon(Icons.arrow_right)
+                                        (item['childs'] == null || item['childs'].isEmpty) ? Icon(null) : Icon(Icons.arrow_right)
                                       ],
                                     ),
                                   ),

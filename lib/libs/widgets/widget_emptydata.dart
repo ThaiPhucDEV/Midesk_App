@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
-import '../../accessories/style/HexColor.dart';
+import '../../utils/accessories/style/HexColor.dart';
 import '../../components/text_customize.dart';
 
 class EmptyData extends StatelessWidget {

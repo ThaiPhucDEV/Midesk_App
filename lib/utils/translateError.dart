@@ -6,6 +6,8 @@ class TranslateError {
   static String changeLanguageError(String input) {
     var context = locator<NavigationService>().navigatorKey.currentContext!;
     switch (input) {
+      case "ExistMess":
+        return translation(context).existMessPin;
       case "DataExists":
         return translation(context).existsData;
       case "NoInternet":

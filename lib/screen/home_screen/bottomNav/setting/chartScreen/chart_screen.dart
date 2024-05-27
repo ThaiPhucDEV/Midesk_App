@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:intl/intl.dart';
-import 'package:midesk/accessories/size/scale_size.dart';
-import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/utils/accessories/size/scale_size.dart';
+import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/chart/chart_cubit.dart';
 import 'package:midesk/libs/item_loading.dart';
 

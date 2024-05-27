@@ -13,7 +13,7 @@ import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/network/constants_base.dart';
 import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
-import 'package:midesk/service/network_service/network_service.dart';
+import 'package:midesk/service/status_network/network_service.dart';
 
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../model/home/ticket/ticket/ticket_model.dart';

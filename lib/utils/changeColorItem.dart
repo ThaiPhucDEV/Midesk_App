@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-import '../accessories/style/HexColor.dart';
+import '../utils/accessories/style/HexColor.dart';
 
 Color changeColorStatus(String status) {
   if (status == "New" || status == 'new') {

@@ -8,7 +8,7 @@ import 'package:midesk/model/home/ticket/ticket/tags.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/service/file_local_txt/read_write_label.dart';
-import 'package:midesk/service/network_service/network_service.dart';
+import 'package:midesk/service/status_network/network_service.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import '../../screen/assistant/login_form.dart';

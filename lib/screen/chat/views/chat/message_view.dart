@@ -9,7 +9,7 @@ import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:isar/isar.dart';
-import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_profile.dart';
@@ -21,9 +21,6 @@ import 'package:path_provider/path_provider.dart';
 import '../../../home_screen/bottomNav/ticket/item_ticket/item_imagemore.dart';
 import '../../../navigation/router.dart';
 import 'chat_page.dart';
-
-List<String> idChat = [];
-List<BaseMessenger> pinChats = [];
 
 class MessageView extends StatefulWidget {
   String idKey;
@@ -153,21 +150,10 @@ class _MessageViewState extends State<MessageView> {
                                                       actions: [
                                                         TextButton(
                                                             onPressed: () {
-                                                              if (!idChat.contains(widget.chat.id.toString())) {
-                                                                setState(() {
-                                                                  isPin = !isPin;
-                                                                  // ChatPageChild.pinnedMessageIndex = widget.index;
-                                                                });
-                                                                widget.onTap!();
-                                                                idChat.add('${widget.chat.id}');
-
-                                                                print('list idCHat $idChat');
-                                                              } else {
-                                                                setState(() {
-                                                                  isPin = !isPin;
-                                                                  // ChatPageChild.pinnedMessageIndex = widget.index;
-                                                                });
-                                                              }
+                                                              setState(() {
+                                                                isPin = !isPin;
+                                                              });
+                                                              widget.onTap!();
                                                               Navigator.of(context).pop();
                                                             },
                                                             child: const Text("OK")),
@@ -208,21 +194,12 @@ class _MessageViewState extends State<MessageView> {
                                                     actions: [
                                                       TextButton(
                                                           onPressed: () {
-                                                            if (!idChat.contains(widget.chat.id.toString())) {
-                                                              setState(() {
-                                                                isPin = !isPin;
-                                                                // ChatPageChild.pinnedMessageIndex = widget.index;
-                                                              });
-                                                              widget.onTap!();
-                                                              idChat.add('${widget.chat.id}');
+                                                            setState(() {
+                                                              isPin = !isPin;
+                                                              // ChatPageChild.pinnedMessageIndex = widget.index;
+                                                            });
+                                                            widget.onTap!();
 
-                                                              print('list idCHat $idChat');
-                                                            } else {
-                                                              setState(() {
-                                                                isPin = !isPin;
-                                                                // ChatPageChild.pinnedMessageIndex = widget.index;
-                                                              });
-                                                            }
                                                             Navigator.of(context).pop();
                                                           },
                                                           child: const Text("OK")),
@@ -618,7 +595,7 @@ class _NetworkImageHandlerViewerState extends State<NetworkImageHandlerViewer> {
             ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: SizedBox(
-                    height: 200.0,
+                    height: 150.0,
                     width: 100.0,
                     child: CachedNetworkImage(
                       errorWidget: (context, url, error) {

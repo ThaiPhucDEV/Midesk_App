@@ -7,12 +7,12 @@ import 'package:flutter/src/foundation/diagnostics.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:midesk/accessories/size/scale_size.dart';
+import 'package:midesk/utils/accessories/size/scale_size.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/utils/funtion_common.dart';
 
-import '../../../../../accessories/size/size.dart';
-import '../../../../../accessories/style/HexColor.dart';
+import '../../../../../utils/accessories/size/size.dart';
+import '../../../../../utils/accessories/style/HexColor.dart';
 import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../../../lang/l10n/language_constant.dart';
 import '../../../../../libs/widgets/advanced_search.dart';

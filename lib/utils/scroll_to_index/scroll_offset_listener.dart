@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'scroll_offset_notifier.dart';
+import 'package:midesk/utils/scroll_to_index/scroll_offset_notifier.dart';
 
 /// Provides an affordance for listening to scroll offset changes.
 ///
@@ -14,8 +14,6 @@ abstract class ScrollOffsetListener {
   ///
   /// Set [recordProgrammaticScrolls] to false to prevent reporting of
   /// programmatic scrolls.
-  factory ScrollOffsetListener.create(
-          {bool recordProgrammaticScrolls = true}) =>
-      ScrollOffsetNotifier(
-          recordProgrammaticScrolls: recordProgrammaticScrolls);
+  factory ScrollOffsetListener.create({bool recordProgrammaticScrolls = true}) =>
+      ScrollOffsetNotifier(recordProgrammaticScrolls: recordProgrammaticScrolls);
 }

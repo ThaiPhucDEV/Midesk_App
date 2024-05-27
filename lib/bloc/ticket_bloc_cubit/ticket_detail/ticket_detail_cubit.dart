@@ -2,19 +2,17 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
-
 import 'package:bloc/bloc.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:equatable/equatable.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/main.dart';
-
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart' as mod;
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
-import 'package:midesk/service/network_service/network_service.dart';
+import 'package:midesk/service/status_network/network_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../libs/widgets/advanced_search.dart';
 import '../../../libs/widgets/nested_menu_dialog.dart';

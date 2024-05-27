@@ -42,7 +42,16 @@ class BaseMessenger extends Equatable {
   String idKey;
   int userId;
   String createdBy;
-
+  Id id;
+  int reply;
+  int replyby;
+  String name;
+  String item;
+  int datecreate;
+  String avatar;
+  String sender;
+  String link;
+  List<String> image;
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -91,16 +100,7 @@ class BaseMessenger extends Equatable {
       sender.hashCode ^
       link.hashCode ^
       image.hashCode;
-  Id id;
-  int reply;
-  int replyby;
-  String name;
-  String item;
-  int datecreate;
-  String avatar;
-  String sender;
-  String link;
-  List<String> image;
+
   BaseMessenger.empty(
       {this.channel = '',
       this.link = '',

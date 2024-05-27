@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'scroll_offset_listener.dart';
+import 'package:midesk/utils/scroll_to_index/scroll_offset_listener.dart';
 
 class ScrollOffsetNotifier implements ScrollOffsetListener {
   final bool recordProgrammaticScrolls;

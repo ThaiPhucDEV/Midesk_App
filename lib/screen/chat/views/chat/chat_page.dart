@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 
@@ -9,10 +10,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:lottie/lottie.dart';
-import 'package:midesk/accessories/size/scale_size.dart';
-import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/utils/accessories/size/scale_size.dart';
+import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
@@ -31,6 +33,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import '../../../../components/snackCustom.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_action.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
 import '../../../../libs/src_action_sheets/cancel_action.dart';
@@ -40,9 +43,10 @@ import '../../../../model/home/ticket/ticket/tags.dart';
 import '../../../../model/user/user_locator.dart';
 import '../../../../service/isar_service/isar_service.dart';
 import '../../../../service/service_location.dart';
-import '../../../../utils/src/item_positions_listener.dart';
-import '../../../../utils/src/scroll_offset_listener.dart';
-import '../../../../utils/src/scrollable_positioned_list.dart';
+import '../../../../utils/date_common.dart';
+import '../../../../utils/scroll_to_index/item_positions_listener.dart';
+import '../../../../utils/scroll_to_index/scroll_offset_listener.dart';
+import '../../../../utils/scroll_to_index/scrollable_positioned_list.dart';
 import '../../../home_screen/bottomNav/customer/screen_profile.dart';
 import '../../../home_screen/bottomNav/ticket/component/shimmer.dart';
 import 'chat_text_input.dart';
@@ -98,6 +102,7 @@ class ChatPageChild extends State<ChatPage> {
       _cubit.changeIdKey(widget.idKey);
       _cubit.getTemplateMessage();
       _cubit.fetchTags();
+      _cubit.getChatsPined(widget.idKey);
     });
     scrollController.addListener(setupScrollController);
     itemPositionsListener.itemPositions.addListener(scrollListener);
@@ -107,7 +112,7 @@ class ChatPageChild extends State<ChatPage> {
 
   void scrollListener() {
     final indices = itemPositionsListener.itemPositions.value.map((position) => position.index).toList();
-    if (indices.contains(_cubit.state.chatData2.length - 1)) {
+    if (indices.contains(_cubit.state.chatMessage.length - 1)) {
       // Người dùng đã cuộn đến cuối danh sáchnoti
       if (_debounce?.isActive ?? false) _debounce?.cancel(); //delay 1 seconds
       _debounce = Timer(const Duration(milliseconds: 500), () async {
@@ -115,16 +120,16 @@ class ChatPageChild extends State<ChatPage> {
         print('Đã cuộn đến cuối danh sách');
         await _cubit.fetchDetailLoadMore(id: widget.idKey);
         if (_cubit.state.selectedPin != 0) {
-          print('selectedPin ${_cubit.state.selectedPin} chatData2 ${_cubit.state.chatData2.length}');
-          if (_cubit.state.selectedPin >= _cubit.state.chatData2.length) {
+          print('selectedPin ${_cubit.state.selectedPin} chatData2 ${_cubit.state.chatMessage.length}');
+          if (_cubit.state.selectedPin >= _cubit.state.chatMessage.length) {
             Future.delayed(const Duration(milliseconds: 100), () {
               itemScrollController.scrollTo(
-                  index: _cubit.state.chatData2.length, duration: const Duration(seconds: 1), curve: Curves.easeOut);
+                  index: _cubit.state.chatMessage.length, duration: const Duration(seconds: 1), curve: Curves.easeOut);
             });
           } else {
             itemScrollController.scrollTo(
                 index: _cubit.state.selectedPin, duration: const Duration(seconds: 1), curve: Curves.easeOut);
-            _cubit.updateMessPins(selectPin: 0);
+            _cubit.updateMessPins(selectPin: 0, data: BaseMessenger());
           }
         }
       });
@@ -159,9 +164,21 @@ class ChatPageChild extends State<ChatPage> {
               Navigator.pop(context);
             });
           }
+          // if (state.status == Status.handleByStatusCode && state.mess == 'ExistMess') {
+          //   ScaffoldMessenger.of(ctt).showSnackBar(const SnackBar(content: Text('Tin nhắn này đã được ghim')));
+          // }
           log('STATUS ${state.status}');
           if (state.status == Status.loadFileFail) {
-            ScaffoldMessenger.of(ctt).showSnackBar(const SnackBar(content: Text('Cant load file ,because file more than 1MB')));
+            ScaffoldMessenger.of(ctt).showSnackBar(
+                const SnackBar(backgroundColor: Colors.redAccent, content: Text('Cant load file ,because file more than 1MB')));
+          }
+          if (state.mess == "ExistMess") {
+            MySnackBar.showSnackBar(context,
+                title: translation(context).existMessPin,
+                color: kThemeApp,
+                icon: Icon(FontAwesomeIcons.circleExclamation, color: Colors.red.withOpacity(0.8)));
+            // ScaffoldMessenger.of(ctt)
+            //     .showSnackBar(SnackBar(backgroundColor: Colors.redAccent, content: Text(translation(context).existMessPin)));
           }
           if (state.mess == 'add tag success' || state.mess == 'add tag fail') {
             ScaffoldMessenger.of(ctt).showSnackBar(SnackBar(
@@ -177,9 +194,7 @@ class ChatPageChild extends State<ChatPage> {
                             height: 30.0,
                             width: 30.0,
                             child: Lottie.asset('assets/lottie/checked.json', animate: true, height: 35.0, width: 35.0))
-                        : const SizedBox(
-                            height: 30.0,
-                          ),
+                        : const SizedBox(height: 30.0),
                     const SizedBox(width: 5.0),
                     Text(state.mess == 'add tag success' ? translation(context).success : translation(context).existsData,
                         textAlign: TextAlign.center),
@@ -226,7 +241,7 @@ class ChatPageChild extends State<ChatPage> {
                     if (notification.direction == ScrollDirection.forward || notification.direction == ScrollDirection.idle) {
                       final indices = itemPositionsListener.itemPositions.value.map((position) => position.index).toList();
                       if (indices.contains(0)) {
-                        if (state.chatData2.first.reply == 0) {
+                        if (state.chatMessage.first.reply == 0) {
                           _cubit.resetSentWidget(0, null);
                         } else {
                           _cubit.resetSentWidget(1, null);
@@ -256,7 +271,7 @@ class ChatPageChild extends State<ChatPage> {
                                     itemPositionsListener: itemPositionsListener,
                                     scrollOffsetListener: scrollOffsetListener,
                                     itemBuilder: (context, item) {
-                                      if (item == state.chatData2.length) {
+                                      if (item == state.chatMessage.length) {
                                         return (state.canLoadmore == true)
                                             ? itemLoading()
                                             : Container(
@@ -266,19 +281,19 @@ class ChatPageChild extends State<ChatPage> {
                                                     style: TextStyle(
                                                         fontStyle: FontStyle.italic, fontSize: 14.0, color: Colors.black54)));
                                       } else {
-                                        print('index $item, text ${state.chatData2[item].message}');
+                                        print('index $item, text ${state.chatMessage[item].message}');
                                         return MessageView(
                                             onTap: () {
-                                              _cubit.updateMessPins(index: item);
+                                              _cubit.updateMessPins(index: item, data: state.chatMessage[item]);
                                             },
                                             index: item,
-                                            chat: state.chatData2[item],
-                                            datetime: state.chatData2.first.datecreate.toString(),
+                                            chat: state.chatMessage[item],
+                                            datetime: state.chatMessage.first.datecreate.toString(),
                                             idKey: widget.idKey,
                                             id: state.chatContact.id);
                                       }
                                     },
-                                    itemCount: state.chatData2.length + 1,
+                                    itemCount: state.chatMessage.length + 1,
                                     reverse: true,
                                     padding:
                                         Platform.isIOS ? const EdgeInsets.only(bottom: 0.0) : const EdgeInsets.only(bottom: 30.0),
@@ -425,6 +440,8 @@ class ChatPageChild extends State<ChatPage> {
                                   onChatSubmitted: (value) {
                                     print('submit on chat page $value');
                                     // if (value  && value.isNotEmpty) {
+                                    itemScrollController.scrollTo(
+                                        index: 0, duration: const Duration(milliseconds: 1), curve: Curves.easeInOut);
                                     _cubit.sendMessage(widget.chats, value);
                                     // }
                                   },
@@ -694,43 +711,81 @@ class ChatPageChild extends State<ChatPage> {
               Expanded(
                   flex: 3,
                   child: Text(widget.chats.name, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14.0))),
-              RotationTransition(
-                turns: const AlwaysStoppedAnimation(45 / 360),
-                child: IconButton(
-                    onPressed: () {
-                      _cubit.updateMessPins(index: 30);
-                      showDialog(
-                        context: context,
-                        builder: (context) => Dialog(
-                          child: Column(
-                            children: [
-                              for (var i in state.messPins)
-                                ListTile(
-                                  title: Card(child: Text(i.toString())),
-                                  onTap: () {
-                                    _cubit.updateMessPins(selectPin: i);
-                                    if (i <= state.chatData2.length) {
-                                      itemScrollController.scrollTo(
-                                          index: i, duration: const Duration(seconds: 1), curve: Curves.easeOut);
-                                      _cubit.updateMessPins(selectPin: 0);
-                                      Navigator.pop(context);
-                                    } else {
-                                      itemScrollController.scrollTo(
-                                          index: state.chatData2.length,
-                                          duration: const Duration(seconds: 1),
-                                          curve: Curves.easeOut);
-                                      Navigator.pop(context);
-                                    }
-                                  },
-                                )
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                    icon: const Icon(FontAwesomeIcons.thumbtack, color: Colors.redAccent),
-                    iconSize: 18.0),
-              )
+              if (state.pinedList.isNotEmpty)
+                RotationTransition(
+                  turns: const AlwaysStoppedAnimation(45 / 360),
+                  child: IconButton(
+                      onPressed: () {
+                        _cubit.getChatsPined(widget.idKey);
+                        // _cubit.updateMessPins(index: 30, data: BaseMessenger());
+                        if (mounted) {
+                          showDialog(
+                              context: context,
+                              builder: (context) => BlocProvider.value(
+                                    value: _cubit,
+                                    child: Dialog(
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                      child: BlocBuilder<ChatPageCubit, ChatsPageState>(
+                                          builder: (context, state) => Column(
+                                                crossAxisAlignment: CrossAxisAlignment.end,
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Container(
+                                                      padding: const EdgeInsets.symmetric(vertical: 20),
+                                                      alignment: Alignment.center,
+                                                      child: Text("Danh sách tin nhắn đã ghim",
+                                                          style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 18))),
+                                                  !state.loadedPin //false
+                                                      ? const SizedBox(
+                                                          height: 300,
+                                                          child: Center(child: CircularProgressIndicator(color: kThemeApp)))
+                                                      : Flexible(
+                                                          child: ListView(
+                                                            shrinkWrap: true,
+                                                            children: [
+                                                              for (int i = 0; i < state.pinedList.length; i++)
+                                                                GestureDetector(
+                                                                  child: itemPinMessage(
+                                                                    content: state.pinedList[i].messenger.message,
+                                                                    datetime: '1716532639',
+                                                                    name: state.pinedList[i].messenger.name,
+                                                                  ),
+                                                                  onTap: () {
+                                                                    _cubit.updateMessPins(
+                                                                        selectPin: state.pinedList[i].index,
+                                                                        data: BaseMessenger());
+                                                                    if (state.pinedList[i].index <= state.chatMessage.length) {
+                                                                      itemScrollController.scrollTo(
+                                                                          index: state.pinedList[i].index,
+                                                                          duration: const Duration(seconds: 1),
+                                                                          curve: Curves.easeOut);
+                                                                      // _cubit.updateMessPins(selectPin: 0, data: BaseMessenger());
+                                                                      Navigator.pop(context);
+                                                                    } else {
+                                                                      itemScrollController.scrollTo(
+                                                                          index: state.chatMessage.length,
+                                                                          duration: const Duration(seconds: 1),
+                                                                          curve: Curves.easeOut);
+                                                                      Navigator.pop(context);
+                                                                    }
+                                                                  },
+                                                                )
+                                                            ],
+                                                          ),
+                                                        ),
+                                                  Container(height: 20)
+                                                ],
+                                              )),
+                                    ),
+                                  )).then((value) {
+                            _cubit.resetPinMess();
+                            print('close diaglog ${state.loadedPin}');
+                          });
+                        }
+                      },
+                      icon: const Icon(FontAwesomeIcons.thumbtack, color: Colors.redAccent),
+                      iconSize: 18.0),
+                ).animate(effects: [FadeEffect(duration: 350.ms)])
             ]),
           );
         },
@@ -878,6 +933,48 @@ class ChatPageChild extends State<ChatPage> {
             // : const CircularProgressIndicator()
             )
       ],
+    );
+  }
+
+  Widget itemPinMessage({String name = '', String datetime = '', String content = ''}) {
+    Map parseContent = jsonDecode(content);
+    print('parse $parseContent');
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10.0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Flexible(
+            child: Container(
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: kThemeApp.withOpacity(0.25)),
+              margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              child: Stack(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      GestureDetector(
+                          onTap: () {},
+                          child: Text((name),
+                              style: TextStyle(fontSize: 13.0, fontWeight: FontWeight.w400, color: Colors.red[400]))),
+                      const SizedBox(height: 5.0),
+                      HtmlWidget(parseContent['message'] ?? "sax"),
+                      const SizedBox(height: 8.0),
+                      Text(DateCommon.convertTimeStampToDMHM(int.parse(datetime)),
+                          style: const TextStyle(fontSize: 8, color: Colors.grey))
+                    ]),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SizedBox(
+              height: 40,
+              width: 20,
+              child: InkResponse(
+                  radius: 20, child: const Icon(Icons.highlight_remove_sharp, color: Colors.red, size: 22.0), onTap: () {}))
+        ],
+      ),
     );
   }
 

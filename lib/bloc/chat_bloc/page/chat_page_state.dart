@@ -2,10 +2,25 @@ part of 'chat_page_cubit.dart';
 
 enum Status { init, loading, loadingBlur, success, loadmore, failure, noInternet, handleByStatusCode, loadFileFail }
 
+class EBaseMessenger {
+  int index;
+  BaseMessenger messenger;
+
+  @override
+  String toString() {
+    return 'EBaseMessenger{index: $index, messenger: $messenger}';
+  }
+
+  EBaseMessenger({required this.index, required this.messenger});
+  static EBaseMessenger convertPinToEBase(PinMess data) {
+    return EBaseMessenger(index: data.messageIndex, messenger: BaseMessenger(message: data.content, name: data.createdName));
+  }
+}
+
 class ChatsPageState extends Equatable {
   List<ChatDataChild> chatData;
   List<BaseMessenger> newListen;
-  List<BaseMessenger> chatData2;
+  List<BaseMessenger> chatMessage;
   List<Template> templates;
   List<TagsChat> tags;
   ChatContact chatContact;
@@ -17,6 +32,7 @@ class ChatsPageState extends Equatable {
   String mess;
   Data data;
   bool isVisible;
+  bool loadedPin;
   int page;
   bool canLoadmore;
   bool loadChatCheckTime;
@@ -28,16 +44,17 @@ class ChatsPageState extends Equatable {
   String content;
   int countNewMess;
   int sendByMe;
-  List<int> messPins;
+  String timeUpdate = '';
+  List<EBaseMessenger> pinedList = [];
   int selectedPin;
   ChatsPageState(
       {this.chatData = const [],
       this.canLoadmore = false,
+      this.pinedList = const [],
       this.isSended = false,
       this.tags = const [],
       this.templates = const [],
-      this.chatData2 = const [],
-      this.messPins = const [],
+      this.chatMessage = const [],
       this.imageList = const [],
       this.newListen = const [],
       this.typing = false,
@@ -46,7 +63,9 @@ class ChatsPageState extends Equatable {
       this.loadChatCheckTime = false,
       this.isVisible = false,
       this.newMess = false,
+      this.loadedPin = false,
       this.fullname = '',
+      this.timeUpdate = '',
       this.content = '',
       this.idKey = '',
       this.idChat = '',
@@ -62,17 +81,19 @@ class ChatsPageState extends Equatable {
   ChatsPageState copyWith(
       {List<ChatDataChild>? chatData,
       List<BaseMessenger>? newListen,
-      List<BaseMessenger>? chatData2,
+      List<BaseMessenger>? chatMessae,
       List<TagsChat>? tags,
+      List<EBaseMessenger>? pinedList,
       bool? typing,
       List<File>? imageList,
-      List<int>? messPins,
       List<Template>? templates,
       bool? canLoadmore,
       bool? newMess,
+      bool? loadedPin,
       bool? isVisible,
       bool? isSended,
       String? fullname,
+      String? timeUpdate,
       String? mess,
       String? content,
       String? idChat,
@@ -89,11 +110,12 @@ class ChatsPageState extends Equatable {
       Status? status}) {
     return ChatsPageState(
         isVisible: isVisible ?? this.isVisible,
-        chatData2: chatData2 ?? this.chatData2,
+        chatMessage: chatMessae ?? this.chatMessage,
         chatData: chatData ?? this.chatData,
+        timeUpdate: timeUpdate ?? this.timeUpdate,
         tags: tags ?? this.tags,
+        loadedPin: loadedPin ?? this.loadedPin,
         selectedPin: selectedPin ?? this.selectedPin,
-        messPins: messPins ?? this.messPins,
         templates: templates ?? this.templates,
         isSended: isSended ?? this.isSended,
         idTicket: idTicket ?? this.idTicket,
@@ -112,6 +134,7 @@ class ChatsPageState extends Equatable {
         ticket: ticket ?? this.ticket,
         idChat: idChat ?? this.idChat,
         idKey: idKey ?? this.idKey,
+        pinedList: pinedList ?? this.pinedList,
         status: status ?? this.status,
         fullname: fullname ?? this.fullname,
         typing: typing ?? this.typing);
@@ -120,13 +143,15 @@ class ChatsPageState extends Equatable {
   @override
   // TODO: implement props
   List<Object?> get props => [
+        timeUpdate,
+        loadedPin,
         chatData,
         canLoadmore,
-        messPins,
         selectedPin,
         templates,
-        chatData2,
+        chatMessage,
         tags,
+        pinedList,
         isSended,
         imageList,
         newListen,

@@ -1,8 +1,8 @@
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
-import 'package:midesk/accessories/size/scale_size.dart';
+import 'package:midesk/utils/accessories/size/scale_size.dart';
 
-import '../../../../../accessories/style/HexColor.dart';
+import '../../../../../utils/accessories/style/HexColor.dart';
 import '../../../../../lang/l10n/language_constant.dart';
 
 class ListEventTicket extends StatefulWidget {

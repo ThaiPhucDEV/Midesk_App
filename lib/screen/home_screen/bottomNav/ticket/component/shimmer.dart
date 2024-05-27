@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_profile.dart';
 import 'package:shimmer/shimmer.dart';
 
-import '../../../../../accessories/size/scale_size.dart';
-import '../../../../../accessories/style/HexColor.dart';
+import '../../../../../utils/accessories/size/scale_size.dart';
+import '../../../../../utils/accessories/style/HexColor.dart';
 import '../../../../../utils/app_string.dart';
 
 enum TypeLoading { ticket, seemoreTicket, chat, contact, notification, tickdetail, chatdetail, profileContact }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:midesk/accessories/style/HexColor.dart';
-import 'package:midesk/accessories/size/size.dart';
+import 'package:midesk/utils/accessories/style/HexColor.dart';
+import 'package:midesk/utils/accessories/size/size.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 
 import '../../../../../utils/funtion_common.dart';

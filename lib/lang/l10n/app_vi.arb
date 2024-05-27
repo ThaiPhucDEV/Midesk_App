@@ -1,4 +1,6 @@
 {
+    "existMessPin":"Tin nhắn này đã được ghim",
+    "alertExistMessPin":"Ghim tin nhắn",
     "passSLA": "Đạt SLA",
     "failSLA": "Không đạt SLA",
     "report": "Báo cáo",

@@ -10,8 +10,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:midesk/accessories/size/size.dart';
-import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/utils/accessories/size/size.dart';
+import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/showhide_cubit/showhidebottom_cubit.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
@@ -23,13 +23,14 @@ import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import '../../../../components/snackCustom.dart';
 import '../../../../components/text_customize.dart';
 import '../../../../libs/auths/authorize.dart';
 import '../../../../libs/item_loading.dart';
 import '../../../../main.dart';
 import '../../../../model/home/contacts/ticket_contact.dart';
 import '../../../../model/user/user_locator.dart';
-import '../../../../service/network_service/network_service.dart';
+import '../../../../service/status_network/network_service.dart';
 import '../../../../service/service_location.dart';
 import '../../../../utils/customeRangePicker.dart';
 import '../../../../utils/funtion_common.dart';
@@ -805,15 +806,11 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                                 });
                                                                 _cubit.addItemToPin(item);
                                                                 Navigator.pop(context);
-                                                                MySnackBar.showSnackBar(
-                                                                  context,
-                                                                  translation(context).alertPined(item.ticketId),
-                                                                  kThemeApp,
-                                                                  Icon(
-                                                                    FontAwesomeIcons.circleExclamation,
-                                                                    color: Colors.red.withOpacity(0.8),
-                                                                  ),
-                                                                );
+                                                                MySnackBar.showSnackBar(context,
+                                                                    title: translation(context).alertPined(item.ticketId),
+                                                                    color: kThemeApp,
+                                                                    icon: Icon(FontAwesomeIcons.circleExclamation,
+                                                                        color: Colors.red.withOpacity(0.8)));
                                                                 // ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                                                                 //     backgroundColor: kThemeApp,
                                                                 //     shape: const RoundedRectangleBorder(

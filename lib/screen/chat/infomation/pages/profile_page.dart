@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:midesk/accessories/size/scale_size.dart';
-import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/utils/accessories/size/scale_size.dart';
+import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/screen/chat/infomation/pages/edit_email.dart';
 import 'package:midesk/screen/chat/infomation/pages/edit_image.dart';
@@ -38,8 +38,7 @@ class _ProfilePageState extends State<ProfilePage> {
               title: const Text('Contact Info'),
               bottom: const TabBar(
                 labelColor: Colors.white,
-                labelStyle:
-                    TextStyle(fontSize: 14.0, fontWeight: FontWeight.w500),
+                labelStyle: TextStyle(fontSize: 14.0, fontWeight: FontWeight.w500),
                 unselectedLabelColor: Colors.white,
                 indicatorColor: Colors.white,
                 tabs: [
@@ -83,76 +82,66 @@ class _ProfilePageState extends State<ProfilePage> {
                 onPressed: () {},
               ),
             )),
-        Padding(
-            padding: const EdgeInsets.all(10.0),
-            child: buildUserInfoDisplay(
-                user.name, 'Name', const EditNameFormPage())),
-        Padding(
-            padding: const EdgeInsets.all(10.0),
-            child: buildUserInfoDisplay(
-                user.phone, 'Phone', const EditPhoneFormPage())),
+        Padding(padding: const EdgeInsets.all(10.0), child: buildUserInfoDisplay(user.name, 'Name', const EditNameFormPage())),
+        Padding(padding: const EdgeInsets.all(10.0), child: buildUserInfoDisplay(user.phone, 'Phone', const EditPhoneFormPage())),
         Padding(
           padding: const EdgeInsets.all(10.0),
-          child: buildUserInfoDisplay(
-              user.email, 'Email', const EditEmailFormPage()),
+          child: buildUserInfoDisplay(user.email, 'Email', const EditEmailFormPage()),
         ),
         Padding(
             padding: const EdgeInsets.all(10.0),
-            child: buildUserInfoDisplay(
-                user.city, 'Province/City', const EditPhoneFormPage())),
+            child: buildUserInfoDisplay(user.city, 'Province/City', const EditPhoneFormPage())),
         Padding(
             padding: const EdgeInsets.all(10.0),
-            child: buildUserInfoDisplay(
-                user.district, 'District', const EditPhoneFormPage())),
+            child: buildUserInfoDisplay(user.district, 'District', const EditPhoneFormPage())),
       ],
     );
   }
 
   // Widget builds the display item with the proper formatting to display the user's info
-  Widget buildUserInfoDisplay(String getValue, String title, Widget editPage) =>
-      Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w500,
+  Widget buildUserInfoDisplay(String getValue, String title, Widget editPage) => Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+              color: Colors.grey,
+            ),
+          ),
+          const SizedBox(
+            height: 1,
+          ),
+          Container(
+              width: 350,
+              height: 40,
+              decoration: const BoxDecoration(
+                  border: Border(
+                      bottom: BorderSide(
+                color: Colors.grey,
+                width: 1,
+              ))),
+              child: Row(children: [
+                Expanded(
+                    child: TextButton(
+                        onPressed: () {
+                          navigateSecondPage(editPage);
+                        },
+                        child: Text(
+                          getValue,
+                          style: const TextStyle(fontSize: 16, height: 1.4),
+                        ))),
+                const Icon(
+                  Icons.keyboard_arrow_right,
                   color: Colors.grey,
-                ),
-              ),
-              const SizedBox(
-                height: 1,
-              ),
-              Container(
-                  width: 350,
-                  height: 40,
-                  decoration: const BoxDecoration(
-                      border: Border(
-                          bottom: BorderSide(
-                    color: Colors.grey,
-                    width: 1,
-                  ))),
-                  child: Row(children: [
-                    Expanded(
-                        child: TextButton(
-                            onPressed: () {
-                              navigateSecondPage(editPage);
-                            },
-                            child: Text(
-                              getValue,
-                              style: const TextStyle(fontSize: 16, height: 1.4),
-                            ))),
-                    const Icon(
-                      Icons.keyboard_arrow_right,
-                      color: Colors.grey,
-                      size: 20.0,
-                    )
-                  ]))
-            ],
-          ));
+                  size: 20.0,
+                )
+              ]))
+        ],
+      ));
 
   // Refrshes the Page after updating user info.
   FutureOr onGoBack(dynamic value) {
@@ -168,9 +157,8 @@ class _ProfilePageState extends State<ProfilePage> {
   _buildBody(BuildContext context) {
     //map data to widget
     var itemPhone = widget.contact.phone
-        .map((e) => Padding(
-            padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 1.0),
-            child: _buildItemPhone(number: e)))
+        .map((e) =>
+            Padding(padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 1.0), child: _buildItemPhone(number: e)))
         .toList();
 
     // var relation = widget.contact.relation
@@ -184,24 +172,21 @@ class _ProfilePageState extends State<ProfilePage> {
 
     var itemTags = widget.contact.tagList
         .map<Widget>((e) => Padding(
-              padding:
-                  const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
+              padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
               child: itemRelation(e.name, e.color.HexToColor()),
             ))
         .toList();
 
     var company = widget.contact.company
         .map<Widget>((e) => Padding(
-              padding:
-                  const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
+              padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
               child: itemCompany(e.fullname),
             ))
         .toList();
 
     var itemOwner = widget.contact.owner
         .map<Widget>((e) => Padding(
-              padding:
-                  const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
+              padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
               child: itemOwners(e.fullname),
             ))
         .toList();
@@ -219,8 +204,7 @@ class _ProfilePageState extends State<ProfilePage> {
               },
               child: Padding(
                   padding: const EdgeInsets.all(10.0),
-                  child: _checkAvatarUser(
-                      widget.contact.avatar, widget.contact.zaloAvatar))),
+                  child: _checkAvatarUser(widget.contact.avatar, widget.contact.zaloAvatar))),
           // child: DisplayImage(
           //   imagePath: 'https://tinypng.com/images/social/website.jpg',
           //   onPressed: () {},
@@ -230,16 +214,14 @@ class _ProfilePageState extends State<ProfilePage> {
             'Name:',
             Text(
               widget.contact.fullname.toString(),
-              style: TextStyle(
-                  color: kAppBar, fontWeight: FontWeight.w700, fontSize: 16.0),
+              style: TextStyle(color: kAppBar, fontWeight: FontWeight.w700, fontSize: 16.0),
             )),
         _buildItem(
             'Company:',
             widget.contact.company.isEmpty
                 ? const Text(
                     'Unknown',
-                    style:
-                        TextStyle(fontSize: 16.0, fontStyle: FontStyle.italic),
+                    style: TextStyle(fontSize: 16.0, fontStyle: FontStyle.italic),
                   )
                 : Column(
                     children: [...company],
@@ -248,16 +230,14 @@ class _ProfilePageState extends State<ProfilePage> {
             'Position:',
             Text(
               widget.contact.position,
-              style:
-                  const TextStyle(fontSize: 16.0, fontStyle: FontStyle.italic),
+              style: const TextStyle(fontSize: 16.0, fontStyle: FontStyle.italic),
             )),
         _buildItem(
             'Phone:',
             widget.contact.phone.isEmpty
                 ? const Text(
                     'Unknown',
-                    style:
-                        TextStyle(fontSize: 16.0, fontStyle: FontStyle.italic),
+                    style: TextStyle(fontSize: 16.0, fontStyle: FontStyle.italic),
                   )
                 : Column(
                     children: [...itemPhone],
@@ -279,29 +259,24 @@ class _ProfilePageState extends State<ProfilePage> {
             'Zalo:',
             Text(
               widget.contact.zaloName,
-              style:
-                  const TextStyle(fontSize: 16.0, fontStyle: FontStyle.italic),
+              style: const TextStyle(fontSize: 16.0, fontStyle: FontStyle.italic),
             )),
         _buildItem(
             'Address:',
             Text(
               widget.contact.address,
-              style:
-                  const TextStyle(fontSize: 16.0, fontStyle: FontStyle.italic),
+              style: const TextStyle(fontSize: 16.0, fontStyle: FontStyle.italic),
             )),
         _buildItem(
             'Relationship:',
             widget.contact.relation == null
                 ? const Text(
                     'Unknown',
-                    style:
-                        TextStyle(fontSize: 16.0, fontStyle: FontStyle.italic),
+                    style: TextStyle(fontSize: 16.0, fontStyle: FontStyle.italic),
                   )
                 : Padding(
-                    padding: const EdgeInsets.symmetric(
-                        vertical: 2.0, horizontal: 3.0),
-                    child: itemRelation(widget.contact.relation.title,
-                        widget.contact.relation.color.HexToColor()),
+                    padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
+                    child: itemRelation(widget.contact.relation.title, widget.contact.relation.color.HexToColor()),
                   )),
         // Column(
         //     children: [...relation],
@@ -310,16 +285,14 @@ class _ProfilePageState extends State<ProfilePage> {
             'Group:',
             Text(
               widget.contact.group.group_name,
-              style:
-                  const TextStyle(fontSize: 16.0, fontStyle: FontStyle.italic),
+              style: const TextStyle(fontSize: 16.0, fontStyle: FontStyle.italic),
             )),
         _buildItem(
             'Tag:',
             widget.contact.tagList.isEmpty
                 ? const Text(
                     'Unknown',
-                    style:
-                        TextStyle(fontSize: 16.0, fontStyle: FontStyle.italic),
+                    style: TextStyle(fontSize: 16.0, fontStyle: FontStyle.italic),
                   )
                 : Column(
                     children: [...itemTags],
@@ -329,8 +302,7 @@ class _ProfilePageState extends State<ProfilePage> {
             widget.contact.owner.isEmpty
                 ? const Text(
                     'Unknown',
-                    style:
-                        TextStyle(fontSize: 16.0, fontStyle: FontStyle.italic),
+                    style: TextStyle(fontSize: 16.0, fontStyle: FontStyle.italic),
                   )
                 : Column(
                     children: [...itemOwner],
@@ -393,8 +365,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   height: 20.0,
                 ),
                 onTap: () {
-                  ScaffoldMessenger.of(context)
-                      .showSnackBar(SnackBar(content: Text('$number')));
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$number')));
                 },
               ),
               Padding(
@@ -422,8 +393,7 @@ class _ProfilePageState extends State<ProfilePage> {
               InkWell(
                 child: const Text(
                   "ZNS",
-                  style: TextStyle(
-                      fontWeight: FontWeight.bold, color: Colors.blue),
+                  style: TextStyle(fontWeight: FontWeight.bold, color: Colors.blue),
                 ),
                 onTap: () {},
               ),
@@ -438,17 +408,11 @@ class _ProfilePageState extends State<ProfilePage> {
     return Container(
       padding: const EdgeInsets.all(10.0),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Expanded(
-            flex: 1,
-            child: Text(title.toString(),
-                style: const TextStyle(
-                    fontWeight: FontWeight.bold, fontSize: 15.0))),
+        Expanded(flex: 1, child: Text(title.toString(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15.0))),
         Expanded(
             flex: 2,
-            child: Align(
-                alignment: Alignment.centerLeft,
-                child: Padding(
-                    padding: const EdgeInsets.only(left: 15.0), child: widget)))
+            child:
+                Align(alignment: Alignment.centerLeft, child: Padding(padding: const EdgeInsets.only(left: 15.0), child: widget)))
       ]),
     );
   }
@@ -474,8 +438,7 @@ class _ProfilePageState extends State<ProfilePage> {
         title,
         //textAlign: TextAlign.center,
         //overflow: TextOverflow.ellipsis,
-        style:
-            const TextStyle(color: Colors.white, fontWeight: FontWeight.w500),
+        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500),
       ),
     );
   }
@@ -500,8 +463,7 @@ class _ProfilePageState extends State<ProfilePage> {
         title,
         //textAlign: TextAlign.center,
         //overflow: TextOverflow.ellipsis,
-        style:
-            const TextStyle(color: Colors.white, fontWeight: FontWeight.w500),
+        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500),
       ),
     );
   }

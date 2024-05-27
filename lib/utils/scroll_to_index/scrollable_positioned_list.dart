@@ -8,7 +8,7 @@ import 'dart:math';
 import 'package:collection/collection.dart' show IterableExtension;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
-import 'package:midesk/utils/src/scroll_offset_listener.dart';
+import 'package:midesk/utils/scroll_to_index/scroll_offset_listener.dart';
 
 import 'item_positions_listener.dart';
 import 'item_positions_notifier.dart';

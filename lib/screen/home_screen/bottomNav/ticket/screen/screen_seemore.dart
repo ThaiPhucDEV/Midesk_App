@@ -1,11 +1,10 @@
 // ignore_for_file: sort_child_properties_last, use_build_context_synchronously, prefer_const_constructors, avoid_returning_null_for_void
 
 import 'dart:async';
-import 'dart:convert';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
@@ -16,18 +15,14 @@ import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import 'package:midesk/screen/navigation/router.dart';
-import '../../../../../accessories/size/scale_size.dart';
-import '../../../../../accessories/size/size.dart';
-import '../../../../../action/actionStatus.dart';
-import '../../../../../model/home/contacts/ticket_contact.dart';
+import '../../../../../utils/accessories/size/scale_size.dart';
+import '../../../../../utils/accessories/size/size.dart';
+import '../../../../../utils/action/actionStatus.dart';
 import '../../../../../model/user/user_locator.dart';
 import '../../../../../service/service_location.dart';
 import '../../../../../utils/app_string.dart';
-import '../../../../../utils/date_common.dart';
 import '../../../../../utils/funtion_common.dart';
-import '../../../../../utils/preference_utils.dart';
 import '../../../../navigation/Argument/agrument.dart';
 import '../item_ticket/item_tag.dart';
 

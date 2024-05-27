@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:midesk/accessories/size/scale_size.dart';
+import 'package:midesk/utils/accessories/size/scale_size.dart';
 
 class CallFailed extends StatelessWidget {
   @override
@@ -24,12 +24,10 @@ class CallFailed extends StatelessWidget {
           const SizedBox(height: 20),
           TextButton(
             style: ButtonStyle(
-                minimumSize: MaterialStateProperty.all(Size(
-                    SizeExtension.sizeBox(150)!, SizeExtension.sizeBox(40)!)),
+                minimumSize: MaterialStateProperty.all(Size(SizeExtension.sizeBox(150)!, SizeExtension.sizeBox(40)!)),
                 backgroundColor: MaterialStateProperty.all(Colors.red),
                 shape: MaterialStateProperty.all<RoundedRectangleBorder>(
-                    RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(50.0)))),
+                    RoundedRectangleBorder(borderRadius: BorderRadius.circular(50.0)))),
             onPressed: () {
               Navigator.popUntil(context, (route) => route.isFirst);
             },

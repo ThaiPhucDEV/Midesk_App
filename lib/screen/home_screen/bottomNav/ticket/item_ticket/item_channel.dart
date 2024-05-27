@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:midesk/accessories/style/HexColor.dart';
-import 'package:midesk/accessories/size/size.dart';
+import 'package:midesk/utils/accessories/style/HexColor.dart';
+import 'package:midesk/utils/accessories/size/size.dart';
 
 class ItemChannelDetail extends StatefulWidget {
   ItemChannelDetail({Key? key, required this.selectedRadioChannel}) : super(key: key);

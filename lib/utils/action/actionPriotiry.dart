@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
-import '../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
-import '../utils/app_string.dart';
-import '../utils/funtion_common.dart';
+import '../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
+import '../../utils/app_string.dart';
+import '../../utils/funtion_common.dart';
 
 class ActionPriorityChange extends StatefulWidget {
   ActionPriorityChange({
@@ -94,8 +94,7 @@ class _ActionPriorityChangeState extends State<ActionPriorityChange> {
   convert(String value) {
     return Column(children: [
       if (value == '0')
-        const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0), child: Text('-'))
+        const Padding(padding: EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0), child: Text('-'))
       else if (value == '4')
         item(value: AppString.textLow)
       else if (value == '3')

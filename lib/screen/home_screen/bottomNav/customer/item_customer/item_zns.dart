@@ -1,7 +1,7 @@
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
@@ -48,8 +48,7 @@ class _ItemZNSState extends State<ItemZNS> {
                 padding: const EdgeInsets.only(left: 8.0),
                 decoration: const BoxDecoration(
                     color: kThemeApp,
-                    borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(20.0), topRight: Radius.circular(20.0))),
+                    borderRadius: BorderRadius.only(topLeft: Radius.circular(20.0), topRight: Radius.circular(20.0))),
                 height: 50,
                 child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                   Text(
@@ -73,98 +72,80 @@ class _ItemZNSState extends State<ItemZNS> {
                       padding: const EdgeInsets.all(8.0),
                       child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                         Flexible(
-                            child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                              Padding(
-                                  padding: EdgeInsets.only(bottom: 8.0),
-                                  child: RichText(
-                                    text: const TextSpan(children: [
-                                      TextSpan(
-                                          text: "OA",
-                                          style: TextStyle(
-                                              color: kBlackColor, fontWeight: FontWeight.bold)),
-                                      TextSpan(
-                                          text: "*",
-                                          style: TextStyle(
-                                              color: kRedColor, fontWeight: FontWeight.bold))
-                                    ]),
-                                  )),
-                              DropdownButtonHideUnderline(
-                                  child: DropdownButton2<FieldsOA>(
-                                      dropdownDecoration: const BoxDecoration(
-                                          borderRadius: BorderRadius.all(Radius.circular(10.0))),
-                                      buttonDecoration: BoxDecoration(
-                                          border: Border.all(width: 0.2),
-                                          borderRadius:
-                                              const BorderRadius.all(Radius.circular(10.0))),
-                                      value: state.fieldOA,
-                                      itemHeight: 60.0,
-                                      icon: const Icon(Icons.keyboard_arrow_down),
-                                      items: state.listFieldOA.map((items) {
-                                        return DropdownMenuItem<FieldsOA>(
-                                            value: items,
-                                            child: Text(
-                                              items.title,
-                                              style: TextStyle(fontSize: 12),
-                                            ));
-                                      }).toList(),
-                                      onChanged: (newValue) {
-                                        cubit.selectFieldOA(newValue!);
-                                        // cubit.clearFields();
-                                      }))
-                            ])),
+                            child:
+                                Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Padding(
+                              padding: EdgeInsets.only(bottom: 8.0),
+                              child: RichText(
+                                text: const TextSpan(children: [
+                                  TextSpan(text: "OA", style: TextStyle(color: kBlackColor, fontWeight: FontWeight.bold)),
+                                  TextSpan(text: "*", style: TextStyle(color: kRedColor, fontWeight: FontWeight.bold))
+                                ]),
+                              )),
+                          DropdownButtonHideUnderline(
+                              child: DropdownButton2<FieldsOA>(
+                                  dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
+                                  buttonDecoration: BoxDecoration(
+                                      border: Border.all(width: 0.2),
+                                      borderRadius: const BorderRadius.all(Radius.circular(10.0))),
+                                  value: state.fieldOA,
+                                  itemHeight: 60.0,
+                                  icon: const Icon(Icons.keyboard_arrow_down),
+                                  items: state.listFieldOA.map((items) {
+                                    return DropdownMenuItem<FieldsOA>(
+                                        value: items,
+                                        child: Text(
+                                          items.title,
+                                          style: TextStyle(fontSize: 12),
+                                        ));
+                                  }).toList(),
+                                  onChanged: (newValue) {
+                                    cubit.selectFieldOA(newValue!);
+                                    // cubit.clearFields();
+                                  }))
+                        ])),
                         Flexible(
-                            child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                              Padding(
-                                  padding: const EdgeInsets.only(bottom: 8.0),
-                                  child: RichText(
-                                    text: TextSpan(children: [
-                                      TextSpan(
-                                          text: translation(context).templateMess,
-                                          style: const TextStyle(
-                                              color: kBlackColor, fontWeight: FontWeight.bold)),
-                                      const TextSpan(
-                                          text: "*",
-                                          style: TextStyle(
-                                              color: kRedColor, fontWeight: FontWeight.bold))
-                                    ]),
-                                  )),
-                              DropdownButtonHideUnderline(
-                                  child: DropdownButton2<FieldsZNS>(
-                                      scrollbarAlwaysShow: true,
-                                      icon: const Icon(Icons.keyboard_arrow_down),
-                                      dropdownDecoration: const BoxDecoration(
-                                          borderRadius: BorderRadius.all(Radius.circular(10.0))),
-                                      buttonDecoration: BoxDecoration(
-                                          border: Border.all(width: 0.2),
-                                          borderRadius:
-                                              const BorderRadius.all(Radius.circular(10.0))),
-                                      dropdownMaxHeight: 200,
-                                      // itemPadding: EdgeInsets.all(18.0),
-                                      itemHeight: 60.0,
-                                      isExpanded: true,
-                                      items: state.fieldOA.key.map((e) {
-                                        return DropdownMenuItem<FieldsZNS>(
-                                            value: e,
-                                            child: Text(
-                                              e.title,
-                                              overflow: TextOverflow.clip,
-                                              style: TextStyle(fontSize: 12),
-                                            ));
-                                      }).toList(),
-                                      hint: Text(translation(context).templateMess),
-                                      value: state.fieldsZNS,
-                                      onChanged: (value) {
-                                        if (value != null) {
-                                          cubit.selectFields(value);
-                                        }
-                                      }))
-                            ]))
+                            child:
+                                Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Padding(
+                              padding: const EdgeInsets.only(bottom: 8.0),
+                              child: RichText(
+                                text: TextSpan(children: [
+                                  TextSpan(
+                                      text: translation(context).templateMess,
+                                      style: const TextStyle(color: kBlackColor, fontWeight: FontWeight.bold)),
+                                  const TextSpan(text: "*", style: TextStyle(color: kRedColor, fontWeight: FontWeight.bold))
+                                ]),
+                              )),
+                          DropdownButtonHideUnderline(
+                              child: DropdownButton2<FieldsZNS>(
+                                  scrollbarAlwaysShow: true,
+                                  icon: const Icon(Icons.keyboard_arrow_down),
+                                  dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
+                                  buttonDecoration: BoxDecoration(
+                                      border: Border.all(width: 0.2),
+                                      borderRadius: const BorderRadius.all(Radius.circular(10.0))),
+                                  dropdownMaxHeight: 200,
+                                  // itemPadding: EdgeInsets.all(18.0),
+                                  itemHeight: 60.0,
+                                  isExpanded: true,
+                                  items: state.fieldOA.key.map((e) {
+                                    return DropdownMenuItem<FieldsZNS>(
+                                        value: e,
+                                        child: Text(
+                                          e.title,
+                                          overflow: TextOverflow.clip,
+                                          style: TextStyle(fontSize: 12),
+                                        ));
+                                  }).toList(),
+                                  hint: Text(translation(context).templateMess),
+                                  value: state.fieldsZNS,
+                                  onChanged: (value) {
+                                    if (value != null) {
+                                      cubit.selectFields(value);
+                                    }
+                                  }))
+                        ]))
                       ])),
                   Container(
                     padding: const EdgeInsets.only(left: 6.0),
@@ -203,9 +184,8 @@ class _ItemZNSState extends State<ItemZNS> {
                                                 filled: true,
                                                 fillColor: Colors.white,
                                                 contentPadding: EdgeInsets.only(left: 5.0),
-                                                border: OutlineInputBorder(
-                                                    borderRadius:
-                                                        BorderRadius.all(Radius.circular(15.0)))),
+                                                border:
+                                                    OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(15.0)))),
                                             controller: nameController))
                                   ])),
                               const SizedBox(width: 20.0),
@@ -227,9 +207,8 @@ class _ItemZNSState extends State<ItemZNS> {
                                                 filled: true,
                                                 fillColor: Colors.white,
                                                 contentPadding: EdgeInsets.only(left: 5.0),
-                                                border: OutlineInputBorder(
-                                                    borderRadius:
-                                                        BorderRadius.all(Radius.circular(15.0)))),
+                                                border:
+                                                    OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(15.0)))),
                                             controller: phoneController))
                                   ]))
                             ])),
@@ -257,8 +236,7 @@ class _ItemZNSState extends State<ItemZNS> {
                                                 fillColor: Colors.white,
                                                 contentPadding: const EdgeInsets.only(left: 5.0),
                                                 border: const OutlineInputBorder(
-                                                    borderRadius:
-                                                        BorderRadius.all(Radius.circular(15.0))),
+                                                    borderRadius: BorderRadius.all(Radius.circular(15.0))),
                                                 label: Text(i.hint)))))
                             ])),
                         const SizedBox(height: 10.0)
@@ -282,13 +260,8 @@ class _ItemZNSState extends State<ItemZNS> {
                             Radius.circular(10.0),
                           ),
                           border: Border.all(width: 0.2)),
-                      child: Text(
-                          state.content == ""
-                              ? translation(context).pleaseSelectMessage
-                              : state.content,
-                          style: TextStyle(
-                              fontStyle:
-                                  state.content == "" ? FontStyle.italic : FontStyle.normal))),
+                      child: Text(state.content == "" ? translation(context).pleaseSelectMessage : state.content,
+                          style: TextStyle(fontStyle: state.content == "" ? FontStyle.italic : FontStyle.normal))),
                   const SizedBox(height: 8.0),
                   Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                     ElevatedButton(
