@@ -8,7 +8,7 @@ import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
-import 'package:midesk/libs/debounce.dart';
+import 'package:midesk/utils/action/debounce.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/libs/widgets/nested_menu_dialog.dart';

@@ -19,7 +19,7 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dar
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/utils/funtion_common.dart';
 import '../../../../bloc/contact_bloc/cubit/contact_cubit.dart';
-import '../../../../libs/debounce.dart';
+import '../../../../utils/action/debounce.dart';
 import '../../../../main.dart';
 import '../../../../model/user/user_locator.dart';
 import '../../../../service/service_location.dart';

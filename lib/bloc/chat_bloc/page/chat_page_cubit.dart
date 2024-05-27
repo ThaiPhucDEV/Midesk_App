@@ -446,7 +446,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     PreferenceUtils.setString("newChat", output);
   }
 
-  void updateMessPins({int index = 0, required BaseMessenger data, int? selectPin}) async {
+  Future updateMessPins({int index = 0, required BaseMessenger data, int? selectPin}) async {
     if (selectPin != null) {
       emit(state.copyWith(selectedPin: selectPin, status: Status.success));
       print('selectedPinn $selectPin');
@@ -454,8 +454,9 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       try {
         bool insert = await _chatPageRepository.insertPinMess('${data.id}');
         if (!insert) {
-          emit(state.copyWith(mess: 'ExistMess', status: Status.success, timeUpdate: "${DateTime.now()}"));
+          emit(state.copyWith(mess: 'add tag fail', status: Status.success, timeUpdate: "${DateTime.now()}"));
         } else {
+          emit(state.copyWith(mess: 'add tag success', status: Status.success, timeUpdate: "${DateTime.now()}"));
           // await fetchData(id: idChat ?? "", isReload: false, dataChat: []);
         }
       } on AppException catch (e) {
@@ -465,7 +466,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   }
 
   //pin mess
-  void getChatsPined(String id) async {
+  Future getChatsPined(String id) async {
     await _chatPageRepository.getChatsPinedRepo(id).then((value) {
       var newData = (value['data'] as List).map((e) => PinMess.fromJson(e)).toList();
       List<EBaseMessenger> data = [];
@@ -473,10 +474,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         data.add(EBaseMessenger.convertPinToEBase(item));
       }
       emit(state.copyWith(
-        status: Status.success,
-        loadedPin: state.pinedList.isNotEmpty ? true : false,
-        pinedList: data,
-      ));
+          status: Status.success, loadedPin: state.pinedList.isNotEmpty ? true : false, pinedList: data, mess: 'get list pined'));
     });
   }
 

@@ -115,14 +115,14 @@ class ChatPageChild extends State<ChatPage> {
     if (indices.contains(_cubit.state.chatMessage.length - 1)) {
       // Người dùng đã cuộn đến cuối danh sáchnoti
       if (_debounce?.isActive ?? false) _debounce?.cancel(); //delay 1 seconds
-      _debounce = Timer(const Duration(milliseconds: 500), () async {
+      _debounce = Timer(const Duration(milliseconds: 800), () async {
         // do something with query
         print('Đã cuộn đến cuối danh sách');
         await _cubit.fetchDetailLoadMore(id: widget.idKey);
         if (_cubit.state.selectedPin != 0) {
           print('selectedPin ${_cubit.state.selectedPin} chatData2 ${_cubit.state.chatMessage.length}');
           if (_cubit.state.selectedPin >= _cubit.state.chatMessage.length) {
-            Future.delayed(const Duration(milliseconds: 100), () {
+            Future.delayed(const Duration(milliseconds: 500), () {
               itemScrollController.scrollTo(
                   index: _cubit.state.chatMessage.length, duration: const Duration(seconds: 1), curve: Curves.easeOut);
             });
@@ -172,14 +172,15 @@ class ChatPageChild extends State<ChatPage> {
             ScaffoldMessenger.of(ctt).showSnackBar(
                 const SnackBar(backgroundColor: Colors.redAccent, content: Text('Cant load file ,because file more than 1MB')));
           }
-          if (state.mess == "ExistMess") {
-            MySnackBar.showSnackBar(context,
-                title: translation(context).existMessPin,
-                color: kThemeApp,
-                icon: Icon(FontAwesomeIcons.circleExclamation, color: Colors.red.withOpacity(0.8)));
-            // ScaffoldMessenger.of(ctt)
-            //     .showSnackBar(SnackBar(backgroundColor: Colors.redAccent, content: Text(translation(context).existMessPin)));
-          }
+          // if (state.mess == "ExistMess" || state.mess == "PinedMess") {
+          //   bool existMess = state.mess == "ExistMess";
+          //   MySnackBar.showSnackBar(context,
+          //       title: existMess ? translation(context).existMessPin : translation(context).success,
+          //       color: existMess ? Colors.red : kThemeApp,
+          //       icon: existMess ? Icon(null) : Icon(Icons.close));
+          //   // ScaffoldMessenger.of(ctt)
+          //   //     .showSnackBar(SnackBar(backgroundColor: Colors.redAccent, content: Text(translation(context).existMessPin)));
+          // }
           if (state.mess == 'add tag success' || state.mess == 'add tag fail') {
             ScaffoldMessenger.of(ctt).showSnackBar(SnackBar(
                 padding: const EdgeInsets.all(6.0),
@@ -284,7 +285,12 @@ class ChatPageChild extends State<ChatPage> {
                                         print('index $item, text ${state.chatMessage[item].message}');
                                         return MessageView(
                                             onTap: () {
-                                              _cubit.updateMessPins(index: item, data: state.chatMessage[item]);
+                                              _cubit.updateMessPins(index: item, data: state.chatMessage[item]).whenComplete(() {
+                                                if (state.pinedList.isEmpty) {
+                                                  _cubit.getChatsPined(widget.idKey);
+                                                  print('close diaglog ${state.pinedList}');
+                                                }
+                                              });
                                             },
                                             index: item,
                                             chat: state.chatMessage[item],
@@ -464,44 +470,46 @@ class ChatPageChild extends State<ChatPage> {
                                       // direction: Axis.horizontal,
                                       children: chatBackup.tags.map((e) {
                                         return Container(
+                                            margin: const EdgeInsets.only(right: 10.0),
+                                            decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(8), color: e.color.HexToColor()),
                                             padding: const EdgeInsets.only(right: 8.0),
                                             height: 16.0,
-                                            child: InputChip(
-                                                pressElevation: 4.0,
-                                                onPressed: () {
+                                            child: Row(children: [
+                                              GestureDetector(
+                                                child: Padding(
+                                                  padding: const EdgeInsets.fromLTRB(10.0, 0, 5.0, 2.0),
+                                                  child:
+                                                      Text(e.name, style: const TextStyle(fontSize: 10.0, color: Colors.white)),
+                                                ),
+                                                onTap: () {
                                                   showDialog(
                                                       context: context,
                                                       builder: (context) {
                                                         return buildDialogTag(context, state);
                                                       });
                                                 },
-                                                padding: const EdgeInsets.only(bottom: 16.0),
-                                                onDeleted: () {
-                                                  for (var item in state.tags) {
-                                                    if (item.name.contains(e.name)) {
-                                                      var data = chatBackup.tags.toList();
-                                                      data.remove(e);
-                                                      setState(() {
-                                                        chatBackup.tags = data;
-                                                      });
+                                              ),
+                                              InkResponse(
+                                                  onTap: () {
+                                                    for (var item in state.tags) {
+                                                      if (item.name.contains(e.name)) {
+                                                        var data = chatBackup.tags.toList();
+                                                        data.remove(e);
+                                                        setState(() {
+                                                          chatBackup.tags = data;
+                                                        });
+                                                      }
                                                     }
-                                                  }
-                                                  _cubit.addRemoveTagToChat(idTag: e.idTag, idChat: widget.idChat, remove: true);
-                                                },
-                                                deleteIconColor: kWhiteColor,
-                                                deleteIcon: const Icon(Icons.highlight_remove, size: 14.0),
-                                                backgroundColor: e.color.HexToColor(),
-                                                label: Padding(
-                                                  padding: const EdgeInsets.only(bottom: 2.0),
-                                                  child:
-                                                      Text(e.name, style: const TextStyle(fontSize: 10.0, color: Colors.white)),
-                                                )));
+                                                    _cubit.addRemoveTagToChat(
+                                                        idTag: e.idTag, idChat: widget.idChat, remove: true);
+                                                  },
+                                                  radius: 15,
+                                                  child: const Icon(Icons.highlight_remove_sharp, size: 16, color: Colors.white))
+                                            ]));
                                       }).toList()))))
                     ]),
-                    if (state.status == Status.loadingBlur)
-                      loadingWidget(
-                        title: translation(context).loading,
-                      )
+                    if (state.status == Status.loadingBlur) loadingWidget(title: translation(context).loading)
                     // return Scaffold(
                     //   appBar: buildAppBar(context, state),
                     //   body: loadingInprocess(),
@@ -726,60 +734,63 @@ class ChatPageChild extends State<ChatPage> {
                                     child: Dialog(
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                       child: BlocBuilder<ChatPageCubit, ChatsPageState>(
-                                          builder: (context, state) => Column(
-                                                crossAxisAlignment: CrossAxisAlignment.end,
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  Container(
-                                                      padding: const EdgeInsets.symmetric(vertical: 20),
-                                                      alignment: Alignment.center,
-                                                      child: Text("Danh sách tin nhắn đã ghim",
-                                                          style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 18))),
-                                                  !state.loadedPin //false
-                                                      ? const SizedBox(
-                                                          height: 300,
-                                                          child: Center(child: CircularProgressIndicator(color: kThemeApp)))
-                                                      : Flexible(
-                                                          child: ListView(
-                                                            shrinkWrap: true,
-                                                            children: [
-                                                              for (int i = 0; i < state.pinedList.length; i++)
-                                                                GestureDetector(
-                                                                  child: itemPinMessage(
-                                                                    content: state.pinedList[i].messenger.message,
-                                                                    datetime: '1716532639',
-                                                                    name: state.pinedList[i].messenger.name,
-                                                                  ),
-                                                                  onTap: () {
-                                                                    _cubit.updateMessPins(
-                                                                        selectPin: state.pinedList[i].index,
-                                                                        data: BaseMessenger());
-                                                                    if (state.pinedList[i].index <= state.chatMessage.length) {
-                                                                      itemScrollController.scrollTo(
-                                                                          index: state.pinedList[i].index,
-                                                                          duration: const Duration(seconds: 1),
-                                                                          curve: Curves.easeOut);
-                                                                      // _cubit.updateMessPins(selectPin: 0, data: BaseMessenger());
-                                                                      Navigator.pop(context);
-                                                                    } else {
-                                                                      itemScrollController.scrollTo(
-                                                                          index: state.chatMessage.length,
-                                                                          duration: const Duration(seconds: 1),
-                                                                          curve: Curves.easeOut);
-                                                                      Navigator.pop(context);
-                                                                    }
-                                                                  },
-                                                                )
-                                                            ],
+                                          builder: (context, state) => SizedBox(
+                                                // height: 450.0,
+                                                // width: SizeExtension.maxWidth * 0.9,
+                                                child: Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                                  mainAxisSize: MainAxisSize.min,
+                                                  children: [
+                                                    Container(
+                                                        padding: const EdgeInsets.symmetric(vertical: 20),
+                                                        alignment: Alignment.center,
+                                                        child: Text("Danh sách tin nhắn đã ghim",
+                                                            style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 18))),
+                                                    !state.loadedPin //false
+                                                        ? const SizedBox(
+                                                            height: 300,
+                                                            child: Center(child: CircularProgressIndicator(color: kThemeApp)))
+                                                        : Flexible(
+                                                            child: ListView(
+                                                              shrinkWrap: true,
+                                                              children: [
+                                                                for (int i = 0; i < state.pinedList.length; i++)
+                                                                  GestureDetector(
+                                                                    child: itemPinMessage(
+                                                                      content: state.pinedList[i].messenger.message,
+                                                                      datetime: '1716532639',
+                                                                      name: state.pinedList[i].messenger.name,
+                                                                    ),
+                                                                    onTap: () {
+                                                                      _cubit.updateMessPins(
+                                                                          selectPin: state.pinedList[i].index,
+                                                                          data: BaseMessenger());
+                                                                      if (state.pinedList[i].index <= state.chatMessage.length) {
+                                                                        itemScrollController.scrollTo(
+                                                                            index: state.pinedList[i].index,
+                                                                            duration: const Duration(seconds: 1),
+                                                                            curve: Curves.easeOut);
+                                                                        // _cubit.updateMessPins(selectPin: 0, data: BaseMessenger());
+                                                                        Navigator.pop(context);
+                                                                      } else {
+                                                                        itemScrollController.scrollTo(
+                                                                            index: state.chatMessage.length,
+                                                                            duration: const Duration(seconds: 1),
+                                                                            curve: Curves.easeOut);
+                                                                        Navigator.pop(context);
+                                                                      }
+                                                                    },
+                                                                  )
+                                                              ],
+                                                            ),
                                                           ),
-                                                        ),
-                                                  Container(height: 20)
-                                                ],
+                                                    Container(height: 20)
+                                                  ],
+                                                ),
                                               )),
                                     ),
                                   )).then((value) {
-                            _cubit.resetPinMess();
-                            print('close diaglog ${state.loadedPin}');
+                            // _cubit.resetPinMess();
                           });
                         }
                       },

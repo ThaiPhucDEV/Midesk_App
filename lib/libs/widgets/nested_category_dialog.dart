@@ -7,7 +7,7 @@ import 'package:midesk/bloc/close_chat/close_chat_cubit.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
-import 'package:midesk/libs/debounce.dart';
+import 'package:midesk/utils/action/debounce.dart';
 import '../../components/text_customize.dart';
 import '../../model/home/ticket/ticket/category.dart';
 import 'advanced_search.dart';
