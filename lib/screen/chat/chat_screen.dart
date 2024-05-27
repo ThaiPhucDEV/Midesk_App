@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:developer';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:midesk/accessories/size/scale_size.dart';
+import 'package:midesk/utils/accessories/size/scale_size.dart';
 import 'package:flutter/material.dart';
-import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/bloc/chat_bloc/chat_state.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
@@ -265,7 +265,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                               for (var item in tabData)
                                 Container(
                                     alignment: Alignment.center,
-                                    height: 30,
+                                    height: 40,
                                     // width: 60,
                                     child: Text(item, style: TextStyle(fontSize: 12.0))) //size < 375.0 ? 10.0 : 12.0
                             ],
@@ -318,14 +318,6 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
           style: TextStyleCustom.dynamicLightTextStyle(fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
         ));
       }
-      if (state.status == StateStatus.searchFailure) {
-        return Center(
-          child: Text(
-            state.mess,
-            style: TextStyleCustom.dynamicLightTextStyle(fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
-          ),
-        );
-      }
       return Stack(children: [
         Stack(
           children: [
@@ -354,7 +346,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                           tabs: <Widget>[
                             for (var item in tabData)
                               Container(
-                                  alignment: Alignment.center, height: 30, child: Text(item, style: TextStyle(fontSize: 12.0)))
+                                  alignment: Alignment.center, height: 40, child: Text(item, style: TextStyle(fontSize: 12.0)))
                           ],
                           controller: _tabbarController)),
                   Expanded(
@@ -377,6 +369,23 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                 ],
               ),
             ),
+            if (state.status == StateStatus.searchFailure)
+              Container(
+                color: Colors.black26.withOpacity(0.2),
+                child: CupertinoAlertDialog(
+                  actions: [
+                    TextButton(
+                        onPressed: () {
+                          _cubit.dismissDialog();
+                        },
+                        child: const Text("OK"))
+                  ],
+                  title: Text(TranslateError.changeLanguageError(state.mess),
+                      style: TextStyleCustom.dynamicLightTextStyle(
+                        fontSize: 13,
+                      )),
+                ),
+              ),
             if (state.status == StateStatus.loadingShadow) loadingWidget(title: "Loading")
           ],
         ),

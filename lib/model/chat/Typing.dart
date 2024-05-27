@@ -20,8 +20,7 @@ class TypingIndicator extends StatefulWidget {
   State<TypingIndicator> createState() => _TypingIndicatorState();
 }
 
-class _TypingIndicatorState extends State<TypingIndicator>
-    with TickerProviderStateMixin {
+class _TypingIndicatorState extends State<TypingIndicator> with TickerProviderStateMixin {
   late AnimationController _appearanceController;
 
   late Animation<double> _indicatorSpaceAnimation;
@@ -122,7 +121,7 @@ class _TypingIndicatorState extends State<TypingIndicator>
       animation: _indicatorSpaceAnimation,
       builder: (context, child) {
         return SizedBox(
-          height: 40.0,
+          height: 25.0,
           child: child,
         );
       },
@@ -240,8 +239,8 @@ class StatusBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 35.0,
-      height: 15.0,
+      width: 30.0,
+      height: 12.0,
       padding: const EdgeInsets.symmetric(horizontal: 8),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(27),

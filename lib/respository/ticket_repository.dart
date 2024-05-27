@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
+import 'package:midesk/model/chat/TemplateMess.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket/channel1.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
@@ -418,31 +419,40 @@ class TicketRepository {
     }
   }
 
-  Future fetchTicketsRepo(
-      {required TicketsFilter filter,
-      bool isLoadMore = false,
-      required int datecreate,
-      int page = 1,
-      String? idAssign,
-      String? valueChannel,
-      String? ticketId,
-      String? priority,
-      String? status,
-      bool isFilterAdvance = false,
-      String? requesterId,
-      String? departmentId,
-      String? date}) async {
+  Future fetchTicketsRepo({
+    required TicketsFilter filter,
+    bool isLoadMore = false,
+    required int datecreate,
+    int page = 1,
+    String? idAssign,
+    String? valueChannel,
+    String? timeStart,
+    String? timeEnd,
+    String? isSelectDateMost,
+    String? isSelectNoDateMost,
+    String? ticketId,
+    String? priority,
+    String? status,
+    bool isFilterAdvance = false,
+    String? requesterId,
+    String? departmentId,
+    String? date,
+  }) async {
     try {
       var result = await api.filterTicket(
           filter: filter,
           page: page,
           isLoadMore: isLoadMore,
           assigneeId: idAssign,
+          timeStart: timeStart,
+          timeEnd: timeEnd,
           datecreate: datecreate,
           ticketId: ticketId,
           isFilterAdvance: isFilterAdvance,
           valueChannel: valueChannel,
           date: date,
+          isSelectNoDateMost: isSelectNoDateMost,
+          isSelectDateMost: isSelectDateMost,
           status: status,
           departmentId: departmentId,
           priority: priority,
@@ -637,7 +647,7 @@ class TicketRepository {
   //-- get agent by department --//
   Future fetchAgentByDepartmentRepo({required int id}) async {
     try {
-      var response = await api.fetchAgentByDepartmentApi(id: id);
+      var response = await api.fetchAgentByDepartmentApiNewTicket(id: id);
       return response['data'];
     } on AppException catch (e) {
       Future.error(e.toString());
@@ -648,7 +658,7 @@ class TicketRepository {
   //-- get agent by department --//
   Future fetchAgentByDepartmentNewTicket({required int id}) async {
     try {
-      var response = await api.fetchAgentByDepartmentApi(id: id);
+      var response = await api.fetchAgentByDepartmentApiNewTicket(id: id);
       return response['data'];
     } on AppException catch (e) {
       Future.error(e.toString());
@@ -849,5 +859,11 @@ class TicketRepository {
     } on ErrorServer {
       return Future.error('You can not merge the child type ticket');
     }
+  }
+
+  Future<List<Template>> getTemplateMessage(String? data) async {
+    var res = await api.getTemplateMessage(data);
+
+    return (res['data']['data'] as List).map((e) => Template.fromJson(e)).toList();
   }
 }

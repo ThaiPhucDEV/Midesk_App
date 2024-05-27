@@ -10,10 +10,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
-import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/auth_bloc/auth_state.dart';
+import 'package:midesk/bloc/chart/chart_cubit.dart';
 import 'package:midesk/bloc/contact_bloc/contact_new/contact_new_cubit.dart';
 import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
 import 'package:midesk/bloc/setting_bloc/cubit/setting_cubit.dart';
@@ -32,13 +33,14 @@ import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/chat/views/chat/close_chat/screen_close_chat.dart';
 import 'package:midesk/screen/home_screen/bottomNav/contact/Contact_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_new_contact.dart';
+import 'package:midesk/screen/home_screen/bottomNav/setting/chartScreen/chart_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/Ticket_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/screen/splash_screen/intro_page.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
-import 'package:midesk/service/network_service/network_service.dart';
+import 'package:midesk/service/status_network/network_service.dart';
 import 'package:midesk/service/service_firebase.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
@@ -309,6 +311,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           BlocProvider<ChatCubit>(create: (context) => ChatCubit(SocketChat()), child: TicketScreen()),
           BlocProvider<CloseChatCubit>(create: (context) => CloseChatCubit(TicketRepository()), child: ScreenCloseChat()),
           BlocProvider<ContactNewCubit>(create: (context) => ContactNewCubit(customersRepo), child: const ScreenNewContact()),
+          BlocProvider<ChartCubit>(create: (context) => ChartCubit(SettingRepo()), child: const ChartScreenMain()),
         ],
         child: ScreenUtilInit(
           designSize: const Size(360, 690),

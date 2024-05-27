@@ -1,11 +1,28 @@
 part of 'chat_page_cubit.dart';
 
-enum Status { init, loading, success, loadmore, failure, noInternet, handleByStatusCode, loadFileFail }
+enum Status { init, loading, loadingBlur, success, loadmore, failure, noInternet, handleByStatusCode, loadFileFail }
+
+class EBaseMessenger {
+  int index;
+  BaseMessenger messenger;
+
+  @override
+  String toString() {
+    return 'EBaseMessenger{index: $index, messenger: $messenger}';
+  }
+
+  EBaseMessenger({required this.index, required this.messenger});
+  static EBaseMessenger convertPinToEBase(PinMess data) {
+    return EBaseMessenger(index: data.messageIndex, messenger: BaseMessenger(message: data.content, name: data.createdName));
+  }
+}
 
 class ChatsPageState extends Equatable {
   List<ChatDataChild> chatData;
   List<BaseMessenger> newListen;
-  List<Tags> tags;
+  List<BaseMessenger> chatMessage;
+  List<Template> templates;
+  List<TagsChat> tags;
   ChatContact chatContact;
   bool typing;
   String idKey;
@@ -15,22 +32,29 @@ class ChatsPageState extends Equatable {
   String mess;
   Data data;
   bool isVisible;
+  bool loadedPin;
   int page;
   bool canLoadmore;
   bool loadChatCheckTime;
   List<File> imageList;
-  bool isSended;
+  bool? isSended;
   bool idTicket;
   bool newMess;
   String idChat;
   String content;
   int countNewMess;
   int sendByMe;
+  String timeUpdate = '';
+  List<EBaseMessenger> pinedList = [];
+  int selectedPin;
   ChatsPageState(
       {this.chatData = const [],
       this.canLoadmore = false,
+      this.pinedList = const [],
       this.isSended = false,
       this.tags = const [],
+      this.templates = const [],
+      this.chatMessage = const [],
       this.imageList = const [],
       this.newListen = const [],
       this.typing = false,
@@ -39,13 +63,16 @@ class ChatsPageState extends Equatable {
       this.loadChatCheckTime = false,
       this.isVisible = false,
       this.newMess = false,
+      this.loadedPin = false,
       this.fullname = '',
+      this.timeUpdate = '',
       this.content = '',
       this.idKey = '',
       this.idChat = '',
       this.chatContact = const ChatContact.empty(),
       this.page = 1,
       this.sendByMe = 1,
+      this.selectedPin = 0,
       this.countNewMess = 0,
       this.idTicket = false,
       this.status = Status.init,
@@ -54,20 +81,26 @@ class ChatsPageState extends Equatable {
   ChatsPageState copyWith(
       {List<ChatDataChild>? chatData,
       List<BaseMessenger>? newListen,
-      List<Tags>? tags,
+      List<BaseMessenger>? chatMessae,
+      List<TagsChat>? tags,
+      List<EBaseMessenger>? pinedList,
       bool? typing,
       List<File>? imageList,
+      List<Template>? templates,
       bool? canLoadmore,
       bool? newMess,
+      bool? loadedPin,
       bool? isVisible,
       bool? isSended,
       String? fullname,
+      String? timeUpdate,
       String? mess,
       String? content,
       String? idChat,
       Ticketdetail? ticket,
       ChatContact? chatContact,
       int? countNewMess,
+      int? selectedPin,
       int? page,
       int? sendByMe,
       bool? idTicket,
@@ -77,8 +110,13 @@ class ChatsPageState extends Equatable {
       Status? status}) {
     return ChatsPageState(
         isVisible: isVisible ?? this.isVisible,
+        chatMessage: chatMessae ?? this.chatMessage,
         chatData: chatData ?? this.chatData,
+        timeUpdate: timeUpdate ?? this.timeUpdate,
         tags: tags ?? this.tags,
+        loadedPin: loadedPin ?? this.loadedPin,
+        selectedPin: selectedPin ?? this.selectedPin,
+        templates: templates ?? this.templates,
         isSended: isSended ?? this.isSended,
         idTicket: idTicket ?? this.idTicket,
         sendByMe: sendByMe ?? this.sendByMe,
@@ -96,6 +134,7 @@ class ChatsPageState extends Equatable {
         ticket: ticket ?? this.ticket,
         idChat: idChat ?? this.idChat,
         idKey: idKey ?? this.idKey,
+        pinedList: pinedList ?? this.pinedList,
         status: status ?? this.status,
         fullname: fullname ?? this.fullname,
         typing: typing ?? this.typing);
@@ -104,9 +143,15 @@ class ChatsPageState extends Equatable {
   @override
   // TODO: implement props
   List<Object?> get props => [
+        timeUpdate,
+        loadedPin,
         chatData,
         canLoadmore,
+        selectedPin,
+        templates,
+        chatMessage,
         tags,
+        pinedList,
         isSended,
         imageList,
         newListen,

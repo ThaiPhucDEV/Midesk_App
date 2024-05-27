@@ -6,7 +6,7 @@ import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/model/user/user_locator.dart';
 import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
-import 'package:midesk/store/share_preference_manager.dart';
+import 'package:midesk/service/store/share_preference_manager.dart';
 import 'package:midesk/utils/preference_utils.dart';
 
 GetIt locator = GetIt.instance;

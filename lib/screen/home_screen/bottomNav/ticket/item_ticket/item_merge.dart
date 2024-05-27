@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 
-import '../../../../../accessories/size/size.dart';
+import '../../../../../utils/accessories/size/size.dart';
 import '../../../../../model/home/contacts/ticket_contact.dart';
 import '../../../../../utils/date_common.dart';
 import '../../../../../utils/funtion_common.dart';

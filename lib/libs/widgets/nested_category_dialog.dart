@@ -1,13 +1,13 @@
 // ignore_for_file: must_be_immutable, library_private_types_in_public_api, non_constant_identifier_names
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:midesk/accessories/size/scale_size.dart';
-import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/utils/accessories/size/scale_size.dart';
+import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/close_chat/close_chat_cubit.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
-import 'package:midesk/libs/debounce.dart';
+import 'package:midesk/utils/action/debounce.dart';
 import '../../components/text_customize.dart';
 import '../../model/home/ticket/ticket/category.dart';
 import 'advanced_search.dart';
@@ -165,7 +165,7 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                         padding: EdgeInsets.fromLTRB(0, 10, 0, 0),
                         child: Text(translation(context).category, style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 20.0)))),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                  padding: const EdgeInsets.symmetric(horizontal: 30.0),
                   child: TextFormField(
                     onChanged: (value) {
                       String query = controller.text.toLowerCase();

@@ -41,12 +41,31 @@ class IsarService<T> {
         TicketdetailSchema,
         ContactsSchema,
         DepartmentsSchema,
-        AssignAgentsSchema
+        AssignAgentsSchema,
+        TagsChatSchema
       ],
           // inspector: true,
           directory: dir.path);
     }
     return Future.value(Isar.getInstance());
+  }
+
+  saveTagsChat(TagsChat data) async {
+    await openDB().then((value) {
+      value.writeTxn(() => value.tagsChats.put(data));
+      print('tagsChat $data');
+    });
+  }
+
+  Future<List<TagsChat>> getTagsChat() async {
+    return await openDB().then((value) async {
+      var data = await value.tagsChats.where().findAll();
+      if (data.isEmpty) {
+        return [];
+      } else {
+        return data;
+      }
+    });
   }
 
   updateTickets(ListenTicket newData) async {
@@ -301,13 +320,18 @@ class IsarService<T> {
   }
 
   Future deleteAllIsar() async {
-    await openDB().then((value) async {
-      value.writeTxn(() async {
-        await value.tickets.where().deleteAll();
-        await value.baseMessengers.where().deleteAll();
-        await value.ticketdetails.where().deleteAll();
-        await value.chatMessages.where().deleteAll();
-        await value.datas.where().deleteAll();
+    await openDB().then((isar) async {
+      isar.writeTxn(() async {
+        await isar.clear();
+        // await isar.contacts.where().deleteAll();
+        // await value.baseMessengers.where().deleteAll();
+        // await value.ticketdetails.where().deleteAll();
+        // await value.chatMessages.where().deleteAll();
+        // await value.departments.where().deleteAll();
+        // await value.assignAgents.where().deleteAll();
+        // await value.contacts.where().deleteAll();
+        // await value.datas.where().deleteAll();
+        // await value.tagsChats.where().deleteAll();
         print('REMOVE ALL ISAR SUCCESS');
       });
     });

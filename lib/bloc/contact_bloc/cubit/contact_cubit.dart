@@ -405,6 +405,7 @@ class ContactsCubit extends Cubit<ContactsState> {
     if (firstRefresh == false) {
       emit(state.copyWith(status: StateContact.loading, contacts: [], page: 1));
       try {
+        firstRefresh = true;
         await contactsRepo.fetchContacts(page: page).then((value) {
           int lengthTotal = value['data']['total'] ?? 0;
           int lengthTo = value['data']['to'] ?? 0;
@@ -423,7 +424,6 @@ class ContactsCubit extends Cubit<ContactsState> {
       } on AppException catch (e) {
         tryCatchError(e);
       }
-      firstRefresh = true;
     } else {
       Contacts data = await IsarService().getAllContacts();
       emit(state.copyWith(status: StateContact.success, contacts: data.data, message: 'success'));

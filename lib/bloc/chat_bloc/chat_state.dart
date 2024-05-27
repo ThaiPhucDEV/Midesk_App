@@ -24,6 +24,7 @@ class ChatState extends Equatable {
   int countNewChat;
   String type;
   int timestamp;
+  bool loadPin;
   ChatState({
     this.chatsNew = const [],
     this.chats = const [],
@@ -38,6 +39,7 @@ class ChatState extends Equatable {
     this.timestamp = 0,
     this.type = 'inbox',
     this.mess = '',
+    this.loadPin = false,
     this.canLoadmore = false,
     this.isVisibi = false,
     this.firstComment = false,
@@ -63,12 +65,14 @@ class ChatState extends Equatable {
       bool? firstComment,
       bool? firstInbox,
       bool? isVisibi,
+      bool? loadPin,
       int? countNewChat,
       bool? firstSolved,
       StateStatus? status,
       bool? canLoadmore}) {
     return ChatState(
       pageIndex: pageIndex ?? this.pageIndex,
+      loadPin: loadPin ?? this.loadPin,
       page: page ?? this.page,
       timestamp: timestamp ?? this.timestamp,
       firstComment: firstComment ?? this.firstComment,
@@ -96,6 +100,7 @@ class ChatState extends Equatable {
   List<Object?> get props => [
         pageIndex,
         chatsNew,
+        loadPin,
         chats,
         page,
         pageInbox,

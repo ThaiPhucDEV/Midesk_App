@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../accessories/style/HexColor.dart';
+import '../utils/accessories/style/HexColor.dart';
 
 class TextStyleCustom {
   // static const double _space004 = 0.04;
 
   static TextStyle dynamicTextStyleUnderline(
-          {double fontSize = 13,
-          Color textColor = kBlackColor,
-          double? lineHeight,
-          FontWeight fontWeight = FontWeight.normal}) =>
+          {double fontSize = 13, Color textColor = kBlackColor, double? lineHeight, FontWeight fontWeight = FontWeight.normal}) =>
       TextStyle(
           fontSize: fontSize,
           color: textColor,
@@ -19,10 +16,7 @@ class TextStyleCustom {
           decoration: TextDecoration.underline);
 
   static TextStyle dynamicRegularTextStyle(
-          {double fontSize = 12,
-          Color textColor = kTextColor,
-          double? lineHeight,
-          FontWeight fontWeight = FontWeight.normal}) =>
+          {double fontSize = 12, Color textColor = kTextColor, double? lineHeight, FontWeight fontWeight = FontWeight.normal}) =>
       TextStyle(
           fontSize: fontSize,
           color: textColor,
@@ -31,10 +25,7 @@ class TextStyleCustom {
           fontWeight: fontWeight);
 
   static TextStyle dynamicBoldTextStyle(
-          {double fontSize = 12,
-          Color textColor = kTextColor,
-          double? lineHeight,
-          FontWeight fontWeight = FontWeight.bold}) =>
+          {double fontSize = 12, Color textColor = kTextColor, double? lineHeight, FontWeight fontWeight = FontWeight.bold}) =>
       TextStyle(
           fontSize: fontSize,
           color: textColor,
@@ -43,10 +34,7 @@ class TextStyleCustom {
           fontWeight: fontWeight);
 
   static TextStyle dynamicSemiBoldTextStyle(
-          {double fontSize = 12,
-          Color textColor = kTextColor,
-          double? lineHeight,
-          FontWeight fontWeight = FontWeight.normal}) =>
+          {double fontSize = 12, Color textColor = kTextColor, double? lineHeight, FontWeight fontWeight = FontWeight.normal}) =>
       TextStyle(
           fontSize: fontSize,
           color: textColor,

@@ -1,12 +1,13 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/model/home/contacts/contact.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 
-import '../../../../../accessories/size/size.dart';
-import '../../../../../accessories/style/HexColor.dart';
+import '../../../../../utils/accessories/size/size.dart';
+import '../../../../../utils/accessories/style/HexColor.dart';
 import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../../../utils/app_string.dart';
 import '../../../../navigation/Argument/agrument.dart';
@@ -14,33 +15,24 @@ import '../../../../navigation/router.dart';
 import '../screen/screen_newTicket.dart';
 
 class ActionChild {
-  buildActionCon(BuildContext context, TicketDetailState state) {
-    return showGeneralDialog(
-        context: context,
-        barrierDismissible: true,
-        barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-        barrierColor: Colors.black45,
-        transitionDuration: const Duration(milliseconds: 200),
-        pageBuilder: (BuildContext buildContext, Animation animation, Animation secondaryAnimation) {
-          return Center(
-            child: Container(
-              decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(15.0)), color: kWhiteColor),
-              width: MediaQuery.of(context).size.width - 40,
-              height: MediaQuery.of(context).size.height * 0.63,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Padding(
-                      padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0),
-                      child: DefaultTextStyle(
-                          style: const TextStyle(),
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            _buildItemParentChild(context, state),
-                          ]))),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: 16.0),
-                      child: ClipRRect(
+  buildActionCon(BuildContext context) {
+    return Center(child: BlocBuilder<TicketDetailCubit, TicketDetailState>(builder: (context, state) {
+      return Container(
+          decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(15.0)), color: kWhiteColor),
+          width: MediaQuery.of(context).size.width - 40,
+          height: MediaQuery.of(context).size.height * 0.63,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Padding(
+                padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0),
+                child: DefaultTextStyle(
+                    style: const TextStyle(),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      _buildItemParentChild(context, state),
+                    ]))),
+            Expanded(
+                child: Padding(
+                    padding: const EdgeInsets.only(bottom: 16.0),
+                    child: ClipRRect(
                         borderRadius: const BorderRadius.all(Radius.circular(15.0)),
                         child: Material(
                             color: kWhiteColor,
@@ -52,8 +44,7 @@ class ActionChild {
                                       return ItemTicket(
                                           onTap: () {
                                             Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                                                arguments: ArgDetailTicket(
-                                                    index: index, id: item.id, isDeleted: item.isDeleted, types: item.types));
+                                                arguments: ArgDetailTicket(index: index, id: item.id, isDeleted: item.isDeleted));
                                           },
                                           indexx: 0,
                                           ticket: item.title,
@@ -76,15 +67,9 @@ class ActionChild {
                                     },
                                     itemCount: state.tickestParent.length,
                                     shrinkWrap: true)
-                                : EmptyData()),
-                      ),
-                    ),
-                  )
-                ],
-              ),
-            ),
-          );
-        });
+                                : EmptyData()))))
+          ]));
+    }));
   }
 
   _buildItemParentChild(BuildContext context, TicketDetailState state) {
@@ -128,8 +113,11 @@ class ActionChild {
                           var data2 = ArgNewTicket().convertToContact(state.ticket.requesterInfo.fullname, state.ticket.requester,
                               state.ticket.requesterInfo.phone, state.ticket.id);
                           ArgNewTicket data = ArgNewTicket(newScreen: NewScreen.parentChild, newContact: data2);
-                          print('id data ${state.ticket.id}');
-                          Navigator.pushNamed<String>(context, RoutePaths.screen_createTicket, arguments: data);
+                          Navigator.pushNamed<String>(context, RoutePaths.screen_createTicket, arguments: data).whenComplete(() {
+                            // Navigator.pop(context);
+                            BlocProvider.of<TicketDetailCubit>(context).fetchParentChild(state.ticket.id);
+                            BlocProvider.of<TicketDetailCubit>(context).fetchTicket(id: state.ticket.id.toString());
+                          });
                         },
                         child: Row(children: [
                           const Icon(Icons.add, color: kWhiteColor, size: 18.0),

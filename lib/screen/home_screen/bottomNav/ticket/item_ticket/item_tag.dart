@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:midesk/accessories/style/HexColor.dart';
-import 'package:midesk/accessories/size/size.dart';
+import 'package:midesk/utils/accessories/style/HexColor.dart';
+import 'package:midesk/utils/accessories/size/size.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 
 import '../../../../../model/home/ticket/ticket/tags.dart';

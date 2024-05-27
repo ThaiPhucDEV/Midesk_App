@@ -8,20 +8,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:http/http.dart' show get;
 import 'package:image_picker/image_picker.dart';
-import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
+import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:open_file_plus/open_file_plus.dart';
 import 'package:path/path.dart' as p;
-
-import '../../../../accessories/size/scale_size.dart';
+import 'package:path_provider/path_provider.dart';
+import '../../../../utils/accessories/size/scale_size.dart';
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
-import '../../../../components/text_customize.dart';
+import '../../../../utils/action/debounce.dart';
 import '../../../../model/chat/ChatMessage.dart';
 import '../../../../model/chat/QuickChat.dart';
+import '../../../../model/home/ticket/ticket/tags.dart';
+import '../../../../utils/app_string.dart';
 import '../../../../utils/funtion_common.dart';
+import '../../../home_screen/bottomNav/ticket/item_ticket/item_imagemore.dart';
 
 // ignore: must_be_immutable
 class ChatTextInput extends StatefulWidget {
@@ -53,11 +58,13 @@ class _InputMessage extends State<ChatTextInput> {
   late ChatPageCubit cubit;
   var chatBackup = ChatMessage();
   final scrollController = ScrollController();
+  Debouncer timer = Debouncer();
   @override
   void initState() {
     super.initState();
     cubit = BlocProvider.of<ChatPageCubit>(context);
     chatBackup = widget.chats;
+    initTemp();
     focusNode.addListener(() {
       if (focusNode.hasFocus) {
         setState(() {
@@ -66,6 +73,14 @@ class _InputMessage extends State<ChatTextInput> {
         });
       }
     });
+  }
+
+  //
+  // List<TemplateChat> temps = [];
+  // List<TemplateChat> searchTemps = [];
+  initTemp() {
+    // temps = (jsonTem['data'] as List).map((e) => TemplateChat.fromJson(e)).toList();
+    // print('temps $temps');
   }
 
   static Future<List<dynamic>> convertFile(List<XFile> xFile) async {
@@ -126,80 +141,97 @@ class _InputMessage extends State<ChatTextInput> {
                           itemBuilder: (BuildContext contexts, int index) {
                             //OpenFile.open("/sdcard/example.txt");
                             var item = state.imageList[index].path;
-                            return HeroMode(
-                                enabled: false,
-                                child: Hero(
-                                    tag: 'photo',
-                                    child: InkWell(
-                                        onTap: () {
-                                          if (item.split('/').last.contains('png') || item.split('/').last.contains('jpg')) {
-                                            Navigator.push(context, CupertinoPageRoute(builder: (context) {
-                                              return Scaffold(
-                                                  backgroundColor: Colors.black,
-                                                  appBar: AppBar(
-                                                    title: Text(item.split('/').last),
-                                                  ),
-                                                  body: SafeArea(
-                                                      child: SingleChildScrollView(
-                                                          child: HeroMode(
-                                                              enabled: false,
-                                                              child: Hero(
-                                                                  tag: 'photo',
-                                                                  child: Column(children: [
-                                                                    Image.file(File(item), fit: BoxFit.contain)
-                                                                  ]))))));
-                                            }));
-                                          } else {
-                                            OpenFile.open(item);
-                                          }
-                                        },
-                                        child: Stack(children: [
-                                          Container(
-                                              decoration:
-                                                  item.split('/').last.contains('png') || item.split('/').last.contains('jpg')
-                                                      ? null
-                                                      : BoxDecoration(
-                                                          border: Border.all(color: kBlackColor.withOpacity(0.3)),
-                                                          borderRadius: BorderRadius.circular(12.0)),
-                                              alignment: Alignment.center,
-                                              padding: const EdgeInsets.only(right: 5.0),
-                                              child: Column(children: [
-                                                Expanded(
-                                                  flex: 4,
-                                                  child:
-                                                      item.split('/').last.contains('png') || item.split('/').last.contains('jpg')
-                                                          ? Container(
-                                                              decoration: BoxDecoration(
-                                                                  borderRadius: const BorderRadius.all(Radius.circular(15.0)),
-                                                                  image: DecorationImage(
-                                                                      fit: BoxFit.cover,
-                                                                      image: FileImage(
-                                                                        File(state.imageList[index].path),
-                                                                      ))),
-                                                            )
-                                                          : FunctionCommon().iconFile(item.split('/').last.split('.').last, ""),
-                                                ),
-                                                Expanded(
-                                                    flex: 1,
-                                                    child: ConstrainedBox(
-                                                        constraints: const BoxConstraints(maxWidth: 100),
-                                                        child: Text(
-                                                          File(state.imageList[index].path).toString().split('/').last,
-                                                          style: const TextStyle(fontSize: 9.0),
-                                                        )))
-                                              ])),
-                                          Positioned(
-                                              width: 20.0,
-                                              right: 4.0,
-                                              child: GestureDetector(
-                                                  onTap: () {
-                                                    cubit.removeImages(index);
-                                                  },
-                                                  child: const Icon(
-                                                    Icons.remove_circle,
-                                                    color: Colors.red,
-                                                  )))
-                                        ]))));
+                            return Hero(
+                                tag: item,
+                                child: InkWell(
+                                    onTap: () {
+                                      if (item.split('/').last.contains('png') || item.split('/').last.contains('jpg')) {
+                                        Navigator.push(context, CupertinoPageRoute(
+                                          builder: (context) {
+                                            return ImageMore(
+                                              src: item,
+                                              offline: true,
+                                              name: item.split('/').last,
+                                            );
+                                          },
+                                        ));
+                                        // Navigator.push(context, MaterialPageRoute(builder: (context) {
+                                        //   // return Scaffold(
+                                        //   //     backgroundColor: Colors.black,
+                                        //   //     appBar: AppBar(
+                                        //   //       title: Text(item.split('/').last),
+                                        //   //     ),
+                                        //   //     body: SafeArea(
+                                        //   //         child: SingleChildScrollView(
+                                        //   //             child: HeroMode(
+                                        //   //                 enabled: false,
+                                        //   //                 child: Hero(
+                                        //   //                     flightShuttleBuilder: (flightContext, animation, direction,
+                                        //   //                         fromContext, toContext) {
+                                        //   //                       if (direction == HeroFlightDirection.push) {
+                                        //   //                         return const Icon(FontAwesomeIcons.fileImage,
+                                        //   //                             color: Colors.lightBlueAccent, size: 100.0);
+                                        //   //                       } else if (direction == HeroFlightDirection.pop) {
+                                        //   //                         return const Icon(FontAwesomeIcons.fileImage,
+                                        //   //                             color: Colors.lightBlueAccent, size: 50.0);
+                                        //   //                       }
+                                        //   //                       return const Icon(FontAwesomeIcons.fileImage, size: 100.0);
+                                        //   //                     },
+                                        //   //                     tag: item,
+                                        //   //                     child: Column(children: [
+                                        //   //                       Image.file(File(item), fit: BoxFit.contain)
+                                        //   //                     ]))))));
+                                        // }));
+                                      } else {
+                                        OpenFile.open(item);
+                                      }
+                                    },
+                                    child: Stack(children: [
+                                      Container(
+                                          margin: EdgeInsets.only(top: 10.0, right: 4.0),
+                                          decoration: item.split('/').last.contains('png') || item.split('/').last.contains('jpg')
+                                              ? null
+                                              : BoxDecoration(
+                                                  border: Border.all(color: kBlackColor.withOpacity(0.3)),
+                                                  borderRadius: BorderRadius.circular(12.0)),
+                                          alignment: Alignment.center,
+                                          padding: const EdgeInsets.only(right: 5.0),
+                                          child: Column(children: [
+                                            Expanded(
+                                              flex: 4,
+                                              child: item.split('/').last.contains('png') || item.split('/').last.contains('jpg')
+                                                  ? Container(
+                                                      decoration: BoxDecoration(
+                                                          borderRadius: const BorderRadius.all(Radius.circular(15.0)),
+                                                          image: DecorationImage(
+                                                              fit: BoxFit.cover,
+                                                              image: FileImage(
+                                                                File(state.imageList[index].path),
+                                                              ))),
+                                                    )
+                                                  : FunctionCommon().iconFile(item.split('/').last.split('.').last, ""),
+                                            ),
+                                            Expanded(
+                                                flex: 1,
+                                                child: ConstrainedBox(
+                                                    constraints: const BoxConstraints(maxWidth: 100),
+                                                    child: Text(
+                                                      File(state.imageList[index].path).toString().split('/').last,
+                                                      style: const TextStyle(fontSize: 9.0),
+                                                    )))
+                                          ])),
+                                      Positioned(
+                                          width: 20.0,
+                                          right: 4.0,
+                                          child: GestureDetector(
+                                              onTap: () {
+                                                cubit.removeImages(index);
+                                              },
+                                              child: const Icon(
+                                                Icons.remove_circle,
+                                                color: Colors.red,
+                                              )))
+                                    ])));
                           }))),
 
           Container(
@@ -253,26 +285,56 @@ class _InputMessage extends State<ChatTextInput> {
                         },
                         textCapitalization: TextCapitalization.sentences)),
                 Row(mainAxisSize: MainAxisSize.min, children: [
-                  IconButton(
-                      icon: Icon(FontAwesomeIcons.tags, color: Colors.grey[400], size: 20.0),
-                      onPressed: () {
-                        FocusScope.of(context).unfocus();
-                        showDialog(
-                            context: context,
-                            builder: (context) {
-                              return buildDialogTag(context, state);
+                  Padding(
+                    padding: const EdgeInsets.only(right: 20.0),
+                    child: Material(
+                      child: InkResponse(
+                          child: Icon(FontAwesomeIcons.rectangleList, color: Colors.grey[400], size: 20.0),
+                          onTap: () {
+                            FocusScope.of(context).unfocus();
+                            showDialog(
+                                context: context,
+                                builder: (context) {
+                                  return BlocProvider.value(
+                                    value: cubit,
+                                    child: buildChatTemplate(context),
+                                  );
+                                }).whenComplete(() {
+                              setState(() {
+                                // searchTemps = [];
+                              });
                             });
-                      }),
-                  IconButton(
-                      icon: _emojiIcon,
-                      onPressed: () {
-                        FocusScope.of(context).unfocus();
-                        focusNode.canRequestFocus = false;
-                        setState(() {
-                          showEmoji = !showEmoji;
-                          _emojiIcon = Icon((!showEmoji) ? FontAwesomeIcons.smileWink : FontAwesomeIcons.keyboard);
-                        });
-                      }),
+                          }),
+                    ),
+                  ),
+                  Material(
+                    child: InkResponse(
+                        // padding: EdgeInsets.zero,
+                        child: Icon(FontAwesomeIcons.tags, color: Colors.grey[400], size: 20.0),
+                        onTap: () {
+                          FocusScope.of(context).unfocus();
+                          showDialog(
+                              context: context,
+                              builder: (context) {
+                                return buildDialogTag(context, state);
+                              });
+                        }),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 20.0),
+                    child: Material(
+                      child: InkResponse(
+                          child: _emojiIcon,
+                          onTap: () {
+                            FocusScope.of(context).unfocus();
+                            focusNode.canRequestFocus = false;
+                            setState(() {
+                              showEmoji = !showEmoji;
+                              _emojiIcon = Icon((!showEmoji) ? FontAwesomeIcons.smileWink : FontAwesomeIcons.keyboard);
+                            });
+                          }),
+                    ),
+                  ),
                   IconButton(
                       icon: const Icon(Icons.send),
                       iconSize: 25,
@@ -322,7 +384,7 @@ class _InputMessage extends State<ChatTextInput> {
                                   print(item.name);
                                   var data = chatBackup.tags.toList();
                                   if (!data.any((element) => element.name == item.name)) {
-                                    data.insert(0, item);
+                                    data.insert(0, Tags().convertTagsChatToTag(item));
                                     setState(() {
                                       chatBackup.tags = data;
                                     });
@@ -364,6 +426,7 @@ class _InputMessage extends State<ChatTextInput> {
   @override
   void dispose() {
     // TODO: implement dispose
+    timer.dispose();
     super.dispose();
   }
 
@@ -476,7 +539,8 @@ class _InputMessage extends State<ChatTextInput> {
           children: [
             Container(
               padding: const EdgeInsets.all(8.0),
-              decoration: BoxDecoration(color: kThemeApp.withOpacity(0.7), borderRadius: BorderRadius.all(Radius.circular(24.0))),
+              decoration:
+                  BoxDecoration(color: kThemeApp.withOpacity(0.7), borderRadius: const BorderRadius.all(Radius.circular(24.0))),
               child: Image.asset(
                 url,
                 height: 30.0,
@@ -486,7 +550,7 @@ class _InputMessage extends State<ChatTextInput> {
             const SizedBox(width: 12.0),
             Text(
               title,
-              style: TextStyle(fontWeight: FontWeight.bold),
+              style: const TextStyle(fontWeight: FontWeight.bold),
             )
           ],
         ),
@@ -649,4 +713,304 @@ class _InputMessage extends State<ChatTextInput> {
 
     // ignore: use_build_context_synchronously
   }
+
+  Future openFile(BuildContext context,
+      {required String name, required String fileOriginal, required String url, String? fileName}) async {
+    final file = await downloadFile(url, fileName!);
+    print('data file $file');
+    if (file == null) return;
+    print('Path:${file.path}');
+  }
+
+  Future downloadFile(String url, String name) async {
+    final appStorage = await getApplicationDocumentsDirectory();
+    final file = File('${appStorage.path}/$name');
+    try {
+      var syncPath = file.path; // for a file// await File(syncPath).exists();
+      bool existsFile = File(syncPath).existsSync();
+      print("Check exists file ${File(syncPath).existsSync()}");
+      if (!existsFile) {
+        final response = await Dio().get(url,
+            options: Options(
+                responseType: ResponseType.bytes, followRedirects: false, receiveTimeout: const Duration(milliseconds: 0)));
+        final raf = file.openSync(mode: FileMode.write);
+        raf.writeFromSync(response.data);
+        await raf.close();
+      }
+      // OpenFile.open(file.path);
+      print('path URL img----> ${file.path}');
+      return file;
+    } catch (e) {
+      print('downfile $e');
+      return null;
+    }
+  }
+
+  String splitPathFile(String url) {
+    int? mainIndex;
+    int indexJpg = url.indexOf('.jpg');
+    int indexPng = url.indexOf('.png');
+    int indexJpe = url.indexOf('.jpe');
+    print('index Path $indexJpg $indexPng $indexJpe');
+    // Kiểm tra nếu tìm thấy '.jpg'
+    if (indexJpg != -1 || indexPng != -1 || indexJpe != -1) {
+      if (indexJpg != -1) {
+        mainIndex = indexJpg;
+      } else if (indexPng != -1) {
+        mainIndex = indexPng;
+      } else if (indexJpe != -1) {
+        mainIndex = indexJpe;
+      }
+      return url.substring(0, mainIndex! + 4);
+    } else {
+      print("Không tìm thấy '.jpg' trong chuỗi");
+      return '';
+    }
+  }
+
+  TextEditingController searchTemplateController = TextEditingController();
+  Widget buildChatTemplate(BuildContext context) {
+    return BlocBuilder<ChatPageCubit, ChatsPageState>(
+      builder: (context, state) {
+        return StatefulBuilder(
+          builder: (context, setState) => AlertDialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text("Trả lời mẫu"),
+                const SizedBox(height: 10.0),
+                TextFormField(
+                  controller: searchTemplateController,
+                  expands: false,
+                  onFieldSubmitted: (value) => (),
+                  onChanged: (value) {
+                    timer.run(() {
+                      cubit.getTemplateMessage(dataSearch: value);
+                    }, milisecon: 2000);
+                  },
+                  decoration: InputDecoration(
+                      isDense: true,
+                      contentPadding: const EdgeInsets.only(left: 10),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        // width: 0.0 produces a thin "hairline" border
+                        borderSide: const BorderSide(color: Colors.grey, width: 0.0),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        // width: 0.0 produces a thin "hairline" border
+                        borderSide: const BorderSide(color: Colors.grey, width: 0.0),
+                      ),
+                      hintText: AppString.textSearch,
+                      hintStyle: TextStyle(color: kCFCFCF),
+                      suffixIcon: IconButton(
+                        icon: Icon(Icons.highlight_remove),
+                        onPressed: () {
+                          searchTemplateController.clear();
+                          cubit.getTemplateMessage();
+                        },
+                      )),
+                ),
+              ],
+            ),
+            content: SizedBox(
+              height: 300,
+              width: 300,
+              child: (state.templates.isEmpty)
+                  ? EmptyData()
+                  : Column(
+                      children: [
+                        const Row(
+                          children: [
+                            Text('Phím tắt', style: TextStyle(fontWeight: FontWeight.bold)),
+                            SizedBox(
+                              width: 60,
+                            ),
+                            Text('Chủ đề', style: TextStyle(fontWeight: FontWeight.bold)),
+                          ],
+                        ),
+                        Expanded(
+                          child: ListView(
+                            padding: EdgeInsets.only(top: 8.0),
+                            children: [
+                              for (var i in state.templates)
+                                InkWell(
+                                  onTap: () async {
+                                    cubit.loadingFileSuccess();
+                                    File image2 = File('');
+                                    List<File> ab = [];
+                                    Navigator.of(context).pop();
+                                    for (var item in i.images) {
+                                      if (item.isNotEmpty) {
+                                        String name = splitPathFile(item.split('/').last);
+                                        print('item name img==>  $name');
+                                        image2 = await downloadFile(item, name);
+                                        ab.add(image2);
+                                      }
+                                    }
+                                    textController.text = i.content;
+                                    cubit.loadingFile(ab, isClear: true);
+                                  },
+                                  child: Tooltip(
+                                    waitDuration: const Duration(seconds: 1),
+                                    showDuration: const Duration(seconds: 2),
+                                    margin: const EdgeInsets.all(12),
+                                    message: i.content,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(vertical: 5.0),
+                                      child: Row(
+                                        crossAxisAlignment: CrossAxisAlignment.center,
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Expanded(child: Text("/${i.keyWord}", style: TextStyle(fontSize: 12))),
+                                          (i.images.isNotEmpty)
+                                              ? Expanded(
+                                                  child: Stack(
+                                                    alignment: Alignment.center,
+                                                    children: [
+                                                      Positioned(
+                                                        child: ClipOval(
+                                                          child: Image.network(
+                                                            height: 40,
+                                                            width: 40,
+                                                            i.images.first,
+                                                            fit: BoxFit.cover,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      if (i.images.length > 1)
+                                                        Positioned(
+                                                          child: ClipOval(
+                                                            child: Container(
+                                                              color: Colors.grey.withOpacity(0.7),
+                                                              height: 40,
+                                                              width: 40,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      if (i.images.length > 1)
+                                                        Text(
+                                                          "${i.images.length - 1}+",
+                                                          style:
+                                                              const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                                                        )
+                                                    ],
+                                                  ),
+                                                )
+                                              : const Expanded(child: SizedBox(height: 40, width: 40)),
+                                          const SizedBox(width: 10),
+                                          Container(
+                                              constraints: BoxConstraints(
+                                                maxHeight: 40,
+                                                maxWidth: MediaQuery.of(context).size.width * 0.3,
+                                              ),
+                                              child: Align(
+                                                  alignment: Alignment.centerLeft,
+                                                  child: Text(
+                                                    i.title,
+                                                    style: const TextStyle(fontSize: 12),
+                                                  ))),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+            ),
+          ),
+        );
+      },
+    );
+  }
 }
+//
+// class TemplateChat {
+//   final String title;
+//   final String content;
+//   final List<String> img;
+//   TemplateChat({this.content = '', this.title = '', this.img = const []});
+//   const TemplateChat.empty({this.content = '', this.title = '', this.img = const []});
+//   TemplateChat copyWith({
+//     String? title,
+//     String? content,
+//     List<String>? img,
+//   }) {
+//     return TemplateChat(
+//       title: title ?? this.title,
+//       content: content ?? this.title,
+//       img: img ?? this.img,
+//     );
+//   }
+//
+//   factory TemplateChat.fromJson(Map<String, dynamic> json) {
+//     return TemplateChat(content: json['content'] ?? "", title: json['title'] ?? "", img: json['img'] ?? []);
+//   }
+//
+//   @override
+//   String toString() {
+//     return 'TemplateChat{shortcut: $title, topic: $img}';
+//   }
+// }
+//
+// class Topic {
+//   final String content;
+//   final List<String> img;
+//   Topic({required this.content, required this.img});
+//   const Topic.empty({this.content = '', this.img = const []});
+//   Topic copyWith({
+//     String? content,
+//     List<String>? img,
+//   }) {
+//     return Topic(
+//       content: content ?? this.content,
+//       img: img ?? this.img,
+//     );
+//   }
+//
+//   factory Topic.fromJson(Map<String, dynamic> json) {
+//     return Topic(content: json['content'] ?? "", img: json['img'] ?? []);
+//   }
+//
+//   @override
+//   String toString() {
+//     return 'Topic{content: $content, img: $img}';
+//   }
+// }
+
+var jsonTem = {
+  "data": [
+    {
+      "shortcut": "/3",
+      "topic": {"content": " UI software development Flutter is an open-source", "img": null}
+    },
+    {
+      "shortcut": "/2",
+      "topic": {
+        "content": "software development kit created by Google",
+        "img": [
+          "https://image.lag.vn/upload/news/23/10/05/anime-doraemon-the-movie-2024-1_TMNU.jpg",
+          "https://uat2022.midesk.vn/upload/social/2/1656474397_z35282757982807f3d852b1e8153d634b8db7d462d0353jpg.jpg",
+          "https://uat2022.midesk.vn/upload/social/2/1652840723_2816961065235587294078893608758551302175973njpg.jpg"
+        ]
+      }
+    },
+    {
+      "shortcut": "/1",
+      "topic": {
+        "content": "Flutter is an open-source Google",
+        "img": [
+          "https://uat2022.midesk.vn/upload/social/2/1652841217_2813486713270108895325173762110228801804548njpg.jpg",
+          "https://img.freepik.com/premium-vector/happy-cute-little-kid-boy-wearing-police-uniform_97632-4429.jpg?w=740",
+          "https://image.lag.vn/upload/news/23/10/05/anime-doraemon-the-movie-2024-1_TMNU.jpg",
+          "https://i0.wp.com/anitrendz.net/news/wp-content/uploads/2023/07/eigadoraemonnobitanochikyuusymphony_visual-1-e1688614616120.jpg?resize=696%2C391&ssl=1"
+        ]
+      }
+    }
+  ]
+};

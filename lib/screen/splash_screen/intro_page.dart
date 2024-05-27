@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:introduction_screen/introduction_screen.dart';
-import 'package:midesk/accessories/style/themes.dart' as Style;
+import 'package:midesk/utils/accessories/style/themes.dart' as Style;
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/respository/user_repository.dart';
@@ -52,15 +52,12 @@ class _IntroPageState extends State<IntroPage> {
           Container(
             height: 3,
             width: 100,
-            decoration: BoxDecoration(
-                color: Style.Colors.mainColor,
-                borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: Style.Colors.mainColor, borderRadius: BorderRadius.circular(10)),
           )
         ],
       ),
       body: AppString.textIntroMidesk,
-      image:
-          Center(child: Image.asset("assets/images/midesk_logo_support.png")),
+      image: Center(child: Image.asset("assets/images/midesk_logo_support.png")),
       decoration: const PageDecoration(
           pageColor: Colors.white,
           bodyTextStyle: TextStyle(
@@ -87,9 +84,7 @@ class _IntroPageState extends State<IntroPage> {
           Container(
             height: 3,
             width: 100,
-            decoration: BoxDecoration(
-                color: Style.Colors.mainColor,
-                borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: Style.Colors.mainColor, borderRadius: BorderRadius.circular(10)),
           )
         ],
       ),
@@ -121,9 +116,7 @@ class _IntroPageState extends State<IntroPage> {
           Container(
             height: 3,
             width: 100,
-            decoration: BoxDecoration(
-                color: Style.Colors.mainColor,
-                borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: Style.Colors.mainColor, borderRadius: BorderRadius.circular(10)),
           )
         ],
       ),
@@ -156,19 +149,16 @@ class _IntroPageState extends State<IntroPage> {
         _bloc.add(AuthenticationInited());
       },
       showSkipButton: true,
-      skip: const Text(AppString.textSkip,
-          style: TextStyle(fontWeight: FontWeight.w600, color: Colors.grey)),
+      skip: const Text(AppString.textSkip, style: TextStyle(fontWeight: FontWeight.w600, color: Colors.grey)),
       next: const Icon(Icons.navigate_next),
-      done: const Text(AppString.textDone,
-          style: TextStyle(fontWeight: FontWeight.w600)),
+      done: const Text(AppString.textDone, style: TextStyle(fontWeight: FontWeight.w600)),
       dotsDecorator: DotsDecorator(
           size: const Size.square(7.0),
           activeSize: const Size(20.0, 5.0),
           activeColor: Style.Colors.mainColor,
           color: Colors.black12,
           spacing: const EdgeInsets.symmetric(horizontal: 3.0),
-          activeShape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(5.0))),
+          activeShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5.0))),
     );
   }
 }

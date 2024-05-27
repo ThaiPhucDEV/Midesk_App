@@ -2,7 +2,7 @@ import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/item_loading.dart';
@@ -145,10 +145,8 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                             id: item.id,
                             ticketId: item.ticketId,
                             content: item.getTicketsDetail.isNotEmpty ? item.getTicketsDetail.last.content : "",
-                            onTap: () {
-                              Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                                  arguments: ArgDetailTicket(index: index, id: item.id, isDeleted: item.isDeleted));
-                            },
+                            onTap: () => Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
+                                arguments: ArgDetailTicket(index: index, id: item.id, isDeleted: item.isDeleted)),
                             datecreate: item.datecreate);
                       },
                       itemCount: state.contacts.data.length + 1,

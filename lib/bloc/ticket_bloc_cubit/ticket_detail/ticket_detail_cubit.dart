@@ -2,19 +2,17 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
-
 import 'package:bloc/bloc.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:equatable/equatable.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/main.dart';
-
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart' as mod;
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
-import 'package:midesk/service/network_service/network_service.dart';
+import 'package:midesk/service/status_network/network_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../libs/widgets/advanced_search.dart';
 import '../../../libs/widgets/nested_menu_dialog.dart';
@@ -341,6 +339,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   Future fetchAgentByDepartmentsCubit({required int id}) async {
+    emit(state.copyWith(mess: 'loading'));
     var data = await ticketRepo.fetchAgentByDepartmentRepo(id: id);
     emit(state.copyWith(ticketStatus: StatusDetail.success, agents: data, mess: ''));
   }
@@ -495,8 +494,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       //   emit(state.copyWith(ticketStatus: StatusDetail.failure, mess: error));
       // });
     }
-    // emit(state.copyWith(ticketstatus: StatusDetail.loading));
     IsarService().getTicketDetail(int.parse(id)).then((valueIsar) async {
+      //have data
       if (valueIsar != const mod.Ticketdetail.empty()) {
         // if (valueIsar.ticketId.contains('*')) {
         //   mod.GetTicketsCreator ss = valueIsar.getTicketsDetail.first.getTicketCreator.copyWith(fullname: 'hando');
@@ -513,6 +512,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         }
       } else {
         try {
+          emit(state.copyWith(ticketStatus: StatusDetail.loading));
           await ticketRepo.fetchTicketDetail(id).then((value) async {
             log('log detail $value');
             await IsarService().saveTicketDetail(value);
@@ -528,7 +528,6 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       }
       // await getTicketContact(state.ticket.requester, state.ticket.id);
     });
-
     initDropdown();
   }
 
@@ -567,7 +566,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     }
   }
 
-  handlePick(int ticketId) {
+  void handlePick(int ticketId) {
     print('ID select ${ticketId}');
     if (state.listIdTicket.contains(ticketId)) {
       removeIdTicket(ticketId);
@@ -579,11 +578,11 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     print("ID list ${state.listIdTicket}");
   }
 
-  resetListIdTicket() {
+  void resetListIdTicket() {
     emit(state.copyWith(listIdTicket: [], ticketStatus: StatusDetail.success));
   }
 
-  resetMacros() {
+  void resetMacros() {
     emit(state.copyWith(ticket: state.ticketsCopy, ticketStatus: StatusDetail.success));
   }
 

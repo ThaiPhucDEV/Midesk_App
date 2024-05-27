@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:lottie/lottie.dart';
-import 'package:midesk/accessories/size/size.dart';
-import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/utils/accessories/size/size.dart';
+import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/components/text_customize.dart';
@@ -1385,14 +1385,27 @@ class _ScreenProfileState extends State<ScreenProfile> {
                             await cubit.addRelationship(idRelation: item.id, idContact: state.contact.id);
                           },
                           child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 8.0),
-                              margin: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 8.0),
-                              decoration: BoxDecoration(color: Colors.grey[350], borderRadius: BorderRadius.circular(12.0)),
-                              child: Row(children: [
-                                const SizedBox(width: 20),
-                                Container(width: 30, height: 30, color: item.color.HexToColor()),
-                                Expanded(child: Container(padding: const EdgeInsets.only(left: 10), child: Text(item.title)))
-                              ])))
+                              color: Colors.grey.shade300,
+                              margin: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+                              padding: const EdgeInsets.all(10.0),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(item.title),
+                                  Container(color: item.color.toString().HexToColor(), height: 20.0, width: 20.0)
+                                ],
+                              ))
+                          // Container(
+                          //     padding: const EdgeInsets.symmetric(vertical: 8.0),
+                          //     margin: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 8.0),
+                          //     decoration: BoxDecoration(color: Colors.grey[350], borderRadius: BorderRadius.circular(12.0)),
+                          //     child: Row(children: [
+                          //       const SizedBox(width: 20),
+                          //       Container(width: 30, height: 30, color: item.color.HexToColor()),
+                          //       Expanded(child: Container(padding: const EdgeInsets.only(left: 10), child: Text(item.title)))
+                          //     ]))
+
+                          )
                   ])),
               actions: [
                 Padding(

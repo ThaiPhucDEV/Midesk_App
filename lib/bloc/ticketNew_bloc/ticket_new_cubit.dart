@@ -25,7 +25,7 @@ import '../../respository/ticket_repository.dart';
 import '../../screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import '../../service/file_local_txt/read_write_category.dart';
 import '../../service/file_local_txt/read_write_tag.dart';
-import '../../service/network_service/network_service.dart';
+import '../../service/status_network/network_service.dart';
 import '../../service/service_location.dart';
 import '../../service/socket/socket_service_chat.dart';
 import '../../utils/app_string.dart';
@@ -306,7 +306,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
             idTag: idTag,
             idLabel: idLabel)
         .then((value) {
-      print('DATA CREATED ${value['data']['id']}');
+      // print('DATA CREATED ${value['data']['id']}');
 
       socket.connect();
       socket.sendInsertTicket(

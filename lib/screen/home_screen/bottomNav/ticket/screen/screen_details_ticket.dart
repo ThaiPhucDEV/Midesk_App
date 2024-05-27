@@ -14,17 +14,16 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:html_editor_enhanced/html_editor.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:midesk/accessories/style/HexColor.dart';
-import 'package:midesk/accessories/size/size.dart';
-import 'package:midesk/action/actionDialogAssignee.dart';
-import 'package:midesk/action/actionPriotiry.dart';
+import 'package:midesk/utils/accessories/style/HexColor.dart';
+import 'package:midesk/utils/accessories/size/size.dart';
+import 'package:midesk/utils/action/actionDialogAssignee.dart';
+import 'package:midesk/utils/action/actionPriotiry.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/libs/widgets/nested_category_dialog.dart';
 import 'package:midesk/main.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_profile.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_comment.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_merge.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status_detail.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/ticket_detail_component/buildItemsOption.dart';
@@ -39,7 +38,7 @@ import 'package:path/path.dart' as p;
 import 'package:simple_ripple_animation/simple_ripple_animation.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:zoom_widget/zoom_widget.dart';
-import '../../../../../action/actionStatus.dart';
+import '../../../../../utils/action/actionStatus.dart';
 import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../../../libs/auths/authorize.dart';
 import '../../../../../libs/item_loading.dart';
@@ -48,7 +47,7 @@ import '../../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
 import '../../../../../libs/src_action_sheets/cancel_action.dart';
 import '../../../../../model/home/ticket/ticket/category.dart';
 import '../../../../../model/user/user_locator.dart';
-import '../../../../../service/network_service/network_service.dart';
+import '../../../../../service/status_network/network_service.dart';
 import '../../../../../service/service_location.dart';
 import '../../../../../utils/app_string.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
@@ -58,6 +57,7 @@ import '../component/alertRemoveTicket.dart';
 import '../component/shimmer.dart';
 import '../../../../../utils/datemonth_language.dart';
 import '../ticket_detail_component/actionChild.dart';
+import '../ticket_detail_component/buildEventTicket.dart';
 import '../ticket_detail_component/buildMerge.dart';
 
 // ignore: must_be_immutable
@@ -66,14 +66,12 @@ class DetailTicketScreen extends StatefulWidget {
     Key? key,
     // this.indexx,
     required this.id,
-    required this.types,
     this.title = '',
   }) : super(key: key);
 
   // int? indexx;
   int id;
   String title;
-  List<String> types;
 
   @override
   State<DetailTicketScreen> createState() => _DetailTicketScreenState();
@@ -683,7 +681,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
                                                                     child: Container(
                                                                         alignment: Alignment.topCenter,
-                                                                        child: Icon(Icons.edit, color: k9E9E9E, size: 15))),
+                                                                        child: const Icon(Icons.edit, color: k9E9E9E, size: 15))),
                                                               )
                                                             ]),
                                                           )
@@ -827,7 +825,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                   color: changeColorStatus(state.ticket.status.toString()),
                                                                   label: ItemStatusDetail(
                                                                       selectedRadioStatus: state.ticket.status.toString()),
-                                                                  icon: SizedBox())),
+                                                                  icon: const SizedBox())),
                                                           InkWell(
                                                               onTap: checkDelete
                                                                   ? () {
@@ -1037,7 +1035,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 color: Colors.black26.withOpacity(0.2),
                 child: CupertinoAlertDialog(
                   title: Text(FunctionCommon.getAlert(state.mess)),
-                  actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text("OK"))],
+                  actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text("OK"))],
                   content: Center(
                       child: Text(
                     TranslateError.changeLanguageError(state.mess),
@@ -1078,7 +1076,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         flex: 7,
                         child: Row(children: [
                           Text(state.ticket.ticketId, style: TextStyle(fontWeight: FontWeight.bold, fontSize: textMedium)),
-                          for (var i in widget.types)
+                          for (var i in state.ticket.types)
                             Padding(child: FunctionCommon().buildItem(i), padding: const EdgeInsets.only(left: 5.0))
                         ])),
                     if (state.isView == true)
@@ -1294,7 +1292,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         Text(translation(context).alertDeleteTicket)
                                       ]),
                                       content: SingleChildScrollView(
-                                          child: ListBody(children: [Text(translation(context).alertTitleDeleteTicket)])),
+                                          child: ListBody(children: [
+                                        Padding(
+                                            padding: const EdgeInsets.only(top: 4.0),
+                                            child: Text(translation(context).alertTitleDeleteTicket))
+                                      ])),
                                       actions: [
                                         TextButton(
                                             child: Text(translation(context).delete, style: const TextStyle(color: Colors.black)),
@@ -1413,9 +1415,15 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       PopupMenuItem(
                           onTap: () async {
                             print('isCHild ${state.ticket.isChild}');
-                            return Future(() => ActionChild().buildActionCon(context, state)).whenComplete(() {
-                              _cubit.fetchParentChild(widget.id);
-                            });
+                            return Future(() => showGeneralDialog(
+                                context: context,
+                                barrierDismissible: true,
+                                barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+                                barrierColor: Colors.black45,
+                                transitionDuration: const Duration(milliseconds: 200),
+                                pageBuilder: (BuildContext buildContext, Animation animation, Animation secondaryAnimation) {
+                                  return BlocProvider.value(value: _cubit, child: ActionChild().buildActionCon(context));
+                                }));
                           },
                           value: 2,
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -1427,7 +1435,35 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   //create child tickets
                                   style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0)),
                             )
-                          ]))
+                          ])),
+                    PopupMenuItem(
+                        onTap: () async {
+                          Future(() => showModalBottomSheet(
+                              isScrollControlled: true,
+                              shape: const RoundedRectangleBorder(
+                                borderRadius: BorderRadius.vertical(top: Radius.circular(20.0)),
+                              ),
+                              backgroundColor: Colors.white,
+                              context: context,
+                              builder: (context) => FractionallySizedBox(
+                                    heightFactor: 0.92, //0.92
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20.0),
+                                      child: const ListEventTicket(),
+                                    ),
+                                  )));
+                        },
+                        value: 4,
+                        child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                          Icon(FontAwesomeIcons.calendar, color: Colors.black87, size: 14.0),
+                          SizedBox(width: 8.0),
+                          SizedBox(
+                            width: 100.0,
+                            child: Text('Tạo sự kiện',
+                                //create child tickets
+                                style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0)),
+                          )
+                        ]))
                   ],
               icon: const Icon(Icons.more_vert_rounded, color: kWhiteColor),
               offset: const Offset(40, 50.0));
@@ -1642,7 +1678,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   ),
                                   if (state.isSelectMacro)
                                     IconButton(
-                                        icon: Icon(Icons.highlight_remove_rounded, size: 18.0),
+                                        icon: const Icon(Icons.highlight_remove_rounded, size: 18.0),
                                         onPressed: () {
                                           setState(() {
                                             isSelected = null;
@@ -1799,7 +1835,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         },
                                         child: Stack(children: [
                                           Container(
-                                              margin: const EdgeInsets.only(left: 20.0),
+                                              margin: const EdgeInsets.only(left: 15.0, top: 8.0, right: 6.0),
                                               child: Column(children: [
                                                 Expanded(
                                                     flex: 5,

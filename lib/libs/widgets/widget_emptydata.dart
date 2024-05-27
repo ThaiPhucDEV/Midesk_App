@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
-import '../../accessories/style/HexColor.dart';
+import '../../utils/accessories/style/HexColor.dart';
 import '../../components/text_customize.dart';
 
 class EmptyData extends StatelessWidget {
@@ -17,7 +17,7 @@ class EmptyData extends StatelessWidget {
     }
     return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-      Image.asset('assets/images/nulldata.png', color: kGreyText.withOpacity(0.3), width: height, height: width),
+      Image.asset('assets/images/emptydata.png', color: kGreyText.withOpacity(0.3), width: height, height: width),
       const SizedBox(height: 6.0),
       Text(data, style: TextStyleCustom.dynamicLightTextStyle(textColor: kGreyText.withOpacity(0.5), fontSize: 14.0))
     ]));

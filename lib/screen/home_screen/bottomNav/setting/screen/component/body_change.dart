@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/setting_bloc/cubit/setting_state.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/utils/funtion_common.dart';
@@ -54,7 +54,8 @@ class _BodyChangePasswordState extends State<BodyChangePassword> {
                 builder: (context) {
                   return Dialog(
                       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
-                      child: Padding(padding: const EdgeInsets.only(top: 20.0), child: buildDialogFailed(context, state.message)));
+                      child:
+                          Padding(padding: const EdgeInsets.only(top: 20.0), child: buildDialogFailed(context, state.message)));
                 });
           }
         }, builder: (context, state) {
@@ -278,7 +279,8 @@ class buildBody extends StatelessWidget {
                 children: [
                   BuildTextField(title: translation(context).currentPassword, controller: oldPassCtroller),
                   BuildTextField(title: translation(context).newPassword, controller: newPassCtroller),
-                  BuildTextFieldConfirm(title: translation(context).confirmPassword, controller: confirmPassCtroller, controller2: newPassCtroller),
+                  BuildTextFieldConfirm(
+                      title: translation(context).confirmPassword, controller: confirmPassCtroller, controller2: newPassCtroller),
                   // BuildTextField(
                   //     title: 'Confirm Password',
                   //     controller: confirmPassCtroller),

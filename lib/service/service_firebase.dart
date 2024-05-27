@@ -13,7 +13,7 @@ class ServiceFireBase {
       if (message != null) {
         var route = message.data['screen'];
         var dataId = message.data["code"];
-        var datatitle = message.data["title"];
+        // var datatitle = message.data["title"];
         if (route != null) {
           locator<NavigationService>()
               .navigatorKey
@@ -46,7 +46,7 @@ class ServiceFireBase {
       LocalNotificationService().onSelectNotification(message.data['payload']);
       var route = message.data['screen'];
       var dataid = message.data["code"];
-      var datatitle = message.data["title"];
+      // var datatitle = message.data["title"];
       print('123123' + dataid.toString());
       if (route != null) {
         locator<NavigationService>()

@@ -8,9 +8,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:midesk/utils/funtion_common.dart';
 
-import '../../../../../accessories/size/scale_size.dart';
-import '../../../../../accessories/size/size.dart';
-import '../../../../../accessories/style/HexColor.dart';
+import '../../../../../utils/accessories/size/scale_size.dart';
+import '../../../../../utils/accessories/size/size.dart';
+import '../../../../../utils/accessories/style/HexColor.dart';
 import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../../../lang/l10n/language_constant.dart';
 import '../../../../../libs/widgets/widget_emptydata.dart';
@@ -138,8 +138,19 @@ class _buildLinkState extends State<buildLink> {
                                                             return AlertDialog(
                                                                 shape: RoundedRectangleBorder(
                                                                     borderRadius: BorderRadius.circular(12.0)),
-                                                                title: Text(translation(context).linkTicket),
-                                                                content: Text(translation(context).alertLinkTicket),
+                                                                title: Row(
+                                                                  children: [
+                                                                    const Padding(
+                                                                      padding: EdgeInsets.only(right: 6.0),
+                                                                      child: Icon(FontAwesomeIcons.link,
+                                                                          size: 14, color: kBlackColor),
+                                                                    ),
+                                                                    Text(translation(context).linkTicket,
+                                                                        style: const TextStyle(fontSize: 16.0))
+                                                                  ],
+                                                                ),
+                                                                content: Text(translation(context).alertLinkTicket,
+                                                                    style: const TextStyle(fontSize: 14.0)),
                                                                 actions: [
                                                                   TextButton(
                                                                       child: Text(translation(context).submit),
@@ -212,7 +223,11 @@ class _buildLinkState extends State<buildLink> {
                                         ])),
                                     const Divider(indent: 20, endIndent: 20, color: Colors.black),
                                     Container(
-                                        height: links.value.isEmpty ? 50.0 : 120.0,
+                                        height: links.value.isEmpty
+                                            ? 50.0
+                                            : links.value.length > 4
+                                                ? 125.0
+                                                : 80,
                                         alignment: Alignment.centerLeft,
                                         padding: const EdgeInsets.only(left: 14.0),
                                         child: ValueListenableBuilder(

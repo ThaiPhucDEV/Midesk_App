@@ -32,24 +32,16 @@ class _BuildTextFieldState extends State<BuildTextField> {
         children: [
           Text(
             widget.title,
-            style: const TextStyle(
-                color: Colors.black,
-                fontSize: 14.0,
-                fontWeight: FontWeight.bold),
+            style: const TextStyle(color: Colors.black, fontSize: 14.0, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
           TextFormField(
             validator: (data) {
               if (data!.isEmpty) {
-                return locale == false
-                    ? "Empty, Please enter value!"
-                    : "Mật khẩu rỗng,vui lòng nhập dữ liệu";
+                return locale == false ? "Empty, Please enter value!" : "Mật khẩu rỗng,vui lòng nhập dữ liệu";
               } else if (widget.title == "New Password" && data.length < 7) {
-                return locale == false
-                    ? "Password must be more than 6 characters"
-                    : "Mật khẩu phải nhiều hơn 6 ký tự";
-              } else if (widget.title == "New Password" &&
-                  _validatePassword(data) == false) {
+                return locale == false ? "Password must be more than 6 characters" : "Mật khẩu phải nhiều hơn 6 ký tự";
+              } else if (widget.title == "New Password" && _validatePassword(data) == false) {
                 return locale == false
                     ? "Password must contain uppercase and\nspecial characters"
                     : "Mật khẩu phải chứa chữ hoa và ký tự đặc biệt";
@@ -66,12 +58,10 @@ class _BuildTextFieldState extends State<BuildTextField> {
                       isHide = !isHide;
                     });
                   },
-                  child: Icon(
-                      isHide == true ? Icons.visibility : Icons.visibility_off),
+                  child: Icon(isHide == true ? Icons.visibility : Icons.visibility_off),
                 ),
                 isDense: true,
-                border: const OutlineInputBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(20)))),
+                border: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(15)))),
           ),
         ],
       ),

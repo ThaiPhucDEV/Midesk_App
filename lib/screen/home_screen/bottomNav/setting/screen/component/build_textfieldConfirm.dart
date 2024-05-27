@@ -4,11 +4,7 @@ import '../../../../../../lang/l10n/language_constant.dart';
 
 // ignore: must_be_immutable
 class BuildTextFieldConfirm extends StatefulWidget {
-  BuildTextFieldConfirm(
-      {super.key,
-      required this.title,
-      required this.controller,
-      required this.controller2});
+  BuildTextFieldConfirm({super.key, required this.title, required this.controller, required this.controller2});
   TextEditingController controller;
   TextEditingController controller2;
   String title;
@@ -31,27 +27,18 @@ class _BuildTextFieldState extends State<BuildTextFieldConfirm> {
         children: [
           Text(
             widget.title,
-            style: const TextStyle(
-                color: Colors.black,
-                fontSize: 14.0,
-                fontWeight: FontWeight.bold),
+            style: const TextStyle(color: Colors.black, fontSize: 14.0, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
           TextFormField(
             validator: (data) {
               if (data!.isEmpty) {
-                return locale == false
-                    ? "Empty, Please enter value!"
-                    : "Mật khẩu rỗng,vui lòng nhập dữ liệu";
+                return locale == false ? "Empty, Please enter value!" : "Mật khẩu rỗng,vui lòng nhập dữ liệu";
               }
               if (widget.controller.text != widget.controller2.text) {
-                return locale == false
-                    ? "Password don't match !"
-                    : "Mật khẩu không trùng nhau";
+                return locale == false ? "Password don't match !" : "Mật khẩu không trùng nhau";
               } else if (data.length < 7) {
-                return locale == false
-                    ? "Password must be more than 6 characters"
-                    : "Mật khẩu phải nhiều hơn 6 ký tự";
+                return locale == false ? "Password must be more than 6 characters" : "Mật khẩu phải nhiều hơn 6 ký tự";
               }
             },
             obscureText: isHide,
@@ -64,12 +51,10 @@ class _BuildTextFieldState extends State<BuildTextFieldConfirm> {
                       isHide = !isHide;
                     });
                   },
-                  child: Icon(
-                      isHide == true ? Icons.visibility : Icons.visibility_off),
+                  child: Icon(isHide == true ? Icons.visibility : Icons.visibility_off),
                 ),
                 isDense: true,
-                border: const OutlineInputBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(20)))),
+                border: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(15)))),
           ),
         ],
       ),

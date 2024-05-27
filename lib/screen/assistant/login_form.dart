@@ -15,7 +15,7 @@ import 'package:midesk/utils/preference_utils.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../accessories/style/HexColor.dart';
+import '../../utils/accessories/style/HexColor.dart';
 import '../../network/rest_api.dart';
 import '../../service/service_location.dart';
 import '../../theme/image.dart';

@@ -6,7 +6,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:midesk/main.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/nofitication_repository.dart';
-import 'package:midesk/service/network_service/network_service.dart';
+import 'package:midesk/service/status_network/network_service.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -40,8 +40,7 @@ class NotificationCubit extends Cubit<NotificationState> {
           emit(state.copyWith(state: StateNotifiCation.success, canLoadmore: true));
         }
         List<DataNotification> newData = (value['data'] as List).map((e) => DataNotification.fromJson(e)).toList();
-        unRead = value['countUnread'];
-        unRead;
+
         emit(state.copyWith(state: StateNotifiCation.success, notifications: newData, countUnread: value['countUnread'] as int));
       }).onError((String error, stackTrace) {
         emit(state.copyWith(state: StateNotifiCation.failure, message: error));

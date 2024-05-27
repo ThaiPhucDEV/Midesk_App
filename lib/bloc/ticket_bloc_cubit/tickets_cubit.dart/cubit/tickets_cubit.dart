@@ -41,6 +41,10 @@ class TicketsCubit extends Cubit<TicketsState> {
   }
   int? idSelectedDepartment;
   int? idSelectedAgent;
+  List departments = [];
+  List<DataContacts> agents = [];
+  bool isLoadMore = false;
+  int page = 1;
 
   Future initLabelTag() async {
     await TagService().deleteFile();
@@ -238,9 +242,6 @@ class TicketsCubit extends Cubit<TicketsState> {
     socket.listenMessageTicket(
       (newData) async {
         String groupId = locator.get<UserLocator>().getGroupId().toString();
-
-        print('idGroup1 ${groupId}');
-        print('idGroup11 ${newData.first.groupdId}');
         if (groupId == newData.first.groupdId.toString()) {
           emit(state.copyWith(status: StateStatus.notifiSocket, message: 'new_update_ticket'));
           socketEvent = true;
@@ -342,12 +343,6 @@ class TicketsCubit extends Cubit<TicketsState> {
     }
   }
 
-  List departments = [];
-
-  bool isLoadMore = false;
-
-  int page = 1;
-
 /*-----tickets------*/
   void loadmoreTicket({
     TicketsFilter? filter,
@@ -356,6 +351,11 @@ class TicketsCubit extends Cubit<TicketsState> {
     String? ticketId,
     String? status,
     String? channel,
+    String? timeEnd,
+    String? timeStart,
+    String? isSelectDate,
+    String? isSelectDateMost,
+    String? isSelectNoDateMost,
     String? requesterId,
     String? assignAgents,
     String? departmentId,
@@ -369,10 +369,15 @@ class TicketsCubit extends Cubit<TicketsState> {
       emit(state.copyWith(page: state.page + 1));
       String? startDate;
       String? endDate;
-      if (time != null) {
+      String? startDateMost;
+      String? endDateMost;
+      String? startNoDateMost;
+      String? endNoDateMost;
+      String? newValue = time ?? isSelectDate;
+      if (time != null || isSelectDate != null) {
         DateTime endDateObj = DateTime.now();
         DateTime? startDateObj;
-        switch (time) {
+        switch (newValue) {
           case "Today":
             startDateObj = endDateObj;
             break;
@@ -386,6 +391,45 @@ class TicketsCubit extends Cubit<TicketsState> {
         startDate = "${startDateObj!.day}/${startDateObj.month}/${startDateObj.year}";
         endDate = "${endDateObj.day}/${endDateObj.month}/${endDateObj.year}";
       }
+
+      if (isSelectDateMost != null) {
+        DateTime endDateObj = DateTime.now();
+        DateTime? startDateObj;
+        String? newValue = isSelectDateMost;
+        switch (newValue) {
+          case "Today":
+            startDateObj = endDateObj;
+            break;
+          case "1 week":
+            startDateObj = endDateObj.subtract(const Duration(days: 6));
+            startDateObj;
+            break;
+          case "1 month":
+            startDateObj = endDateObj.subtract(const Duration(days: 29));
+            break;
+        }
+        startDateMost = "${startDateObj!.day}/${startDateObj.month}/${startDateObj.year}";
+        endDateMost = "${endDateObj.day}/${endDateObj.month}/${endDateObj.year}";
+      }
+      if (isSelectNoDateMost != null) {
+        DateTime endDateObj = DateTime.now();
+        DateTime? startDateObj;
+        String? newValue = isSelectNoDateMost;
+        switch (newValue) {
+          case "Today":
+            startDateObj = endDateObj;
+            break;
+          case "1 week":
+            startDateObj = endDateObj.subtract(const Duration(days: 6));
+
+            break;
+          case "1 month":
+            startDateObj = endDateObj.subtract(const Duration(days: 29));
+            break;
+        }
+        startNoDateMost = "${startDateObj!.day}/${startDateObj.month}/${startDateObj.year}";
+        endNoDateMost = "${endDateObj.day}/${endDateObj.month}/${endDateObj.year}";
+      }
       var dataTickets = state.tickets.isNotEmpty ? state.tickets.last.datecreate : 0;
       int dateCreate = dataTickets;
       // int inputDate = state.page;
@@ -393,6 +437,8 @@ class TicketsCubit extends Cubit<TicketsState> {
           isLoadMore: isLoadMore,
           ticketId: ticketId,
           valueChannel: channel,
+          timeEnd: timeEnd,
+          timeStart: timeStart,
           page: page,
           departmentId: departmentId,
           priority: priority,
@@ -403,7 +449,9 @@ class TicketsCubit extends Cubit<TicketsState> {
           filter: filter ?? TicketsFilter.yourUnresolved,
           // filter: state.filter,
           datecreate: dateCreate,
-          date: (startDate != null) ? "$startDate<=>$endDate" : null);
+          date: (startDate != null) ? "$startDate<=>$endDate" : null,
+          isSelectDateMost: (startDateMost != null) ? "$startDateMost<=>$endDateMost" : null,
+          isSelectNoDateMost: (startNoDateMost != null) ? "$startNoDateMost<=>$endNoDateMost" : null);
       List<Tickets> dataNew =
           data['data']['data'] != null ? (data['data']['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() : [];
       // IsarService().saveAllTickets(dataNew);
@@ -730,6 +778,9 @@ class TicketsCubit extends Cubit<TicketsState> {
       {TicketsFilter? filters,
       int? id,
       String? time,
+      String? isSelectDateMost,
+      String? isSelectNoDateMost,
+      String? isSelectDate,
       bool isFilterAdvance = false,
       String? status,
       required User userMap,
@@ -737,6 +788,8 @@ class TicketsCubit extends Cubit<TicketsState> {
       String? assigneeId,
       String? departmentId,
       String? priority,
+      String? timeStart,
+      String? timeEnd,
       String? dataChannel,
       String? idTicket,
       bool? refresh}) async {
@@ -773,8 +826,13 @@ class TicketsCubit extends Cubit<TicketsState> {
         refresh: refresh ?? false,
         filter: filters,
         id: id,
+        isSelectDate: isSelectDate,
         time: time,
         status: status,
+        isSelectDateMost: isSelectDateMost,
+        isSelectNoDateMost: isSelectNoDateMost,
+        timeStart: timeStart,
+        timeEnd: timeEnd,
         valueChannel: dataChannel,
         isFilterAdvance: this.isFilterAdvance,
         ticketId: idTicket,
@@ -858,12 +916,11 @@ class TicketsCubit extends Cubit<TicketsState> {
     emit(state.copyWith(tickets: value, status: StateStatus.success));
   }
 
-  List<DataContacts> agents = [];
-
-  Future fetchAgentByDepartmentsCubit({required int id}) async {
+  Future<List<DataContacts>> fetchAgentByDepartmentsCubit({required int id}) async {
     var data = await repository.fetchAgentByTeamRepoTicket(id: id);
     agents = data;
     emit(state.copyWith(status: StateStatus.success, agents: data));
+    return data;
   }
 
   Future getTicketByDepartmentCubit({required int id}) async {
@@ -920,10 +977,15 @@ class TicketsCubit extends Cubit<TicketsState> {
       String? ticketId,
       bool isFilterAdvance = false,
       String? status,
+      String? timeStart,
+      String? timeEnd,
       String? requesterId,
       String? assigneeId,
       String? departmentId,
       String? priority,
+      String? isSelectDate,
+      String? isSelectDateMost,
+      String? isSelectNoDateMost,
       String? time,
       bool isLoadingTime = false}) async {
     //emit(state.copyWith(page: 1, status: StateStatus.loading));
@@ -933,10 +995,16 @@ class TicketsCubit extends Cubit<TicketsState> {
     TicketsCubit.valueFilterSelected = filter ?? TicketsFilter.yourUnresolved;
     String? startDate;
     String? endDate;
-    if (time != null) {
+    String? startDateMost;
+    String? endDateMost;
+    String? startNoDateMost;
+    String? endNoDateMost;
+    if (time != null || isSelectDate != null) {
+      //|| isSelectDateMost != null
       DateTime endDateObj = DateTime.now();
       DateTime? startDateObj;
-      switch (time) {
+      String? newValue = time ?? isSelectDate;
+      switch (newValue) {
         case "Today":
           startDateObj = endDateObj;
           break;
@@ -950,12 +1018,50 @@ class TicketsCubit extends Cubit<TicketsState> {
       startDate = "${startDateObj!.day}/${startDateObj.month}/${startDateObj.year}";
       endDate = "${endDateObj.day}/${endDateObj.month}/${endDateObj.year}";
     }
+    if (isSelectDateMost != null) {
+      DateTime endDateObj = DateTime.now();
+      DateTime? startDateObj;
+      String? newValue = isSelectDateMost;
+      switch (newValue) {
+        case "Today":
+          startDateObj = endDateObj;
+          break;
+        case "1 week":
+          startDateObj = endDateObj.subtract(const Duration(days: 6));
+          break;
+        case "1 month":
+          startDateObj = endDateObj.subtract(const Duration(days: 29));
+          break;
+      }
+      startDateMost = "${startDateObj!.day}/${startDateObj.month}/${startDateObj.year}";
+      endDateMost = "${endDateObj.day}/${endDateObj.month}/${endDateObj.year}";
+    }
+    if (isSelectNoDateMost != null) {
+      DateTime endDateObj = DateTime.now();
+      DateTime? startDateObj;
+      String? newValue = isSelectNoDateMost;
+      switch (newValue) {
+        case "Today":
+          startDateObj = endDateObj;
+          break;
+        case "1 week":
+          startDateObj = endDateObj.subtract(const Duration(days: 6));
+          break;
+        case "1 month":
+          startDateObj = endDateObj.subtract(const Duration(days: 29));
+          break;
+      }
+      startNoDateMost = "${startDateObj!.day}/${startDateObj.month}/${startDateObj.year}";
+      endNoDateMost = "${endDateObj.day}/${endDateObj.month}/${endDateObj.year}";
+    }
     try {
       await repository
           .fetchTicketsRepo(
               departmentId: departmentId,
               isFilterAdvance: isFilterAdvance,
               priority: priority,
+              timeStart: timeStart,
+              timeEnd: timeEnd,
               requesterId: requesterId,
               status: status,
               valueChannel: valueChannel,
@@ -963,7 +1069,8 @@ class TicketsCubit extends Cubit<TicketsState> {
               idAssign: assigneeId,
               filter: filter ?? TicketsFilter.yourUnresolved,
               datecreate: 0,
-              // datecreate: state.page,
+              isSelectDateMost: (isSelectDateMost != null) ? "$startDateMost<=>$endDateMost" : null,
+              isSelectNoDateMost: (isSelectNoDateMost != null) ? "$startNoDateMost<=>$endNoDateMost" : null,
               date: (startDate != null) ? "$startDate<=>$endDate" : null)
           .then((value) {
         List<Tickets>? data2 =

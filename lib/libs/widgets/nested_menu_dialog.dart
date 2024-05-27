@@ -2,15 +2,15 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:midesk/accessories/size/scale_size.dart';
-import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/utils/accessories/size/scale_size.dart';
+import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/utils/app_string.dart';
 
 import '../../components/text_customize.dart';
-import '../debounce.dart';
+import '../../utils/action/debounce.dart';
 import 'advanced_search.dart';
 
 class NestedMenuItem {
@@ -194,7 +194,7 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
                                     fontWeight: FontWeight.bold,
                                   )))),
                       Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 20.0),
+                        padding: EdgeInsets.symmetric(horizontal: 30.0),
                         child: TextFormField(
                           onSaved: (data) {},
                           onChanged: (value) {

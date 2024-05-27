@@ -12,15 +12,14 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart' as st;
 import 'package:html_editor_enhanced/html_editor.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
-import 'package:midesk/accessories/size/size.dart';
+import 'package:midesk/utils/accessories/size/size.dart';
 import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/libs/item_loading.dart';
-import 'package:midesk/action/actionStatus.dart';
+import 'package:midesk/utils/action/actionStatus.dart';
 import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
 import 'package:midesk/main.dart';
 import 'package:midesk/model/home/ticket/new_ticket/department.dart';
 import 'package:midesk/model/home/ticket/ticket/newcontact.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/Ticket_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_details_ticket.dart';
 import 'package:midesk/utils/funtion_common.dart';
 import 'package:path/path.dart' as p;
@@ -29,7 +28,7 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import 'package:open_file_plus/open_file_plus.dart';
-import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:webview_flutter/webview_flutter.dart' as ss;
 import 'package:zoom_widget/zoom_widget.dart';
 import '../../../../../bloc/ticketNew_bloc/ticket_new_cubit.dart';
@@ -40,7 +39,7 @@ import '../../../../../libs/widgets/widget_emptydata.dart';
 import '../../../../../model/home/contacts/contact.dart';
 import '../../../../../model/home/ticket/ticket/category.dart';
 import '../../../../../model/user/user_locator.dart';
-import '../../../../../service/network_service/network_service.dart';
+import '../../../../../service/status_network/network_service.dart';
 import '../../../../../service/service_location.dart';
 import '../../../../../utils/app_string.dart';
 
@@ -81,6 +80,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   TextEditingController txtRequesterEmail = TextEditingController();
   TextEditingController txtRequesterAddress = TextEditingController();
   TextEditingController searchAssigneeController = TextEditingController();
+  TextEditingController ccsFowardController = TextEditingController();
   var action = actionChangeStatus();
   Object? selectedRadioStatus;
   bool? resultShowItemFile;
@@ -325,7 +325,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         if (state.state == StateStatus.submitted) {
           // Navigator.of(context).pop();
           Navigator.pushReplacement(
-              context, MaterialPageRoute(builder: (BuildContext context) => DetailTicketScreen(id: state.idTicket, types: []))
+              context, MaterialPageRoute(builder: (BuildContext context) => DetailTicketScreen(id: state.idTicket))
               // RoutePaths.screen_ticketDetail,
               // arguments: ArgDetailTicket(
               //   // index: index,
@@ -689,7 +689,49 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                   ),
                                 ),
                                 if (state.label != '') buildRemoveAction(event: () => cubit.resetField(label: ''))
-                              ])
+                              ]),
+                              // Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              //   Flexible(
+                              //     child: InkWell(
+                              //       onTap: () async {},
+                              //       child: Padding(
+                              //           padding: const EdgeInsets.all(5.0),
+                              //           child: TextFormField(
+                              //               controller: ccsFowardController,
+                              //               decoration: InputDecoration(
+                              //                   isDense: true,
+                              //                   suffixIcon: ccsFowardController.text.isEmpty
+                              //                       ? null
+                              //                       : IconButton(onPressed: () {}, icon: Icon(Icons.highlight_remove_sharp)),
+                              //                   label: const Text("CCs(Forward)"),
+                              //                   labelStyle: TextStyle(fontSize: 12),
+                              //                   enabledBorder: OutlineInputBorder(
+                              //                       borderRadius: BorderRadius.circular(10),
+                              //                       borderSide: BorderSide(width: 1.0, color: Colors.grey)),
+                              //                   focusedBorder: OutlineInputBorder(
+                              //                       borderRadius: BorderRadius.circular(10),
+                              //                       borderSide: BorderSide(width: 1.0, color: Colors.grey))))
+                              //           // state.ccs == ''
+                              //           //     ? itemColumn(context, title: _buildStyleTitle("CCS(Forward)"))
+                              //           //     : itemRow(context,
+                              //           //         state: state,
+                              //           //         title: _buildStyleTitle("CCS(Forward)"),
+                              //           //         widget: Container(
+                              //           //           constraints: const BoxConstraints(maxWidth: 200),
+                              //           //           child: Text(state.label,
+                              //           //               maxLines: 2,
+                              //           //               overflow: TextOverflow.ellipsis,
+                              //           //               style: TextStyle(
+                              //           //                 color: Colors.white,
+                              //           //                 fontSize: textSmall,
+                              //           //               )),
+                              //           //         ),
+                              //           //         color: state.label)
+                              //           ),
+                              //     ),
+                              //   ),
+                              //   if (state.ccs != '') buildRemoveAction(event: () => cubit.resetField(label: ''))
+                              // ]),
                             ]))))),
             _buildBottom(context, state)
           ]);
@@ -1505,7 +1547,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                 keyboardType: type,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return translation(context).emptyData;
+                    return translation(context).alertEmpty;
                   }
                   // return null;
                   if (type == TextInputType.number) {
@@ -2239,7 +2281,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   _buildItemsOption(BuildContext context, TicketNewState state) {
     return Container(
         color: kF4F4F4,
-        padding: const EdgeInsets.only(right: 15, left: 8, top: 12, bottom: 12),
+        padding: const EdgeInsets.only(right: 15, left: 10, top: 12, bottom: 12),
         child: Row(children: [
           Expanded(
               flex: 3,

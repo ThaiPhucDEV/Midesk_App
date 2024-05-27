@@ -205,4 +205,33 @@ class ChatRepository {
     //   return Future.error("You don't have access");
     // }
   }
+
+  Future getChatsPinedRepo(String id) async {
+    try {
+      //{{url}}api/v3/chat/pin-list/2240984329355646190_2724886159161384491
+      final response = await apiDioHttpProvider.dioGetRequest(
+          'v3/chat/pin-list/$id'); //{{url}}api/v3/chat?page=1&limit=10&order_by=datecreate:desc,id:asc&GetAll=1&isSeen=1
+      print('getChatsPinedRepo $response');
+      return response;
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
+
+  Future<bool> insertPinMess(String id) async {
+    try {
+      //{{url}}api/v3/chat/pin-message/17499  ----> api ghim chat
+      final response = await apiDioHttpProvider.dioPostRequest('v3/chat/pin-message/$id');
+      print('insertPinMess ${response['message'].toString().contains('Message already pinned')}');
+      if (response['message'].toString().contains('Message already pinned')) {
+        print('Exist pin');
+        return false;
+      } else {
+        print('Success pin');
+        return true;
+      }
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
 }

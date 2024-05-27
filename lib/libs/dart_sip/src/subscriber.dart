@@ -200,7 +200,7 @@ class Subscriber extends EventManager implements Owner {
 
     request.reply(200);
 
-    int newState = _stateStringToNumber(subsState.state);
+    int newState = _stateStringToNumber(subsState.statusChart);
     int prevState = _state;
 
     if (prevState != C.STATE_TERMINATED && newState != C.STATE_TERMINATED) {
@@ -208,13 +208,11 @@ class Subscriber extends EventManager implements Owner {
 
       if (subsState.expires != null) {
         int expires = subsState.expires;
-        DateTime expiresTimestamp =
-            DateTime.now().add(Duration(milliseconds: expires * 1000));
+        DateTime expiresTimestamp = DateTime.now().add(Duration(milliseconds: expires * 1000));
         int maxTimeDeviation = 2000;
 
         // Expiration time is shorter and the difference is not too small.
-        if (_expires_timestamp!.difference(expiresTimestamp) >
-            Duration(milliseconds: maxTimeDeviation)) {
+        if (_expires_timestamp!.difference(expiresTimestamp) > Duration(milliseconds: maxTimeDeviation)) {
           logger.d('update sending re-SUBSCRIBE time');
 
           _scheduleSubscribe(expires);
@@ -240,11 +238,7 @@ class Subscriber extends EventManager implements Owner {
       dynamic contentType = request.getHeader('content-type');
 
       logger.d('emit "notify"');
-      emit(EventNotify(
-          isFinal: isFinal,
-          request: request,
-          body: body,
-          contentType: contentType));
+      emit(EventNotify(isFinal: isFinal, request: request, body: body, contentType: contentType));
     }
 
     if (isFinal) {
@@ -259,7 +253,7 @@ class Subscriber extends EventManager implements Owner {
     }
   }
 
-  /** 
+  /**
    * Send the initial (non-fetch)  and subsequent subscribe.
    * @param {string} body - subscribe request body.
    */
@@ -273,8 +267,8 @@ class Subscriber extends EventManager implements Owner {
     }
   }
 
-  /** 
-   * terminate. 
+  /**
+   * terminate.
    * Send un-subscribe or fetch-subscribe (with Expires: 0).
    * @param {string} body - un-subscribe request body
    */
@@ -307,8 +301,7 @@ class Subscriber extends EventManager implements Owner {
     }, final_notify_timeout);
   }
 
-  void _dialogTerminated(int terminationCode,
-      [String? reason, int? retryAfter]) {
+  void _dialogTerminated(int terminationCode, [String? reason, int? retryAfter]) {
     // To prevent duplicate emit terminated event.
     if (_state == C.STATE_TERMINATED) {
       return;
@@ -326,10 +319,7 @@ class Subscriber extends EventManager implements Owner {
     }
 
     logger.d('emit "terminated" code=$terminationCode');
-    emit(EventTerminated(
-        TerminationCode: terminationCode,
-        reason: reason,
-        retryAfter: retryAfter));
+    emit(EventTerminated(TerminationCode: terminationCode, reason: reason, retryAfter: retryAfter));
   }
 
   void _handlePresence(EventNotify event) {
@@ -375,9 +365,7 @@ class Subscriber extends EventManager implements Owner {
       // Check expires value.
       String? expires_value = response.getHeader('Expires');
 
-      if (expires_value != null &&
-          expires_value == '' &&
-          expires_value == '0') {
+      if (expires_value != null && expires_value == '' && expires_value == '0') {
         logger.w('response without Expires header');
 
         // RFC 6665 3.1.1 subscribe OK response must contain Expires header.
@@ -399,12 +387,12 @@ class Subscriber extends EventManager implements Owner {
 
   void _scheduleSubscribe(int expires) {
     /*
-      If the expires time is less than 140 seconds we do not support Chrome intensive timer throttling mode. 
+      If the expires time is less than 140 seconds we do not support Chrome intensive timer throttling mode.
       In this case, the re-subscribe is sent 5 seconds before the subscription expiration.
 
-      When Chrome is in intensive timer throttling mode, in the worst case, 
+      When Chrome is in intensive timer throttling mode, in the worst case,
 	  the timer will be 60 seconds late.
-      We give the server 10 seconds to make sure it will execute the command even if it is heavily loaded. 
+      We give the server 10 seconds to make sure it will execute the command even if it is heavily loaded.
       As a result, we order the time no later than 70 seconds before the subscription expiration.
       Resulting time calculated as half time interval + (half interval - 70) * random.
 
@@ -441,8 +429,7 @@ class Subscriber extends EventManager implements Owner {
 
     _state = C.STATE_NOTIFY_WAIT;
 
-    OutgoingRequest request = OutgoingRequest(SipMethod.SUBSCRIBE,
-        ua.normalizeTarget(_target)!, ua, _params, headers, body);
+    OutgoingRequest request = OutgoingRequest(SipMethod.SUBSCRIBE, ua.normalizeTarget(_target)!, ua, _params, headers, body);
 
     EventManager handler = EventManager();
 
@@ -498,8 +485,7 @@ class Subscriber extends EventManager implements Owner {
       onTransportError();
     });
 
-    OutgoingRequest request = OutgoingRequest(SipMethod.SUBSCRIBE,
-        ua.normalizeTarget(_target)!, ua, _params, headers, body);
+    OutgoingRequest request = OutgoingRequest(SipMethod.SUBSCRIBE, ua.normalizeTarget(_target)!, ua, _params, headers, body);
 
     RequestSender request_sender = RequestSender(ua, request, manager);
 

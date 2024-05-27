@@ -1,32 +1,28 @@
 // ignore_for_file: sort_child_properties_last, use_build_context_synchronously, prefer_const_constructors, avoid_returning_null_for_void
 
 import 'dart:async';
-import 'dart:convert';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
-import 'package:midesk/libs/debounce.dart';
+import 'package:midesk/utils/action/debounce.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
+import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import 'package:midesk/screen/navigation/router.dart';
-import '../../../../../accessories/size/scale_size.dart';
-import '../../../../../accessories/size/size.dart';
-import '../../../../../action/actionStatus.dart';
-import '../../../../../model/home/contacts/ticket_contact.dart';
+import '../../../../../utils/accessories/size/scale_size.dart';
+import '../../../../../utils/accessories/size/size.dart';
+import '../../../../../utils/action/actionStatus.dart';
 import '../../../../../model/user/user_locator.dart';
 import '../../../../../service/service_location.dart';
 import '../../../../../utils/app_string.dart';
-import '../../../../../utils/date_common.dart';
 import '../../../../../utils/funtion_common.dart';
-import '../../../../../utils/preference_utils.dart';
 import '../../../../navigation/Argument/agrument.dart';
 import '../item_ticket/item_tag.dart';
 
@@ -136,7 +132,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                       child: Center(
                         child: Text(
                           state.mess,
-                          style: const TextStyle(fontStyle: FontStyle.italic),
+                          style: const TextStyle(fontStyle: FontStyle.normal),
                         ),
                       ),
                     ));
@@ -327,53 +323,59 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
             ]),
             Row(
               children: [
-                Text(translation(context).linkTicket, style: TextStyle(fontSize: textSmall, fontWeight: FontWeight.bold)),
-                if (state.ticket.ticketLink.getListTicketLink.isEmpty) Text('\t(${translation(context).linkTicketEmpty})')
+                Text("${translation(context).links}:", style: TextStyle(fontSize: textSmall, fontWeight: FontWeight.bold)),
+
+                // if (state.ticket.ticketLink.getListTicketLink.isEmpty) Text('\t(${translation(context).linkTicketEmpty})')
               ],
             ),
-            if (state.ticket.ticketLink.getListTicketLink.isNotEmpty)
-              Container(
-                color: Colors.white,
-                padding: EdgeInsets.only(top: 10.0),
-                height: MediaQuery.of(context).size.height * 0.6,
-                width: MediaQuery.of(context).size.width - 20,
-                child: Scrollbar(
-                  controller: scrollBar,
-                  thumbVisibility: true,
-                  child: ListView(
-                    physics: AlwaysScrollableScrollPhysics(),
+            (state.ticket.ticketLink.getListTicketLink.isNotEmpty)
+                ? Container(
+                    color: Colors.white,
                     padding: EdgeInsets.only(top: 10.0),
-                    controller: scrollBar,
-                    // padding: EdgeInsets.zero,
-                    children: [
-                      for (var i in state.ticket.ticketLink.getListTicketLink)
-                        ItemTicket(
-                          title: i.title,
-                          ticketId: i.ticketId.replaceAll('#', ''),
-                          datecreate: i.datecreate,
-                          stringCategory: i.stringCategory,
-                          channel: i.channel,
-                          contentSystem: i.getTicketsComment.contentSystem,
-                          id: i.id,
-                          status: i.status,
-                          fullnameAssign: i.assignee.nameAssign,
-                          fullnameContact: i.requesterInfo.fullname,
-                          hasView: true,
-                          isDeleted: 1,
-                          ticket: i.title,
-                          type: 's',
-                          onTap: () {
-                            Navigator.pushNamed(context, RoutePaths.screen_ticketDetail, arguments: ArgDetailTicket(id: i.id));
-                          },
-                          types: i.types,
-                          content: i.getTicketsComment.content,
-                          priority: i.priority,
-                          indexx: 1,
-                        )
-                    ],
-                  ),
-                ),
-              )
+                    height: MediaQuery.of(context).size.height * 0.6,
+                    width: MediaQuery.of(context).size.width - 20,
+                    child: Scrollbar(
+                      controller: scrollBar,
+                      thumbVisibility: true,
+                      child: ListView(
+                        physics: AlwaysScrollableScrollPhysics(),
+                        padding: EdgeInsets.only(top: 10.0),
+                        controller: scrollBar,
+                        // padding: EdgeInsets.zero,
+                        children: [
+                          for (var i in state.ticket.ticketLink.getListTicketLink)
+                            ItemTicket(
+                              title: i.title,
+                              ticketId: i.ticketId.replaceAll('#', ''),
+                              datecreate: i.datecreate,
+                              stringCategory: i.stringCategory,
+                              channel: i.channel,
+                              contentSystem: i.getTicketsComment.contentSystem,
+                              id: i.id,
+                              status: i.status,
+                              fullnameAssign: i.assignee.nameAssign,
+                              fullnameContact: i.requesterInfo.fullname,
+                              hasView: true,
+                              isDeleted: 1,
+                              ticket: i.title,
+                              type: 's',
+                              onTap: () {
+                                Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
+                                    arguments: ArgDetailTicket(id: i.id));
+                              },
+                              types: i.types,
+                              content: i.getTicketsComment.content,
+                              priority: i.priority,
+                              indexx: 1,
+                            )
+                        ],
+                      ),
+                    ),
+                  )
+                : Padding(
+                    padding: const EdgeInsets.only(top: 60.0),
+                    child: EmptyData(height: 80, width: 80),
+                  )
           ],
         ),
       ),

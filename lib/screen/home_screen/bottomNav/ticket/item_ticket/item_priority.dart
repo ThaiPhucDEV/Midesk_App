@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:midesk/accessories/style/HexColor.dart';
-import 'package:midesk/accessories/size/size.dart';
+import 'package:midesk/utils/accessories/style/HexColor.dart';
+import 'package:midesk/utils/accessories/size/size.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 
 import '../../../../../utils/funtion_common.dart';
@@ -46,7 +46,7 @@ class _ItemPriorityState extends State<ItemPriority> {
         decoration: BoxDecoration(
             borderRadius: const BorderRadius.all(Radius.circular(15.0)),
             border: Border.all(color: FunctionCommon().colorPriotiry(value))),
-        padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),
+        padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1.0),
         child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8.0),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -55,7 +55,7 @@ class _ItemPriorityState extends State<ItemPriority> {
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: textMiniSmall, color: color, fontWeight: FontWeight.bold),
               ),
-              Icon(Icons.highlight_remove_sharp, size: 13.0, color: kBlackColor.withOpacity(0.4))
+              Icon(Icons.highlight_remove_sharp, size: 16.0, color: kBlackColor.withOpacity(0.4))
             ])));
   }
 }

@@ -5,6 +5,7 @@ import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
+import 'package:midesk/main.dart';
 import 'package:midesk/model/home/contacts/contacts.dart';
 import 'package:midesk/model/home/ticket/ticket/tags.dart';
 import 'package:midesk/model/user/user_locator.dart';
@@ -12,6 +13,7 @@ import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/network/constants_base.dart';
 import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
+import 'package:midesk/service/status_network/network_service.dart';
 
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../model/home/ticket/ticket/ticket_model.dart';
@@ -138,12 +140,16 @@ class TicketAPI {
       int? datecreate,
       String? valueChannel,
       String? ticketId,
+      String? timeStart,
+      String? timeEnd,
       String? priority,
       String? status,
       bool isFilterAdvance = false,
       String? requesterId,
       String? departmentId,
       String? assigneeId,
+      String? isSelectDateMost,
+      String? isSelectNoDateMost,
       String? date}) async {
     String? valueSearchOrLoadMore;
 
@@ -155,7 +161,10 @@ class TicketAPI {
       'sub_field': 'field:detail,field:contact,field:creator,field:assign'
     };
 
+    var id = locator.get<UserLocator>().getUser().data_user.agent_id;
     params['search'] = '';
+    params['date'] = '';
+    params['dateupdate'] = '';
     params['search_or'] = '';
     if (status != null) {
       params['search_or'] = 'status<like>${status.toLowerCase()},';
@@ -169,7 +178,16 @@ class TicketAPI {
     if (assigneeId != null) {
       params['search'] += 'assign_agent<=>$assigneeId,';
     } else {
-      assigneeId = locator.get<UserLocator>().getUser().data_user.agent_id.toString();
+      assigneeId = '$id';
+    }
+    if (isSelectDateMost != null) {
+      params['dateupdate'] += 'new<:>$isSelectDateMost';
+    }
+    if (isSelectNoDateMost != null) {
+      params['dateupdate'] += isSelectDateMost != null ? ',last<:>$isSelectNoDateMost' : 'last<:>$isSelectNoDateMost';
+    }
+    if (timeStart != null) {
+      params['date'] += '$timeStart<=>$timeEnd';
     }
 
     if (valueChannel != null) {
@@ -511,8 +529,8 @@ class TicketAPI {
       required int idRequester,
       required int idAgent,
       required int idTicket}) async {
-    var id = locator.get<UserLocator>().getUser().data_user.agent_id;
     try {
+      var id = locator.get<UserLocator>().getUser().data_user.agent_id;
       String data = '';
       if (id == idRequester) {
         data = 'user_id';
@@ -665,6 +683,16 @@ class TicketAPI {
     url = 'team/agent/$id';
     try {
       var response = await _apiDioHttpProvider.dioGetRequest("${ConstantBase.fetchAgentByDepartmentApi}$id");
+      return (response['data'] as List).map((e) => DataContacts.fromJson(e)).toList();
+    } on AppException catch (e) {
+      return Future.error(e.toString());
+    }
+  }
+
+  Future fetchAgentByDepartmentApiNewTicket({required int id}) async {
+    url = 'team/agent/$id';
+    try {
+      var response = await _apiDioHttpProvider.dioGetRequest("${ConstantBase.fetchAgentByDepartmentApi}$id");
       return response;
     } on AppException catch (e) {
       return Future.error(e.toString());
@@ -688,6 +716,7 @@ class TicketAPI {
       //     await _apiDioHttpProvider.dioGetRequestWithV2(ConstantBase.fetchTicketAgent, params: params);
 
       var response = await _apiDioHttpProvider.dioGetRequest(ConstantBase.fetchTicketAgent, params: params);
+
       return response;
     } on AppException catch (e) {
       Future.error(e.toString());
@@ -844,40 +873,42 @@ class TicketAPI {
       print(respone.toString());
       return respone;
     } on AppException catch (e) {
-      List<String> file = [];
-      for (var item in files) {
-        file.add(item.path.toString());
-      }
-      saveDataLocal(
-          title, titleCategory, nameTag, nameLabel, idAssign, idPriority, content, nameAssign, file, nameRequester, private);
+      if (MyApp.network == NetworkStatus.disconnect) {
+        List<String> file = [];
+        for (var item in files) {
+          file.add(item.path.toString());
+        }
+        saveDataLocal(
+            title, titleCategory, nameTag, nameLabel, idAssign, idPriority, content, nameAssign, file, nameRequester, private);
 
-      Map<String, dynamic> jsonData = {
-        "title": title,
-        "assign": "$idAssign",
-        "priority": "$idPriority",
-        "private": "$private",
-        "category": idCategory,
-        "tag": idTag,
-        "label": idLabel,
-        "user_id": idRequester,
-        "content": content,
-        "file": file
-      };
-      String ticketOff = PreferenceUtils.getString('ticketOff') ?? "";
-      if (ticketOff != '') {
-        var data = jsonEncode(jsonData);
-        String newData = ticketOff + ',' + data;
-        PreferenceUtils.setString('ticketOff', newData);
+        Map<String, dynamic> jsonData = {
+          "title": title,
+          "assign": "$idAssign",
+          "priority": "$idPriority",
+          "private": "$private",
+          "category": idCategory,
+          "tag": idTag,
+          "label": idLabel,
+          "user_id": idRequester,
+          "content": content,
+          "file": file
+        };
+        String ticketOff = PreferenceUtils.getString('ticketOff') ?? "";
+        if (ticketOff != '') {
+          var data = jsonEncode(jsonData);
+          String newData = ticketOff + ',' + data;
+          PreferenceUtils.setString('ticketOff', newData);
 
-        String ticketOffs = PreferenceUtils.getString('ticketOff') ?? "";
-        log('data ticketOff $ticketOffs');
-      } else {
-        //when data is empty // add new data
-        var data = json.encode(jsonData);
-        PreferenceUtils.setString('ticketOff', data);
-        print('data json ticketOff  $data');
+          String ticketOffs = PreferenceUtils.getString('ticketOff') ?? "";
+          log('data ticketOff $ticketOffs');
+        } else {
+          //when data is empty // add new data
+          var data = json.encode(jsonData);
+          PreferenceUtils.setString('ticketOff', data);
+          print('data json ticketOff  $data');
+        }
+        return Future.error(e);
       }
-      return Future.error(e);
     }
   }
 
@@ -934,44 +965,49 @@ class TicketAPI {
       print('data response ' + respone.toString());
       return respone;
     } on AppException catch (e) {
-      List<String> file = [];
-      if (files != null) {
-        for (var item in files) {
-          file.add(item.path.toString());
+      print('bug when create ticket $e');
+      if (MyApp.network == NetworkStatus.disconnect) {
+        List<String> file = [];
+        if (files != null) {
+          for (var item in files) {
+            file.add(item.path.toString());
+          }
         }
-      }
-      saveDataLocal(
-          title, titleCategory, nameTag, nameLabel, idAssign, idPriority, content, nameAssign, file, nameRequester, private);
-      Map<String, dynamic> jsonData = {
-        "title": title,
-        "assign": "$idAssign",
-        "priority": "$idPriority",
-        "private": "$private",
-        "category": idCategory,
-        "tag": idTag ?? "",
-        "label": idLabel,
-        "phone": contact.phone,
-        "name": contact.fullname,
-        "contactId": "${contact.id}",
-        "content": content,
-        "file": file
-      };
-      String ticketOff = PreferenceUtils.getString('ticketOff') ?? "";
-      if (ticketOff != '') {
-        String data = json.encode(jsonData);
+        saveDataLocal(
+            title, titleCategory, nameTag, nameLabel, idAssign, idPriority, content, nameAssign, file, nameRequester, private);
+        Map<String, dynamic> jsonData = {
+          "title": title,
+          "assign": "$idAssign",
+          "priority": "$idPriority",
+          "private": "$private",
+          "category": idCategory,
+          "tag": idTag ?? "",
+          "label": idLabel,
+          "phone": contact.phone,
+          "name": contact.fullname,
+          "contactId": "${contact.id}",
+          "content": content,
+          "file": file
+        };
+        String ticketOff = PreferenceUtils.getString('ticketOff') ?? "";
+        if (ticketOff != '') {
+          String data = json.encode(jsonData);
 
-        String newData = ticketOff + ',' + data;
-        PreferenceUtils.setString('ticketOff', newData);
+          String newData = ticketOff + ',' + data;
+          PreferenceUtils.setString('ticketOff', newData);
 
-        //print value to check
-        String ticketOffs = PreferenceUtils.getString('ticketOff') ?? "";
-        log('data create Ticket API: $ticketOffs');
+          //print value to check
+          String ticketOffs = PreferenceUtils.getString('ticketOff') ?? "";
+          log('data create Ticket API: $ticketOffs');
+        } else {
+          String data = json.encode(jsonData);
+          PreferenceUtils.setString('ticketOff', data);
+          print('data json ticketOff  $data');
+        }
+        return Future.error(e);
       } else {
-        String data = json.encode(jsonData);
-        PreferenceUtils.setString('ticketOff', data);
-        print('data json ticketOff  $data');
+        print('offline');
       }
-      return Future.error(e);
     }
   }
 
@@ -1184,6 +1220,19 @@ class TicketAPI {
       var res = await _apiDioHttpProvider.dioPostRequest('v3/link/ticket/$idTicket', body: param);
       if (res != null) {
         print("RESULT linkTicket $res");
+        return res;
+      }
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
+
+  getTemplateMessage(String? data) async {
+    try {
+      var param = {"page": 1, 'limit': 10, 'filter': data}; //{{url}}api/v3/sample-message?page=1&limit=10
+      var res = await _apiDioHttpProvider.dioGetRequest('v3/sample-message', params: param);
+      if (res != null) {
+        print("RESULT getTemplateMessage $res");
         return res;
       }
     } on AppException catch (e) {

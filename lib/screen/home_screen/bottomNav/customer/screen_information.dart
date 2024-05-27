@@ -4,13 +4,14 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:midesk/accessories/size/size.dart';
-import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:midesk/utils/accessories/size/size.dart';
+import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/main.dart';
 import 'package:midesk/respository/contacts_repository.dart';
-import 'package:midesk/service/network_service/network_service.dart';
+import 'package:midesk/service/status_network/network_service.dart';
 import 'package:midesk/utils/funtion_common.dart';
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../components/text_customize.dart';
@@ -248,11 +249,22 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                   showDialog(
                                       context: context,
                                       builder: (context) {
-                                        return AlertDialog(
-                                            shape:
-                                                const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
-                                            content: Text(translation(context).alertDeleteContentContact),
-                                            title: Text(translation(context).alertDeleteTitleContact),
+                                        return CupertinoAlertDialog(
+                                            // shape:
+                                            //     const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+                                            content: Padding(
+                                              padding: const EdgeInsets.only(top: 8.0),
+                                              child: Text(translation(context).alertDeleteContentContact,
+                                                  style: const TextStyle(fontSize: 14.0)),
+                                            ),
+                                            title: Row(children: [
+                                              const Padding(
+                                                padding: EdgeInsets.only(right: 4.0),
+                                                child: Icon(FontAwesomeIcons.trash, color: Colors.red, size: 16.0),
+                                              ),
+                                              Text(translation(context).alertDeleteTitleContact,
+                                                  style: const TextStyle(fontSize: 16.0))
+                                            ]),
                                             actions: [
                                               TextButton(
                                                   onPressed: () => _cubit.deleteContact(widget.id).then((value) {
