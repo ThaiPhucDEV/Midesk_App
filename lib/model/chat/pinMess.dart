@@ -4,12 +4,6 @@
 class PinMess {
   int id;
   int groupid;
-
-  @override
-  String toString() {
-    return 'PinMess{id: $id, groupid: $groupid, keyId: $keyId, content: $content, messageId: $messageId, createdAt: $createdAt, createdBy: $createdBy, createdName: $createdName, messageIndex: $messageIndex}';
-  }
-
   String keyId;
   String content;
   int messageId;
@@ -29,18 +23,24 @@ class PinMess {
     required this.createdName,
     required this.messageIndex,
   });
+  @override
+  String toString() {
+    return 'PinMess{id: $id, groupid: $groupid, keyId: $keyId, content: $content, messageId: $messageId, createdAt: $createdAt, createdBy: $createdBy, createdName: $createdName, messageIndex: $messageIndex}';
+  }
 
-  factory PinMess.fromJson(Map<String, dynamic> json) => PinMess(
-        id: json["id"] ?? -1,
-        groupid: json["groupid"] ?? -1,
-        keyId: json["key_id"] ?? "",
-        content: json["content"] ?? "",
-        messageId: json["message_id"] ?? -1,
-        createdAt: json["created_at"] ?? "",
-        createdBy: json["created_by"] ?? -1,
-        createdName: json["created_name"] ?? "",
-        messageIndex: json["message_index"] ?? -1,
-      );
+  factory PinMess.fromJson(Map<String, dynamic> json) {
+    return PinMess(
+      id: json["id"] ?? -1,
+      groupid: json["groupid"] ?? -1,
+      keyId: json["key_id"] ?? "",
+      content: json["content"] ?? "",
+      messageId: json["message_id"] ?? -1,
+      createdAt: json["created_at"] ?? "",
+      createdBy: json["created_by"] ?? -1,
+      createdName: json["created_name"] ?? "",
+      messageIndex: json["message_index"] ?? -1,
+    );
+  }
 
   Map<String, dynamic> toJson() => {
         "id": id,

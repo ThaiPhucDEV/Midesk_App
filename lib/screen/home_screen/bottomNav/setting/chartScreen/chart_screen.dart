@@ -13,6 +13,7 @@ import '../../../../../bloc/chart/chart_state.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../../lang/l10n/language_constant.dart';
 import '../../../../../model/home/contacts/contacts.dart';
+import '../../../../../model/home/setting/pieChart.dart';
 import '../../../../../utils/customeRangePicker.dart';
 import 'itembarchart.dart';
 
@@ -41,7 +42,6 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
   List<String> date = ['Hôm nay', 'Hôm qua', 'Tháng trước', 'Tuỳ chỉnh'];
   List<String> department = ['Kế toán', 'Nhan su', 'Thu ngan'];
   List<String> agents = ['Nguyễn thu thảo', 'Thi nga', 'Tan trung'];
-  //'23', '33', '123', '45', '66', '31'
 
   List<DataPieChart> dbChannel = [
     DataPieChart(title: 'API', value: '50', color: '#ca87de'),
@@ -52,13 +52,6 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
     DataPieChart(title: 'Email', value: '22', color: '#9CCC65'),
     DataPieChart(title: 'Webform', value: '28', color: '#CC0853'),
   ];
-  // List<DataPieChart> dbStatus = [
-  //   DataPieChart(title: 'Open', value: '40', color: '#F2887F'),
-  //   DataPieChart(title: 'New', value: '20', color: '#6ac1b9'),
-  //   DataPieChart(title: 'Pending', value: '25', color: '#9CCC65'),
-  //   DataPieChart(title: 'Solved', value: '15', color: '#CC3FF2'),
-  //   DataPieChart(title: 'Solved', value: '15', color: '#CC3FF2'),
-  // ];
   String? dropdownTimes;
   String? dropdownTimesBackup;
   String? dropdownDepartments;
@@ -72,6 +65,8 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
   String? selectedDate;
   DateTime? end;
   DateTime now = DateTime.now();
+  Map<String, dynamic> addItemDepartments = {'team_name': 'Tất cả bộ phận'};
+  DataContacts addItemAgents = DataContacts(fullname: 'Tất cả nhân viên', id: 0);
   //item filter
 
   String getStringListPicker(String data) {
@@ -276,8 +271,6 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
     ));
   }
 
-  Map<String, dynamic> addItemDepartments = {'team_name': 'Tất cả bộ phận'};
-  DataContacts addItemAgents = DataContacts(fullname: 'Tất cả nhân viên', id: 0);
   @override
   void initState() {
     super.initState();
@@ -287,10 +280,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
     // departments = cubit.departments;
     // agentsCopy = cubit.agents;
     cubitChart.getDataChart();
-    cubitChart.insertFirstItem(
-      addItemDepartments: addItemDepartments,
-      addItemAgents: addItemAgents,
-    );
+    cubitChart.insertFirstItem(addItemDepartments: addItemDepartments, addItemAgents: addItemAgents);
   }
 
   @override
@@ -318,12 +308,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
       });
     }
 
-    return Scaffold(
-        // appBar: AppBar(
-        //     // elevation: 0,
-        //     // title: Text(translation(context).report),
-        //     ),
-        body: BlocBuilder<ChartCubit, ChartState>(
+    return Scaffold(body: BlocBuilder<ChartCubit, ChartState>(
       builder: (context, state) {
         if (state.statusChart == StateChart.loaded ||
             state.statusChart == StateChart.reportLoaded ||
@@ -471,7 +456,6 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
             ],
           );
         }
-
         return loadingWidget(title: 'no status');
       },
     ));
@@ -484,14 +468,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
           Icons.filter_alt_outlined,
           color: Colors.blue,
         ),
-        Positioned(
-            top: 10,
-            right: 0,
-            child: Icon(
-              color: Colors.blue,
-              Icons.add_circle_outline,
-              size: 14,
-            ))
+        Positioned(top: 10, right: 0, child: Icon(color: Colors.blue, Icons.add_circle_outline, size: 14))
       ],
     );
   }
@@ -589,9 +566,3 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
   }
 }
 
-class DataPieChart {
-  String title;
-  String value;
-  String color;
-  DataPieChart({this.title = '', this.value = '', this.color = ''});
-}

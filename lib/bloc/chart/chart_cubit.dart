@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:midesk/respository/setting_repository.dart';
 
 import '../../model/home/contacts/contacts.dart';
+import '../../model/home/setting/pieChart.dart';
 import '../../model/home/setting/report.dart';
 import '../../screen/home_screen/bottomNav/setting/chartScreen/chart_screen.dart';
 import 'chart_state.dart';
@@ -136,27 +137,22 @@ class ChartCubit extends Cubit<ChartState> {
   }
 
   static String date = '';
-  selectFilter(String input) {
-    DateTime end = DateTime.now();
-    DateTime outPut = DateTime.now();
+  selectFilter(String input) async {
     String result = '';
     switch (input) {
       case "Hôm nay":
         result = 'this:day';
-      // outPut = end;
       case "Hôm qua":
         result = 'this:yesterday';
-      // outPut = end.subtract(const Duration(days: 1));
       case "Tháng trước":
         result = 'last:month';
-      // outPut = end.subtract(const Duration(days: 29));
       default:
         result = input;
     }
 
     String data = result.replaceAll('-', "<=>").replaceAll(' ', '');
     emit(state.copyWith(statusChart: StateChart.loaded, dataFiler: data));
-    getDataChart(
+    await getDataChart(
         rangeDate: data,
         idTeam: state.selectedDepartment?['team_id'].toString() ?? "",
         idAgent: state.selectedAgents?.id.toString() ?? "");

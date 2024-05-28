@@ -614,7 +614,7 @@ class IsarService<T> {
   Future<List<BaseMessenger>> getDetailChat(String id, List<ChatMessage> dataChat) async {
     return await openDB().then((isar) async {
       List<BaseMessenger> data =
-          await isar.baseMessengers.filter().idKeyEqualTo(id).or().keyIdContains(id).sortByDatecreateDesc().limit(100).findAll();
+          await isar.baseMessengers.filter().idKeyEqualTo(id).or().keyIdContains(id).sortByDatecreateDesc().limit(10).findAll();
       if (dataChat.isNotEmpty) {
         for (var item in dataChat) {
           data.removeWhere((e) => e.datecreate == item.datecreate);

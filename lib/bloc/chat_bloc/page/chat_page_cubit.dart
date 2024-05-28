@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'dart:io';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:html/parser.dart';
 import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/respository/chat_respository.dart';
@@ -316,12 +317,13 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         int nanosecondsSinceEpoch = microsecondsSinceEpoch * 1000;
         String output = nanosecondsSinceEpoch.toString().substring(0, 10);
         int date = int.parse(output);
-        await _chatPageRepository.fetchingMessage2(id, date);
+        await _chatPageRepository.fetchMessageLoadMore(id, date);
         if (input == false) {
+          //"thời gian không hợp lệ"
           lengthOffset = values.length;
           emit(state.copyWith(loadChatCheckTime: true));
           try {
-            await _chatPageRepository.fetchingMessage2(id, date).then((value) {
+            await _chatPageRepository.fetchMessageLoadMore(id, date).then((value) {
               var newData = ResponseMessage.fromJson(value);
               if (newData.data.to < 10 || newData.data.total <= 10) {
                 emit(state.copyWith(canLoadmore: false));
@@ -333,9 +335,19 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
                 IsarService().getDetailChat(id, dataChat).then((values) {
                   emit(state.copyWith(status: Status.success, chatData: []));
                   var results = values.map((e) => ChatDataChild(data: [e])).toList();
+                  List<BaseMessenger> ds = [];
+                  for (var item in newData.data.chatData.data) {
+                    for (var index in item.data) {
+                      ds.add(index);
+                    }
+                  }
                   emit(state.copyWith(
-                      data: newData.data, status: Status.success, chatContact: newData.data.chatContact, chatData: results));
-                  emit(state.copyWith(loadChatCheckTime: false)); //
+                      data: newData.data,
+                      status: Status.success,
+                      chatMessae: ds,
+                      chatContact: newData.data.chatContact,
+                      chatData: results,
+                      loadChatCheckTime: false));
                 });
               } else {
                 var results = values.map((e) => ChatDataChild(data: [e])).toList();
@@ -456,7 +468,13 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         if (!insert) {
           emit(state.copyWith(mess: 'add tag fail', status: Status.success, timeUpdate: "${DateTime.now()}"));
         } else {
-          emit(state.copyWith(mess: 'add tag success', status: Status.success, timeUpdate: "${DateTime.now()}"));
+          var data = BaseMessenger(message: "<b>Đỗ Ngọc Hoàng  Hân </b> đã ghim 1 tin nhắn.", reply: 2);
+          var dataChat = state.chatMessage.toList();
+          dataChat.insert(0, data);
+          print('data pin ${dataChat.last}');
+          state.chatMessage = dataChat;
+          emit(state.copyWith(
+              mess: 'add tag success', status: Status.success, timeUpdate: "${DateTime.now()}", chatMessae: state.chatMessage));
           // await fetchData(id: idChat ?? "", isReload: false, dataChat: []);
         }
       } on AppException catch (e) {
@@ -465,21 +483,36 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     }
   }
 
+  //delete mess pined
+  Future removeMessPined(String idMess) async {
+    await _chatPageRepository.removePined(idMess).then((value) {
+      if (value) {
+        var itemChat = BaseMessenger(message: "<b>Đỗ Ngọc Hoàng  Hân </b> đã bỏ ghim 1 tin nhắn.", reply: 2);
+        var currentChatMessag = state.chatMessage.toList();
+        currentChatMessag.insert(0, itemChat);
+        print('data pin ${currentChatMessag.last}');
+        state.chatMessage = currentChatMessag;
+        emit(state.copyWith(
+            mess: 'add tag success', status: Status.success, timeUpdate: "${DateTime.now()}", chatMessae: state.chatMessage));
+        emit(state.copyWith(mess: '', status: Status.success));
+      } else {
+        emit(state.copyWith(mess: 'add tag fail', status: Status.success, timeUpdate: "${DateTime.now()}"));
+        // await fetchData(id: idChat ?? "", isReload: false, dataChat: []);
+      }
+    });
+  }
+
   //pin mess
   Future getChatsPined(String id) async {
+    emit(state.copyWith(loadedPin: false));
     await _chatPageRepository.getChatsPinedRepo(id).then((value) {
       var newData = (value['data'] as List).map((e) => PinMess.fromJson(e)).toList();
       List<EBaseMessenger> data = [];
       for (var item in newData) {
         data.add(EBaseMessenger.convertPinToEBase(item));
       }
-      emit(state.copyWith(
-          status: Status.success, loadedPin: state.pinedList.isNotEmpty ? true : false, pinedList: data, mess: 'get list pined'));
+      emit(state.copyWith(status: Status.success, loadedPin: true, pinedList: data, mess: 'get list pined'));
     });
-  }
-
-  void resetPinMess() {
-    emit(state.copyWith(loadedPin: false, status: Status.success));
   }
 
   Future fetchDetailLoadMore({required String id, bool refresh = false}) async {
@@ -488,34 +521,35 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     } else {
       lengthOffset = lengthOffset + 10;
     }
-    await IsarService().getDetailChatLoadMore(id, lengthOffset).then((value) async {
-      var dataInput = state.chatMessage.last.datecreate;
-      await _chatPageRepository.fetchingMessage2(id, dataInput).then((value) {
-        var newData = ResponseMessage.fromJson(value);
-        var oldData = state.chatData;
-        List<ChatDataChild> oldData2 = [...oldData, ...newData.data.chatData.data];
-        //oldData.addAll(newData.data.chatData.data);
-        int to = newData.data.to;
-        int total = newData.data.total;
+    // await IsarService().getDetailChatLoadMore(id, lengthOffset).then((value) async {
+    var dataInput = state.chatMessage.last.datecreate;
+    print('time lastt $dataInput title :${state.chatMessage.last.message}');
+    await _chatPageRepository.fetchMessageLoadMore(id, dataInput).then((value) {
+      ResponseMessage newData = ResponseMessage.fromJson(value);
+      List<ChatDataChild> oldData = state.chatData;
+      List<ChatDataChild> newMessage = [...oldData, ...newData.data.chatData.data];
+      //oldData.addAll(newData.data.chatData.data);
+      int to = newData.data.to;
+      int total = newData.data.total;
 
-        if (to == total) {
-          emit(state.copyWith(status: Status.success, canLoadmore: false));
-        } else {
-          emit(state.copyWith(status: Status.success, canLoadmore: true));
+      if (to == total) {
+        emit(state.copyWith(status: Status.success, canLoadmore: false));
+      } else {
+        emit(state.copyWith(status: Status.success, canLoadmore: true));
+      }
+      List<BaseMessenger> ds = [];
+      for (var i in newMessage) {
+        for (var it in i.data) {
+          ds.add(it);
         }
-        List<BaseMessenger> ds = [];
-        for (var i in oldData2) {
-          for (var it in i.data) {
-            ds.add(it);
-          }
-        }
-        emit(state.copyWith(status: Status.success, chatData: oldData2, chatMessae: ds));
-        // emit(state.copyWith(status: Status.loadmore, mess: ''));
-      }).onError((String error, stackTrace) {
-        print(stackTrace);
-        emit(state.copyWith(status: Status.failure, mess: error));
-      });
+      }
+      emit(state.copyWith(status: Status.success, chatData: newMessage, chatMessae: ds));
+      // emit(state.copyWith(status: Status.loadmore, mess: ''));
+    }).onError((String error, stackTrace) {
+      print(stackTrace);
+      emit(state.copyWith(status: Status.failure, mess: error));
     });
+    // });
     print('%offset $lengthOffset');
   }
 
