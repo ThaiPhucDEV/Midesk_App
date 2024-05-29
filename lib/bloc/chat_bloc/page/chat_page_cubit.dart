@@ -464,11 +464,11 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         if (!insert) {
           emit(state.copyWith(mess: 'add tag fail', status: Status.success, timeUpdate: "${DateTime.now()}"));
         } else {
-          // var data = BaseMessenger(message: "<b>Đỗ Ngọc Hoàng  Hân </b> đã ghim 1 tin nhắn.", reply: 2);
-          // state.chatMessage.insert(0, data);
-          // emit(state.copyWith(
-          //     mess: 'add tag success', status: Status.success, timeUpdate: "${DateTime.now()}", chatMessage: state.chatMessage));
-          await fetchData(id: idChat ?? "", isReload: false, dataChat: []);
+          var data = BaseMessenger(message: "<b>Đỗ Ngọc Hoàng  Hân </b> đã ghim 1 tin nhắn.", reply: 2);
+          state.chatMessage.insert(0, data);
+          emit(state.copyWith(
+              mess: 'add tag success', status: Status.success, timeUpdate: "${DateTime.now()}", chatMessage: state.chatMessage));
+          // await fetchData(id: idChat ?? "", isReload: false, dataChat: []);
           emit(state.copyWith(
             mess: 'add tag success',
             status: Status.success,
@@ -486,15 +486,12 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   Future removeMessPined(String idMess) async {
     await _chatPageRepository.removePined(idMess).then((value) async {
       if (value) {
-        // var itemChat = BaseMessenger(message: "<b>Đỗ Ngọc Hoàng  Hân </b> đã bỏ ghim 1 tin nhắn.", reply: 2);
-        // state.chatMessage.insert(0, itemChat);
-        // emit(state.copyWith(
-        //     mess: 'add tag success', status: Status.success, timeUpdate: "${DateTime.now()}", chatMessage: state.chatMessage));
-        // emit(state.copyWith(mess: '', status: Status.success));
-        await fetchData(id: idChat ?? "", isReload: false, dataChat: []);
+        var itemChat = BaseMessenger(message: "<b>Đỗ Ngọc Hoàng  Hân </b> đã bỏ ghim 1 tin nhắn.", reply: 2);
+        state.chatMessage.insert(0, itemChat);
         emit(state.copyWith(
             mess: 'add tag success', status: Status.success, timeUpdate: "${DateTime.now()}", chatMessage: state.chatMessage));
         emit(state.copyWith(mess: '', status: Status.success));
+        // await fetchData(id: idChat ?? "", isReload: false, dataChat: []);
         //
       } else {
         emit(state.copyWith(mess: 'add tag fail', status: Status.success, timeUpdate: "${DateTime.now()}"));
