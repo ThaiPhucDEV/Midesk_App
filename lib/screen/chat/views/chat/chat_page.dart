@@ -49,6 +49,7 @@ import '../../../../utils/scroll_to_index/scroll_offset_listener.dart';
 import '../../../../utils/scroll_to_index/scrollable_positioned_list.dart';
 import '../../../home_screen/bottomNav/customer/screen_profile.dart';
 import '../../../home_screen/bottomNav/ticket/component/shimmer.dart';
+import '../../../home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 import 'chat_text_input.dart';
 import 'close_chat/screen_close_chat.dart';
 import 'message_view.dart';
@@ -818,7 +819,6 @@ class ChatPageChild extends State<ChatPage> {
                                                                       name: state.pinedList[i].messenger.name,
                                                                     ),
                                                                     onTap: () {
-                                                                      print('index  ${state.pinedList[i].index}');
                                                                       _cubit.updateMessPins(
                                                                           selectPin: state.pinedList[i].index,
                                                                           data: BaseMessenger());
@@ -974,9 +974,19 @@ class ChatPageChild extends State<ChatPage> {
                                               ),
                                               padding: const EdgeInsets.all(8),
                                               margin: const EdgeInsets.all(6),
-                                              child: Text(
-                                                item.fullname,
-                                                style: const TextStyle(fontSize: 15),
+                                              child: Row(
+                                                children: [
+                                                  CircleAvatar(
+                                                      radius: 14,
+                                                      backgroundColor:
+                                                          ItemTicket.renderColorAvatar(item.fullname.toString().length),
+                                                      child: Text(item.fullname[0])),
+                                                  const SizedBox(width: 6.0),
+                                                  Text(
+                                                    item.fullname,
+                                                    style: const TextStyle(fontSize: 15),
+                                                  ),
+                                                ],
                                               ),
                                             ),
                                           )

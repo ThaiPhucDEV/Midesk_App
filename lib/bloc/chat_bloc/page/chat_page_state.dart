@@ -85,7 +85,7 @@ class ChatsPageState extends Equatable {
   ChatsPageState copyWith(
       {List<ChatDataChild>? chatData,
       List<BaseMessenger>? newListen,
-      List<BaseMessenger>? chatMessae,
+      List<BaseMessenger>? chatMessage,
       List<TagsChat>? tags,
       List<EBaseMessenger>? pinedList,
       bool? typing,
@@ -114,7 +114,7 @@ class ChatsPageState extends Equatable {
       Status? status}) {
     return ChatsPageState(
         isVisible: isVisible ?? this.isVisible,
-        chatMessage: chatMessae ?? this.chatMessage,
+        chatMessage: chatMessage ?? this.chatMessage,
         chatData: chatData ?? this.chatData,
         timeUpdate: timeUpdate ?? this.timeUpdate,
         tags: tags ?? this.tags,

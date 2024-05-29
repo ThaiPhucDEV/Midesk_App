@@ -627,7 +627,7 @@ class IsarService<T> {
   Future<List<BaseMessenger>> getDetailChatAddNew(String id) async {
     return await openDB().then((isar) async {
       List<BaseMessenger> data =
-          await isar.baseMessengers.filter().idKeyEqualTo(id).or().keyIdContains(id).sortByDatecreateDesc().limit(100).findAll();
+          await isar.baseMessengers.filter().idKeyEqualTo(id).or().keyIdContains(id).sortByDatecreateDesc().limit(10).findAll();
       return data;
     });
   }

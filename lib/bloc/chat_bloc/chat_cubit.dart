@@ -36,9 +36,9 @@ class ChatCubit extends Cubit<ChatState> {
             await IsarService().getAllChatFromType('inbox').then((chats) async {
               bool isEqual = false;
               if (mountedSocket == false) {
-                outPuts.addAll(messages);
-                String keyLocal = ChatMessage.encode(outPuts);
-                PreferenceUtils.setString("newChat", keyLocal);
+                // outPuts.addAll(messages);
+                // String keyLocal = ChatMessage.encode(outPuts);
+                // PreferenceUtils.setString("newChat", keyLocal);
                 for (var item in state.chats) {
                   if (messages.last.id_key == item.id_key) {
                     isEqual = true;
