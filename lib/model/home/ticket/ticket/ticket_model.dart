@@ -657,10 +657,10 @@ class GetListTicketLink {
         getTicketsComment: (json['get_tickets_comment']) != null
             ? GetTicketsComment.fromJson(json['get_tickets_comment'])
             : const GetTicketsComment.empty(),
-        status: json['status'],
+        status: json['status'] ?? '',
         assignee: json['ticket_assign'] != null ? Assignee.fromJson(json['ticket_assign']) : Assignee.empty(),
-        assignAgent: json['assign_agent'],
-        datecreate: json['datecreate']);
+        assignAgent: json['assign_agent'] ?? -1,
+        datecreate: json['datecreate'] ?? -1);
   }
 
   GetListTicketLink copyWith({

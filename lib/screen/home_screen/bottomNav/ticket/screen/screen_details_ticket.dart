@@ -38,6 +38,7 @@ import 'package:path/path.dart' as p;
 import 'package:simple_ripple_animation/simple_ripple_animation.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:zoom_widget/zoom_widget.dart';
+import '../../../../../model/home/ticket/ticket/item_event.dart';
 import '../../../../../utils/action/actionStatus.dart';
 import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../../../libs/auths/authorize.dart';
@@ -152,6 +153,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     locator.get<UserLocator>().getRemoveRestore;
     //_cubit.fetchTicket(id: "7558");
     _cubit.changeStateIsShowOption(false);
+    _cubit.fetchListEvent('${widget.id}');
     focusNode.addListener(() {
       // debugPrint("Focus: ${focusNode.hasFocus.toString()}");
       if (!focusNode.hasFocus) {
@@ -1445,13 +1447,16 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               ),
                               backgroundColor: Colors.white,
                               context: context,
-                              builder: (context) => FractionallySizedBox(
-                                    heightFactor: 0.92, //0.92
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20.0),
-                                      child: const ListEventTicket(),
+                              builder: (context) => BlocProvider.value(
+                                    value: _cubit,
+                                    child: FractionallySizedBox(
+                                      heightFactor: 0.92, //0.92
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20.0),
+                                        child: const ListEventTicket(),
+                                      ),
                                     ),
-                                  )));
+                                  )).whenComplete(() => _cubit.changeSelectEvent(EventTicket.empty())));
                         },
                         value: 4,
                         child: const Row(mainAxisSize: MainAxisSize.min, children: [
@@ -1555,17 +1560,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   @override
   void dispose() {
     focusNode.removeListener(() {});
-    _cubit.removeSocket();
-    _cubit.dispose();
     super.dispose();
-  }
-
-  iconDangerous() {
-    return const Icon(
-      Icons.highlight_remove,
-      size: 15,
-      color: kWhiteColor,
-    );
   }
 
   inputChip(TicketDetailState state, {required color, required label, required icon, double? size = 0, required String title}) {

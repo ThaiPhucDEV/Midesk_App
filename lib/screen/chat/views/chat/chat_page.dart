@@ -50,6 +50,7 @@ import '../../../../utils/scroll_to_index/scrollable_positioned_list.dart';
 import '../../../home_screen/bottomNav/customer/screen_profile.dart';
 import '../../../home_screen/bottomNav/ticket/component/shimmer.dart';
 import '../../../home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
+import '../../components/item_pinMess.dart';
 import 'chat_text_input.dart';
 import 'close_chat/screen_close_chat.dart';
 import 'message_view.dart';
@@ -812,11 +813,13 @@ class ChatPageChild extends State<ChatPage> {
                                                               child: ListView(shrinkWrap: true, children: [
                                                               for (int i = 0; i < state.pinedList.length; i++)
                                                                 GestureDetector(
-                                                                    child: itemPinMessage(
+                                                                    child: ItemPinMessage(
+                                                                      onTap: () => _cubit.removeMessPined(
+                                                                          '${state.pinedList[i].messenger.userId}'),
                                                                       idMess: '${state.pinedList[i].messenger.userId}',
-                                                                      content: state.pinedList[i].messenger.message,
-                                                                      datetime: '1716532639',
-                                                                      name: state.pinedList[i].messenger.name,
+                                                                      data: state.pinedList[i].messenger,
+                                                                      // datetime: '1716532639',
+                                                                      // name: state.pinedList[i].messenger.name,
                                                                     ),
                                                                     onTap: () {
                                                                       _cubit.updateMessPins(
@@ -1007,50 +1010,6 @@ class ChatPageChild extends State<ChatPage> {
             // : const CircularProgressIndicator()
             )
       ],
-    );
-  }
-
-  Widget itemPinMessage({String idMess = '', String name = '', String datetime = '', String content = ''}) {
-    Map parseContent = jsonDecode(content);
-    print('parse $parseContent');
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10.0),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Flexible(
-            child: Container(
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: kThemeApp.withOpacity(0.25)),
-              margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-              child: Stack(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8.0),
-                    child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text((name), style: TextStyle(fontSize: 13.0, fontWeight: FontWeight.w400, color: Colors.red[400])),
-                      const SizedBox(height: 5.0),
-                      HtmlWidget(parseContent['message'] ?? "sax"),
-                      const SizedBox(height: 8.0),
-                      Text(DateCommon.convertTimeStampToDMHM(int.parse(datetime)),
-                          style: const TextStyle(fontSize: 8, color: Colors.grey))
-                    ]),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          SizedBox(
-              height: 40,
-              width: 20,
-              child: InkResponse(
-                  radius: 20,
-                  child: const Icon(Icons.highlight_remove_sharp, color: Colors.red, size: 22.0),
-                  onTap: () {
-                    _cubit.removeMessPined(idMess);
-                    Navigator.pop(context);
-                  }))
-        ],
-      ),
     );
   }
 

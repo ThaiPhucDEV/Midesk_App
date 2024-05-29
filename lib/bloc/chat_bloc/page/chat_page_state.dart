@@ -15,7 +15,7 @@ class EBaseMessenger {
   static EBaseMessenger convertPinToEBase(PinMess data) {
     return EBaseMessenger(
         index: data.messageIndex,
-        messenger: BaseMessenger(message: data.content, name: data.createdName, userId: data.id
+        messenger: BaseMessenger(message: data.content.message, name: data.createdName, userId: data.id
             // , datecreate: int.parse(data.createdAt),
             ));
   }

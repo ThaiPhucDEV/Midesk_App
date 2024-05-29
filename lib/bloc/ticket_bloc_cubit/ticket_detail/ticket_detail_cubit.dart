@@ -20,6 +20,7 @@ import '../../../model/home/contacts/contacts.dart';
 import '../../../model/home/contacts/ticket_contact.dart';
 import '../../../model/home/ticket/new_ticket/department.dart';
 import '../../../model/home/ticket/ticket/category.dart';
+import '../../../model/home/ticket/ticket/item_event.dart';
 import '../../../model/home/ticket/ticket/macros.dart';
 import '../../../model/home/ticket/ticket/tags.dart';
 import '../../../model/home/ticket/ticket/ticket_socket.dart';
@@ -135,29 +136,6 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     return null;
   }
 
-  // initSIPUser() async {
-  //   await FirebaseTokenRepository().fetchUserConfig().then((value) => {
-  //         print(
-  //             "###### PRINT FirebaseTokenRepository PUSH TOKEN TO SERVER ######"),
-  //         print(value['data']['encrypted']),
-  //         getSIP(value['data']['encrypted']),
-  //         print(
-  //             "############################# [FirebaseTokenRepository] ###############################"),
-  //       });
-  //   MifoneSdkFlutter.instance.setRegistrationStateEventListener((event) {
-  //     print('STATE FROM REGISTER IS : ${event.state}');
-  //     if (event.state == RegistrationStateEnum.NONE ||
-  //         event.state == RegistrationStateEnum.UNREGISTERED) {
-  //       // isHaveData = true;
-  //       emit(state.copyWith(isRegistrantionSuccess: false));
-  //     } else {
-  //       emit(state.copyWith(isRegistrantionSuccess: true));
-  //     }
-  //     print(
-  //         'isRegistrantionSuccess ' + state.isRegistrantionSuccess.toString());
-  //   });
-  // }
-
   isRegisterToServer(bool data) async {
     SharedPreferences share = await SharedPreferences.getInstance();
     isRegistered = data;
@@ -175,11 +153,19 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     fetchTicket(id: '$ticketId');
   }
 
-  initSocketTicket(int data) {
-    //emit change id socket
+  initSocketTicket(int data) async {
     emit(state.copyWith(ticket: state.ticket.copyWith(id: data)));
+  }
 
-    // socketTicket.connect();
+  void fetchListEvent(String idTicket) async {
+    //{{url}}api/v3/eventTicket/6976
+    final data = await ticketRepo.fetchListEventRepo(idTicket);
+    emit(state.copyWith(ticketStatus: StatusDetail.success, events: data));
+  }
+
+  changeSelectEvent(EventTicket event) {
+    emit(state.copyWith(ticketStatus: StatusDetail.success, selectedEvent: event));
+    print('changed ${state.selectedEvent}');
   }
 
   createPhoneContact(String phone, int id) async {
@@ -194,13 +180,6 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       emit(state.copyWith(ticketStatus: StatusDetail.createFailed, mess: error));
       emit(state.copyWith(ticketStatus: StatusDetail.success));
     });
-  }
-
-  void removeSocket() {}
-
-  dispose() {
-    // socketChat.dispose();
-    // socketTicket.dispose();
   }
 
   Future fetchDepartmentsCubit({String? name}) async {

@@ -1,0 +1,114 @@
+class EventTicket {
+  @override
+  String toString() {
+    return 'EventTicket{id: $id, actCreateTicket: $actCreateTicket, eventTitle: $eventTitle, eventSource: $eventSource, eventSourceId: $eventSourceId, ticketId: $ticketId, eventAssignAgent: $eventAssignAgent, eventStatus: $eventStatus, remindTime: $remindTime, remindType: $remindType, eventType: $eventType, eventLocation: $eventLocation, daysNotiBeforeType: $daysNotiBeforeType, isNotiIpcc: $isNotiIpcc, note: $note, createdAt: $createdAt, createdBy: $createdBy, updatedAt: $updatedAt, groupid: $groupid}';
+  }
+
+  final int id;
+  final int ticketId;
+  final int isNotiIpcc;
+  final int groupid;
+  final int eventAssignAgent;
+  final int actCreateTicket;
+  final String eventTitle;
+  final String eventSource;
+  final String eventSourceId;
+  final String eventStatus;
+  final String remindTime;
+  final String remindType;
+  final String eventType;
+  final String eventLocation;
+  final String daysNotiBeforeType;
+  final String note;
+  final String createdAt;
+  final String createdBy;
+  final String updatedAt;
+
+  EventTicket({
+    required this.id,
+    required this.actCreateTicket,
+    required this.eventTitle,
+    required this.eventSource,
+    required this.eventSourceId,
+    required this.ticketId,
+    required this.eventAssignAgent,
+    required this.eventStatus,
+    required this.remindTime,
+    required this.remindType,
+    required this.eventType,
+    required this.eventLocation,
+    required this.daysNotiBeforeType,
+    required this.isNotiIpcc,
+    required this.note,
+    required this.createdAt,
+    required this.createdBy,
+    required this.updatedAt,
+    required this.groupid,
+  });
+
+  const EventTicket.empty({
+    this.id = -1,
+    this.actCreateTicket = -1,
+    this.eventTitle = '',
+    this.eventSource = '',
+    this.eventSourceId = '',
+    this.ticketId = -1,
+    this.eventAssignAgent = -1,
+    this.eventStatus = '',
+    this.remindTime = '',
+    this.remindType = '',
+    this.eventType = '',
+    this.eventLocation = '',
+    this.daysNotiBeforeType = '',
+    this.isNotiIpcc = -1,
+    this.note = '',
+    this.createdAt = '',
+    this.createdBy = '',
+    this.updatedAt = '',
+    this.groupid = -1,
+  });
+
+  factory EventTicket.fromJson(Map<String, dynamic> json) => EventTicket(
+        id: json["id"] ?? -1,
+        actCreateTicket: json["act_create_ticket"] ?? -1,
+        eventTitle: json["event_title"] ?? "",
+        eventSource: json["event_source"] ?? "",
+        eventSourceId: json["event_source_id"] ?? "",
+        ticketId: json["ticket_id"] ?? -1,
+        eventAssignAgent: json["event_assign_agent"] ?? -1,
+        eventStatus: json["event_status"] ?? "",
+        remindTime: json["remind_time"] ?? "",
+        remindType: json["remind_type"] ?? "",
+        eventType: json["event_type"] ?? "",
+        eventLocation: json["event_location"] ?? "",
+        daysNotiBeforeType: json["days_noti_before_type"] ?? "",
+        isNotiIpcc: json["is_noti_ipcc"] ?? -1,
+        note: json["note"] ?? "",
+        createdAt: json["created_at"] ?? "",
+        createdBy: json["created_by"] ?? "",
+        updatedAt: json["updated_at"] ?? "",
+        groupid: json["groupid"] ?? -1,
+      );
+
+  Map<String, dynamic> toJson() => {
+        "id": id,
+        "act_create_ticket": actCreateTicket,
+        "event_title": eventTitle,
+        "event_source": eventSource,
+        "event_source_id": eventSourceId,
+        "ticket_id": ticketId,
+        "event_assign_agent": eventAssignAgent,
+        "event_status": eventStatus,
+        "remind_time": remindTime,
+        "remind_type": remindType,
+        "event_type": eventType,
+        "event_location": eventLocation,
+        "days_noti_before_type": daysNotiBeforeType,
+        "is_noti_ipcc": isNotiIpcc,
+        "note": note,
+        "created_at": createdAt,
+        "created_by": createdBy,
+        "updated_at": updatedAt,
+        "groupid": groupid,
+      };
+}

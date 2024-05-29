@@ -1239,4 +1239,14 @@ class TicketAPI {
       return Future.error(e);
     }
   }
+
+  Future fetchListEvent(String idTicket) async {
+    //{{url}}api/v3/eventTicket/6976
+    try {
+      var res = await _apiDioHttpProvider.dioGetRequest('v3/eventTicket/$idTicket');
+      return res;
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
 }

@@ -17,6 +17,7 @@ import '../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../model/home/contacts/contacts.dart';
 import '../model/home/ticket/new_ticket/department.dart';
 import '../model/home/ticket/ticket/category.dart';
+import '../model/home/ticket/ticket/item_event.dart';
 import '../model/home/ticket/ticket/tags.dart';
 import '../network/rest_api.dart';
 import '../screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
@@ -865,5 +866,14 @@ class TicketRepository {
     var res = await api.getTemplateMessage(data);
 
     return (res['data']['data'] as List).map((e) => Template.fromJson(e)).toList();
+  }
+
+  Future fetchListEventRepo(String idTicket) async {
+    try {
+      var res = await api.fetchListEvent(idTicket);
+      return (res['data']['data'] as List).map((e) => EventTicket.fromJson(e)).toList();
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
   }
 }

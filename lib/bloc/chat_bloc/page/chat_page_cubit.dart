@@ -469,11 +469,6 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
           emit(state.copyWith(
               mess: 'add tag success', status: Status.success, timeUpdate: "${DateTime.now()}", chatMessage: state.chatMessage));
           // await fetchData(id: idChat ?? "", isReload: false, dataChat: []);
-          emit(state.copyWith(
-            mess: 'add tag success',
-            status: Status.success,
-            timeUpdate: "${DateTime.now()}",
-          ));
           emit(state.copyWith(mess: '', status: Status.success));
         }
       } on AppException catch (e) {
@@ -523,12 +518,18 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     var dataInput = state.chatMessage.last.datecreate;
     print('time lastt $dataInput title :${state.chatMessage.last.message}');
     await _chatPageRepository.fetchMessageLoadMore(id, dataInput).then((value) {
-      ResponseMessage newData = ResponseMessage.fromJson(value);
-      List<ChatDataChild> oldData = state.chatData;
-      List<ChatDataChild> newMessage = [...oldData, ...newData.data.chatData.data];
-      //oldData.addAll(newData.data.chatData.data);
-      int to = newData.data.to;
-      int total = newData.data.total;
+      // ResponseMessage newData = ResponseMessage.fromJson(value);
+      ChatData newData = ChatData.fromRawJson(value['data']['chat_data']);
+
+      List<ChatDataChild> currentChat = state.chatData.toList();
+      List<ChatDataChild> preChat = [
+        ChatDataChild(data: [...state.chatMessage])
+      ];
+      currentChat = preChat;
+      List<ChatDataChild> newMessage = [...currentChat, ...newData.data];
+      Data newData2 = Data.fromRawJson(value['data']);
+      int to = newData2.to;
+      int total = newData2.total;
 
       if (to == total) {
         emit(state.copyWith(status: Status.success, canLoadmore: false));

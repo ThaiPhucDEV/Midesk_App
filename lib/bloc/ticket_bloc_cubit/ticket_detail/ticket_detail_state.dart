@@ -98,6 +98,8 @@ class TicketDetailState extends Equatable {
   Datas2 selected;
   List<Datas2> merges;
   bool isOpenSearch;
+  List<EventTicket> events;
+  EventTicket selectedEvent;
 
   List<int> listIdTicket;
   bool isSelect;
@@ -113,6 +115,8 @@ class TicketDetailState extends Equatable {
   TicketDetailState(
       {this.ticketStatus = StatusDetail.init,
       this.mess = ' ',
+      this.selectedEvent = const EventTicket.empty(),
+      this.events = const [],
       this.dataLinks = const [],
       this.selected = const Datas2.empty(),
       this.merges = const [],
@@ -190,7 +194,9 @@ class TicketDetailState extends Equatable {
       bool? checkItemMergeFirst,
       List<Datas2>? dataLinks,
       List<Datas2>? merges,
+      List<EventTicket>? events,
       Datas1? tickets,
+      EventTicket? selectedEvent,
       Datas2? selected,
       Datas1? mergesCopy,
       mod.Ticketdetail? ticketCopy,
@@ -247,8 +253,10 @@ class TicketDetailState extends Equatable {
         contactsCopy: contactsCopy ?? this.contactsCopy,
         selected: selected ?? this.selected,
         merges: merges ?? this.merges,
+        events: events ?? this.events,
         isOpenSearch: isOpenSearch ?? this.isOpenSearch,
         ticket: ticket ?? this.ticket,
+        selectedEvent: selectedEvent ?? this.selectedEvent,
         mergesCopy: mergesCopy ?? this.mergesCopy,
         titleFirst: titleFirst ?? this.titleFirst,
         selectId: selectId ?? this.selectId,
@@ -318,6 +326,8 @@ class TicketDetailState extends Equatable {
   List<Object?> get props => [
         ticket,
         merges,
+        selectedEvent,
+        events,
         selected,
         dataLinks,
         sizeTicketMerge,
