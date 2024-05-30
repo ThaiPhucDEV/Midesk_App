@@ -16,6 +16,7 @@ import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/status_network/network_service.dart';
 
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import '../../model/home/ticket/ticket/event_ticket.dart';
 import '../../model/home/ticket/ticket/ticket_model.dart';
 import '../../model/home/ticket/ticket/tickets.dart';
 import '../../screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
@@ -1244,6 +1245,57 @@ class TicketAPI {
     //{{url}}api/v3/eventTicket/6976
     try {
       var res = await _apiDioHttpProvider.dioGetRequest('v3/eventTicket/$idTicket');
+      print("fetch event $res");
+      return res;
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
+
+  Future<void> createEvent(NewEvent data) async {
+    final params = {
+      "event_title": data.eventTitle,
+      "event_type": data.eventType,
+      "note": data.note,
+      "event_location": data.eventLocation,
+      "remind_time": data.remindTime,
+      "remind_type": data.remindType,
+      "ticket_id": data.ticketId
+    };
+    try {
+      var res = await _apiDioHttpProvider.dioPostRequest('v3/eventTicket', params: params);
+      print('create event $res');
+      return res;
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
+
+  deleteEvent(String id) async {
+    //{{url}}api/v3/event/6612
+    try {
+      var res = await _apiDioHttpProvider.dioDeleteRequest('v3/event/$id');
+      print('deleteEvent event $res');
+      return res;
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
+
+  updateEvent(NewEvent data) async {
+    //{{url}}api/v3/event/6612
+    final params = {
+      "event_title": data.eventTitle,
+      "event_type": data.eventType,
+      "note": data.note,
+      "event_location": data.eventLocation,
+      "remind_time": data.remindTime,
+      "remind_type": data.remindType,
+      "ticket_id": data.ticketId
+    };
+    try {
+      var res = await _apiDioHttpProvider.dioPutRequest('v3/event/${data.ticketId}', params: params);
+      print('updateEvent event $res');
       return res;
     } on AppException catch (e) {
       return Future.error(e);

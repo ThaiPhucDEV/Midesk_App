@@ -153,7 +153,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     locator.get<UserLocator>().getRemoveRestore;
     //_cubit.fetchTicket(id: "7558");
     _cubit.changeStateIsShowOption(false);
-    _cubit.fetchListEvent('${widget.id}');
     focusNode.addListener(() {
       // debugPrint("Focus: ${focusNode.hasFocus.toString()}");
       if (!focusNode.hasFocus) {
@@ -1440,6 +1439,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           ])),
                     PopupMenuItem(
                         onTap: () async {
+                          _cubit.fetchListEvent('${widget.id}');
                           Future(() => showModalBottomSheet(
                               isScrollControlled: true,
                               shape: const RoundedRectangleBorder(

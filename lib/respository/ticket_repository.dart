@@ -17,6 +17,7 @@ import '../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../model/home/contacts/contacts.dart';
 import '../model/home/ticket/new_ticket/department.dart';
 import '../model/home/ticket/ticket/category.dart';
+import '../model/home/ticket/ticket/event_ticket.dart';
 import '../model/home/ticket/ticket/item_event.dart';
 import '../model/home/ticket/ticket/tags.dart';
 import '../network/rest_api.dart';
@@ -868,10 +869,39 @@ class TicketRepository {
     return (res['data']['data'] as List).map((e) => Template.fromJson(e)).toList();
   }
 
-  Future fetchListEventRepo(String idTicket) async {
+  Future<List<EventTicket>> fetchListEventRepo(String idTicket) async {
     try {
       var res = await api.fetchListEvent(idTicket);
-      return (res['data']['data'] as List).map((e) => EventTicket.fromJson(e)).toList();
+      List<EventTicket> data = (res['data']['data'] as List).map((e) => EventTicket.fromJson(e)).toList();
+      if (data.isEmpty) {
+        return [];
+      } else {
+        return data;
+      }
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
+
+  Future<void> createEventRepo(NewEvent data) async {
+    try {
+      await api.createEvent(data);
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
+
+  deleteEventRepo(String id) async {
+    try {
+      await api.deleteEvent(id);
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
+
+  updateEventRepo(NewEvent data) async {
+    try {
+      await api.updateEvent(data);
     } on AppException catch (e) {
       return Future.error(e);
     }

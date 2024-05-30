@@ -90,16 +90,16 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       },
     );
   }
-  static List<File> imagesSending = [];
 //declare value
 
+  static List<File> imagesSending = [];
   int chatId = 0;
   bool data = false;
   bool isFirst = false;
   int lengthOffset = 0;
   late bool resultCompare;
 
-  dispores() {
+  void dispores() {
     _socket.dispose();
   }
 

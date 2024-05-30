@@ -20,6 +20,7 @@ import '../../../model/home/contacts/contacts.dart';
 import '../../../model/home/contacts/ticket_contact.dart';
 import '../../../model/home/ticket/new_ticket/department.dart';
 import '../../../model/home/ticket/ticket/category.dart';
+import '../../../model/home/ticket/ticket/event_ticket.dart';
 import '../../../model/home/ticket/ticket/item_event.dart';
 import '../../../model/home/ticket/ticket/macros.dart';
 import '../../../model/home/ticket/ticket/tags.dart';
@@ -157,15 +158,32 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     emit(state.copyWith(ticket: state.ticket.copyWith(id: data)));
   }
 
-  void fetchListEvent(String idTicket) async {
+//get list event
+  Future<void> fetchListEvent(String idTicket) async {
     //{{url}}api/v3/eventTicket/6976
     final data = await ticketRepo.fetchListEventRepo(idTicket);
     emit(state.copyWith(ticketStatus: StatusDetail.success, events: data));
   }
 
+//change Selected event
   changeSelectEvent(EventTicket event) {
     emit(state.copyWith(ticketStatus: StatusDetail.success, selectedEvent: event));
     print('changed ${state.selectedEvent}');
+  }
+
+//create new event ticket
+  Future<void> createEvent(NewEvent data) async {
+    final rs = await ticketRepo.createEventRepo(data);
+  }
+
+//delete event ticket
+  Future<void> deleteEvent(String id) async {
+    final rs = await ticketRepo.deleteEventRepo(id);
+  }
+
+//updateEventRepo event ticket
+  Future<void> updateEvent(NewEvent data) async {
+    final rs = await ticketRepo.updateEventRepo(data);
   }
 
   createPhoneContact(String phone, int id) async {
