@@ -47,7 +47,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
 
   Widget appBarTitle = Text(
     locateCurrent == 'vi' ? "Tin nhắn" : 'Message',
-    style: TextStyle(color: Colors.white),
+    style: const TextStyle(color: Colors.white),
   );
   Icon actionIcon = const Icon(Icons.search, color: Colors.white);
   void setupScrollController() {
@@ -98,6 +98,40 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
     super.dispose();
   }
 
+  Map<String, bool> valuesChannel = {
+    'Facebook': false,
+    'Zalo': false,
+    'Chat': false,
+  };
+  Map<String, bool> valuesOption = {
+    'Trả lời': false,
+    'Chưa trả lời': false,
+    'Có số điện thoại': false,
+    'Đã xử lý': false,
+    'Chưa xử lý': false,
+  };
+  Map<String, bool> valuesAssignee = {
+    'Thuỳ admin': false,
+    'Dat Van': false,
+    'Bich ngoc': false,
+    'Hang admin': false,
+    'Ky tran dev': false,
+    'TT trinh': false,
+    'Tien co': false,
+  };
+  Map<String, bool> valuesFanpage = {
+    'The Sun Also Rises': false,
+  };
+  Map<String, bool> valuesTag = {
+    'MiCXM': false,
+    'Midesk': false,
+    'Sản phẩm công nghệ': false,
+    'Support': false,
+    'Tư vấn bán hàng': false,
+    'Tư vấn đổi trả': false,
+  };
+
+  List<String> tags = [];
   @override
   Widget build(BuildContext context) {
     SizeExtension().init(context);
@@ -158,7 +192,182 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                         _cubit.fetchChats(index: state.pageIndex);
                       }
                     });
-                  })
+                  }),
+              IconButton(
+                  icon: const Icon(Icons.filter_alt),
+                  onPressed: () {
+                    showDialog(
+                      builder: (context) {
+                        return Dialog(
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          child: DefaultTextStyle(
+                            style: const TextStyle(fontSize: 12.0, color: Colors.white),
+                            child: StatefulBuilder(
+                              builder: (context, setState) => Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 15),
+                                    child: Text(translation(context).filter,
+                                        style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 16)),
+                                  ),
+                                  const Divider(thickness: 0.1, color: Colors.black),
+                                  Flexible(
+                                    child: SingleChildScrollView(
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          ExpansionTile(
+                                              title: const Text("Channels",
+                                                  style:
+                                                      TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14)),
+                                              maintainState: true,
+                                              shape: const RoundedRectangleBorder(
+                                                  borderRadius: BorderRadius.all(Radius.circular(20))),
+                                              collapsedShape: const RoundedRectangleBorder(
+                                                  borderRadius: BorderRadius.all(Radius.circular(50))),
+                                              children: [
+                                                for (var key in valuesChannel.keys)
+                                                  Padding(
+                                                      padding: const EdgeInsets.only(left: 20.0),
+                                                      child: CheckboxListTile(
+                                                          dense: true,
+                                                          title: Text(key, style: const TextStyle(fontSize: 12)),
+                                                          value: valuesChannel[key],
+                                                          onChanged: (value) {
+                                                            setState(() {
+                                                              valuesChannel[key] = value!;
+                                                            });
+                                                          }))
+                                              ]),
+                                          ExpansionTile(
+                                              onExpansionChanged: (value) => print('sss $value'),
+                                              title: const Text("Options",
+                                                  style:
+                                                      TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14)),
+                                              maintainState: true,
+                                              shape: const RoundedRectangleBorder(
+                                                  borderRadius: BorderRadius.all(Radius.circular(20))),
+                                              collapsedShape: const RoundedRectangleBorder(
+                                                  borderRadius: BorderRadius.all(Radius.circular(50))),
+                                              children: [
+                                                for (var key in valuesOption.keys)
+                                                  Padding(
+                                                      padding: const EdgeInsets.only(left: 20.0),
+                                                      child: CheckboxListTile(
+                                                          title: Text(key, style: const TextStyle(fontSize: 12)),
+                                                          value: valuesOption[key],
+                                                          onChanged: (value) {
+                                                            setState(() {
+                                                              valuesOption[key] = value!;
+                                                            });
+                                                          }))
+                                              ]),
+                                          ExpansionTile(
+                                              title: const Text("Assignee",
+                                                  style:
+                                                      TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14)),
+                                              maintainState: true,
+                                              shape: const RoundedRectangleBorder(
+                                                  borderRadius: BorderRadius.all(Radius.circular(20))),
+                                              collapsedShape: const RoundedRectangleBorder(
+                                                  borderRadius: BorderRadius.all(Radius.circular(50))),
+                                              children: [
+                                                SizedBox(
+                                                    height: 300.0,
+                                                    child: SingleChildScrollView(
+                                                        child: Column(children: [
+                                                      for (var key in valuesAssignee.keys)
+                                                        Padding(
+                                                            padding: const EdgeInsets.only(left: 20.0),
+                                                            child: CheckboxListTile(
+                                                                title: Text(key, style: const TextStyle(fontSize: 12)),
+                                                                value: valuesAssignee[key],
+                                                                onChanged: (value) {
+                                                                  setState(() {
+                                                                    valuesAssignee[key] = value!;
+                                                                  });
+                                                                }))
+                                                    ])))
+                                              ]),
+                                          ExpansionTile(
+                                              //valuesFanpage
+                                              title: const Text("Fanpage",
+                                                  style:
+                                                      TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14)),
+                                              maintainState: true,
+                                              shape: const RoundedRectangleBorder(
+                                                  borderRadius: BorderRadius.all(Radius.circular(20))),
+                                              collapsedShape: const RoundedRectangleBorder(
+                                                  borderRadius: BorderRadius.all(Radius.circular(50))),
+                                              children: [
+                                                for (var key in valuesFanpage.keys)
+                                                  Padding(
+                                                      padding: const EdgeInsets.only(left: 20.0),
+                                                      child: CheckboxListTile(
+                                                          title: Text(key, style: const TextStyle(fontSize: 12)),
+                                                          value: valuesFanpage[key],
+                                                          onChanged: (value) {
+                                                            setState(() {
+                                                              valuesFanpage[key] = value!;
+                                                            });
+                                                          }))
+                                              ]),
+                                          ExpansionTile(
+                                            //valuesTag
+                                            title: const Text("Tags",
+                                                style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14)),
+                                            maintainState: true,
+                                            shape:
+                                                const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
+                                            collapsedShape:
+                                                const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(50))),
+                                            children: [
+                                              for (var key in valuesTag.keys)
+                                                InkWell(
+                                                  onTap: () {
+                                                    setState(() {
+                                                      valuesTag[key] = !valuesTag[key]!;
+                                                      if (!tags.contains(key)) {
+                                                        tags.add(key);
+                                                        print('dataa1 ${tags}');
+                                                      }
+                                                    });
+                                                  },
+                                                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                                                    Container(
+                                                      margin: const EdgeInsets.only(left: 20),
+                                                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+                                                      decoration: BoxDecoration(
+                                                          borderRadius: BorderRadius.circular(12),
+                                                          color: convertTag(key).HexToColor()),
+                                                      child: Text(key),
+                                                    ),
+                                                    Checkbox(
+                                                        value: valuesTag[key],
+                                                        onChanged: (data) {
+                                                          setState(() {
+                                                            valuesTag[key] = data!;
+                                                          });
+                                                        })
+                                                  ]),
+                                                )
+                                            ],
+                                          )
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  TextButton(onPressed: () {}, child: Text(translation(context).submit))
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                      context: context,
+                    );
+                  }),
             ],
           ),
           body: SafeArea(
@@ -219,6 +428,21 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
     );
   }
 
+  String convertTag(String key) {
+    switch (key) {
+      case "MiCXM":
+        return '#1629a4';
+      case "Midesk":
+        return '#ca146f';
+      case "Sản phẩm công nghệ":
+        return '#2d6034';
+      case "Support":
+        return '#b3d7d7';
+      default:
+        return '#b3d7d7';
+    }
+  }
+
   Widget _buildBody(BuildContext ctt) {
     List<String> tabData = [
       translation(ctt).inbox,
@@ -267,7 +491,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                     alignment: Alignment.center,
                                     height: 40,
                                     // width: 60,
-                                    child: Text(item, style: TextStyle(fontSize: 12.0))) //size < 375.0 ? 10.0 : 12.0
+                                    child: Text(item, style: const TextStyle(fontSize: 12.0))) //size < 375.0 ? 10.0 : 12.0
                             ],
                             controller: _tabbarController)),
                     Expanded(
@@ -301,7 +525,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                     child: CupertinoAlertDialog(
                         title: Text(FunctionCommon.getAlert(state.mess)),
                         actions: [
-                          TextButton(onPressed: () => {_cubit.dismissDialog()}, child: Text("OK"))
+                          TextButton(onPressed: () => {_cubit.dismissDialog()}, child: const Text("OK"))
                         ],
                         content: Center(
                             child: Text(TranslateError.changeLanguageError(state.mess),
@@ -346,7 +570,9 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                           tabs: <Widget>[
                             for (var item in tabData)
                               Container(
-                                  alignment: Alignment.center, height: 40, child: Text(item, style: TextStyle(fontSize: 12.0)))
+                                  alignment: Alignment.center,
+                                  height: 40,
+                                  child: Text(item, style: const TextStyle(fontSize: 12.0)))
                           ],
                           controller: _tabbarController)),
                   Expanded(
@@ -397,7 +623,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                   child: CupertinoAlertDialog(
                       title: Text(FunctionCommon.getAlert(state.mess)),
                       actions: [
-                        TextButton(onPressed: () => {_cubit.dismissDialog()}, child: Text("OK"))
+                        TextButton(onPressed: () => {_cubit.dismissDialog()}, child: const Text("OK"))
                       ],
                       content: Center(
                           child: Text(TranslateError.changeLanguageError(state.mess),

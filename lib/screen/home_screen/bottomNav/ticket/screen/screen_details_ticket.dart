@@ -1464,7 +1464,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           SizedBox(width: 8.0),
                           SizedBox(
                             width: 100.0,
-                            child: Text('Tạo sự kiện',
+                            child: Text('Sự kiện',
                                 //create child tickets
                                 style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0)),
                           )

@@ -144,14 +144,14 @@ class _ListEventTicketState extends State<ListEventTicket> {
     return BlocBuilder<TicketDetailCubit, TicketDetailState>(
       builder: (context, state) {
         return Padding(
-            padding: const EdgeInsets.fromLTRB(15.0, 12.0, 15.0, 0),
+            padding: const EdgeInsets.fromLTRB(15.0, 20.0, 15.0, 0),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               const Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(Icons.error, color: Colors.redAccent),
-                SizedBox(width: 10.0),
+                SizedBox(width: 5.0),
                 Text('Xoá Event', style: TextStyle(fontSize: 18.0, fontWeight: FontWeight.w600))
               ]),
-              const SizedBox(height: 10.0),
+              const SizedBox(height: 15.0),
               RichText(
                   textAlign: TextAlign.center,
                   text: TextSpan(children: <TextSpan>[
