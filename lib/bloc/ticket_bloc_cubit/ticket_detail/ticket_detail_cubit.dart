@@ -210,8 +210,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
 //create new event ticket
-  Future<void> createEvent(NewEvent data) async {
-    final rs = await ticketRepo.createEventRepo(data);
+  Future<void> createEvent(NewEvent data, {bool? update = false}) async {
+    final rs = await ticketRepo.createEventRepo(data, update: update);
   }
 
 //delete event ticket
@@ -1094,7 +1094,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   changeDataMacro(Macros data) async {
-    emit(state.copyWith(isSend: true, isSelectMacro: true));
+    emit(state.copyWith(isSelectMacro: true, isSend: true));
     // emit(state.copyWith(state: StateStatus.success, categorys: readData));
     // return readData;
     // for (var i in state.macros) {
@@ -1126,7 +1126,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       var original = state.originalTicket.title;
       var current = state.ticket.title;
       bool changeSubject = original != current;
-      bool changeCate = true;
+      bool changeCate = false;
 
       var selectedCategories = dataCate.toList();
       if (selectedCategories.isNotEmpty) {

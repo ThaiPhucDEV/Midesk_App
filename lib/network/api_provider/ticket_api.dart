@@ -1252,7 +1252,7 @@ class TicketAPI {
     }
   }
 
-  Future<void> createEvent(NewEvent data) async {
+  Future<void> createEvent(NewEvent data, {bool? update = false}) async {
     final params = {
       "event_title": data.eventTitle,
       "event_type": data.eventType,
@@ -1260,7 +1260,8 @@ class TicketAPI {
       "event_location": data.eventLocation,
       "remind_time": data.remindTime,
       "remind_type": data.remindType,
-      "ticket_id": data.ticketId
+      "ticket_id": data.ticketId,
+      if (update ?? false) "event_id": data.eventId
     };
     try {
       var res = await _apiDioHttpProvider.dioPostRequest('v3/eventTicket', params: params);

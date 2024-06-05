@@ -891,9 +891,9 @@ class TicketRepository {
     }
   }
 
-  Future<void> createEventRepo(NewEvent data) async {
+  Future<void> createEventRepo(NewEvent data, {bool? update = false}) async {
     try {
-      await api.createEvent(data);
+      await api.createEvent(data, update: update);
     } on AppException catch (e) {
       return Future.error(e);
     }

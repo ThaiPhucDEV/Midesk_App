@@ -380,7 +380,7 @@ class _BuildEventTicketState extends State<BuildEventTicket> {
                                         TimeOfDay timeOfDay = TimeOfDay(hour: timeOfday!.hour, minute: timeOfday!.minute);
                                         DateTime dateTime = DateTime(0, 0, 0, timeOfDay.hour, timeOfDay.minute);
                                         String formattedTime = DateFormat.Hms().format(dateTime);
-                                        controllerTime.text = "${dateFormat.format(selectedDate)} $formattedTime";
+                                        controllerTime.text = "${dateFormat.format(selectedDate)}"; //$formattedTime";
                                         print(controllerTime.text.toString());
                                       });
                                     }
@@ -450,16 +450,26 @@ class _BuildEventTicketState extends State<BuildEventTicket> {
                       onPressed: () {
                         if (textButton == translation(context).submit) {
                           print("add");
-                          // NewEvent newEvent = NewEvent(
-                          //     ticketId: state.ticket.id,
-                          //     eventLocation: controllerLocation.text,
-                          //     eventTitle: controllerSubject.text,
-                          //     eventType: '79',
-                          //     note: controllerNote.text,
-                          //     remindTime: "27/02/2024 15:33:00",
-                          //     remindType: 'date');
-                          // cubit.createEvent(newEvent);
+                          NewEvent newEvent = NewEvent(
+                              ticketId: state.ticket.id,
+                              eventLocation: controllerLocation.text,
+                              eventTitle: controllerSubject.text,
+                              eventType: '79',
+                              note: controllerNote.text,
+                              remindTime: "27/02/2024 15:33:00",
+                              remindType: 'date');
+                          cubit.createEvent(newEvent);
                         } else {
+                          NewEvent newEvent = NewEvent(
+                              ticketId: state.ticket.id,
+                              eventLocation: controllerLocation.text,
+                              eventTitle: controllerSubject.text,
+                              eventType: '79',
+                              note: controllerNote.text,
+                              remindTime: "27/02/2024 15:33:00",
+                              remindType: 'date',
+                              eventId: state.selectedEvent.id);
+                          cubit.createEvent(newEvent, update: true);
                           print("update"); // cubit.updateEvent(newEvent);
                         }
                         Navigator.pop(context);
