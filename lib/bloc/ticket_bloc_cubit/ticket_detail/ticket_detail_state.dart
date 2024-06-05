@@ -41,7 +41,8 @@ enum StatusDetail {
   internal,
   loadMacroEmpty,
   loadingMacros,
-  loadedMacro
+  loadedMacro,
+  reconnect
 }
 
 class TicketDetailState extends Equatable {
@@ -108,13 +109,19 @@ class TicketDetailState extends Equatable {
   List<Macros> macros = [];
   Macros dataMic;
   String titleFirst;
+  String originalSubject;
   bool sizeTicketMerge;
   bool isSelectMacro;
   //parent child
   List<Tickets> tickestParent;
+  //change state
+  bool changeSubject;
+  bool changeStatus;
+  bool changePriority;
   TicketDetailState(
       {this.ticketStatus = StatusDetail.init,
       this.mess = ' ',
+      this.originalSubject = ' ',
       this.selectedEvent = const EventTicket.empty(),
       this.events = const [],
       this.dataLinks = const [],
@@ -131,6 +138,9 @@ class TicketDetailState extends Equatable {
       this.isRegistrantionSuccess = true,
       this.isSelectMacro = false,
       this.isOpenSearch = false,
+      this.changeSubject = false,
+      this.changeStatus = false,
+      this.changePriority = false,
       this.checkItemMergeFirst = false,
       this.isSelect = false,
       this.isAnswerText = true,
@@ -190,6 +200,9 @@ class TicketDetailState extends Equatable {
       List<Tickets>? tickestParent,
       mod.TicketLink? ticketLinks,
       bool? isOpenSearch,
+      bool? changeStatus,
+      bool? changeSubject,
+      bool? changePriority,
       bool? isAnswerText,
       bool? checkItemMergeFirst,
       List<Datas2>? dataLinks,
@@ -203,6 +216,7 @@ class TicketDetailState extends Equatable {
       int? selectId,
       String? mess,
       String? titleFirst,
+      String? originalSubject,
       Macros? dataMic,
       List<Macros>? macros,
       bool? isVisible,
@@ -249,9 +263,13 @@ class TicketDetailState extends Equatable {
       String? category,
       String? label}) {
     return TicketDetailState(
+        originalSubject: originalSubject ?? this.originalSubject,
         isSelectMacro: isSelectMacro ?? this.isSelectMacro,
         contactsCopy: contactsCopy ?? this.contactsCopy,
         selected: selected ?? this.selected,
+        changeStatus: changeStatus ?? this.changeStatus,
+        changeSubject: changeSubject ?? this.changeSubject,
+        changePriority: changePriority ?? this.changePriority,
         merges: merges ?? this.merges,
         events: events ?? this.events,
         isOpenSearch: isOpenSearch ?? this.isOpenSearch,
@@ -324,6 +342,10 @@ class TicketDetailState extends Equatable {
   @override
   // TODO: implement props
   List<Object?> get props => [
+        originalSubject,
+        changePriority,
+        changeStatus,
+        changeSubject,
         ticket,
         merges,
         selectedEvent,

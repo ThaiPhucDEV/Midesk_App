@@ -22,6 +22,7 @@ class EBaseMessenger {
 }
 
 class ChatsPageState extends Equatable {
+  bool isHideMoreAction;
   List<ChatDataChild> chatData;
   List<BaseMessenger> newListen;
   List<BaseMessenger> chatMessage;
@@ -53,6 +54,7 @@ class ChatsPageState extends Equatable {
   int selectedPin;
   ChatsPageState(
       {this.chatData = const [],
+      this.isHideMoreAction = false,
       this.canLoadmore = false,
       this.pinedList = const [],
       this.isSended = false,
@@ -88,6 +90,7 @@ class ChatsPageState extends Equatable {
       List<BaseMessenger>? chatMessage,
       List<TagsChat>? tags,
       List<EBaseMessenger>? pinedList,
+      bool? isHideMoreAction,
       bool? typing,
       List<File>? imageList,
       List<Template>? templates,
@@ -113,6 +116,7 @@ class ChatsPageState extends Equatable {
       String? idKey,
       Status? status}) {
     return ChatsPageState(
+        isHideMoreAction: isHideMoreAction ?? this.isHideMoreAction,
         isVisible: isVisible ?? this.isVisible,
         chatMessage: chatMessage ?? this.chatMessage,
         chatData: chatData ?? this.chatData,
@@ -147,6 +151,7 @@ class ChatsPageState extends Equatable {
   @override
   // TODO: implement props
   List<Object?> get props => [
+        isHideMoreAction,
         timeUpdate,
         loadedPin,
         chatData,

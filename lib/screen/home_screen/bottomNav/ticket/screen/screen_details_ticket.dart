@@ -14,6 +14,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:html_editor_enhanced/html_editor.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/utils/accessories/size/size.dart';
 import 'package:midesk/utils/action/actionDialogAssignee.dart';
@@ -160,8 +161,27 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       } else {}
     });
     _cubit.initSocketTicket(widget.id);
+    listenConnect();
     // _cubit.initSocketChat();
     // _cubit.initSIPUser();
+  }
+
+  void listenConnect() async {
+    InternetConnectionChecker().onStatusChange.listen(
+      (InternetConnectionStatus status) {
+        switch (status) {
+          case InternetConnectionStatus.connected:
+            print('có internet');
+            setState(() => MyApp.network = NetworkStatus.connect);
+            _cubit.notifyChangeNetwork();
+            break;
+          case InternetConnectionStatus.disconnected:
+            print('không có internet');
+            setState(() => {MyApp.network = NetworkStatus.disconnect});
+            break;
+        }
+      },
+    );
   }
 
   final authPermission = Authorize();
@@ -346,6 +366,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     return BlocConsumer<TicketDetailCubit, TicketDetailState>(
         bloc: _cubit,
         listener: (context, state) {
+          if (state.ticketStatus == StatusDetail.reconnect) {
+            Navigator.of(context).popUntil((route) => route.isFirst);
+            ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Đã có mạng trở lại'), behavior: SnackBarBehavior.floating, backgroundColor: kThemeApp));
+          }
           if (state.ticketStatus == StatusDetail.createFailed) {
             ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                 content: Text(FunctionCommon.getAlert(state.mess)),
@@ -1197,7 +1222,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   } else {
                     _cubit.isSend(valueNew: true);
                     _cubit.changeUpdate(isUpdateTitle: true);
-                    _cubit.changeTitle(value);
+                    _cubit.changeTitle(value, change: true);
                   }
                 },
                 autofocus: true,
@@ -1217,8 +1242,17 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     padding: const EdgeInsets.only(bottom: 15, right: 25),
                     child: GestureDetector(
                         onTap: () {
+                          if (state.originalSubject != state.ticket.title) {
+                            _cubit.isSend(valueNew: false);
+                            _cubit.changeTitle(state.originalSubject);
+                            Navigator.pop(context);
+
+                            return;
+                          }
                           _cubit.changeTitle(state.ticket.title);
+                          _cubit.isSend(valueNew: false);
                           Navigator.pop(context);
+                          return;
                         },
                         child: Text(translation(context).cancel,
                             style: TextStyle(color: kBlueColor, fontWeight: FontWeight.bold, fontSize: textSmall)))),
@@ -1226,6 +1260,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     padding: const EdgeInsets.only(right: 25, bottom: 15),
                     child: GestureDetector(
                         onTap: () {
+                          _cubit.countChange();
                           // _onSearchChanged(state, edittitleController.text);
                           // _cubit.updateTicketCubit2(
                           //     data: edittitleController.text, id: state.ticket.id);

@@ -106,6 +106,18 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     socketChat.onSendRestore(idUser, state.ticket.id.toString(), groupid);
   }
 
+  int countChange() {
+    List<bool> list = [state.changeSubject, state.changeStatus, state.changePriority];
+    int count = 0;
+    for (var i in list) {
+      if (i) {
+        count = count + 1;
+      }
+    }
+    print('change c ' + count.toString());
+    return count;
+  }
+
   getSIP(String value) async {
     String parseData = DecryptionUtil.DecryptAES(value);
     Map<String, dynamic> decodedData = jsonDecode(parseData);
@@ -122,6 +134,14 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     String? deviceName = await _getDeviceName();
     // MifoneSdkFlutter.instance.setConfigureAccount(sipProxy, port, ext, password,
     //     domain, deviceName!, platform, appId, token, false);
+  }
+
+  void notifyChangeNetwork() {
+    if (MyApp.network == NetworkStatus.connect) {
+      if (state.ticket.ticketId.contains("*")) {
+        emit(state.copyWith(ticketStatus: StatusDetail.reconnect, mess: 'change status internet'));
+      }
+    }
   }
 
   Future<String?> _getDeviceName() async {
@@ -480,7 +500,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         await ticketRepo.fetchTicketDetail(id).then((value) async {
           log('LOG $value');
           await IsarService().saveTicketDetail(value);
-          emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: value, ticketCopy: value));
+          emit(
+              state.copyWith(ticketStatus: StatusDetail.success, ticket: value, ticketCopy: value, originalSubject: value.title));
 
           await getTicketContact(state.ticket.requester);
         });
@@ -504,6 +525,14 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         // }
         emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: valueIsar, ticketCopy: valueIsar));
         //if has disconnect will dont show alert disconnected->dont call this function,will trycatch error(showDialogError)
+        Future.delayed(const Duration(milliseconds: 500), () {
+          ticketRepo.fetchTicketDetail(id).then((value) async {
+            log('log detail $value');
+            await IsarService().saveTicketDetail(value);
+            emit(state.copyWith(
+                ticketStatus: StatusDetail.success, ticket: value, ticketCopy: value, originalSubject: value.title));
+          });
+        });
         if (MyApp.network == NetworkStatus.connect) {
           await getTicketContact(state.ticket.requester);
         }
@@ -513,7 +542,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
           await ticketRepo.fetchTicketDetail(id).then((value) async {
             log('log detail $value');
             await IsarService().saveTicketDetail(value);
-            emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: value, ticketCopy: value));
+            emit(state.copyWith(
+                ticketStatus: StatusDetail.success, ticket: value, ticketCopy: value, originalSubject: value.title));
             await getTicketContact(state.ticket.requester);
           });
         } on AppException catch (e) {
@@ -674,12 +704,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     }
   }
 
-  Future changeTitle(String title) async {
+  Future changeTitle(String title, {bool change = false}) async {
     emit(
-      state.copyWith(
-        ticketStatus: StatusDetail.success,
-        ticket: state.ticket.copyWith(title: title),
-      ),
+      state.copyWith(ticketStatus: StatusDetail.success, ticket: state.ticket.copyWith(title: title), changeSubject: change),
     );
   }
 

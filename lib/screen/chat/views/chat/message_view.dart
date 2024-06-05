@@ -109,6 +109,7 @@ class _MessageViewState extends State<MessageView> {
                               const SizedBox(height: 10),
                               (!isSendByUser)
                                   ? Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Row(
                                             mainAxisSize: MainAxisSize.min,
@@ -297,7 +298,7 @@ class _MessageViewState extends State<MessageView> {
                 isSender: isSendByUser,
                 name: widget.chat.name,
                 image: !true),
-            Text(widget.index.toString()),
+            if (kDebugMode) Text(widget.index.toString()),
           ],
         )
       ]);

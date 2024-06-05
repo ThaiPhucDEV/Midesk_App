@@ -127,11 +127,12 @@ class TicketsCubit extends Cubit<TicketsState> {
       agents = await repository.fetchAgentByNameRepo(name);
       print('DATA AGENT SEARCHED: $agents');
       state.searchedAgents = agents;
-      emit(TicketsState(status: StateStatus.success, searchedAgents: agents, channels: state.channels));
+      // emit(TicketsState(status: StateStatus.success, searchedAgents: agents, channels: state.channels));
+      emit(state.copyWith(status: StateStatus.success, searchedAgents: agents, channels: state.channels));
     } catch (e) {
       print(e);
       state.searchedAgents = [];
-      emit(TicketsState(status: StateStatus.success, searchedAgents: state.searchedAgents, channels: state.channels));
+      emit(state.copyWith(status: StateStatus.success, searchedAgents: state.searchedAgents, channels: state.channels));
     }
   }
 

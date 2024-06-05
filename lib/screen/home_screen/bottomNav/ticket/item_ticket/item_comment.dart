@@ -140,7 +140,7 @@ class _ItemCommentState extends State<ItemComment> {
                         Padding(
                           padding: const EdgeInsets.only(top: 4.0),
                           child: Text(
-                              DateMonthLanguage.getTitle(TranslateMinHours.getMonth(DateCommon.formatTime(widget.date))) + datee,
+                              DateMonthLanguage.getTitle(TranslateTime.getMonth(DateCommon.formatTime(widget.date))) + datee,
                               style: const TextStyle(fontSize: 13.0, color: kDateTime)),
                         )
                       ])
@@ -421,8 +421,9 @@ class _ItemCommentState extends State<ItemComment> {
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(fontSize: textMedium))),
-                          Text(DateMonthLanguage.getTitle(TranslateMinHours.getMonth(DateCommon.formatTime(widget.date))) + date,
-                              style: const TextStyle(fontSize: 13.0, color: kDateTime))
+                          Text("${DateCommon.formatTime(widget.date)}", style: const TextStyle(fontSize: 13.0, color: kDateTime))
+                          // Text(DateMonthLanguage.getTitle(TranslateTime.getMonth()) + date,
+                          //     style: const TextStyle(fontSize: 13.0, color: kDateTime))
                         ]))
                   ],
                 ),
@@ -440,8 +441,9 @@ class _ItemCommentState extends State<ItemComment> {
                   child: Builder(builder: (context) {
                     return Platform.isIOS && !widget.audio.contains("null")
                         ? buildContextIOS(widget.audio, widget.tag_content)
-                        : widget.title.toString().contains('<p>') ||
-                                widget.title.toString().contains('Nội dung chat') ||
+                        : widget.title.toString().contains(
+                                    '<p>') || /*
+                                widget.title.toString().contains('Nội dung chat') ||*/
                                 widget.title.toString().contains('<h')
                             ? SizedBox(
                                 height: 300.0.h,

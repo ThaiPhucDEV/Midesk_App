@@ -460,9 +460,9 @@ class ChatCubit extends Cubit<ChatState> {
   }
 
   deleteAll() async {
-    var nww = await IsarService().deleteAll();
-    log('dada check ' + nww.toString());
-    emit(state.copyWith(status: StateStatus.loaded, chats: nww));
+    var data = await IsarService().deleteAll();
+    log('dada check ' + data.toString());
+    emit(state.copyWith(status: StateStatus.loaded, chats: data));
   }
 
   Future searchContactsCubit({required String data}) async {

@@ -140,7 +140,7 @@ class CustomDateRangePickerState extends State<CustomDateRangePicker> with Ticke
                                   height: 4,
                                 ),
                                 Text(
-                                  startDate != null ? DateFormat('d/M/yyyy').format(startDate!) : '--/-- ',
+                                  startDate != null ? DateFormat('dd/MM/yyyy').format(startDate!) : '--/-- ',
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 16,
@@ -172,7 +172,7 @@ class CustomDateRangePickerState extends State<CustomDateRangePicker> with Ticke
                                   height: 4,
                                 ),
                                 Text(
-                                  endDate != null ? DateFormat('d/M/yyyy').format(endDate!) : '--/-- ',
+                                  endDate != null ? DateFormat('dd/MM/yyyy').format(endDate!) : '--/-- ',
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 16,

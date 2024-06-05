@@ -128,7 +128,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   }
 
   void changeIdKey(String id) {
-    emit(state.copyWith(idKey: id));
+    emit(state.copyWith(idKey: id, status: Status.success));
   }
 
   Future<void> fetchTags() async {
@@ -382,6 +382,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
             emit(state.copyWith(status: Status.failure, mess: error));
           });
         } on AppException catch (e) {
+          print('logcat $e');
           tryCatchError(e);
         }
       }
@@ -402,9 +403,10 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     if (e is TimeOutException) {
       emit(state.copyWith(status: Status.handleByStatusCode, mess: 'TimeOutException', canLoadmore: false));
     } else if (e is NoInternet) {
-      emit(state.copyWith(status: Status.handleByStatusCode, mess: 'NoInternet', canLoadmore: false));
+      emit(state.copyWith(status: Status.handleByStatusCode, mess: 'NoInternet', canLoadmore: false, isHideMoreAction: true));
     } else if (e is PageNotFoundException) {
-      emit(state.copyWith(status: Status.handleByStatusCode, mess: 'PageNotFoundException', canLoadmore: false));
+      emit(state.copyWith(
+          status: Status.handleByStatusCode, mess: 'PageNotFoundException', canLoadmore: false, isHideMoreAction: true));
     } else if (e is ManyRequestException) {
       emit(state.copyWith(status: Status.handleByStatusCode, mess: 'ManyRequestException', canLoadmore: false));
     } else if (e is UnauthorisedException) {

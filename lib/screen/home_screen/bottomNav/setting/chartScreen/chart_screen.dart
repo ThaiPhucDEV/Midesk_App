@@ -352,8 +352,8 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                                   });
                                                   cubitChart.getDataChart();
                                                 },
-                                                icon: const Icon(Icons.highlight_remove, color: Colors.black54))
-                                            : const Icon(Icons.arrow_drop_down_outlined, color: Colors.black54),
+                                                icon: const Icon(Icons.highlight_remove, color: Colors.grey))
+                                            : const Icon(Icons.arrow_drop_down_outlined, color: Colors.grey),
                                         dropdownDecoration: BoxDecoration(
                                           borderRadius: BorderRadius.circular(12),
                                         ),
@@ -565,4 +565,3 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
     });
   }
 }
-

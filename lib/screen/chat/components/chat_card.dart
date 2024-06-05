@@ -26,7 +26,7 @@ class ChatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // displayMinHours();
-    TranslateMinHours.displayMinHours(chats.datecreate);
+    TranslateTime.displayMinHours(chats.datecreate);
     sizer.SizeExtension().init(context);
     // final f = DateFormat('hh:mm a');
     var url = chats.avatar;
@@ -108,12 +108,12 @@ class ChatCard extends StatelessWidget {
                                 opacity: 1,
                                 child: chats.seen
                                     ? Text(
-                                        '${TranslateMinHours.numberMinHours} ${DateMonthLanguage.getTitle(TranslateMinHours.displayMinHours(chats.datecreate))}',
+                                        '${TranslateTime.numberMinHours} ${DateMonthLanguage.getTitle(TranslateTime.displayMinHours(chats.datecreate))}',
                                         style: const TextStyle(fontWeight: FontWeight.w400, fontSize: 11.0, color: Colors.grey),
                                       )
                                     // getDateMonthLanguage.getTitle(data))
                                     : Text(
-                                        '${TranslateMinHours.numberMinHours} ${DateMonthLanguage.getTitle(TranslateMinHours.displayMinHours(chats.datecreate))}',
+                                        '${TranslateTime.numberMinHours} ${DateMonthLanguage.getTitle(TranslateTime.displayMinHours(chats.datecreate))}',
                                         style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 12.0),
                                       )))),
                     if (chats.countNew != 0)

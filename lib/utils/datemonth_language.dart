@@ -7,8 +7,7 @@ import 'date_common.dart';
 // ignore: camel_case_types
 class DateMonthLanguage {
   static String getTitle(String data) {
-    BuildContext context =
-        locator<NavigationService>().navigatorKey.currentContext!;
+    BuildContext context = locator<NavigationService>().navigatorKey.currentContext!;
     var trans = translation(context);
     switch (data) {
       case "Jan":
@@ -64,7 +63,7 @@ class DateMonthLanguage {
 }
 
 ///convert and parse language,min hours
-class TranslateMinHours {
+class TranslateTime {
   static String numberMinHours = '';
   static String displayMinHours(int date) {
     List<String> min = [];
