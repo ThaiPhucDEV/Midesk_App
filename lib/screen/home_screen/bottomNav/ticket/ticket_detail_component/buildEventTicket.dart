@@ -73,6 +73,8 @@ class _ListEventTicketState extends State<ListEventTicket> {
                                                   isSelected: dataEvent.indexOf(item) == select),
                                               onTap: () {
                                                 changeSelect(dataEvent.indexOf(item));
+
+                                                cubit.fetchListEvent('${state.ticket.id}', filter: '$select');
                                               }),
                                           const SizedBox(width: 6.0)
                                         ],

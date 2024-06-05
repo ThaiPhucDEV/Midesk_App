@@ -256,6 +256,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               print(state.ticket.status);
             },
             builder: (context, state) {
+              print('issend ${state.isSend}');
               // if (state.ticketstatus == StatusDetail.loadingImage) {
               //   return buildLoadingImage(context, state);
               // }
@@ -849,8 +850,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                               child: inputChip(state,
                                                                   title: translation(context).status,
                                                                   color: changeColorStatus(state.ticket.status.toString()),
-                                                                  label: ItemStatusDetail(
-                                                                      selectedRadioStatus: state.ticket.status.toString()),
+                                                                  label:
+                                                                      ItemStatusDetail(selectedRadioStatus: state.ticket.status),
                                                                   icon: const SizedBox())),
                                                           InkWell(
                                                               onTap: checkDelete
@@ -890,9 +891,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                     tag: state.ticket.tags);
                                                                 Navigator.pushNamed(context, RoutePaths.screen_ticketSeemore,
                                                                         arguments: argument)
-                                                                    .then((data) async {
-                                                                  await _cubit.fetchTicket(
-                                                                      refresh: false, id: widget.id.toString());
+                                                                    .then((data) {
+                                                                  _cubit.fetchTicket(refresh: false, id: "${widget.id}");
+                                                                  _cubit.isSend(reset: true);
                                                                 });
                                                               })
                                                         ]),
@@ -1083,11 +1084,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   }
 
 //lock refresh
-  void handelRefresh(TicketDetailState state) {
-    _cubit.fetchTicket(id: widget.id.toString());
-    _cubit.getCategorysCubit(idParent: 0);
-    _cubit.isSend(valueNew: state.isSend = false);
-  }
+//   void handelRefresh(TicketDetailState state) {
+//     _cubit.fetchTicket(id: widget.id.toString());
+//     _cubit.getCategorysCubit(idParent: 0);
+//     _cubit.isSend(valueNew: state.isSend = false);
+//   }
 
   _buildAppbar(BuildContext context) {
     return BlocBuilder<TicketDetailCubit, TicketDetailState>(
@@ -1156,14 +1157,20 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 }
                               },
                               icon: SvgPicture.asset(AppString.sendIcon, height: 22.0, width: 22.0, color: kWhiteColor)),
-                          if (state.isSend == true)
-                            Positioned(
-                                top: 12.0,
-                                left: 18.0,
-                                child: Container(
-                                    decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(10.0)),
-                                    height: 8.0,
-                                    width: 8.0))
+                          if (_cubit.countChange() != 0)
+                            if (state.isSend == true)
+                              Positioned(
+                                  top: 10.0,
+                                  left: 18.0,
+                                  child: Container(
+                                      decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(10.0)),
+                                      height: 13.0,
+                                      width: 13.0,
+                                      child: Text(
+                                        "${_cubit.countChange()}",
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(fontSize: 10),
+                                      )))
                         ])),
                     Expanded(flex: 1, child: BlocProvider.value(value: _cubit, child: _popupMenu(context)))
                   ]));
@@ -1217,10 +1224,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               content: TextFormField(
                 onChanged: (value) {
                   if (value.isEmpty) {
-                    _cubit.isSend(valueNew: false);
                     _cubit.changeUpdate(isUpdateTitle: false);
+                    _cubit.isSend();
                   } else {
-                    _cubit.isSend(valueNew: true);
+                    print("valuee $value");
+                    _cubit.isSend();
                     _cubit.changeUpdate(isUpdateTitle: true);
                     _cubit.changeTitle(value, change: true);
                   }
@@ -1242,15 +1250,15 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     padding: const EdgeInsets.only(bottom: 15, right: 25),
                     child: GestureDetector(
                         onTap: () {
-                          if (state.originalSubject != state.ticket.title) {
-                            _cubit.isSend(valueNew: false);
-                            _cubit.changeTitle(state.originalSubject);
-                            Navigator.pop(context);
-
-                            return;
-                          }
-                          _cubit.changeTitle(state.ticket.title);
-                          _cubit.isSend(valueNew: false);
+                          // if (state.originalTicket.title != state.ticket.title) {
+                          //   // _cubit.isSend(valueNew: false);
+                          //   _cubit.changeTitle(state.originalTicket.title);
+                          //   Navigator.pop(context);
+                          //
+                          //   return;
+                          // }
+                          _cubit.changeTitle(state.originalTicket.title);
+                          _cubit.isSend();
                           Navigator.pop(context);
                           return;
                         },
@@ -1281,7 +1289,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   }
 
   bool callAPI = false;
-
   void handleOneTapCategory(TicketDetailState state) async {
     if (callAPI == false) {
       try {
@@ -2085,7 +2092,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         priority: state.dataPriority,
         status: state.ticket.status,
         title: state.ticket.title);
-    _cubit.changeUpdate(isSend: false);
+    _cubit.changeUpdate();
     txtWriteReplyController.clear();
     _cubit.changeVisible(payload: true);
     setState(() {

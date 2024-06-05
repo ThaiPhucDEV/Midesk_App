@@ -25,7 +25,8 @@ class ElementEvent extends StatelessWidget {
                   Row(children: [Text(item.eventTitle, style: TextStyle(fontWeight: FontWeight.w600))]),
                   Row(children: [
                     const Icon(color: Colors.black, Icons.timer_outlined, size: 16),
-                    Text(item.createdAt, style: TextStyle(color: Colors.redAccent)),
+                    Text(item.createdAt,
+                        style: TextStyle(color: item.eventStatus == 'publish' ? Colors.green : Colors.redAccent)),
                     const SizedBox(
                       height: 20,
                       width: 70,
@@ -44,25 +45,27 @@ class ElementEvent extends StatelessWidget {
               ])),
         ),
         const SizedBox(width: 5.0),
-        SizedBox.square(
-          dimension: 25,
-          child: InkResponse(
-            radius: 18,
-            onTap: () {
-              onUpdate();
-            },
-            child: const Icon(Icons.edit, color: Colors.grey, size: 18.0),
+        if (item.eventStatus == 'publish')
+          SizedBox.square(
+            dimension: 25,
+            child: InkResponse(
+              radius: 18,
+              onTap: () {
+                onUpdate();
+              },
+              child: const Icon(Icons.edit, color: Colors.grey, size: 18.0),
+            ),
           ),
-        ),
         const SizedBox(width: 5.0),
-        SizedBox.square(
-          dimension: 25,
-          child: InkResponse(
-            radius: 18,
-            onTap: () => onDelete(),
-            child: const Icon(Icons.highlight_remove_sharp, color: Colors.red, size: 18.0),
-          ),
-        )
+        if (item.eventStatus == 'publish')
+          SizedBox.square(
+            dimension: 25,
+            child: InkResponse(
+              radius: 18,
+              onTap: () => onDelete(),
+              child: const Icon(Icons.highlight_remove_sharp, color: Colors.red, size: 18.0),
+            ),
+          )
       ],
     );
   }

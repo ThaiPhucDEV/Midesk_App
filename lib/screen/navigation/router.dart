@@ -42,7 +42,7 @@ class AppRoute {
           builder: (context) {
             ArgChatDetail arg = settings.arguments as ArgChatDetail;
             return BlocProvider(
-              create: (context) => ChatPageCubit(SocketChat(), ChatRepository(), TicketRepository()),
+              create: (context) => ChatPageCubit(SocketChat(), ChatRepository(), ticketRepo),
               child: ChatPage(
                   flag: arg.flag,
                   newChats: arg.newChats,

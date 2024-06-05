@@ -57,7 +57,7 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           if (check == true)
             Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-              SizedBox(),
+              const SizedBox(),
               Text(translation(context).suggest,
                   style: TextStyleCustom.dynamicLightTextStyle(
                       fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w400))
@@ -90,13 +90,14 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                                   bloc.isSend(valueNew: true);
                                   bloc.changeIdCategory(item.id);
                                   bloc.selectCategory(item.name);
+                                  bloc.isSend();
                                   Navigator.of(context).pop();
                                 }
                               }
                             },
                             child: Container(
+                                decoration: BoxDecoration(borderRadius: BorderRadius.circular(6), color: Colors.white),
                                 margin: const EdgeInsets.symmetric(vertical: 4.0),
-                                color: Colors.white,
                                 child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 8.0),
@@ -142,67 +143,62 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
     resultSearch = [];
     // currentMenuItems = widget.menuItems;
     SizeExtension().init(context);
-    return GestureDetector(
-      onTap: () {
-        Navigator.of(context).pop();
-      },
-      child: Scaffold(
-        backgroundColor: Colors.black26,
-        body: Center(
-          child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 18.0),
-            width: SizeExtension.sizeBox(400.0),
-            height: SizeExtension.sizeBox(340.0),
-            decoration: BoxDecoration(
-              color: kF4F4F4,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Column(
-              children: [
-                Padding(
-                    padding: const EdgeInsets.all(10.0),
-                    child: Padding(
-                        padding: EdgeInsets.fromLTRB(0, 10, 0, 0),
-                        child: Text(translation(context).category, style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 20.0)))),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 30.0),
-                  child: TextFormField(
-                    onChanged: (value) {
-                      String query = controller.text.toLowerCase();
-                      if (query.isEmpty || query == "") {
-                        widget.menuItems = original;
-                        updateMenu(widget.menuItems);
-                      }
-                      debouncer.run(milisecon: 1000, () => hanldeSearch());
-                    },
-                    controller: controller,
-                    decoration: InputDecoration(
-                        hintText: translation(context).search,
-                        hintStyle: const TextStyle(color: kCFCFCF),
-                        suffixIcon: IconButton(
-                          icon: const Icon(Icons.search),
-                          onPressed: () {
-                            hanldeSearch();
-                          },
-                        )),
-                  ),
-                ),
-                if (check == true)
-                  Container(
-                    alignment: Alignment.center,
-                    padding: EdgeInsets.only(top: 10.0),
-                    child: Text(
-                      translation(context).textSearchFailNameContact,
-                      style: TextStyleCustom.dynamicLightTextStyle(
-                          fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
-                    ),
-                  ),
-                Expanded(
+    return Scaffold(
+      backgroundColor: Colors.black26,
+      body: Center(
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 18.0),
+          width: SizeExtension.sizeBox(400.0),
+          height: SizeExtension.sizeBox(340.0),
+          decoration: BoxDecoration(
+            color: kF4F4F4,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Column(
+            children: [
+              Padding(
+                  padding: const EdgeInsets.all(10.0),
                   child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 15.0, vertical: 8.0), child: buildMenu(currentMenuItems)),
+                      padding: EdgeInsets.fromLTRB(0, 10, 0, 0),
+                      child: Text(translation(context).category, style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 20.0)))),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 30.0),
+                child: TextFormField(
+                  onChanged: (value) {
+                    String query = controller.text.toLowerCase();
+                    if (query.isEmpty || query == "") {
+                      widget.menuItems = original;
+                      updateMenu(widget.menuItems);
+                    }
+                    debouncer.run(milisecon: 1000, () => hanldeSearch());
+                  },
+                  controller: controller,
+                  decoration: InputDecoration(
+                      hintText: translation(context).search,
+                      hintStyle: const TextStyle(color: kCFCFCF),
+                      suffixIcon: IconButton(
+                        icon: const Icon(Icons.search),
+                        onPressed: () {
+                          hanldeSearch();
+                        },
+                      )),
                 ),
-              ],
-            ),
+              ),
+              if (check == true)
+                Container(
+                  alignment: Alignment.center,
+                  padding: EdgeInsets.only(top: 10.0),
+                  child: Text(
+                    translation(context).textSearchFailNameContact,
+                    style: TextStyleCustom.dynamicLightTextStyle(
+                        fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
+                  ),
+                ),
+              Expanded(
+                child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 15.0, vertical: 8.0), child: buildMenu(currentMenuItems)),
+              ),
+            ],
           ),
         ),
       ),

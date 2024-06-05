@@ -46,11 +46,8 @@ class _ActionPriorityChangeState extends State<ActionPriorityChange> {
                   onTap: () {
                     if (widget.status.isNotEmpty) {
                       cubit.updateStatusPriority(dataStatus: widget.status[index].toString());
-
                       cubit.changeStatus();
-                      cubit.isSend(
-                        valueNew: true,
-                      );
+                      cubit.isSend();
                       // cubit
                       //     .updateTicketCubitStatusPriority(
                       //         data: widget.ticket.copyWith(
@@ -60,7 +57,7 @@ class _ActionPriorityChangeState extends State<ActionPriorityChange> {
                     } else if (widget.status.isEmpty) {
                       cubit.updateStatusPriority(dataPriority: widget.priority[index]);
                       cubit.changePriority();
-                      cubit.isSend(valueNew: true);
+                      cubit.isSend();
                     }
 
                     Navigator.pop(context);

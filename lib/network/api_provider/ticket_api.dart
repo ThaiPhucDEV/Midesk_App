@@ -1241,10 +1241,10 @@ class TicketAPI {
     }
   }
 
-  Future fetchListEvent(String idTicket) async {
+  Future fetchListEvent(String idTicket, {String? filter}) async {
     //{{url}}api/v3/eventTicket/6976
     try {
-      var res = await _apiDioHttpProvider.dioGetRequest('v3/eventTicket/$idTicket');
+      var res = await _apiDioHttpProvider.dioGetRequest('v3/eventTicket/$idTicket/$filter');
       print("fetch event $res");
       return res;
     } on AppException catch (e) {

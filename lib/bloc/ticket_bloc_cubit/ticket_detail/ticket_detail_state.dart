@@ -60,7 +60,6 @@ class TicketDetailState extends Equatable {
   bool isUpdateTitle;
   bool isPriority;
   bool isStatus;
-  bool isAssigne;
   bool loadingCategory;
   String dataStatus;
   bool loading;
@@ -94,7 +93,7 @@ class TicketDetailState extends Equatable {
   final List<dynamic> searchedCategories;
   Datas1 tickets; //ticket of list merge
   Datas1 mergesCopy; //ticket of list merge
-  mod.Ticketdetail ticketsCopy; //ticket of list merge
+  mod.Ticketdetail originalTicket; //ticket of list merge
   List<Datas2> dataLinks; //ticket of list merge
   Datas2 selected;
   List<Datas2> merges;
@@ -109,7 +108,6 @@ class TicketDetailState extends Equatable {
   List<Macros> macros = [];
   Macros dataMic;
   String titleFirst;
-  String originalSubject;
   bool sizeTicketMerge;
   bool isSelectMacro;
   //parent child
@@ -118,17 +116,19 @@ class TicketDetailState extends Equatable {
   bool changeSubject;
   bool changeStatus;
   bool changePriority;
+  bool changeAssign;
+  bool changeRequester;
+  bool changeCategory;
   TicketDetailState(
       {this.ticketStatus = StatusDetail.init,
       this.mess = ' ',
-      this.originalSubject = ' ',
       this.selectedEvent = const EventTicket.empty(),
       this.events = const [],
       this.dataLinks = const [],
       this.selected = const Datas2.empty(),
       this.merges = const [],
       this.tickestParent = const [],
-      this.ticketsCopy = const mod.Ticketdetail.empty(),
+      this.originalTicket = const mod.Ticketdetail.empty(),
       this.mergesCopy = const Datas1.empty(),
       this.tickets = const Datas1.empty(),
       this.idLabel = 0,
@@ -140,6 +140,9 @@ class TicketDetailState extends Equatable {
       this.isOpenSearch = false,
       this.changeSubject = false,
       this.changeStatus = false,
+      this.changeRequester = false,
+      this.changeAssign = false,
+      this.changeCategory = false,
       this.changePriority = false,
       this.checkItemMergeFirst = false,
       this.isSelect = false,
@@ -162,7 +165,6 @@ class TicketDetailState extends Equatable {
       this.isPriority = false,
       this.loadingCategory = false,
       this.isSend = false,
-      this.isAssigne = false,
       this.isStatus = false,
       this.isSendRequester = false,
       this.isComment = false,
@@ -203,6 +205,9 @@ class TicketDetailState extends Equatable {
       bool? changeStatus,
       bool? changeSubject,
       bool? changePriority,
+      bool? changeAssign,
+      bool? changeRequester,
+      bool? changeCategory,
       bool? isAnswerText,
       bool? checkItemMergeFirst,
       List<Datas2>? dataLinks,
@@ -212,11 +217,10 @@ class TicketDetailState extends Equatable {
       EventTicket? selectedEvent,
       Datas2? selected,
       Datas1? mergesCopy,
-      mod.Ticketdetail? ticketCopy,
+      mod.Ticketdetail? originalTicket,
       int? selectId,
       String? mess,
       String? titleFirst,
-      String? originalSubject,
       Macros? dataMic,
       List<Macros>? macros,
       bool? isVisible,
@@ -253,7 +257,6 @@ class TicketDetailState extends Equatable {
       List<Departments>? departments,
       List<dynamic>? agents,
       bool? isShowOption,
-      bool? isAssigne,
       List<Tags>? tags,
       List<NestedMenuItem>? labels,
       List<dynamic>? categorys,
@@ -263,7 +266,9 @@ class TicketDetailState extends Equatable {
       String? category,
       String? label}) {
     return TicketDetailState(
-        originalSubject: originalSubject ?? this.originalSubject,
+        changeCategory: changeCategory ?? this.changeCategory,
+        changeAssign: changeAssign ?? this.changeAssign,
+        changeRequester: changeRequester ?? this.changeRequester,
         isSelectMacro: isSelectMacro ?? this.isSelectMacro,
         contactsCopy: contactsCopy ?? this.contactsCopy,
         selected: selected ?? this.selected,
@@ -284,7 +289,7 @@ class TicketDetailState extends Equatable {
         macros: macros ?? this.macros,
         checkItemMergeFirst: checkItemMergeFirst ?? this.checkItemMergeFirst,
         tickets: tickets ?? this.tickets,
-        ticketsCopy: ticketCopy ?? this.ticketsCopy,
+        originalTicket: originalTicket ?? this.originalTicket,
         dataLinks: dataLinks ?? this.dataLinks,
         loading: loading ?? this.loading,
         idParentCategory: idParentCategory ?? this.idParentCategory,
@@ -300,7 +305,6 @@ class TicketDetailState extends Equatable {
         isSelect: isSelect ?? this.isSelect,
         contacts: contacts ?? this.contacts,
         selectedLabels: selectedLabels ?? this.selectedLabels,
-        isAssigne: isAssigne ?? this.isAssigne,
         isVisible: isVisible ?? this.isVisible,
         listIdTicket: listIdTicket ?? this.listIdTicket,
         loadingCategory: loadingCategory ?? this.loadingCategory,
@@ -342,7 +346,10 @@ class TicketDetailState extends Equatable {
   @override
   // TODO: implement props
   List<Object?> get props => [
-        originalSubject,
+        changeRequester,
+        changeCategory,
+        changeAssign,
+        originalTicket,
         changePriority,
         changeStatus,
         changeSubject,
@@ -356,7 +363,6 @@ class TicketDetailState extends Equatable {
         macros,
         isOpenSearch,
         contactsCopy,
-        ticketsCopy,
         tickestParent,
         selectId,
         tickets,
@@ -380,7 +386,6 @@ class TicketDetailState extends Equatable {
         isSelect,
         contacts,
         selectedLabels,
-        isAssigne,
         isVisible,
         listIdTicket,
         loadingCategory,

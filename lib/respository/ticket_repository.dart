@@ -869,9 +869,17 @@ class TicketRepository {
     return (res['data']['data'] as List).map((e) => Template.fromJson(e)).toList();
   }
 
-  Future<List<EventTicket>> fetchListEventRepo(String idTicket) async {
+  Future<List<EventTicket>> fetchListEventRepo(String idTicket, {String? filter}) async {
     try {
-      var res = await api.fetchListEvent(idTicket);
+      switch (filter) {
+        case '1':
+          filter = 'open';
+        case '2':
+          filter = 'close';
+        default:
+          filter = null;
+      }
+      var res = await api.fetchListEvent(idTicket, filter: filter);
       List<EventTicket> data = (res['data']['data'] as List).map((e) => EventTicket.fromJson(e)).toList();
       if (data.isEmpty) {
         return [];
