@@ -1,4 +1,5 @@
 {   "existMessPin":"This message has been pinned",
+    "once":"Once",
     "alertExistMessPin":"Pin message",
     "passSLA": "SLA reached",
     "failSLA": "SLA failed",

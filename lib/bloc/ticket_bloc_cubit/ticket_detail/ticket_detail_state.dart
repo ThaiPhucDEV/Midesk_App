@@ -119,10 +119,13 @@ class TicketDetailState extends Equatable {
   bool changeAssign;
   bool changeRequester;
   bool changeCategory;
+  bool loadingEvent;
+  List<dynamic> eventForms;
   TicketDetailState(
       {this.ticketStatus = StatusDetail.init,
       this.mess = ' ',
       this.selectedEvent = const EventTicket.empty(),
+      this.eventForms = const [],
       this.events = const [],
       this.dataLinks = const [],
       this.selected = const Datas2.empty(),
@@ -140,6 +143,7 @@ class TicketDetailState extends Equatable {
       this.isOpenSearch = false,
       this.changeSubject = false,
       this.changeStatus = false,
+      this.loadingEvent = false,
       this.changeRequester = false,
       this.changeAssign = false,
       this.changeCategory = false,
@@ -197,11 +201,13 @@ class TicketDetailState extends Equatable {
       List<String>? selectedCategories,
       List<dynamic>? selectedLabels,
       List<dynamic>? searchedCategories,
+      List<dynamic>? eventForms,
       bool? checkLoad,
       bool? isSelect,
       List<Tickets>? tickestParent,
       mod.TicketLink? ticketLinks,
       bool? isOpenSearch,
+      bool? loadingEvent,
       bool? changeStatus,
       bool? changeSubject,
       bool? changePriority,
@@ -266,6 +272,8 @@ class TicketDetailState extends Equatable {
       String? category,
       String? label}) {
     return TicketDetailState(
+        eventForms: eventForms ?? this.eventForms,
+        loadingEvent: loadingEvent ?? this.loadingEvent,
         changeCategory: changeCategory ?? this.changeCategory,
         changeAssign: changeAssign ?? this.changeAssign,
         changeRequester: changeRequester ?? this.changeRequester,
@@ -346,6 +354,8 @@ class TicketDetailState extends Equatable {
   @override
   // TODO: implement props
   List<Object?> get props => [
+        loadingEvent,
+        eventForms,
         changeRequester,
         changeCategory,
         changeAssign,

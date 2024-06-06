@@ -891,6 +891,20 @@ class TicketRepository {
     }
   }
 
+  Future<List<dynamic>> fetchEventFormRepo() async {
+    try {
+      var res = await api.fetchEventForm();
+      List<dynamic> data = (res['data']['category'] as List).map((e) => e).toList();
+      if (res == null) {
+        return [];
+      } else {
+        return data;
+      }
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
+
   Future<void> createEventRepo(NewEvent data, {bool? update = false}) async {
     try {
       await api.createEvent(data, update: update);

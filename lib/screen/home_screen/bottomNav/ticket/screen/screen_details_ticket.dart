@@ -1482,6 +1482,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     PopupMenuItem(
                         onTap: () async {
                           _cubit.fetchListEvent('${widget.id}');
+                          _cubit.fetchEventForm();
                           Future(() => showModalBottomSheet(
                               isScrollControlled: true,
                               shape: const RoundedRectangleBorder(

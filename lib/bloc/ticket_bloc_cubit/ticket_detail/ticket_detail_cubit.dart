@@ -198,9 +198,24 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
 //get list event
   Future<void> fetchListEvent(String idTicket, {String? filter}) async {
+    if (filter != null) {
+      emit(state.copyWith(loadingEvent: true));
+    }
     //{{url}}api/v3/eventTicket/6976
     final data = await ticketRepo.fetchListEventRepo(idTicket, filter: filter);
-    emit(state.copyWith(ticketStatus: StatusDetail.success, events: data));
+    List<EventTicket> events = data.reversed.toList();
+    emit(state.copyWith(
+      ticketStatus: StatusDetail.success,
+      events: events,
+      loadingEvent: false,
+    ));
+  }
+
+  Future<void> fetchEventForm() async {
+    //{{url}}api/v3/eventTicket/6976
+    final data = await ticketRepo.fetchEventFormRepo();
+    print('event form ${data.runtimeType}');
+    emit(state.copyWith(ticketStatus: StatusDetail.success, eventForms: data, loadingEvent: false));
   }
 
 //change Selected event
@@ -211,7 +226,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
 //create new event ticket
   Future<void> createEvent(NewEvent data, {bool? update = false}) async {
-    final rs = await ticketRepo.createEventRepo(data, update: update);
+    await ticketRepo.createEventRepo(data, update: update);
   }
 
 //delete event ticket
@@ -639,19 +654,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   void resetMacros() {
-    emit(state.copyWith(
-        // ticket: state.originalTicket,
-        ticket: state.originalTicket.copyWith(
-            getTicketCategory: state.ticket.getTicketCategory.copyWith(
-          childrenLevel1: state.ticket.getTicketCategory.childrenLevel1
-              .copyWith(name: state.originalTicket.getTicketCategory.childrenLevel1.name),
-          childrenLevel2: state.ticket.getTicketCategory.childrenLevel2
-              .copyWith(name: state.originalTicket.getTicketCategory.childrenLevel2.name),
-          childrenLevel3: state.ticket.getTicketCategory.childrenLevel3
-              .copyWith(name: state.originalTicket.getTicketCategory.childrenLevel3.name),
-        )),
-        ticketStatus: StatusDetail.success,
-        selectedCategories: []));
+    emit(state.copyWith(ticket: state.originalTicket, ticketStatus: StatusDetail.success, selectedCategories: []));
   }
 
   Future restoreTicket(int id) async {
@@ -1094,7 +1097,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   changeDataMacro(Macros data) async {
-    emit(state.copyWith(isSelectMacro: true, isSend: true));
+    resetMacros();
     // emit(state.copyWith(state: StateStatus.success, categorys: readData));
     // return readData;
     // for (var i in state.macros) {
@@ -1127,25 +1130,26 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       var current = state.ticket.title;
       bool changeSubject = original != current;
       bool changeCate = false;
+      String origin = '';
+      String selectedCate = '';
 
-      var selectedCategories = dataCate.toList();
-      if (selectedCategories.isNotEmpty) {
+      var categories = dataCate.toList();
+      if (categories.isNotEmpty) {
         List<String> nameOriginal = [
           state.originalTicket.getTicketCategory.childrenLevel1.name,
           state.originalTicket.getTicketCategory.childrenLevel2.name,
           state.originalTicket.getTicketCategory.childrenLevel3.name
         ];
-        String origin = '';
-        String selectedCate = '';
         for (var i in nameOriginal) {
           origin = origin + i;
         }
-        for (var i in selectedCategories) {
+        for (var i in categories) {
           selectedCate = selectedCate + i;
         }
         changeCate = origin != selectedCate;
         // emit(state.copyWith(ticketStatus: StatusDetail.success, changeCategory: changeCate));
       }
+
       emit(state.copyWith(
           ticketStatus: StatusDetail.success,
           changeSubject: changeSubject,
@@ -1153,6 +1157,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
           changePriority: changePri,
           changeStatus: changeStatus,
           changeAssign: changeAss));
+      emit(state.copyWith(isSelectMacro: true));
+      isSend();
       log('change changeDataMacro $data');
     }
     // }
