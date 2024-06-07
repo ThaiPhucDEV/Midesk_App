@@ -70,17 +70,17 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   final GlobalKey<FormState> _formKey2 = GlobalKey<FormState>();
   List persons = [];
   List original = [];
-  TextEditingController edittingTitle = TextEditingController();
-  TextEditingController edittingName = TextEditingController();
-  TextEditingController edittingAnswer = TextEditingController();
-  TextEditingController edittingSearch = TextEditingController();
+  TextEditingController editTingTitle = TextEditingController();
+  TextEditingController editTingName = TextEditingController();
+  TextEditingController editTingAnswer = TextEditingController();
+  TextEditingController editTingSearch = TextEditingController();
   TextEditingController txtQuery = TextEditingController();
   TextEditingController txtRequesterName = TextEditingController();
   TextEditingController txtRequesterPhone = TextEditingController();
   TextEditingController txtRequesterEmail = TextEditingController();
   TextEditingController txtRequesterAddress = TextEditingController();
   TextEditingController searchAssigneeController = TextEditingController();
-  TextEditingController ccsFowardController = TextEditingController();
+  TextEditingController forwardController = TextEditingController();
   var action = actionChangeStatus();
   Object? selectedRadioStatus;
   bool? resultShowItemFile;
@@ -119,7 +119,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
       print('value patch');
       return;
     }
-
     cubit.loadingImages(dataImage);
   }
 
@@ -396,11 +395,11 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                 key: _formKey2,
                 child: TextFormField(
                   style: const TextStyle(fontWeight: FontWeight.bold),
-                  controller: edittingTitle,
+                  controller: editTingTitle,
                   onChanged: (value) {
-                    cubit.changeTitleTicket(title: edittingTitle.text);
-                    edittingTitle.text;
-                    if (value.isEmpty && edittingAnswer.text.isEmpty) {
+                    cubit.changeTitleTicket(title: editTingTitle.text);
+                    editTingTitle.text;
+                    if (value.isEmpty && editTingAnswer.text.isEmpty) {
                       cubit.isSend(false);
                     } else {
                       cubit.isSend(true);
@@ -414,13 +413,13 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                     }
                   },
                   decoration: InputDecoration(
-                    suffixIcon: edittingTitle.text.isNotEmpty
+                    suffixIcon: editTingTitle.text.isNotEmpty
                         ? IconButton(
                             iconSize: 18.0,
                             icon: Icon(Icons.highlight_off_outlined),
                             onPressed: () {
-                              edittingTitle.clear();
-                              if (edittingAnswer.text.isEmpty) {
+                              editTingTitle.clear();
+                              if (editTingAnswer.text.isEmpty) {
                                 cubit.isSend(false);
                               }
                               // setState(() {});
@@ -1037,78 +1036,82 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   }
 
   Future<void> logicSubmit(BuildContext context, TicketNewState state) async {
-    if (widget.newScreen == NewScreen.parentChild) {
-      if ((_formKey2.currentState!.validate())) {
-        if (edittingAnswer.text.isEmpty) {
+    if (state.request != '' && state.department != '') {
+      if (widget.newScreen == NewScreen.parentChild) {
+        if ((_formKey2.currentState!.validate())) {
+          if (editTingAnswer.text.isEmpty) {
+            alertInvalidText(context);
+          } else {
+            if (state.isSend == true) {
+              String content = '';
+              if (state.isAnswerText == true) {
+                content = editTingAnswer.text;
+              } else {
+                var value = await controller.getText();
+                content = value;
+              }
+              NewContact newContact =
+                  NewContact(fullname: state.request, phone: state.phone, email: state.email, id: state.idRequester);
+
+              cubit.createTicket(
+                  newScreen: widget.newScreen,
+                  contact: newContact,
+                  parentId: widget.newContact.dateCreate,
+                  content: content,
+                  private: state.private,
+                  idAssign: state.idAgent,
+                  idCategory: state.idCategory,
+                  idLabel: state.idLabel,
+                  idPriority: state.idPriority,
+                  idTag: state.idTag,
+                  title: editTingTitle.text);
+            }
+          }
+        }
+      } else {
+        if (editTingAnswer.text.isEmpty) {
           alertInvalidText(context);
         } else {
-          if (state.isSend == true) {
-            String content = '';
-            if (state.isAnswerText == true) {
-              content = edittingAnswer.text;
-            } else {
-              var value = await controller.getText();
-              content = value;
+          String content = '';
+          if (state.isAnswerText == true) {
+            content = editTingAnswer.text;
+          } else {
+            var value = await controller.getText();
+            content = value;
+          }
+          NewContact newContact =
+              NewContact(fullname: state.request, phone: state.phone, email: state.email, id: state.idRequester);
+          if (_formKey2.currentState!.validate()) {
+            if (state.checkKindSend == false) {
+              cubit.createTicket(
+                  parentId: widget.newContact.dateCreate,
+                  contact: newContact,
+                  newScreen: widget.newScreen,
+                  content: content,
+                  private: state.private,
+                  idAssign: state.idAgent,
+                  idCategory: state.idCategory,
+                  idLabel: state.idLabel,
+                  idPriority: state.idPriority,
+                  idTag: state.idTag,
+                  title: editTingTitle.text);
+            } else if (state.checkKindSend == true) {
+              cubit.createTicketTakeMe(
+                  idRequester: locator.get<UserLocator>().getId().toString(),
+                  private: state.private,
+                  content: content,
+                  idAssign: state.idAgent,
+                  idCategory: state.idCategory,
+                  idLabel: state.idLabel,
+                  idPriority: state.idPriority,
+                  idTag: state.idTag,
+                  title: editTingTitle.text);
             }
-            NewContact newContact =
-                NewContact(fullname: state.request, phone: state.phone, email: state.email, id: state.idRequester);
-
-            cubit.createTicket(
-                newScreen: widget.newScreen,
-                contact: newContact,
-                parentId: widget.newContact.dateCreate,
-                content: content,
-                private: state.private,
-                idAssign: state.idAgent,
-                idCategory: state.idCategory,
-                idLabel: state.idLabel,
-                idPriority: state.idPriority,
-                idTag: state.idTag,
-                title: edittingTitle.text);
           }
         }
       }
     } else {
-      if (edittingAnswer.text.isEmpty) {
-        alertInvalidText(context);
-      } else {
-        String content = '';
-        if (state.isAnswerText == true) {
-          content = edittingAnswer.text;
-        } else {
-          var value = await controller.getText();
-          content = value;
-        }
-        NewContact newContact =
-            NewContact(fullname: state.request, phone: state.phone, email: state.email, id: state.idRequester);
-        if (_formKey2.currentState!.validate()) {
-          if (state.checkKindSend == false) {
-            cubit.createTicket(
-                parentId: widget.newContact.dateCreate,
-                contact: newContact,
-                newScreen: widget.newScreen,
-                content: content,
-                private: state.private,
-                idAssign: state.idAgent,
-                idCategory: state.idCategory,
-                idLabel: state.idLabel,
-                idPriority: state.idPriority,
-                idTag: state.idTag,
-                title: edittingTitle.text);
-          } else if (state.checkKindSend == true) {
-            cubit.createTicketTakeMe(
-                idRequester: locator.get<UserLocator>().getId().toString(),
-                private: state.private,
-                content: content,
-                idAssign: state.idAgent,
-                idCategory: state.idCategory,
-                idLabel: state.idLabel,
-                idPriority: state.idPriority,
-                idTag: state.idTag,
-                title: edittingTitle.text);
-          }
-        }
-      }
+      alertInvalidText(context);
     }
   }
 
@@ -1153,7 +1156,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                         borderRadius: const BorderRadius.all(Radius.circular(15.0)),
                         color: '#F4F4F4'.HexToColor(),
                       ),
-
                       //  padding: EdgeInsets.all(15.0),   padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
                       padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
                       child: DefaultTextStyle(
@@ -1671,7 +1673,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
 
   _buildActionTag(BuildContext context, TicketNewState state) {
     cubit.getTags();
-    edittingSearch.clear();
+    editTingSearch.clear();
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -1715,16 +1717,16 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                               if (data.isEmpty) {
                                                 cubit.getTags();
                                               }
-                                              cubit.searchTagCubit(edittingSearch.text);
+                                              cubit.searchTagCubit(editTingSearch.text);
                                             },
-                                            controller: edittingSearch,
+                                            controller: editTingSearch,
                                             decoration: InputDecoration(
                                                 hintText: translation(context).search,
                                                 hintStyle: const TextStyle(color: kCFCFCF),
                                                 suffixIcon: IconButton(
                                                     icon: const Icon(Icons.highlight_remove_sharp),
                                                     onPressed: () {
-                                                      edittingSearch.clear();
+                                                      editTingSearch.clear();
                                                       cubit.getTags();
                                                     })))))),
                             SizedBox(
@@ -2022,8 +2024,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                             value: i.action.value,
                             onTap: () async {
                               await cubit.changeDataMacro(i);
-                              edittingTitle.text = cubit.changeTitleMacros(i.action.value);
-                              edittingAnswer.text = cubit.changeEdittingAnswer(i.action.value, i.action.type);
+                              editTingTitle.text = cubit.changeTitleMacros(i.action.value);
+                              editTingAnswer.text = cubit.changeEdittingAnswer(i.action.value, i.action.type);
                               controller.clear();
                               controller.insertHtml(i.answer);
                             },
@@ -2044,8 +2046,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                       onPressed: () {
                         setState(() {
                           isSelected = null;
-                          edittingAnswer.text = '';
-                          edittingTitle.text = '';
+                          editTingAnswer.text = '';
+                          editTingTitle.text = '';
                         });
 
                         cubit.resetMacros();
@@ -2076,14 +2078,14 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                 child: state.dataMic.action.type == 'public_reply' || state.dataMic.action.type == 'private_reply'
                     ? TextFormField(
                         onChanged: (value) {
-                          cubit.changeContent(content: edittingAnswer.text);
-                          if (value.isEmpty && edittingTitle.text.isEmpty) {
+                          cubit.changeContent(content: editTingAnswer.text);
+                          if (value.isEmpty && editTingTitle.text.isEmpty) {
                             cubit.isSend(false);
                           } else {
                             cubit.isSend(true);
                           }
                         },
-                        controller: edittingAnswer,
+                        controller: editTingAnswer,
                         maxLines: 3,
                         minLines: 1,
                         decoration: InputDecoration(
