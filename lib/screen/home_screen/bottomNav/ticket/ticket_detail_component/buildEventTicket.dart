@@ -34,11 +34,7 @@ class _ListEventTicketState extends State<ListEventTicket> {
   }
 
   bool showAdd = false;
-  List<TagEvent> dataEvent = [
-    TagEvent(title: 'Tất cả', value: '2', index: 0),
-    TagEvent(title: 'Sắp tới', value: '1', index: 1),
-    TagEvent(title: 'Quá hạn/Đã huỷ', value: '1', index: 2)
-  ];
+  List<TagEvent> dataEvent = [];
 
   int select = 0;
   changeSelect(int index) {
@@ -51,6 +47,11 @@ class _ListEventTicketState extends State<ListEventTicket> {
   Widget build(BuildContext context) {
     return BlocBuilder<TicketDetailCubit, TicketDetailState>(
       builder: (context, state) {
+        dataEvent = [
+          TagEvent(title: 'Tất cả', value: state.events.totalEvent.total, index: 0),
+          TagEvent(title: 'Sắp tới', value: state.events.totalEvent.totalOpen, index: 1),
+          TagEvent(title: 'Quá hạn/Đã huỷ', value: state.events.totalEvent.totalClose, index: 2)
+        ];
         return SizedBox(
             child: (!showAdd)
                 ? Column(children: [
@@ -114,7 +115,7 @@ class _ListEventTicketState extends State<ListEventTicket> {
                             child: ListView(
                             shrinkWrap: true,
                             children: [
-                              for (var item in state.events)
+                              for (var item in state.events.eventTicket)
                                 ElementEvent(
                                   item: item,
                                   onDelete: () {
@@ -135,7 +136,8 @@ class _ListEventTicketState extends State<ListEventTicket> {
                                     print('item events $item');
                                   },
                                 ),
-                              if (state.events.isEmpty) Padding(padding: const EdgeInsets.only(top: 100.0), child: EmptyData()),
+                              if (state.events.eventTicket.isEmpty)
+                                Padding(padding: const EdgeInsets.only(top: 100.0), child: EmptyData()),
                             ],
                             // children: [ElementEvent(title: ''), ElementEvent(title: '')],
                           ))
@@ -325,7 +327,7 @@ class _BuildEventTicketState extends State<BuildEventTicket> {
                                 borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.0, color: Colors.black87)),
                             dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
                             scrollbarAlwaysShow: true,
-                            hint: Text(selectPL ?? "Meeting"),
+                            hint: Text(selectPL ?? "Select"),
                             items: state.eventForms.map((value) {
                               return DropdownMenuItem<String>(value: "${value['id']}", child: Text(value['etype_name']));
                             }).toList(),

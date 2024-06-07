@@ -148,6 +148,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     if (MyApp.network == NetworkStatus.connect) {
       _cubit.getMacros();
       _cubit.fetchRequester();
+      _cubit.fetchListEvent("${widget.id}");
       _cubit.fetchParentChild(widget.id);
     }
     locator.get<UserLocator>().setRemoveRestore = RemoveRestore.normal;
@@ -1502,14 +1503,14 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   )).whenComplete(() => _cubit.changeSelectEvent(EventTicket.empty())));
                         },
                         value: 4,
-                        child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                          Icon(FontAwesomeIcons.calendar, color: Colors.black87, size: 14.0),
-                          SizedBox(width: 8.0),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          const Icon(FontAwesomeIcons.calendar, color: Colors.black87, size: 14.0),
+                          const SizedBox(width: 8.0),
                           SizedBox(
                             width: 100.0,
-                            child: Text('Sự kiện',
+                            child: Text('Sự kiện (${state.events.eventTicket.length})',
                                 //create child tickets
-                                style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0)),
+                                style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0)),
                           )
                         ]))
                   ],

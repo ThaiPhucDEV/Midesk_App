@@ -1,3 +1,30 @@
+class DataEvent {
+  final List<EventTicket> eventTicket;
+  final TotalEvent totalEvent;
+  DataEvent({this.eventTicket = const [], this.totalEvent = const TotalEvent.empty()});
+  const DataEvent.empty({this.eventTicket = const [], this.totalEvent = const TotalEvent.empty()});
+  factory DataEvent.fromJson(Map<String, dynamic> json) {
+    return DataEvent(
+        eventTicket: (json['data'] as List).map((e) => EventTicket.fromJson(e)).toList(),
+        totalEvent: TotalEvent.fromJson(json['total_events']));
+  }
+}
+
+class TotalEvent {
+  final String total;
+  final String totalOpen;
+  final String totalClose;
+  const TotalEvent.empty({this.total = '', this.totalOpen = '', this.totalClose = ''});
+  TotalEvent({this.total = '', this.totalOpen = '', this.totalClose = ''});
+  factory TotalEvent.fromJson(Map<String, dynamic> json) {
+    return TotalEvent(
+      total: json['total'] ?? "",
+      totalOpen: json['total_open'] ?? "",
+      totalClose: json['total_close'] ?? "",
+    );
+  }
+}
+
 class EventTicket {
   @override
   String toString() {
@@ -23,27 +50,26 @@ class EventTicket {
   final String createdAt;
   final String createdBy;
   final String updatedAt;
-
   EventTicket({
-    required this.id,
-    required this.actCreateTicket,
-    required this.eventTitle,
-    required this.eventSource,
-    required this.eventSourceId,
-    required this.ticketId,
-    required this.eventAssignAgent,
-    required this.eventStatus,
-    required this.remindTime,
-    required this.remindType,
-    required this.eventType,
-    required this.eventLocation,
-    required this.daysNotiBeforeType,
-    required this.isNotiIpcc,
-    required this.note,
-    required this.createdAt,
-    required this.createdBy,
-    required this.updatedAt,
-    required this.groupid,
+    this.id = -1,
+    this.actCreateTicket = -1,
+    this.eventTitle = '',
+    this.eventSource = '',
+    this.eventSourceId = '',
+    this.ticketId = -1,
+    this.eventAssignAgent = -1,
+    this.eventStatus = '',
+    this.remindTime = '',
+    this.remindType = '',
+    this.eventType = '',
+    this.eventLocation = '',
+    this.daysNotiBeforeType = '',
+    this.isNotiIpcc = -1,
+    this.note = '',
+    this.createdAt = '',
+    this.createdBy = '',
+    this.updatedAt = '',
+    this.groupid = -1,
   });
 
   const EventTicket.empty({

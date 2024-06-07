@@ -201,14 +201,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     if (filter != null) {
       emit(state.copyWith(loadingEvent: true));
     }
-    //{{url}}api/v3/eventTicket/6976
     final data = await ticketRepo.fetchListEventRepo(idTicket, filter: filter);
-    List<EventTicket> events = data.reversed.toList();
-    emit(state.copyWith(
-      ticketStatus: StatusDetail.success,
-      events: events,
-      loadingEvent: false,
-    ));
+    emit(state.copyWith(ticketStatus: StatusDetail.success, events: data, loadingEvent: false));
   }
 
   Future<void> fetchEventForm() async {
@@ -847,10 +841,12 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
               status: status ?? state.ticket.status,
               title: title ?? "")
           .then((value) async {
+        resetChangeState();
         emit(state.copyWith(images: [], files: []));
         var data = await ticketRepo.fetchTicketDetail('$idTicket');
         IsarService().saveTicketDetail(data);
-        emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: data));
+        emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: data, originalTicket: data));
+        // fetchTicket(id: '$idTicket');
       }).onError((String error, stackTrace) {
         emit(state.copyWith(ticketStatus: StatusDetail.failure, mess: error));
       });

@@ -869,7 +869,7 @@ class TicketRepository {
     return (res['data']['data'] as List).map((e) => Template.fromJson(e)).toList();
   }
 
-  Future<List<EventTicket>> fetchListEventRepo(String idTicket, {String? filter}) async {
+  Future<DataEvent> fetchListEventRepo(String idTicket, {String? filter}) async {
     try {
       switch (filter) {
         case '1':
@@ -880,9 +880,9 @@ class TicketRepository {
           filter = null;
       }
       var res = await api.fetchListEvent(idTicket, filter: filter);
-      List<EventTicket> data = (res['data']['data'] as List).map((e) => EventTicket.fromJson(e)).toList();
-      if (data.isEmpty) {
-        return [];
+      DataEvent data = DataEvent.fromJson(res['data']);
+      if (data.eventTicket.isEmpty) {
+        return const DataEvent.empty();
       } else {
         return data;
       }
