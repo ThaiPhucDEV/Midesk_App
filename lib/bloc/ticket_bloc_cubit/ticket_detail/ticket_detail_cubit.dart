@@ -1224,28 +1224,48 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     });
   }
 
-  selectCategory(String category, {bool last = false}) {
-    var selectedCategories = state.selectedCategories.toList();
-    if (!selectedCategories.contains(category)) {
-      selectedCategories.add(category);
-      emit(state.copyWith(selectedCategories: selectedCategories));
+  void selectCategory(String category, {bool last = false}) {
+    if (!last) {
+      //ko phai la thang cuoi
+      var selectedCategories = state.selectedCategories.toList();
+      if (!selectedCategories.contains(category)) {
+        selectedCategories.add(category);
+        // emit(state.copyWith());
+        emit(state.copyWith(
+            ticket: state.ticket.copyWith(
+                getTicketCategory: state.ticket.getTicketCategory.copyWith(
+                    childrenLevel1: state.ticket.getTicketCategory.childrenLevel1
+                        .copyWith(name: state.originalTicket.getTicketCategory.childrenLevel1.name),
+                    childrenLevel2: state.ticket.getTicketCategory.childrenLevel2
+                        .copyWith(name: state.originalTicket.getTicketCategory.childrenLevel2.name),
+                    childrenLevel3: state.ticket.getTicketCategory.childrenLevel3
+                        .copyWith(name: state.originalTicket.getTicketCategory.childrenLevel3.name))),
+            tabLevel: 1,
+            changeCategory: false,
+            selectedCategories: selectedCategories));
+      }
+    } else {
+      var selectedCategories = state.selectedCategories.toList();
+      if (!selectedCategories.contains(category)) {
+        selectedCategories.add(category);
+        emit(state.copyWith(selectedCategories: selectedCategories));
+      }
+      List<String> nameOriginal = [
+        state.originalTicket.getTicketCategory.childrenLevel1.name,
+        state.originalTicket.getTicketCategory.childrenLevel2.name,
+        state.originalTicket.getTicketCategory.childrenLevel3.name
+      ];
+      String origin = '';
+      String selectedCate = '';
+      for (var i in nameOriginal) {
+        origin = origin + i;
+      }
+      for (var i in selectedCategories) {
+        selectedCate = selectedCate + i;
+      }
+      bool change = origin != selectedCate;
+      emit(state.copyWith(ticketStatus: StatusDetail.success, changeCategory: change ? true : false));
     }
-    List<String> nameOriginal = [
-      state.originalTicket.getTicketCategory.childrenLevel1.name,
-      state.originalTicket.getTicketCategory.childrenLevel2.name,
-      state.originalTicket.getTicketCategory.childrenLevel3.name
-    ];
-    String origin = '';
-    String selectedCate = '';
-    for (var i in nameOriginal) {
-      origin = origin + i;
-    }
-    for (var i in selectedCategories) {
-      selectedCate = selectedCate + i;
-    }
-
-    bool change = origin != selectedCate;
-    emit(state.copyWith(ticketStatus: StatusDetail.success, changeCategory: change ? true : false));
   }
 
   plusLevel() {
@@ -1260,8 +1280,13 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     print('LABEL LEVEL ' + state.tabLevelLabel.toString());
   }
 
-  removeSelectedCategories() {
-    emit(state.copyWith(selectedCategories: [], tabLevel: 1));
+  void removeSelectedCategories() {
+    emit(state.copyWith(
+      selectedCategories: [],
+      tabLevel: 1,
+      changeCategory: false,
+    ));
+    isSend();
   }
 
   changeStatePhone(String data) {

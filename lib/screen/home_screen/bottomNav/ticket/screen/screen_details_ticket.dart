@@ -1438,6 +1438,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                           });
                                           _cubit.clearHtml();
                                           _cubit.resetMacros();
+                                          _cubit.resetChangeState();
                                           txtWriteReplyController.text = "";
                                         })
                                 ])

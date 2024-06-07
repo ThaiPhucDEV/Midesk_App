@@ -73,10 +73,14 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                             onTap: () {
                               var item = menuItems[index];
                               if (item.children.isNotEmpty) {
-                                bloc is TicketNewCubit || bloc is CloseChatCubit
-                                    ? bloc.onTapCategoryCubit(item.name, item.id.toString())
-                                    : bloc.selectCategory(item.name);
-
+                                if (bloc is TicketNewCubit || bloc is CloseChatCubit) {
+                                  bloc.onTapCategoryCubit(item.name, item.id.toString());
+                                } else {
+                                  bloc.selectCategory(item.name, last: false);
+                                }
+                                // bloc is TicketNewCubit || bloc is CloseChatCubit
+                                //     ?
+                                //     :
                                 updateMenu(item.children);
                               } else {
                                 if (widget.state is TicketNewState || widget.state is CloseChatState) {
@@ -89,7 +93,7 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                                 } else {
                                   bloc.isSend(valueNew: true);
                                   bloc.changeIdCategory(item.id);
-                                  bloc.selectCategory(item.name);
+                                  bloc.selectCategory(item.name, last: true);
                                   bloc.isSend();
                                   Navigator.of(context).pop();
                                 }
@@ -143,17 +147,14 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
     resultSearch = [];
     // currentMenuItems = widget.menuItems;
     SizeExtension().init(context);
-    return Scaffold(
-      backgroundColor: Colors.black26,
-      body: Center(
+    return Center(
+      child: Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 18.0),
+          // margin: const EdgeInsets.symmetric(horizontal: 18.0),
           width: SizeExtension.sizeBox(400.0),
           height: SizeExtension.sizeBox(340.0),
-          decoration: BoxDecoration(
-            color: kF4F4F4,
-            borderRadius: BorderRadius.circular(10),
-          ),
+          decoration: BoxDecoration(color: kF4F4F4, borderRadius: BorderRadius.circular(10)),
           child: Column(
             children: [
               Padding(
