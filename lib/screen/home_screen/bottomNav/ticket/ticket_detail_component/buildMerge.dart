@@ -239,41 +239,6 @@ class _buildMergeState extends State<buildMerge> {
                                                                 fontWeight: FontWeight.bold,
                                                                 color: state.alertSelectMerge == true ? kBlackColor : kRedColor))
                                                       ]))),
-                                            // if (state
-                                            //         .alertSelectMerge ==
-                                            //     false)
-                                            //   const Row(
-                                            //     mainAxisSize:
-                                            //         MainAxisSize.min,
-                                            //     children: [
-                                            //       Icon(
-                                            //         size: 18,
-                                            //         Icons
-                                            //             .warning_rounded,
-                                            //         color: kRedColor,
-                                            //       ),
-                                            //       Text(
-                                            //           "\tXin hãy chọn 1 phiếu chính",
-                                            //           style: TextStyle(
-                                            //               fontWeight:
-                                            //                   FontWeight
-                                            //                       .bold,
-                                            //               color:
-                                            //                   kRedColor))
-                                            //     ],
-                                            //   ),
-                                            // child: Text(
-                                            //     "Chọn phiếu chính",
-                                            //     style: TextStyle(
-                                            //         fontWeight:
-                                            //             FontWeight
-                                            //                 .w500))),
-                                            // backgroundColor: Colors.green[100],
-                                            // )
-                                            // ,
-                                            // state.sizeTicketMerge == true
-                                            //     ? const SizedBox()
-                                            //     : Text('\t\t${translation(context).selectOneTicket}', style: const TextStyle(color: kredAccent)),
                                             SizedBox(
                                               height: state.merges.length > 4 ? 90 : 40,
                                               child: Row(

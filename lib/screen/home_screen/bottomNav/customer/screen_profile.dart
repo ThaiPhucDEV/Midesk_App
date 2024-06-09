@@ -1466,7 +1466,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                                     CircleAvatar(
                                       backgroundColor: ItemTicket.renderColorAvatar(item['fullname'].toString().length),
                                       minRadius: 14,
-                                      child: Text(item['fullname'][0]),
+                                      child: Text(item['fullname'][0] ?? ""),
                                     ),
                                     const SizedBox(width: 6.0),
                                     Expanded(

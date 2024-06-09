@@ -379,11 +379,10 @@ class DialogAssignee {
                                                           .changeRequest(
                                                               ticket: state.ticket,
                                                               name: state.contacts.data[index].fullname,
-                                                              idAgent: state.contacts.data[index].id)
+                                                              idRequester: state.contacts.data[index].id)
                                                           .whenComplete(() {
-                                                        cubitDetails.changeIdRequester(idRequest: state.contacts.data[index].id);
-
-                                                        return cubitDetails.isSend(valueNew: true, isRequester: true);
+                                                        // cubitDetails.changeIdRequester(idRequest: state.contacts.data[index].id);
+                                                        return cubitDetails.isSend(isRequester: true);
                                                       });
                                                       Navigator.pop(context);
                                                     },
@@ -736,14 +735,10 @@ class DialogAssignee {
                                                           //         idAgent: state
                                                           //             .agents[index]['id'])
                                                           // .whenComplete(() =>
-                                                          cubitDetails.changeIdAgent(
-                                                            idAgent: state.agents[index]['id'],
-                                                          );
+                                                          cubitDetails.changeIdAgent(idAgent: state.agents[index]['id']);
                                                           cubitDetails.changeName(
                                                               ticket: state.ticket, name: state.agents[index]['fullname']);
-
-                                                          cubitDetails.isSend(valueNew: true);
-                                                          cubitDetails.isAssigne(payload: true);
+                                                          cubitDetails.isSend();
                                                           // );
                                                           Navigator.pop(context);
                                                         },

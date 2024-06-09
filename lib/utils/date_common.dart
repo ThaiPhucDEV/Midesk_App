@@ -22,17 +22,13 @@ class DateCommon {
 
     String roughTimeString = DateFormat('jm').format(date);
 
-    if (localDateTime.day == now.day &&
-        localDateTime.month == now.month &&
-        localDateTime.year == now.year) {
+    if (localDateTime.day == now.day && localDateTime.month == now.month && localDateTime.year == now.year) {
       return roughTimeString;
     }
 
     DateTime yesterday = now.subtract(const Duration(days: 1));
 
-    if (localDateTime.day == yesterday.day &&
-        localDateTime.month == now.month &&
-        localDateTime.year == now.year) {
+    if (localDateTime.day == yesterday.day && localDateTime.month == now.month && localDateTime.year == now.year) {
       return 'Yesterday';
     }
 
@@ -58,8 +54,7 @@ class DateCommon {
     final tomorrow = DateTime(now.year, now.month, now.day + 1);
 
     final dateToCheck = convertedDate;
-    final checkDate =
-        DateTime(dateToCheck.year, dateToCheck.month, dateToCheck.day);
+    final checkDate = DateTime(dateToCheck.year, dateToCheck.month, dateToCheck.day);
     if (checkDate == today) {
       date = "Today";
     } else if (checkDate == yesterday) {
@@ -155,6 +150,11 @@ class DateCommon {
   static String convertTimeStampDateHours(int timeStamp) {
     var dateToTimeStamp = DateTime.fromMillisecondsSinceEpoch(timeStamp * 1000);
     return DateFormat('dd/MM/yyyy - HH:mm').format(dateToTimeStamp);
+  }
+
+  static String convertDMYHm(String timeStamp) {
+    var dateToTimeStamp = DateTime.parse(timeStamp);
+    return DateFormat('dd/MM/yyyy HH:mm:ss').format(dateToTimeStamp);
   }
 
   static dateTime(int data) {

@@ -17,6 +17,8 @@ import '../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../model/home/contacts/contacts.dart';
 import '../model/home/ticket/new_ticket/department.dart';
 import '../model/home/ticket/ticket/category.dart';
+import '../model/home/ticket/ticket/event_ticket.dart';
+import '../model/home/ticket/ticket/item_event.dart';
 import '../model/home/ticket/ticket/tags.dart';
 import '../network/rest_api.dart';
 import '../screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
@@ -865,5 +867,65 @@ class TicketRepository {
     var res = await api.getTemplateMessage(data);
 
     return (res['data']['data'] as List).map((e) => Template.fromJson(e)).toList();
+  }
+
+  Future<DataEvent> fetchListEventRepo(String idTicket, {String? filter}) async {
+    try {
+      switch (filter) {
+        case '1':
+          filter = 'open';
+        case '2':
+          filter = 'close';
+        default:
+          filter = null;
+      }
+      var res = await api.fetchListEvent(idTicket, filter: filter);
+      DataEvent data = DataEvent.fromJson(res['data']);
+      if (data.eventTicket.isEmpty) {
+        return const DataEvent.empty();
+      } else {
+        return data;
+      }
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
+
+  Future<List<dynamic>> fetchEventFormRepo() async {
+    try {
+      var res = await api.fetchEventForm();
+      List<dynamic> data = (res['data']['category'] as List).map((e) => e).toList();
+      if (res == null) {
+        return [];
+      } else {
+        return data;
+      }
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
+
+  Future<void> createEventRepo(NewEvent data, {bool? update = false}) async {
+    try {
+      await api.createEvent(data, update: update);
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
+
+  deleteEventRepo(String id) async {
+    try {
+      await api.deleteEvent(id);
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
+
+  updateEventRepo(NewEvent data) async {
+    try {
+      await api.updateEvent(data);
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
   }
 }

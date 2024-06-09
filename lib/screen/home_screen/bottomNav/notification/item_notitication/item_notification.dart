@@ -39,6 +39,7 @@ class ItemNotifications extends StatelessWidget {
       return parsedString;
     }
 
+    print('time ${TranslateTime.numberMinHours} ${DateMonthLanguage.getTitle(TranslateTime.displayMinHours(date))}');
     return Column(
       children: [
         InkWell(
@@ -81,7 +82,7 @@ class ItemNotifications extends StatelessWidget {
                                   padding: const EdgeInsets.symmetric(vertical: 5.0),
                                   // ignore: unnecessary_string_interpolations
                                   child: Text(
-                                      '${TranslateMinHours.numberMinHours} ${DateMonthLanguage.getTitle(TranslateMinHours.displayMinHours(date))}',
+                                      '${TranslateTime.numberMinHours} ${DateMonthLanguage.getTitle(TranslateTime.displayMinHours(date))}',
                                       textAlign: TextAlign.left,
                                       style: const TextStyle(
                                           color: Color.fromARGB(255, 133, 132, 132),

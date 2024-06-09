@@ -13,11 +13,16 @@ class EBaseMessenger {
 
   EBaseMessenger({required this.index, required this.messenger});
   static EBaseMessenger convertPinToEBase(PinMess data) {
-    return EBaseMessenger(index: data.messageIndex, messenger: BaseMessenger(message: data.content, name: data.createdName));
+    return EBaseMessenger(
+        index: data.messageIndex,
+        messenger: BaseMessenger(message: data.content.message, name: data.createdName, userId: data.id
+            // , datecreate: int.parse(data.createdAt),
+            ));
   }
 }
 
 class ChatsPageState extends Equatable {
+  bool isHideMoreAction;
   List<ChatDataChild> chatData;
   List<BaseMessenger> newListen;
   List<BaseMessenger> chatMessage;
@@ -49,6 +54,7 @@ class ChatsPageState extends Equatable {
   int selectedPin;
   ChatsPageState(
       {this.chatData = const [],
+      this.isHideMoreAction = false,
       this.canLoadmore = false,
       this.pinedList = const [],
       this.isSended = false,
@@ -81,9 +87,10 @@ class ChatsPageState extends Equatable {
   ChatsPageState copyWith(
       {List<ChatDataChild>? chatData,
       List<BaseMessenger>? newListen,
-      List<BaseMessenger>? chatMessae,
+      List<BaseMessenger>? chatMessage,
       List<TagsChat>? tags,
       List<EBaseMessenger>? pinedList,
+      bool? isHideMoreAction,
       bool? typing,
       List<File>? imageList,
       List<Template>? templates,
@@ -109,8 +116,9 @@ class ChatsPageState extends Equatable {
       String? idKey,
       Status? status}) {
     return ChatsPageState(
+        isHideMoreAction: isHideMoreAction ?? this.isHideMoreAction,
         isVisible: isVisible ?? this.isVisible,
-        chatMessage: chatMessae ?? this.chatMessage,
+        chatMessage: chatMessage ?? this.chatMessage,
         chatData: chatData ?? this.chatData,
         timeUpdate: timeUpdate ?? this.timeUpdate,
         tags: tags ?? this.tags,
@@ -143,6 +151,7 @@ class ChatsPageState extends Equatable {
   @override
   // TODO: implement props
   List<Object?> get props => [
+        isHideMoreAction,
         timeUpdate,
         loadedPin,
         chatData,

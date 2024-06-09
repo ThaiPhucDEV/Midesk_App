@@ -115,13 +115,13 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     super.initState();
     _cubit = BlocProvider.of<TicketsCubit>(context);
     _cubit.hideTime(false);
-    _cubit.fetchAgentByName("");
     var data = locator.get<UserLocator>().getUser();
     var id = data.data_user.agent_id;
     authPermission.init(locator.get<UserLocator>().getUserMap());
     authorize.init(locator.get<UserLocator>().getUserMap());
     print("${locator.get<UserLocator>().getUser()}");
     _cubit.initData(id);
+    _cubit.fetchAgentByName("");
     _cubit.addItemMergesAndClear(isClearMerges: true);
     titleTicketPrefe = PreferenceUtils.getString('titleTicketPin') ?? "";
     ticketIdPrefe = PreferenceUtils.getString('ticketId') ?? "";

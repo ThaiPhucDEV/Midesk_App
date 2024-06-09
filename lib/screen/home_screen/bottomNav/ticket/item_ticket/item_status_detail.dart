@@ -46,7 +46,7 @@ class _ItemStatusDetailState extends State<ItemStatusDetail> {
   Widget item({required String value, required Color color}) {
     return Container(
         decoration: BoxDecoration(color: color, borderRadius: const BorderRadius.all(Radius.circular(15.0))),
-        padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),
+        padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2.5),
         child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 2.0),
             child: Row(children: [

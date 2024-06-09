@@ -1,9 +1,9 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
-import 'package:midesk/screen/home_screen/bottomNav/setting/chartScreen/chart_screen.dart';
 
 import '../../../../../lang/l10n/language_constant.dart';
+import '../../../../../model/home/setting/pieChart.dart';
 import 'chartt.dart';
 
 class PieChartItem extends StatefulWidget {

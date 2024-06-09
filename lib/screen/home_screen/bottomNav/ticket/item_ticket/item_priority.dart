@@ -24,8 +24,8 @@ class _ItemPriorityState extends State<ItemPriority> {
   @override
   Widget build(BuildContext context) {
     if (widget.selectedRadioPriority == '0' || widget.selectedRadioPriority == '-1') {
-      return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 3.0),
+      return const Padding(
+          padding: EdgeInsets.symmetric(vertical: 3.0),
           // child: Text(translation(context).add, textAlign: TextAlign.center, style: const TextStyle(color: kBlueColor)));
           child: SizedBox());
     } else if (widget.selectedRadioPriority == '4') {

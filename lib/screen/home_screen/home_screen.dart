@@ -145,8 +145,8 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
                   idCategory: item.category,
                   idTag: item.tag,
                   idLabel: item.label)
-              .whenComplete(() {
-            refreshTicketOff();
+              .whenComplete(() async {
+            await refreshTicketOff();
           }).onError((AppException error, stackTrace) {
             return Future.error(error);
           });
@@ -170,8 +170,8 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
                   idCategory: item.category,
                   idTag: item.tag,
                   idLabel: item.label)
-              .whenComplete(() {
-            refreshTicketOff();
+              .then((data) async {
+            await refreshTicketOff();
           }).onError((AppException error, stackTrace) {
             return Future.error(error);
           });
@@ -182,7 +182,7 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
     // }
   }
 
-  void refreshTicketOff() {
+  refreshTicketOff() async {
     cubitTickets.getTotalTicketcubit();
     cubitTickets.alertCreateTicketOff();
     cubitTickets.fetchTickets(

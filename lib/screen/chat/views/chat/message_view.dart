@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
@@ -108,6 +109,7 @@ class _MessageViewState extends State<MessageView> {
                               const SizedBox(height: 10),
                               (!isSendByUser)
                                   ? Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Row(
                                             mainAxisSize: MainAxisSize.min,
@@ -130,7 +132,8 @@ class _MessageViewState extends State<MessageView> {
                                                           : CircleAvatar(
                                                               radius: 14.0,
                                                               backgroundImage: CachedNetworkImageProvider(widget.chat.avatar)))),
-                                              buildContentMessage(widget.chat, isSendByUser, widget.id, widget.datetime)
+                                              buildContentMessage(
+                                                  widget.chat, isSendByUser, widget.id, widget.datetime, widget.index)
                                             ]),
                                         const SizedBox(width: 10.0),
                                         if (isPin)
@@ -221,7 +224,7 @@ class _MessageViewState extends State<MessageView> {
                                           ),
                                         ),
                                       const SizedBox(width: 10.0),
-                                      buildContentMessage(widget.chat, isSendByUser, widget.id, widget.datetime),
+                                      buildContentMessage(widget.chat, isSendByUser, widget.id, widget.datetime, widget.index),
                                     ]),
                               const SizedBox(height: 4.0)
                             ])))
@@ -229,12 +232,18 @@ class _MessageViewState extends State<MessageView> {
             : Container(
                 padding: const EdgeInsets.symmetric(vertical: 12.0),
                 alignment: Alignment.center,
-                child: HtmlWidget(widget.chat.message,
-                    textStyle: const TextStyle(
-                        fontSize: (10.0),
-                        textBaseline: TextBaseline.ideographic,
-                        fontStyle: FontStyle.italic,
-                        color: Colors.grey))));
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    HtmlWidget(widget.chat.message,
+                        textStyle: const TextStyle(
+                            fontSize: (10.0),
+                            textBaseline: TextBaseline.ideographic,
+                            fontStyle: FontStyle.italic,
+                            color: Colors.grey)),
+                    if (kDebugMode) Text(widget.index.toString())
+                  ],
+                )));
   }
 
   // ignore: unused_element
@@ -255,7 +264,7 @@ class _MessageViewState extends State<MessageView> {
     }
   }
 
-  Widget buildContentMessage(BaseMessenger chatMessage, bool isSendByUser, int id, String datetime) {
+  Widget buildContentMessage(BaseMessenger chatMessage, bool isSendByUser, int id, String datetime, int index) {
     if (chatMessage.image.isNotEmpty && chatMessage.link == '' && chatMessage.image.first != '') {
       print("BUILD MESSAGE IMGGGG-----------------------------------------------------");
       return Column(mainAxisSize: MainAxisSize.min, children: [
@@ -278,19 +287,36 @@ class _MessageViewState extends State<MessageView> {
           // fc.iconFile(item.split('.').last, item)
         ]),
         const SizedBox(height: 6.0),
-        TextMessage(
-            message: chatMessage,
-            idKey: widget.idKey,
-            datetime: datetime,
-            id: id,
-            isSender: isSendByUser,
-            name: widget.chat.name,
-            image: !true)
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextMessage(
+                message: chatMessage,
+                idKey: widget.idKey,
+                datetime: datetime,
+                id: id,
+                isSender: isSendByUser,
+                name: widget.chat.name,
+                image: !true),
+            if (kDebugMode) Text(widget.index.toString()),
+          ],
+        )
       ]);
     } else {
       print("BUILD MESSAGE TEXTT-----------------------------------------------------");
-      return TextMessage(
-          message: chatMessage, idKey: widget.idKey, datetime: datetime, id: id, isSender: isSendByUser, name: widget.chat.name);
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextMessage(
+              message: chatMessage,
+              idKey: widget.idKey,
+              datetime: datetime,
+              id: id,
+              isSender: isSendByUser,
+              name: widget.chat.name),
+          if (kDebugMode) Text(widget.index.toString())
+        ],
+      );
     }
   }
 }

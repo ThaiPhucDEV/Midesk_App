@@ -280,9 +280,15 @@ class FunctionCommon {
                         child: Column(mainAxisSize: MainAxisSize.min, children: [
                           Align(
                             alignment: Alignment.centerLeft,
-                            child: Text(
-                              translation(context).cancel,
-                              style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 20),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.question_mark),
+                                Text(
+                                  translation(context).cancel,
+                                  style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 20),
+                                ),
+                              ],
                             ),
                           ),
                           const SizedBox(height: 15.0),

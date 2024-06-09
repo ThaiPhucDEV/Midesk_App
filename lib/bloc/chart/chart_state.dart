@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../model/home/contacts/contacts.dart';
+import '../../model/home/setting/pieChart.dart';
 import '../../model/home/setting/report.dart';
 import '../../screen/home_screen/bottomNav/setting/chartScreen/chart_screen.dart';
 

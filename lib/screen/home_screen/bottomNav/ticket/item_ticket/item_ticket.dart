@@ -420,7 +420,7 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
             padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
             decoration: BoxDecoration(borderRadius: BorderRadius.circular(5.0), border: Border.all(width: 0.3)),
             child: ConstrainedBox(
-                constraints: BoxConstraints.loose(Size(110.0, 10.0)),
+                constraints: BoxConstraints.loose(const Size(110.0, 10.0)),
                 child: Text(widget.stringCategory, style: const TextStyle(fontSize: 8.0), overflow: TextOverflow.ellipsis)));
   }
 
