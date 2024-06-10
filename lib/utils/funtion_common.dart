@@ -283,11 +283,11 @@ class FunctionCommon {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.question_mark),
                                 Text(
-                                  translation(context).cancel,
+                                  "${translation(context).cancel} ?",
                                   style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 20),
                                 ),
+                                // const Icon(Icons.question_mark, size: 20.0),
                               ],
                             ),
                           ),

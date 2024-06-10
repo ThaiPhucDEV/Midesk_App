@@ -100,7 +100,6 @@ class TicketDetailState extends Equatable {
   bool isOpenSearch;
   DataEvent events;
   EventTicket selectedEvent;
-
   List<int> listIdTicket;
   bool isSelect;
   int selectId;

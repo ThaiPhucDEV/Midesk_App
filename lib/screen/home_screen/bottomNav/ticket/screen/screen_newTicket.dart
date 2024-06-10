@@ -1,47 +1,7 @@
-import 'dart:async';
-import 'dart:convert';
-import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:dropdown_button2/dropdown_button2.dart';
-import 'package:file_picker/file_picker.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_html/flutter_html.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:flutter_widget_from_html/flutter_widget_from_html.dart' as st;
-import 'package:html_editor_enhanced/html_editor.dart';
-import 'package:internet_connection_checker/internet_connection_checker.dart';
-import 'package:midesk/utils/accessories/size/size.dart';
-import 'package:midesk/libs/auths/authorize.dart';
-import 'package:midesk/libs/item_loading.dart';
-import 'package:midesk/utils/action/actionStatus.dart';
-import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
-import 'package:midesk/main.dart';
-import 'package:midesk/model/home/ticket/new_ticket/department.dart';
-import 'package:midesk/model/home/ticket/ticket/newcontact.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_details_ticket.dart';
-import 'package:midesk/utils/funtion_common.dart';
+import '../export/export_new_ticket.dart';
 import 'package:path/path.dart' as p;
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:image_picker/image_picker.dart';
-import 'dart:io';
-import 'package:open_file_plus/open_file_plus.dart';
-import 'package:midesk/utils/accessories/style/HexColor.dart';
-import 'package:webview_flutter/webview_flutter.dart' as ss;
 import 'package:zoom_widget/zoom_widget.dart';
-import '../../../../../bloc/ticketNew_bloc/ticket_new_cubit.dart';
-import '../../../../../components/text_customize.dart';
-import '../../../../../lang/l10n/language_constant.dart';
-import '../../../../../libs/widgets/nested_category_dialog.dart';
-import '../../../../../libs/widgets/widget_emptydata.dart';
-import '../../../../../model/home/contacts/contact.dart';
-import '../../../../../model/home/ticket/ticket/category.dart';
-import '../../../../../model/user/user_locator.dart';
-import '../../../../../service/status_network/network_service.dart';
-import '../../../../../service/service_location.dart';
-import '../../../../../utils/app_string.dart';
+import 'package:flutter/material.dart';
 
 enum NewScreen { newticket, ticketProfile, parentChild }
 
@@ -70,17 +30,17 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   final GlobalKey<FormState> _formKey2 = GlobalKey<FormState>();
   List persons = [];
   List original = [];
-  TextEditingController editTingTitle = TextEditingController();
-  TextEditingController editTingName = TextEditingController();
-  TextEditingController editTingAnswer = TextEditingController();
-  TextEditingController editTingSearch = TextEditingController();
-  TextEditingController txtQuery = TextEditingController();
-  TextEditingController txtRequesterName = TextEditingController();
-  TextEditingController txtRequesterPhone = TextEditingController();
-  TextEditingController txtRequesterEmail = TextEditingController();
-  TextEditingController txtRequesterAddress = TextEditingController();
-  TextEditingController searchAssigneeController = TextEditingController();
-  TextEditingController forwardController = TextEditingController();
+  final editTingTitle = TextEditingController();
+  final editTingName = TextEditingController();
+  final editTingAnswer = TextEditingController();
+  final editTingSearch = TextEditingController();
+  final txtQuery = TextEditingController();
+  final txtRequesterName = TextEditingController();
+  final txtRequesterPhone = TextEditingController();
+  final txtRequesterEmail = TextEditingController();
+  final txtRequesterAddress = TextEditingController();
+  final searchAssigneeController = TextEditingController();
+  final forwardController = TextEditingController();
   var action = actionChangeStatus();
   Object? selectedRadioStatus;
   bool? resultShowItemFile;
@@ -98,7 +58,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     AppString.textPublicReply,
   ];
   String? selectedValue;
-  String _dbLabel = '';
+  String dbLabel = '';
 
   final _priority = ["Urgent", "High", "Normal", "Low"];
   final _colorPri = [kUrgentPriority, kHighPriority, kNormalPriority, kLowPriority];
@@ -1832,7 +1792,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
           return GestureDetector(
             onTap: () {
               setState(() {
-                _dbLabel = title[index].toString();
+                dbLabel = title[index].toString();
               });
               Navigator.pop(context);
             },

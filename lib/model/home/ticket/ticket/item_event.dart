@@ -14,13 +14,13 @@ class TotalEvent {
   final String total;
   final String totalOpen;
   final String totalClose;
-  const TotalEvent.empty({this.total = '', this.totalOpen = '', this.totalClose = ''});
-  TotalEvent({this.total = '', this.totalOpen = '', this.totalClose = ''});
+  const TotalEvent.empty({this.total = '0', this.totalOpen = '0', this.totalClose = '0'});
+  TotalEvent({this.total = '0', this.totalOpen = '0', this.totalClose = '0'});
   factory TotalEvent.fromJson(Map<String, dynamic> json) {
     return TotalEvent(
-      total: json['total'] ?? "",
-      totalOpen: json['total_open'] ?? "",
-      totalClose: json['total_close'] ?? "",
+      total: json['total'] ?? "0",
+      totalOpen: json['total_open'] ?? "0",
+      totalClose: json['total_close'] ?? "0",
     );
   }
 }

@@ -1,3 +1,5 @@
+import 'package:midesk/utils/accessories/size/scale_size.dart';
+
 import '../export/export_ticket_detail.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
@@ -160,8 +162,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         listener: (context, state) {
           if (state.ticketStatus == StatusDetail.reconnect) {
             Navigator.of(context).popUntil((route) => route.isFirst);
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                content: Text('Đã có mạng trở lại'), behavior: SnackBarBehavior.floating, backgroundColor: kThemeApp));
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                content: Text(translation(context).hasNetwork), behavior: SnackBarBehavior.floating, backgroundColor: kThemeApp));
           }
           if (state.ticketStatus == StatusDetail.createFailed) {
             ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -491,15 +493,20 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                       flex: 6,
                                       child: Row(
                                         children: [
-                                          Text(state.ticket.requesterInfo.fullname,
-                                              maxLines: 2,
-                                              style: TextStyle(
-                                                  color: kThemeApp, overflow: TextOverflow.ellipsis, fontSize: textMedium)),
-                                          const SizedBox(width: 4.0),
-                                          if (state.changeRequester) iconChanged()
+                                          Expanded(
+                                            child: Text("${state.ticket.requesterInfo.fullname}",
+                                                maxLines: 2,
+                                                style: TextStyle(
+                                                    color: kThemeApp, overflow: TextOverflow.ellipsis, fontSize: textMedium)),
+                                          ),
+                                          if (state.changeRequester)
+                                            Padding(
+                                              padding: const EdgeInsets.only(left: 4.0),
+                                              child: iconChanged(),
+                                            )
                                         ],
                                       )),
-                                  const SizedBox(width: 5.0)
+                                  const SizedBox(width: 5.0),
                                 ]),
                             Container(height: 2.0),
                             Text(DateCommon.formatTime(state.ticket.datecreate),
@@ -886,7 +893,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 }
                               },
                               icon: SvgPicture.asset(AppString.sendIcon, height: 22.0, width: 22.0, color: kWhiteColor)),
-                          if (_cubit.countChange() != 0)
+                          if (_cubit.countChanges() != 0)
                             if (state.isSend == true)
                               Positioned(
                                   top: 10.0,
@@ -896,7 +903,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                       height: 13.0,
                                       width: 13.0,
                                       child: Text(
-                                        "${_cubit.countChange()}",
+                                        "${_cubit.countChanges()}",
                                         textAlign: TextAlign.center,
                                         style: const TextStyle(fontSize: 10),
                                       )))
@@ -997,7 +1004,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     padding: const EdgeInsets.only(right: 25, bottom: 15),
                     child: GestureDetector(
                         onTap: () {
-                          _cubit.countChange();
+                          _cubit.countChanges();
                           // _onSearchChanged(state, edittitleController.text);
                           // _cubit.updateTicketCubit2(
                           //     data: edittitleController.text, id: state.ticket.id);
@@ -1222,7 +1229,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               builder: (context) => BlocProvider.value(
                                     value: _cubit,
                                     child: FractionallySizedBox(
-                                      heightFactor: 0.92, //0.92
+                                      heightFactor: 0.90, //0.92
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20.0),
                                         child: const ListEventTicket(),
@@ -1236,7 +1243,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           const SizedBox(width: 8.0),
                           SizedBox(
                             width: 100.0,
-                            child: Text('Sự kiện (${state.events.eventTicket.length})',
+                            child: Text('Sự kiện (${TicketDetailCubit.sumEvents})',
                                 //create child tickets
                                 style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0)),
                           )

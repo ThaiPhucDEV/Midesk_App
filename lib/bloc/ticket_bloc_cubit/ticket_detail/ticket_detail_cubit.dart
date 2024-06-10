@@ -43,6 +43,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   static bool isRegistered = false;
   Timer? _debounce;
   int ticketId = 0;
+  static int sumEvents = 0;
+  bool firstEvent = true;
 
   TicketDetailCubit(this.ticketRepo, this.seemoreRepo, this.socketChat) : super(TicketDetailState()) {
     print('init initSocketChat Detail Cubit');
@@ -117,7 +119,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         changeCategory: false));
   }
 
-  int countChange() {
+  int countChanges() {
     int count = 0;
     List<bool> list = [
       state.changeSubject,
@@ -203,6 +205,13 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     }
     final data = await ticketRepo.fetchListEventRepo(idTicket, filter: filter);
     emit(state.copyWith(ticketStatus: StatusDetail.success, events: data, loadingEvent: false));
+    try {
+      if (firstEvent) {
+        sumEvents = state.events.eventTicket.length;
+      }
+    } finally {
+      firstEvent = false;
+    }
   }
 
   Future<void> fetchEventForm() async {
@@ -356,7 +365,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         idAgent: change ? state.idAgent : null,
         isSend: change ? true : false));
     print('ca2 ${state.isSend}');
-    countChange();
+    countChanges();
   }
 
   Future sendFileToServe(int id) async {
@@ -686,7 +695,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       resetChangeState();
       emit(state.copyWith(isSend: false, ticket: state.originalTicket));
     } else {
-      emit(state.copyWith(isSend: countChange() != 0, isSendRequester: isRequester));
+      emit(state.copyWith(isSend: countChanges() != 0, isSendRequester: isRequester));
     }
   }
 
@@ -770,14 +779,14 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     ));
     bool change = state.ticket.status != state.originalTicket.status;
     emit(state.copyWith(ticketStatus: StatusDetail.success, changeStatus: change));
-    countChange();
+    countChanges();
   }
 
   void changePriority() {
     emit(state.copyWith(ticket: state.ticket.copyWith(priority: state.dataPriority)));
     bool change = state.ticket.priority != state.originalTicket.priority;
     emit(state.copyWith(ticketStatus: StatusDetail.success, changePriority: change));
-    countChange();
+    countChanges();
   }
 
   updateStatusPriority({String? dataStatus, int? dataPriority}) {
