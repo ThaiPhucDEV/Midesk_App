@@ -10,6 +10,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_seemore.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
@@ -88,16 +89,12 @@ Future main() async {
         RepositoryProvider(create: (context) => SeemoreRepository()),
         RepositoryProvider(create: (context) => ChatRepository()),
       ],
-      child: MultiBlocProvider(
-        providers: [
-          BlocProvider<TicketsCubit>(create: (context) => TicketsCubit(TicketRepository(), SocketChat()), child: MyApp()),
-        ],
-        child: BlocProvider<AuthenticationBloc>(
-            create: (context) {
-              return AuthenticationBloc(userRepository: context.read<UserRepository>())..add(AuthenticationInited());
-            },
-            child: MyApp()),
-      )));
+      child: MultiBlocProvider(providers: [
+        BlocProvider<TicketsCubit>(create: (context) => TicketsCubit(TicketRepository(), SocketChat()), child: MyApp()),
+        BlocProvider<AuthenticationBloc>(create: (context) {
+          return AuthenticationBloc(userRepository: context.read<UserRepository>())..add(AuthenticationInited());
+        })
+      ], child: MyApp())));
 }
 
 List<String> extractNumbers(String input) {

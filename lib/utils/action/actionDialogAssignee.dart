@@ -1,12 +1,8 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
-import 'package:midesk/model/user/User.dart';
-
 import '../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../utils/accessories/style/HexColor.dart';
 import '../../bloc/ticketNew_bloc/ticket_new_cubit.dart';
@@ -18,13 +14,11 @@ import '../../model/user/user_locator.dart';
 import '../../service/service_location.dart';
 import '../../utils/app_string.dart';
 import '../../utils/funtion_common.dart';
-import 'actionStatus.dart';
 
 class DialogAssignee {
   late TicketsCubit cubitTickets;
   late TicketDetailCubit cubitDetails;
   late TicketNewCubit cubitNew;
-  var action = actionChangeStatus();
   final _debouncer = Debouncers(milliseconds: 1000);
   void onSearchDebounce(String text) {
     _debouncer.run(() {

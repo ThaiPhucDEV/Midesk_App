@@ -492,9 +492,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   Expanded(
                                       flex: 6,
                                       child: Row(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          Expanded(
-                                            child: Text("${state.ticket.requesterInfo.fullname}",
+                                          Flexible(
+                                            child: Text(state.ticket.requesterInfo.fullname,
                                                 maxLines: 2,
                                                 style: TextStyle(
                                                     color: kThemeApp, overflow: TextOverflow.ellipsis, fontSize: textMedium)),
@@ -671,7 +672,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                             }
                                           }
                                         : () {})),
-                            if (state.changeAssign) Padding(padding: const EdgeInsets.only(top: 6.0), child: iconChanged())
+                            if (state.changeAssign) iconChanged()
                           ]))
                       : SizedBox(
                           height: 32,
@@ -707,6 +708,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text('${translation(context).category}*', style: const TextStyle(color: k9E9E9E, fontSize: 13.0)),
                             if (state.changeCategory) iconChanged()
@@ -795,14 +797,17 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             style: TextStyle(color: Colors.blue, fontSize: textSeemore, fontWeight: FontWeight.w500))),
                     onTap: () {
                       ArgSeemore argument = ArgSeemore(
+                          cubit: _cubit,
                           id: widget.id.toString(),
                           checkPer: auth.IsEdit('timeline'),
                           label: state.ticket.getTicketLabel.name,
                           is_isdelete: state.ticket.isDeleted,
                           tag: state.ticket.tags);
                       Navigator.pushNamed(context, RoutePaths.screen_ticketSeemore, arguments: argument).then((data) {
-                        _cubit.fetchTicket(refresh: false, id: "${widget.id}");
-                        _cubit.isSend(reset: true);
+                        // if (state.changeLabel == true || state.changeTag == true) {
+                        //   _cubit.fetchTicket(refresh: false, id: "${widget.id}");
+                        //   _cubit.isSend(reset: true);
+                        // }
                       });
                     })
               ]),
@@ -1243,7 +1248,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           const SizedBox(width: 8.0),
                           SizedBox(
                             width: 100.0,
-                            child: Text('Sự kiện (${TicketDetailCubit.sumEvents})',
+                            child: Text('Sự kiện (${state.sumEvents})',
                                 //create child tickets
                                 style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0)),
                           )
@@ -1916,11 +1921,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     body: LoadingShimmer.loadingShimmer(type: TypeLoading.tickdetail));
               }
               if (state.ticketStatus == StatusDetail.failure) {
-                return buildAppBar(
-                    body: Center(
-                      child: Text(state.mess),
-                    ),
-                    title: "FAILURE!");
+                return buildAppBar(body: Center(child: Text(state.mess)), title: "FAILURE!");
               }
               if (state.ticketStatus == StatusDetail.failureSearch) {
                 return buildSuccess(context);
@@ -1942,7 +1943,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   Scaffold(
                       backgroundColor: const Color.fromARGB(179, 17, 16, 16),
                       body: Center(
-                          child: Container(
+                          child: SizedBox(
                               height: 200,
                               width: 300,
                               child: Dialog(

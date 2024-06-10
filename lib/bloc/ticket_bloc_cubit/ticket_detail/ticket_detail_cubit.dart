@@ -43,8 +43,6 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   static bool isRegistered = false;
   Timer? _debounce;
   int ticketId = 0;
-  static int sumEvents = 0;
-  bool firstEvent = true;
 
   TicketDetailCubit(this.ticketRepo, this.seemoreRepo, this.socketChat) : super(TicketDetailState()) {
     print('init initSocketChat Detail Cubit');
@@ -205,13 +203,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     }
     final data = await ticketRepo.fetchListEventRepo(idTicket, filter: filter);
     emit(state.copyWith(ticketStatus: StatusDetail.success, events: data, loadingEvent: false));
-    try {
-      if (firstEvent) {
-        sumEvents = state.events.eventTicket.length;
-      }
-    } finally {
-      firstEvent = false;
-    }
+
+    state.sumEvents = state.events.eventTicket.length;
+    emit(state.copyWith(sumEvents: int.parse(state.events.totalEvent.total)));
   }
 
   Future<void> fetchEventForm() async {
@@ -228,13 +222,26 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
 //create new event ticket
-  Future<void> createEvent(NewEvent data, {bool? update = false}) async {
-    await ticketRepo.createEventRepo(data, update: update);
+  Future<void> createEvent(NewEvent data, {bool update = false}) async {
+    try {
+      await ticketRepo.createEventRepo(data, update: update);
+      emit(state.copyWith(ticketStatus: StatusDetail.createSuccess, mess: 'Successfully'));
+    } catch (e) {
+      emit(state.copyWith(ticketStatus: StatusDetail.createFailed, mess: 'Create Failed'));
+    }
   }
 
 //delete event ticket
   Future<void> deleteEvent(String id) async {
-    final rs = await ticketRepo.deleteEventRepo(id);
+    try {
+      await ticketRepo.deleteEventRepo(id);
+      emit(state.copyWith(
+        ticketStatus: StatusDetail.deleteSuccess,
+        mess: 'Successfully',
+      ));
+    } catch (e) {
+      emit(state.copyWith(ticketStatus: StatusDetail.deleteFail, mess: 'Create Failed'));
+    }
   }
 
 //updateEventRepo event ticket
@@ -920,7 +927,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     var label = state.selectedLabels.toList();
     if (!label.contains(lables)) {
       label.add(lables);
-      emit(state.copyWith(selectedLabels: label));
+      emit(state.copyWith(selectedLabels: label, changeLabel: true));
+      print('changeLabel ${state.changeLabel}');
     }
   }
 
@@ -1201,15 +1209,13 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     emit(state.copyWith(ticketStatus: StatusDetail.loadingImage));
     List<Tags> tagsOld = state.ticket.tags.toList();
     if (tagsOld.map((e) => e.name).contains(tag.name)) {
-      emit(state.copyWith(
-        ticketStatus: StatusDetail.exitsTagLabel,
-        mess: AppString.existsData('tag'),
-      ));
+      emit(state.copyWith(ticketStatus: StatusDetail.exitsTagLabel, mess: AppString.existsData('tag'), changeTag: true));
     } else {
       await seemoreRepo.updateTagRepo(idTag: idTag, idTicket: idTicket);
       tagsOld.add(tag);
-      emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: state.ticket.copyWith(tags: tagsOld)));
+      emit(state.copyWith(changeTag: true, ticketStatus: StatusDetail.success, ticket: state.ticket.copyWith(tags: tagsOld)));
     }
+    print('tagg ${state.changeTag}');
   }
 
   //delete tag

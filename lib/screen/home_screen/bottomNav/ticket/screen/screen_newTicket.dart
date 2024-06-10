@@ -41,7 +41,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   final txtRequesterAddress = TextEditingController();
   final searchAssigneeController = TextEditingController();
   final forwardController = TextEditingController();
-  var action = actionChangeStatus();
   Object? selectedRadioStatus;
   bool? resultShowItemFile;
   Object? selectedRadioPriority;
@@ -996,7 +995,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   }
 
   Future<void> logicSubmit(BuildContext context, TicketNewState state) async {
-    if (state.request != '' && state.department != '') {
+    if (state.request != 'Requester' && state.department != '') {
       if (widget.newScreen == NewScreen.parentChild) {
         if ((_formKey2.currentState!.validate())) {
           if (editTingAnswer.text.isEmpty) {

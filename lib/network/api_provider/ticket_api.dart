@@ -1253,9 +1253,17 @@ class TicketAPI {
   }
 
   Future fetchListEvent(String idTicket, {String? filter}) async {
+    Map<String, dynamic> params = {
+      "event_status": filter == null
+          ? {}
+          : filter == 'publish'
+              ? 'publish'
+              : 'disabled'
+    };
+
     //{{url}}api/v3/eventTicket/6976
     try {
-      var res = await _apiDioHttpProvider.dioGetRequest('v3/eventTicket/$idTicket/$filter');
+      var res = await _apiDioHttpProvider.dioGetRequest('v2/eventTicket/$idTicket', params: params);
       print("fetch event $res");
       return res;
     } on AppException catch (e) {
@@ -1263,23 +1271,32 @@ class TicketAPI {
     }
   }
 
-  Future<void> createEvent(NewEvent data, {bool? update = false}) async {
+  Future<void> createEvent(NewEvent data, {bool update = false}) async {
     final params = {
       "event_title": data.eventTitle,
-      "event_type": data.eventType,
+      "event_type": '79',
       "note": data.note,
       "event_location": data.eventLocation,
       "remind_time": data.remindTime,
       "remind_type": data.remindType,
-      "ticket_id": data.ticketId,
-      if (update ?? false) "event_id": data.eventId
+      "ticket_id": data.ticketId
     };
-    try {
-      var res = await _apiDioHttpProvider.dioPostRequest('v3/eventTicket', params: params);
-      print('create event $res');
-      return res;
-    } on AppException catch (e) {
-      return Future.error(e);
+    if (update) {
+      try {
+        var res = await _apiDioHttpProvider.dioPutRequest('v2/eventTicket/${data.eventId}', params: params);
+        print('create event $res');
+        return res;
+      } on AppException catch (e) {
+        return Future.error(e);
+      }
+    } else {
+      try {
+        var res = await _apiDioHttpProvider.dioPostRequest('v2/eventTicket', params: params);
+        print('create event $res');
+        return res;
+      } on AppException catch (e) {
+        return Future.error(e);
+      }
     }
   }
 

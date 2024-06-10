@@ -873,9 +873,9 @@ class TicketRepository {
     try {
       switch (filter) {
         case '1':
-          filter = 'open';
+          filter = 'publish';
         case '2':
-          filter = 'close';
+          filter = 'disabled';
         default:
           filter = null;
       }
@@ -905,7 +905,7 @@ class TicketRepository {
     }
   }
 
-  Future<void> createEventRepo(NewEvent data, {bool? update = false}) async {
+  Future<void> createEventRepo(NewEvent data, {bool update = false}) async {
     try {
       await api.createEvent(data, update: update);
     } on AppException catch (e) {
@@ -913,9 +913,9 @@ class TicketRepository {
     }
   }
 
-  deleteEventRepo(String id) async {
+  Future deleteEventRepo(String id) async {
     try {
-      await api.deleteEvent(id);
+      return await api.deleteEvent(id);
     } on AppException catch (e) {
       return Future.error(e);
     }

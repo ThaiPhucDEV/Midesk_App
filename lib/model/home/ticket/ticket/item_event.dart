@@ -5,8 +5,8 @@ class DataEvent {
   const DataEvent.empty({this.eventTicket = const [], this.totalEvent = const TotalEvent.empty()});
   factory DataEvent.fromJson(Map<String, dynamic> json) {
     return DataEvent(
-        eventTicket: (json['data'] as List).map((e) => EventTicket.fromJson(e)).toList(),
-        totalEvent: TotalEvent.fromJson(json['total_events']));
+        eventTicket: (json['events'] as List).map((e) => EventTicket.fromJson(e)).toList(),
+        totalEvent: TotalEvent.fromJson(json['total']));
   }
 }
 
@@ -19,8 +19,8 @@ class TotalEvent {
   factory TotalEvent.fromJson(Map<String, dynamic> json) {
     return TotalEvent(
       total: json['total'] ?? "0",
-      totalOpen: json['total_open'] ?? "0",
-      totalClose: json['total_close'] ?? "0",
+      totalOpen: json['total_publish'] ?? "0",
+      totalClose: json['total_disabled'] ?? "0",
     );
   }
 }
@@ -28,7 +28,7 @@ class TotalEvent {
 class EventTicket {
   @override
   String toString() {
-    return 'EventTicket{id: $id, actCreateTicket: $actCreateTicket, eventTitle: $eventTitle, eventSource: $eventSource, eventSourceId: $eventSourceId, ticketId: $ticketId, eventAssignAgent: $eventAssignAgent, eventStatus: $eventStatus, remindTime: $remindTime, remindType: $remindType, eventType: $eventType, eventLocation: $eventLocation, daysNotiBeforeType: $daysNotiBeforeType, isNotiIpcc: $isNotiIpcc, note: $note, createdAt: $createdAt, createdBy: $createdBy, updatedAt: $updatedAt, groupid: $groupid}';
+    return 'EventTicket{id: $id, actCreateTicket: $actCreateTicket, eventTitle: $eventTitle, eventName: $eventName, eventSourceId: $eventSourceId, ticketId: $ticketId, eventAssignAgent: $eventAssignAgent, eventStatus: $eventStatus, remindTime: $remindTime, remindType: $remindType, eventType: $eventType, eventLocation: $eventLocation, daysNotiBeforeType: $daysNotiBeforeType, isNotiIpcc: $isNotiIpcc, note: $note, createdAt: $createdAt, createdBy: $createdBy, updatedAt: $updatedAt, groupid: $groupid}';
   }
 
   final int id;
@@ -38,7 +38,7 @@ class EventTicket {
   final int eventAssignAgent;
   final int actCreateTicket;
   final String eventTitle;
-  final String eventSource;
+  final String eventName;
   final String eventSourceId;
   final String eventStatus;
   final String remindTime;
@@ -54,7 +54,7 @@ class EventTicket {
     this.id = -1,
     this.actCreateTicket = -1,
     this.eventTitle = '',
-    this.eventSource = '',
+    this.eventName = '',
     this.eventSourceId = '',
     this.ticketId = -1,
     this.eventAssignAgent = -1,
@@ -76,7 +76,7 @@ class EventTicket {
     this.id = -1,
     this.actCreateTicket = -1,
     this.eventTitle = '',
-    this.eventSource = '',
+    this.eventName = '',
     this.eventSourceId = '',
     this.ticketId = -1,
     this.eventAssignAgent = -1,
@@ -98,7 +98,7 @@ class EventTicket {
         id: json["id"] ?? -1,
         actCreateTicket: json["act_create_ticket"] ?? -1,
         eventTitle: json["event_title"] ?? "",
-        eventSource: json["event_source"] ?? "",
+        eventName: json["etype_name"] ?? "",
         eventSourceId: json["event_source_id"] ?? "",
         ticketId: json["ticket_id"] ?? -1,
         eventAssignAgent: json["event_assign_agent"] ?? -1,
@@ -120,7 +120,7 @@ class EventTicket {
         "id": id,
         "act_create_ticket": actCreateTicket,
         "event_title": eventTitle,
-        "event_source": eventSource,
+        "event_source": eventName,
         "event_source_id": eventSourceId,
         "ticket_id": ticketId,
         "event_assign_agent": eventAssignAgent,

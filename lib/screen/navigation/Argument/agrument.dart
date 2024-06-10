@@ -1,4 +1,5 @@
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_profile.dart';
+import '../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../model/chat/ChatMessage.dart';
 import '../../../model/home/contacts/contact.dart';
 import '../../../model/home/ticket/ticket/tags.dart';
@@ -58,8 +59,10 @@ class ArgSeemore {
   final int is_isdelete;
   final String label;
   final bool checkPer;
+  TicketDetailCubit cubit;
 
-  ArgSeemore({this.id = '', this.checkPer = false, this.tag = const [], this.is_isdelete = -1, this.label = ''});
+  ArgSeemore(
+      {required this.cubit, this.id = '', this.checkPer = false, this.tag = const [], this.is_isdelete = -1, this.label = ''});
 }
 
 class ArgDetailTicket {
