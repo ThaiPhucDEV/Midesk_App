@@ -59,10 +59,8 @@ class ArgSeemore {
   final int is_isdelete;
   final String label;
   final bool checkPer;
-  TicketDetailCubit cubit;
 
-  ArgSeemore(
-      {required this.cubit, this.id = '', this.checkPer = false, this.tag = const [], this.is_isdelete = -1, this.label = ''});
+  ArgSeemore({this.id = '', this.checkPer = false, this.tag = const [], this.is_isdelete = -1, this.label = ''});
 }
 
 class ArgDetailTicket {

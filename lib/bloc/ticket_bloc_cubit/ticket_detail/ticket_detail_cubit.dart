@@ -330,11 +330,12 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   initSeemore(String id) async {
     IsarService().getTicketDetail(int.parse(id)).then((valueIsar) async {
       if (valueIsar != const mod.Ticketdetail.empty()) {
-        emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: valueIsar));
+        emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: valueIsar, changeTag: false, changeLabel: false));
         // await getTicketContact(state.ticket.requester);
+        print('init tag ${state.ticket.tags}');
       } else {
         await fetchTicket(id: id, refresh: true).then((value) {
-          emit(state.copyWith(ticketStatus: StatusDetail.success));
+          emit(state.copyWith(ticketStatus: StatusDetail.success, changeTag: false, changeLabel: false));
         });
       }
     });
@@ -927,7 +928,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     var label = state.selectedLabels.toList();
     if (!label.contains(lables)) {
       label.add(lables);
-      emit(state.copyWith(selectedLabels: label, changeLabel: true));
+      emit(state.copyWith(selectedLabels: label));
       print('changeLabel ${state.changeLabel}');
     }
   }
@@ -1190,6 +1191,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       await ticketRepo.updateTicketRepo(id: id, data: title, idLabel: idLabel, idRequester: idRequester).then((value) {
         if (value['status'] == true) {
           emit(state.copyWith(
+              changeLabel: true,
               ticketStatus: StatusDetail.success,
               isUpdateTitle: false,
               ticket: state.ticket.copyWith(getTicketLabel: state.ticket.getTicketLabel.copyWith(name: newName))));
@@ -1209,25 +1211,28 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     emit(state.copyWith(ticketStatus: StatusDetail.loadingImage));
     List<Tags> tagsOld = state.ticket.tags.toList();
     if (tagsOld.map((e) => e.name).contains(tag.name)) {
-      emit(state.copyWith(ticketStatus: StatusDetail.exitsTagLabel, mess: AppString.existsData('tag'), changeTag: true));
+      emit(state.copyWith(ticketStatus: StatusDetail.exitsTagLabel, mess: AppString.existsData('tag')));
+      emit(state.copyWith(ticketStatus: StatusDetail.success));
     } else {
       await seemoreRepo.updateTagRepo(idTag: idTag, idTicket: idTicket);
       tagsOld.add(tag);
       emit(state.copyWith(changeTag: true, ticketStatus: StatusDetail.success, ticket: state.ticket.copyWith(tags: tagsOld)));
+      await IsarService().saveTicketDetail(state.ticket);
     }
-    print('tagg ${state.changeTag}');
+    print('taggs ${tagsOld}');
   }
 
   //delete tag
   Future deleteTagCubit({required int idTicket, required int idTag, required Tags tag}) async {
     emit(state.copyWith(ticketStatus: StatusDetail.loadingImage));
-    await seemoreRepo.deleteTagRepo(idTicket: idTicket, idTag: idTag).then((value) {
+    await seemoreRepo.deleteTagRepo(idTicket: idTicket, idTag: idTag).then((value) async {
       var data = value['status'] == true;
       if (data) {
         List<Tags> msg = state.ticket.tags.toList();
         int index = msg.indexOf(tag);
-        state.ticket.tags.removeAt(index);
-        emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: state.ticket.copyWith(tags: state.ticket.tags)));
+        msg.removeAt(index);
+        emit(state.copyWith(ticketStatus: StatusDetail.success, changeTag: true, ticket: state.ticket.copyWith(tags: msg)));
+        await IsarService().saveTicketDetail(state.ticket);
       } else {
         emit(state.copyWith(ticketStatus: StatusDetail.failure, mess: 'Delete tag failed,try again!'));
       }

@@ -456,14 +456,55 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   GestureDetector(
                       onTap: (checkDelete)
                           ? () {
-                              ArgInforContact data = ArgInforContact(
-                                  contactType: state.ticket.requesterType,
-                                  id: state.ticket.requester,
-                                  tContact: TypeContact.fromMain);
-                              Navigator.pushNamed(context, RoutePaths.screen_inforContact, arguments: data).whenComplete(() {
-                                _cubit.fetchTicket(refresh: false, id: widget.id.toString());
-                                _cubit.resetChangeState();
-                              });
+                              List<bool> listChange = [
+                                state.changeRequester,
+                                state.changeCategory,
+                                state.changePriority,
+                                state.changeStatus,
+                                state.changeSubject,
+                                state.changeAssign,
+                              ];
+                              bool isChange = listChange.contains(true);
+
+                              isChange
+                                  ? showDialog(
+                                      context: context,
+                                      builder: (context) => AlertDialog(
+                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                            content: const Text("Bạn đang cập nhật Ticket,Bạn sẽ huỷ các thay đổi nếu chọn OK"),
+                                            title: Text("Chuyển màn hình"),
+                                            actions: [
+                                              TextButton(
+                                                  onPressed: () {
+                                                    Navigator.pop(context);
+                                                  },
+                                                  child: const Text("Cancel")),
+                                              TextButton(
+                                                  onPressed: () {
+                                                    Navigator.pop(context);
+                                                    ArgInforContact data = ArgInforContact(
+                                                        contactType: state.ticket.requesterType,
+                                                        id: state.ticket.requester,
+                                                        tContact: TypeContact.fromMain);
+                                                    Navigator.pushNamed(context, RoutePaths.screen_inforContact, arguments: data)
+                                                        .whenComplete(() {
+                                                      _cubit.fetchTicket(refresh: false, id: widget.id.toString());
+                                                      _cubit.isSend(reset: true);
+                                                    });
+                                                  },
+                                                  child: const Text("OK"))
+                                            ],
+                                          ))
+                                  : Navigator.pushNamed(context, RoutePaths.screen_inforContact,
+                                          arguments: ArgInforContact(
+                                              contactType: state.ticket.requesterType,
+                                              id: state.ticket.requester,
+                                              tContact: TypeContact.fromMain))
+                                      .whenComplete(() {
+                                      // _cubit.fetchTicket(refresh: false, id: widget.id.toString());
+                                      // _cubit.resetChangeState();
+                                    });
+                              ;
                             }
                           : null,
                       child: ConstrainedBox(
@@ -797,17 +838,19 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             style: TextStyle(color: Colors.blue, fontSize: textSeemore, fontWeight: FontWeight.w500))),
                     onTap: () {
                       ArgSeemore argument = ArgSeemore(
-                          cubit: _cubit,
                           id: widget.id.toString(),
                           checkPer: auth.IsEdit('timeline'),
                           label: state.ticket.getTicketLabel.name,
                           is_isdelete: state.ticket.isDeleted,
                           tag: state.ticket.tags);
                       Navigator.pushNamed(context, RoutePaths.screen_ticketSeemore, arguments: argument).then((data) {
-                        // if (state.changeLabel == true || state.changeTag == true) {
-                        //   _cubit.fetchTicket(refresh: false, id: "${widget.id}");
-                        //   _cubit.isSend(reset: true);
-                        // }
+                        data as List;
+                        print("dataa $data");
+                        if (data.contains(true)) {
+                          _cubit.fetchTicket(id: widget.id.toString());
+                          _cubit.isSend(reset: true);
+                        }
+                        print('state tag ${state.changeTag}');
                       });
                     })
               ]),
@@ -1240,7 +1283,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         child: const ListEventTicket(),
                                       ),
                                     ),
-                                  )).whenComplete(() => _cubit.changeSelectEvent(EventTicket.empty())));
+                                  )).whenComplete(() => _cubit.changeSelectEvent(const EventTicket.empty())));
                         },
                         value: 4,
                         child: Row(mainAxisSize: MainAxisSize.min, children: [

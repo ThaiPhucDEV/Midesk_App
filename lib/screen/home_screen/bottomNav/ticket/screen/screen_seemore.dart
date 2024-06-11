@@ -65,23 +65,35 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-        backgroundColor: Colors.white,
-        appBar: AppBar(
-          elevation: 0,
-          leading: IconButton(
-            icon: const Icon(Icons.keyboard_backspace_rounded, color: kWhiteColor),
-            onPressed: () {
-              Navigator.pop(context);
-            },
+    return BlocBuilder<TicketDetailCubit, TicketDetailState>(
+      builder: (context, state) {
+        return GestureDetector(
+          onHorizontalDragEnd: (details) {
+            if (details.primaryVelocity! > 0) {
+              print('swipe');
+              Navigator.pop(context, [state.changeLabel]);
+            }
+          },
+          child: WillPopScope(
+            onWillPop: () async => true,
+            child: Scaffold(
+                backgroundColor: Colors.white,
+                appBar: AppBar(
+                  elevation: 0,
+                  leading: IconButton(
+                    icon: const Icon(Icons.keyboard_backspace_rounded, color: kWhiteColor),
+                    onPressed: () {
+                      print('swipe');
+                      Navigator.pop(context, [state.changeLabel]);
+                    },
+                  ),
+                  title: _buildAppBar(context, state),
+                ),
+                body: buildBody(context)),
           ),
-          title: BlocBuilder<TicketDetailCubit, TicketDetailState>(
-            builder: (context, state) {
-              return _buildAppBar(context, state);
-            },
-          ),
-        ),
-        body: buildBody(context));
+        );
+      },
+    );
   }
 
   showLoadingIndicator(String text) {
@@ -118,6 +130,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
               context: context,
               builder: (contextt) {
                 return AlertDialog(
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     actions: [
                       TextButton(
                           onPressed: () {
