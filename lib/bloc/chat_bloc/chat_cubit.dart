@@ -4,16 +4,19 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/chat_respository.dart';
+import 'package:midesk/screen/chat/chat_screen.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 import 'package:midesk/utils/preference_utils.dart';
 
+import '../../model/chat/paramsChat.dart';
 import '../../screen/home_screen/home_screen.dart';
 import '../../utils/app_string.dart';
 import 'chat_state.dart';
 
 class ChatCubit extends Cubit<ChatState> {
   late SocketChat socket;
+  ChatRepository chatRepo = ChatRepository();
   int? result;
   static List<ChatMessage> outPuts = [];
   bool loadingShimmer = false;
@@ -177,7 +180,7 @@ class ChatCubit extends Cubit<ChatState> {
 
   Future fetchChatUnRead() async {
     try {
-      await ChatRepository().fetchChatUnRead().then((response) async {
+      await chatRepo.fetchChatUnRead().then((response) async {
         return response['data']['data'] != null
             ? (response['data']['data'] as List).map((e) => ChatMessage.fromRawJson(e)).toList()
             : (response['data']['data']);
@@ -201,8 +204,8 @@ class ChatCubit extends Cubit<ChatState> {
     try {
       int aa = state.chats.isEmpty ? 0 : state.chats.last.datecreate;
       final response = isLoadmore
-          ? await ChatRepository().fetchChat(isLoadmore: aa, index: index)
-          : await ChatRepository().fetchChat(page: page, index: index);
+          ? await chatRepo.fetchChat(isLoadmore: aa, index: index)
+          : await chatRepo.fetchChat(page: page, index: index);
       //     .onError((String error, stackTrace) {
       //   emit(state.copyWith(status: StateStatus.failure, mess: error));
       // });
@@ -245,6 +248,31 @@ class ChatCubit extends Cubit<ChatState> {
     } else if (e is BadRequestException) {
       emit(state.copyWith(status: StateStatus.handleByStatusCode, mess: 'BadRequestException', isVisibi: true));
     }
+  }
+
+  Future<void> fetchParamsDynamic() async {
+    await chatRepo.fetchParamsDynamic().then((value) {
+      DynamicFilterChat data = DynamicFilterChat.fromJson(value['data']);
+      List<ParentFilter> itemRow = [
+        ParentFilter(subject: 'Channels', itemFilter: [
+          ItemFilter(title: 'Zalo', sendQuery: "zalo"),
+          ItemFilter(title: 'Chat', sendQuery: "chat"),
+          ItemFilter(title: 'Facebook', sendQuery: "facebook")
+        ]),
+        ParentFilter(subject: 'Options', itemFilter: [
+          ItemFilter(title: 'Trả lời', sendQuery: "is_reply"),
+          ItemFilter(title: 'Chưa trả lời', sendQuery: "no_reply"),
+          ItemFilter(title: 'Có số điện thoại', sendQuery: "phone"),
+          ItemFilter(title: 'Đã xử lý', sendQuery: "is_closed"),
+          ItemFilter(title: 'Chưa xử lý', sendQuery: "no_closed")
+        ]),
+        ParentFilter(subject: 'Assignee', itemFilter: [for (var item in data.users ?? []) AgentChat.convertToItemFilter(item)]),
+        ParentFilter(subject: 'Fanpage', itemFilter: [for (var item in data.fanpages ?? []) Fanpages.convertToItemFilter(item)]),
+        ParentFilter(subject: 'Tags', itemFilter: [for (var item in data.tags ?? []) Tags.convertToItemFilter(item)])
+      ];
+      print('DynamicFilterChat ${state.dynamicFilter}');
+      emit(state.copyWith(status: StateStatus.loaded, dynamicFilter: data, rowDialogFilter: itemRow));
+    });
   }
 
   Future fetchChats({required int index, bool? first = false, bool? isBackChat = false, bool loadingShadow = false}) async {
@@ -362,6 +390,36 @@ class ChatCubit extends Cubit<ChatState> {
         }
       }
     });
+  }
+
+  void filterChat(
+      {List<String>? tags, List<String>? options, List<String>? fanpages, List<String>? channels, List<String>? assignee}) {
+    String queryOption = '';
+    String queryTags = '';
+    String queryChannels = '';
+    String queryAssignee = '';
+    String queryFanpage = '';
+    if (options!.isNotEmpty) {
+      queryOption = options.join(',');
+      print('options $queryOption');
+    }
+    if (tags!.isNotEmpty) {
+      queryTags = tags.join(',');
+      print('queryTags $queryTags');
+    }
+    if (fanpages!.isNotEmpty) {
+      queryFanpage = fanpages.join(',');
+      print('queryFanpage $queryFanpage');
+    }
+    if (channels!.isNotEmpty) {
+      queryChannels = channels.join(',');
+      print('queryChannels $queryChannels');
+    }
+    if (assignee!.isNotEmpty) {
+      queryAssignee = assignee.join(',');
+      print('queryAssignee $queryAssignee');
+    }
+    // emit(state.copyWith(status: StateStatus.loadingShadow, enableFilter: true));
   }
 
   Future<void> handleLogicInbox(int page, bool? first) async {

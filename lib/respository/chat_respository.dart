@@ -13,6 +13,16 @@ import '../utils/app_string.dart';
 class ChatRepository {
   final apiDioHttpProvider = locator<DioHttpProvider>();
 
+  ///-Get Tags
+  Future fetchParamsDynamic() async {
+    var param = {'order_by': 'id:asc,groupid:desc', 'search': 'type<like>chat'};
+    try {
+      return await apiDioHttpProvider.dioGetRequest(ConstantBase.fetchTags, params: param);
+    } on AppException catch (e) {
+      return Future.error(e.toString());
+    }
+  }
+
   Future<dynamic> fetchChat({int page = 1, String? value = "", int index = 0, int? isLoadmore}) async {
     try {
       Map<String, dynamic>? paramss = {};
@@ -25,8 +35,7 @@ class ChatRepository {
           "limit": 10,
           // "search": "name<like>$value",
           "type": "inbox",
-          // "GetAll": value != "" ? 1 : null,
-          "option": "is_reply",
+          "GetAll": value != "" ? 1 : null,
           "date": isLoadmore,
           // "order_by": "datecreate:desc,id:asc",
           // "message_handle": 1,

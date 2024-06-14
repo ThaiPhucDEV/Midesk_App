@@ -6,6 +6,7 @@ import 'package:equatable/equatable.dart';
 import 'package:html/parser.dart';
 import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
+import 'package:midesk/model/chat/paramsChat.dart';
 import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
