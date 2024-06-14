@@ -419,7 +419,7 @@ class ChatCubit extends Cubit<ChatState> {
       queryAssignee = assignee.join(',');
       print('queryAssignee $queryAssignee');
     }
-    // emit(state.copyWith(status: StateStatus.loadingShadow, enableFilter: true));
+    emit(state.copyWith(status: StateStatus.loadingShadow, enableFilter: true));
   }
 
   Future<void> handleLogicInbox(int page, bool? first) async {

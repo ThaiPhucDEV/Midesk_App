@@ -15,9 +15,9 @@ class ChatRepository {
 
   ///-Get Tags
   Future fetchParamsDynamic() async {
-    var param = {'order_by': 'id:asc,groupid:desc', 'search': 'type<like>chat'};
+    // var param = {'order_by': 'id:asc,groupid:desc', 'search': 'type<like>chat'};
     try {
-      return await apiDioHttpProvider.dioGetRequest(ConstantBase.fetchTags, params: param);
+      return await apiDioHttpProvider.dioGetRequest(ConstantBase.fetchParamsDynamic);
     } on AppException catch (e) {
       return Future.error(e.toString());
     }
@@ -33,10 +33,11 @@ class ChatRepository {
         var params = {
           "page": page,
           "limit": 10,
-          // "search": "name<like>$value",
+          "search": "name<like>$value",
           "type": "inbox",
-          "GetAll": value != "" ? 1 : null,
-          "date": isLoadmore,
+          "option": "no_closed",
+          // "GetAll": value != "" ? 1 : null,
+          // "date": isLoadmore,
           // "order_by": "datecreate:desc,id:asc",
           // "message_handle": 1,
         };
