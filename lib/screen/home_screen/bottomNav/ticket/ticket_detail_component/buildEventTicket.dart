@@ -135,6 +135,7 @@ class _ListEventTicketState extends State<ListEventTicket> {
                                   ElementEvent(
                                     item: item,
                                     onDelete: () {
+                                      cubit.changeSelectEvent(item);
                                       return showDialog(
                                           context: context,
                                           builder: (context) => Dialog(
@@ -194,7 +195,16 @@ class _ListEventTicketState extends State<ListEventTicket> {
                 TextButton(
                   onPressed: () async {
                     Navigator.pop(context);
-                    await cubit.deleteEvent("${item.id}");
+                    NewEvent event = NewEvent(
+                        remindType: state.selectedEvent.remindType,
+                        note: state.selectedEvent.note,
+                        remindTime: state.selectedEvent.remindTime,
+                        eventType: state.selectedEvent.eventType,
+                        eventTitle: state.selectedEvent.eventTitle,
+                        eventId: state.selectedEvent.id,
+                        eventLocation: state.selectedEvent.eventLocation,
+                        ticketId: state.ticket.id);
+                    await cubit.createEvent(event, changeState: true);
                     await cubit.fetchListEvent('${state.ticket.id}');
                   },
                   child: const Text("OK"),

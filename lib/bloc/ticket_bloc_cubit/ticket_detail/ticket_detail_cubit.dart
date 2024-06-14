@@ -222,9 +222,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
 //create new event ticket
-  Future<void> createEvent(NewEvent data, {bool update = false}) async {
+  Future<void> createEvent(NewEvent data, {bool update = false, bool changeState = false}) async {
     try {
-      await ticketRepo.createEventRepo(data, update: update);
+      await ticketRepo.createEventRepo(data, update: update, changeState: changeState);
       emit(state.copyWith(ticketStatus: StatusDetail.createSuccess, mess: 'Successfully'));
     } catch (e) {
       emit(state.copyWith(ticketStatus: StatusDetail.createFailed, mess: 'Create Failed'));
@@ -331,8 +331,6 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     IsarService().getTicketDetail(int.parse(id)).then((valueIsar) async {
       if (valueIsar != const mod.Ticketdetail.empty()) {
         emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: valueIsar, changeTag: false, changeLabel: false));
-        // await getTicketContact(state.ticket.requester);
-        print('init tag ${state.ticket.tags}');
       } else {
         await fetchTicket(id: id, refresh: true).then((value) {
           emit(state.copyWith(ticketStatus: StatusDetail.success, changeTag: false, changeLabel: false));
@@ -1219,7 +1217,6 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       emit(state.copyWith(changeTag: true, ticketStatus: StatusDetail.success, ticket: state.ticket.copyWith(tags: tagsOld)));
       await IsarService().saveTicketDetail(state.ticket);
     }
-    print('taggs ${tagsOld}');
   }
 
   //delete tag

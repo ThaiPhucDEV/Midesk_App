@@ -17,17 +17,18 @@ class ChatRepository {
     try {
       Map<String, dynamic>? paramss = {};
 
-      bool isUrl = true;
-      (index == 1) ? isUrl = false : true;
+      // bool isUrl = true;
+      // (index == 1) ? isUrl = false : true;
       if (index == 0) {
         var params = {
           "page": page,
           "limit": 10,
-          "search": "name<like>$value",
-          "message_handle": 1,
-          "GetAll": value != "" ? 1 : null,
+          // "search": "name<like>$value",
+          "type": "inbox",
+          // "GetAll": value != "" ? 1 : null,
+          "option": "is_reply",
           "date": isLoadmore,
-          "order_by": "datecreate:desc,id:asc",
+          // "order_by": "datecreate:desc,id:asc",
           // "message_handle": 1,
         };
         paramss = params;
@@ -37,6 +38,7 @@ class ChatRepository {
           "page": page,
           "limit": 10,
           "GetAll": value != "" ? 1 : null,
+          "type": "comment",
           "order_by": "id:desc",
           "search": "name<like>$value",
           "date": isLoadmore
@@ -49,7 +51,7 @@ class ChatRepository {
           "limit": 10,
           "GetAll": value != "" ? 1 : null,
           "search": "channel<=>chat,name<like>$value",
-          "message_handle": 1,
+          "type": "live_chat",
           "date": isLoadmore
         };
         paramss = params;
@@ -58,7 +60,7 @@ class ChatRepository {
         var params = {
           "page": page,
           "limit": 10,
-          "message_handle": 0,
+          "type": "history",
           "search": "name<like>$value",
           "GetAll": value != "" ? 1 : null, "date": isLoadmore
           //"order_by": "id:asc",//fail
@@ -66,7 +68,8 @@ class ChatRepository {
         paramss = params;
       }
       final response =
-          await apiDioHttpProvider.dioGetRequest(isUrl == true ? ConstantBase.getAllChat : 'v3/comment', params: paramss);
+          // await apiDioHttpProvider.dioGetRequest(isUrl == true ? ConstantBase.getAllChat : 'v3/comment', params: paramss);
+          await apiDioHttpProvider.dioGetRequest(ConstantBase.getAllChat, params: paramss);
 
       log('data fetchChat $response');
       return response;

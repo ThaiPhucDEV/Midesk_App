@@ -70,7 +70,6 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
         return GestureDetector(
           onHorizontalDragEnd: (details) {
             if (details.primaryVelocity! > 0) {
-              print('swipe');
               Navigator.pop(context, [state.changeLabel]);
             }
           },
@@ -83,7 +82,6 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                   leading: IconButton(
                     icon: const Icon(Icons.keyboard_backspace_rounded, color: kWhiteColor),
                     onPressed: () {
-                      print('swipe');
                       Navigator.pop(context, [state.changeLabel]);
                     },
                   ),

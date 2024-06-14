@@ -421,7 +421,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 }),
                             TextButton(
                                 child: Text(translation(context).update),
-                                onPressed: () => [_cubit.actionAlertUpdate(), _cubit.closeAlert()])
+                                onPressed: () =>
+                                    [_cubit.actionAlertUpdate(), _cubit.closeAlert(), _cubit.fetchListEvent('${widget.id}')])
                           ],
                           content: SizedBox(child: Text(translation(context).alertTitleUpdateTicket))))),
             if (state.ticketStatus == StatusDetail.noInternet)
@@ -849,6 +850,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         if (data.contains(true)) {
                           _cubit.fetchTicket(id: widget.id.toString());
                           _cubit.isSend(reset: true);
+                          clearDataSwipe();
                         }
                         print('state tag ${state.changeTag}');
                       });
@@ -856,6 +858,16 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               ]),
               const SizedBox(height: 10)
             ]));
+  }
+
+  void clearDataSwipe() {
+    setState(() {
+      isSelected = null;
+    });
+    _cubit.clearHtml();
+    _cubit.resetMacros();
+    _cubit.resetChangeState();
+    txtWriteReplyController.text = "";
   }
 
   Widget iconChanged() => Container(
@@ -1487,15 +1499,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   if (state.isSelectMacro)
                                     IconButton(
                                         icon: const Icon(Icons.highlight_remove_rounded, size: 18.0),
-                                        onPressed: () {
-                                          setState(() {
-                                            isSelected = null;
-                                          });
-                                          _cubit.clearHtml();
-                                          _cubit.resetMacros();
-                                          _cubit.resetChangeState();
-                                          txtWriteReplyController.text = "";
-                                        })
+                                        onPressed: () => clearDataSwipe())
                                 ])
                             ]),
                             Container(
