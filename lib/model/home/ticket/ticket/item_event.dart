@@ -18,9 +18,9 @@ class TotalEvent {
   TotalEvent({this.total = '0', this.totalOpen = '0', this.totalClose = '0'});
   factory TotalEvent.fromJson(Map<String, dynamic> json) {
     return TotalEvent(
-      total: json['total'] ?? "0",
-      totalOpen: json['total_publish'] ?? "0",
-      totalClose: json['total_disabled'] ?? "0",
+      total: json['total'] ?? "",
+      totalOpen: json['total_publish'] ?? "",
+      totalClose: json['total_disabled'] ?? "",
     );
   }
 }

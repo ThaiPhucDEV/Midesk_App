@@ -57,6 +57,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
   List<String> selectFanpages = [];
   List<String> selectTags = [];
   String selectDate = '';
+  String currentDate = '';
   String? startDate;
   String? endDate;
   DateTime? start;
@@ -290,37 +291,48 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                                     padding: const EdgeInsets.all(20),
                                                     alignment: Alignment.centerLeft,
                                                     child: Row(
-                                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                      children: [
-                                                        const Text("Custom",
-                                                            style: TextStyle(
-                                                                fontWeight: FontWeight.w500, fontSize: 14, color: Colors.black)),
-                                                        Text("\t\t${selectDate.split('-').first} to ",
-                                                            style: const TextStyle(fontSize: 12, color: Colors.grey)),
-                                                        Text(selectDate.split('-').last,
-                                                            style: const TextStyle(fontSize: 12, color: Colors.grey)),
-                                                        InkResponse(
-                                                          radius: 20,
-                                                          onTap: () {
-                                                            final format = DateFormat('dd/MM/yyyy');
-                                                            setState(() {
-                                                              selectDate =
-                                                                  "${format.format(DateTime.now())}-${format.format(DateTime.now())}";
-                                                              formatTime();
-                                                            });
-                                                          },
-                                                          child: const Icon(
-                                                            Icons.highlight_remove_sharp,
-                                                            color: Colors.grey,
-                                                          ),
-                                                        )
-                                                      ],
-                                                    )))
+                                                        mainAxisAlignment: (initDateChat() != currentDate)
+                                                            ? MainAxisAlignment.spaceBetween
+                                                            : MainAxisAlignment.start,
+                                                        children: [
+                                                          const Text("Custom",
+                                                              style: TextStyle(
+                                                                  fontWeight: FontWeight.w500,
+                                                                  fontSize: 14,
+                                                                  color: Colors.black)),
+                                                          Text("\t\t${selectDate.split('-').first} to ",
+                                                              style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                                                          Text(selectDate.split('-').last,
+                                                              style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                                                          if (initDateChat() != currentDate)
+                                                            Material(
+                                                              color: Colors.grey.shade100,
+                                                              child: Container(
+                                                                width: 25,
+                                                                height: 25,
+                                                                child: InkResponse(
+                                                                  // radius: 20,
+                                                                  onTap: () {
+                                                                    final format = DateFormat('dd/MM/yyyy');
+                                                                    setState(() {
+                                                                      selectDate =
+                                                                          "${format.format(DateTime.now())}-${format.format(DateTime.now())}";
+                                                                      formatTime();
+                                                                    });
+                                                                  },
+                                                                  child: const Icon(Icons.highlight_remove_sharp,
+                                                                      color: Colors.grey, size: 18),
+                                                                  // alignment: Alignment.center, padding: EdgeInsets.zero,
+                                                                  // iconSize: 18, splashRadius: 30,
+                                                                ),
+                                                              ),
+                                                            )
+                                                        ])))
                                           ]))),
                                           const Divider(thickness: 0.1, color: Colors.black),
                                           ElevatedButton(
                                               style: ButtonStyle(
-                                                  backgroundColor: MaterialStatePropertyAll(kThemeApp),
+                                                  backgroundColor: const MaterialStatePropertyAll(kThemeApp),
                                                   shape: MaterialStatePropertyAll(
                                                       RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)))),
                                               onPressed: () {
@@ -392,11 +404,13 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
   }
 
 //format time
-  void initDateChat() {
+  String initDateChat() {
     final format = DateFormat('dd/MM/yyyy');
     if (selectDate == '') {
       selectDate = "${format.format(DateTime.now())}-${format.format(DateTime.now())}";
+      currentDate = selectDate;
     }
+    return selectDate;
   }
 
   Widget _buildBody(BuildContext ctt) {

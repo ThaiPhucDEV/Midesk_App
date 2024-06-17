@@ -882,7 +882,12 @@ class TicketRepository {
       var res = await api.fetchListEvent(idTicket, filter: filter);
       DataEvent data = DataEvent.fromJson(res['data']);
       if (data.eventTicket.isEmpty) {
-        return const DataEvent.empty();
+        return DataEvent(
+            totalEvent: TotalEvent(
+          total: data.totalEvent.total,
+          totalClose: data.totalEvent.totalClose,
+          totalOpen: data.totalEvent.totalOpen,
+        ));
       } else {
         return data;
       }

@@ -300,7 +300,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                       // setState(() {
                                                       //   isVisible = !isVisible;
                                                       // });
-                                                      _cubit.changeVisible(payload: !state.isVisible);
+                                                      _cubit.openCollapse(payload: !state.isVisible);
                                                     },
                                                     child: Stack(alignment: AlignmentDirectional.centerStart, children: [
                                                       Container(
@@ -380,7 +380,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 GestureDetector(
                                     onTap: () {
                                       print('data visible ${state.isVisible}');
-                                      _cubit.changeVisible(payload: !state.isVisible);
+                                      _cubit.openCollapse(payload: !state.isVisible);
                                     },
                                     child: Container(
                                         padding: const EdgeInsets.only(bottom: 8.0, right: 12.0),
@@ -1520,10 +1520,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         onChanged: (text) {
                                           print('CHANGEE $text');
                                           if (text.isEmpty) {
-                                            _cubit.isSend(valueNew: false);
+                                            _cubit.isResetSendReply();
+                                            _cubit.isSend();
                                             _cubit.changeUpdate(isComment: false);
                                           } else {
-                                            _cubit.isSend(valueNew: true);
+                                            _cubit.isSend(isSend: true);
+                                            _cubit.changeReply(true);
                                             _cubit.changeUpdate(isComment: true);
                                           }
                                         },
@@ -1870,7 +1872,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         title: state.ticket.title);
     _cubit.changeUpdate();
     txtWriteReplyController.clear();
-    _cubit.changeVisible(payload: true);
+    _cubit.openCollapse(payload: true);
     setState(() {
       isSelected = null;
       expandText = false;

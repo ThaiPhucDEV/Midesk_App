@@ -130,38 +130,6 @@ class ChatCubit extends Cubit<ChatState> {
     if (state.canLoadmore == false) {
       return;
     } else {
-      switch (state.index) {
-        // case 0:
-        //   page0 = page0 + 1;
-        //   PreferenceUtils.setInt('page0', page0);
-        //   page0 = PreferenceUtils.getInt('page0') ?? page0;
-        //
-        //   pageInput = page0;
-        //   break;
-        // case 1:
-        //   page1 = page1 + 1;
-        //   PreferenceUtils.setInt('page1', page1);
-        //   page1 = PreferenceUtils.getInt('page1') ?? 1;
-        //
-        //   pageInput = page1;
-        //   break;
-        // case 2:
-        //   page2 = page2 + 1;
-        //   PreferenceUtils.setInt('page2', page2);
-        //   page2 = PreferenceUtils.getInt('page2') ?? 1;
-        //   print('data page2 $page2');
-        //   pageInput = page2;
-        //   break;
-        // case 3:
-        //   page3 = page3 + 1;
-        //   PreferenceUtils.setInt('page3', page3);
-        //   page3 = PreferenceUtils.getInt('page3') ?? 1;
-        //   print('data page3 $page3');
-        //   pageInput = page3;
-        //   break;
-      }
-      // emit(state.copyWith(status: StateStatus.loadingShadow));
-      // emit(state.copyWith(page: state.page + 1));
       List<ChatMessage> data =
           await fetchChatFromNetwork(isLoadmore: state.canLoadmore, index: state.index, offset: state.chats.length);
       emit(state.copyWith(status: StateStatus.loaded, chats: [...state.chats, ...data], page: state.page));

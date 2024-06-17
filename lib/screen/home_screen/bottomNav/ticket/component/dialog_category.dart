@@ -120,7 +120,7 @@ class showCategories extends StatelessWidget {
                                         return _cubit.isSend(valueNew: true);
                                       });
                                       _cubit.selectCategory(item['name']);
-                                      _cubit.plusLevel();
+                                      // _cubit.plusLevel();
                                     }
                                   },
                                   child: Container(
@@ -154,7 +154,7 @@ class showCategories extends StatelessWidget {
                                         return _cubit.isSend(valueNew: true);
                                       });
                                       _cubit.selectCategory(item['name']);
-                                      _cubit.plusLevel();
+                                      // _cubit.plusLevel();
                                       showGeneralDialog(
                                         context: context,
                                         pageBuilder: (contextt, animation, secondaryAnimation) {

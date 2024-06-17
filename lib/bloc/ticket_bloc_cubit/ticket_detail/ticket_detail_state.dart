@@ -122,6 +122,7 @@ class TicketDetailState extends Equatable {
   bool changeCategory;
   bool changeTag;
   bool changeLabel;
+  bool changeReply;
   bool loadingEvent;
   List<dynamic> eventForms;
   int sumEvents;
@@ -156,6 +157,7 @@ class TicketDetailState extends Equatable {
       this.changeAssign = false,
       this.changeCategory = false,
       this.changePriority = false,
+      this.changeReply = false,
       this.checkItemMergeFirst = false,
       this.isSelect = false,
       this.isAnswerText = true,
@@ -223,6 +225,7 @@ class TicketDetailState extends Equatable {
       bool? changeLabel,
       bool? changeAssign,
       bool? changeRequester,
+      bool? changeReply,
       bool? changeCategory,
       bool? isAnswerText,
       bool? checkItemMergeFirst,
@@ -283,6 +286,7 @@ class TicketDetailState extends Equatable {
       String? category,
       String? label}) {
     return TicketDetailState(
+        changeReply: changeReply ?? this.changeReply,
         eventForms: eventForms ?? this.eventForms,
         changeTag: changeTag ?? this.changeTag,
         changeLabel: changeLabel ?? this.changeLabel,
@@ -368,6 +372,7 @@ class TicketDetailState extends Equatable {
   @override
   // TODO: implement props
   List<Object?> get props => [
+        changeReply,
         changeTag,
         changeLabel,
         loadingEvent,

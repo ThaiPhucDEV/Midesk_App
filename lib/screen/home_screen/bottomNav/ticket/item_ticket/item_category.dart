@@ -79,7 +79,7 @@ class _ItemCategoryState extends State<ItemCategory> {
                           InkWell(
                             onTap: () async {
                               if (item['childs'] == null || item['childs'].isEmpty) {
-                                _cubit.updateCategoryTicketCubit(
+                                _cubit.updateCategory(
                                   id: ticketId,
                                   idCategory: item['id'],
                                 );
