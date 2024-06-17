@@ -23,63 +23,77 @@ class ChatRepository {
     }
   }
 
-  Future<dynamic> fetchChat({int page = 1, String? value = "", int index = 0, int? isLoadmore}) async {
+  Future<dynamic> fetchChat(
+      {int offset = 0,
+      String? value = "",
+      int index = 0,
+      bool? isLoadmore,
+      bool enableFilter = false,
+      String? startDate,
+      String? endDate,
+      List<List<String>>? filterAdvanced}) async {
     try {
-      Map<String, dynamic>? paramss = {};
-
-      // bool isUrl = true;
-      // (index == 1) ? isUrl = false : true;
+      print('filterAdvancedd $filterAdvanced');
+      Map<String, dynamic>? finalParams = {};
+      Map<String, dynamic> params = {
+        "offset": 0,
+        "limit": 10,
+        "search": "name<like>$value",
+      };
+      if (enableFilter) {
+        String queryChannel = '';
+        String queryOption = '';
+        String queryAssign = '';
+        String queryFanpage = '';
+        String queryTag = '';
+        queryChannel = filterAdvanced![0].join(',');
+        queryOption = filterAdvanced[1].join(',');
+        queryAssign = filterAdvanced[2].join(',');
+        queryFanpage = filterAdvanced[3].join(',');
+        queryTag = filterAdvanced[4].join(',');
+        if (queryChannel != '') {
+          params['chanel'] = queryChannel;
+        }
+        if (queryOption != '') {
+          params['option'] = queryOption;
+        }
+        if (queryAssign != '') {
+          params['assign'] = queryAssign;
+        }
+        if (queryFanpage != '') {
+          params['fanpage'] = queryFanpage;
+        }
+        if (queryTag != '') {
+          params['tag'] = queryTag;
+        }
+        if (startDate != "") {
+          params['start_date'] = startDate;
+        }
+        if (endDate != '') {
+          params['end_date'] = endDate;
+        }
+      }
       if (index == 0) {
-        var params = {
-          "page": page,
-          "limit": 10,
-          "search": "name<like>$value",
-          "type": "inbox",
-          "option": "no_closed",
-          // "GetAll": value != "" ? 1 : null,
-          // "date": isLoadmore,
-          // "order_by": "datecreate:desc,id:asc",
-          // "message_handle": 1,
-        };
-        paramss = params;
+        params.addAll({"type": "inbox", "option": "no_closed", "offset": offset});
+        finalParams = params;
+        log('final params $finalParams');
       } else if (index == 1) {
         //:{{url}}api/v3/comment?page=1&limit=10&search=name<like>facebook&order by =id:desc
-        var params = {
-          "page": page,
-          "limit": 10,
-          "GetAll": value != "" ? 1 : null,
-          "type": "comment",
-          "order_by": "id:desc",
-          "search": "name<like>$value",
-          "date": isLoadmore
-        };
-        paramss = params;
+        params.addAll({"type": "comment", "search": "name<like>$value", "offset": offset});
+        finalParams = params;
       } else if (index == 2) {
         //}api/v3/chat?page=1&limit=10&search=channel<=>chat,name<like>Tran
-        var params = {
-          "page": page,
-          "limit": 10,
-          "GetAll": value != "" ? 1 : null,
-          "search": "channel<=>chat,name<like>$value",
-          "type": "live_chat",
-          "date": isLoadmore
-        };
-        paramss = params;
+        params.addAll({"search": "name<like>$value", "type": "live_chat", "offset": offset});
+
+        finalParams = params;
       } else if (index == 3) {
         //api/v3/chat?page=1&limit=&search=name<like>Nguyễn Hằng
-        var params = {
-          "page": page,
-          "limit": 10,
-          "type": "history",
-          "search": "name<like>$value",
-          "GetAll": value != "" ? 1 : null, "date": isLoadmore
-          //"order_by": "id:asc",//fail
-        };
-        paramss = params;
+        params.addAll({"type": "history", "search": "name<like>$value", "offset": offset});
+        finalParams = params;
       }
       final response =
           // await apiDioHttpProvider.dioGetRequest(isUrl == true ? ConstantBase.getAllChat : 'v3/comment', params: paramss);
-          await apiDioHttpProvider.dioGetRequest(ConstantBase.getAllChat, params: paramss);
+          await apiDioHttpProvider.dioGetRequest(ConstantBase.getAllChat, params: finalParams);
 
       log('data fetchChat $response');
       return response;
@@ -179,12 +193,12 @@ class ChatRepository {
   Future fetchChatUnRead() async {
     try {
       final response = await apiDioHttpProvider.dioGetRequest('v3/chat', params: {
-        "page": 1,
-        "order_by": "datecreate:desc,id:asc",
-        "GetAll": 1,
-        "isSeen": 1
+        "offset": 0,
+        "limit": 10,
+        "option": 'no_closed',
+        "type": 'inbox'
       }); //{{url}}api/v3/chat?page=1&limit=10&order_by=datecreate:desc,id:asc&GetAll=1&isSeen=1
-      print('data unread $response');
+      print('=>>>>> fetchChatUnRead res $response');
       return response;
     } on AppException catch (e) {
       return Future.error(e);

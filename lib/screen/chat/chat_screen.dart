@@ -57,6 +57,8 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
   List<String> selectFanpages = [];
   List<String> selectTags = [];
   String selectDate = '';
+  String? startDate;
+  String? endDate;
   DateTime? start;
   DateTime? end;
 
@@ -276,7 +278,8 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                                       selectedDate: selectDate,
                                                       handle: (p0) {
                                                         selectDate = p0;
-                                                        print('selected $selectDate');
+                                                        String formattedStartDate = formatTime();
+                                                        print(formattedStartDate); // Output: 2024-06-26-2024-06-30
                                                       });
                                                   dialog.showDialogRangePicker(context, setState);
                                                 },
@@ -287,6 +290,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                                     padding: const EdgeInsets.all(20),
                                                     alignment: Alignment.centerLeft,
                                                     child: Row(
+                                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                       children: [
                                                         const Text("Custom",
                                                             style: TextStyle(
@@ -294,7 +298,22 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                                         Text("\t\t${selectDate.split('-').first} to ",
                                                             style: const TextStyle(fontSize: 12, color: Colors.grey)),
                                                         Text(selectDate.split('-').last,
-                                                            style: const TextStyle(fontSize: 12, color: Colors.grey))
+                                                            style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                                                        InkResponse(
+                                                          radius: 20,
+                                                          onTap: () {
+                                                            final format = DateFormat('dd/MM/yyyy');
+                                                            setState(() {
+                                                              selectDate =
+                                                                  "${format.format(DateTime.now())}-${format.format(DateTime.now())}";
+                                                              formatTime();
+                                                            });
+                                                          },
+                                                          child: const Icon(
+                                                            Icons.highlight_remove_sharp,
+                                                            color: Colors.grey,
+                                                          ),
+                                                        )
                                                       ],
                                                     )))
                                           ]))),
@@ -306,12 +325,14 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                                       RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)))),
                                               onPressed: () {
                                                 _cubit.filterChat(
-                                                    options: selectOptions,
                                                     channels: selectChannels,
+                                                    options: selectOptions,
+                                                    assignee: selectAssignee,
                                                     fanpages: selectFanpages,
                                                     tags: selectTags,
-                                                    assignee: selectAssignee);
-                                                // Navigator.pop(context);
+                                                    endDate: endDate,
+                                                    startDate: startDate);
+                                                Navigator.pop(context);
                                               },
                                               child: Text(translation(context).submit))
                                         ])))))
@@ -327,6 +348,29 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                 crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: SafeArea(child: _buildBody(context)))])
           ])));
     });
+  }
+
+  String formatTime() {
+    DateFormat inputFormat = DateFormat("dd/MM/yyyy");
+    DateFormat outputFormat = DateFormat("yyyy-MM-dd");
+
+    // Tách chuỗi thành hai phần ngày
+    List<String> dates = selectDate.split('-');
+    String startDateStr = dates[0];
+    String endDateStr = dates[1];
+
+    // Chuyển đổi từng ngày
+    DateTime start = inputFormat.parse(startDateStr);
+    DateTime end = inputFormat.parse(endDateStr);
+
+    // Định dạng lại từng ngày
+    String formattedStartDate = outputFormat.format(start);
+    String formattedEndDate = outputFormat.format(end);
+
+    // Kết hợp lại thành chuỗi khoảng thời gian
+    startDate = formattedStartDate;
+    endDate = formattedEndDate;
+    return formattedStartDate;
   }
 
   void appendData(ItemFilter key, List<String> value, {bool? sendQuery}) {

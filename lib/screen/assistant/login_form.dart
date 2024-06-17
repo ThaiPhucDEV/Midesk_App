@@ -269,7 +269,6 @@ class LoginFormState extends State<LoginForm> {
         }
       }
     }, child: BlocBuilder<LoginBloc, LoginState>(builder: (context, state) {
-      print('aaa' + state.toString());
       return Scaffold(
         resizeToAvoidBottomInset: false,
         body: Center(

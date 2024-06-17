@@ -126,11 +126,6 @@ class ChatCubit extends Cubit<ChatState> {
   }
 
   void loadMoreChats() async {
-    int page0 = PreferenceUtils.getInt('page0') ?? 1;
-    int page1 = PreferenceUtils.getInt('page1') ?? 1;
-    int page2 = PreferenceUtils.getInt('page2') ?? 1;
-    int page3 = PreferenceUtils.getInt('page3') ?? 1;
-    int pageInput = 0;
     emit(state.copyWith(canLoadmore: true));
     if (state.canLoadmore == false) {
       return;
@@ -166,9 +161,9 @@ class ChatCubit extends Cubit<ChatState> {
         //   break;
       }
       // emit(state.copyWith(status: StateStatus.loadingShadow));
-      print('data input number $pageInput');
       // emit(state.copyWith(page: state.page + 1));
-      List<ChatMessage> data = await fetchChatFromNetwork(isLoadmore: state.canLoadmore, index: state.index);
+      List<ChatMessage> data =
+          await fetchChatFromNetwork(isLoadmore: state.canLoadmore, index: state.index, offset: state.chats.length);
       emit(state.copyWith(status: StateStatus.loaded, chats: [...state.chats, ...data], page: state.page));
     }
   }
@@ -200,15 +195,13 @@ class ChatCubit extends Cubit<ChatState> {
   }
 
   Future<List<ChatMessage>> fetchChatFromNetwork(
-      {int page = 1, int index = 0, bool isComment = false, bool isLoadmore = false}) async {
+      {int page = 1, int offset = 0, int index = 0, bool isComment = false, bool isLoadmore = false}) async {
     try {
-      int aa = state.chats.isEmpty ? 0 : state.chats.last.datecreate;
+      // int offset = state.chats.isEmpty ? 0 : state.chats.length;
+
       final response = isLoadmore
-          ? await chatRepo.fetchChat(isLoadmore: aa, index: index)
-          : await chatRepo.fetchChat(page: page, index: index);
-      //     .onError((String error, stackTrace) {
-      //   emit(state.copyWith(status: StateStatus.failure, mess: error));
-      // });
+          ? await chatRepo.fetchChat(isLoadmore: state.canLoadmore, index: index, offset: offset)
+          : await chatRepo.fetchChat(offset: offset, index: index);
       if (response != null) {
         int total = response['data']['total'];
         int to = (response['data']['to']) != null ? response['data']['to'] : response['data']['total'];
@@ -344,7 +337,7 @@ class ChatCubit extends Cubit<ChatState> {
         emit(state.copyWith(chats: value, status: StateStatus.loaded, canLoadmore: false));
       } else if (value.isEmpty) {
         try {
-          var ss = await ChatRepository().fetchChat(page: page, index: 2).then((response) async {
+          var ss = await ChatRepository().fetchChat(offset: page, index: 2).then((response) async {
             response['data']['data'] != null
                 ? (response['data']['data'] as List).map((e) => ChatMessage.fromRawJson(e)).toList()
                 : (response['data']['data']);
@@ -371,7 +364,7 @@ class ChatCubit extends Cubit<ChatState> {
         emit(state.copyWith(chats: value, status: StateStatus.loaded, canLoadmore: false));
       } else if (value.isEmpty) {
         try {
-          await ChatRepository().fetchChat(page: page, index: 1).then((response) async {
+          await ChatRepository().fetchChat(offset: page, index: 1).then((response) async {
             response['data']['data'] != null
                 ? (response['data']['data'] as List).map((e) => ChatMessage.fromRawJson(e)).toList()
                 : (response['data']['data']);
@@ -393,33 +386,29 @@ class ChatCubit extends Cubit<ChatState> {
   }
 
   void filterChat(
-      {List<String>? tags, List<String>? options, List<String>? fanpages, List<String>? channels, List<String>? assignee}) {
-    String queryOption = '';
-    String queryTags = '';
-    String queryChannels = '';
-    String queryAssignee = '';
-    String queryFanpage = '';
-    if (options!.isNotEmpty) {
-      queryOption = options.join(',');
-      print('options $queryOption');
-    }
-    if (tags!.isNotEmpty) {
-      queryTags = tags.join(',');
-      print('queryTags $queryTags');
-    }
-    if (fanpages!.isNotEmpty) {
-      queryFanpage = fanpages.join(',');
-      print('queryFanpage $queryFanpage');
-    }
-    if (channels!.isNotEmpty) {
-      queryChannels = channels.join(',');
-      print('queryChannels $queryChannels');
-    }
-    if (assignee!.isNotEmpty) {
-      queryAssignee = assignee.join(',');
-      print('queryAssignee $queryAssignee');
-    }
+      {List<String>? tags,
+      List<String>? options,
+      List<String>? fanpages,
+      List<String>? channels,
+      List<String>? assignee,
+      String? startDate,
+      String? endDate}) async {
     emit(state.copyWith(status: StateStatus.loadingShadow, enableFilter: true));
+    List<List<String>> data = [channels ?? [], options ?? [], assignee ?? [], fanpages ?? [], tags ?? []];
+    print('outPutData $data');
+    // insertNotEmpty(queryFanpage, outPutData);
+    await chatRepo
+        .fetchChat(filterAdvanced: data, index: state.index, enableFilter: true, startDate: startDate, endDate: endDate)
+        .then((value) {
+      var data = (value['data']['data'] as List).map((e) => ChatMessage.fromRawJson(e)).toList();
+      emit(state.copyWith(status: StateStatus.loaded, enableFilter: true, chats: data));
+    });
+  }
+
+  void insertNotEmpty(String queryFanpage, List<String> outPutData) {
+    if (queryFanpage.isNotEmpty) {
+      outPutData.add(queryFanpage);
+    }
   }
 
   Future<void> handleLogicInbox(int page, bool? first) async {
