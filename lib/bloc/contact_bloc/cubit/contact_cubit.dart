@@ -30,10 +30,12 @@ class ContactsCubit extends Cubit<ContactsState> {
     }
   }
 
+//on selected type send SMS or ZNS
   void selectTypeSend(TypeSend data) {
     emit(state.copyWith(typeSend: data, status: StateContact.success));
   }
 
+//get list of activity
   void getActivityContact(int id) async {
     try {
       emit(state.copyWith(status: StateContact.loading));
@@ -56,7 +58,7 @@ class ContactsCubit extends Cubit<ContactsState> {
   dynamic content,
   dynamic idContact,
 */
-
+//call api and send sms to phone number
   void sendSMS(String content) async {
     Future.delayed(Duration(milliseconds: 500), () {
       emit(state.copyWith(status: StateContact.actionSuccess, message: 'Successfully'));
@@ -68,6 +70,7 @@ class ContactsCubit extends Cubit<ContactsState> {
     });
   }
 
+//init and get data for dropdown
   void getApiDropdown() async {
     try {
       emit(state.copyWith(status: StateContact.loading));
@@ -103,10 +106,12 @@ class ContactsCubit extends Cubit<ContactsState> {
     }
   }
 
+//update branch
   selectBranch(BranchSMS data) {
     emit(state.copyWith(branch: data));
   }
 
+//update  field template
   void selectFields(FieldsZNS data) {
     emit(state.copyWith(
         fieldsZNS: data,
@@ -116,11 +121,13 @@ class ContactsCubit extends Cubit<ContactsState> {
         content: data.content));
   }
 
+// update filed OA
   void selectFieldOA(FieldsOA data) {
     // ignore: sdk_version_since
     emit(state.copyWith(fieldOA: data, content: "", fieldsZNS: data.key.firstOrNull, status: StateContact.success));
   }
 
+//clear filed selected
   void clearFields() {
     for (var i in state.fields) {
       i.controllerText.clear();
@@ -133,10 +140,15 @@ class ContactsCubit extends Cubit<ContactsState> {
     ));
   }
 
-  changeSms(SMS data) {
-    emit(state.copyWith(sms: data));
+//change select sms
+  onUpdateSmsSample(SMS data) {
+    emit(state.copyWith(
+      sms: data,
+      status: StateContact.success,
+    ));
   }
 
+//handle logic send ZNS
   Future sendZNS(
       {required String idContact,
       required String name,
@@ -150,22 +162,27 @@ class ContactsCubit extends Cubit<ContactsState> {
     emit(state.copyWith(status: StateContact.success));
   }
 
+//handle change template id
   selectTemplateId(String data) {
     emit(state.copyWith(templateId: data, status: StateContact.success));
   }
 
+//clear data of filedOA and title
   void resetTextFields() {
     emit(state.copyWith(status: StateContact.success, fieldOA: FieldsOA(key: [], title: '')));
   }
 
-  void changeStateContact(Contact contact) {
+//onUpdate phone Contact
+  void onUpdateContact(Contact contact) {
     emit(state.copyWith(contact: state.contact.copyWith(phone: contact.phone), status: StateContact.success));
   }
 
+//update value of company
   void changeValueCompany(String company, String email) {
     emit(state.copyWith(contact: state.contact.copyWith(getCustomer: state.contact.getCustomer), status: StateContact.success));
   }
 
+//fetch list of tag
   void getTags() async {
     try {
       var data = await contactsRepo.getTags();
@@ -175,6 +192,7 @@ class ContactsCubit extends Cubit<ContactsState> {
     }
   }
 
+//fetch data group
   void getGroup() async {
     try {
       var data = await contactsRepo.getGroup();
@@ -185,6 +203,7 @@ class ContactsCubit extends Cubit<ContactsState> {
     }
   }
 
+//fetch Owners group
   void getOwners() async {
     try {
       var data = await contactsRepo.getOwners();
@@ -194,16 +213,13 @@ class ContactsCubit extends Cubit<ContactsState> {
     }
   }
 
-  void getPhoneNumber(String data) {
+//update field Phone Number
+  void updatePhoneNumber(String data) {
     emit(state.copyWith(phoneNumber: data, status: StateContact.success));
   }
 
-  //update contact
-  void assignNewData(Contact contact) {
-    emit(state.copyWith(contact: contact, status: StateContact.success));
-  }
-
-  void createNewPhone({required int id}) {
+// insert data phone for contact
+  void insertPhone({required int id}) {
     contactsRepo.createNewPhone(state.phone, id).then((value) {
       contactsRepo.fetchDetailContact(id).then((data) {
         emit(state.copyWith(
@@ -217,7 +233,8 @@ class ContactsCubit extends Cubit<ContactsState> {
     });
   }
 
-  createNewEmail({required int id}) {
+// insert data email for contact
+  insertEmail({required int id}) {
     contactsRepo.createNewEmail(state.email, id).then((value) {
       contactsRepo.fetchDetailContact(id).then((data) {
         emit(state.copyWith(
@@ -231,6 +248,7 @@ class ContactsCubit extends Cubit<ContactsState> {
     });
   }
 
+//delete phone of contact
   deletePhone(int index) {
     contactsRepo.deletePhone(index, state.contact.id).then((value) {
       fetchDetailContacts(id: state.contact.id, refresh: false, type: TypeContact.fromMain);
@@ -240,6 +258,7 @@ class ContactsCubit extends Cubit<ContactsState> {
     });
   }
 
+  //delete Email  of contact
   deleteEmail(int index) {
     contactsRepo.deleteEmail(index, state.contact.id).then((value) {
       fetchDetailContacts(id: state.contact.id, refresh: false, type: TypeContact.fromMain);
@@ -249,6 +268,7 @@ class ContactsCubit extends Cubit<ContactsState> {
     });
   }
 
+//update Postion ,address of contact
   updatePositionAddress(
       {String? address, String? position, String? facebook, String idKey = '', String? zalo, int id = 0}) async {
     try {
@@ -275,6 +295,7 @@ class ContactsCubit extends Cubit<ContactsState> {
     }
   }
 
+//update phone,email
   Future updatePhoneEmail(
       {String? phone, String? email, required int id, int? indexEmail, int? indexPhone, int? idTag, int? idAssign}) async {
     await contactsRepo
@@ -290,16 +311,16 @@ class ContactsCubit extends Cubit<ContactsState> {
     });
   }
 
-  changeNewPhone({required String phone}) {
+  updateNewPhone({required String phone}) {
     emit(state.copyWith(phone: phone, status: StateContact.success));
   }
 
-  changeNewEmail({required String email}) {
+  updateNewEmail({required String email}) {
     emit(state.copyWith(email: email, status: StateContact.success));
   }
 
-  //updateContact
-  changeValueContact({
+  //update Contact
+  updateContact({
     String? phone,
     String? company,
     String? position,
@@ -381,10 +402,12 @@ class ContactsCubit extends Cubit<ContactsState> {
     }
   }
 
+// enable and disable feature EDIT
   isEdit(bool check) {
     emit(state.copyWith(isEdit: !check, status: StateContact.success));
   }
 
+//delete a contact
   Future deleteContact(int id) async {
     await contactsRepo.deleteContactRepo(id).then((value) {
       emit(state.copyWith(
@@ -400,6 +423,7 @@ class ContactsCubit extends Cubit<ContactsState> {
   }
 
   List<DataContacts> dataBackup = [];
+  //get profile contact
   Future fetchContacts({int page = 1, bool refresh = false}) async {
     emit(state.copyWith(page: 1));
     if (firstRefresh == false) {
@@ -433,10 +457,12 @@ class ContactsCubit extends Cubit<ContactsState> {
     }
   }
 
+//close , open dialog
   void dismissDialog() {
     emit(state.copyWith(status: StateContact.success, isVisib: false));
   }
 
+  ///try catch error
   void tryCatchError(AppException e) {
     if (e is NoInternet) {
       emit(state.copyWith(status: StateContact.noInternet, message: 'NoInternet', isVisib: true));

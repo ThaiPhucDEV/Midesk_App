@@ -1,47 +1,7 @@
-import 'dart:async';
-import 'dart:convert';
-import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:dropdown_button2/dropdown_button2.dart';
-import 'package:file_picker/file_picker.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_html/flutter_html.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:flutter_widget_from_html/flutter_widget_from_html.dart' as st;
-import 'package:html_editor_enhanced/html_editor.dart';
-import 'package:internet_connection_checker/internet_connection_checker.dart';
-import 'package:midesk/utils/accessories/size/size.dart';
-import 'package:midesk/libs/auths/authorize.dart';
-import 'package:midesk/libs/item_loading.dart';
-import 'package:midesk/utils/action/actionStatus.dart';
-import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
-import 'package:midesk/main.dart';
-import 'package:midesk/model/home/ticket/new_ticket/department.dart';
-import 'package:midesk/model/home/ticket/ticket/newcontact.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_details_ticket.dart';
-import 'package:midesk/utils/funtion_common.dart';
+import '../export/export_new_ticket.dart';
 import 'package:path/path.dart' as p;
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:image_picker/image_picker.dart';
-import 'dart:io';
-import 'package:open_file_plus/open_file_plus.dart';
-import 'package:midesk/utils/accessories/style/HexColor.dart';
-import 'package:webview_flutter/webview_flutter.dart' as ss;
 import 'package:zoom_widget/zoom_widget.dart';
-import '../../../../../bloc/ticketNew_bloc/ticket_new_cubit.dart';
-import '../../../../../components/text_customize.dart';
-import '../../../../../lang/l10n/language_constant.dart';
-import '../../../../../libs/widgets/nested_category_dialog.dart';
-import '../../../../../libs/widgets/widget_emptydata.dart';
-import '../../../../../model/home/contacts/contact.dart';
-import '../../../../../model/home/ticket/ticket/category.dart';
-import '../../../../../model/user/user_locator.dart';
-import '../../../../../service/status_network/network_service.dart';
-import '../../../../../service/service_location.dart';
-import '../../../../../utils/app_string.dart';
+import 'package:flutter/material.dart';
 
 enum NewScreen { newticket, ticketProfile, parentChild }
 
@@ -70,18 +30,17 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   final GlobalKey<FormState> _formKey2 = GlobalKey<FormState>();
   List persons = [];
   List original = [];
-  TextEditingController editTingTitle = TextEditingController();
-  TextEditingController editTingName = TextEditingController();
-  TextEditingController editTingAnswer = TextEditingController();
-  TextEditingController editTingSearch = TextEditingController();
-  TextEditingController txtQuery = TextEditingController();
-  TextEditingController txtRequesterName = TextEditingController();
-  TextEditingController txtRequesterPhone = TextEditingController();
-  TextEditingController txtRequesterEmail = TextEditingController();
-  TextEditingController txtRequesterAddress = TextEditingController();
-  TextEditingController searchAssigneeController = TextEditingController();
-  TextEditingController forwardController = TextEditingController();
-  var action = actionChangeStatus();
+  final editTingTitle = TextEditingController();
+  final editTingName = TextEditingController();
+  final editTingAnswer = TextEditingController();
+  final editTingSearch = TextEditingController();
+  final txtQuery = TextEditingController();
+  final txtRequesterName = TextEditingController();
+  final txtRequesterPhone = TextEditingController();
+  final txtRequesterEmail = TextEditingController();
+  final txtRequesterAddress = TextEditingController();
+  final searchAssigneeController = TextEditingController();
+  final forwardController = TextEditingController();
   Object? selectedRadioStatus;
   bool? resultShowItemFile;
   Object? selectedRadioPriority;
@@ -98,7 +57,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     AppString.textPublicReply,
   ];
   String? selectedValue;
-  String _dbLabel = '';
+  String dbLabel = '';
 
   final _priority = ["Urgent", "High", "Normal", "Low"];
   final _colorPri = [kUrgentPriority, kHighPriority, kNormalPriority, kLowPriority];
@@ -168,23 +127,23 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     super.initState();
     cubit = BlocProvider.of<TicketNewCubit>(context);
     authPermission.init(locator.get<UserLocator>().getUserMap());
-    cubit.init();
+    cubit.initialScreen();
     cubit.getMacros();
-    cubit.initDropdown();
+    cubit.initDropdownMacros();
     if (widget.newScreen == NewScreen.ticketProfile) {
       if (locator.get<UserLocator>().getId() == widget.newContact.id) {
-        cubit.changeRequester(
+        cubit.onUpdateRequester(
             requester: widget.newContact.fullname,
             idRequest: locator.get<UserLocator>().getId(),
             phone: widget.newContact.phone.first.toString());
       } else if (widget.newContact.email.isNotEmpty && widget.newContact.phone.isNotEmpty || widget.newContact.phone.isNotEmpty) {
-        cubit.changeRequester(
+        cubit.onUpdateRequester(
             requester: widget.newContact.fullname,
             idRequest: widget.newContact.id,
             phone: widget.newContact.phone.first.toString());
       }
     } else if (widget.newScreen == NewScreen.parentChild) {
-      cubit.changeRequester(
+      cubit.onUpdateRequester(
           requester: widget.newContact.fullname,
           parentId: widget.newContact.dateCreate,
           idRequest: widget.newContact.id,
@@ -919,7 +878,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                 ),
                                 TextButton(
                                     onPressed: () {
-                                      cubit.changeAssign(
+                                      cubit.onUpdateAssign(
                                           id: locator.get<UserLocator>().getId(),
                                           data: locator.get<UserLocator>().getUser().data_user.fullname); //assign dung agent_id
 
@@ -1036,7 +995,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   }
 
   Future<void> logicSubmit(BuildContext context, TicketNewState state) async {
-    if (state.request != '' && state.department != '') {
+    if (state.request != 'Requester' && state.department != '') {
       if (widget.newScreen == NewScreen.parentChild) {
         if ((_formKey2.currentState!.validate())) {
           if (editTingAnswer.text.isEmpty) {
@@ -1200,7 +1159,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                         return Card(
                                           child: ListTile(
                                               onTap: () {
-                                                cubit.changeAssign(data: data[index].name, id: data[index].id);
+                                                cubit.onUpdateAssign(data: data[index].name, id: data[index].id);
                                                 Navigator.pop(context);
                                               },
                                               title: Text(
@@ -1318,8 +1277,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                           child: ListTile(
                                                             onTap: () {
                                                               // state.copyWith(request: req);
-                                                              cubit.changeKindSend(value: false);
-                                                              cubit.changeRequester(
+                                                              cubit.onUpdateKindSend(value: false);
+                                                              cubit.onUpdateRequester(
                                                                   requester: state.contacts.data[index].fullname,
                                                                   phone: state.contacts.data[index].phone,
                                                                   idRequest: state.contacts.data[index].id);
@@ -1403,10 +1362,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                             : const SizedBox(),
                                         TextButton(
                                             onPressed: () {
-                                              cubit.changeRequester(
+                                              cubit.onUpdateRequester(
                                                   idRequest: locator.get<UserLocator>().getUser().data_user.agent_id,
                                                   requester: locator.get<UserLocator>().getUser().data_user.fullname);
-                                              cubit.changeKindSend(value: true);
+                                              cubit.onUpdateKindSend(value: true);
                                               Navigator.pop(context);
                                             },
                                             child: Text(
@@ -1832,7 +1791,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
           return GestureDetector(
             onTap: () {
               setState(() {
-                _dbLabel = title[index].toString();
+                dbLabel = title[index].toString();
               });
               Navigator.pop(context);
             },
@@ -1915,7 +1874,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               for (var item in state.tags)
                 GestureDetector(
                     onTap: () {
-                      cubit.changeTag(data: item.name, idTag: item.idTag.toString(), colorTag: item.color);
+                      cubit.onUpdateTag(data: item.name, idTag: item.idTag.toString(), colorTag: item.color);
                       Navigator.pop(context);
                     },
                     child: Container(
@@ -1945,7 +1904,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
             itemBuilder: (context, index) {
               return GestureDetector(
                 onTap: () {
-                  cubit.changePriority(status[index].toString());
+                  cubit.onUpdatePriority(status[index].toString());
                   cubit.changeIdPriority(index);
                   print(state.idPriority.toString());
                   Navigator.pop(context);
@@ -1995,7 +1954,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                 int data = (value == "Internal Note") ? 1 : 0;
                 setState(() {
                   selectedValue = value.toString();
-                  cubit.changePrivate(data: data);
+                  cubit.onUpdatePrivate(data: data);
                 });
               },
               offset: const Offset(0.0, 80.0),
@@ -2023,9 +1982,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                         DropdownMenuItem<String>(
                             value: i.action.value,
                             onTap: () async {
-                              await cubit.changeDataMacro(i);
+                              await cubit.onUpdateMacro(i);
                               editTingTitle.text = cubit.changeTitleMacros(i.action.value);
-                              editTingAnswer.text = cubit.changeEdittingAnswer(i.action.value, i.action.type);
+                              editTingAnswer.text = cubit.updateTextFieldAnswer(i.action.value, i.action.type);
                               controller.clear();
                               controller.insertHtml(i.answer);
                             },
@@ -2221,7 +2180,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                       child: GestureDetector(
                                           onTap: () {
                                             removeImages(contexts, index, state);
-                                            cubit.removeItem(index);
                                           },
                                           child: const Icon(Icons.remove_circle, color: Colors.red)))
                                 ]))));

@@ -24,7 +24,6 @@ class DioHttpProvider {
 
   DioHttpProvider() {
     // url = AppEnvironment.getApiURL();
-
     dio = Dio(BaseOptions(
       headers: {'Accept': 'application/json', 'Content-Type': 'application/json'},
       receiveDataWhenStatusError: true,

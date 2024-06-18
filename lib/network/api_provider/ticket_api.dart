@@ -1253,9 +1253,18 @@ class TicketAPI {
   }
 
   Future fetchListEvent(String idTicket, {String? filter}) async {
+    Map<String, dynamic> params = {
+      "event_status": filter == null
+          ? {}
+          : filter == 'publish'
+              ? 'publish'
+              : 'disabled',
+      "limit": 50
+    };
+
     //{{url}}api/v3/eventTicket/6976
     try {
-      var res = await _apiDioHttpProvider.dioGetRequest('v3/eventTicket/$idTicket/$filter');
+      var res = await _apiDioHttpProvider.dioGetRequest('v2/eventTicket/$idTicket', params: params);
       print("fetch event $res");
       return res;
     } on AppException catch (e) {
@@ -1263,7 +1272,7 @@ class TicketAPI {
     }
   }
 
-  Future<void> createEvent(NewEvent data, {bool? update = false}) async {
+  Future<void> createEvent(NewEvent data, {bool update = false, bool changeState = false}) async {
     final params = {
       "event_title": data.eventTitle,
       "event_type": data.eventType,
@@ -1272,20 +1281,42 @@ class TicketAPI {
       "remind_time": data.remindTime,
       "remind_type": data.remindType,
       "ticket_id": data.ticketId,
-      if (update ?? false) "event_id": data.eventId
     };
-    try {
-      var res = await _apiDioHttpProvider.dioPostRequest('v3/eventTicket', params: params);
-      print('create event $res');
-      return res;
-    } on AppException catch (e) {
-      return Future.error(e);
+    if (update) {
+      try {
+        var res = await _apiDioHttpProvider.dioPutRequest('v2/eventTicket/${data.eventId}', params: params);
+        print('create event $res');
+        return res;
+      } on AppException catch (e) {
+        return Future.error(e);
+      }
+    } else {
+      if (changeState) {
+        params['event_status'] = 'disabled';
+        try {
+          var res = await _apiDioHttpProvider.dioPutRequest('v2/eventTicket/${data.eventId}', params: params);
+          print('delete event $res');
+          return res;
+        } on AppException catch (e) {
+          print('error event_status $e');
+          return Future.error(e);
+        }
+      } else {
+        try {
+          var res = await _apiDioHttpProvider.dioPostRequest('v2/eventTicket', body: params);
+          print('create event $res');
+          return res;
+        } on AppException catch (e) {
+          return Future.error(e);
+        }
+      }
     }
   }
 
   deleteEvent(String id) async {
     //{{url}}api/v3/event/6612
     try {
+      // var res = await _apiDioHttpProvider.dioDeleteRequest('v3/event/$id');
       var res = await _apiDioHttpProvider.dioDeleteRequest('v3/event/$id');
       print('deleteEvent event $res');
       return res;

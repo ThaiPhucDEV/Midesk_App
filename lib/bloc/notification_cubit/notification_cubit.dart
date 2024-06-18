@@ -21,6 +21,8 @@ class NotificationCubit extends Cubit<NotificationState> {
   NotificationRepo repo;
   final SocketChat socketChat;
   static int unRead = 0;
+
+  //get list notification
   Future<void> fetchNotifications({required int id, bool refresh = false}) async {
     try {
       if (firstRefresh == false) {
@@ -50,10 +52,12 @@ class NotificationCubit extends Cubit<NotificationState> {
     }
   }
 
+//close,open dialog
   void dismissDialog() {
     emit(state.copyWith(isVisibi: false, state: StateNotifiCation.success));
   }
 
+//try catch error
   void tryCatchError(AppException e) {
     bool showError = true;
     if (e is TimeOutException) {
@@ -71,15 +75,12 @@ class NotificationCubit extends Cubit<NotificationState> {
     }
   }
 
+//init socket
   initSocket() async {
     socketChat.connect();
   }
 
-  initTotal() {
-    emit(state.copyWith(total: 0));
-  }
-
-//loadmore
+//loadmore notification
   loadMoreNotifications({required int id}) async {
     emit(state.copyWith(canLoadmore: true));
     if (state.canLoadmore == false) return;
@@ -104,6 +105,7 @@ class NotificationCubit extends Cubit<NotificationState> {
     });
   }
 
+// handle action mask all read
   Future maskReadAllCubit({required int id}) async {
     if (MyApp.network == NetworkStatus.connect) {
       emit(state.copyWith(state: StateNotifiCation.successMarkAsRead));
@@ -125,6 +127,7 @@ class NotificationCubit extends Cubit<NotificationState> {
     }
   }
 
+// mask read for 1 item
   Future maskReadCubit({required int id, required int idNoti}) async {
     var a = await repo.maskReadRepo(idUser: id, idNoti: idNoti);
     print("a.toString()" + a.toString());

@@ -183,7 +183,7 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
   }
 
   refreshTicketOff() async {
-    cubitTickets.getTotalTicketcubit();
+    cubitTickets.getTotalTicketCubit();
     cubitTickets.alertCreateTicketOff();
     cubitTickets.fetchTickets(
         refresh: false,

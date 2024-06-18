@@ -9,8 +9,8 @@ import 'contact_new_state.dart';
 class ContactNewCubit extends Cubit<ContactNewState> {
   ContactNewCubit(this.contactsRepo) : super(ContactNewState());
   ContactsRepo contactsRepo;
-  //create contact
 
+  //handle logic create contact
   Future createContactCubit({required DataContacts contact}) async {
     try {
       emit(state.copyWith(status: StateNewContact.loading, message: 'loading'));
@@ -25,6 +25,7 @@ class ContactNewCubit extends Cubit<ContactNewState> {
     }
   }
 
+//try cach error
   void tryCatchError(AppException e) {
     if (e is NoInternet) {
       emit(state.copyWith(status: StateNewContact.noInternet, message: 'NoInternet'));

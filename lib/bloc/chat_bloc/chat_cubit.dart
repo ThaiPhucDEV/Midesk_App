@@ -6,19 +6,18 @@ import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
-import 'package:midesk/utils/preference_utils.dart';
-
+import '../../model/chat/paramsChat.dart';
 import '../../screen/home_screen/home_screen.dart';
 import '../../utils/app_string.dart';
 import 'chat_state.dart';
 
 class ChatCubit extends Cubit<ChatState> {
   late SocketChat socket;
+  ChatRepository chatRepo = ChatRepository();
   int? result;
   static List<ChatMessage> outPuts = [];
   bool loadingShimmer = false;
   int numPage = 0;
-
   ChatCubit(this.socket) : super(ChatState()) {
     socket.connect();
     socket.listenCloseTab((data) {
@@ -117,67 +116,32 @@ class ChatCubit extends Cubit<ChatState> {
     //   });
     // });
   }
+//backup for filter chat
+  var filterDynamic = DynamicFilterChat();
+  List<ParentFilter> backupFilter = [];
+  List<String>? _tags;
+  List<String>? _options;
+  List<String>? _fanpages;
+  List<String>? _channels;
+  List<String>? _assignee;
+  String? _startDate;
+  String? _endDate;
 
+  //reset state
   void resetState() {
     emit(ChatState());
   }
 
-  void loadMoreChats() async {
-    int page0 = PreferenceUtils.getInt('page0') ?? 1;
-    int page1 = PreferenceUtils.getInt('page1') ?? 1;
-    int page2 = PreferenceUtils.getInt('page2') ?? 1;
-    int page3 = PreferenceUtils.getInt('page3') ?? 1;
-    int pageInput = 0;
-    emit(state.copyWith(canLoadmore: true));
-    if (state.canLoadmore == false) {
-      return;
-    } else {
-      switch (state.index) {
-        // case 0:
-        //   page0 = page0 + 1;
-        //   PreferenceUtils.setInt('page0', page0);
-        //   page0 = PreferenceUtils.getInt('page0') ?? page0;
-        //
-        //   pageInput = page0;
-        //   break;
-        // case 1:
-        //   page1 = page1 + 1;
-        //   PreferenceUtils.setInt('page1', page1);
-        //   page1 = PreferenceUtils.getInt('page1') ?? 1;
-        //
-        //   pageInput = page1;
-        //   break;
-        // case 2:
-        //   page2 = page2 + 1;
-        //   PreferenceUtils.setInt('page2', page2);
-        //   page2 = PreferenceUtils.getInt('page2') ?? 1;
-        //   print('data page2 $page2');
-        //   pageInput = page2;
-        //   break;
-        // case 3:
-        //   page3 = page3 + 1;
-        //   PreferenceUtils.setInt('page3', page3);
-        //   page3 = PreferenceUtils.getInt('page3') ?? 1;
-        //   print('data page3 $page3');
-        //   pageInput = page3;
-        //   break;
-      }
-      // emit(state.copyWith(status: StateStatus.loadingShadow));
-      print('data input number $pageInput');
-      // emit(state.copyWith(page: state.page + 1));
-      List<ChatMessage> data = await fetchChatFromNetwork(isLoadmore: state.canLoadmore, index: state.index);
-      emit(state.copyWith(status: StateStatus.loaded, chats: [...state.chats, ...data], page: state.page));
-    }
-  }
-
+// update index selected Tabbar
   changeIndex(int index) {
     emit(state.copyWith(index: index));
     print('index ${state.index}');
   }
 
+  //get list chat UnRead
   Future fetchChatUnRead() async {
     try {
-      await ChatRepository().fetchChatUnRead().then((response) async {
+      await chatRepo.fetchChatUnRead().then((response) async {
         return response['data']['data'] != null
             ? (response['data']['data'] as List).map((e) => ChatMessage.fromRawJson(e)).toList()
             : (response['data']['data']);
@@ -187,25 +151,36 @@ class ChatCubit extends Cubit<ChatState> {
     }
   }
 
+//close dialog
   void dismissDialog() {
     emit(state.copyWith(status: StateStatus.loaded, isVisibi: true));
   }
 
+//update state when loaded shimmer
   void changeFirstState(
       {required bool firstInbox, required bool firstSolved, required bool firstComment, required bool firstLChat}) {
     emit(state.copyWith(firstSolved: firstSolved, firstComment: firstComment, firstInbox: firstInbox, firstLChat: firstLChat));
   }
 
+// handle fetch chat
   Future<List<ChatMessage>> fetchChatFromNetwork(
-      {int page = 1, int index = 0, bool isComment = false, bool isLoadmore = false}) async {
+      {int page = 1,
+      int offset = 0,
+      int index = 0,
+      bool isComment = false,
+      bool activedLoadmore = false,
+      List<List<String>>? filterAdvanced,
+      bool isLoadmore = false}) async {
     try {
-      int aa = state.chats.isEmpty ? 0 : state.chats.last.datecreate;
+      // int offset = state.chats.isEmpty ? 0 : state.chats.length;
       final response = isLoadmore
-          ? await ChatRepository().fetchChat(isLoadmore: aa, index: index)
-          : await ChatRepository().fetchChat(page: page, index: index);
-      //     .onError((String error, stackTrace) {
-      //   emit(state.copyWith(status: StateStatus.failure, mess: error));
-      // });
+          ? await chatRepo.fetchChat(
+              isLoadmore: state.canLoadmore,
+              index: index,
+              offset: offset,
+              filterAdvanced: filterAdvanced,
+              enableFilter: activedLoadmore)
+          : await chatRepo.fetchChat(offset: offset, index: index);
       if (response != null) {
         int total = response['data']['total'];
         int to = (response['data']['to']) != null ? response['data']['to'] : response['data']['total'];
@@ -230,6 +205,7 @@ class ChatCubit extends Cubit<ChatState> {
     }
   }
 
+//handle try catch
   void tryCatchError(AppException e) {
     bool showError = true;
     if (e is TimeOutException) {
@@ -247,6 +223,35 @@ class ChatCubit extends Cubit<ChatState> {
     }
   }
 
+//get list params filter
+  Future<void> fetchParamsDynamic() async {
+    await chatRepo.fetchParamsDynamic().then((value) {
+      DynamicFilterChat data = DynamicFilterChat.fromJson(value['data']);
+      List<ParentFilter> itemRow = [
+        ParentFilter(subject: 'Channels', itemFilter: [
+          ItemFilter(title: 'Zalo', query: "zalo"),
+          ItemFilter(title: 'Chat', query: "chat"),
+          ItemFilter(title: 'Facebook', query: "facebook")
+        ]),
+        ParentFilter(subject: 'Options', itemFilter: [
+          ItemFilter(title: 'Trả lời', query: "is_reply"),
+          ItemFilter(title: 'Chưa trả lời', query: "no_reply"),
+          ItemFilter(title: 'Có số điện thoại', query: "phone"),
+          ItemFilter(title: 'Đã xử lý', query: "is_closed"),
+          ItemFilter(title: 'Chưa xử lý', query: "no_closed")
+        ]),
+        ParentFilter(subject: 'Assignee', itemFilter: [for (var item in data.users ?? []) AgentChat.convertToItemFilter(item)]),
+        ParentFilter(subject: 'Fanpage', itemFilter: [for (var item in data.fanpages ?? []) Fanpages.convertToItemFilter(item)]),
+        ParentFilter(subject: 'Tags', itemFilter: [for (var item in data.tags ?? []) Tags.convertToItemFilter(item)])
+      ];
+      print('DynamicFilterChat ${state.dynamicFilter}');
+      filterDynamic = data;
+      backupFilter = itemRow;
+      emit(state.copyWith(status: StateStatus.loaded, dynamicFilter: data, rowDialogFilter: itemRow));
+    });
+  }
+
+  //fetch list chats
   Future fetchChats({required int index, bool? first = false, bool? isBackChat = false, bool loadingShadow = false}) async {
     int page = 1;
     if (!loadingShimmer) {
@@ -298,17 +303,18 @@ class ChatCubit extends Cubit<ChatState> {
           page: page,
           index: index,
         );
-        await handleLogicChat(page);
+        await handleLogicLiveChat(page);
         emit(state.copyWith(firstLChat: true, pageIndex: 2));
       } else if (state.firstLChat == true) {
-        handleLogicChat(page);
+        handleLogicLiveChat(page);
       }
     } else if (index == 3) {
-      getChatsSolved(page, index, isBackChat!);
+      handleChatSolved(page, index, isBackChat!);
     }
   }
 
-  Future<void> handleLogicChat(int page) async {
+// handle logic of tab Livechat
+  Future<void> handleLogicLiveChat(int page) async {
     emit(state.copyWith(status: StateStatus.loadingShadow, pageIndex: 2));
     IsarService().getAllChatFromChannel().then((value) async {
       if (value.isNotEmpty) {
@@ -316,7 +322,7 @@ class ChatCubit extends Cubit<ChatState> {
         emit(state.copyWith(chats: value, status: StateStatus.loaded, canLoadmore: false));
       } else if (value.isEmpty) {
         try {
-          var ss = await ChatRepository().fetchChat(page: page, index: 2).then((response) async {
+          await ChatRepository().fetchChat(offset: page, index: 2).then((response) async {
             response['data']['data'] != null
                 ? (response['data']['data'] as List).map((e) => ChatMessage.fromRawJson(e)).toList()
                 : (response['data']['data']);
@@ -335,6 +341,7 @@ class ChatCubit extends Cubit<ChatState> {
     });
   }
 
+// handle logic of comment tab
   Future<void> handleLogicComment(int page) async {
     IsarService().getAllChatFromComment('comment').then((value) async {
       emit(state.copyWith(status: StateStatus.loadingShadow));
@@ -343,7 +350,7 @@ class ChatCubit extends Cubit<ChatState> {
         emit(state.copyWith(chats: value, status: StateStatus.loaded, canLoadmore: false));
       } else if (value.isEmpty) {
         try {
-          await ChatRepository().fetchChat(page: page, index: 1).then((response) async {
+          await ChatRepository().fetchChat(offset: page, index: 1).then((response) async {
             response['data']['data'] != null
                 ? (response['data']['data'] as List).map((e) => ChatMessage.fromRawJson(e)).toList()
                 : (response['data']['data']);
@@ -364,6 +371,65 @@ class ChatCubit extends Cubit<ChatState> {
     });
   }
 
+  //Load more chat
+  void loadMoreChats() async {
+    emit(state.copyWith(canLoadmore: true));
+    if (state.canLoadmore == false) {
+      return;
+    } else {
+      List<List<String>> listQuery = [_channels ?? [], _options ?? [], _assignee ?? [], _fanpages ?? [], _tags ?? []];
+      List<ChatMessage> data = await fetchChatFromNetwork(
+          activedLoadmore: true,
+          isLoadmore: state.canLoadmore,
+          index: state.index,
+          offset: state.chats.length,
+          filterAdvanced: listQuery);
+      emit(state.copyWith(status: StateStatus.loaded, chats: [...state.chats, ...data], page: state.page));
+    }
+  }
+
+  //clear cache query filter advanced
+  clearQuery() {
+    _channels = [];
+    _options = [];
+    _assignee = [];
+    _fanpages = [];
+    _tags = [];
+    _startDate = '';
+    _endDate = '';
+  }
+
+  // action submit filter chat
+  void filterChat(
+      {List<String>? tags,
+      List<String>? options,
+      List<String>? fanpages,
+      List<String>? channels,
+      List<String>? assignee,
+      String startDate = '',
+      String endDate = ''}) async {
+    emit(state.copyWith(status: StateStatus.loadingShadow, enableFilter: true));
+    List<List<String>> data = [channels ?? [], options ?? [], assignee ?? [], fanpages ?? [], tags ?? []];
+    //copy with data
+    _channels = channels;
+    _options = options;
+    _assignee = assignee;
+    _fanpages = fanpages;
+    _tags = tags;
+    _startDate = startDate;
+    _endDate = endDate;
+
+    print('outPutData $data');
+    // insertNotEmpty(queryFanpage, outPutData);
+    await chatRepo
+        .fetchChat(filterAdvanced: data, index: state.index, enableFilter: true, startDate: startDate, endDate: endDate)
+        .then((value) {
+      var data = (value['data']['data'] as List).map((e) => ChatMessage.fromRawJson(e)).toList();
+      emit(state.copyWith(status: StateStatus.loaded, enableFilter: true, chats: data));
+    });
+  }
+
+  //handle logic Tab inbox
   Future<void> handleLogicInbox(int page, bool? first) async {
     IsarService().getAllChatFromType('inbox').then((value) async {
       if (value.isEmpty) {
@@ -401,7 +467,8 @@ class ChatCubit extends Cubit<ChatState> {
     });
   }
 
-  void getChatsSolved(int page, int index, bool isBackChat) async {
+  /*handle logic Tab Chat Solved*/
+  void handleChatSolved(int page, int index, bool isBackChat) async {
     if (state.firstSolved == false || isBackChat == true) {
       if (!state.firstSolved) {
         emit(state.copyWith(status: StateStatus.loadingShadow));
@@ -411,60 +478,26 @@ class ChatCubit extends Cubit<ChatState> {
       emit(state.copyWith(firstSolved: true, pageIndex: 3));
       // await handleLogicSovled(page, index);
     } else if (state.firstSolved == true) {
-      emit(state.copyWith(pageIndex: 3));
-      handleLogicSovled(page, 3);
+      emit(state.copyWith(status: StateStatus.loadingShadow, pageIndex: 3));
+      IsarService().getChatFlag().then((values) async {
+        if (values.isNotEmpty) {
+          emit(state.copyWith(chats: values, status: StateStatus.loaded, canLoadmore: false));
+          log('NotEmptysss handleLogicSovledSecond ${values.length}');
+        } else if (values.isEmpty) {
+          try {
+            fetchChatFromNetwork(page: page, index: 3);
+            await IsarService().getChatFlag().then((value) {
+              emit(state.copyWith(chats: values, status: StateStatus.loaded, canLoadmore: false));
+            });
+          } on AppException catch (e) {
+            tryCatchError(e);
+          }
+        }
+      });
     }
   }
 
-  Future<void> handleLogicSovled(int page, int index) async {
-    emit(state.copyWith(status: StateStatus.loadingShadow, pageIndex: 3));
-    IsarService().getChatFlag().then((values) async {
-      if (values.isNotEmpty) {
-        emit(state.copyWith(chats: values, status: StateStatus.loaded, canLoadmore: false));
-        log('NotEmptysss handleLogicSovledSecond ${values.length}');
-      } else if (values.isEmpty) {
-        try {
-          fetchChatFromNetwork(page: page, index: 3);
-          await IsarService().getChatFlag().then((value) {
-            emit(state.copyWith(chats: values, status: StateStatus.loaded, canLoadmore: false));
-          });
-        } on AppException catch (e) {
-          tryCatchError(e);
-        }
-      }
-    });
-  }
-
-  Future<void> handleLogicSovledFirst(int page, int index) async {
-    await IsarService().getChatFlag().then((values) async {
-      // if (values.isNotEmpty) {
-      emit(state.copyWith(chats: values, status: StateStatus.loaded, canLoadmore: false, firstSolved: true, pageIndex: 3));
-      log('1check data when chats NotEmptyss ${values.length}');
-      // } else if (values.isEmpty) {
-      //   emit(state.copyWith(status: StateStatus.loaded, canLoadmore: false, chats: [], firstSolved: true, pageIndex: 3));
-      // }3
-    });
-  }
-
-  Future resultFromIndex(int page, int index, String condition, {bool isComment = false}) {
-    return IsarService().getAllChatFromType(condition).then((data) async {
-      if (data.isNotEmpty) {
-        emit(state.copyWith(chats: data, status: StateStatus.loaded, canLoadmore: false));
-        log('check data when chats NotEmptys $data');
-      } else if (data.isEmpty) {
-        emit(state.copyWith(status: StateStatus.loadingShadow));
-        List<ChatMessage> chatMessages = await fetchChatFromNetwork(page: page, index: 0);
-        emit(state.copyWith(chats: chatMessages, status: StateStatus.loaded));
-      }
-    });
-  }
-
-  deleteAll() async {
-    var data = await IsarService().deleteAll();
-    log('dada check ' + data.toString());
-    emit(state.copyWith(status: StateStatus.loaded, chats: data));
-  }
-
+//search chat contact
   Future searchContactsCubit({required String data}) async {
     emit(state.copyWith(status: StateStatus.loadingShadow));
     try {

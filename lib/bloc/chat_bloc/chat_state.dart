@@ -1,7 +1,10 @@
 import 'package:equatable/equatable.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 
-enum StateStatus { init, loading, loaded, loaded2, failure, searchFailure, noInternet, handleByStatusCode, loadingShadow }
+import '../../model/chat/paramsChat.dart';
+import '../../screen/chat/chat_screen.dart';
+
+enum StateStatus { init, loading, loaded, failure, searchFailure, noInternet, handleByStatusCode, loadingShadow }
 
 class ChatState extends Equatable {
   final List<ChatMessage> chats;
@@ -25,32 +28,39 @@ class ChatState extends Equatable {
   String type;
   int timestamp;
   bool loadPin;
-  ChatState({
-    this.chatsNew = const [],
-    this.chats = const [],
-    this.page = 1,
-    this.pageIndex = 0,
-    this.pageInbox = 1,
-    this.pageComment = 1,
-    this.pageLiveChat = 1,
-    this.pageSolved = 1,
-    this.index = 0,
-    this.countNewChat = 0,
-    this.timestamp = 0,
-    this.type = 'inbox',
-    this.mess = '',
-    this.loadPin = false,
-    this.canLoadmore = false,
-    this.isVisibi = false,
-    this.firstComment = false,
-    this.firstSolved = false,
-    this.firstLChat = false,
-    this.firstInbox = false,
-    this.status = StateStatus.init,
-  });
+  bool enableFilter;
+  DynamicFilterChat? dynamicFilter;
+  List<ParentFilter> rowDialogFilter;
+  ChatState(
+      {this.chatsNew = const [],
+      this.chats = const [],
+      this.rowDialogFilter = const [],
+      this.page = 1,
+      this.pageIndex = 0,
+      this.pageInbox = 1,
+      this.pageComment = 1,
+      this.pageLiveChat = 1,
+      this.pageSolved = 1,
+      this.index = 0,
+      this.countNewChat = 0,
+      this.timestamp = 0,
+      this.type = 'inbox',
+      this.mess = '',
+      this.enableFilter = false,
+      this.loadPin = false,
+      this.canLoadmore = false,
+      this.isVisibi = false,
+      this.firstComment = false,
+      this.firstSolved = false,
+      this.firstLChat = false,
+      this.firstInbox = false,
+      this.status = StateStatus.init,
+      this.dynamicFilter});
   ChatState copyWith(
       {List<ChatMessage>? chats,
       List<ChatMessage>? chatsNew,
+      List<ParentFilter>? rowDialogFilter,
+      DynamicFilterChat? dynamicFilter,
       String? type,
       String? mess,
       int? pageIndex,
@@ -61,6 +71,7 @@ class ChatState extends Equatable {
       int? pageLiveChat,
       int? pageSolved,
       int? timestamp,
+      bool? enableFilter,
       bool? firstLChat,
       bool? firstComment,
       bool? firstInbox,
@@ -70,10 +81,14 @@ class ChatState extends Equatable {
       bool? firstSolved,
       StateStatus? status,
       bool? canLoadmore}) {
+    print('dynamicFilter ${this.dynamicFilter} ');
     return ChatState(
+      enableFilter: enableFilter ?? this.enableFilter,
+      rowDialogFilter: rowDialogFilter ?? this.rowDialogFilter,
       pageIndex: pageIndex ?? this.pageIndex,
       loadPin: loadPin ?? this.loadPin,
       page: page ?? this.page,
+      dynamicFilter: dynamicFilter,
       timestamp: timestamp ?? this.timestamp,
       firstComment: firstComment ?? this.firstComment,
       isVisibi: isVisibi ?? this.isVisibi,
@@ -98,6 +113,9 @@ class ChatState extends Equatable {
   @override
   // TODO: implement props
   List<Object?> get props => [
+        rowDialogFilter,
+        dynamicFilter,
+        enableFilter,
         pageIndex,
         chatsNew,
         loadPin,

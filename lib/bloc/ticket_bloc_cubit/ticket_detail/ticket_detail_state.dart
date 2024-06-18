@@ -26,6 +26,8 @@ enum StatusDetail {
   removeFromServer,
   createFailed,
   createSuccess,
+  deleteSuccess,
+  deleteFail,
   loadingDataCategory,
   exitsTagLabel,
   updateTagLabelFail,
@@ -100,7 +102,6 @@ class TicketDetailState extends Equatable {
   bool isOpenSearch;
   DataEvent events;
   EventTicket selectedEvent;
-
   List<int> listIdTicket;
   bool isSelect;
   int selectId;
@@ -119,8 +120,13 @@ class TicketDetailState extends Equatable {
   bool changeAssign;
   bool changeRequester;
   bool changeCategory;
+  bool changeTag;
+  bool changeLabel;
+  bool changeReply;
   bool loadingEvent;
   List<dynamic> eventForms;
+  int sumEvents;
+
   TicketDetailState(
       {this.ticketStatus = StatusDetail.init,
       this.mess = ' ',
@@ -135,6 +141,7 @@ class TicketDetailState extends Equatable {
       this.mergesCopy = const Datas1.empty(),
       this.tickets = const Datas1.empty(),
       this.idLabel = 0,
+      this.sumEvents = 0,
       this.selectId = 0,
       this.macros = const [],
       this.listIdTicket = const [],
@@ -142,12 +149,15 @@ class TicketDetailState extends Equatable {
       this.isSelectMacro = false,
       this.isOpenSearch = false,
       this.changeSubject = false,
+      this.changeTag = false,
+      this.changeLabel = false,
       this.changeStatus = false,
       this.loadingEvent = false,
       this.changeRequester = false,
       this.changeAssign = false,
       this.changeCategory = false,
       this.changePriority = false,
+      this.changeReply = false,
       this.checkItemMergeFirst = false,
       this.isSelect = false,
       this.isAnswerText = true,
@@ -211,8 +221,11 @@ class TicketDetailState extends Equatable {
       bool? changeStatus,
       bool? changeSubject,
       bool? changePriority,
+      bool? changeTag,
+      bool? changeLabel,
       bool? changeAssign,
       bool? changeRequester,
+      bool? changeReply,
       bool? changeCategory,
       bool? isAnswerText,
       bool? checkItemMergeFirst,
@@ -260,6 +273,7 @@ class TicketDetailState extends Equatable {
       int? tabLevelLabel,
       int? tabLevel,
       int? idRequester,
+      int? sumEvents,
       List<Departments>? departments,
       List<dynamic>? agents,
       bool? isShowOption,
@@ -272,7 +286,11 @@ class TicketDetailState extends Equatable {
       String? category,
       String? label}) {
     return TicketDetailState(
+        changeReply: changeReply ?? this.changeReply,
         eventForms: eventForms ?? this.eventForms,
+        changeTag: changeTag ?? this.changeTag,
+        changeLabel: changeLabel ?? this.changeLabel,
+        sumEvents: sumEvents ?? this.sumEvents,
         loadingEvent: loadingEvent ?? this.loadingEvent,
         changeCategory: changeCategory ?? this.changeCategory,
         changeAssign: changeAssign ?? this.changeAssign,
@@ -354,8 +372,12 @@ class TicketDetailState extends Equatable {
   @override
   // TODO: implement props
   List<Object?> get props => [
+        changeReply,
+        changeTag,
+        changeLabel,
         loadingEvent,
         eventForms,
+        sumEvents,
         changeRequester,
         changeCategory,
         changeAssign,

@@ -6,15 +6,15 @@ import '../../../../../../utils/accessories/style/HexColor.dart';
 import '../../../../../../bloc/close_chat/close_chat_cubit.dart';
 import '../../../../../../utils/app_string.dart';
 
-class dialogSubject extends StatefulWidget {
-  dialogSubject({super.key, required this.data});
+class DialogSubject extends StatefulWidget {
+  DialogSubject({super.key, required this.data});
   String data;
 
   @override
-  State<dialogSubject> createState() => _dialogSubjectState();
+  State<DialogSubject> createState() => _DialogSubjectState();
 }
 
-class _dialogSubjectState extends State<dialogSubject> {
+class _DialogSubjectState extends State<DialogSubject> {
   late CloseChatCubit cubit;
   @override
   void initState() {
@@ -42,7 +42,7 @@ class _dialogSubjectState extends State<dialogSubject> {
               child: Text(translation(context).submit)),
           TextButton(
               onPressed: () {
-                cubit.setTitleSubjectFirst();
+                cubit.updateSubjectFirst();
                 Navigator.of(context).pop();
               },
               child: Text(translation(context).cancel))
@@ -50,7 +50,7 @@ class _dialogSubjectState extends State<dialogSubject> {
         content: TextFormField(
             controller: controller,
             onChanged: (value) {
-              cubit.changeDatSubject(value);
+              cubit.changeSubject(value);
             },
             maxLines: 3,
             decoration: const InputDecoration(

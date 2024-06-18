@@ -154,7 +154,7 @@ class DateCommon {
 
   static String convertDMYHm(String timeStamp) {
     var dateToTimeStamp = DateTime.parse(timeStamp);
-    return DateFormat('dd/MM/yyyy HH:mm:ss').format(dateToTimeStamp);
+    return DateFormat('yyyy-MM-dd HH:mm:ss').format(dateToTimeStamp);
   }
 
   static dateTime(int data) {

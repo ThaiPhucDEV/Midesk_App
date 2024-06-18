@@ -873,16 +873,21 @@ class TicketRepository {
     try {
       switch (filter) {
         case '1':
-          filter = 'open';
+          filter = 'publish';
         case '2':
-          filter = 'close';
+          filter = 'disabled';
         default:
           filter = null;
       }
       var res = await api.fetchListEvent(idTicket, filter: filter);
       DataEvent data = DataEvent.fromJson(res['data']);
       if (data.eventTicket.isEmpty) {
-        return const DataEvent.empty();
+        return DataEvent(
+            totalEvent: TotalEvent(
+          total: data.totalEvent.total,
+          totalClose: data.totalEvent.totalClose,
+          totalOpen: data.totalEvent.totalOpen,
+        ));
       } else {
         return data;
       }
@@ -905,17 +910,17 @@ class TicketRepository {
     }
   }
 
-  Future<void> createEventRepo(NewEvent data, {bool? update = false}) async {
+  Future<void> createEventRepo(NewEvent data, {bool update = false, bool changeState = false}) async {
     try {
-      await api.createEvent(data, update: update);
+      await api.createEvent(data, update: update, changeState: changeState);
     } on AppException catch (e) {
       return Future.error(e);
     }
   }
 
-  deleteEventRepo(String id) async {
+  Future deleteEventRepo(String id) async {
     try {
-      await api.deleteEvent(id);
+      return await api.deleteEvent(id);
     } on AppException catch (e) {
       return Future.error(e);
     }

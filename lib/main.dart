@@ -10,6 +10,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_seemore.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
@@ -88,16 +89,12 @@ Future main() async {
         RepositoryProvider(create: (context) => SeemoreRepository()),
         RepositoryProvider(create: (context) => ChatRepository()),
       ],
-      child: MultiBlocProvider(
-        providers: [
-          BlocProvider<TicketsCubit>(create: (context) => TicketsCubit(TicketRepository(), SocketChat()), child: MyApp()),
-        ],
-        child: BlocProvider<AuthenticationBloc>(
-            create: (context) {
-              return AuthenticationBloc(userRepository: context.read<UserRepository>())..add(AuthenticationInited());
-            },
-            child: MyApp()),
-      )));
+      child: MultiBlocProvider(providers: [
+        BlocProvider<TicketsCubit>(create: (context) => TicketsCubit(TicketRepository(), SocketChat()), child: MyApp()),
+        BlocProvider<AuthenticationBloc>(create: (context) {
+          return AuthenticationBloc(userRepository: context.read<UserRepository>())..add(AuthenticationInited());
+        })
+      ], child: MyApp())));
 }
 
 List<String> extractNumbers(String input) {
@@ -138,6 +135,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   final socketChat = SocketChat();
   // late TicketsCubit cubitTickets;
 
+  Timer? timer;
   TicketAPI api = TicketAPI();
   late Locale _locale;
   ScrollController scrollController = ScrollController();
@@ -201,19 +199,6 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     );
   }
 
-  Timer? timer;
-  Future<void> _updateConnectionStatus(ConnectivityResult result) async {
-    setState(() {
-      if (result == ConnectivityResult.mobile || result == ConnectivityResult.wifi) {
-        MyApp.checkConnect = 'Đã có kết nối mạng';
-        print('has internet');
-      } else {
-        MyApp.checkConnect = "Bạn bị mất kết nối mạng";
-        print('NO internet');
-      }
-    });
-  }
-
   void debouncing({required Function() function, int waitForMs = 1000}) {
     timer?.cancel();
     timer = Timer(Duration(milliseconds: waitForMs), function);
@@ -243,47 +228,6 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         ),
       ),
     );
-
-    // showDialog(
-    //   context: locator<NavigationService>().navigatorKey.currentContext!,
-    //   builder: (context) => AlertDialog(
-    //     title: Text("Không có kết nối mạng"),
-    //     content: Text("Vui lòng kiểm tra kết nối mạng của bạn."),
-    //     actions: [
-    //       TextButton(
-    //         onPressed: () => Navigator.pop(context),
-    //         child: Text("OK"),
-    //       ),
-    //     ],
-    //   ),
-    // );
-  }
-
-  Future<bool> checkConnection() async {
-    final connectivityResult = await (Connectivity().checkConnectivity());
-    if (connectivityResult == ConnectivityResult.mobile) {
-      return true;
-      // I am connected to a mobile network.
-    } else if (connectivityResult == ConnectivityResult.wifi) {
-      return true;
-    } else {
-      return false;
-    }
-    // I am connected to a wifi network.
-    // } else if (connectivityResult == ConnectivityResult.ethernet) {
-    //   // I am connected to a ethernet network.
-    // } else if (connectivityResult == ConnectivityResult.vpn) {
-    //   // I am connected to a vpn network.
-    //   // Note for iOS and macOS:
-    //   // There is no separate network interface type for [vpn].
-    //   // It returns [other] on any device (also simulator)
-    // } else if (connectivityResult == ConnectivityResult.bluetooth) {
-    //   // I am connected to a bluetooth.
-    // } else if (connectivityResult == ConnectivityResult.other) {
-    //   // I am connected to a network which is not in the above mentioned networks.
-    // } else if (connectivityResult == ConnectivityResult.none) {
-    //   // I am not connected to any network.
-    // }
   }
 
   @override
@@ -292,8 +236,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         providers: [
           BlocProvider<TicketsCubit>(
               create: (context) => TicketsCubit(ticketRepo, socketChat), child: TicketScreen(scrollController: scrollController)),
-          BlocProvider<ShowhidebottomCubit>(
-              create: (context) => ShowhidebottomCubit(), child: TicketScreen(scrollController: scrollController)),
+          BlocProvider<ShowHideBottomCubit>(
+              create: (context) => ShowHideBottomCubit(), child: TicketScreen(scrollController: scrollController)),
           BlocProvider<TicketDetailCubit>(
               create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketChat),
               child: TicketScreen(scrollController: scrollController)),
@@ -306,12 +250,12 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat),
             child: ScreenNewTicket(newContact: const Contact.empty()),
           ),
-          BlocProvider<TicketNewCubit>(
-              create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat), child: const HomeScreen()),
           BlocProvider<ChatCubit>(create: (context) => ChatCubit(SocketChat()), child: TicketScreen()),
           BlocProvider<CloseChatCubit>(create: (context) => CloseChatCubit(TicketRepository()), child: ScreenCloseChat()),
           BlocProvider<ContactNewCubit>(create: (context) => ContactNewCubit(customersRepo), child: const ScreenNewContact()),
           BlocProvider<ChartCubit>(create: (context) => ChartCubit(SettingRepo()), child: const ChartScreenMain()),
+          BlocProvider<TicketNewCubit>(
+              create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat), child: const HomeScreen()),
         ],
         child: ScreenUtilInit(
           designSize: const Size(360, 690),

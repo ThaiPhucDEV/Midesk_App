@@ -270,19 +270,20 @@ class _MessageViewState extends State<MessageView> {
       return Column(mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
           for (var item in chatMessage.image)
-            (isImage(fileName: item.split('/').last))
-                ? ImageMessage(
-                    image: item,
-                    name: chatMessage.name,
-                    sender: isSendByUser,
-                  )
-                : DocsMessage(
-                    linkFile: item,
-                    // fileName: "Tai-lieu-pm.file",
-                    fileName: chatMessage.photo,
-                    message: chatMessage,
-                    isSender: _isSenderMe(chatMessage.reply),
-                  )
+            if (!chatMessage.image.toString().contains('null'))
+              (isImage(fileName: item.split('/').last))
+                  ? ImageMessage(
+                      image: item,
+                      name: chatMessage.name,
+                      sender: isSendByUser,
+                    )
+                  : DocsMessage(
+                      linkFile: item,
+                      // fileName: "Tai-lieu-pm.file",
+                      fileName: chatMessage.photo,
+                      message: chatMessage,
+                      isSender: _isSenderMe(chatMessage.reply),
+                    )
 
           // fc.iconFile(item.split('.').last, item)
         ]),

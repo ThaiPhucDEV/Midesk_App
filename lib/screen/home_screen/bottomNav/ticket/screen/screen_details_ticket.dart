@@ -1,3 +1,5 @@
+import 'package:midesk/utils/accessories/size/scale_size.dart';
+
 import '../export/export_ticket_detail.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
@@ -160,8 +162,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         listener: (context, state) {
           if (state.ticketStatus == StatusDetail.reconnect) {
             Navigator.of(context).popUntil((route) => route.isFirst);
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                content: Text('Đã có mạng trở lại'), behavior: SnackBarBehavior.floating, backgroundColor: kThemeApp));
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                content: Text(translation(context).hasNetwork), behavior: SnackBarBehavior.floating, backgroundColor: kThemeApp));
           }
           if (state.ticketStatus == StatusDetail.createFailed) {
             ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -298,7 +300,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                       // setState(() {
                                                       //   isVisible = !isVisible;
                                                       // });
-                                                      _cubit.changeVisible(payload: !state.isVisible);
+                                                      _cubit.openCollapse(payload: !state.isVisible);
                                                     },
                                                     child: Stack(alignment: AlignmentDirectional.centerStart, children: [
                                                       Container(
@@ -378,7 +380,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 GestureDetector(
                                     onTap: () {
                                       print('data visible ${state.isVisible}');
-                                      _cubit.changeVisible(payload: !state.isVisible);
+                                      _cubit.openCollapse(payload: !state.isVisible);
                                     },
                                     child: Container(
                                         padding: const EdgeInsets.only(bottom: 8.0, right: 12.0),
@@ -419,7 +421,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 }),
                             TextButton(
                                 child: Text(translation(context).update),
-                                onPressed: () => [_cubit.actionAlertUpdate(), _cubit.closeAlert()])
+                                onPressed: () =>
+                                    [_cubit.actionAlertUpdate(), _cubit.closeAlert(), _cubit.fetchListEvent('${widget.id}')])
                           ],
                           content: SizedBox(child: Text(translation(context).alertTitleUpdateTicket))))),
             if (state.ticketStatus == StatusDetail.noInternet)
@@ -454,14 +457,55 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   GestureDetector(
                       onTap: (checkDelete)
                           ? () {
-                              ArgInforContact data = ArgInforContact(
-                                  contactType: state.ticket.requesterType,
-                                  id: state.ticket.requester,
-                                  tContact: TypeContact.fromMain);
-                              Navigator.pushNamed(context, RoutePaths.screen_inforContact, arguments: data).whenComplete(() {
-                                _cubit.fetchTicket(refresh: false, id: widget.id.toString());
-                                _cubit.resetChangeState();
-                              });
+                              List<bool> listChange = [
+                                state.changeRequester,
+                                state.changeCategory,
+                                state.changePriority,
+                                state.changeStatus,
+                                state.changeSubject,
+                                state.changeAssign,
+                              ];
+                              bool isChange = listChange.contains(true);
+
+                              isChange
+                                  ? showDialog(
+                                      context: context,
+                                      builder: (context) => AlertDialog(
+                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                            content: const Text("Bạn đang cập nhật Ticket,Bạn sẽ huỷ các thay đổi nếu chọn OK"),
+                                            title: Text("Chuyển màn hình"),
+                                            actions: [
+                                              TextButton(
+                                                  onPressed: () {
+                                                    Navigator.pop(context);
+                                                  },
+                                                  child: const Text("Cancel")),
+                                              TextButton(
+                                                  onPressed: () {
+                                                    Navigator.pop(context);
+                                                    ArgInforContact data = ArgInforContact(
+                                                        contactType: state.ticket.requesterType,
+                                                        id: state.ticket.requester,
+                                                        tContact: TypeContact.fromMain);
+                                                    Navigator.pushNamed(context, RoutePaths.screen_inforContact, arguments: data)
+                                                        .whenComplete(() {
+                                                      _cubit.fetchTicket(refresh: false, id: widget.id.toString());
+                                                      _cubit.isSend(reset: true);
+                                                    });
+                                                  },
+                                                  child: const Text("OK"))
+                                            ],
+                                          ))
+                                  : Navigator.pushNamed(context, RoutePaths.screen_inforContact,
+                                          arguments: ArgInforContact(
+                                              contactType: state.ticket.requesterType,
+                                              id: state.ticket.requester,
+                                              tContact: TypeContact.fromMain))
+                                      .whenComplete(() {
+                                      // _cubit.fetchTicket(refresh: false, id: widget.id.toString());
+                                      // _cubit.resetChangeState();
+                                    });
+                              ;
                             }
                           : null,
                       child: ConstrainedBox(
@@ -490,16 +534,22 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   Expanded(
                                       flex: 6,
                                       child: Row(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          Text(state.ticket.requesterInfo.fullname,
-                                              maxLines: 2,
-                                              style: TextStyle(
-                                                  color: kThemeApp, overflow: TextOverflow.ellipsis, fontSize: textMedium)),
-                                          const SizedBox(width: 4.0),
-                                          if (state.changeRequester) iconChanged()
+                                          Flexible(
+                                            child: Text(state.ticket.requesterInfo.fullname,
+                                                maxLines: 2,
+                                                style: TextStyle(
+                                                    color: kThemeApp, overflow: TextOverflow.ellipsis, fontSize: textMedium)),
+                                          ),
+                                          if (state.changeRequester)
+                                            Padding(
+                                              padding: const EdgeInsets.only(left: 4.0),
+                                              child: iconChanged(),
+                                            )
                                         ],
                                       )),
-                                  const SizedBox(width: 5.0)
+                                  const SizedBox(width: 5.0),
                                 ]),
                             Container(height: 2.0),
                             Text(DateCommon.formatTime(state.ticket.datecreate),
@@ -664,7 +714,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                             }
                                           }
                                         : () {})),
-                            if (state.changeAssign) Padding(padding: const EdgeInsets.only(top: 6.0), child: iconChanged())
+                            if (state.changeAssign) iconChanged()
                           ]))
                       : SizedBox(
                           height: 32,
@@ -700,6 +750,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text('${translation(context).category}*', style: const TextStyle(color: k9E9E9E, fontSize: 13.0)),
                             if (state.changeCategory) iconChanged()
@@ -794,13 +845,29 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           is_isdelete: state.ticket.isDeleted,
                           tag: state.ticket.tags);
                       Navigator.pushNamed(context, RoutePaths.screen_ticketSeemore, arguments: argument).then((data) {
-                        _cubit.fetchTicket(refresh: false, id: "${widget.id}");
-                        _cubit.isSend(reset: true);
+                        data as List;
+                        print("dataa $data");
+                        if (data.contains(true)) {
+                          _cubit.fetchTicket(id: widget.id.toString());
+                          _cubit.isSend(reset: true);
+                          clearDataSwipe();
+                        }
+                        print('state tag ${state.changeTag}');
                       });
                     })
               ]),
               const SizedBox(height: 10)
             ]));
+  }
+
+  void clearDataSwipe() {
+    setState(() {
+      isSelected = null;
+    });
+    _cubit.clearHtml();
+    _cubit.resetMacros();
+    _cubit.resetChangeState();
+    txtWriteReplyController.text = "";
   }
 
   Widget iconChanged() => Container(
@@ -886,7 +953,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 }
                               },
                               icon: SvgPicture.asset(AppString.sendIcon, height: 22.0, width: 22.0, color: kWhiteColor)),
-                          if (_cubit.countChange() != 0)
+                          if (_cubit.countChanges() != 0)
                             if (state.isSend == true)
                               Positioned(
                                   top: 10.0,
@@ -896,7 +963,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                       height: 13.0,
                                       width: 13.0,
                                       child: Text(
-                                        "${_cubit.countChange()}",
+                                        "${_cubit.countChanges()}",
                                         textAlign: TextAlign.center,
                                         style: const TextStyle(fontSize: 10),
                                       )))
@@ -997,7 +1064,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     padding: const EdgeInsets.only(right: 25, bottom: 15),
                     child: GestureDetector(
                         onTap: () {
-                          _cubit.countChange();
+                          _cubit.countChanges();
                           // _onSearchChanged(state, edittitleController.text);
                           // _cubit.updateTicketCubit2(
                           //     data: edittitleController.text, id: state.ticket.id);
@@ -1222,13 +1289,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               builder: (context) => BlocProvider.value(
                                     value: _cubit,
                                     child: FractionallySizedBox(
-                                      heightFactor: 0.92, //0.92
+                                      heightFactor: 0.90, //0.92
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20.0),
                                         child: const ListEventTicket(),
                                       ),
                                     ),
-                                  )).whenComplete(() => _cubit.changeSelectEvent(EventTicket.empty())));
+                                  )).whenComplete(() => _cubit.changeSelectEvent(const EventTicket.empty())));
                         },
                         value: 4,
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -1236,7 +1303,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           const SizedBox(width: 8.0),
                           SizedBox(
                             width: 100.0,
-                            child: Text('Sự kiện (${state.events.eventTicket.length})',
+                            child: Text('Sự kiện (${state.sumEvents})',
                                 //create child tickets
                                 style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0)),
                           )
@@ -1432,15 +1499,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   if (state.isSelectMacro)
                                     IconButton(
                                         icon: const Icon(Icons.highlight_remove_rounded, size: 18.0),
-                                        onPressed: () {
-                                          setState(() {
-                                            isSelected = null;
-                                          });
-                                          _cubit.clearHtml();
-                                          _cubit.resetMacros();
-                                          _cubit.resetChangeState();
-                                          txtWriteReplyController.text = "";
-                                        })
+                                        onPressed: () => clearDataSwipe())
                                 ])
                             ]),
                             Container(
@@ -1461,10 +1520,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         onChanged: (text) {
                                           print('CHANGEE $text');
                                           if (text.isEmpty) {
-                                            _cubit.isSend(valueNew: false);
+                                            _cubit.isResetSendReply();
+                                            _cubit.isSend();
                                             _cubit.changeUpdate(isComment: false);
                                           } else {
-                                            _cubit.isSend(valueNew: true);
+                                            _cubit.isSend(isSend: true);
+                                            _cubit.changeReply(true);
                                             _cubit.changeUpdate(isComment: true);
                                           }
                                         },
@@ -1811,7 +1872,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         title: state.ticket.title);
     _cubit.changeUpdate();
     txtWriteReplyController.clear();
-    _cubit.changeVisible(payload: true);
+    _cubit.openCollapse(payload: true);
     setState(() {
       isSelected = null;
       expandText = false;
@@ -1909,11 +1970,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     body: LoadingShimmer.loadingShimmer(type: TypeLoading.tickdetail));
               }
               if (state.ticketStatus == StatusDetail.failure) {
-                return buildAppBar(
-                    body: Center(
-                      child: Text(state.mess),
-                    ),
-                    title: "FAILURE!");
+                return buildAppBar(body: Center(child: Text(state.mess)), title: "FAILURE!");
               }
               if (state.ticketStatus == StatusDetail.failureSearch) {
                 return buildSuccess(context);
@@ -1935,7 +1992,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   Scaffold(
                       backgroundColor: const Color.fromARGB(179, 17, 16, 16),
                       body: Center(
-                          child: Container(
+                          child: SizedBox(
                               height: 200,
                               width: 300,
                               child: Dialog(

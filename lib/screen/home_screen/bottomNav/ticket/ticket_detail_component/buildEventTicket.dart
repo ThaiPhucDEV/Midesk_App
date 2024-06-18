@@ -14,6 +14,7 @@ import '../../../../../model/home/ticket/ticket/item_event.dart';
 import '../../../../../utils/accessories/style/HexColor.dart';
 import '../../../../../lang/l10n/language_constant.dart';
 import '../../../../../utils/date_common.dart';
+import '../../../../../utils/funtion_common.dart';
 import 'elementEvent.dart';
 
 class ListEventTicket extends StatefulWidget {
@@ -45,108 +46,125 @@ class _ListEventTicketState extends State<ListEventTicket> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<TicketDetailCubit, TicketDetailState>(
-      builder: (context, state) {
-        dataEvent = [
-          TagEvent(title: 'Tất cả', value: state.events.totalEvent.total, index: 0),
-          TagEvent(title: 'Sắp tới', value: state.events.totalEvent.totalOpen, index: 1),
-          TagEvent(title: 'Quá hạn/Đã huỷ', value: state.events.totalEvent.totalClose, index: 2)
-        ];
-        return SizedBox(
-            child: (!showAdd)
-                ? Column(children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                          const Text("Danh sách sự kiện", style: TextStyle(fontSize: 18.0, fontWeight: FontWeight.w600)),
-                          const SizedBox(height: 4.0),
-                          DefaultTextStyle(
-                              style: const TextStyle(fontSize: 11, color: Colors.black),
-                              child: SizedBox(
-                                  height: 18,
-                                  width: SizeExtension.maxWidth * 0.58,
-                                  child: ListView(scrollDirection: Axis.horizontal, children: [
-                                    for (var item in dataEvent)
-                                      Row(
-                                        children: [
-                                          InkWell(
-                                              child: TagEvent(
-                                                  title: item.title,
-                                                  value: item.value,
-                                                  index: dataEvent.indexOf(item),
-                                                  isSelected: dataEvent.indexOf(item) == select),
-                                              onTap: () {
-                                                changeSelect(dataEvent.indexOf(item));
-                                                cubit.fetchListEvent('${state.ticket.id}', filter: '$select');
-                                              }),
-                                          const SizedBox(width: 6.0)
-                                        ],
-                                      )
-                                    // buildContainer("Tất cả", "2", select: true),
-                                    // buildContainer("Sắp tới", "1"),
-                                    // buildContainer("Quá hạn/Đã huỷ", "1"),
-                                  ])))
-                        ]),
-                        OutlinedButton(
-                            style: TextButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(horizontal: 6.0),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0))),
-                            onPressed: () {
-                              setState(() {
-                                showAdd = true;
-                              });
-                            },
-                            child: const Row(children: [
-                              Text(
-                                "Tạo mới",
-                                style: TextStyle(color: Colors.blue),
-                              ),
-                              Icon(Icons.add, color: Colors.blue, size: 18.0),
-                            ]))
-                      ],
-                    ),
-                    const Divider(color: Colors.black, thickness: 0.5),
-                    (state.loadingEvent)
-                        ? const CircularProgressIndicator(
-                            color: kThemeApp,
-                          )
-                        : Expanded(
-                            child: ListView(
-                            shrinkWrap: true,
-                            children: [
-                              for (var item in state.events.eventTicket)
-                                ElementEvent(
-                                  item: item,
-                                  onDelete: () {
-                                    return showDialog(
-                                        context: context,
-                                        builder: (context) => Dialog(
-                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                                            child: BlocProvider.value(
-                                              value: cubit,
-                                              child: alertDeleteEvent(item),
-                                            )));
-                                  },
-                                  onUpdate: () {
-                                    setState(() {
-                                      showAdd = !showAdd;
-                                    });
-                                    cubit.changeSelectEvent(item);
-                                    print('item events $item');
-                                  },
+    return Scaffold(
+      body: BlocConsumer<TicketDetailCubit, TicketDetailState>(
+        listener: (context, state) {
+          if (state.ticketStatus == StatusDetail.deleteSuccess) {
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                content: Text(translation(context).deletedSuccess),
+                behavior: SnackBarBehavior.floating,
+                backgroundColor: kThemeApp));
+          }
+          if (state.ticketStatus == StatusDetail.deleteFail) {
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                content: Text(translation(context).deletedFail),
+                behavior: SnackBarBehavior.floating,
+                backgroundColor: kThemeApp));
+          }
+        },
+        builder: (context, state) {
+          dataEvent = [
+            TagEvent(title: 'Tất cả', value: state.events.totalEvent.total, index: 0),
+            TagEvent(title: 'Sắp tới', value: state.events.totalEvent.totalOpen, index: 1),
+            TagEvent(title: 'Quá hạn/Đã huỷ', value: state.events.totalEvent.totalClose, index: 2)
+          ];
+          return SizedBox(
+              child: (!showAdd)
+                  ? Column(children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                            const Text("Danh sách sự kiện", style: TextStyle(fontSize: 18.0, fontWeight: FontWeight.w600)),
+                            const SizedBox(height: 4.0),
+                            DefaultTextStyle(
+                                style: const TextStyle(fontSize: 11, color: Colors.black),
+                                child: SizedBox(
+                                    height: 18,
+                                    width: SizeExtension.maxWidth * 0.58,
+                                    child: ListView(scrollDirection: Axis.horizontal, children: [
+                                      for (var item in dataEvent)
+                                        Row(
+                                          children: [
+                                            InkWell(
+                                                child: TagEvent(
+                                                    title: item.title,
+                                                    value: item.value,
+                                                    index: dataEvent.indexOf(item),
+                                                    isSelected: dataEvent.indexOf(item) == select),
+                                                onTap: () {
+                                                  changeSelect(dataEvent.indexOf(item));
+                                                  cubit.fetchListEvent('${state.ticket.id}', filter: '$select');
+                                                }),
+                                            const SizedBox(width: 6.0)
+                                          ],
+                                        )
+                                      // buildContainer("Tất cả", "2", select: true),
+                                      // buildContainer("Sắp tới", "1"),
+                                      // buildContainer("Quá hạn/Đã huỷ", "1"),
+                                    ])))
+                          ]),
+                          OutlinedButton(
+                              style: TextButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(horizontal: 6.0),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0))),
+                              onPressed: () {
+                                setState(() {
+                                  showAdd = true;
+                                });
+                              },
+                              child: const Row(children: [
+                                Text(
+                                  "Tạo mới",
+                                  style: TextStyle(color: Colors.blue),
                                 ),
-                              if (state.events.eventTicket.isEmpty)
-                                Padding(padding: const EdgeInsets.only(top: 100.0), child: EmptyData()),
-                            ],
-                            // children: [ElementEvent(title: ''), ElementEvent(title: '')],
-                          ))
-                  ])
-                : BlocProvider.value(
-                    value: cubit,
-                    child: BuildEventTicket(event: state.selectedEvent),
-                  ));
-      },
+                                Icon(Icons.add, color: Colors.blue, size: 18.0),
+                              ]))
+                        ],
+                      ),
+                      const Divider(color: Colors.black, thickness: 0.5),
+                      (state.loadingEvent)
+                          ? const CircularProgressIndicator(
+                              color: kThemeApp,
+                            )
+                          : Expanded(
+                              child: ListView(
+                              shrinkWrap: true,
+                              children: [
+                                for (var item in state.events.eventTicket)
+                                  ElementEvent(
+                                    item: item,
+                                    onDelete: () {
+                                      cubit.changeSelectEvent(item);
+                                      return showDialog(
+                                          context: context,
+                                          builder: (context) => Dialog(
+                                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                                              child: BlocProvider.value(
+                                                value: cubit,
+                                                child: alertDeleteEvent(item),
+                                              )));
+                                    },
+                                    onUpdate: () {
+                                      setState(() {
+                                        showAdd = !showAdd;
+                                      });
+                                      cubit.changeSelectEvent(item);
+                                      print('item events $item');
+                                    },
+                                  ),
+                                if (state.events.eventTicket.isEmpty)
+                                  Padding(padding: const EdgeInsets.only(top: 100.0), child: EmptyData()),
+                              ],
+                              // children: [ElementEvent(title: ''), ElementEvent(title: '')],
+                            ))
+                    ])
+                  : BlocProvider.value(
+                      value: cubit,
+                      child: BuildEventTicket(event: state.selectedEvent),
+                    ));
+        },
+      ),
     );
     // return BuildEventTicket();
   }
@@ -177,7 +195,16 @@ class _ListEventTicketState extends State<ListEventTicket> {
                 TextButton(
                   onPressed: () async {
                     Navigator.pop(context);
-                    await cubit.deleteEvent("${item.id}");
+                    NewEvent event = NewEvent(
+                        remindType: state.selectedEvent.remindType,
+                        note: state.selectedEvent.note,
+                        remindTime: state.selectedEvent.remindTime,
+                        eventType: state.selectedEvent.eventType,
+                        eventTitle: state.selectedEvent.eventTitle,
+                        eventId: state.selectedEvent.id,
+                        eventLocation: state.selectedEvent.eventLocation,
+                        ticketId: state.ticket.id);
+                    await cubit.createEvent(event, changeState: true);
                     await cubit.fetchListEvent('${state.ticket.id}');
                   },
                   child: const Text("OK"),
@@ -274,10 +301,12 @@ class _BuildEventTicketState extends State<BuildEventTicket> {
             controllerTime.text = DateCommon.convertDMYHm("$now");
           }
           List<String> listId = state.eventForms.map((e) => e['id'].toString()).toList();
+
           if (listId.contains(state.selectedEvent.eventType)) {
             selectPL = state.selectedEvent.eventType;
             print('select phan loai $selectPL');
           }
+          print('ssas $listId ${state.selectedEvent.eventType}');
           selectNN = 'Một lần';
           textButton = translation(context).update;
         } else {
@@ -370,11 +399,11 @@ class _BuildEventTicketState extends State<BuildEventTicket> {
                             controller: controllerTime,
                             readOnly: true,
                             onTap: () async {
-                              DateFormat dateFormat = DateFormat('dd/MM/yyyy');
+                              DateFormat dateFormat = DateFormat('yyyy-MM-dd');
                               timePicker = await showDatePicker(
                                   context: context,
                                   initialDate: DateTime.now(),
-                                  firstDate: DateTime(2022),
+                                  firstDate: DateTime.now(),
                                   lastDate: DateTime(2030));
 
                               if (timePicker != null && timePicker != selectedDate) {

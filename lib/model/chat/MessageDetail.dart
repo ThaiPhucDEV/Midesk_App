@@ -269,7 +269,12 @@ class ZaloMessenger extends BaseMessenger {
     if (json['images'] == null && json['link'] == null) {
       db = const [];
     } else {
-      json['link'] != null ? db.add(json['link']) : db = (json['images'] as List).map((e) => e.toString()).toList() ?? const [];
+      if (json['link'] != null) {
+        (json['link'] as List).map((e) => db.add(e.toString())).toList();
+      } else {
+        // db = (json['images'] as List).map((e) => e.toString()).toList();
+        (json['images'] as List).map((e) => db.add(e.toString())).toList();
+      }
     }
     var data = ZaloMessenger(
         datecreate: json['datecreate'] is int
@@ -320,11 +325,23 @@ class FacebookMessenger extends BaseMessenger {
     required super.keyId,
     required super.userId,
     required super.createdBy,
+    required super.image,
     // required this.linkImages,
   });
 
   factory FacebookMessenger.fromJson(Map<String, dynamic> json) {
+    List<String> db = [];
+    if (json['images'] == null && json['link'] == null) {
+      db = const [];
+    } else {
+      if (json['link'] != null) {
+        (json['link'] as List).map((e) => db.add(e.toString())).toList();
+      } else {
+        (json['images'] as List).map((e) => db.add(e.toString())).toList();
+      }
+    }
     return FacebookMessenger(
+      image: db,
       item: json['item'] ?? '',
       idKey: json['id_key'] ?? '',
       photo: json['photo'] ?? '',

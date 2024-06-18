@@ -146,8 +146,8 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                                 iconSize: 20,
                                                 onPressed: () {
                                                   cubitChart.loadDataContacts();
-                                                  cubitChart.changeSelectedDepartment(null);
-                                                  cubitChart.changeSelectedAgents(null);
+                                                  cubitChart.handleSelectedDepartment(null);
+                                                  cubitChart.onUpdateSelectedAgents(null);
                                                 },
                                                 icon: const Icon(Icons.highlight_remove)))
                                         : const Padding(
@@ -167,16 +167,16 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                     isExpanded: false,
                                     onChanged: (newValue) {
                                       print('department $newValue');
-                                      cubitChart.changeSelectedDepartment(newValue);
+                                      cubitChart.handleSelectedDepartment(newValue);
                                       var teamId = newValue['team_id'];
                                       List<DataContacts> data = [];
                                       Future(() async {
                                         if (teamId == null) {
-                                          cubitChart.changeSelectedDepartment(null);
+                                          cubitChart.handleSelectedDepartment(null);
                                         } else {
                                           data = await cubit.fetchAgentByDepartmentsCubit(id: teamId);
                                           cubitChart.initData(dataContact: data);
-                                          cubitChart.changeSelectedAgents(null);
+                                          cubitChart.onUpdateSelectedAgents(null);
                                           cubitChart.insertFirstItem(addItemAgents: addItemAgents);
                                         }
                                       });
@@ -223,7 +223,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                               iconSize: 20,
                                               padding: EdgeInsets.zero,
                                               onPressed: () {
-                                                cubitChart.changeSelectedAgents(null);
+                                                cubitChart.onUpdateSelectedAgents(null);
                                               },
                                               icon: const Icon(Icons.highlight_remove)),
                                         )
@@ -245,10 +245,10 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                   onChanged: (newValue) {
                                     print('agents $newValue');
                                     if (newValue?.groupid == -1) {
-                                      cubitChart.changeSelectedAgents(null);
+                                      cubitChart.onUpdateSelectedAgents(null);
                                     } else {
                                       cubitChart.insertFirstItem(addItemAgents: addItemAgents);
-                                      cubitChart.changeSelectedAgents((newValue));
+                                      cubitChart.onUpdateSelectedAgents((newValue));
                                     }
                                   },
                                   value: state.selectedAgents,
@@ -344,8 +344,8 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                                   setState(() {
                                                     dropdownTimes = null;
                                                     selectedDate = null;
-                                                    cubitChart.changeSelectedAgents(null);
-                                                    cubitChart.changeSelectedDepartment(null);
+                                                    cubitChart.onUpdateSelectedAgents(null);
+                                                    cubitChart.handleSelectedDepartment(null);
                                                     setState(() {
                                                       dropdownTimesBackup = "$formattedDate - $formattedDate";
                                                     });
@@ -382,7 +382,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                           } else {
                                             setState(() {
                                               dropdownTimes = data!;
-                                              cubitChart.selectFilter(dropdownTimes ?? "");
+                                              cubitChart.handleSelectFilter(dropdownTimes ?? "");
                                             });
                                           }
                                         }),
@@ -492,7 +492,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
         });
         ChartCubit.date = selectedDate ?? "";
         print('tuychinh ${ChartCubit.date}');
-        Future.value(cubitChart.selectFilter(ChartCubit.date));
+        Future.value(cubitChart.handleSelectFilter(ChartCubit.date));
       },
       onCancelClick: () {
         setState(() {

@@ -254,7 +254,7 @@ class _ItemSMSState extends State<ItemSMS> {
                                             .map((e) => DropdownMenuItem<SMS>(value: e, child: Text(e.title)))
                                             .toList(),
                                         onChanged: (value) {
-                                          cubit.changeSms(value!);
+                                          cubit.onUpdateSmsSample(value!);
                                           contentController.text = value.content;
                                         }))
                               ]))
