@@ -89,14 +89,14 @@ class DialogAssignee {
                             itemBuilder: (context, index) => Card(
                               child: ListTile(
                                 onTap: () {
-                                  cubitTickets.changeNameDepart(
+                                  cubitTickets.onUpdateDepartmentName(
                                     data: state.departments[index]['team_name'].toString(),
                                   );
                                   context
                                       .read<TicketsCubit>()
                                       .getTicketByDepartmentCubit(id: state.departments[index]['team_id']);
 
-                                  cubitTickets.realoadData(state.departments[index]['team_id']);
+                                  cubitTickets.updateDepartmentId(state.departments[index]['team_id']);
                                   cubitTickets.fetchAgentByDepartmentsCubit(id: state.departments[index]['team_id']);
                                   Navigator.pop(context);
                                 },

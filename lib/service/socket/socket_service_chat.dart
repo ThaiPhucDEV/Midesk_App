@@ -214,7 +214,7 @@ class SocketChat {
 //onData name function
   Future listenMessages(Function(List<ChatMessage>) onData) async {
     _socket.on('NEW_MESSAGE', (value) {
-      print("ON NEW MESSAGE ========================== $value");
+      log("ON NEW MESSAGE ======== $value");
       var json = value as List;
       if (json.isEmpty) {
         onData([]);
@@ -235,13 +235,12 @@ class SocketChat {
     _socket.on('NEW_MESSAGE', (value) {
       print("ON NEW MESSAGE: ${value.toString()}");
       var json = value as List;
-      log('listenMessage NEW_MESSAGE BaseMessenger :' + value.toString());
+      log('listenMessage NEW_MESSAGE BaseMessenger :$value');
       if (json.isEmpty) {
         onData([]);
       } else {
         var messages = json.map((e) => BaseMessenger.fromJson(e)).toList();
-        print('json detail chat failed NEW_MESSAGE');
-        print(messages.toString());
+        log('json listenMessage NEW_MESSAGE $messages');
         onData(messages);
       }
     });
@@ -305,9 +304,11 @@ class SocketChat {
       int userId = locator.get<UserLocator>().getUser().data_user.agent_id;
       List data = [];
       String img = '';
+      String fileName = '';
       List<Map<String, dynamic>> paramsImageZalo = [];
       for (var filePath in files) {
         var file = await MultipartFile.fromFile(filePath.path, filename: filePath.path.split('/').last);
+        fileName = filePath.path.split('/').last;
         data.add(file);
         File imageFile = File(filePath.path);
         Uint8List imageBytes = await imageFile.readAsBytes();
@@ -316,7 +317,8 @@ class SocketChat {
         img = "data:image/$domain;base64,$base64String";
         log("base64 $img");
         print("==== IS IMG ===== ${_isImage(filePath.path)}");
-        paramsImageZalo.add({'type': _isImage(filePath.path) ? 'image' : 'file', 'urlImage': img});
+        paramsImageZalo.add({'type': _isImage(filePath.path) ? 'image' : 'file', 'filename': fileName, 'urlImage': img});
+        log('fileNamefileName $fileName');
       }
       String keyProduct = getKeyProduct();
       // Tạo một buffer từ base64

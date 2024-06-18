@@ -1,20 +1,12 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:developer';
-
 import 'package:bloc/bloc.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:internet_connection_checker/internet_connection_checker.dart';
-
 import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
 import 'package:midesk/main.dart';
 import 'package:midesk/model/home/ticket/ticket/category.dart';
 import 'package:midesk/model/user/user_locator.dart';
 import 'package:midesk/service/file_local_txt/read_write_label.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
-import 'package:midesk/utils/preference_utils.dart';
-
 import '../../libs/widgets/advanced_search.dart';
 import '../../model/home/contacts/contacts.dart';
 import '../../model/home/ticket/new_ticket/department.dart';
@@ -29,7 +21,6 @@ import '../../service/status_network/network_service.dart';
 import '../../service/service_location.dart';
 import '../../service/socket/socket_service_chat.dart';
 import '../../utils/app_string.dart';
-
 part 'ticket_new_state.dart';
 
 class TicketNewCubit extends Cubit<TicketNewState> {
@@ -41,6 +32,8 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   // Contacts requestersBackup = Contacts.empty();
   bool loadDepartmentFirst = true;
   bool loadRequesterFirst = true;
+
+  //get requesters
   Future fetchRequester() async {
     if (MyApp.network == NetworkStatus.connect) {
       Contacts data = await IsarService().getAllContacts();
@@ -62,6 +55,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     }
   }
 
+//get departments
   Future fetchDepartmentsCubit({String? name}) async {
     if (MyApp.network == NetworkStatus.connect) {
       if (loadDepartmentFirst) {
@@ -83,7 +77,6 @@ class TicketNewCubit extends Cubit<TicketNewState> {
         } else {
           emit(state.copyWith(state: StateStatus.success, departments: departmentsBackup));
         }
-//
       }
     } else {
       if (name != null) {
@@ -117,16 +110,20 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     return result;
   }
 
+//update content
   void changeContent({String content = ''}) {
+    emit(state.copyWith(content: content, state: StateStatus.success));
+  }
+
+//update title of ticket
+  void changeTitleTicket({String title = ''}) {
     emit(state.copyWith(
-      content: content,
+      titleTicket: title,
+      state: StateStatus.success,
     ));
   }
 
-  void changeTitleTicket({String title = ''}) {
-    emit(state.copyWith(titleTicket: title));
-  }
-
+//reset data of field
   void resetField({int? pri, String? tag, String? label, List<String> category = const []}) {
     if (tag == '') {
       emit(state.copyWith(idTag: '', tag: tag));
@@ -140,11 +137,13 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     emit(state.copyWith(state: StateStatus.success));
   }
 
+  //clear data  html
   void clearHtml() {
     emit(state.copyWith(isSend: false, dataMic: state.dataMic.copyWith(action: ActionMacro(type: 'public_reply'))));
   }
 
-  changeEdittingAnswer(String data, String dataType) {
+// update answer
+  updateTextFieldAnswer(String data, String dataType) {
     if (dataType.contains('public_reply_template')) {
       emit(state.copyWith(isAnswerText: false));
     } else {
@@ -158,9 +157,9 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     }
   }
 
+  //get data macros
   Future getMacros() async {
     var data = await ticketRepo.getMacros();
-
     // print('==log===' + pr1.toString());
     var newdata = (data['data']['data'] as List).map((e) => Macros.fromJson(e["data"])).toList();
     newdata.removeWhere((e) {
@@ -169,6 +168,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     emit(state.copyWith(macros: newdata, state: StateStatus.success));
   }
 
+//reset data of macros
   resetMacros() {
     emit(state.copyWith(
         state: StateStatus.success,
@@ -181,7 +181,8 @@ class TicketNewCubit extends Cubit<TicketNewState> {
         idCategory: ''));
   }
 
-  changeDataMacro(Macros data) async {
+//on upate macros
+  onUpdateMacro(Macros data) async {
     // emit(state.copyWith(state: StateStatus.success, categorys: readData));
     // return readData;
     // for (var i in ) {
@@ -201,11 +202,13 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     // }
   }
 
-  initDropdown() {
+//initial dropdown
+  initDropdownMacros() {
     Macros data = Macros(action: ActionMacro(type: 'public_reply', value: ""));
     emit(state.copyWith(state: StateStatus.success, dataMic: data));
   }
 
+//control send file
   sendFileToServe(int id) async {
     var dataImage = state.images;
     var value = state.files;
@@ -215,12 +218,14 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     emit(state.copyWith(state: StateStatus.success));
   }
 
+//handle images after pick
   loadingImages(List<XFile> imagePatch) async {
     var dataImage = state.images.toList();
     dataImage.addAll(imagePatch);
     emit(state.copyWith(images: dataImage, state: StateStatus.success));
   }
 
+//handle file after pick
   loadingFile(List<XFile>? imagePatch) async {
     var dataImage = state.files.toList();
     dataImage.addAll(imagePatch!);
@@ -228,11 +233,13 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     emit(state.copyWith(files: dataImage, state: StateStatus.success));
   }
 
-  changePrivate({int data = 1}) {
+//update private or public(internal,pubic)
+  onUpdatePrivate({int data = 1}) {
     emit(state.copyWith(private: data));
     print('data private ${state.private}');
   }
 
+//handle get image from camera
   loadingImageCamera({required XFile imagePatch}) async {
     var dataImage = state.images.toList();
     dataImage.add(imagePatch);
@@ -240,28 +247,25 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     print(state.images);
   }
 
-  isSend(bool issend) {
-    emit(state.copyWith(isSend: state.isSend = issend, state: StateStatus.success));
+//update state send or not send
+  isSend(bool isSend) {
+    emit(state.copyWith(isSend: isSend, state: StateStatus.success));
   }
 
-  removeItem(int index) {
-    // emit(state.copyWith(state: StateStatus.loadingImage));
-    // state.images.removeAt(index);
-    emit(state.copyWith(state: StateStatus.success));
-  }
-
-  init() async {
+//init data for screen
+  initialScreen() async {
     try {
       emit(state.copyWith(state: StateStatus.loading));
-      this.getCategorysCubit();
-      this.getLabelsCubit();
-      this.getTags();
+      getCategorysCubit();
+      getLabelsCubit();
+      getTags();
     } on AppException catch (e) {
       emit(state.copyWith(state: StateStatus.failure, message: e.toString()));
     }
   }
 
-  changeKindSend({required bool value}) {
+  //update kind send , public or private
+  onUpdateKindSend({required bool value}) {
     emit(state.copyWith(checkKindSend: value));
   }
 
@@ -307,7 +311,6 @@ class TicketNewCubit extends Cubit<TicketNewState> {
             idLabel: idLabel)
         .then((value) {
       // print('DATA CREATED ${value['data']['id']}');
-
       socket.connect();
       socket.sendInsertTicket(
           idAssigne: idAssign.toString(),
@@ -328,6 +331,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     });
   }
 
+//handle if ticket create for me
   Future createTicketTakeMe(
       {required String title,
       required String idRequester,
@@ -339,7 +343,6 @@ class TicketNewCubit extends Cubit<TicketNewState> {
       required int private,
       required String idLabel}) async {
     var dataImage = state.images;
-
     var value = state.files;
     var db = <XFile>[];
     db.addAll(dataImage);
@@ -384,6 +387,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     });
   }
 
+//search contact
   Future searchContactsCubit({required String data}) async {
     if (MyApp.network == NetworkStatus.connect) {
       emit(state.copyWith(state: StateStatus.loadingDepartment));
@@ -409,48 +413,56 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     }
   }
 
+//clear data search requester
   void resetSearchRequester() async {
     var data = await IsarService().getAllContacts();
     emit(state.copyWith(contacts: data, state: StateStatus.success));
   }
 
-  int a = 0;
   @override
   void onChange(Change<TicketNewState> change) {
     // TODO: implement onChange
     super.onChange(change);
   }
 
-  changePriority(String data) {
+//update priority
+  onUpdatePriority(String data) {
     emit(state.copyWith(dbPriority: data, state: StateStatus.success));
   }
 
-  changeIdLabel({String id = ''}) {
+//update Label
+  onUpdateIdLabel({String id = ''}) {
     emit(state.copyWith(idLabel: id));
   }
 
+//update Label
   changeIdPriority(int data) {
     emit(state.copyWith(dbPriorityNumber: data, state: StateStatus.success));
   }
 
+//update label
   changeLabel({required String data, String? idLabel}) {
     emit(state.copyWith(label: data, state: StateStatus.success, idLabel: idLabel));
   }
 
-  changeTag({required String data, String? idTag, required String colorTag}) {
+//update Tag
+  onUpdateTag({required String data, String? idTag, required String colorTag}) {
     print(idTag.toString());
     emit(state.copyWith(tag: data, state: StateStatus.success, idTag: idTag, colorTag: colorTag));
   }
 
-  changeRequester({String? requester, String? phone, int? idRequest, String? email, int? parentId}) {
+//update Requester
+  onUpdateRequester({String? requester, String? phone, int? idRequest, String? email, int? parentId}) {
     emit(state.copyWith(
         request: requester, parentId: parentId, state: StateStatus.success, phone: phone, email: email, idRequester: idRequest));
   }
 
+//update Category
   Future changeCategory({required String data, String? idcate}) async {
     emit(state.copyWith(category: data, state: StateStatus.success, idCategory: idcate));
   }
 
+//handle category
   Future onTapCategoryCubit(String data, String id) async {
     List<String> select = state.onTapCategory.toList();
     if (!select.contains(data)) {
@@ -459,6 +471,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     emit(state.copyWith(onTapCategory: select));
   }
 
+//clear selected category
   removeSelectedCategories() {
     emit(state.copyWith(onTapCategory: [], tabLevel: 1));
   }
@@ -472,6 +485,8 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   //     emit(state.copyWith(state: StateStatus.success, tags: data));
   //   });
   // }
+
+  //get agent by department
   Future fetchAgentByDepartmentsCubit({required int id}) async {
     if (MyApp.network == NetworkStatus.connect) {
       List<AssignAgents> newAgents = await IsarService().getAgentsByDepartment(id);
@@ -490,15 +505,17 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     }
   }
 
-  changeAssign({required String data, int? id}) {
-    print(data);
+//update assignee
+  onUpdateAssign({required String data, int? id}) {
     emit(state.copyWith(department: data, state: StateStatus.success, idAgent: id));
   }
 
-  changeIdRequester({required int idRequest}) {
+//update IdRequester
+  onUpdateIdRequester({required int idRequest}) {
     emit(state.copyWith(idRequester: idRequest));
   }
 
+//handle action create new requester
   Future createRequester(DataContacts contact) async {
     try {
       await ticketRepo.createRequesterRepo(contact).then((value) async {
@@ -525,6 +542,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     }
   }
 
+//try catch error
   void tryCatchError(AppException e) {
     if (e is TimeOutException) {
       emit(state.copyWith(state: StateStatus.appException, message: 'TimeOutException'));
@@ -543,6 +561,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     }
   }
 
+//get list label
   Future getLabelsCubit({int idParent = 0}) async {
     var readData = await LabelSerivce().readFile();
     if (readData.isEmpty) {
@@ -562,7 +581,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     }
   }
 
-  //-get category
+  // get categories
   Future getCategorysCubit({int idParent = 0, String data = ''}) async {
     var readData = await CategorySerivce().readFile();
     print('data read file ${readData}');
@@ -581,10 +600,9 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     }
   }
 
+//handle search tag
   Future searchTagCubit(String query) async {
     List<Tags> searchResult = [];
-    // emit(state.copyWith(ticketstatus: StatusDetail.loadingTag));
-
     for (var i = 0; i < AdvancedSearch.vietnamese.length; ++i) {
       query = query.replaceAll(AdvancedSearch.vietnameseRegex[i], AdvancedSearch.vietnamese[i]).toLowerCase();
       print('=QUERY=$query');
@@ -606,14 +624,9 @@ class TicketNewCubit extends Cubit<TicketNewState> {
       print("--------DATA SEARCH----- $searchResult");
       emit(state.copyWith(tags: searchResult, state: StateStatus.success));
     }
-
-    // await seemoreRepo.searchTagRepo(data).then((value) {
-
-    // }).onError((error, stackTrace) {
-    //   emit(state.copyWith(ticketstatus: StatusDetail.failureSearch));
-    // });
   }
 
+//get list tags
   Future getTags() async {
     emit(state.copyWith(state: StateStatus.loading));
     var readData = await TagService().readFile();
@@ -631,27 +644,5 @@ class TicketNewCubit extends Cubit<TicketNewState> {
       var readData = await TagService().readFile();
       emit(state.copyWith(state: StateStatus.success, tags: readData));
     }
-  }
-
-  clearSearchCategory() {
-    emit(state.copyWith(searchedCategories: []));
-  }
-
-  Future searchCategoryCubit({String name = ''}) async {
-    emit(state.copyWith(loadingCategory: true));
-    var categorys = await ticketRepo.searchCategorys(name: name, level: state.tabLevel);
-    print('state.tabLevel.toString()');
-    print(state.tabLevel.toString());
-
-    emit(state.copyWith(searchedCategories: categorys, loadingCategory: false));
-    print('state.searchedCategories');
-    print("DATA SEARCH CATEGORY " + state.searchedCategories.toString());
-    //  categorys;
-  }
-
-  plusLevel() {
-    emit(state.copyWith(tabLevel: state.tabLevel + 1));
-    print(state.tabLevel.toString());
-    print(state.tabLevel.toString());
   }
 }

@@ -141,7 +141,7 @@ class ChatPageChild extends State<ChatPage> {
   @override
   void dispose() {
     super.dispose();
-    _cubit.dispores();
+    _cubit.dispose();
     mountedSocket = false;
   }
 
@@ -611,7 +611,6 @@ class ChatPageChild extends State<ChatPage> {
                                     Navigator.of(context).pop();
                                     //   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
                                     //       content: Text('Cant load file ,because file more than 1MB')));
-
                                     _cubit.eventAddTagFail();
                                   }
                                 },

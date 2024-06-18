@@ -279,7 +279,7 @@ class _ContactScreenState extends State<ContactScreen> {
                                             arguments:
                                                 ArgInforContact(id: state.contacts[index].id, tContact: TypeContact.fromMain))
                                         .then((value) => _cubit.fetchContacts());
-                                    context.read<TicketsCubit>().changeIdcontact(state.contacts[index].id);
+                                    context.read<TicketsCubit>().onUpdateIdContact(state.contacts[index].id);
                                   },
                                   child: ItemContact(
                                       name: state.contacts[index].fullname,

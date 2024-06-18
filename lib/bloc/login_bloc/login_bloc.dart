@@ -9,9 +9,7 @@ import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/service/file_local_txt/read_write_label.dart';
 import 'package:midesk/service/status_network/network_service.dart';
-import 'package:midesk/service/service_location.dart';
 import 'package:midesk/utils/preference_utils.dart';
-import '../../screen/assistant/login_form.dart';
 import '../../service/file_local_txt/read_write_category.dart';
 import '../../service/file_local_txt/read_write_tag.dart';
 
@@ -30,7 +28,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       emit(ToggleCustomDomainState(isCustomDomain));
     });
   }
-
+  //get domain from server
   Future<bool> authenticateCustomDomain(String key) async {
     print('key: $key');
     Map<String, String> mapData = {"key": key};
@@ -54,6 +52,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     }
   }
 
+  //handle login
   void loginButton(LoginButtonPressed event, Emitter<LoginState> emit) async {
     emit(LoginLoading());
     try {

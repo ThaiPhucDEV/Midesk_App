@@ -236,8 +236,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         providers: [
           BlocProvider<TicketsCubit>(
               create: (context) => TicketsCubit(ticketRepo, socketChat), child: TicketScreen(scrollController: scrollController)),
-          BlocProvider<ShowhidebottomCubit>(
-              create: (context) => ShowhidebottomCubit(), child: TicketScreen(scrollController: scrollController)),
+          BlocProvider<ShowHideBottomCubit>(
+              create: (context) => ShowHideBottomCubit(), child: TicketScreen(scrollController: scrollController)),
           BlocProvider<TicketDetailCubit>(
               create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketChat),
               child: TicketScreen(scrollController: scrollController)),

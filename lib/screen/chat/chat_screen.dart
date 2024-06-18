@@ -60,6 +60,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
   String currentDate = '';
   String? startDate;
   String? endDate;
+
   DateTime? start;
   DateTime? end;
 
@@ -196,15 +197,15 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                           Flexible(
                                               child: SingleChildScrollView(
                                                   child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                            for (var keys in state.rowDialogFilter)
+                                            for (var element in state.rowDialogFilter)
                                               Padding(
                                                 padding: const EdgeInsets.all(4.0),
                                                 child: ExpansionTile(
-                                                    initiallyExpanded: keys.subject == "Channels" ? true : false,
+                                                    initiallyExpanded: element.subject == "Channels" ? true : false,
                                                     collapsedBackgroundColor: Colors.grey.shade100,
                                                     textColor: Colors.blue,
                                                     backgroundColor: Colors.grey.shade100,
-                                                    title: Text(keys.subject,
+                                                    title: Text(element.subject,
                                                         style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14)),
                                                     shape: const RoundedRectangleBorder(
                                                         borderRadius: BorderRadius.all(Radius.circular(20))),
@@ -212,11 +213,11 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                                         borderRadius: BorderRadius.all(Radius.circular(20))),
                                                     children: [
                                                       SizedBox(
-                                                          height: keys.itemFilter.length > 3 ? 300 : 130.0,
+                                                          height: element.itemFilter.length > 3 ? 300 : 130.0,
                                                           child: SingleChildScrollView(
                                                               child: Column(children: [
-                                                            for (var key in keys.itemFilter)
-                                                              keys.subject == 'Tags'
+                                                            for (var key in element.itemFilter)
+                                                              element.subject == 'Tags'
                                                                   ? InkWell(
                                                                       onTap: () {
                                                                         setState(() {
@@ -255,13 +256,13 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                                                               style: const TextStyle(fontSize: 12)),
                                                                           value: key.checked,
                                                                           onChanged: (value) {
-                                                                            if (keys.subject == "Fanpage") {
+                                                                            if (element.subject == "Fanpage") {
                                                                               appendData(key, selectFanpages);
-                                                                            } else if (keys.subject == "Options") {
+                                                                            } else if (element.subject == "Options") {
                                                                               appendData(key, selectOptions, sendQuery: true);
-                                                                            } else if (keys.subject == "Assignee") {
+                                                                            } else if (element.subject == "Assignee") {
                                                                               appendData(key, selectAssignee);
-                                                                            } else if (keys.subject == "Channels") {
+                                                                            } else if (element.subject == "Channels") {
                                                                               appendData(key, selectChannels, sendQuery: true);
                                                                             }
                                                                             setState(() {
@@ -330,23 +331,49 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                                         ])))
                                           ]))),
                                           const Divider(thickness: 0.1, color: Colors.black),
-                                          ElevatedButton(
-                                              style: ButtonStyle(
-                                                  backgroundColor: const MaterialStatePropertyAll(kThemeApp),
-                                                  shape: MaterialStatePropertyAll(
-                                                      RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)))),
-                                              onPressed: () {
-                                                _cubit.filterChat(
-                                                    channels: selectChannels,
-                                                    options: selectOptions,
-                                                    assignee: selectAssignee,
-                                                    fanpages: selectFanpages,
-                                                    tags: selectTags,
-                                                    endDate: endDate,
-                                                    startDate: startDate);
-                                                Navigator.pop(context);
-                                              },
-                                              child: Text(translation(context).submit))
+                                          Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              ElevatedButton(
+                                                  style: ButtonStyle(
+                                                      backgroundColor: const MaterialStatePropertyAll(kThemeApp),
+                                                      shape: MaterialStatePropertyAll(
+                                                          RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)))),
+                                                  onPressed: () {
+                                                    _cubit.filterChat(
+                                                        channels: selectChannels,
+                                                        options: selectOptions,
+                                                        assignee: selectAssignee,
+                                                        fanpages: selectFanpages,
+                                                        tags: selectTags,
+                                                        endDate: endDate ?? "",
+                                                        startDate: startDate ?? "");
+                                                    Navigator.pop(context);
+                                                  },
+                                                  child: Text(translation(context).submit)),
+                                              const SizedBox(width: 10),
+                                              ElevatedButton(
+                                                  style: ButtonStyle(
+                                                      backgroundColor: MaterialStatePropertyAll(Colors.grey.shade500),
+                                                      shape: MaterialStatePropertyAll(
+                                                          RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)))),
+                                                  onPressed: () {
+                                                    setState(() {
+                                                      selectChannels = [];
+                                                      selectOptions = [];
+                                                      selectAssignee = [];
+                                                      selectFanpages = [];
+                                                      selectTags = [];
+                                                      endDate = "";
+                                                      startDate = "";
+                                                    });
+                                                    _cubit.fetchParamsDynamic();
+                                                    _cubit.clearQuery();
+                                                    Navigator.pop(context);
+                                                  },
+                                                  child: Text(translation(context).cancel)),
+                                            ],
+                                          ),
                                         ])))))
                       ]);
                     },
@@ -387,10 +414,10 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
 
   void appendData(ItemFilter key, List<String> value, {bool? sendQuery}) {
     if (sendQuery != null) {
-      if (value.contains(key.sendQuery)) {
-        value.remove(key.sendQuery);
+      if (value.contains(key.query)) {
+        value.remove(key.query);
       } else {
-        value.add(key.sendQuery ?? "");
+        value.add(key.query ?? "");
       }
       print('sendQuery $value');
     } else {

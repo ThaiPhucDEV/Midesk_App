@@ -239,7 +239,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                                   TextButton(
                                       onPressed: () {
                                         Navigator.pop(context);
-                                        cubit.setTitleSubjectFirst();
+                                        cubit.updateSubjectFirst();
                                       },
                                       child: Text(translation(context).cancel))
                                 ],
@@ -270,7 +270,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                   builder: (context) {
                     return BlocProvider.value(
                       value: cubit,
-                      child: dialogSubject(data: state.ticket.title),
+                      child: DialogSubject(data: state.ticket.title),
                     );
                   },
                 );
@@ -285,7 +285,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                               builder: (context) {
                                 return BlocProvider.value(
                                   value: cubit,
-                                  child: dialogSubject(data: state.ticket.title),
+                                  child: DialogSubject(data: state.ticket.title),
                                 );
                               },
                             );
@@ -337,7 +337,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                                           return GestureDetector(
                                               onTap: () {
                                                 print('${pris.keys.toList()[index]}');
-                                                cubit.namePriority(pris.keys.toList()[index]);
+                                                cubit.updatePriority(pris.keys.toList()[index]);
                                                 Navigator.of(context).pop();
                                               },
                                               child: Container(
@@ -436,7 +436,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                                         itemBuilder: (context, index) {
                                           return GestureDetector(
                                               onTap: () {
-                                                cubit.editNameStatus(dataStatus[index]);
+                                                cubit.onUpdateStatus(dataStatus[index]);
                                                 Navigator.of(context).pop();
                                               },
                                               child: Container(

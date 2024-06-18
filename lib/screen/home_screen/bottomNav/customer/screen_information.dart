@@ -474,7 +474,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                   const SizedBox(width: 12.0),
                                   ElevatedButton(
                                       onPressed: () {
-                                        _ticketsCubit.actionChangeFilter(
+                                        _ticketsCubit.onChangeFilter(
                                             filterTicketStatus: state.filterTicketStatus,
                                             id: state.idcontact,
                                             filterTimeTicket: state.filterTimeTicketContact);
@@ -495,7 +495,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
   }
 
   void handleSubmitFilter(BuildContext context, TicketsState state) {
-    _ticketsCubit.actionChangeFilter(
+    _ticketsCubit.onChangeFilter(
         filterTicketStatus: state.filterTicketStatus, id: state.idcontact, filterTimeTicket: state.filterTimeTicketContact);
     Navigator.pop(context);
   }

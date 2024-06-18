@@ -114,13 +114,13 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   void initState() {
     super.initState();
     _cubit = BlocProvider.of<TicketsCubit>(context);
-    _cubit.hideTime(false);
+    _cubit.isHideTime(false);
     var data = locator.get<UserLocator>().getUser();
     var id = data.data_user.agent_id;
     authPermission.init(locator.get<UserLocator>().getUserMap());
     authorize.init(locator.get<UserLocator>().getUserMap());
     print("${locator.get<UserLocator>().getUser()}");
-    _cubit.initData(id);
+    _cubit.initialData(id);
     _cubit.fetchAgentByName("");
     _cubit.addItemMergesAndClear(isClearMerges: true);
     titleTicketPrefe = PreferenceUtils.getString('titleTicketPin') ?? "";
@@ -138,14 +138,14 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   }
 
   void handleFirebase(RemoteMessage event) {
-    _cubit.getTotalTicketcubit();
+    _cubit.getTotalTicketCubit();
   }
 
   void _scrollListener() {
     if (mounted) {
       if (widget.scrollController!.position.pixels == widget.scrollController!.position.maxScrollExtent) {
         String idFilterAdv = controllerIdFilterAdvance.text;
-        _cubit.loadmoreTicket(
+        _cubit.loadMoreTicket(
             timeEnd: timeEnd,
             timeStart: timeStart,
             isSelectDate: isSelectDate,
@@ -228,7 +228,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                     } else {
                       // PreferenceUtils.remove('ticketsOff') ?? "";
                       // PreferenceUtils.remove('ticketOff') ?? "";
-                      _cubit.reloadDataLocal();
+                      _cubit.initialDataLocal();
                     }
                   });
                 },
@@ -337,7 +337,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
         value: state.filter,
         value2: state.dataTotal,
         onChangeCallback: () {
-          BlocProvider.of<ShowhidebottomCubit>(context).emitHide(true);
+          BlocProvider.of<ShowHideBottomCubit>(context).emitHide(true);
           clearFilterTime();
           resetFilter();
           setState(() {
@@ -429,7 +429,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
           clearFilterTime();
           resetFilter();
           resetTimeSearch();
-          _cubit.hideTime(false);
+          _cubit.isHideTime(false);
           _cubit.changeTicketFilter(
               refresh: false,
               filters: filters,
@@ -708,7 +708,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                 onRefresh: (MyApp.network == NetworkStatus.connect)
                     ? () async {
                         //call this function to close the advanced filter
-                        _cubit.hideTime(false);
+                        _cubit.isHideTime(false);
                         resetFilter();
                         resetTimeSearch();
                         //
@@ -732,7 +732,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                     (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
                                 priority: _valuepriority,
                                 requesterId: idRequesterSelected)
-                            .whenComplete(() => _cubit.getTotalTicketcubit());
+                            .whenComplete(() => _cubit.getTotalTicketCubit());
                       }
                     : () async {},
                 child: BlocBuilder<TicketsCubit, TicketsState>(buildWhen: (prev, curr) {
@@ -937,7 +937,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                           : null,
                                                       priority: _valuepriority,
                                                       requesterId: idRequesterSelected);
-                                                  BlocProvider.of<TicketsCubit>(context).getTotalTicketcubit();
+                                                  BlocProvider.of<TicketsCubit>(context).getTotalTicketCubit();
                                                 }
                                               });
                                             }
@@ -1005,7 +1005,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                   style: const TextStyle(color: Colors.black),
                                 ),
                                 onPressed: () async {
-                                  _cubit.deleteMultiTicket();
+                                  _cubit.removeMultipleTicket();
                                   _cubit.addItemMergesAndClear(isClearMerges: true);
                                   selectedItem = {};
                                   isSelectItem = false;
@@ -1217,7 +1217,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
       IconButton(
           icon: const Icon(Icons.replay),
           onPressed: () {
-            Future.wait([_cubit.fetchTickets(refresh: true), _cubit.getTotalTicketcubit()]);
+            Future.wait([_cubit.fetchTickets(refresh: true), _cubit.getTotalTicketCubit()]);
           })
     ]));
   }
@@ -1433,14 +1433,14 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                       statusList.add(newValue.toString());
                                       _valuestatus = newValue.toString();
                                       _cubit.status = _valuestatus;
-                                      _cubit.onChangeValueDropdown();
+                                      // _cubit.onUpdateDropDown();
                                     });
                                   },
                                   onClear: () {
                                     setState(() {
                                       _valuestatus = null;
                                       statusList.clear();
-                                      _cubit.onChangeValueDropdown();
+                                      // _cubit.onUpdateDropDown();
                                     });
                                   },
                                   menuItems: listStatus.map<DropdownMenuItem<String>>((value) {
@@ -1622,7 +1622,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                 time: _valueTime,
                                                 filters: TicketsFilter.yourUnresolved);
                                             resetFilter();
-                                            _cubit.hideTime(false);
+                                            _cubit.isHideTime(false);
                                             Navigator.pop(context);
                                             resetTimeSearch();
                                           },
@@ -1630,7 +1630,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                           colorbutton: Colors.grey.shade200)),
                                   ElevatedButton(
                                       onPressed: () {
-                                        BlocProvider.of<ShowhidebottomCubit>(context).emitHide(true);
+                                        BlocProvider.of<ShowHideBottomCubit>(context).emitHide(true);
                                         String idFilterAdv = controllerIdFilterAdvance.text;
                                         _cubit.changeTicketFilter(
                                             isSelectDate: isSelectDate,
@@ -1653,7 +1653,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                 : null,
                                             priority: _valuepriority,
                                             requesterId: idRequesterSelected);
-                                        _cubit.hideTime(true);
+                                        _cubit.isHideTime(true);
                                         setState(() {
                                           isSelectItem = false;
                                           selectedItem = {};

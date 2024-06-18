@@ -30,7 +30,7 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
   }
 
   bool isCustomDomain = false;
-
+//initial data for screen , logic when start app
   Future initial(AuthenticationInited event, Emitter<AuthenticationState> emit) async {
     SharedPreferences shref = await SharedPreferences.getInstance();
     var keyFirstLogin = shref.getBool('keyIsFirstLaunch');
@@ -58,6 +58,7 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
     return null;
   }
 
+//handle logout action
   void loggedOut(AuthenticationLoggedOut event, Emitter<AuthenticationState> emit) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     removeKeys();
@@ -78,6 +79,7 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
     emit(state.copyWith(page: AuthenticationPage.login));
   }
 
+//remove all key shared preferences
   Future<void> removeKeys() async {
     await SharedPreferences.getInstance().then((prefs) {
       prefs.remove('customDomain');
@@ -99,6 +101,7 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
     });
   }
 
+//save token
   void saveToken(AuthenticationTokenSaved event, Emitter<AuthenticationState> emit) async {
     SharedPreferences _shared = await SharedPreferences.getInstance();
     _shared.setString('token', event.token);

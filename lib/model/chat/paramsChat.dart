@@ -257,11 +257,11 @@ class ItemFilter {
   String? color;
   String id;
   bool checked;
-  String? sendQuery;
+  String? query;
   @override
   String toString() {
-    return 'ItemFilter{title: $title, color: $color, id: $id, checked: $checked, sendQuery: $sendQuery}';
+    return 'ItemFilter{title: $title, color: $color, id: $id, checked: $checked, sendQuery: $query}';
   }
 
-  ItemFilter({this.sendQuery, this.id = '', this.color = '', this.title = '', this.checked = false});
+  ItemFilter({this.query, this.id = '', this.color = '', this.title = '', this.checked = false});
 }

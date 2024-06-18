@@ -9,6 +9,7 @@ class SettingCubit extends Cubit<SettingState> {
   SettingCubit(this.settingRepo) : super(SettingState());
   late SettingRepo settingRepo;
 
+  //handle update password
   Future updatePassword(String oldPass, newPass) async {
     try {
       emit(state.copyWith(status: StatusSetting.loading));
@@ -22,6 +23,7 @@ class SettingCubit extends Cubit<SettingState> {
     }
   }
 
+//try catch error
   void tryCatchError(AppException e) {
     // on TimeOutException {
     //   return Future.error(AppString.textInternetFail);

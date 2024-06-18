@@ -127,23 +127,23 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     super.initState();
     cubit = BlocProvider.of<TicketNewCubit>(context);
     authPermission.init(locator.get<UserLocator>().getUserMap());
-    cubit.init();
+    cubit.initialScreen();
     cubit.getMacros();
-    cubit.initDropdown();
+    cubit.initDropdownMacros();
     if (widget.newScreen == NewScreen.ticketProfile) {
       if (locator.get<UserLocator>().getId() == widget.newContact.id) {
-        cubit.changeRequester(
+        cubit.onUpdateRequester(
             requester: widget.newContact.fullname,
             idRequest: locator.get<UserLocator>().getId(),
             phone: widget.newContact.phone.first.toString());
       } else if (widget.newContact.email.isNotEmpty && widget.newContact.phone.isNotEmpty || widget.newContact.phone.isNotEmpty) {
-        cubit.changeRequester(
+        cubit.onUpdateRequester(
             requester: widget.newContact.fullname,
             idRequest: widget.newContact.id,
             phone: widget.newContact.phone.first.toString());
       }
     } else if (widget.newScreen == NewScreen.parentChild) {
-      cubit.changeRequester(
+      cubit.onUpdateRequester(
           requester: widget.newContact.fullname,
           parentId: widget.newContact.dateCreate,
           idRequest: widget.newContact.id,
@@ -878,7 +878,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                 ),
                                 TextButton(
                                     onPressed: () {
-                                      cubit.changeAssign(
+                                      cubit.onUpdateAssign(
                                           id: locator.get<UserLocator>().getId(),
                                           data: locator.get<UserLocator>().getUser().data_user.fullname); //assign dung agent_id
 
@@ -1159,7 +1159,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                         return Card(
                                           child: ListTile(
                                               onTap: () {
-                                                cubit.changeAssign(data: data[index].name, id: data[index].id);
+                                                cubit.onUpdateAssign(data: data[index].name, id: data[index].id);
                                                 Navigator.pop(context);
                                               },
                                               title: Text(
@@ -1277,8 +1277,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                           child: ListTile(
                                                             onTap: () {
                                                               // state.copyWith(request: req);
-                                                              cubit.changeKindSend(value: false);
-                                                              cubit.changeRequester(
+                                                              cubit.onUpdateKindSend(value: false);
+                                                              cubit.onUpdateRequester(
                                                                   requester: state.contacts.data[index].fullname,
                                                                   phone: state.contacts.data[index].phone,
                                                                   idRequest: state.contacts.data[index].id);
@@ -1362,10 +1362,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                             : const SizedBox(),
                                         TextButton(
                                             onPressed: () {
-                                              cubit.changeRequester(
+                                              cubit.onUpdateRequester(
                                                   idRequest: locator.get<UserLocator>().getUser().data_user.agent_id,
                                                   requester: locator.get<UserLocator>().getUser().data_user.fullname);
-                                              cubit.changeKindSend(value: true);
+                                              cubit.onUpdateKindSend(value: true);
                                               Navigator.pop(context);
                                             },
                                             child: Text(
@@ -1874,7 +1874,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               for (var item in state.tags)
                 GestureDetector(
                     onTap: () {
-                      cubit.changeTag(data: item.name, idTag: item.idTag.toString(), colorTag: item.color);
+                      cubit.onUpdateTag(data: item.name, idTag: item.idTag.toString(), colorTag: item.color);
                       Navigator.pop(context);
                     },
                     child: Container(
@@ -1904,7 +1904,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
             itemBuilder: (context, index) {
               return GestureDetector(
                 onTap: () {
-                  cubit.changePriority(status[index].toString());
+                  cubit.onUpdatePriority(status[index].toString());
                   cubit.changeIdPriority(index);
                   print(state.idPriority.toString());
                   Navigator.pop(context);
@@ -1954,7 +1954,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                 int data = (value == "Internal Note") ? 1 : 0;
                 setState(() {
                   selectedValue = value.toString();
-                  cubit.changePrivate(data: data);
+                  cubit.onUpdatePrivate(data: data);
                 });
               },
               offset: const Offset(0.0, 80.0),
@@ -1982,9 +1982,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                         DropdownMenuItem<String>(
                             value: i.action.value,
                             onTap: () async {
-                              await cubit.changeDataMacro(i);
+                              await cubit.onUpdateMacro(i);
                               editTingTitle.text = cubit.changeTitleMacros(i.action.value);
-                              editTingAnswer.text = cubit.changeEdittingAnswer(i.action.value, i.action.type);
+                              editTingAnswer.text = cubit.updateTextFieldAnswer(i.action.value, i.action.type);
                               controller.clear();
                               controller.insertHtml(i.answer);
                             },
@@ -2180,7 +2180,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                       child: GestureDetector(
                                           onTap: () {
                                             removeImages(contexts, index, state);
-                                            cubit.removeItem(index);
                                           },
                                           child: const Icon(Icons.remove_circle, color: Colors.red)))
                                 ]))));

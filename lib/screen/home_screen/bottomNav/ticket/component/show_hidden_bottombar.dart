@@ -24,12 +24,12 @@ class ShowHideBottomBar extends StatefulWidget {
 }
 
 class _ShowHideBottomBarState extends State<ShowHideBottomBar> {
-  late ShowhidebottomCubit cubit;
+  late ShowHideBottomCubit cubit;
   @override
   void initState() {
     widget.scrollController.addListener(listen);
     super.initState();
-    cubit = context.read<ShowhidebottomCubit>();
+    cubit = context.read<ShowHideBottomCubit>();
   }
 
   void listen() {
@@ -43,13 +43,13 @@ class _ShowHideBottomBarState extends State<ShowHideBottomBar> {
   }
 
   void show() {
-    if (!BlocProvider.of<ShowhidebottomCubit>(context).state.isHide) {
+    if (!BlocProvider.of<ShowHideBottomCubit>(context).state.isHide) {
       cubit.emitHide(true);
     }
   }
 
   void hide() {
-    if (BlocProvider.of<ShowhidebottomCubit>(context).state.isHide) {
+    if (BlocProvider.of<ShowHideBottomCubit>(context).state.isHide) {
       cubit.emitHide(false);
     }
   }
@@ -63,7 +63,7 @@ class _ShowHideBottomBarState extends State<ShowHideBottomBar> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ShowhidebottomCubit, ShowHidebottomState>(builder: (context, state) {
+    return BlocBuilder<ShowHideBottomCubit, ShowHidebottomState>(builder: (context, state) {
       return AnimatedContainer(
           duration: widget.duration, height: state.isHide ? widget.height : 0, child: Wrap(children: [widget.child]));
     });

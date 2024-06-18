@@ -100,7 +100,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   int lengthOffset = 0;
   late bool resultCompare;
 
-  void dispores() {
+  void dispose() {
     _socket.dispose();
   }
 

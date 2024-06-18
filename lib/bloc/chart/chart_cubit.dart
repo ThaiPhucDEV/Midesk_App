@@ -13,6 +13,9 @@ class ChartCubit extends Cubit<ChartState> {
   SettingRepo settingRepo;
   List<DataContacts>? data = [];
   bool loadDataBackup = false;
+
+  static String date = '';
+  //init data chart for screen
   void initData({List<dynamic>? dataDepartment, List<DataContacts>? dataContact}) {
     if (loadDataBackup == false) {
       data = dataContact;
@@ -21,16 +24,19 @@ class ChartCubit extends Cubit<ChartState> {
     emit(state.copyWith(dataDepartments: dataDepartment, dataContact: dataContact, statusChart: StateChart.loaded));
   }
 
+//init data contact
   void loadDataContacts() {
     emit(state.copyWith(dataContact: data, statusChart: StateChart.loaded));
   }
 
-  void changeSelectedAgents(DataContacts? data) {
+  //on update selected agent
+  void onUpdateSelectedAgents(DataContacts? data) {
     emit(state.copyWith(message: 'data'));
     emit(state.copyWith(selectedAgents: data ?? (state.selectedAgents = null), statusChart: StateChart.loaded, message: 'null'));
   }
 
-  void changeSelectedDepartment(Map<String, dynamic>? data) {
+//update selected department
+  void handleSelectedDepartment(Map<String, dynamic>? data) {
     if (data != null) {
       emit(state.copyWith(selectedDepartment: data, message: 'data', statusChart: StateChart.loaded));
     } else {
@@ -39,6 +45,7 @@ class ChartCubit extends Cubit<ChartState> {
     }
   }
 
+//insert item
   void insertFirstItem({Map<String, dynamic>? addItemDepartments, DataContacts? addItemAgents}) {
     List<dynamic> data1 = state.dataDepartments.toList();
     List<DataContacts> data2 = state.dataContact.toList();
@@ -52,18 +59,19 @@ class ChartCubit extends Cubit<ChartState> {
     emit(state.copyWith(dataDepartments: data1, dataContact: data2));
   }
 
+  //initial state for screen //reset
+
   void resetState() {
     emit(state.copyWith(statusChart: StateChart.loaded));
   }
 
+//handle and get value of chart
   Future getDataChart({String? rangeDate, String idAgent = '', String idTeam = ''}) async {
-    print('VALUE2 $idAgent $idTeam');
     try {
       emit(state.copyWith(statusChart: StateChart.reportLoaded));
       await settingRepo
           .getDataChart(rangeDate: rangeDate, idAgent: idAgent, idTeam: idTeam)
           .then((value) => emit(state.copyWith(statusChart: StateChart.reportLoaded, report: value, message: 'success')));
-      print('data2 ${state.report}');
 
       int pass = state.report.sla.success;
       int fail = state.report.sla.fail;
@@ -74,7 +82,7 @@ class ChartCubit extends Cubit<ChartState> {
         DataPieChart(title: 'Đạt SLA', value: '$pass', color: colorSuccess),
         DataPieChart(title: 'Không đạt SLA', value: '$fail', color: colorFail)
       ];
-      //
+      /**/
       int newData = state.report.newData;
       int open = state.report.open;
       int pending = state.report.pending;
@@ -87,7 +95,7 @@ class ChartCubit extends Cubit<ChartState> {
         DataPieChart(title: 'Pending', value: '$pending', color: indexColor.pending),
         DataPieChart(title: 'Solved', value: '$solved', color: indexColor.solved)
       ];
-      //
+      /**/
       Channel index = state.report.channel;
       int api = index.api.total;
       int chat = index.chat.total;
@@ -100,7 +108,7 @@ class ChartCubit extends Cubit<ChartState> {
       int voice = index.voice.total;
       int webform = index.webform.total;
       int web = index.web.total;
-//
+      /**/
       List<DataPieChart> dbChannel = [
         DataPieChart(title: 'API', value: '$api', color: index.api.color),
         DataPieChart(title: 'Chat', value: '$chat', color: index.chat.color),
@@ -136,8 +144,8 @@ class ChartCubit extends Cubit<ChartState> {
     }
   }
 
-  static String date = '';
-  selectFilter(String input) async {
+//on update filter
+  handleSelectFilter(String input) async {
     String result = '';
     switch (input) {
       case "Hôm nay":

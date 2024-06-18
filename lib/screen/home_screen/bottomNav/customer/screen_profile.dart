@@ -403,7 +403,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                       children: [...itemPhone],
                     ),
                     dialogEditItems(context, title: translation(context).phone, content: phoneController.text = '', submit: () {
-                      cubit.createNewPhone(id: widget.id);
+                      cubit.insertPhone(id: widget.id);
                     }, icon: iconAdd()),
                     state,
                   ),
@@ -415,7 +415,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                       ),
                       itemEmail.isEmpty
                           ? dialogEditItems(context, title: AppString.textEmail, content: emailController.text, submit: () {
-                              cubit.createNewEmail(
+                              cubit.insertEmail(
                                 id: state.contact.id,
                               );
                             }, icon: iconAdd())
@@ -652,7 +652,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
         if ((state.isEdit == false))
           GestureDetector(
               onTap: () {
-                cubit.getPhoneNumber(number);
+                cubit.updatePhoneNumber(number);
                 showDialog(
                     context: context,
                     builder: (context) {
@@ -826,7 +826,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                     ? createNewCompany(context)
                     : dialogEditItems(context, title: AppString.textEmail, content: "", submit: () {
                         if (title == "Email") {
-                          cubit.createNewEmail(id: widget.id);
+                          cubit.insertEmail(id: widget.id);
                         }
                       }, icon: iconAdd())
               ])
@@ -1152,24 +1152,24 @@ class _ScreenProfileState extends State<ScreenProfile> {
                       onChanged: (value) {
                         switch (title) {
                           case AppString.textCompany:
-                            cubit.changeValueContact(company: value, index: index);
+                            cubit.updateContact(company: value, index: index);
                             break;
                           case AppString.textPhone || "Điện thoại":
                             if (content.isNotEmpty) {
-                              cubit.changeValueContact(phone: value, index: index);
+                              cubit.updateContact(phone: value, index: index);
                             } else {
-                              cubit.changeNewPhone(phone: value);
+                              cubit.updateNewPhone(phone: value);
                             }
                             break;
                           case AppString.textEmail:
                             if (content.isNotEmpty) {
-                              cubit.changeValueContact(email: value, index: index);
+                              cubit.updateContact(email: value, index: index);
                             } else {
-                              cubit.changeNewEmail(email: value);
+                              cubit.updateNewEmail(email: value);
                             }
                             break;
                           case AppString.textPosition:
-                            cubit.changeValueContact(position: value, index: index);
+                            cubit.updateContact(position: value, index: index);
                             break;
                         }
                       },

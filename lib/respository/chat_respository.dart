@@ -29,8 +29,8 @@ class ChatRepository {
       int index = 0,
       bool? isLoadmore,
       bool enableFilter = false,
-      String? startDate,
-      String? endDate,
+      String startDate = '',
+      String endDate = '',
       List<List<String>>? filterAdvanced}) async {
     try {
       print('filterAdvancedd $filterAdvanced');
@@ -66,10 +66,10 @@ class ChatRepository {
         if (queryTag != '') {
           params['tag'] = queryTag;
         }
-        if (startDate != "") {
+        if (startDate != "" || startDate.isNotEmpty) {
           params['start_date'] = startDate;
         }
-        if (endDate != '') {
+        if (endDate != '' || endDate.isNotEmpty) {
           params['end_date'] = endDate;
         }
       }
