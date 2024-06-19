@@ -48,23 +48,23 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   final ImagePicker imagePicker = ImagePicker();
   List<XFile>? imageFileList = [];
   File? provider;
-  var result;
-
+  bool? result;
+  bool requestAPI = false;
+  Timer? _debounceTimer;
+  bool visibility = true;
   bool? isHidden;
+  String? selectedValue;
+  String dbLabel = '';
+  final authPermission = Authorize();
+  final _priority = ["Urgent", "High", "Normal", "Low"];
+  final _colorPri = [kUrgentPriority, kHighPriority, kNormalPriority, kLowPriority];
   final _key = GlobalKey<FormState>();
   final List<String> items = [
     AppString.textInternalReply,
     AppString.textPublicReply,
   ];
-  String? selectedValue;
-  String dbLabel = '';
-
-  final _priority = ["Urgent", "High", "Normal", "Low"];
-  final _colorPri = [kUrgentPriority, kHighPriority, kNormalPriority, kLowPriority];
 
   // var dataAssignee = Ticket.fakeDataAssignee
-  Timer? _debounceTimer;
-  bool visibility = true;
 
   Future loadingImage() async {
     // ignore: invalid_use_of_visible_for_testing_member
@@ -112,8 +112,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
       print('object error');
     }
   }
-
-  final authPermission = Authorize();
 
   @override
   void didChangeDependencies() {
@@ -171,13 +169,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   //   await Future<void>.delayed(const Duration(seconds: 30));
   // }
 
-  setSelectedRadioPriority(Object val) {
-    setState(() {
-      selectedRadioPriority = val;
-      Navigator.pop(context);
-    });
-  }
-
   getFile(BuildContext context) async {
     FilePickerResult? rs = await FilePicker.platform
         .pickFiles(allowMultiple: true, type: FileType.custom, allowedExtensions: ['docx', 'pdf', 'xlsx', 'pptx', 'ppt']);
@@ -211,7 +202,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     super.dispose();
   }
 
-  String getMessAlert(String value) {
+  String handleTitleAlert(String value) {
     if (value == "New creation failed, please try again!") {
       return translation(context).alertCreateTicketFail;
     }
@@ -220,8 +211,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     }
     return '';
   }
-
-  bool requestAPI = false;
 
   @override
   Widget build(BuildContext context) {
@@ -262,7 +251,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               builder: (context) {
                 return CupertinoAlertDialog(
                   title: Text(FunctionCommon.getAlert('NoInternet')),
-                  content: Text(getMessAlert(state.message)),
+                  content: Text(handleTitleAlert(state.message)),
                   actions: <Widget>[
                     TextButton(
                         onPressed: () {
@@ -428,9 +417,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                           color: Colors.white,
                                                         ),
                                                       ),
-                                                      Container(
-                                                        width: 5,
-                                                      ),
+                                                      Container(width: 5),
                                                       RichText(
                                                           text: TextSpan(children: <TextSpan>[
                                                         TextSpan(
@@ -648,48 +635,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                 ),
                                 if (state.label != '') buildRemoveAction(event: () => cubit.resetField(label: ''))
                               ]),
-                              // Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              //   Flexible(
-                              //     child: InkWell(
-                              //       onTap: () async {},
-                              //       child: Padding(
-                              //           padding: const EdgeInsets.all(5.0),
-                              //           child: TextFormField(
-                              //               controller: ccsFowardController,
-                              //               decoration: InputDecoration(
-                              //                   isDense: true,
-                              //                   suffixIcon: ccsFowardController.text.isEmpty
-                              //                       ? null
-                              //                       : IconButton(onPressed: () {}, icon: Icon(Icons.highlight_remove_sharp)),
-                              //                   label: const Text("CCs(Forward)"),
-                              //                   labelStyle: TextStyle(fontSize: 12),
-                              //                   enabledBorder: OutlineInputBorder(
-                              //                       borderRadius: BorderRadius.circular(10),
-                              //                       borderSide: BorderSide(width: 1.0, color: Colors.grey)),
-                              //                   focusedBorder: OutlineInputBorder(
-                              //                       borderRadius: BorderRadius.circular(10),
-                              //                       borderSide: BorderSide(width: 1.0, color: Colors.grey))))
-                              //           // state.ccs == ''
-                              //           //     ? itemColumn(context, title: _buildStyleTitle("CCS(Forward)"))
-                              //           //     : itemRow(context,
-                              //           //         state: state,
-                              //           //         title: _buildStyleTitle("CCS(Forward)"),
-                              //           //         widget: Container(
-                              //           //           constraints: const BoxConstraints(maxWidth: 200),
-                              //           //           child: Text(state.label,
-                              //           //               maxLines: 2,
-                              //           //               overflow: TextOverflow.ellipsis,
-                              //           //               style: TextStyle(
-                              //           //                 color: Colors.white,
-                              //           //                 fontSize: textSmall,
-                              //           //               )),
-                              //           //         ),
-                              //           //         color: state.label)
-                              //           ),
-                              //     ),
-                              //   ),
-                              //   if (state.ccs != '') buildRemoveAction(event: () => cubit.resetField(label: ''))
-                              // ]),
                             ]))))),
             _buildBottom(context, state)
           ]);
@@ -1276,7 +1221,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                         return Card(
                                                           child: ListTile(
                                                             onTap: () {
-                                                              // state.copyWith(request: req);
                                                               cubit.onUpdateKindSend(value: false);
                                                               cubit.onUpdateRequester(
                                                                   requester: state.contacts.data[index].fullname,

@@ -490,75 +490,41 @@ class LoginFormState extends State<LoginForm> {
                                   isCustomDomain = value;
                                   initDomain();
                                 });
-                                scrollBottom();
+                                // scrollBottom();
                                 BlocProvider.of<LoginBloc>(context).add(ToggleCustomDomainEvent(value));
                               }
                             },
                           ),
-                          Text(translation(context).customDomain),
+                          Text(translation(context).customDomain)
                         ],
-                      )
-                      // BlocBuilder<LoginBloc, LoginState>(
-                      //   buildWhen: (prev, curr) {
-                      //     return curr is ToggleCustomDomainState;
-                      //   },
-                      //   builder: (context, state) {
-                      //     print(
-                      //         'DEBUG TOGGLE:from WHEN BUILD TYPE: ${state.runtimeType}');
-                      //     if (state is ToggleCustomDomainState) {
-                      //       print(
-                      //           'DEBUG TOGGLE: from WHEN BUILD: ${state.isCustomDomain}');
-                      //       return Row(
-                      //         crossAxisAlignment: CrossAxisAlignment.center,
-                      //         children: [
-                      //           Checkbox(
-                      //             checkColor: Colors.white,
-                      //             value: isCustomDomain,
-                      //             shape: const CircleBorder(),
-                      //             onChanged: (value) {
-                      //               setState(() {
-                      //                 isCustomDomain = !value;
-                      //               });
-                      //             },
-                      //           ),
-                      //           const Text("Use custom domain"),
-                      //         ],
-                      //       );
-                      //     }
-                      //     return Text('ss');
-                      //   },
-                      // ),
-                      // Padding(
-                      //   padding: EdgeInsets.all(8.0),
-                      //   child: SizedBox(
-                      //     width: double.infinity,
-                      //     child: Center(
-                      //         child: Text(
-                      //       translation(context).iHaveAccount,
-                      //     )),
-                      //   ),
-                      // ),
-                      // SizedBox(
-                      //     width: double.infinity,
-                      //     child: Row(
-                      //       mainAxisAlignment: MainAxisAlignment.center,
-                      //       children: [
-                      //         Image.asset(
-                      //           unnamed,
-                      //           width: 30,
-                      //           height: 30,
-                      //         ),
-                      //         TextButton(
-                      //             onPressed: () {
-                      //               Navigator.push(
-                      //                   context,
-                      //                   CupertinoPageRoute(
-                      //                       builder: (context) => CameraQRCode()));
-                      //             },
-                      //             child: Text(translation(context).loginByQR))
-                      //       ],
-                      //     )),
-                      ,
+                      ),
+                      Padding(
+                        padding: EdgeInsets.all(8.0),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: Center(
+                              child: Text(
+                            translation(context).iHaveAccount,
+                          )),
+                        ),
+                      ),
+                      SizedBox(
+                          width: double.infinity,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Image.asset(
+                                unnamed,
+                                width: 30,
+                                height: 30,
+                              ),
+                              TextButton(
+                                  onPressed: () {
+                                    Navigator.push(context, CupertinoPageRoute(builder: (context) => QRViewExample()));
+                                  },
+                                  child: Text(translation(context).loginByQR))
+                            ],
+                          )),
                     ],
                   ),
                 ),

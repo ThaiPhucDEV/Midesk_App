@@ -657,11 +657,16 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                         Material(
                             child: InkWell(
                                 onTap: () {
+                                  // showDialog(
+                                  //   context: context,
+                                  //   builder: (context) => Dialog(child: Text('params ')),
+                                  // );
                                   if (state.isPinTicket.ticketId != '') {
                                     Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
                                         arguments:
                                             ArgDetailTicket(id: state.isPinTicket.id, isDeleted: state.isPinTicket.isDeleted));
-                                  } else if (state.isPinTicket.ticketId.contains('')) {
+                                  } else {
+                                    // } else if (state.isPinTicket.ticketId.contains('')) {
                                     int id = PreferenceUtils.getInt('idTicketPin') ?? -1;
                                     String payload = id.toString();
                                     String newId = payload.replaceAll('#', "");
@@ -774,7 +779,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                       color: kWhiteColor,
                                       padding: const EdgeInsets.all(10.0),
                                       alignment: Alignment.center,
-                                      child: Text('',
+                                      child: const Text('',
                                           //  translation(context).noTicketToLoad,
                                           style: TextStyle(fontSize: 14.0, color: Colors.black54)));
                                 }
@@ -826,7 +831,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                                 //       Text(translation(context).alertPined(item.ticketId)),
                                                                 //     ])));
                                                               },
-                                                              child: Text(translation(context).submit)),
+                                                              child: const Text('OK')),
                                                           TextButton(
                                                               onPressed: () => Navigator.pop(context, false),
                                                               child: Text(translation(context).cancel))
