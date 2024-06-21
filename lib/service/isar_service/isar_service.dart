@@ -715,13 +715,6 @@ class IsarService<T> {
     });
   }
 
-  getChatByIdKey(String idKey) async {
-    return await openDB().then((isar) {
-      var data = isar.chatMessages;
-      return data.filter().id_keyContains(idKey).findFirst();
-    });
-  }
-
   Future<List<ChatMessage>> getAllChatFromChannel() async {
     return await openDB().then((isar) {
       var data = isar.chatMessages;

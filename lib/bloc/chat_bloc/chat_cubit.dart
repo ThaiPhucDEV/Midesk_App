@@ -2,6 +2,7 @@ import 'dart:developer';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
+import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
@@ -59,6 +60,8 @@ class ChatCubit extends Cubit<ChatState> {
                             reply: messages.first.reply == 1 ? 1 : 0,
                             assign_name: item.assign_name,
                             seen: false,
+                            tags: item.tags,
+                            // tags: resultFindMess.tags,
                             countNew: 1));
                     emit(state.copyWith(chats: response, countNewChat: 1, status: StateStatus.loaded));
                     // state.chats.insert(
