@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
@@ -47,6 +48,7 @@ class _ListEventTicketState extends State<ListEventTicket> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       body: BlocConsumer<TicketDetailCubit, TicketDetailState>(
         listener: (context, state) {
           if (state.ticketStatus == StatusDetail.deleteSuccess) {
@@ -124,45 +126,59 @@ class _ListEventTicketState extends State<ListEventTicket> {
                       ),
                       const Divider(color: Colors.black, thickness: 0.5),
                       (state.loadingEvent)
-                          ? const CircularProgressIndicator(
-                              color: kThemeApp,
-                            )
+                          ? const CircularProgressIndicator(color: kThemeApp)
                           : Expanded(
-                              child: ListView(
-                              shrinkWrap: true,
-                              children: [
-                                for (var item in state.events.eventTicket)
-                                  ElementEvent(
-                                    item: item,
-                                    onDelete: () {
-                                      cubit.changeSelectEvent(item);
-                                      return showDialog(
-                                          context: context,
-                                          builder: (context) => Dialog(
-                                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                                              child: BlocProvider.value(
-                                                value: cubit,
-                                                child: alertDeleteEvent(item),
-                                              )));
-                                    },
-                                    onUpdate: () {
-                                      setState(() {
-                                        showAdd = !showAdd;
-                                      });
-                                      cubit.changeSelectEvent(item);
-                                      print('item events $item');
-                                    },
-                                  ),
+                              child: ListView(shrinkWrap: true, children: [
                                 if (state.events.eventTicket.isEmpty)
                                   Padding(padding: const EdgeInsets.only(top: 100.0), child: EmptyData()),
-                              ],
-                              // children: [ElementEvent(title: ''), ElementEvent(title: '')],
-                            ))
+                                for (var element in state.events.eventTicket)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 12.0),
+                                    child: Slidable(
+                                        enabled: element.eventStatus == 'publish' ? true : false,
+                                        endActionPane: ActionPane(
+                                          extentRatio: 0.7,
+                                          motion: const ScrollMotion(),
+                                          children: [
+                                            const SizedBox(width: 5.0),
+                                            SlidableAction(
+                                                onPressed: (context) async {
+                                                  setState(() {
+                                                    showAdd = !showAdd;
+                                                  });
+                                                  cubit.changeSelectEvent(element);
+                                                },
+                                                backgroundColor: Colors.lightGreen,
+                                                foregroundColor: Colors.white,
+                                                borderRadius: BorderRadius.circular(14.0),
+                                                icon: Icons.edit,
+                                                label: translation(context).edit),
+                                            const SizedBox(width: 5.0),
+                                            SlidableAction(
+                                                onPressed: (context) async {
+                                                  cubit.changeSelectEvent(element);
+                                                  return showDialog(
+                                                      context: context,
+                                                      builder: (context) => Dialog(
+                                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                                                          child: BlocProvider.value(
+                                                            value: cubit,
+                                                            child: alertDeleteEvent(element),
+                                                          )));
+                                                },
+                                                backgroundColor: Colors.redAccent,
+                                                foregroundColor: Colors.white,
+                                                borderRadius: BorderRadius.circular(14.0),
+                                                icon: FontAwesomeIcons.xmark,
+                                                label: "Đóng event")
+                                          ],
+                                        ),
+                                        child: ElementEvent(item: element)),
+                                  )
+                              ]),
+                            )
                     ])
-                  : BlocProvider.value(
-                      value: cubit,
-                      child: BuildEventTicket(event: state.selectedEvent),
-                    ));
+                  : BlocProvider.value(value: cubit, child: BuildEventTicket(event: state.selectedEvent)));
         },
       ),
     );
@@ -178,13 +194,13 @@ class _ListEventTicketState extends State<ListEventTicket> {
               const Row(mainAxisSize: MainAxisSize.max, children: [
                 Icon(FontAwesomeIcons.trash, color: Colors.red, size: 18.0),
                 SizedBox(width: 5.0),
-                Text('Xoá Event', style: TextStyle(fontSize: 18.0, fontWeight: FontWeight.w600))
+                Text('Đóng Event', style: TextStyle(fontSize: 18.0, fontWeight: FontWeight.w600))
               ]),
               const SizedBox(height: 15.0),
               RichText(
                   textAlign: TextAlign.center,
                   text: TextSpan(children: <TextSpan>[
-                    const TextSpan(text: "Bạn có muốn xoá sự kiện ", style: TextStyle(color: Colors.black)),
+                    const TextSpan(text: "Bạn có muốn đóng sự kiện ", style: TextStyle(color: Colors.black)),
                     TextSpan(
                         text: item.eventTitle,
                         style: const TextStyle(color: Colors.black, fontSize: 16.0, fontWeight: FontWeight.w500)),
@@ -571,11 +587,14 @@ class _BuildEventTicketState extends State<BuildEventTicket> {
           Expanded(
             flex: 3,
             child: TextFormField(
+              maxLines: 3,
+              minLines: 1,
+              keyboardType: TextInputType.multiline,
               controller: controller,
               onFieldSubmitted: (value) => print('$value'),
               onChanged: (value) => print('$value'),
               decoration: InputDecoration(
-                contentPadding: const EdgeInsets.only(left: 8.0),
+                contentPadding: const EdgeInsets.all(8.0),
                 enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     // width: 0.0 produces a thin "hairline" border

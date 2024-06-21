@@ -280,6 +280,16 @@ class TicketsCubit extends Cubit<TicketsState> {
     emit(state.copyWith(hideTime: data));
   }
 
+  //init pin if there is data
+  initialPinTicket() {
+    String initPins = PreferenceUtils.getString('PinTickets') ?? "";
+    if (initPins.isNotEmpty) {
+      List<Tickets> users = parseJsonTicketList(initPins);
+      emit(state.copyWith(isPinTicket: state.isPinTicket.copyWith(ticketId: users.last.ticketId, title: users.last.title)));
+      print("logg #111");
+    }
+  }
+
 /*-----tickets------*/
   void loadMoreTicket({
     TicketsFilter? filter,
@@ -442,10 +452,10 @@ class TicketsCubit extends Cubit<TicketsState> {
 
 //insert item to pin
   addItemToPin(Tickets ticket) {
-    var data = state.tickets.toList();
+    List<Tickets> data = state.tickets.toList();
     data.remove(ticket);
     data.insert(0, ticket);
-    state.isPin = true;
+    // state.isPin = true;
     Future.delayed(const Duration(seconds: 3), () {
       emit(state.copyWith(isPin: false));
     });
@@ -460,6 +470,20 @@ class TicketsCubit extends Cubit<TicketsState> {
     PreferenceUtils.setInt('idTicketPin', ticket.id);
     PreferenceUtils.setString('ticketId', ticket.ticketId);
     PreferenceUtils.setBool('showPin', true);
+//PinTickets
+    String initPins = PreferenceUtils.getString('PinTickets') ?? "";
+    if (initPins.isNotEmpty) {
+      List<Tickets> users = parseJsonTicketList(initPins);
+      bool isExists = users.any((element) => element.ticketId == ticket.ticketId);
+      if (!isExists) {
+        String jsDecode = jsonEncode(ticket);
+        String newJson = '$initPins,$jsDecode';
+        PreferenceUtils.setString('PinTickets', newJson);
+      }
+    } else {
+      String encodeTicket = jsonEncode(ticket);
+      PreferenceUtils.setString('PinTickets', encodeTicket);
+    }
   }
 
   //init data for screen
@@ -1018,6 +1042,12 @@ class TicketsCubit extends Cubit<TicketsState> {
     String json = '[$jsonString]';
     final parsed = jsonDecode(json);
     return List<Tickets>.from(parsed.map((userJson) => Tickets.fromRawJson(jsonDecode(userJson))));
+  }
+
+  static List<Tickets> parseJsonTicketList(String jsonString) {
+    String json = '[$jsonString]';
+    final parsed = jsonDecode(json);
+    return List<Tickets>.from(parsed.map((userJson) => Tickets.fromRawJson(userJson)));
   }
 
 //get data from local and remove it after emit

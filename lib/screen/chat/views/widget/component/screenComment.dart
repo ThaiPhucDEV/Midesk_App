@@ -79,7 +79,6 @@ class _ScreenCommentState extends State<ScreenComment> {
                         chats: state.chats[index],
                         press: () {
                           onTap(context, state, index);
-                          // onTap(state.chats[index]);
                         }),
                   );
                 },
@@ -107,6 +106,5 @@ class _ScreenCommentState extends State<ScreenComment> {
     ).then((value) {
       _cubit.fetchChats(index: 1);
     });
-    print('idkey ${state.chats[index].id_key}');
   }
 }

@@ -48,7 +48,7 @@ class SocketChat {
   String? get userId => _socket.id;
 
   String getKeyProduct() {
-    String keyUAT = 'mides_uat'; //dev : "" //mides_uat
+    String keyUAT = 'midesk_uat'; //dev : "" //midesk_uat
     String keyPortal = 'midesk_portal'; //product : https://socket-2021.midesk.vn //midesk_portal
     String keyOmni = 'midesk_omni'; //omni https://omni-event.midesk.vn //midesk_omni
     String socketChat = PreferenceUtils.getString('socketChat') ?? '';
@@ -61,7 +61,7 @@ class SocketChat {
     }
   }
 
-  connect() async {
+  void connect() async {
     // socketChat != '' ? openSocket(socketChat) : openSocket(url); //setup key //old
     await openSocket(url); //setup key //new , use product key to know 3 env
     String productKey = '';

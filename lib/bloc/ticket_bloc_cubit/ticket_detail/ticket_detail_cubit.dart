@@ -214,7 +214,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     emit(state.copyWith(ticketStatus: StatusDetail.success, events: data, loadingEvent: false));
 
     state.sumEvents = state.events.eventTicket.length;
-    emit(state.copyWith(sumEvents: int.parse(state.events.totalEvent.total)));
+    emit(state.copyWith(sumEvents: int.tryParse(state.events.totalEvent.total) ?? 0));
   }
 
 //get list event

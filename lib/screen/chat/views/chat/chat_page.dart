@@ -344,18 +344,19 @@ class ChatPageChild extends State<ChatPage> {
                                                     style: TextStyle(
                                                         fontStyle: FontStyle.italic, fontSize: 14.0, color: Colors.black54)));
                                       } else {
-                                        print('index $item, text ${state.chatMessage[item].message}');
+                                        BaseMessenger element = state.chatMessage[item];
+                                        print('index $item, text ${element.message}');
                                         return MessageView(
                                             onTap: () {
-                                              _cubit.updateMessPins(index: item, data: state.chatMessage[item]).whenComplete(() {
+                                              _cubit.updateMessPins(index: item, data: element).whenComplete(() {
                                                 if (state.pinedList.isEmpty) {
                                                   _cubit.getChatsPined(widget.idKey);
                                                 }
                                               });
                                             },
                                             index: item,
-                                            chat: state.chatMessage[item],
-                                            datetime: state.chatMessage.first.datecreate.toString(),
+                                            chat: element,
+                                            datetime: "${element.datecreate}",
                                             idKey: widget.idKey,
                                             id: state.chatContact.id);
                                       }

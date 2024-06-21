@@ -51,6 +51,7 @@ class BaseMessenger extends Equatable {
   String avatar;
   String sender;
   String link;
+  String type;
   List<String> image;
   @override
   bool operator ==(Object other) =>
@@ -103,6 +104,7 @@ class BaseMessenger extends Equatable {
 
   BaseMessenger.empty(
       {this.channel = '',
+      this.type = '',
       this.link = '',
       this.message = '',
       this.item = '',
@@ -138,12 +140,14 @@ class BaseMessenger extends Equatable {
       this.name = '',
       this.pageId = '',
       this.sender = '',
+      this.type = '',
       this.keyId = '',
       this.userId = 0,
       this.createdBy = ''});
 
   static BaseMessenger chatMessToBaseMess(ChatMessage data) {
     return BaseMessenger(
+        type: data.type,
         avatar: data.avatar,
         channel: data.channel,
         createdBy: data.assign_name,
@@ -261,6 +265,7 @@ class ZaloMessenger extends BaseMessenger {
     required super.id,
     required super.idKey,
     required super.keyId,
+    required super.type,
     required super.userId,
     required super.createdBy,
   });
@@ -281,6 +286,7 @@ class ZaloMessenger extends BaseMessenger {
             ? json['datecreate']
             : DateTime.tryParse(json['datecreate'])?.millisecondsSinceEpoch ?? DateTime.now().millisecondsSinceEpoch,
         item: json['item'] ?? 'text',
+        type: json['type'] ?? "",
         sender: json['sender'] ?? '',
         // avatar: json['avatar'] ??
         avatar: json['avatar'] ?? json['zalo_avatar'] ?? 'https://uat2022.midesk.vn/upload/images/userthumb/no_user_photo-v1.jpg',
@@ -308,6 +314,7 @@ class ZaloMessenger extends BaseMessenger {
 class FacebookMessenger extends BaseMessenger {
   // final List<LinkImages> linkImages;
   FacebookMessenger({
+    required super.type,
     required super.item,
     required super.avatar,
     required super.sender,
@@ -342,6 +349,7 @@ class FacebookMessenger extends BaseMessenger {
     }
     return FacebookMessenger(
       image: db,
+      type: json['type'] ?? '',
       item: json['item'] ?? '',
       idKey: json['id_key'] ?? '',
       photo: json['photo'] ?? '',
@@ -665,14 +673,13 @@ class ChatData {
     //List<List> jsonData
     jsonData as List<dynamic>;
     List<ChatDataChild> data = [];
-
-    for (var e in jsonData) {
-      e as List;
+    for (var element in jsonData) {
+      element as List;
       print('chat data from json');
-      log(e.toString());
+      log(element.toString());
       // final messages =
       //     e.map((data) => ChatDataChild.fromRawJson(data)).toList();
-      final messages = ChatDataChild.fromRawJson(e);
+      final messages = ChatDataChild.fromRawJson(element);
       data.add(messages);
     }
 

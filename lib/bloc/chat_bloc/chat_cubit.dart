@@ -58,6 +58,7 @@ class ChatCubit extends Cubit<ChatState> {
                             avatar: item.avatar,
                             reply: messages.first.reply == 1 ? 1 : 0,
                             assign_name: item.assign_name,
+                            seen: false,
                             countNew: 1));
                     emit(state.copyWith(chats: response, countNewChat: 1, status: StateStatus.loaded));
                     // state.chats.insert(
@@ -190,11 +191,11 @@ class ChatCubit extends Cubit<ChatState> {
         } else {
           emit(state.copyWith(canLoadmore: true));
         }
-        List<ChatMessage> datas = (response['data']['data'] as List).map((e) => ChatMessage.fromRawJson(e)).toList();
+        List<ChatMessage> result = (response['data']['data'] as List).map((e) => ChatMessage.fromRawJson(e)).toList();
         if (isComment) {
-          emit(state.copyWith(status: StateStatus.loaded, chats: datas, canLoadmore: false));
+          emit(state.copyWith(status: StateStatus.loaded, chats: result, canLoadmore: false));
         }
-        return datas;
+        return result;
       } else {
         emit(state.copyWith(canLoadmore: false));
         return [];
@@ -244,10 +245,9 @@ class ChatCubit extends Cubit<ChatState> {
         ParentFilter(subject: 'Fanpage', itemFilter: [for (var item in data.fanpages ?? []) Fanpages.convertToItemFilter(item)]),
         ParentFilter(subject: 'Tags', itemFilter: [for (var item in data.tags ?? []) Tags.convertToItemFilter(item)])
       ];
-      print('DynamicFilterChat ${state.dynamicFilter}');
       filterDynamic = data;
       backupFilter = itemRow;
-      emit(state.copyWith(status: StateStatus.loaded, dynamicFilter: data, rowDialogFilter: itemRow));
+      emit(state.copyWith(dynamicFilter: data, rowDialogFilter: itemRow));
     });
   }
 
@@ -265,15 +265,19 @@ class ChatCubit extends Cubit<ChatState> {
     if (index == 0) {
       if (state.firstInbox == false || isBackChat == true) {
         if (!state.firstInbox) {
-          emit(state.copyWith(status: StateStatus.loading));
+          emit(state.copyWith(
+            status: StateStatus.loading,
+            pageIndex: 0,
+            firstInbox: true,
+          ));
         }
-        emit(state.copyWith(firstInbox: true, pageIndex: 0));
-        print('state.firstInbox1 ${state.firstInbox}');
-        await fetchChatFromNetwork(page: page, index: index);
+        // emit(state.copyWith(firstInbox: true, pageIndex: 0));
+        print('state.firstInbox ${state.firstInbox}');
+        // await fetchChatFromNetwork(page: page, index: index);
         await handleLogicInbox(page, first);
-      } else if (state.firstInbox == true) {
+      } else if (state.firstInbox) {
         emit(state.copyWith(pageIndex: 0));
-        print('state.firstInbox2 ${state.firstInbox}');
+        print('state.firstInbox falsee=>  ${state.firstInbox}');
         handleLogicInbox(page, first);
       }
     } else if (index == 1) {
@@ -447,8 +451,10 @@ class ChatCubit extends Cubit<ChatState> {
           fetchChatUnRead().then((data) async {
             await IsarService().getAllChatFromType('inbox').then((values) {
               if (state.status != StateStatus.handleByStatusCode) {
-                emit(state.copyWith(chats: values, status: StateStatus.loaded, canLoadmore: false));
-                log('check data when chats NotEmptys fetchChatUnRead $values');
+                if (state.pageIndex == 0) {
+                  emit(state.copyWith(chats: values, status: StateStatus.loaded, canLoadmore: false));
+                  log('fetchChatUnRead $values');
+                }
               }
             });
           }).onError((String error, stackTrace) {
@@ -457,7 +463,7 @@ class ChatCubit extends Cubit<ChatState> {
         } else if (first == false) {
           // emit(state.copyWith(status: StateStatus.loading));
           IsarService().getAllChatFromType('inbox').then((values) {
-            print('when not first $values');
+            print('isFirst $values');
             emit(state.copyWith(chats: values, status: StateStatus.loaded, canLoadmore: false));
           }).onError((String error, stackTrace) {
             emit(state.copyWith(status: StateStatus.failure, mess: error));

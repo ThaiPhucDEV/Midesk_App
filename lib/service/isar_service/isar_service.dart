@@ -691,18 +691,11 @@ class IsarService<T> {
   Future<List<ChatMessage>> getAllChatFromComment(String condition) async {
     return await openDB().then((isar) {
       var data = isar.chatMessages;
-      var ss = data
-          .where()
-          .filter()
-          // .flagEqualTo(0)
-          .typeContains('comment')
-          .sortByDatecreateDesc()
-          .findAll();
-      ss.then((value) {
-        log('data1 $value');
-        log('data2 ' + value.length.toString());
+      var result = data.where().filter().flagEqualTo(0).typeContains('comment').sortByDatecreateDesc().findAll();
+      result.then((value) {
+        log('data getAllChatFromComment ===> $value');
       });
-      return ss;
+      return result;
     });
   }
 
@@ -719,6 +712,13 @@ class IsarService<T> {
           .groupidEqualTo(idGroup)
           .sortByDatecreateDesc()
           .findAll();
+    });
+  }
+
+  getChatByIdKey(String idKey) async {
+    return await openDB().then((isar) {
+      var data = isar.chatMessages;
+      return data.filter().id_keyContains(idKey).findFirst();
     });
   }
 

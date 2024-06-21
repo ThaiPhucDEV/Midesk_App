@@ -101,7 +101,7 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
     context.read<TicketNewCubit>().fetchRequester();
   }
 
-  List<TicketOffline> parseJsonToList(String jsonString) {
+  static List<TicketOffline> parseJsonToList(String jsonString) {
     String json = '[$jsonString]';
     final parsed = jsonDecode(json);
     return List<TicketOffline>.from(parsed.map((userJson) => TicketOffline.fromJson(userJson)));

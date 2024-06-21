@@ -18,7 +18,7 @@ class MySnackBar {
         content: Row(children: [
           Expanded(
               child: Row(children: [
-            (icon ?? const Icon(Icons.close)),
+            (icon ?? const SizedBox()),
             const SizedBox(width: 8),
             Expanded(
               child: Text(title ?? "", style: const TextStyle(fontSize: 12)),

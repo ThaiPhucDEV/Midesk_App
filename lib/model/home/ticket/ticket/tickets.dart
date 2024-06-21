@@ -295,6 +295,7 @@ class Tickets {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['id'] = this.id;
     data['ticket_id'] = this.ticketId;
+    data['category_string'] = this.stringCategory;
     data['title'] = this.title;
     data['priority'] = this.priority;
     data['status'] = this.status;
@@ -303,6 +304,7 @@ class Tickets {
     data['createby'] = this.createby;
     data['channel'] = this.channel;
     data['type'] = this.type;
+    data['typeList'] = this.types;
     data['datecreate'] = this.datecreate;
     data['dateupdate'] = this.dateupdate;
     data['is_delete_date'] = this.isDeleteDate;
@@ -319,11 +321,6 @@ class Tickets {
       data['get_ticket_assign'] = this.getTicketsAssign!.toJson();
     }
     return data;
-  }
-
-  @override
-  String toString() {
-    return 'Tickets(id: $id,Stringcategory $stringCategory,requester: $requesterInfo,isDelete $isDeleted, ticketId: $ticketId, title: $title, priority: $priority, status: $status, assignAgent: $assignAgent, assignTeam: $assignTeam, channel: $channel, datecreate: $datecreate, dateupdate: $dateupdate, getTicketsComment: $getTicketsComment, getTicketContact: $getTicketContact)';
   }
 
   Tickets copyWith(
@@ -371,6 +368,11 @@ class Tickets {
       getTicketsComment: getTicketsComment ?? this.getTicketsComment,
       getTicketContact: getTicketContact ?? this.getTicketContact,
     );
+  }
+
+  @override
+  String toString() {
+    return 'Tickets{id: $id, stringCategory: $stringCategory, type: $type, ticketId: $ticketId, title: $title, priority: $priority, status: $status, assignAgent: $assignAgent, assignTeam: $assignTeam, channel: $channel, createby: $createby, isDeleteDate: $isDeleteDate, datecreate: $datecreate, dateupdate: $dateupdate, isDeleted: $isDeleted, requesterInfo: $requesterInfo, getTicketsAssign: $getTicketsAssign, getTicketsComment: $getTicketsComment, getTicketContact: $getTicketContact, firstNotify: $firstNotify, types: $types}';
   }
 }
 

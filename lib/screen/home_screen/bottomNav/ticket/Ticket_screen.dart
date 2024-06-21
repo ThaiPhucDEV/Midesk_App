@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:developer';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/cupertino.dart';
@@ -29,12 +31,14 @@ import '../../../../libs/auths/authorize.dart';
 import '../../../../libs/item_loading.dart';
 import '../../../../main.dart';
 import '../../../../model/home/contacts/ticket_contact.dart';
+import '../../../../model/home/ticket/ticket/tickets.dart';
 import '../../../../model/user/user_locator.dart';
 import '../../../../service/status_network/network_service.dart';
 import '../../../../service/service_location.dart';
 import '../../../../utils/customeRangePicker.dart';
 import '../../../../utils/funtion_common.dart';
 import '../../../navigation/router.dart';
+import '../../home_screen.dart';
 import 'component/shimmer.dart';
 
 class TicketScreen extends StatefulWidget {
@@ -49,12 +53,11 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   //declare variable used for the screen
   final authorize = Authorize();
   late TicketsCubit _cubit;
-
   var authPermission = Authorize();
   List<String> listTimePicker = ["Today", "1 week", "1 month"];
-  String titleTicketPrefe = '';
+  String strTitleTicketPrefe = '';
   int deleteTicketPrefe = -1;
-  String ticketIdPrefe = "-1";
+  String strTicketIdPrefe = "-1";
   bool showPin = false;
   bool isAlert = false;
   late TabController tabbarController;
@@ -63,7 +66,6 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   String? _nameRequesterSelected;
   static String? idAssigneeSelected;
   String? _nameAssigneeSelected;
-  List name = ['Kỳ trân', 'Hoàng Thiên', 'Thị minh', 'Tráng sỹ', 'Văn Hưng'];
   List<String> listStatus = ["New", "Open", "Pending", "Solved"];
   List<String> priorities = ['Urgent', 'High', 'Normal', 'Low'];
   List<String> date = ['Today', '1 week', '1 month', 'Custom'];
@@ -115,6 +117,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     super.initState();
     _cubit = BlocProvider.of<TicketsCubit>(context);
     _cubit.isHideTime(false);
+    _cubit.initialPinTicket();
     var data = locator.get<UserLocator>().getUser();
     var id = data.data_user.agent_id;
     authPermission.init(locator.get<UserLocator>().getUserMap());
@@ -123,8 +126,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     _cubit.initialData(id);
     _cubit.fetchAgentByName("");
     _cubit.addItemMergesAndClear(isClearMerges: true);
-    titleTicketPrefe = PreferenceUtils.getString('titleTicketPin') ?? "";
-    ticketIdPrefe = PreferenceUtils.getString('ticketId') ?? "";
+    strTitleTicketPrefe = PreferenceUtils.getString('titleTicketPin') ?? "";
+    strTicketIdPrefe = PreferenceUtils.getString('ticketId') ?? "";
     deleteTicketPrefe = PreferenceUtils.getInt('deleteTicket') ?? -1;
     FirebaseMessaging.onMessage.listen(handleFirebase);
     widget.scrollController!.addListener(_scrollListener);
@@ -554,7 +557,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                             margin: const EdgeInsets.only(left: 12),
                             child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
                               Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 8.0),
+                                padding: const EdgeInsets.symmetric(horizontal: 8.0),
                                 child: Icon(Icons.calendar_month, color: Colors.blueGrey.shade400, size: 20),
                               ),
                               DropdownButtonHideUnderline(
@@ -645,7 +648,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                 ? const EdgeInsets.all(0.0)
                                 : const EdgeInsets.only(right: 14.0),
                             child: Row(children: [
-                              Text(state.ticketMerges.length.toString(), style: TextStyle(fontWeight: FontWeight.bold)),
+                              Text(state.ticketMerges.length.toString(), style: const TextStyle(fontWeight: FontWeight.bold)),
                               const SizedBox(width: 4.0),
                               SvgPicture.asset('assets/icon/ticket_new.svg', width: 16.0, height: 16.0),
                               const Icon(Icons.more_vert, size: 14.0)
@@ -657,22 +660,23 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                         Material(
                             child: InkWell(
                                 onTap: () {
-                                  // showDialog(
-                                  //   context: context,
-                                  //   builder: (context) => Dialog(child: Text('params ')),
-                                  // );
-                                  if (state.isPinTicket.ticketId != '') {
-                                    Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                                        arguments:
-                                            ArgDetailTicket(id: state.isPinTicket.id, isDeleted: state.isPinTicket.isDeleted));
-                                  } else {
-                                    // } else if (state.isPinTicket.ticketId.contains('')) {
-                                    int id = PreferenceUtils.getInt('idTicketPin') ?? -1;
-                                    String payload = id.toString();
-                                    String newId = payload.replaceAll('#', "");
-                                    Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                                        arguments: ArgDetailTicket(id: int.parse(newId), isDeleted: deleteTicketPrefe));
-                                  }
+                                  //get data from local database
+                                  String data = PreferenceUtils.getString('PinTickets') ?? "";
+                                  List<Tickets> jsonData = TicketsCubit.parseJsonTicketList(data);
+
+                                  buildPinTicketDialog(context, jsonData, state);
+                                  // if (state.isPinTicket.ticketId != '') {
+                                  //   Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
+                                  //       arguments:
+                                  //           ArgDetailTicket(id: state.isPinTicket.id, isDeleted: state.isPinTicket.isDeleted));
+                                  // } else {
+                                  //   // } else if (state.isPinTicket.ticketId.contains('')) {
+                                  //   int id = PreferenceUtils.getInt('idTicketPin') ?? -1;
+                                  //   String payload = id.toString();
+                                  //   String newId = payload.replaceAll('#', "");
+                                  //   Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
+                                  //       arguments: ArgDetailTicket(id: int.parse(newId), isDeleted: deleteTicketPrefe));
+                                  // }
                                 },
                                 child: Row(children: [
                                   const RotationTransition(
@@ -683,7 +687,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                   SizedBox(
                                       width: 115.0,
                                       child: state.isPinTicket.ticketId == ''
-                                          ? Text("[$ticketIdPrefe] $titleTicketPrefe",
+                                          ? Text("[$strTicketIdPrefe] $strTitleTicketPrefe",
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: TextStyle(fontSize: textSmall, fontWeight: FontWeight.bold))
@@ -693,7 +697,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                               style: TextStyle(fontSize: textSmall, fontWeight: FontWeight.bold)))
                                 ]))),
                         ConstrainedBox(
-                          constraints: BoxConstraints.expand(width: 20, height: 20),
+                          constraints: const BoxConstraints.expand(width: 20, height: 20),
                           child: IconButton(
                               splashColor: Colors.transparent,
                               highlightColor: Colors.transparent,
@@ -785,9 +789,9 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                 }
                               }
                               var item = state.tickets[index];
-
                               return Slidable(
                                   endActionPane: ActionPane(
+                                    extentRatio: 0.4,
                                     motion: const DrawerMotion(),
                                     children: [
                                       SlidableAction(
@@ -811,11 +815,13 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                                 });
                                                                 _cubit.addItemToPin(item);
                                                                 Navigator.pop(context);
-                                                                MySnackBar.showSnackBar(context,
-                                                                    title: translation(context).alertPined(item.ticketId),
-                                                                    color: kThemeApp,
-                                                                    icon: Icon(FontAwesomeIcons.circleExclamation,
-                                                                        color: Colors.red.withOpacity(0.8)));
+                                                                MySnackBar.showSnackBar(
+                                                                  context,
+                                                                  title: translation(context).alertPined(item.ticketId),
+                                                                  color: kThemeApp,
+                                                                  // icon: Icon(FontAwesomeIcons.circleExclamation,
+                                                                  //     color: Colors.red.withOpacity(0.8))
+                                                                );
                                                                 // ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                                                                 //     backgroundColor: kThemeApp,
                                                                 //     shape: const RoundedRectangleBorder(
@@ -845,13 +851,6 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                         icon: Icons.push_pin,
                                         label: translation(context).pinTicket,
                                       ),
-                                      // SlidableAction(
-                                      //   onPressed: (context) => (),
-                                      //   backgroundColor: Color(0xFF0392CF),
-                                      //   foregroundColor: Colors.white,
-                                      //   icon: Icons.save,
-                                      //   label: 'Save',
-                                      // ),
                                     ],
                                   ),
                                   child: Container(
@@ -956,6 +955,85 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                 })))
       ]);
     });
+  }
+
+  Future<dynamic> buildPinTicketDialog(BuildContext context, List<Tickets> json, TicketsState state) {
+    return showDialog(
+        context: context,
+        builder: (context) => Center(
+            child: Dialog(
+                backgroundColor: Colors.transparent,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18.0)),
+                child: Container(
+                    height: 500,
+                    child: Stack(children: [
+                      Container(
+                          decoration: BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.rectangle,
+                              borderRadius: BorderRadius.circular(16.0),
+                              boxShadow: const <BoxShadow>[
+                                BoxShadow(
+                                  color: Colors.black26,
+                                ),
+                              ]),
+                          padding: const EdgeInsets.only(top: 20),
+                          margin: const EdgeInsets.only(top: 15.0, right: 8.0),
+                          child: Column(mainAxisSize: MainAxisSize.min, children: [
+                            const Padding(
+                                padding: EdgeInsets.only(bottom: 10.0),
+                                child:
+                                    Text('List of pinned tickets', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500))),
+                            const Divider(color: Colors.black26),
+                            Expanded(
+                                child: ListView(shrinkWrap: true, children: [
+                              for (var item in json)
+                                ItemTicket(
+                                    title: item.title,
+                                    content: item.getTicketsComment.content,
+                                    id: item.id,
+                                    channel: item.channel,
+                                    type: item.type,
+                                    priority: item.priority,
+                                    status: item.status,
+                                    ticketId: item.ticketId,
+                                    contentSystem: item.getTicketsComment.contentSystem,
+                                    isDeleted: item.isDeleted,
+                                    fullnameAssign: item.getTicketsAssign.fullname,
+                                    fullnameContact: item.requesterInfo.fullname,
+                                    types: item.types,
+                                    stringCategory: item.stringCategory,
+                                    ticket: item.title,
+                                    hasView: item.firstNotify.hasView,
+                                    datecreate: item.datecreate,
+                                    indexx: 0,
+                                    onTap: () {
+                                      if (state.isPinTicket.ticketId != '') {
+                                        Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
+                                            arguments: ArgDetailTicket(id: item.id, isDeleted: item.isDeleted));
+                                      } else {
+                                        int id = PreferenceUtils.getInt('idTicketPin') ?? -1;
+                                        String payload = id.toString();
+                                        String newId = payload.replaceAll('#', "");
+                                        Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
+                                            arguments: ArgDetailTicket(id: int.parse(newId), isDeleted: deleteTicketPrefe));
+                                      }
+                                    })
+                            ])),
+                            const SizedBox.square(dimension: 20)
+                          ])),
+                      Positioned(
+                        right: 0.0,
+                        top: 6,
+                        child: GestureDetector(
+                          onTap: () => Navigator.pop(context),
+                          child: Align(
+                              alignment: Alignment.topRight,
+                              child: CircleAvatar(
+                                  radius: 14.0, backgroundColor: Colors.white, child: Icon(Icons.close, color: Colors.red))),
+                        ),
+                      )
+                    ])))));
   }
 
   Widget buildDialogMergeDelete() {
@@ -1137,7 +1215,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                                                         mainAxisSize: MainAxisSize.min,
                                                                                         children: [
                                                                                       Text(translation(context).alertMergeTicket,
-                                                                                          style: TextStyle(fontSize: 14.0))
+                                                                                          style: const TextStyle(fontSize: 14.0))
                                                                                     ])));
                                                                           });
                                                                     },
@@ -1302,7 +1380,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                         top: 9.0,
                                         left: 80,
                                         child: Container(
-                                            constraints: BoxConstraints(maxWidth: 235.0),
+                                            constraints: const BoxConstraints(maxWidth: 235.0),
                                             child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                                               InkWell(
                                                   onTap: () {

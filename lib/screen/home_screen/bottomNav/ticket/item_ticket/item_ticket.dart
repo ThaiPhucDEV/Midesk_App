@@ -381,7 +381,7 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
                                               mainAxisSize: MainAxisSize.min,
                                               children: [for (var i in widget.types) FunctionCommon().buildItem(i.toString())],
                                             ),
-                                      itemCategory()
+                                      Flexible(child: buildCategoryItem())
                                     ])
                               ])))
                     ]))
@@ -413,7 +413,7 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
         child: Text(FunctionCommon.titlePriority(value), style: TextStyle(color: color, fontSize: 8.0)));
   }
 
-  Widget itemCategory() {
+  Widget buildCategoryItem() {
     return widget.stringCategory == ""
         ? const SizedBox()
         : Container(
