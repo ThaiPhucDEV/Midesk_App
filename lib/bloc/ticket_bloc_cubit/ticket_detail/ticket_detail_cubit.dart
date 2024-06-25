@@ -584,6 +584,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
 // Get ticket show one
   Future fetchTicket({required String id, bool refresh = false}) async {
+    emit(state.copyWith(ticketStatus: StatusDetail.loading));
     if (refresh == true) {
       emit(state.copyWith(ticketStatus: StatusDetail.loading));
     }

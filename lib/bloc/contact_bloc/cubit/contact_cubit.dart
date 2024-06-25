@@ -425,9 +425,11 @@ class ContactsCubit extends Cubit<ContactsState> {
   List<DataContacts> dataBackup = [];
   //get profile contact
   Future fetchContacts({int page = 1, bool refresh = false}) async {
-    emit(state.copyWith(page: 1));
-    if (firstRefresh == false) {
-      emit(state.copyWith(status: StateContact.loading, contacts: [], page: 1));
+    if (refresh) {
+      // emit(state.copyWith(status: StateContact.loading, page: 1));
+      if (firstRefresh == false) {
+        emit(state.copyWith(status: StateContact.loading, contacts: [], page: 1));
+      }
       try {
         firstRefresh = true;
         await contactsRepo.fetchContacts(page: page).then((value) {
@@ -448,12 +450,10 @@ class ContactsCubit extends Cubit<ContactsState> {
       } on AppException catch (e) {
         tryCatchError(e);
       }
-    } else {
-      Contacts data = await IsarService().getAllContacts();
-      emit(state.copyWith(status: StateContact.success, contacts: data.data, message: 'success'));
-    }
-    if (refresh) {
-      emit(state.copyWith(status: StateContact.loading, page: 1));
+      // } else {
+      //   Contacts data = await IsarService().getAllContacts();
+      //   emit(state.copyWith(status: StateContact.success, contacts: data.data, message: 'success'));
+      // }
     }
   }
 

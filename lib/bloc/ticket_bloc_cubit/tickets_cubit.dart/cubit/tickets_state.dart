@@ -16,6 +16,7 @@ enum StateStatus {
   notifiSocket,
   onRemoveAgent,
   createTicketOff,
+  closeDialogPinEmpty,
 }
 
 enum FilterTimeTicketContact {
@@ -205,10 +206,13 @@ class TicketsState extends Equatable {
   List<Datas2> listMerges;
   List<Datas2> mergesSelected;
   Datas2 itemSelected;
+  // ticket pined local
+  List<Tickets> ticketPins;
   TicketsState(
       {this.status = StateStatus.init,
       this.dataTotal = const [],
       this.listMerges = const [],
+      this.ticketPins = const [],
       this.mergesSelected = const [],
       this.ticketMerges = const [],
       this.lengthMerge = false,
@@ -249,6 +253,7 @@ class TicketsState extends Equatable {
 
   @override
   List<Object?> get props => [
+        ticketPins,
         status,
         dataTotal,
         listMerges,
@@ -299,6 +304,7 @@ class TicketsState extends Equatable {
       List<dynamic>? departments,
       List<DataChannel>? channels,
       List<Tickets>? ticketMerges,
+      List<Tickets>? ticketPins,
       bool? lengthMerge,
       String? agent,
       int? idAgent,
@@ -334,6 +340,7 @@ class TicketsState extends Equatable {
     return TicketsState(
         filterTimeTicketContact: filterTimeTicketContact ?? this.filterTimeTicketContact,
         firstFl: firstFl ?? this.firstFl,
+        ticketPins: ticketPins ?? this.ticketPins,
         firstYour: firstYour ?? this.firstYour,
         channels: channels ?? this.channels,
         itemSelected: itemSelected ?? this.itemSelected,
@@ -376,6 +383,6 @@ class TicketsState extends Equatable {
 
   @override
   String toString() {
-    return 'TicketsState{status: $status, showPin: $showPin, hideTime: $hideTime, message: $message, tickets: $tickets, channels: $channels, agents: $agents, agent: $agent, idDepartment: $idDepartment, idAgent: $idAgent, searchedAgents: $searchedAgents, dataTotal: $dataTotal, department: $department, departments: $departments, selectedDepartment: $selectedDepartment, isCount: $isCount, isHideBottom: $isHideBottom, isPin: $isPin, isPinTicket: $isPinTicket, filterTimeTicketContact: $filterTimeTicketContact, filter: $filter, contacts: $contacts, filterTicketStatus: $filterTicketStatus, idcontact: $idcontact, page: $page, canLoadmore: $canLoadmore, firstYour: $firstYour, firstUnSTeam: $firstUnSTeam, firstPenTeam: $firstPenTeam, firstFl: $firstFl, firstCreated: $firstCreated, firstSolved: $firstSolved, firstClosed: $firstClosed, firstDeleted: $firstDeleted, firstUnassignTeam: $firstUnassignTeam, ticketMerges: $ticketMerges, lengthMerge: $lengthMerge, listMerges: $listMerges, mergesSelected: $mergesSelected, itemSelected: $itemSelected}';
+    return 'TicketsState{ticketPins :$ticketPins status: $status, showPin: $showPin, hideTime: $hideTime, message: $message, tickets: $tickets, channels: $channels, agents: $agents, agent: $agent, idDepartment: $idDepartment, idAgent: $idAgent, searchedAgents: $searchedAgents, dataTotal: $dataTotal, department: $department, departments: $departments, selectedDepartment: $selectedDepartment, isCount: $isCount, isHideBottom: $isHideBottom, isPin: $isPin, isPinTicket: $isPinTicket, filterTimeTicketContact: $filterTimeTicketContact, filter: $filter, contacts: $contacts, filterTicketStatus: $filterTicketStatus, idcontact: $idcontact, page: $page, canLoadmore: $canLoadmore, firstYour: $firstYour, firstUnSTeam: $firstUnSTeam, firstPenTeam: $firstPenTeam, firstFl: $firstFl, firstCreated: $firstCreated, firstSolved: $firstSolved, firstClosed: $firstClosed, firstDeleted: $firstDeleted, firstUnassignTeam: $firstUnassignTeam, ticketMerges: $ticketMerges, lengthMerge: $lengthMerge, listMerges: $listMerges, mergesSelected: $mergesSelected, itemSelected: $itemSelected}';
   }
 }

@@ -1,5 +1,9 @@
 {
     "existMessPin":"Tin nhắn này đã được ghim",
+    "listTicketPined":"Danh sách phiếu đã ghim",
+    "alertUnpin":"Bạn có muốn bỏ ghim",
+    "unpinTicket":"Bỏ ghim phiếu",
+    "ticketPined":"Phiếu đã ghim",
     "once":"Một lần",
     "alertExistMessPin":"Ghim tin nhắn",
     "passSLA": "Đạt SLA",

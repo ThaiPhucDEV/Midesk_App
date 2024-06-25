@@ -96,15 +96,6 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
     timer = Timer(Duration(milliseconds: waitForMs), function);
   }
 
-  void _onSearchChange() {
-    // debouncing(
-    // function: () {
-    print('get search from keyword: ${_controller.text}');
-    _cubit.searchContactsCubit(data: _controller.text);
-    // },
-    // );
-  }
-
   @override
   deactivate() {
     super.deactivate();
@@ -121,6 +112,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
   @override
   Widget build(BuildContext context) {
     initDateChat();
+    final formatDateChat = DateFormat('dd/MM/yyyy');
     SizeExtension().init(context);
     return BlocBuilder<ChatCubit, ChatState>(builder: (context, state) {
       return Scaffold(
@@ -178,6 +170,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                 icon: const Icon(Icons.filter_alt),
                 onPressed: () {
                   showDialog(
+                    barrierDismissible: false,
                     builder: (context) {
                       return Stack(children: [
                         Dialog(
@@ -314,10 +307,9 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                                                 child: InkResponse(
                                                                   // radius: 20,
                                                                   onTap: () {
-                                                                    final format = DateFormat('dd/MM/yyyy');
                                                                     setState(() {
                                                                       selectDate =
-                                                                          "${format.format(DateTime.now())}-${format.format(DateTime.now())}";
+                                                                          "${formatDateChat.format(DateTime.now())}-${formatDateChat.format(DateTime.now())}";
                                                                       formatTime();
                                                                     });
                                                                   },
@@ -331,54 +323,65 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                                         ])))
                                           ]))),
                                           const Divider(thickness: 0.1, color: Colors.black),
-                                          Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              ElevatedButton(
-                                                  style: ButtonStyle(
-                                                      backgroundColor: const MaterialStatePropertyAll(kThemeApp),
-                                                      shape: MaterialStatePropertyAll(
-                                                          RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)))),
-                                                  onPressed: () {
-                                                    _cubit.filterChat(
-                                                        channels: selectChannels,
-                                                        options: selectOptions,
-                                                        assignee: selectAssignee,
-                                                        fanpages: selectFanpages,
-                                                        tags: selectTags,
-                                                        endDate: endDate ?? "",
-                                                        startDate: startDate ?? "");
-                                                    Navigator.pop(context);
-                                                  },
-                                                  child: Text(translation(context).submit)),
-                                              const SizedBox(width: 10),
-                                              ElevatedButton(
-                                                  style: ButtonStyle(
-                                                      backgroundColor: MaterialStatePropertyAll(Colors.grey.shade500),
-                                                      shape: MaterialStatePropertyAll(
-                                                          RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)))),
-                                                  onPressed: () {
-                                                    setState(() {
-                                                      selectChannels = [];
-                                                      selectOptions = [];
-                                                      selectAssignee = [];
-                                                      selectFanpages = [];
-                                                      selectTags = [];
-                                                      endDate = "";
-                                                      startDate = "";
-                                                    });
-                                                    _cubit.fetchParamsDynamic();
-                                                    _cubit.clearQuery();
-                                                    Navigator.pop(context);
-                                                  },
-                                                  child: Text(translation(context).cancel)),
-                                            ],
-                                          ),
+                                          Row(mainAxisSize: MainAxisSize.min, children: [
+                                            ElevatedButton(
+                                                style: ButtonStyle(
+                                                    backgroundColor: const MaterialStatePropertyAll(kThemeApp),
+                                                    shape: MaterialStatePropertyAll(
+                                                        RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)))),
+                                                onPressed: () {
+                                                  _cubit.filterChat(
+                                                      channels: selectChannels,
+                                                      options: selectOptions,
+                                                      assignee: selectAssignee,
+                                                      fanpages: selectFanpages,
+                                                      tags: selectTags,
+                                                      endDate: endDate ?? "",
+                                                      startDate: startDate ?? "");
+                                                  Navigator.of(context).pop();
+                                                },
+                                                child: Text(translation(context).submit)),
+                                            const SizedBox(width: 10),
+                                            ElevatedButton(
+                                                style: ButtonStyle(
+                                                    backgroundColor: MaterialStatePropertyAll(Colors.grey.shade500),
+                                                    shape: MaterialStatePropertyAll(
+                                                        RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)))),
+                                                onPressed: () {
+                                                  setState(() {
+                                                    selectChannels = [];
+                                                    selectOptions = [];
+                                                    selectAssignee = [];
+                                                    selectFanpages = [];
+                                                    selectTags = [];
+                                                    endDate = "";
+                                                    startDate = "";
+                                                    selectDate =
+                                                        "${formatDateChat.format(DateTime.now())}-${formatDateChat.format(DateTime.now())}";
+                                                    formatTime();
+                                                  });
+                                                  _cubit.fetchParamsDynamic();
+                                                  _cubit.clearQuery();
+
+                                                  Navigator.of(context).pop('CANCEL');
+                                                },
+                                                child: Text(translation(context).cancel))
+                                          ])
                                         ])))))
                       ]);
                     },
                     context: context,
-                  );
+                  ).then((value) {
+                    if (value != null) {
+                      if (value == 'CANCEL') {
+                        // Xử lý khi người dùng chọn Cancel
+                        _cubit.fetchChats(index: _cubit.state.pageIndex, isBackChat: true);
+                      }
+                    } else {
+                      // Xử lý khi người dùng bấm ra ngoài hộp thoại
+                      log('người dùng bấm ra ngoài hộp thoại');
+                    }
+                  });
                 })
           ]),
           body: SafeArea(
@@ -470,7 +473,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                             onTap: (index) {
                               switch (index) {
                                 case 0:
-                                  _cubit.fetchChats(index: 0, first: false);
+                                  _cubit.fetchChats(index: 0);
                                 case 1:
                                   _cubit.fetchChats(index: 1);
                                 case 2:
@@ -552,7 +555,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                           onTap: (index) {
                             switch (index) {
                               case 0:
-                                _cubit.fetchChats(index: 0, first: false);
+                                _cubit.fetchChats(index: 0);
                               case 1:
                                 _cubit.fetchChats(index: 1);
                               case 2:

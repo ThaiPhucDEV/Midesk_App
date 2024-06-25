@@ -68,14 +68,14 @@ class SocketChat {
     productKey = getKeyProduct();
     var dataUser = User.fromJson(locator.get<UserLocator>().getUserMap());
     String fullName = dataUser.data_user.fullname;
-    print('extension ${dataUser.data_user.extension}');
+    log('extension ${dataUser.data_user.extension}');
     String ext = dataUser.data_user.extension;
-    print('dat09 $ext');
+    log('dat09 $ext');
     int extension = (ext) == "" || (ext) == 'Empty Extension' ? 0 : int.parse(dataUser.data_user.extension);
-    print('dat092 $extension');
+    log('dat092 $extension');
     String room = dataUser.data_user.groupId.toString();
     String level = dataUser.data_user.level;
-    print('productKey $productKey');
+    log('productKey $productKey');
     try {
       _socket.connect();
       _socket.on('connect', (data) {
@@ -89,10 +89,10 @@ class SocketChat {
           'array_team': "",
           'exten': extension
         });
-        print('====socketChat chat connected===');
+        log('====socketChat chat connected===');
       });
     } catch (e) {
-      print('CANNOT CONNECT WITH SOCKET $e');
+      log('CANNOT CONNECT WITH SOCKET $e');
     }
   }
 
@@ -110,7 +110,7 @@ class SocketChat {
 
   handleTyping(Function(Map<String, dynamic>) onData) {
     _socket.on('TYPING_SOCIAL', (data) {
-      print('typing...' + data.toString());
+      log('typing...$data');
       onData(data);
     });
   }
@@ -118,28 +118,28 @@ class SocketChat {
   handleUpdate(Function(List<dynamic>) onData) {
     _socket.on("NEW_UPDATE_TICKET", (data) {
       onData(data);
-      print('UPDATE TICKETTTT' + data.toString());
+      log('UPDATE TICKETTTT' + data.toString());
     });
   }
 
   onReStoreTicket(Function(Map<String, dynamic>) onData) {
     _socket.on("RESTORE_TICKET", (data) {
       onData(data);
-      print('RESTORE_TICKET $data');
+      log('RESTORE_TICKET $data');
     });
   }
 
   onFollowTicket(Function(Map<String, dynamic>) onData) {
     _socket.on("FOLLOW_TICKET", (data) {
       onData(data);
-      print('FOLLOW_TICKET $data');
+      log('FOLLOW_TICKET $data');
     });
   }
 
   void insertTicket(Function(Map<String, dynamic> data) onData) {
     _socket.on("NEW_INSERT_TICKET", (data) {
       onData(data);
-      print('NEW_INSERT_TICKET$data');
+      log('NEW_INSERT_TICKET$data');
     });
   }
 
@@ -154,9 +154,9 @@ class SocketChat {
         "room": "room_$groupid"
       };
       _socket.emit('REMOVE_TICKET', formData);
-      print('send sendInsertTicket success $formData ');
+      log('send sendInsertTicket success $formData ');
     } catch (e) {
-      print("failed sendInsertTicket $e");
+      log("failed sendInsertTicket $e");
     }
   }
 
@@ -173,30 +173,30 @@ class SocketChat {
       };
 
       _socket.emit('RESTORE_TICKET', formData);
-      print('send RESTORE_TICKET success $formData ');
+      log('send RESTORE_TICKET success $formData ');
     } catch (e) {
-      print("failed RESTORE_TICKET $e");
+      log("failed RESTORE_TICKET $e");
     }
   }
 
   removeTicket(Function(Map<String, dynamic> data) onData) {
     _socket.on("REMOVE_TICKET", (data) {
       onData(data);
-      print('REMOVE_TICKET listen $data');
+      log('REMOVE_TICKET listen $data');
     });
   }
 
   handleViewAdd(Map<String, dynamic> data) {
     String key = getKeyProduct();
     data['product'] = key;
-    print('view add $data');
+    log('view add $data');
     _socket.emit('VIEWING_TICKET', data);
-    print('handleViewAdd' + data.toString());
+    log('handleViewAdd' + data.toString());
   }
 
   handleLisent(Function(Map<String, dynamic>) onData) {
     _socket.on('VIEWING_TICKET', (data) {
-      print('handleLisent' + data.toString());
+      log('handleLisent' + data.toString());
       onData(data);
     });
   }
@@ -204,11 +204,12 @@ class SocketChat {
   hanldeViewRemove(Map<String, dynamic> data) {
     String key = getKeyProduct();
     data['product'] = key;
-    print('view remove $data');
+    log('view remove $data');
     _socket.emit('VIEWING_TICKET', data);
-    print('hanldeViewRemove' + data.toString());
-    print(data.toString());
-    // print('REMOVE SOCKET TICKET:' + data['view'].values.toString());
+    log('hanldeViewRemove' + data.toString());
+    log(data.toString());
+    // log
+    // ('REMOVE SOCKET TICKET:' + data['view'].values.toString());
   }
 
 //onData name function
@@ -225,7 +226,7 @@ class SocketChat {
             messages.last.name = i.name;
           }
         }
-        print('data from listenMessages socket New_message ${messages.last}');
+        log('data from listenMessages socket New_message ${messages.last}');
         onData(messages);
       }
     });
@@ -233,7 +234,7 @@ class SocketChat {
 
   listenMessage(Function(List<BaseMessenger>) onData) {
     _socket.on('NEW_MESSAGE', (value) {
-      print("ON NEW MESSAGE: ${value.toString()}");
+      log("ON NEW MESSAGE: ${value.toString()}");
       var json = value as List;
       log('listenMessage NEW_MESSAGE BaseMessenger :$value');
       if (json.isEmpty) {
@@ -248,7 +249,7 @@ class SocketChat {
 
   listenMessageTicket(Function(List<ListenTicket>) data) {
     _socket.on('NEW_UPDATE_TICKET', (value) {
-      print('data json NEW_UPDATE_TICKET' + value.toString());
+      log('data json NEW_UPDATE_TICKET $value');
       var json = value as List;
       // var data = jsonDecode(value.toString()).toString();
 
@@ -259,15 +260,17 @@ class SocketChat {
             // .map((e) => Content.fromJson(jsonDecode(e['content'])))
             .map((e) => ListenTicket.fromJson(e))
             .toList();
-        print('listen ticket after map to Content:' + result.toString());
+        log('listen ticket after map to Content: $result');
         data(result);
       }
       // if (json.isEmpty) {
       //   onData([]);
       // } else {
       //   var messages = json.map((e) => BaseMessenger.fromJson(e)).toList();
-      //   print('json detail chat');
-      //   print(messages.toString());
+      //   log
+      //   ('json detail chat');
+      //   log
+      //   (messages.toString());
       //   onData(messages);
       // }
     });
@@ -285,16 +288,10 @@ class SocketChat {
         'product': keyProduct
       };
       _socket.emit('NEW_INSERT_TICKET', formData);
-      print('send sendInsertTicket success ');
+      log('send sendInsertTicket success ');
     } catch (e) {
-      print("failed sendInsertTicket $e");
+      log("failed sendInsertTicket $e");
     }
-  }
-
-  String toHex(Uint8List s) {
-    String res = "";
-    for (int i = 0; i < s.length; i++) res += s[i].toRadixString(16).padLeft(2, '0') + " ";
-    return res;
   }
 
   Future sendMessage(ChatMessage chats, String? message, List<File> files) async {
@@ -316,7 +313,7 @@ class SocketChat {
         String domain = filePath.path.split('.').last;
         img = "data:image/$domain;base64,$base64String";
         log("base64 $img");
-        print("==== IS IMG ===== ${_isImage(filePath.path)}");
+        log("==== IS IMG ===== ${_isImage(filePath.path)}");
         paramsImageZalo.add({'type': _isImage(filePath.path) ? 'image' : 'file', 'filename': fileName, 'urlImage': img});
         log('fileNamefileName $fileName');
       }
@@ -333,11 +330,11 @@ class SocketChat {
         'user_id': userId,
         'created_by': fullName
       };
-      print("=============== sendMessage =================== + $formData");
+      log("=============== sendMessage =================== + $formData");
       _socket.emit('SEND_MESSAGE_SOCIAL', formData);
-      print('url socket chat $url');
+      log('url socket chat $url');
     } catch (e) {
-      print("=============== sendMessage Error =================== + $e");
+      log("=============== sendMessage Error =================== + $e");
     }
   }
 
@@ -361,14 +358,14 @@ class SocketChat {
       ]);
     }
     final res = await locator<DioHttpProvider>().dioPostRequestUploadServer('upload', body: formData);
-    print('===================================== **** OBJECT **** =====================================');
-    print(res['data']);
+    log('===================================== **** OBJECT **** =====================================');
+    log(res['data']);
     return res['data'] ?? [];
   }
 
   openTicket(Function(Map<String, dynamic>) onData) {
     _socket.on('OPEN TICKET', (data) {
-      print('openn ' + data.toString());
+      log('openn ' + data.toString());
       onData(data);
     });
   }
@@ -393,30 +390,35 @@ class SocketChat {
                 'array_team': "",
                 'exten': 888888
               }),
-              print('connected')
+              log('connected')
             });
 
-    // _socket.on('disconnect', (data) => {print('disconnected')});
+    // _socket.on('disconnect', (data) => {log
+    // ('disconnected')});
 
     // ====== lắng nghe message trả về
     _socket.on(
         'NEW_MESSAGE',
         (data) => {
-              print(data),
+              log(data),
             });
-    _socket.on('VIEWING_TICKET', (data) => print('00000000000' + data.toString()));
+    _socket.on('VIEWING_TICKET', (data) => log('00000000000' + data.toString()));
 
     // ====== đây là các tin nhấn đang có
     // _socket.on(
     //     'QTY_QUEUES',
     //     (data) => {
     //           //_socketResponse.sink.add(messageCallBack(data)),
-    //           print('QTY_QUEUES'),
-    //           print(data)
+    //           log
+    //           ('QTY_QUEUES'),
+    //           log
+    //           (data)
     //         });
 
     // // ====== tổng số tin nhắn inbox/comment
-    // _socket.on('QTY_HISTORY', (data) => {print('QTY_HISTORY'), print(data)});
+    // _socket.on('QTY_HISTORY', (data) => {log
+    // ('QTY_HISTORY'), log
+    // (data)});
 
     // // ====== Lang nghe ket qua tra ve =======
     // _socket.on('RESPONSE_SEND_MESSAGE_SOCIAL',

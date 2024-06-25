@@ -43,22 +43,14 @@ class _MessageViewState extends State<MessageView> {
   final f = DateFormat('hh:mm a');
   bool isPin = false;
 
+  bool checkTypeChat() {
+    bool isTypeComment = widget.chat.type == 'comment';
+    return isTypeComment;
+  }
+
   @override
   Widget build(BuildContext context) {
     bool isSendByUser = _isSenderMe(widget.chat.reply);
-    if (widget.chat.id == null) {
-      return Center(
-          child: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: Text(
-          widget.chat.message,
-          style: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ));
-    }
     return GestureDetector(
         onLongPress: () {
           setState(() {
@@ -177,14 +169,15 @@ class _MessageViewState extends State<MessageView> {
           const SizedBox(width: 10.0),
           buildContentMessage(widget.chat, isSendByUser, widget.id, widget.datetime, widget.index),
         ]),
-        Padding(
-          padding: const EdgeInsets.only(left: 20, top: 6.0),
-          child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-            buildActionMess(title: "Like", icon: FontAwesomeIcons.thumbsUp, onTap: () {}),
-            buildActionMess(title: "Hide", icon: FontAwesomeIcons.eyeSlash, onTap: () {}),
-            buildActionMess(title: "Delete", icon: FontAwesomeIcons.trashCan, onTap: () {})
-          ]),
-        ),
+        if (checkTypeChat())
+          Padding(
+            padding: const EdgeInsets.only(left: 20, top: 6.0),
+            child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+              buildActionMess(title: "Like", icon: FontAwesomeIcons.thumbsUp, onTap: () {}),
+              buildActionMess(title: "Hide", icon: FontAwesomeIcons.eyeSlash, onTap: () {}),
+              buildActionMess(title: "Delete", icon: FontAwesomeIcons.trashCan, onTap: () {})
+            ]),
+          ),
         const SizedBox(height: 18.0)
       ],
     );
@@ -260,22 +253,23 @@ class _MessageViewState extends State<MessageView> {
             )
         ],
       ),
-      Container(
-          padding: const EdgeInsets.only(left: 20, top: 6.0, bottom: 6.0),
-          child: Row(children: [
-            buildActionMess(title: "Like", icon: FontAwesomeIcons.thumbsUp, onTap: () {}),
-            buildActionMess(
-                title: "Hide",
-                icon: FontAwesomeIcons.eyeSlash,
-                onTap: () {
-                  setState(() {
-                    isHide = !isHide;
-                    print('select isHide ${widget.chat}');
-                  });
-                }),
-            buildActionMess(title: "Message", icon: FontAwesomeIcons.message, onTap: () {}),
-            buildActionMess(title: "Delete", icon: FontAwesomeIcons.trashCan, onTap: () {})
-          ]))
+      if (checkTypeChat())
+        Container(
+            padding: const EdgeInsets.only(left: 20, top: 6.0, bottom: 6.0),
+            child: Row(children: [
+              buildActionMess(title: "Like", icon: FontAwesomeIcons.thumbsUp, onTap: () {}),
+              buildActionMess(
+                  title: "Hide",
+                  icon: FontAwesomeIcons.eyeSlash,
+                  onTap: () {
+                    setState(() {
+                      isHide = !isHide;
+                      print('select isHide ${widget.chat}');
+                    });
+                  }),
+              buildActionMess(title: "Message", icon: FontAwesomeIcons.message, onTap: () {}),
+              buildActionMess(title: "Delete", icon: FontAwesomeIcons.trashCan, onTap: () {})
+            ]))
     ]);
   }
 
@@ -297,7 +291,7 @@ class _MessageViewState extends State<MessageView> {
   String isTitleHide(String title) => title == 'Hide'
       ? isHide
           ? "Hide"
-          : "UnHide"
+          : "Unhide"
       : title;
 
   // ignore: unused_element
@@ -321,7 +315,7 @@ class _MessageViewState extends State<MessageView> {
   Widget buildContentMessage(BaseMessenger chatMessage, bool isSendByUser, int id, String datetime, int index) {
     if (chatMessage.image.isNotEmpty && chatMessage.link == '' && chatMessage.image.first != '') {
       print("BUILD MESSAGE IMGGGG-----------------------------------------------------");
-      return Column(mainAxisSize: MainAxisSize.min, children: [
+      return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
         Row(children: [
           for (var item in chatMessage.image)
             if (!chatMessage.image.toString().contains('null'))

@@ -120,15 +120,6 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
 
   var delete = "Your browser does not support the audio element";
 
-  String _parseHtmlString(String htmlString) {
-    var document = parse(htmlString.replaceAll(delete, ""));
-    //var document = parse(htmlString);
-
-    String parsedString = parse(document.body?.text ?? "null").documentElement?.text ?? "null2";
-
-    return parsedString;
-  }
-
   Widget _mainUI(bool isSelected, String name) {
     var data = widget.ticketId.toString();
     var data2 = widget.fullnameContact.length;
@@ -160,9 +151,6 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
   Widget build(BuildContext context) {
     date = (DateCommon.readTimestamp(widget.datecreate.toInt())).substring(3);
 
-    // print('aaw ${aa.substring(3)}');
-    // var data = User.fromJson(userMap);
-    // var id = data.data_user.agent_id;
     _cubit = context.read<TicketsCubit>();
     return InkWell(
         onTap: widget.onTap,
@@ -193,8 +181,6 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
     var c = kq.substring(0, 1);
     return c;
   }
-
-  // String mockDataCate = 'Khiếu nại/Thái độ phục vụ/Yêu cầu dịch vụ/Khiếu nại/Thái độ phục vụ/Yêu cầu dịch vụ';cate
 
   _buildBody(BuildContext context) {
     return BlocBuilder<TicketsCubit, TicketsState>(builder: (context, state) {

@@ -152,8 +152,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     print("[CHECK LifeCycleState stateInternet:  $state]");
     if (state == AppLifecycleState.detached) {
       PreferenceUtils.setBool('stateInternet', false);
-      var ss = PreferenceUtils.getBool('stateInternet') ?? false;
-      print("[CHECK LifeCycleState stateInternet:  $ss]");
+      var checkState = PreferenceUtils.getBool('stateInternet') ?? false;
+      print("[CHECK LifeCycleState stateInternet:  $checkState]");
       //Check call when open app from background
     }
   }

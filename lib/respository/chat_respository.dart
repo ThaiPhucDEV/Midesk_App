@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:developer';
+import 'package:dio/dio.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/model/chat/QuickChat.dart';
 import 'package:midesk/network/app_exception.dart';
@@ -27,6 +28,7 @@ class ChatRepository {
       {int offset = 0,
       String? value = "",
       int index = 0,
+      int dateLoamore = 0,
       bool? isLoadmore,
       bool enableFilter = false,
       String startDate = '',
@@ -39,6 +41,7 @@ class ChatRepository {
         "offset": 0,
         "limit": 10,
         "search": "name<like>$value",
+        if (isLoadmore ?? false) "date": dateLoamore
       };
       if (enableFilter) {
         String queryChannel = '';
@@ -257,6 +260,25 @@ class ChatRepository {
       }
     } on AppException catch (e) {
       return Future.error(e);
+    }
+  }
+
+// get list agent online
+  getUsersOnline() async {
+    try {
+      return await apiDioHttpProvider.dioGetRequest('v3/chat/getAllUserOnline');
+    } catch (e, st) {
+      log('error users online $e , stacktrace $st');
+    }
+  }
+
+//forward chat for agent online
+  onForWardChat({String idChat = '', String idUser = '', String channel = ''}) async {
+    try {
+      final formData = FormData.fromMap({"channel": channel, "user_id": idUser});
+      return await apiDioHttpProvider.dioPostRequest('v3/chat/forward/$idChat', body: formData);
+    } catch (e, st) {
+      log('error users online $e , stacktrace $st');
     }
   }
 }

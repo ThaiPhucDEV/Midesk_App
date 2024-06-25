@@ -1,4 +1,8 @@
 {   "existMessPin":"This message has been pinned",
+    "listTicketPined":"List of pinned tickets",
+    "alertUnpin":"Do you want to unpin",
+    "unpinTicket":"Unpin Ticket",
+    "ticketPined":"Pinned ticket",
     "once":"Once",
     "alertExistMessPin":"Pin message",
     "passSLA": "SLA reached",

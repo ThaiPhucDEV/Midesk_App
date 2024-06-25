@@ -498,33 +498,33 @@ class LoginFormState extends State<LoginForm> {
                           Text(translation(context).customDomain)
                         ],
                       ),
-                      Padding(
-                        padding: EdgeInsets.all(8.0),
-                        child: SizedBox(
-                          width: double.infinity,
-                          child: Center(
-                              child: Text(
-                            translation(context).iHaveAccount,
-                          )),
-                        ),
-                      ),
-                      SizedBox(
-                          width: double.infinity,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset(
-                                unnamed,
-                                width: 30,
-                                height: 30,
-                              ),
-                              TextButton(
-                                  onPressed: () {
-                                    Navigator.push(context, CupertinoPageRoute(builder: (context) => QRViewExample()));
-                                  },
-                                  child: Text(translation(context).loginByQR))
-                            ],
-                          )),
+                      // Padding(
+                      //   padding: EdgeInsets.all(8.0),
+                      //   child: SizedBox(
+                      //     width: double.infinity,
+                      //     child: Center(
+                      //         child: Text(
+                      //       translation(context).iHaveAccount,
+                      //     )),
+                      //   ),
+                      // ),
+                      // SizedBox(
+                      //     width: double.infinity,
+                      //     child: Row(
+                      //       mainAxisAlignment: MainAxisAlignment.center,
+                      //       children: [
+                      //         Image.asset(
+                      //           unnamed,
+                      //           width: 30,
+                      //           height: 30,
+                      //         ),
+                      //         TextButton(
+                      //             onPressed: () {
+                      //               Navigator.push(context, CupertinoPageRoute(builder: (context) => QRViewExample()));
+                      //             },
+                      //             child: Text(translation(context).loginByQR))
+                      //       ],
+                      //     )),
                     ],
                   ),
                 ),

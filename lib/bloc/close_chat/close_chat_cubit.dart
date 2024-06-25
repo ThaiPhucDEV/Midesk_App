@@ -73,7 +73,7 @@ class CloseChatCubit extends Cubit<CloseChatState> {
   }
 
 //notify for isar database to update ticket
-  Future nofitiCloseChat(String idChats) async {
+  Future notifyCloseChat(String idChats) async {
     IsarService().openDB().then((value) async {
       var data = await value.chatMessages.where().filter().id_keyContains(idChats).findFirst();
       if (data != null) {

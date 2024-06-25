@@ -760,23 +760,26 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             ? data.contains("[]")
                                 ? const Text('-')
                                 : Text(FunctionCommon.textCategory(data))
-                            : Text(
-                                FunctionCommon.textCategory([
-                                  if (state.selectedCategories.isNotEmpty)
-                                    for (var category in state.selectedCategories) category
-                                  else ...[
-                                    if (state.ticket.getTicketCategory.childrenLevel1.name == '') '-',
-                                    if (state.ticket.getTicketCategory.childrenLevel1.name.isNotEmpty)
-                                      state.ticket.getTicketCategory.childrenLevel1.name,
-                                    if (state.ticket.getTicketCategory.childrenLevel2.name.isNotEmpty)
-                                      state.ticket.getTicketCategory.childrenLevel2.name,
-                                    if (state.ticket.getTicketCategory.childrenLevel3.name.isNotEmpty)
-                                      state.ticket.getTicketCategory.childrenLevel3.name
-                                  ]
-                                ]),
-                                style: const TextStyle(fontSize: 14.0),
-                                overflow: TextOverflow.ellipsis,
-                                maxLines: 2),
+                            : SizedBox(
+                                width: SizeExtension.maxWidth * 0.8,
+                                child: Text(
+                                    FunctionCommon.textCategory([
+                                      if (state.selectedCategories.isNotEmpty)
+                                        for (var category in state.selectedCategories) category
+                                      else ...[
+                                        if (state.ticket.getTicketCategory.childrenLevel1.name == '') '-',
+                                        if (state.ticket.getTicketCategory.childrenLevel1.name.isNotEmpty)
+                                          state.ticket.getTicketCategory.childrenLevel1.name,
+                                        if (state.ticket.getTicketCategory.childrenLevel2.name.isNotEmpty)
+                                          state.ticket.getTicketCategory.childrenLevel2.name,
+                                        if (state.ticket.getTicketCategory.childrenLevel3.name.isNotEmpty)
+                                          state.ticket.getTicketCategory.childrenLevel3.name
+                                      ]
+                                    ]),
+                                    style: const TextStyle(fontSize: 14.0),
+                                    overflow: TextOverflow.ellipsis,
+                                    maxLines: 2),
+                              ),
                       ],
                     ),
                     Container(width: 45, height: 40, child: const Icon(Icons.edit, color: k9E9E9E, size: 15))

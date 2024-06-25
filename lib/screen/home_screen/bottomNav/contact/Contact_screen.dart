@@ -45,7 +45,7 @@ class _ContactScreenState extends State<ContactScreen> {
     authorize.init(locator.get<UserLocator>().getUserMap());
     _controller = TextEditingController();
     _cubit = BlocProvider.of<ContactsCubit>(context);
-    _cubit.fetchContacts();
+    _cubit.fetchContacts(refresh: true);
     super.initState();
     widget.scrollController?.addListener(_scrollListener);
   }

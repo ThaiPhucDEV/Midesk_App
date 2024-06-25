@@ -1,6 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:developer';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/cupertino.dart';
@@ -24,11 +22,11 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_tick
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/preference_utils.dart';
+import 'package:midesk/utils/accessories/size/scale_size.dart' as sc;
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../components/snackCustom.dart';
 import '../../../../components/text_customize.dart';
 import '../../../../libs/auths/authorize.dart';
-import '../../../../libs/item_loading.dart';
 import '../../../../main.dart';
 import '../../../../model/home/contacts/ticket_contact.dart';
 import '../../../../model/home/ticket/ticket/tickets.dart';
@@ -38,7 +36,6 @@ import '../../../../service/service_location.dart';
 import '../../../../utils/customeRangePicker.dart';
 import '../../../../utils/funtion_common.dart';
 import '../../../navigation/router.dart';
-import '../../home_screen.dart';
 import 'component/shimmer.dart';
 
 class TicketScreen extends StatefulWidget {
@@ -125,6 +122,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     print("${locator.get<UserLocator>().getUser()}");
     _cubit.initialData(id);
     _cubit.fetchAgentByName("");
+    _cubit.initialTicketLocal();
     _cubit.addItemMergesAndClear(isClearMerges: true);
     strTitleTicketPrefe = PreferenceUtils.getString('titleTicketPin') ?? "";
     strTicketIdPrefe = PreferenceUtils.getString('ticketId') ?? "";
@@ -231,7 +229,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                     } else {
                       // PreferenceUtils.remove('ticketsOff') ?? "";
                       // PreferenceUtils.remove('ticketOff') ?? "";
-                      _cubit.initialDataLocal();
+                      _cubit.initialPinTicketLocal();
                     }
                   });
                 },
@@ -512,11 +510,10 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         ShowHideBottomBar(
             scrollController: widget.scrollController!,
-            height: state.hideTime == true
-                ? 70
-                : state.showPin || showPin
-                    ? 110.0
-                    : 110.0, //hide and show timepicker when filter advanced
+            height: state.hideTime == true && state.tickets.isNotEmpty ? 70.0 : 110.0,
+            // state.showPin || showPin
+            //         ? 110.0
+            //         : 110.0, //hide and show timepicker when filter advanced
             // height: 110,
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
               Container(
@@ -656,15 +653,20 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                           )),
                     if (state.showPin == true || showPin == true)
                       Flexible(
-                          child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+                          child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
                         Material(
                             child: InkWell(
                                 onTap: () {
                                   //get data from local database
-                                  String data = PreferenceUtils.getString('PinTickets') ?? "";
-                                  List<Tickets> jsonData = TicketsCubit.parseJsonTicketList(data);
+                                  // String data = PreferenceUtils.getString('PinTickets') ?? "";
+                                  _cubit.initialTicketLocal();
+                                  // print("data of list pin : $data");
+                                  // print("data of list pinType : ${data.runtimeType}");
+                                  //
+                                  // List<Tickets> jsonData = TicketsCubit.parseJsonTicketList(data);
 
-                                  buildPinTicketDialog(context, jsonData, state);
+                                  buildPinTicketDialog(context);
+
                                   // if (state.isPinTicket.ticketId != '') {
                                   //   Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
                                   //       arguments:
@@ -685,29 +687,31 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                   ),
                                   const SizedBox(width: 2.0),
                                   SizedBox(
-                                      width: 115.0,
-                                      child: state.isPinTicket.ticketId == ''
-                                          ? Text("[$strTicketIdPrefe] $strTitleTicketPrefe",
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(fontSize: textSmall, fontWeight: FontWeight.bold))
-                                          : Text('[${state.isPinTicket.ticketId}] ${state.isPinTicket.title}',
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(fontSize: textSmall, fontWeight: FontWeight.bold)))
+                                      child: Text("${translation(context).ticketPined} (${state.ticketPins.length})",
+                                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold))
+                                      // state.isPinTicket.ticketId == ''
+                                      //     ? Text("[$strTicketIdPrefe] $strTitleTicketPrefe",
+                                      //         maxLines: 1,
+                                      //         overflow: TextOverflow.ellipsis,
+                                      //         style: TextStyle(fontSize: textSmall, fontWeight: FontWeight.bold))
+                                      //     : Text('[${state.isPinTicket.ticketId}] ${state.isPinTicket.title}',
+                                      //         maxLines: 1,
+                                      //         overflow: TextOverflow.ellipsis,
+                                      //         style: TextStyle(fontSize: textSmall, fontWeight: FontWeight.bold))
+                                      )
                                 ]))),
-                        ConstrainedBox(
-                          constraints: const BoxConstraints.expand(width: 20, height: 20),
-                          child: IconButton(
-                              splashColor: Colors.transparent,
-                              highlightColor: Colors.transparent,
-                              padding: EdgeInsets.zero,
-                              onPressed: () {
-                                _cubit.resetPin();
-                                setState(() {});
-                              },
-                              icon: const Icon(Icons.highlight_remove_outlined, color: Colors.grey, size: 22.0)),
-                        ),
+                        // ConstrainedBox(
+                        //   constraints: const BoxConstraints.expand(width: 20, height: 20),
+                        //   child: IconButton(
+                        //       splashColor: Colors.transparent,
+                        //       highlightColor: Colors.transparent,
+                        //       padding: EdgeInsets.zero,
+                        //       onPressed: () {
+                        //         _cubit.resetPin();
+                        //         setState(() {});
+                        //       },
+                        //       icon: const Icon(Icons.highlight_remove_outlined, color: Colors.grey, size: 22.0)),
+                        // ),
                         if (state.ticketMerges.isNotEmpty) const SizedBox(width: 10)
                       ]))
                   ])))
@@ -808,20 +812,35 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                         actions: [
                                                           TextButton(
                                                               onPressed: () {
-                                                                setState(() {
-                                                                  selectedItem = {};
-                                                                  isSelectItem = false;
-                                                                  _cubit.addItemMergesAndClear(isClearMerges: true);
-                                                                });
-                                                                _cubit.addItemToPin(item);
-                                                                Navigator.pop(context);
-                                                                MySnackBar.showSnackBar(
-                                                                  context,
-                                                                  title: translation(context).alertPined(item.ticketId),
-                                                                  color: kThemeApp,
-                                                                  // icon: Icon(FontAwesomeIcons.circleExclamation,
-                                                                  //     color: Colors.red.withOpacity(0.8))
-                                                                );
+                                                                String data = PreferenceUtils.getString('PinTickets') ?? "";
+                                                                List<Tickets> jsonData = TicketsCubit.parseJsonTicketList(data);
+                                                                if (jsonData
+                                                                    .any((element) => element.ticketId == item.ticketId)) {
+                                                                  Navigator.pop(context);
+                                                                  MySnackBar.showSnackBar(context,
+                                                                      title: 'Phiếu này đã được ghim',
+                                                                      color: kredAccent,
+                                                                      colorIcon: Colors.white
+                                                                      // icon: Icon(FontAwesomeIcons.circleExclamation,
+                                                                      //     color: Colors.red.withOpacity(0.8))
+                                                                      );
+                                                                } else {
+                                                                  setState(() {
+                                                                    selectedItem = {};
+                                                                    isSelectItem = false;
+                                                                    _cubit.addItemMergesAndClear(isClearMerges: true);
+                                                                  });
+                                                                  _cubit.addItemToPin(item);
+                                                                  Navigator.pop(context);
+                                                                  MySnackBar.showSnackBar(
+                                                                    context,
+                                                                    title: translation(context).alertPined(item.ticketId),
+                                                                    color: kThemeApp,
+                                                                    // icon: Icon(FontAwesomeIcons.circleExclamation,
+                                                                    //     color: Colors.red.withOpacity(0.8))
+                                                                  );
+                                                                }
+
                                                                 // ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                                                                 //     backgroundColor: kThemeApp,
                                                                 //     shape: const RoundedRectangleBorder(
@@ -957,83 +976,193 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     });
   }
 
-  Future<dynamic> buildPinTicketDialog(BuildContext context, List<Tickets> json, TicketsState state) {
+  Future<dynamic> buildPinTicketDialog(BuildContext context) {
     return showDialog(
         context: context,
         builder: (context) => Center(
-            child: Dialog(
-                backgroundColor: Colors.transparent,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18.0)),
-                child: Container(
-                    height: 500,
-                    child: Stack(children: [
-                      Container(
-                          decoration: BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.rectangle,
-                              borderRadius: BorderRadius.circular(16.0),
-                              boxShadow: const <BoxShadow>[
-                                BoxShadow(
-                                  color: Colors.black26,
-                                ),
-                              ]),
-                          padding: const EdgeInsets.only(top: 20),
-                          margin: const EdgeInsets.only(top: 15.0, right: 8.0),
-                          child: Column(mainAxisSize: MainAxisSize.min, children: [
-                            const Padding(
-                                padding: EdgeInsets.only(bottom: 10.0),
-                                child:
-                                    Text('List of pinned tickets', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500))),
-                            const Divider(color: Colors.black26),
-                            Expanded(
-                                child: ListView(shrinkWrap: true, children: [
-                              for (var item in json)
-                                ItemTicket(
-                                    title: item.title,
-                                    content: item.getTicketsComment.content,
-                                    id: item.id,
-                                    channel: item.channel,
-                                    type: item.type,
-                                    priority: item.priority,
-                                    status: item.status,
-                                    ticketId: item.ticketId,
-                                    contentSystem: item.getTicketsComment.contentSystem,
-                                    isDeleted: item.isDeleted,
-                                    fullnameAssign: item.getTicketsAssign.fullname,
-                                    fullnameContact: item.requesterInfo.fullname,
-                                    types: item.types,
-                                    stringCategory: item.stringCategory,
-                                    ticket: item.title,
-                                    hasView: item.firstNotify.hasView,
-                                    datecreate: item.datecreate,
-                                    indexx: 0,
-                                    onTap: () {
-                                      if (state.isPinTicket.ticketId != '') {
-                                        Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                                            arguments: ArgDetailTicket(id: item.id, isDeleted: item.isDeleted));
-                                      } else {
-                                        int id = PreferenceUtils.getInt('idTicketPin') ?? -1;
-                                        String payload = id.toString();
-                                        String newId = payload.replaceAll('#', "");
-                                        Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                                            arguments: ArgDetailTicket(id: int.parse(newId), isDeleted: deleteTicketPrefe));
-                                      }
-                                    })
-                            ])),
-                            const SizedBox.square(dimension: 20)
-                          ])),
-                      Positioned(
-                        right: 0.0,
-                        top: 6,
-                        child: GestureDetector(
-                          onTap: () => Navigator.pop(context),
-                          child: Align(
-                              alignment: Alignment.topRight,
-                              child: CircleAvatar(
-                                  radius: 14.0, backgroundColor: Colors.white, child: Icon(Icons.close, color: Colors.red))),
-                        ),
-                      )
-                    ])))));
+                child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 15.0),
+              child: Card(
+                  // backgroundColor: Colors.transparent,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18.0)),
+                  child: BlocProvider.value(
+                    value: _cubit,
+                    child: SizedBox(
+                        height: sc.SizeExtension.maxHeight * 0.65,
+                        child: Stack(children: [
+                          BlocConsumer<TicketsCubit, TicketsState>(builder: (context, state) {
+                            return Container(
+                                // decoration: BoxDecoration(
+                                //     color: Colors.white,
+                                //     shape: BoxShape.rectangle,
+                                //     borderRadius: BorderRadius.circular(16.0),
+                                //     boxShadow: const <BoxShadow>[
+                                //       BoxShadow(
+                                //         color: Colors.black26,
+                                //       ),
+                                //     ]),
+                                // padding: const EdgeInsets.only(top: 20),
+                                // margin: const EdgeInsets.only(top: 15.0, right: 8.0),
+                                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                              const SizedBox(height: 5),
+                              Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 10),
+                                  child: Text('${translation(context).listTicketPined}(${state.ticketPins.length})',
+                                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500))),
+                              Container(
+                                color: Colors.black26,
+                                height: 0.5,
+                                margin: const EdgeInsets.only(bottom: 6.0),
+                              ),
+                              Expanded(
+                                  child: ListView(shrinkWrap: true, children: [
+                                if (state.ticketPins.isEmpty)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 100.0),
+                                    child: EmptyData(),
+                                  ),
+                                for (var item in state.ticketPins)
+                                  Row(mainAxisSize: MainAxisSize.min, children: [
+                                    Expanded(
+                                      child: ItemTicket(
+                                          title: item.title,
+                                          content: item.getTicketsComment.content,
+                                          id: item.id,
+                                          channel: item.channel,
+                                          type: item.type,
+                                          priority: item.priority,
+                                          status: item.status,
+                                          ticketId: item.ticketId,
+                                          contentSystem: item.getTicketsComment.contentSystem,
+                                          isDeleted: item.isDeleted,
+                                          fullnameAssign: item.getTicketsAssign.fullname,
+                                          fullnameContact: item.requesterInfo.fullname,
+                                          types: item.types,
+                                          stringCategory: item.stringCategory,
+                                          ticket: item.title,
+                                          hasView: item.firstNotify.hasView,
+                                          datecreate: item.datecreate,
+                                          indexx: 0,
+                                          onTap: () {
+                                            if (state.isPinTicket.ticketId != '') {
+                                              Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
+                                                  arguments: ArgDetailTicket(id: item.id, isDeleted: item.isDeleted));
+                                            } else {
+                                              int id = PreferenceUtils.getInt('idTicketPin') ?? -1;
+                                              String payload = id.toString();
+                                              String newId = payload.replaceAll('#', "");
+                                              Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
+                                                  arguments: ArgDetailTicket(id: int.parse(newId), isDeleted: deleteTicketPrefe));
+                                            }
+                                          }),
+                                    ),
+                                    Material(
+                                        color: Colors.white,
+                                        child: Container(
+                                            margin: const EdgeInsets.only(right: 10.0),
+                                            child: InkWell(
+                                                customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                                onTap: () {
+                                                  // _cubit.removePinTicket(item);
+                                                  // setState(() {});
+                                                  showDialog(
+                                                      context: context,
+                                                      builder: (context) => Center(
+                                                          child: Dialog(
+                                                              shape:
+                                                                  RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                                                              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                                                Padding(
+                                                                  padding: EdgeInsets.only(top: 20),
+                                                                  child: Row(
+                                                                    children: [
+                                                                      const SizedBox(width: 20),
+                                                                      SvgPicture.asset(
+                                                                        'assets/icon/pin_off.svg',
+                                                                        color: Colors.red,
+                                                                      ),
+                                                                      const SizedBox(width: 10),
+                                                                      Text(translation(context).unpinTicket,
+                                                                          style: const TextStyle(
+                                                                              fontSize: 18.0, fontWeight: FontWeight.bold))
+                                                                    ],
+                                                                  ),
+                                                                ),
+                                                                Padding(
+                                                                    padding: const EdgeInsets.fromLTRB(0.0, 20, 0.0, 20),
+                                                                    child: RichText(
+                                                                        text: TextSpan(
+                                                                            text: translation(context).alertUnpin,
+                                                                            style: DefaultTextStyle.of(context).style,
+                                                                            children: <TextSpan>[
+                                                                          TextSpan(
+                                                                              text:
+                                                                                  ' ${translation(context).ticket.toLowerCase()}'),
+                                                                          TextSpan(
+                                                                              text: ' ${item.ticketId}?',
+                                                                              style: const TextStyle(
+                                                                                  fontWeight: FontWeight.w500, fontSize: 16))
+                                                                        ]))),
+                                                                // const Padding(
+                                                                //   padding: EdgeInsets.fromLTRB(0.0, 15, 0.0, 10),
+                                                                //   child: Text("Do you want to unpin this ticket?",
+                                                                //       style:
+                                                                //           TextStyle(fontSize: 16.0, fontWeight: FontWeight.w500)),
+                                                                // ),
+                                                                // Text(item.ticketId,
+                                                                //     style: const TextStyle(
+                                                                //         fontSize: 16.0, fontWeight: FontWeight.bold)),
+                                                                Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                                                                  TextButton(
+                                                                      onPressed: () {
+                                                                        _cubit.removePinTicket(item);
+                                                                        setState(() {});
+                                                                        Navigator.pop(context);
+                                                                      },
+                                                                      child: Text("OK")),
+                                                                  TextButton(
+                                                                      onPressed: () {
+                                                                        Navigator.pop(context);
+                                                                      },
+                                                                      child: Text("CANCEL"))
+                                                                ])
+                                                              ]))));
+                                                },
+                                                child: Padding(
+                                                    padding: const EdgeInsets.all(4.0),
+                                                    child: SvgPicture.asset('assets/icon/pin_off.svg',
+                                                        height: 22.0, width: 22.0, color: Colors.redAccent)))))
+                                  ])
+                              ])),
+                              const SizedBox.square(dimension: 5.0),
+                              OutlinedButton(
+                                  style: OutlinedButton.styleFrom(
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0))),
+                                  onPressed: () {
+                                    Navigator.pop(context);
+                                  },
+                                  child: Text(translation(context).cancel)),
+                              const SizedBox.square(dimension: 10),
+                            ]));
+                          }, listener: (context, state) {
+                            if (state.status == StateStatus.closeDialogPinEmpty) {
+                              Navigator.pop(context);
+                            }
+                          }),
+                          // Positioned(
+                          //   right: 0.0,
+                          //   top: 6,
+                          //   child: GestureDetector(
+                          //     onTap: () => Navigator.pop(context),
+                          //     child: const Align(
+                          //         alignment: Alignment.topRight,
+                          //         child: CircleAvatar(
+                          //             radius: 14.0, backgroundColor: Colors.white, child: Icon(Icons.close, color: Colors.red))),
+                          //   ),
+                          // )
+                        ])),
+                  )),
+            )));
   }
 
   Widget buildDialogMergeDelete() {

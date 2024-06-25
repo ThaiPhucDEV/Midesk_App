@@ -86,7 +86,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     PreferenceUtils.remove('idTicketPin');
     PreferenceUtils.remove('ticketId');
     PreferenceUtils.remove('titleTicketPin');
-    emit(state.copyWith(showPin: false, status: StateStatus.success));
+    emit(state.copyWith(showPin: false, status: StateStatus.success, message: "${DateTime.now()}"));
   }
 
 //handle merge ticket, call api update
@@ -470,11 +470,14 @@ class TicketsCubit extends Cubit<TicketsState> {
     PreferenceUtils.setInt('idTicketPin', ticket.id);
     PreferenceUtils.setString('ticketId', ticket.ticketId);
     PreferenceUtils.setBool('showPin', true);
-//PinTickets
+    //PinTickets
     String initPins = PreferenceUtils.getString('PinTickets') ?? "";
     if (initPins.isNotEmpty) {
+      print('init data pin  $initPins');
+      print('init data pin type  ${initPins.runtimeType}');
       List<Tickets> users = parseJsonTicketList(initPins);
       bool isExists = users.any((element) => element.ticketId == ticket.ticketId);
+      //if exists data
       if (!isExists) {
         String jsDecode = jsonEncode(ticket);
         String newJson = '$initPins,$jsDecode';
@@ -484,6 +487,9 @@ class TicketsCubit extends Cubit<TicketsState> {
       String encodeTicket = jsonEncode(ticket);
       PreferenceUtils.setString('PinTickets', encodeTicket);
     }
+    String dataTicket = PreferenceUtils.getString('PinTickets') ?? "";
+    List<Tickets> jsonData = TicketsCubit.parseJsonTicketList(dataTicket);
+    emit(state.copyWith(ticketPins: jsonData, message: 'add data ticket', status: StateStatus.success));
   }
 
   //init data for screen
@@ -1044,14 +1050,22 @@ class TicketsCubit extends Cubit<TicketsState> {
     return List<Tickets>.from(parsed.map((userJson) => Tickets.fromRawJson(jsonDecode(userJson))));
   }
 
+//convert json to list ticket (pin list)
   static List<Tickets> parseJsonTicketList(String jsonString) {
     String json = '[$jsonString]';
     final parsed = jsonDecode(json);
     return List<Tickets>.from(parsed.map((userJson) => Tickets.fromRawJson(userJson)));
   }
 
+  // init data of ticket local(pined)
+  void initialTicketLocal() {
+    String data = PreferenceUtils.getString('PinTickets') ?? "";
+    List<Tickets> jsonData = TicketsCubit.parseJsonTicketList(data);
+    emit(state.copyWith(ticketPins: jsonData, message: 'load data ticket', status: StateStatus.success));
+  }
+
 //get data from local and remove it after emit
-  void initialDataLocal() {
+  void initialPinTicketLocal() {
     var data = PreferenceUtils.getString('ticketsOff') ?? "";
     if (data != '') {
       List<Tickets> users = parseJsonToList(data);
@@ -1059,6 +1073,29 @@ class TicketsCubit extends Cubit<TicketsState> {
       emit(state.copyWith(status: StateStatus.success, tickets: [...users, ...tickets], canLoadmore: false));
       PreferenceUtils.remove('ticketsOff');
       emit(state.copyWith(status: StateStatus.success, canLoadmore: false));
+    }
+  }
+
+// remove item pin in list
+  void removePinTicket(Tickets ticket) {
+    String initPins = PreferenceUtils.getString('PinTickets') ?? "";
+    if (initPins.isNotEmpty) {
+      log('data remove pins : $initPins');
+      List<Tickets> users = parseJsonTicketList(initPins);
+      users.removeWhere((element) => element.ticketId == ticket.ticketId);
+      String jsDecode = jsonEncode(users);
+      if (jsDecode.isNotEmpty && jsDecode.startsWith('[') && jsDecode.endsWith(']')) {
+        jsDecode = jsDecode.substring(1, jsDecode.length - 1);
+      }
+      PreferenceUtils.setString('PinTickets', jsDecode);
+      String data = PreferenceUtils.getString('PinTickets') ?? "";
+      List<Tickets> jsonData = TicketsCubit.parseJsonTicketList(data);
+      emit(state.copyWith(ticketPins: jsonData, message: 'remove data ticket', status: StateStatus.success));
+
+      if (data == '' || data.isEmpty) {
+        resetPin();
+        emit(state.copyWith(message: 'close dialog pin ticket', status: StateStatus.closeDialogPinEmpty));
+      }
     }
   }
 }

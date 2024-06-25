@@ -330,7 +330,7 @@ class _InputMessage extends State<ChatTextInput> {
                             focusNode.canRequestFocus = false;
                             setState(() {
                               showEmoji = !showEmoji;
-                              _emojiIcon = Icon((!showEmoji) ? FontAwesomeIcons.smileWink : FontAwesomeIcons.keyboard);
+                              _emojiIcon = Icon((!showEmoji) ? FontAwesomeIcons.faceSmileWink : FontAwesomeIcons.keyboard);
                             });
                           }),
                     ),
