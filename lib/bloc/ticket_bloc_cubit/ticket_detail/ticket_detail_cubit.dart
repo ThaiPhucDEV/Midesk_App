@@ -214,7 +214,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     emit(state.copyWith(ticketStatus: StatusDetail.success, events: data, loadingEvent: false));
 
     state.sumEvents = state.events.eventTicket.length;
-    emit(state.copyWith(sumEvents: int.tryParse(state.events.totalEvent.total) ?? 0));
+    emit(state.copyWith(sumEvents: int.tryParse(state.events.totalEvent.total) ?? 0, mess: 'fetch event'));
   }
 
 //get list event
@@ -226,9 +226,14 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
 //change Selected event
-  changeSelectEvent(EventTicket event) {
+  changeSelectEvent({EventTicket event = const EventTicket.empty()}) {
     emit(state.copyWith(ticketStatus: StatusDetail.success, selectedEvent: event));
     print('changed ${state.selectedEvent}');
+  }
+
+  //on , off mode create event
+  onOffModeCreateEvent(bool value) {
+    emit(state.copyWith(isModeAddEvent: value, mess: "on/off data "));
   }
 
 //create new event ticket

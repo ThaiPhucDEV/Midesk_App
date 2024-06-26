@@ -1015,125 +1015,129 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                 margin: const EdgeInsets.only(bottom: 6.0),
                               ),
                               Expanded(
+                                child: ClipRRect(
                                   child: ListView(shrinkWrap: true, children: [
-                                if (state.ticketPins.isEmpty)
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 100.0),
-                                    child: EmptyData(),
-                                  ),
-                                for (var item in state.ticketPins)
-                                  Row(mainAxisSize: MainAxisSize.min, children: [
-                                    Expanded(
-                                      child: ItemTicket(
-                                          title: item.title,
-                                          content: item.getTicketsComment.content,
-                                          id: item.id,
-                                          channel: item.channel,
-                                          type: item.type,
-                                          priority: item.priority,
-                                          status: item.status,
-                                          ticketId: item.ticketId,
-                                          contentSystem: item.getTicketsComment.contentSystem,
-                                          isDeleted: item.isDeleted,
-                                          fullnameAssign: item.getTicketsAssign.fullname,
-                                          fullnameContact: item.requesterInfo.fullname,
-                                          types: item.types,
-                                          stringCategory: item.stringCategory,
-                                          ticket: item.title,
-                                          hasView: item.firstNotify.hasView,
-                                          datecreate: item.datecreate,
-                                          indexx: 0,
-                                          onTap: () {
-                                            if (state.isPinTicket.ticketId != '') {
-                                              Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                                                  arguments: ArgDetailTicket(id: item.id, isDeleted: item.isDeleted));
-                                            } else {
-                                              int id = PreferenceUtils.getInt('idTicketPin') ?? -1;
-                                              String payload = id.toString();
-                                              String newId = payload.replaceAll('#', "");
-                                              Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                                                  arguments: ArgDetailTicket(id: int.parse(newId), isDeleted: deleteTicketPrefe));
-                                            }
-                                          }),
-                                    ),
-                                    Material(
-                                        color: Colors.white,
-                                        child: Container(
-                                            margin: const EdgeInsets.only(right: 10.0),
-                                            child: InkWell(
-                                                customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                                                onTap: () {
-                                                  // _cubit.removePinTicket(item);
-                                                  // setState(() {});
-                                                  showDialog(
-                                                      context: context,
-                                                      builder: (context) => Center(
-                                                          child: Dialog(
-                                                              shape:
-                                                                  RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                                                              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                                                Padding(
-                                                                  padding: EdgeInsets.only(top: 20),
-                                                                  child: Row(
-                                                                    children: [
-                                                                      const SizedBox(width: 20),
-                                                                      SvgPicture.asset(
-                                                                        'assets/icon/pin_off.svg',
-                                                                        color: Colors.red,
-                                                                      ),
-                                                                      const SizedBox(width: 10),
-                                                                      Text(translation(context).unpinTicket,
-                                                                          style: const TextStyle(
-                                                                              fontSize: 18.0, fontWeight: FontWeight.bold))
-                                                                    ],
-                                                                  ),
+                                    if (state.ticketPins.isEmpty)
+                                      Padding(
+                                        padding: const EdgeInsets.only(top: 100.0),
+                                        child: EmptyData(),
+                                      ),
+                                    for (var item in state.ticketPins)
+                                      Slidable(
+                                        endActionPane: ActionPane(
+                                          extentRatio: 0.4,
+                                          motion: const DrawerMotion(),
+                                          children: [
+                                            SlidableAction(
+                                              onPressed: (context) async {
+                                                showDialog(
+                                                    context: context,
+                                                    builder: (context) => Center(
+                                                        child: Dialog(
+                                                            shape:
+                                                                RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                                                            child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                                              Padding(
+                                                                padding: EdgeInsets.only(top: 20),
+                                                                child: Row(
+                                                                  children: [
+                                                                    const SizedBox(width: 20),
+                                                                    SvgPicture.asset(
+                                                                      'assets/icon/pin_off.svg',
+                                                                      color: Colors.red,
+                                                                    ),
+                                                                    const SizedBox(width: 10),
+                                                                    Text(translation(context).unpinTicket,
+                                                                        style: const TextStyle(
+                                                                            fontSize: 18.0, fontWeight: FontWeight.bold))
+                                                                  ],
                                                                 ),
-                                                                Padding(
-                                                                    padding: const EdgeInsets.fromLTRB(0.0, 20, 0.0, 20),
-                                                                    child: RichText(
-                                                                        text: TextSpan(
-                                                                            text: translation(context).alertUnpin,
-                                                                            style: DefaultTextStyle.of(context).style,
-                                                                            children: <TextSpan>[
-                                                                          TextSpan(
-                                                                              text:
-                                                                                  ' ${translation(context).ticket.toLowerCase()}'),
-                                                                          TextSpan(
-                                                                              text: ' ${item.ticketId}?',
-                                                                              style: const TextStyle(
-                                                                                  fontWeight: FontWeight.w500, fontSize: 16))
-                                                                        ]))),
-                                                                // const Padding(
-                                                                //   padding: EdgeInsets.fromLTRB(0.0, 15, 0.0, 10),
-                                                                //   child: Text("Do you want to unpin this ticket?",
-                                                                //       style:
-                                                                //           TextStyle(fontSize: 16.0, fontWeight: FontWeight.w500)),
-                                                                // ),
-                                                                // Text(item.ticketId,
-                                                                //     style: const TextStyle(
-                                                                //         fontSize: 16.0, fontWeight: FontWeight.bold)),
-                                                                Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                                                                  TextButton(
-                                                                      onPressed: () {
-                                                                        _cubit.removePinTicket(item);
-                                                                        setState(() {});
-                                                                        Navigator.pop(context);
-                                                                      },
-                                                                      child: Text("OK")),
-                                                                  TextButton(
-                                                                      onPressed: () {
-                                                                        Navigator.pop(context);
-                                                                      },
-                                                                      child: Text("CANCEL"))
-                                                                ])
-                                                              ]))));
-                                                },
-                                                child: Padding(
-                                                    padding: const EdgeInsets.all(4.0),
-                                                    child: SvgPicture.asset('assets/icon/pin_off.svg',
-                                                        height: 22.0, width: 22.0, color: Colors.redAccent)))))
-                                  ])
-                              ])),
+                                                              ),
+                                                              Padding(
+                                                                  padding: const EdgeInsets.fromLTRB(0.0, 20, 0.0, 20),
+                                                                  child: RichText(
+                                                                      text: TextSpan(
+                                                                          text: translation(context).alertUnpin,
+                                                                          style: DefaultTextStyle.of(context).style,
+                                                                          children: <TextSpan>[
+                                                                        TextSpan(
+                                                                            text:
+                                                                                ' ${translation(context).ticket.toLowerCase()}'),
+                                                                        TextSpan(
+                                                                            text: ' ${item.ticketId}?',
+                                                                            style: const TextStyle(
+                                                                                fontWeight: FontWeight.w500, fontSize: 16))
+                                                                      ]))),
+                                                              // const Padding(
+                                                              //   padding: EdgeInsets.fromLTRB(0.0, 15, 0.0, 10),
+                                                              //   child: Text("Do you want to unpin this ticket?",
+                                                              //       style:
+                                                              //           TextStyle(fontSize: 16.0, fontWeight: FontWeight.w500)),
+                                                              // ),
+                                                              // Text(item.ticketId,
+                                                              //     style: const TextStyle(
+                                                              //         fontSize: 16.0, fontWeight: FontWeight.bold)),
+                                                              Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                                                                TextButton(
+                                                                    onPressed: () {
+                                                                      _cubit.removePinTicket(item);
+                                                                      setState(() {});
+                                                                      Navigator.pop(context);
+                                                                    },
+                                                                    child: Text("OK")),
+                                                                TextButton(
+                                                                    onPressed: () {
+                                                                      Navigator.pop(context);
+                                                                    },
+                                                                    child: Text("CANCEL"))
+                                                              ])
+                                                            ]))));
+                                              },
+                                              backgroundColor: Colors.redAccent,
+                                              foregroundColor: Colors.white,
+                                              borderRadius: const BorderRadius.only(
+                                                  bottomLeft: Radius.circular(12.0), topLeft: Radius.circular(12.0)),
+                                              icon: Icons.push_pin,
+                                              label: translation(context).unpinTicket,
+                                            )
+                                          ],
+                                        ),
+                                        child: ItemTicket(
+                                            title: item.title,
+                                            content: item.getTicketsComment.content,
+                                            id: item.id,
+                                            channel: item.channel,
+                                            type: item.type,
+                                            priority: item.priority,
+                                            status: item.status,
+                                            ticketId: item.ticketId,
+                                            contentSystem: item.getTicketsComment.contentSystem,
+                                            isDeleted: item.isDeleted,
+                                            fullnameAssign: item.getTicketsAssign.fullname,
+                                            fullnameContact: item.requesterInfo.fullname,
+                                            types: item.types,
+                                            stringCategory: item.stringCategory,
+                                            ticket: item.title,
+                                            hasView: item.firstNotify.hasView,
+                                            datecreate: item.datecreate,
+                                            indexx: 0,
+                                            onTap: () {
+                                              if (state.isPinTicket.ticketId != '') {
+                                                Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
+                                                    arguments: ArgDetailTicket(id: item.id, isDeleted: item.isDeleted));
+                                              } else {
+                                                int id = PreferenceUtils.getInt('idTicketPin') ?? -1;
+                                                String payload = id.toString();
+                                                String newId = payload.replaceAll('#', "");
+                                                Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
+                                                    arguments:
+                                                        ArgDetailTicket(id: int.parse(newId), isDeleted: deleteTicketPrefe));
+                                              }
+                                            }),
+                                      ),
+                                  ]),
+                                ),
+                              ),
                               const SizedBox.square(dimension: 5.0),
                               OutlinedButton(
                                   style: OutlinedButton.styleFrom(

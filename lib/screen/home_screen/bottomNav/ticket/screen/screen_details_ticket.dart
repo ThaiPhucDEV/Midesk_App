@@ -1283,22 +1283,25 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           _cubit.fetchListEvent('${widget.id}');
                           _cubit.fetchEventForm();
                           Future(() => showModalBottomSheet(
-                              isScrollControlled: true,
-                              shape: const RoundedRectangleBorder(
-                                borderRadius: BorderRadius.vertical(top: Radius.circular(20.0)),
-                              ),
-                              backgroundColor: Colors.white,
-                              context: context,
-                              builder: (context) => BlocProvider.value(
-                                    value: _cubit,
-                                    child: FractionallySizedBox(
-                                      heightFactor: 0.90, //0.92
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20.0),
-                                        child: const ListEventTicket(),
-                                      ),
-                                    ),
-                                  )).whenComplete(() => _cubit.changeSelectEvent(const EventTicket.empty())));
+                                  isScrollControlled: true,
+                                  shape: const RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.vertical(top: Radius.circular(20.0)),
+                                  ),
+                                  backgroundColor: Colors.white,
+                                  context: context,
+                                  builder: (context) => BlocProvider.value(
+                                        value: _cubit,
+                                        child: FractionallySizedBox(
+                                          heightFactor: 0.90, //0.92
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20.0),
+                                            child: const ListEventTicket(),
+                                          ),
+                                        ),
+                                      )).whenComplete(() {
+                                _cubit.changeSelectEvent();
+                                _cubit.onOffModeCreateEvent(false);
+                              }));
                         },
                         value: 4,
                         child: Row(mainAxisSize: MainAxisSize.min, children: [

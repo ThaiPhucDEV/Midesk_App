@@ -271,7 +271,7 @@ class ChatCubit extends Cubit<ChatState> {
         }
         // emit(state.copyWith(firstInbox: true, pageIndex: 0));
         print('state.firstInbox ${state.firstInbox}');
-        // await fetchChatFromNetwork(page: page, index: index);
+        await fetchChatFromNetwork(page: page, index: index);
         await handleLogicInbox(page, first);
       } else if (state.firstInbox) {
         emit(state.copyWith(pageIndex: 0));
@@ -446,7 +446,7 @@ class ChatCubit extends Cubit<ChatState> {
       } else if (value.isNotEmpty) {
         //first ==true when called initState
         if (first == true) {
-          emit(state.copyWith(status: StateStatus.loadingShadow));
+          // emit(state.copyWith(status: StateStatus.loadingShadow));
           await fetchChatUnRead().then((data) async {
             await IsarService().getAllChatType('inbox').then((values) {
               if (state.status != StateStatus.handleByStatusCode) {

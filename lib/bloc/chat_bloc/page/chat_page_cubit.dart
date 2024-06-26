@@ -3,10 +3,8 @@ import 'dart:developer';
 import 'dart:io';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:html/parser.dart';
 import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
-import 'package:midesk/model/chat/paramsChat.dart';
 import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
@@ -20,6 +18,7 @@ import '../../../model/home/ticket/ticket/ticket_model.dart';
 import '../../../model/user/user_locator.dart';
 import '../../../network/app_exception.dart';
 import '../../../respository/ticket_repository.dart';
+import '../../../screen/home_screen/bottomNav/ticket/export/export_new_ticket.dart';
 import '../../../screen/home_screen/home_screen.dart';
 import 'package:http/http.dart' show get;
 
@@ -221,16 +220,25 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     print('templates ${state.templates}');
   }
 
-  void sendMessage(ChatMessage chat, String message) {
+  void sendMessage(ChatMessage chat, String message) async {
     // if (state.isSended == false) {
     emit(state.copyWith(isSended: true));
     _socket.sendMessage(chat, message, state.imageList);
-    imagesSending = state.imageList;
+
+    imagesSending = state.imageList.toList();
     if (message != state.content) {
-      emit(state.copyWith(content: ''));
+      emit(state.copyWith(content: '', mess: 'clear content'));
     }
-    emit(state.copyWith(imageList: []));
+    if (state.imageList.isNotEmpty) {
+      onSendImage(keyId: chat.id_key, files: state.imageList.first, channel: chat.channel, idPage: chat.id_page);
+    }
+    emit(state.copyWith(imageList: [], mess: 'clear images'));
     // }
+  }
+
+//send file to server
+  onSendImage({String? idPage, String? keyId, String? channel, required File files}) async {
+    await _chatPageRepository.onSendImage(channel: channel, files: files, idPage: idPage, keyId: keyId);
   }
 
   Future fetchTicketClose({required String id}) async {

@@ -108,7 +108,7 @@ class _ScreenInboxState extends State<ScreenInbox> with TickerProviderStateMixin
                 chats: state.chats[index],
                 idKey: state.chats[index].id_key.toString()))
         .then((value) {
-      _cubit.fetchChats(index: 0, first: true, isBackChat: true);
+      _cubit.fetchChats(index: 0, isBackChat: true, first: true);
     });
   }
 }

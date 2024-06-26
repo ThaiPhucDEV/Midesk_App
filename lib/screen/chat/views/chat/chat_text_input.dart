@@ -277,7 +277,6 @@ class _InputMessage extends State<ChatTextInput> {
                         onSubmitted: (value) {
                           if (textController.text.isNotEmpty || state.imageList.isNotEmpty) {
                             widget.onChatSubmitted(textController.text);
-                            textController.text = '';
                           }
                         },
                         onChanged: (text) {
@@ -478,6 +477,7 @@ class _InputMessage extends State<ChatTextInput> {
                   onData: () {
                     getFile().whenComplete(() {
                       Navigator.pop(context);
+                      cubit.sendMessage(widget.chats, '');
                     });
                   },
                   title: 'Select File',
@@ -494,8 +494,10 @@ class _InputMessage extends State<ChatTextInput> {
   }
 
   Future getFile() async {
-    FilePickerResult? rs = await FilePicker.platform
-        .pickFiles(allowMultiple: true, type: FileType.custom, allowedExtensions: ['docx', 'pdf', 'xlsx', 'pptx', 'ppt']);
+    FilePickerResult? rs = await FilePicker.platform.pickFiles(
+        // allowMultiple: true,
+        type: FileType.custom,
+        allowedExtensions: ['docx', 'pdf', 'xlsx', 'pptx', 'ppt']);
 
     var path = rs.toString();
     final extension = p.extension(path);
@@ -678,10 +680,11 @@ class _InputMessage extends State<ChatTextInput> {
     List<File> dataImage1 = [];
     List<File> dataImage2 = [];
     final ImagePicker _picker = ImagePicker();
-    List<XFile>? images = await ImagePicker.platform.getMultiImage(
+    var images = await ImagePicker.platform.getImage(
+      source: ImageSource.gallery,
       maxHeight: 800,
       maxWidth: 800,
-      imageQuality: 90,
+      imageQuality: 1,
       // source: ImageSource.gallery
     );
     // List<XFile> images = await _picker.pickMultiImage();
@@ -691,25 +694,35 @@ class _InputMessage extends State<ChatTextInput> {
     //   imageQuality: 70,
     //   // source: ImageSource.gallery
     // );
-    images?.forEach((image) {
-      dataImage2?.add(File(image.path));
-    });
-    print('images11 $images');
-    if (images!.isNotEmpty) {
-      for (var filePath in images) {
-        final bytes = (await filePath.readAsBytes()).lengthInBytes;
-        final kb = bytes / 1024;
-        final mb = kb / 1024;
-        if (mb > 1) {
-          print('dont send , $mb >1.0MB');
-          cubit.loadingFileFail();
-        } else {
-          dataImage1.add(File(filePath.path));
-          print('can send , $mb  ');
-        }
-      }
-      cubit.loadingFile(dataImage1);
+
+    // images?.forEach((image) {
+    //   dataImage2.add(File(image.path));
+    // });
+    // if (images!.isNotEmpty) {
+    //   for (var filePath in images) {
+    //     final bytes = (await filePath.readAsBytes()).lengthInBytes;
+    //     final kb = bytes / 1024;
+    //     final mb = kb / 1024;
+    //     if (mb > 1) {
+    //       print('dont send , $mb >1.0MB');
+    //       cubit.loadingFileFail();
+    //     } else {
+    //     }
+    //   }
+    //   cubit.loadingFile(dataImage1);
+    // }
+    final bytes = (await images!.readAsBytes()).lengthInBytes;
+    final kb = bytes / 1024;
+    final mb = kb / 1024;
+    if (mb > 1) {
+      print('cant send , $mb >1.0MB');
+      cubit.loadingFileFail();
+    } else {
+      dataImage1.add(File(images.path));
+      print('MB => $mb can send ');
     }
+    // dataImage1.add(File(images.path));
+    cubit.loadingFile(dataImage1);
 
     // ignore: use_build_context_synchronously
   }

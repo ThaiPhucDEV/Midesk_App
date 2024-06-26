@@ -296,27 +296,28 @@ class SocketChat {
 
   Future sendMessage(ChatMessage chats, String? message, List<File> files) async {
     try {
+      DataUser dataUser = locator.get<UserLocator>().getUser().data_user;
       // _socket.connect();
-      String? fullName = locator.get<UserLocator>().getUser().data_user.fullname;
-      int userId = locator.get<UserLocator>().getUser().data_user.agent_id;
+      String? fullName = dataUser.fullname;
+      int userId = dataUser.agent_id;
       List data = [];
       String img = '';
       String fileName = '';
       List<Map<String, dynamic>> paramsImageZalo = [];
-      for (var filePath in files) {
-        var file = await MultipartFile.fromFile(filePath.path, filename: filePath.path.split('/').last);
-        fileName = filePath.path.split('/').last;
-        data.add(file);
-        File imageFile = File(filePath.path);
-        Uint8List imageBytes = await imageFile.readAsBytes();
-        String base64String = base64.encode(imageBytes);
-        String domain = filePath.path.split('.').last;
-        img = "data:image/$domain;base64,$base64String";
-        log("base64 $img");
-        log("==== IS IMG ===== ${_isImage(filePath.path)}");
-        paramsImageZalo.add({'type': _isImage(filePath.path) ? 'image' : 'file', 'filename': fileName, 'urlImage': img});
-        log('fileNamefileName $fileName');
-      }
+      // for (var filePath in files) {
+      //   var file = await MultipartFile.fromFile(filePath.path, filename: filePath.path.split('/').last);
+      //   fileName = filePath.path.split('/').last;
+      //   data.add(file);
+      //   File imageFile = File(filePath.path);
+      //   Uint8List imageBytes = await imageFile.readAsBytes();
+      //   String base64String = base64.encode(imageBytes);
+      //   String domain = filePath.path.split('.').last;
+      //   img = "data:image/$domain;base64,$base64String";
+      //   log("base64 $img");
+      //   log("==== IS IMG ===== ${_isImage(filePath.path)}");
+      //   paramsImageZalo.add({'type': _isImage(filePath.path) ? 'image' : 'file', 'filename': fileName, 'urlImage': img});
+      //   log('fileNamefileName $fileName');
+      // }
       String keyProduct = getKeyProduct();
       // Tạo một buffer từ base64
       var formData = {
@@ -325,7 +326,7 @@ class SocketChat {
         'product': keyProduct,
         'message': '$message',
         'page_id': chats.id_page,
-        'link_images': paramsImageZalo,
+        // 'link_images': paramsImageZalo,
         'key_id': chats.id_key,
         'user_id': userId,
         'created_by': fullName
