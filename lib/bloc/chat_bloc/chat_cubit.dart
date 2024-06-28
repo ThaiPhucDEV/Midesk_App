@@ -1,5 +1,6 @@
 import 'dart:developer';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/chat_respository.dart';

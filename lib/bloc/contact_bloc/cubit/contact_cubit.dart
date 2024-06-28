@@ -311,10 +311,12 @@ class ContactsCubit extends Cubit<ContactsState> {
     });
   }
 
+//update data phone
   updateNewPhone({required String phone}) {
     emit(state.copyWith(phone: phone, status: StateContact.success));
   }
 
+//update data email
   updateNewEmail({required String email}) {
     emit(state.copyWith(email: email, status: StateContact.success));
   }
@@ -371,7 +373,7 @@ class ContactsCubit extends Cubit<ContactsState> {
     // emit(state.copyWith(contact: state.contact.copyWith(phone: dataa)));
   }
 
-  // list contacts
+  // loadmore contacts
   void loadMoreContacts(String data) async {
     try {
       emit(state.copyWith(canLoadmore: true));
@@ -491,6 +493,7 @@ class ContactsCubit extends Cubit<ContactsState> {
   //   });
   // }
 
+//get data detail contact
   Future fetchDetailContacts(
       {int id = 315770, bool refresh = true, String idKey = '', TypeContact type = TypeContact.fromChat}) async {
     initCompany();
@@ -518,6 +521,7 @@ class ContactsCubit extends Cubit<ContactsState> {
     }
   }
 
+//search contact
   Future searchContactsCubit({required String data}) async {
     try {
       emit(state.copyWith(status: StateContact.loadingSearch));
@@ -550,19 +554,23 @@ class ContactsCubit extends Cubit<ContactsState> {
     }
   }
 
+  //initial company
   void initCompany() {
     emit(state.copyWith(initCompany: state.contact.getCustomer, status: StateContact.success));
   }
 
+  //initial data of phone,fullname contact
   void initDataTextField(TextEditingController data1, TextEditingController data2) {
     data1.text = state.phoneNumber;
     data2.text = state.contact.fullname;
   }
 
+  //get init of company
   void getInitCompany() {
     emit(state.copyWith(contact: state.contact.copyWith(getCustomer: state.initCompany), status: StateContact.success));
   }
 
+  //handle action create new company
   Future createCompany(
       {required String textName, required String textPhone, String? textEmail, String? textAddress, required int id}) async {
     await contactsRepo
@@ -576,6 +584,7 @@ class ContactsCubit extends Cubit<ContactsState> {
     });
   }
 
+  //handle delete company
   Future deleteCompany(int idCompany) async {
     await contactsRepo.deleteCompany(state.contact.id, idCompany).then((value) {
       fetchDetailContacts(id: state.contact.id, refresh: false, type: TypeContact.fromMain);
@@ -585,6 +594,7 @@ class ContactsCubit extends Cubit<ContactsState> {
     });
   }
 
+  //handle action addPosition and Group , Relationship
   Future removeAddPosGroupRela(
       {required int id, int? deleteAdd, int? deletePos, int? deleteGroup, int? deleteRela, int? facebook, int? zalo}) async {
     await contactsRepo.removeAddPosGroupRelaRepo(id, deleteAdd, deletePos, deleteGroup, deleteRela, facebook, zalo).then((value) {
@@ -595,15 +605,18 @@ class ContactsCubit extends Cubit<ContactsState> {
     });
   }
 
+  // update data of relationship
   void changeDataRelationship(String title, String color) {
     emit(state.copyWith(contact: state.contact.copyWith(relationColor: color, relationTitle: title)));
   }
 
+  //emit alert event fail for screen
   void eventFail() {
     emit(state.copyWith(status: StateContact.actionFailure, message: "DataExists"));
     emit(state.copyWith(status: StateContact.success));
   }
 
+  //handle action add new relationship
   Future addRelationship({int? idRelation, required int idContact, int? idGroup}) async {
     await contactsRepo.addRelationship(idRelation, idContact, idGroup).then((value) {
       fetchDetailContacts(id: idContact, refresh: false, type: TypeContact.fromMain).then((data) {
@@ -615,6 +628,7 @@ class ContactsCubit extends Cubit<ContactsState> {
     });
   }
 
+  //handle action remove tag of agent(is Owner)
   removeTagAgent({required int id, int? idTag, int? idAgent}) async {
     await contactsRepo.removeTag(id, idTag, idAgent).then((value) {
       fetchDetailContacts(id: id, refresh: false, type: TypeContact.fromMain);

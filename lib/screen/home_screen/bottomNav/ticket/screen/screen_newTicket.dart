@@ -1,3 +1,4 @@
+import '../../../../../components/snackCustom.dart';
 import '../export/export_new_ticket.dart';
 import 'package:path/path.dart' as p;
 import 'package:zoom_widget/zoom_widget.dart';
@@ -286,7 +287,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         if (state.state == StateStatus.loadingImage) {
           return Stack(children: [
             buildBody(context, state),
-            Scaffold(body: loadingWidget(title: translation(context).loading), backgroundColor: Colors.transparent)
+            Scaffold(body: loadingWidget(title: translation(context).loadCreate), backgroundColor: Colors.transparent)
           ]);
         }
 
@@ -942,7 +943,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   Future<void> logicSubmit(BuildContext context, TicketNewState state) async {
     if (state.request != 'Requester' && state.department != '') {
       if (widget.newScreen == NewScreen.parentChild) {
-        if ((_formKey2.currentState!.validate())) {
+        if (_formKey2.currentState!.validate()) {
           if (editTingAnswer.text.isEmpty) {
             alertInvalidText(context);
           } else {
@@ -1020,12 +1021,14 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   }
 
   void alertInvalidText(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        behavior: SnackBarBehavior.floating,
-        padding: EdgeInsets.all(12.0),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
-        backgroundColor: kRedColor,
-        content: Text(translation(context).alertDataInvalid)));
+    MySnackBar.showSnackBar(context,
+        title: translation(context).alertDataInvalid, color: Colors.red, colorIconClose: kWhiteColor);
+    // ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+    //     behavior: SnackBarBehavior.floating,
+    //     padding: EdgeInsets.all(12.0),
+    //     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
+    //     backgroundColor: kRedColor,
+    //     content: ));
   }
 
   _Line(BuildContext context) {

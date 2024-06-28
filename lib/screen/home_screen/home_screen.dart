@@ -38,10 +38,13 @@ import '../../model/user/user_locator.dart';
 import '../../network/api_provider/ticket_api.dart';
 import '../../network/app_exception.dart';
 import '../../service/isar_service/isar_service.dart';
+import '../../service/socket/socket_service_chat.dart';
 import '../../service/status_network/network_service.dart';
 import '../../service/service_location.dart';
 import '../../utils/preference_utils.dart';
 import '../chat/chat_screen.dart';
+import '../navigation/Argument/agrument.dart';
+import '../navigation/router.dart';
 import 'bottomNav/notification/Nofiti_screen.dart';
 import 'bottomNav/setting/screen/Setting_screen.dart';
 import 'bottomNav/ticket/component/show_hidden_bottombar.dart';
@@ -265,7 +268,6 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
   @override
   Widget build(BuildContext context) {
     auth.init(locator.get<UserLocator>().getUserMap());
-
     SizeExtension().init(context);
     return BlocProvider(
         create: (context) => bloc,

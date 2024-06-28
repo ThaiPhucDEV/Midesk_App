@@ -289,7 +289,7 @@ class ChatPageChild extends State<ChatPage> {
                                                           decoration: BoxDecoration(
                                                               borderRadius: BorderRadius.circular(8),
                                                               color: e.color.HexToColor()),
-                                                          padding: const EdgeInsets.only(right: 8.0),
+                                                          padding: const EdgeInsets.only(right: 0.0),
                                                           height: 16.0,
                                                           child: Row(children: [
                                                             GestureDetector(
@@ -320,9 +320,9 @@ class ChatPageChild extends State<ChatPage> {
                                                                   _cubit.addRemoveTagToChat(
                                                                       idTag: e.idTag, idChat: widget.idChat, remove: true);
                                                                 },
-                                                                radius: 15,
+                                                                radius: 20,
                                                                 child: const Icon(Icons.highlight_remove_sharp,
-                                                                    size: 16, color: Colors.white))
+                                                                    size: 16.0, color: Colors.white))
                                                           ]));
                                                     }).toList()))))
                                   ]),
@@ -896,7 +896,7 @@ class ChatPageChild extends State<ChatPage> {
                             ,
                             PopupMenuItem(
                                 value: 5,
-                                child: Text('Chuyển chat cho\nnhân viên',
+                                child: Text(translation(context).transferChat,
                                     style: TextStyleCustom.dynamicBoldTextStyle(fontWeight: FontWeight.w500, fontSize: 16))),
                           ],
                       onSelected: (int menu) {

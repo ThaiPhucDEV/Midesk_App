@@ -230,7 +230,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       emit(state.copyWith(content: '', mess: 'clear content'));
     }
     if (state.imageList.isNotEmpty) {
-      onSendImage(keyId: chat.id_key, files: state.imageList.first, channel: chat.channel, idPage: chat.id_page);
+      // onSendImage(keyId: chat.id_key, files: state.imageList.first, channel: chat.channel, idPage: chat.id_page);
     }
     emit(state.copyWith(imageList: [], mess: 'clear images'));
     // }

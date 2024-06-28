@@ -65,7 +65,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
   String? selectedDate;
   DateTime? end;
   DateTime now = DateTime.now();
-  Map<String, dynamic> addItemDepartments = {'team_name': 'Tất cả bộ phận'};
+  Map<String, dynamic> addItemDepartments = {'team_name': 'Tất cả phòng ban'};
   DataContacts addItemAgents = DataContacts(fullname: 'Tất cả nhân viên', id: 0);
   //item filter
 
@@ -85,6 +85,17 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
         return translation(context).custom;
       default:
         return '';
+    }
+  }
+
+  String translationTitle(String title) {
+    switch (title) {
+      case 'Tất cả nhân viên':
+        return translation(context).allAgents;
+      case 'Tất cả phòng ban':
+        return translation(context).allDepartments;
+      default:
+        return title;
     }
   }
 
@@ -157,8 +168,8 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                               color: Colors.blueGrey,
                                             ),
                                           ),
-                                    hint: const Text(
-                                      'Tất cả bộ phận',
+                                    hint: Text(
+                                      translation(context).allDepartments,
                                       style: TextStyle(fontWeight: FontWeight.w500, color: Colors.grey, fontSize: 14),
                                     ),
                                     dropdownDecoration: BoxDecoration(
@@ -189,7 +200,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                                 mainAxisSize: MainAxisSize.min,
                                                 crossAxisAlignment: CrossAxisAlignment.start,
                                                 children: [
-                                                  Text(e['team_name'], style: const TextStyle(fontSize: 14.0)),
+                                                  Text(translationTitle(e['team_name']), style: const TextStyle(fontSize: 14.0)),
                                                   e['countAgent'] != null
                                                       ? Text("${e['countAgent']} members", style: const TextStyle(fontSize: 10))
                                                       : const SizedBox()
@@ -234,8 +245,8 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                             color: Colors.blueGrey,
                                           ),
                                         ),
-                                  hint: const Text(
-                                    'Tất cả nhân viên',
+                                  hint: Text(
+                                    translation(context).allAgents,
                                     style: TextStyle(fontWeight: FontWeight.w500, color: Colors.grey, fontSize: 14),
                                   ),
                                   dropdownDecoration: BoxDecoration(
@@ -256,7 +267,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                       .map((e) => DropdownMenuItem<DataContacts>(
                                             value: e,
                                             child: Text(
-                                              e.fullname,
+                                              translationTitle(e.fullname),
                                               style: const TextStyle(fontSize: 14),
                                             ),
                                           ))
@@ -321,8 +332,10 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                   // if (state.statusChart == StateChart.loaded)
                   Container(
                       decoration: const BoxDecoration(
-                          color: kF4F4F4,
-                          borderRadius: BorderRadius.only(bottomLeft: Radius.circular(12), bottomRight: Radius.circular(12))),
+                        color: kF4F4F4,
+                        border: Border.fromBorderSide(BorderSide(width: 0)),
+                        // borderRadius: BorderRadius.only(bottomLeft: Radius.circular(12), bottomRight: Radius.circular(12))
+                      ),
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5.0),
                       child: Column(children: [
                         const SizedBox(height: 10),
@@ -412,7 +425,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                         ),
                         const SizedBox(height: 10),
                         Wrap(
-                            spacing: 5.0,
+                            spacing: 20.0,
                             runSpacing: 5.0,
                             children: [for (var i in state.itemNumbers) buttonTicket(i.number, i.img, i.subtitle)]),
                         const SizedBox(height: 20)
@@ -461,17 +474,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
     ));
   }
 
-  buildIconFilter() {
-    return const Stack(
-      children: [
-        Icon(
-          Icons.filter_alt_outlined,
-          color: Colors.blue,
-        ),
-        Positioned(top: 10, right: 0, child: Icon(color: Colors.blue, Icons.add_circle_outline, size: 14))
-      ],
-    );
-  }
+  buildIconFilter() => const Icon(Icons.filter_alt_outlined, color: Colors.blue);
 
   void showCustomeDialogRangePicker(BuildContext context, StateSetter setState) {
     showCustomDateRangePicker(

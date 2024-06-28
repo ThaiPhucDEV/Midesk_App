@@ -6,7 +6,7 @@ class MySnackBar {
   static void showSnackBar(BuildContext context,
       {String? title,
       Color? color,
-      Color? colorIcon,
+      Color? colorIconClose,
       Icon? icon,
       var duration = const Duration(seconds: 3),
       var behavior = SnackBarBehavior.floating}) {
@@ -26,7 +26,7 @@ class MySnackBar {
             ),
             InkResponse(
                 radius: 15,
-                child: Icon(Icons.close, color: colorIcon ?? Colors.red),
+                child: Icon(Icons.close, color: colorIconClose ?? Colors.white),
                 onTap: () {
                   ScaffoldMessenger.of(locator<NavigationService>().navigatorKey.currentContext!).hideCurrentSnackBar();
                 })

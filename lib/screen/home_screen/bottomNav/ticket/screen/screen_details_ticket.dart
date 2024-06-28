@@ -1,5 +1,6 @@
 import 'package:midesk/utils/accessories/size/scale_size.dart';
 
+import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../export/export_ticket_detail.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
@@ -1309,7 +1310,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           const SizedBox(width: 8.0),
                           SizedBox(
                             width: 100.0,
-                            child: Text('Sự kiện (${state.sumEvents})',
+                            child: Text('${translation(context).event} (${state.sumEvents})',
                                 //create child tickets
                                 style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0)),
                           )

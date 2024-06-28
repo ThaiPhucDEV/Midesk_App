@@ -85,6 +85,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       "room": 'room_${locator.get<UserLocator>().getGroupId()}',
       "type": "add",
     });
+    //listen event called ,when called -> fetch api update ticket detail + local
     socketChat.handleUpdate(
       (data) {
         var rs = Content.fromJson(jsonDecode(data[0]['content']));
@@ -1069,10 +1070,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
 //handle logic merge ticket
-  Future onMergeTicket(List<Datas2> listId, bool contentt, bool eventIdd, Datas2 selected) async {
-    //handle value
+  Future onMergeTicket(List<Datas2> listId, bool isGetContent, bool eventIdd, Datas2 selected) async {
+    //handle Merge Ticket
     String content, event = '';
-    contentt == true ? content = "1" : content = "0";
+    isGetContent == true ? content = "1" : content = "0";
     eventIdd == true ? event = "1" : event = "0";
     List<int> values = [];
     for (var i in listId) {

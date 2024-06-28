@@ -29,20 +29,23 @@ class Template {
     required this.images,
   });
 
-  factory Template.fromJson(Map<String, dynamic> json) => Template(
-      id: json["id"],
-      groupid: json["groupid"],
-      title: json["title"],
-      content: json["content"],
-      public: json["public"],
-      createby: json["createby"],
-      datecreate: json["datecreate"],
-      dateupdate: json["dateupdate"],
-      type: json["type"],
-      keyWord: json["key_word"],
-      type2: json["type2"],
-      type2Id: json["type2_id"],
-      images: json["images"] != null ? (json["images"] as List).map((e) => e.toString()).toList() : []);
+  factory Template.fromJson(Map<String, dynamic> json) {
+    String payload = "https://i.pinimg.com/474x/06/12/23/0612238c2c3f67edec6b07f87a26e258.jpg";
+    return Template(
+        id: json["id"],
+        groupid: json["groupid"],
+        title: json["title"],
+        content: json["content"],
+        public: json["public"],
+        createby: json["createby"],
+        datecreate: json["datecreate"],
+        dateupdate: json["dateupdate"],
+        type: json["type"],
+        keyWord: json["key_word"],
+        type2: json["type2"],
+        type2Id: json["type2_id"],
+        images: json["images"] != null ? (json["images"] as List).map((e) => payload.toString()).toList() : []);
+  }
 
   Map<String, dynamic> toJson() => {
         "id": id,

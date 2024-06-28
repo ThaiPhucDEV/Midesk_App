@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
 
 import '../../../../../model/home/ticket/ticket/item_event.dart';
+import '../../../../../service/service_location.dart';
 
 class ElementEvent extends StatelessWidget {
   const ElementEvent({super.key, required this.item});
@@ -10,6 +12,7 @@ class ElementEvent extends StatelessWidget {
   final EventTicket item;
   String getTimeDifference(DateTime targetDate) {
     DateTime currentDate = DateTime.now();
+    var context = translation(locator<NavigationService>().navigatorKey.currentContext!);
     // Kiểm tra nếu thời điểm đích lớn hơn thời điểm hiện tại
     if (targetDate.isAfter(currentDate)) {
       // Nếu đúng, hoán đổi vị trí giữa targetDate và currentDate
@@ -17,23 +20,24 @@ class ElementEvent extends StatelessWidget {
       currentDate = targetDate;
       targetDate = temp;
     }
+
     Duration difference = currentDate.difference(targetDate);
     if (difference.inDays >= 365) {
       int yearsDifference = difference.inDays ~/ 365;
-      return '$yearsDifference năm';
+      return '$yearsDifference ${context.year}';
     }
     if (difference.inDays >= 30) {
       int monthsDifference = difference.inDays ~/ 30;
-      return '$monthsDifference tháng';
+      return '$monthsDifference ${context.month}';
     } else if (difference.inDays >= 7) {
       int weeksDifference = difference.inDays ~/ 7;
-      return '$weeksDifference tuần';
+      return '$weeksDifference ${context.week}';
     } else if (difference.inDays > 0) {
-      return '${difference.inDays} ngày';
+      return '${difference.inDays} ${context.date}';
     } else if (difference.inHours > 0) {
-      return '${difference.inHours} giờ';
+      return '${difference.inHours} ${context.hours}';
     } else {
-      return '${difference.inMinutes} phút';
+      return '${difference.inMinutes} ${context.minsago}';
     }
   }
 
@@ -84,16 +88,17 @@ class ElementEvent extends StatelessWidget {
                       SizedBox(
                           width: 130,
                           child: Text(
-                              "\t(${getTimeDifference(DateTime.parse(item.remindTime))} ${checkExpired() ? "" : "trước"}) ",
+                              "\t(${getTimeDifference(DateTime.parse(item.remindTime))} ${checkExpired() ? "" : translation(context).ago})"
+                                  .toLowerCase(),
                               maxLines: 1))
                     ]),
                   ),
                   Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Text("Thời điểm: ", style: TextStyle(color: Colors.grey, fontWeight: FontWeight.w500)),
+                    Text("${translation(context).location}: ", style: TextStyle(color: Colors.grey, fontWeight: FontWeight.w500)),
                     SizedBox(width: SizeExtension.maxWidth * 0.55, child: Text(item.eventLocation, maxLines: 2))
                   ]),
                   Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Text("Ghi chú: ", style: TextStyle(color: Colors.grey, fontWeight: FontWeight.w500)),
+                    Text("${translation(context).note}: ", style: TextStyle(color: Colors.grey, fontWeight: FontWeight.w500)),
                     SizedBox(width: SizeExtension.maxWidth * 0.55, child: Text(item.note, maxLines: 2))
                   ])
                 ]),

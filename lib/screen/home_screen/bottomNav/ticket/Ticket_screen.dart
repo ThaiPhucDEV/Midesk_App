@@ -1,42 +1,7 @@
-import 'dart:async';
-import 'package:dropdown_button2/dropdown_button2.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_slidable/flutter_slidable.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:midesk/utils/accessories/size/size.dart';
-import 'package:midesk/utils/accessories/style/HexColor.dart';
-import 'package:midesk/bloc/showhide_cubit/showhidebottom_cubit.dart';
-import 'package:midesk/lang/l10n/language_constant.dart';
-import 'package:midesk/libs/widgets/widget_emptydata.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/component/show_hidden_bottombar.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_merge.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
-import 'package:midesk/screen/navigation/Argument/agrument.dart';
-import 'package:midesk/utils/app_string.dart';
-import 'package:midesk/utils/preference_utils.dart';
+import 'export/export_ticket_screen.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart' as sc;
-import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
-import '../../../../components/snackCustom.dart';
-import '../../../../components/text_customize.dart';
-import '../../../../libs/auths/authorize.dart';
-import '../../../../main.dart';
-import '../../../../model/home/contacts/ticket_contact.dart';
-import '../../../../model/home/ticket/ticket/tickets.dart';
-import '../../../../model/user/user_locator.dart';
-import '../../../../service/status_network/network_service.dart';
-import '../../../../service/service_location.dart';
-import '../../../../utils/customeRangePicker.dart';
-import '../../../../utils/funtion_common.dart';
-import '../../../navigation/router.dart';
-import 'component/shimmer.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
 
 class TicketScreen extends StatefulWidget {
   TicketScreen({Key? key, this.scrollController}) : super(key: key);
@@ -626,31 +591,6 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                       },
                                       child: const Icon(Icons.highlight_remove_outlined, color: Colors.grey, size: 22.0)))
                             ]))),
-                    if (state.ticketMerges.isNotEmpty)
-                      InkResponse(
-                          splashColor: Colors.transparent,
-                          highlightColor: Colors.transparent,
-                          onTap: () {
-                            showDialog(
-                                context: context,
-                                builder: (context) {
-                                  return BlocProvider.value(
-                                    value: _cubit,
-                                    child: buildDialogMergeDelete(),
-                                  );
-                                });
-                          },
-                          child: Padding(
-                            padding: state.showPin == true || showPin == true
-                                ? const EdgeInsets.all(0.0)
-                                : const EdgeInsets.only(right: 14.0),
-                            child: Row(children: [
-                              Text(state.ticketMerges.length.toString(), style: const TextStyle(fontWeight: FontWeight.bold)),
-                              const SizedBox(width: 4.0),
-                              SvgPicture.asset('assets/icon/ticket_new.svg', width: 16.0, height: 16.0),
-                              const Icon(Icons.more_vert, size: 14.0)
-                            ]),
-                          )),
                     if (state.showPin == true || showPin == true)
                       Flexible(
                           child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
@@ -713,7 +653,30 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                         //       icon: const Icon(Icons.highlight_remove_outlined, color: Colors.grey, size: 22.0)),
                         // ),
                         if (state.ticketMerges.isNotEmpty) const SizedBox(width: 10)
-                      ]))
+                      ])),
+                    if (state.ticketMerges.isNotEmpty)
+                      InkResponse(
+                          splashColor: Colors.transparent,
+                          highlightColor: Colors.transparent,
+                          onTap: () {
+                            showDialog(
+                                context: context,
+                                builder: (context) {
+                                  return BlocProvider.value(
+                                    value: _cubit,
+                                    child: buildDialogMergeDelete(),
+                                  );
+                                });
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.only(right: 14.0),
+                            child: Row(children: [
+                              SvgPicture.asset('assets/icon/ticket_new.svg', width: 16.0, height: 16.0),
+                              const SizedBox(width: 4.0),
+                              Text(state.ticketMerges.length.toString(), style: const TextStyle(fontWeight: FontWeight.bold)),
+                              const Icon(Icons.more_vert, size: 14.0)
+                            ]),
+                          )),
                   ])))
             ])),
         Expanded(
@@ -818,12 +781,9 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                                     .any((element) => element.ticketId == item.ticketId)) {
                                                                   Navigator.pop(context);
                                                                   MySnackBar.showSnackBar(context,
-                                                                      title: 'Phiếu này đã được ghim',
+                                                                      title: translation(context).alertTicketPined,
                                                                       color: kredAccent,
-                                                                      colorIcon: Colors.white
-                                                                      // icon: Icon(FontAwesomeIcons.circleExclamation,
-                                                                      //     color: Colors.red.withOpacity(0.8))
-                                                                      );
+                                                                      colorIconClose: Colors.white);
                                                                 } else {
                                                                   setState(() {
                                                                     selectedItem = {};
@@ -1177,20 +1137,13 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
             _cubit.changeItemMerge(data: state.listMerges.first);
           }
         });
-        return CupertinoAlertDialog(
-          title: Text(translation(context).pleaseSelectAnOption,
-              style: const TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold)),
-          actions: [
+        return Dialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.0)),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
             Container(
-                padding: const EdgeInsets.only(right: 10.0),
-                alignment: Alignment.bottomRight,
-                child: TextButton(
-                    child: Text(translation(context).cancel),
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                    }))
-          ],
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
+                margin: const EdgeInsets.symmetric(vertical: 20),
+                child: Text(translation(context).pleaseSelectAnOption,
+                    style: const TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold))),
             TextButton(
               style: ButtonStyle(
                   shape: MaterialStateProperty.all<RoundedRectangleBorder>(
@@ -1246,170 +1199,166 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
               },
               child: Text('${translation(context).delete} ${translation(context).ticket}'),
             ),
-            SizedBox(
-              child: TextButton(
-                style: ButtonStyle(
-                    shape: MaterialStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(6.0), side: const BorderSide(color: k9E9E9E)))),
-                child: Text('${translation(context).merge} ${translation(context).ticket}'),
-                onPressed: () {
-                  if (state.ticketMerges.length >= 2) {
-                    Navigator.of(context).pop();
-                    showDialog(
-                      context: context,
-                      builder: (context) {
-                        return BlocProvider.value(
-                            value: _cubit,
-                            child: Center(
-                                child: Material(
-                                    color: Colors.white,
-                                    shape: const RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                                    ),
-                                    child: SizedBox(
-                                        width: MediaQuery.of(context).size.width - 40,
-                                        height: MediaQuery.of(context).size.height * 0.7,
-                                        child: BlocBuilder<TicketsCubit, TicketsState>(builder: (context, state) {
-                                          return Column(children: [
-                                            Container(
-                                                // padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                                                margin: const EdgeInsets.symmetric(horizontal: 20.0),
-                                                decoration: const BoxDecoration(
-                                                    borderRadius: BorderRadius.all(Radius.circular(12.0)), color: kWhiteColor),
-                                                child: Column(children: [
-                                                  Padding(
-                                                      padding: const EdgeInsets.symmetric(vertical: 10.0),
-                                                      child: Row(children: [
-                                                        Expanded(
-                                                            child: InkWell(
-                                                                child: const Icon(Icons.arrow_back),
-                                                                onTap: () {
-                                                                  Navigator.of(context).pop();
-                                                                })),
-                                                        Expanded(
-                                                            flex: 2,
-                                                            child: Text(translation(context).mergeTicket,
-                                                                style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 18.0),
-                                                                textAlign: TextAlign.center)),
-                                                        Expanded(
-                                                            child: Container(
-                                                                padding: const EdgeInsets.all(0.0),
-                                                                alignment: Alignment.bottomRight,
-                                                                child: TextButton(
-                                                                    onPressed: () {
-                                                                      showDialog(
-                                                                          context: context,
-                                                                          builder: (context) {
-                                                                            return AlertDialog(
-                                                                                shape: RoundedRectangleBorder(
-                                                                                    borderRadius: BorderRadius.circular(12.0)),
-                                                                                title: Row(children: [
-                                                                                  Image.asset('assets/images/merge.png',
-                                                                                      width: 14.0, height: 14.0),
-                                                                                  const SizedBox(
-                                                                                    width: 6.0,
-                                                                                  ),
-                                                                                  Text(translation(context).mergeTicket,
-                                                                                      style: TextStyleCustom.dynamicBoldTextStyle(
-                                                                                          fontSize: 16.0))
-                                                                                ]),
-                                                                                actions: [
-                                                                                  TextButton(
-                                                                                    onPressed: () async {
-                                                                                      await _cubit.onMergeTicket();
-                                                                                      _cubit.addItemMergesAndClear(
-                                                                                          isClearMerges: true);
-                                                                                      if (context.mounted) {
-                                                                                        Navigator.of(context).pop();
-                                                                                        Navigator.of(context).pop();
-                                                                                      }
-                                                                                      await _cubit.changeTicketFilter(
-                                                                                          refresh: false,
-                                                                                          userMap: locator
-                                                                                              .get<UserLocator>()
-                                                                                              .getUser(),
-                                                                                          id: locator.get<UserLocator>().getId(),
-                                                                                          time: _valueTime,
-                                                                                          filters: state.filter);
-                                                                                      setState(() {
-                                                                                        selectedItem = {};
-                                                                                        isSelectItem = false;
-                                                                                      });
-                                                                                    },
-                                                                                    child: Text(translation(context).submit),
-                                                                                  ),
-                                                                                  TextButton(
-                                                                                      onPressed: () =>
-                                                                                          Navigator.of(context).pop(),
-                                                                                      child: Text(translation(context).cancel))
-                                                                                ],
-                                                                                content: SizedBox(
-                                                                                    child: Column(
-                                                                                        mainAxisSize: MainAxisSize.min,
-                                                                                        children: [
-                                                                                      Text(translation(context).alertMergeTicket,
-                                                                                          style: const TextStyle(fontSize: 14.0))
-                                                                                    ])));
-                                                                          });
-                                                                    },
-                                                                    child: Text(translation(context).merge,
-                                                                            style: const TextStyle(
-                                                                              fontSize: 16.0,
-                                                                              decoration: TextDecoration.underline,
-                                                                              color: kBlueColor,
-                                                                            ))
-                                                                        .animate(
-                                                                            effects: [FadeEffect(duration: 500.milliseconds)]))))
-                                                      ])),
-                                                  Align(
-                                                    alignment: Alignment.centerLeft,
-                                                    child: state.itemSelected == const Datas2.empty()
-                                                        ? Padding(
-                                                            padding: const EdgeInsets.symmetric(vertical: 4.0),
-                                                            child: Text('\t\t*${translation(context).alertSelectMainTicket}',
-                                                                style: const TextStyle(color: kredAccent)),
-                                                          )
-                                                        : Text("${translation(context).mainTicket} :",
-                                                            style: const TextStyle(fontWeight: FontWeight.w500)),
-                                                  ),
-                                                  if (state.itemSelected != const Datas2.empty())
-                                                    Container(
-                                                        padding: const EdgeInsets.only(left: 8.0),
-                                                        alignment: Alignment.centerLeft,
-                                                        child: Wrap(children: [
-                                                          InputChip(
-                                                              label: Text('${state.itemSelected.ticketId}'),
-                                                              onPressed: () {},
-                                                              selected: true,
-                                                              selectedColor: kThemeApp)
-                                                        ]))
-                                                ])),
-                                            Expanded(
-                                                child: Padding(
-                                                    padding: const EdgeInsets.only(bottom: 20.0),
-                                                    child: ListView.builder(
-                                                        itemBuilder: (context, index) {
-                                                          var item = state.listMerges[index];
-                                                          return ItemMerge(
-                                                            mergeHome: true,
-                                                            data: item,
-                                                            onTap: () {
-                                                              _cubit.changeItemMerge(data: item);
-                                                            },
-                                                            selected: state.mergesSelected.contains(item),
-                                                          );
-                                                        },
-                                                        itemCount: state.listMerges.length,
-                                                        shrinkWrap: true)))
-                                          ]);
-                                        })))));
-                      },
-                    ).then((value) {
-                      _cubit.changeItemMerge(close: true);
-                    });
-                  }
-                },
-              ),
+            TextButton(
+              style: ButtonStyle(
+                  shape: MaterialStateProperty.all<RoundedRectangleBorder>(
+                      RoundedRectangleBorder(borderRadius: BorderRadius.circular(6.0), side: const BorderSide(color: k9E9E9E)))),
+              child: Text('${translation(context).merge} ${translation(context).ticket}'),
+              onPressed: () {
+                if (state.ticketMerges.length >= 2) {
+                  Navigator.of(context).pop();
+                  showDialog(
+                    context: context,
+                    builder: (context) {
+                      return BlocProvider.value(
+                          value: _cubit,
+                          child: Center(
+                              child: Material(
+                                  color: Colors.white,
+                                  shape: const RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                                  ),
+                                  child: SizedBox(
+                                      width: MediaQuery.of(context).size.width - 40,
+                                      height: MediaQuery.of(context).size.height * 0.7,
+                                      child: BlocBuilder<TicketsCubit, TicketsState>(builder: (context, state) {
+                                        return Column(children: [
+                                          Container(
+                                              // padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                                              margin: const EdgeInsets.symmetric(horizontal: 20.0),
+                                              decoration: const BoxDecoration(
+                                                  borderRadius: BorderRadius.all(Radius.circular(12.0)), color: kWhiteColor),
+                                              child: Column(children: [
+                                                Padding(
+                                                    padding: const EdgeInsets.symmetric(vertical: 10.0),
+                                                    child: Row(children: [
+                                                      Expanded(
+                                                          child: InkWell(
+                                                              child: const Icon(Icons.arrow_back),
+                                                              onTap: () {
+                                                                Navigator.of(context).pop();
+                                                              })),
+                                                      Expanded(
+                                                          flex: 2,
+                                                          child: Text(translation(context).mergeTicket,
+                                                              style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 18.0),
+                                                              textAlign: TextAlign.center)),
+                                                      Expanded(
+                                                          child: Container(
+                                                              padding: const EdgeInsets.all(0.0),
+                                                              alignment: Alignment.bottomRight,
+                                                              child: TextButton(
+                                                                  onPressed: () {
+                                                                    showDialog(
+                                                                        context: context,
+                                                                        builder: (context) {
+                                                                          return AlertDialog(
+                                                                              shape: RoundedRectangleBorder(
+                                                                                  borderRadius: BorderRadius.circular(12.0)),
+                                                                              title: Row(children: [
+                                                                                Image.asset('assets/images/merge.png',
+                                                                                    width: 14.0, height: 14.0),
+                                                                                const SizedBox(
+                                                                                  width: 6.0,
+                                                                                ),
+                                                                                Text(translation(context).mergeTicket,
+                                                                                    style: TextStyleCustom.dynamicBoldTextStyle(
+                                                                                        fontSize: 16.0))
+                                                                              ]),
+                                                                              actions: [
+                                                                                TextButton(
+                                                                                  onPressed: () async {
+                                                                                    await _cubit.onMergeTicket();
+                                                                                    _cubit.addItemMergesAndClear(
+                                                                                        isClearMerges: true);
+                                                                                    if (context.mounted) {
+                                                                                      Navigator.of(context).pop();
+                                                                                      Navigator.of(context).pop();
+                                                                                    }
+                                                                                    await _cubit.changeTicketFilter(
+                                                                                        refresh: false,
+                                                                                        userMap:
+                                                                                            locator.get<UserLocator>().getUser(),
+                                                                                        id: locator.get<UserLocator>().getId(),
+                                                                                        time: _valueTime,
+                                                                                        filters: state.filter);
+                                                                                    setState(() {
+                                                                                      selectedItem = {};
+                                                                                      isSelectItem = false;
+                                                                                    });
+                                                                                  },
+                                                                                  child: Text(translation(context).submit),
+                                                                                ),
+                                                                                TextButton(
+                                                                                    onPressed: () => Navigator.of(context).pop(),
+                                                                                    child: Text(translation(context).cancel))
+                                                                              ],
+                                                                              content: SizedBox(
+                                                                                  child: Column(
+                                                                                      mainAxisSize: MainAxisSize.min,
+                                                                                      children: [
+                                                                                    Text(translation(context).alertMergeTicket,
+                                                                                        style: const TextStyle(fontSize: 14.0))
+                                                                                  ])));
+                                                                        });
+                                                                  },
+                                                                  child: Text(translation(context).merge,
+                                                                          style: const TextStyle(
+                                                                            fontSize: 16.0,
+                                                                            decoration: TextDecoration.underline,
+                                                                            color: kBlueColor,
+                                                                          ))
+                                                                      .animate(
+                                                                          effects: [FadeEffect(duration: 500.milliseconds)]))))
+                                                    ])),
+                                                Align(
+                                                  alignment: Alignment.centerLeft,
+                                                  child: state.itemSelected == const Datas2.empty()
+                                                      ? Padding(
+                                                          padding: const EdgeInsets.symmetric(vertical: 4.0),
+                                                          child: Text('\t\t*${translation(context).alertSelectMainTicket}',
+                                                              style: const TextStyle(color: kredAccent)),
+                                                        )
+                                                      : Text("${translation(context).mainTicket} :",
+                                                          style: const TextStyle(fontWeight: FontWeight.w500)),
+                                                ),
+                                                if (state.itemSelected != const Datas2.empty())
+                                                  Container(
+                                                      padding: const EdgeInsets.only(left: 8.0),
+                                                      alignment: Alignment.centerLeft,
+                                                      child: Wrap(children: [
+                                                        InputChip(
+                                                            label: Text('${state.itemSelected.ticketId}'),
+                                                            onPressed: () {},
+                                                            selected: true,
+                                                            selectedColor: kThemeApp)
+                                                      ]))
+                                              ])),
+                                          Expanded(
+                                              child: Padding(
+                                                  padding: const EdgeInsets.only(bottom: 20.0),
+                                                  child: ListView.builder(
+                                                      itemBuilder: (context, index) {
+                                                        var item = state.listMerges[index];
+                                                        return ItemMerge(
+                                                          mergeHome: true,
+                                                          data: item,
+                                                          onTap: () {
+                                                            _cubit.changeItemMerge(data: item);
+                                                          },
+                                                          selected: state.mergesSelected.contains(item),
+                                                        );
+                                                      },
+                                                      itemCount: state.listMerges.length,
+                                                      shrinkWrap: true)))
+                                        ]);
+                                      })))));
+                    },
+                  ).then((value) {
+                    _cubit.changeItemMerge(close: true);
+                  });
+                }
+              },
             ),
             ((state.ticketMerges.length < 2))
                 ? Container(
@@ -1419,6 +1368,14 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                         style: TextStyleCustom.dynamicBoldTextStyle(fontWeight: FontWeight.w500, textColor: kredAccent)),
                   )
                 : const SizedBox(),
+            Container(
+                margin: const EdgeInsets.only(right: 15.0),
+                alignment: Alignment.bottomRight,
+                child: TextButton(
+                    child: Text(translation(context).cancel),
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                    }))
           ]),
         );
       },

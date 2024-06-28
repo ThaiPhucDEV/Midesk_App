@@ -109,6 +109,23 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
     super.dispose();
   }
 
+  String translationTitleOption(String title) {
+    switch (title) {
+      case 'Trả lời':
+        return translation(context).answer;
+      case 'Chưa trả lời':
+        return translation(context).yetAnswer;
+      case 'Có số điện thoại':
+        return translation(context).havePhoneNumber;
+      case 'Đã xử lý':
+        return translation(context).solved;
+      case 'Chưa xử lý':
+        return translation(context).yetProcess;
+      default:
+        return title;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     initDateChat();
@@ -245,7 +262,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                                                       child: CheckboxListTile(
                                                                           visualDensity: VisualDensity.compact,
                                                                           dense: true,
-                                                                          title: Text(key.title,
+                                                                          title: Text(translationTitleOption(key.title),
                                                                               style: const TextStyle(fontSize: 12)),
                                                                           value: key.checked,
                                                                           onChanged: (value) {

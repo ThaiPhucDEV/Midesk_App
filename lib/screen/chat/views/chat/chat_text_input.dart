@@ -461,6 +461,7 @@ class _InputMessage extends State<ChatTextInput> {
                   onData: () {
                     getImagePicker(state).whenComplete(() {
                       Navigator.pop(context);
+                      cubit.sendMessage(widget.chats, '');
                     });
                   },
                   title: 'Select Image',
@@ -792,7 +793,7 @@ class _InputMessage extends State<ChatTextInput> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text("Trả lời mẫu"),
+                Text(translation(context).sampleMess),
                 const SizedBox(height: 10.0),
                 TextFormField(
                   controller: searchTemplateController,
@@ -816,7 +817,7 @@ class _InputMessage extends State<ChatTextInput> {
                         // width: 0.0 produces a thin "hairline" border
                         borderSide: const BorderSide(color: Colors.grey, width: 0.0),
                       ),
-                      hintText: AppString.textSearch,
+                      hintText: translation(context).search,
                       hintStyle: TextStyle(color: kCFCFCF),
                       suffixIcon: IconButton(
                         icon: Icon(Icons.highlight_remove),
@@ -835,13 +836,10 @@ class _InputMessage extends State<ChatTextInput> {
                   ? EmptyData()
                   : Column(
                       children: [
-                        const Row(
+                        Row(
                           children: [
-                            Text('Phím tắt', style: TextStyle(fontWeight: FontWeight.bold)),
-                            SizedBox(
-                              width: 60,
-                            ),
-                            Text('Chủ đề', style: TextStyle(fontWeight: FontWeight.bold)),
+                            Expanded(child: Text(translation(context).shortcut, style: TextStyle(fontWeight: FontWeight.bold))),
+                            Expanded(child: Text(translation(context).category, style: TextStyle(fontWeight: FontWeight.bold))),
                           ],
                         ),
                         Expanded(

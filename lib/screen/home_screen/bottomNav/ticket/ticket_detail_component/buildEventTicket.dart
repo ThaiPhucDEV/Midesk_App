@@ -62,9 +62,9 @@ class _ListEventTicketState extends State<ListEventTicket> {
         },
         builder: (context, state) {
           dataEvent = [
-            TagEvent(title: 'Tất cả', value: state.events.totalEvent.total, index: 0),
-            TagEvent(title: 'Sắp tới', value: state.events.totalEvent.totalOpen, index: 1),
-            TagEvent(title: 'Quá hạn/Đã huỷ', value: state.events.totalEvent.totalClose, index: 2)
+            TagEvent(title: translation(context).getAllEvents, value: state.events.totalEvent.total, index: 0),
+            TagEvent(title: translation(context).upcoming, value: state.events.totalEvent.totalOpen, index: 1),
+            TagEvent(title: translation(context).overdueCanceled, value: state.events.totalEvent.totalClose, index: 2)
           ];
           return SizedBox(
               child: (!state.isModeAddEvent)
@@ -73,13 +73,14 @@ class _ListEventTicketState extends State<ListEventTicket> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                            const Text("Danh sách sự kiện", style: TextStyle(fontSize: 18.0, fontWeight: FontWeight.w600)),
+                            Text(translation(context).listEvent,
+                                style: const TextStyle(fontSize: 18.0, fontWeight: FontWeight.w600)),
                             const SizedBox(height: 4.0),
                             DefaultTextStyle(
                                 style: const TextStyle(fontSize: 11, color: Colors.black),
                                 child: SizedBox(
                                     height: 18,
-                                    width: SizeExtension.maxWidth * 0.58,
+                                    width: SizeExtension.maxWidth * 0.65,
                                     child: ListView(scrollDirection: Axis.horizontal, children: [
                                       for (var item in dataEvent)
                                         Row(
@@ -109,12 +110,12 @@ class _ListEventTicketState extends State<ListEventTicket> {
                               onPressed: () {
                                 cubit.onOffModeCreateEvent(true);
                               },
-                              child: const Row(children: [
+                              child: Row(children: [
                                 Text(
-                                  "Tạo mới",
-                                  style: TextStyle(color: Colors.blue),
+                                  translation(context).create,
+                                  style: const TextStyle(color: Colors.blue),
                                 ),
-                                Icon(Icons.add, color: Colors.blue, size: 18.0),
+                                const Icon(Icons.add, color: Colors.blue, size: 18.0),
                               ]))
                         ],
                       ),
@@ -167,7 +168,7 @@ class _ListEventTicketState extends State<ListEventTicket> {
                                                 foregroundColor: Colors.white,
                                                 borderRadius: BorderRadius.circular(14.0),
                                                 icon: FontAwesomeIcons.xmark,
-                                                label: "Đóng event")
+                                                label: translation(context).closeEvent)
                                           ],
                                         ),
                                         child: ElementEvent(item: element)),
@@ -188,20 +189,20 @@ class _ListEventTicketState extends State<ListEventTicket> {
         return Padding(
             padding: const EdgeInsets.fromLTRB(15.0, 20.0, 15.0, 0),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Row(mainAxisSize: MainAxisSize.max, children: [
-                Icon(FontAwesomeIcons.trash, color: Colors.red, size: 18.0),
-                SizedBox(width: 5.0),
-                Text('Đóng Event', style: TextStyle(fontSize: 18.0, fontWeight: FontWeight.w600))
+              Row(mainAxisSize: MainAxisSize.max, children: [
+                const Icon(FontAwesomeIcons.trash, color: Colors.red, size: 18.0),
+                const SizedBox(width: 5.0),
+                Text(translation(context).closeEvent, style: const TextStyle(fontSize: 18.0, fontWeight: FontWeight.w600))
               ]),
               const SizedBox(height: 15.0),
               RichText(
                   textAlign: TextAlign.center,
                   text: TextSpan(children: <TextSpan>[
-                    const TextSpan(text: "Bạn có muốn đóng sự kiện ", style: TextStyle(color: Colors.black)),
+                    TextSpan(text: "${translation(context).alertCloseEvent}", style: const TextStyle(color: Colors.black)),
                     TextSpan(
-                        text: item.eventTitle,
+                        text: "${item.eventTitle}?",
                         style: const TextStyle(color: Colors.black, fontSize: 16.0, fontWeight: FontWeight.w500)),
-                    const TextSpan(text: " không?", style: TextStyle(color: Colors.black)),
+                    // const TextSpan(text: " không?", style: TextStyle(color: Colors.black)),
                   ])),
               const SizedBox(height: 20),
               Row(mainAxisAlignment: MainAxisAlignment.end, children: [
@@ -248,13 +249,14 @@ class TagEvent extends StatefulWidget {
 class _TagEventState extends State<TagEvent> {
   @override
   Widget build(BuildContext context) {
+    String number = widget.value == '' ? '0' : widget.value;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
       decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8.0),
           border: Border.all(width: 0.5),
           color: widget.isSelected ? Colors.grey[350] : null),
-      child: Text("${widget.title}(${widget.value})"),
+      child: Text("${widget.title}($number)"),
     );
   }
 }
@@ -298,6 +300,15 @@ class _BuildEventTicketState extends State<BuildEventTicket> {
     return '';
   }
 
+  getTitle(String title) {
+    switch (title) {
+      case '\tTạo sự kiện':
+        return translation(context).createEvent;
+      case '\tCập nhật sự kiện':
+        return translation(context).updateEvent;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<TicketDetailCubit, TicketDetailState>(
@@ -335,25 +346,25 @@ class _BuildEventTicketState extends State<BuildEventTicket> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         const Icon(Icons.settings_suggest_sharp, color: Colors.grey),
-                        Text(isUpdate ? "\tTạo sự kiện" : "\tCập nhật sự kiện",
+                        Text(isUpdate ? getTitle("\tTạo sự kiện") : getTitle("\tCập nhật sự kiện"),
                             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
                       ],
                     ),
                   ),
                   const Divider(color: Colors.black, thickness: 0.5),
-                  buildRowTextField(title: "Tiêu đề", controller: controllerSubject),
+                  buildRowTextField(title: translation(context).subject, controller: controllerSubject),
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8.0),
                     child: Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                             child: Row(
                           children: [
                             Text(
-                              "Phân loại",
-                              style: TextStyle(fontWeight: FontWeight.w600),
+                              translation(context).type,
+                              style: const TextStyle(fontWeight: FontWeight.w600),
                             ),
-                            Text("*", style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600)),
+                            const Text("*", style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600)),
                           ],
                         )),
                         Expanded(
@@ -368,7 +379,7 @@ class _BuildEventTicketState extends State<BuildEventTicket> {
                                 borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.0, color: Colors.black87)),
                             dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
                             scrollbarAlwaysShow: true,
-                            hint: Text(selectPL ?? "Select"),
+                            hint: Text(selectPL ?? translation(context).choose),
                             items: state.eventForms.map((value) {
                               return DropdownMenuItem<String>(value: "${value['id']}", child: Text(value['etype_name']));
                             }).toList(),
@@ -384,20 +395,20 @@ class _BuildEventTicketState extends State<BuildEventTicket> {
                       ],
                     ),
                   ),
-                  buildRowTextField(title: "Ghi chú", controller: controllerNote),
-                  buildRowTextField(title: "Địa điểm", controller: controllerLocation),
+                  buildRowTextField(title: translation(context).note, controller: controllerNote),
+                  buildRowTextField(title: translation(context).location, controller: controllerLocation),
                   Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8.0),
                       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        const Expanded(
+                        Expanded(
                             child: Padding(
-                                padding: EdgeInsets.only(top: 16.0),
+                                padding: const EdgeInsets.only(top: 16.0),
                                 child: Row(children: [
                                   Text(
-                                    "Thời gian",
-                                    style: TextStyle(fontWeight: FontWeight.w600),
+                                    translation(context).time,
+                                    style: const TextStyle(fontWeight: FontWeight.w600),
                                   ),
-                                  Text("*", style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600))
+                                  const Text("*", style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600))
                                 ]))),
                         Expanded(
                             flex: 3,
@@ -456,7 +467,7 @@ class _BuildEventTicketState extends State<BuildEventTicket> {
                                           borderRadius: BorderRadius.circular(12),
                                           // width: 0.0 produces a thin "hairline" border
                                           borderSide: const BorderSide(color: Colors.grey)),
-                                      hintText: 'Chọn ngày và giờ',
+                                      hintText: translation(context).selectDateAndTime,
                                       hintStyle: const TextStyle(color: kCFCFCF),
                                     ),
                                   ),
@@ -472,7 +483,7 @@ class _BuildEventTicketState extends State<BuildEventTicket> {
                                           border: Border.all(width: 0.0, color: Colors.black87)),
                                       dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
                                       scrollbarAlwaysShow: true,
-                                      hint: const Text("Loại nhắc nhở"),
+                                      hint: Text(translation(context).remindType),
                                       items: <String>["Một lần"].map((String value) {
                                         return DropdownMenuItem<String>(
                                           value: value,

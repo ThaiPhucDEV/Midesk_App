@@ -10,6 +10,11 @@ import 'package:midesk/service/service_location.dart';
 import 'package:midesk/utils/common.dart';
 import 'package:midesk/utils/preference_utils.dart';
 
+import '../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import '../screen/home_screen/bottomNav/ticket/screen/screen_details_ticket.dart';
+import '../screen/navigation/Argument/agrument.dart';
+import '../screen/navigation/router.dart';
+
 class MifoneService implements MiFoneHelperListener {
   static final MifoneService _instance = MifoneService._internal();
 
@@ -71,9 +76,17 @@ class MifoneService implements MiFoneHelperListener {
       settings.webSocketSettings.extraHeaders = _wsExtraHeaders;
       if (isPush != _pushHeader) {
         if (platform.contains('android')) {
-          settings.registerParams.extraContactUriParams = <String, String>{'pn-provider': 'fcm', 'pn-param': appId, 'pn-prid': token};
+          settings.registerParams.extraContactUriParams = <String, String>{
+            'pn-provider': 'fcm',
+            'pn-param': appId,
+            'pn-prid': token
+          };
         } else {
-          settings.registerParams.extraContactUriParams = <String, String>{'pn-provider': 'apns', 'pn-param': appId, 'pn-prid': token};
+          settings.registerParams.extraContactUriParams = <String, String>{
+            'pn-provider': 'apns',
+            'pn-param': appId,
+            'pn-prid': token
+          };
         }
       }
       settings.dtmfMode = DtmfMode.RFC2833;
@@ -140,8 +153,13 @@ class MifoneService implements MiFoneHelperListener {
   void callStateChanged(Call call, CallState state) async {
     // TODO: implement callStateChanged
     print('CHECK CALL STATE:  ${call.remote_identity.toString()}');
-    MifoneService.instance.initial(call);
 
+    if (state.state == CallStateEnum.ENDED) {
+      Navigator.pushNamed(locator<NavigationService>().navigatorKey.currentContext!, RoutePaths.screen_ticketDetail,
+          arguments: ArgDetailTicket(id: 22567, isDeleted: 0));
+      print('check call end==>  end');
+    }
+    MifoneService.instance.initial(call);
     if (state.state.toString() == 'CallStateEnum.CALL_INITIATION') {
       Navigator.push(locator<NavigationService>().navigatorKey.currentContext!,
           MaterialPageRoute(builder: (context) => CallScreenWidget(helper, call, call.direction)));
@@ -172,7 +190,8 @@ class MifoneService implements MiFoneHelperListener {
     bool isIncomingFlag = await channel.invokeMethod("check_flag_incoming");
     if (isIncomingFlag == true) {
       //handleAccept();
-      CallService().checkAndNavigationCallingPage(context: locator<NavigationService>().navigatorKey.currentContext!, sCall: call, helper: helper!);
+      CallService().checkAndNavigationCallingPage(
+          context: locator<NavigationService>().navigatorKey.currentContext!, sCall: call, helper: helper!);
     } else {
       if (state.state.toString() == 'CallStateEnum.CALL_INITIATION') {
         Navigator.push(locator<NavigationService>().navigatorKey.currentContext!,
