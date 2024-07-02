@@ -3,23 +3,26 @@ import 'dart:developer';
 import 'dart:io';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:html/parser.dart';
 import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
-import 'package:midesk/model/chat/paramsChat.dart';
 import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 import 'package:midesk/utils/preference_utils.dart';
+import '../../../model/chat/AgentOnline.dart';
 import '../../../model/chat/MessageDetail.dart';
 import '../../../model/chat/TemplateMess.dart';
 import '../../../model/chat/pinMess.dart';
 import '../../../model/home/ticket/ticket/tags.dart';
 import '../../../model/home/ticket/ticket/ticket_model.dart';
+import '../../../model/user/user_locator.dart';
 import '../../../network/app_exception.dart';
 import '../../../respository/ticket_repository.dart';
+import '../../../screen/home_screen/bottomNav/ticket/export/export_new_ticket.dart';
 import '../../../screen/home_screen/home_screen.dart';
 import 'package:http/http.dart' show get;
+
+import '../../../service/service_location.dart';
 part 'chat_page_state.dart';
 
 class ChatPageCubit extends Cubit<ChatsPageState> {
@@ -76,7 +79,6 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       }
       print('NEW listenMessage $newMessages');
     });
-
     _socket.handleTyping(
       (dataListen) {
         String idKey = state.idKey;
@@ -92,7 +94,6 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     );
   }
 //declare value
-
   static List<File> imagesSending = [];
   int chatId = 0;
   bool data = false;
@@ -106,6 +107,35 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
 
   void changeContent(String data) {
     emit(state.copyWith(content: data));
+  }
+
+  //get list agent online
+  Future<List<AgentOnline>> getUsersOnline() async {
+    try {
+      final result = await _chatPageRepository.getUsersOnline().then((value) {
+        final result = (value['data'] as List).map((e) => AgentOnline.fromJson(e)).toList();
+        log('data cubit user online $result');
+        emit(state.copyWith(status: Status.success, agentsOnline: result));
+      });
+      return result;
+    } catch (e, st) {
+      log('error getUsersOnlineCubit $e , stackTrace $st');
+      return [];
+    }
+  }
+
+  //forward chat for agent online
+  onForWardChat({String idChat = '', String idUser = '', String channel = ''}) async {
+    try {
+      final result = await _chatPageRepository.onForWardChat(channel: channel, idChat: idChat, idUser: idUser).then((value) {
+        log('data cubit user online $value');
+        // emit(state.copyWith(status: Status.success, agentsOnline: result));
+      });
+      return result;
+    } catch (e, st) {
+      log('error onForWardChat $e , stackTrace $st');
+      return [];
+    }
   }
 
   Future<void> addRemoveTagToChat({required int idTag, required int idChat, bool remove = false}) async {
@@ -190,16 +220,25 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     print('templates ${state.templates}');
   }
 
-  void sendMessage(ChatMessage chat, String message) {
+  void sendMessage(ChatMessage chat, String message) async {
     // if (state.isSended == false) {
     emit(state.copyWith(isSended: true));
     _socket.sendMessage(chat, message, state.imageList);
-    imagesSending = state.imageList;
+
+    imagesSending = state.imageList.toList();
     if (message != state.content) {
-      emit(state.copyWith(content: ''));
+      emit(state.copyWith(content: '', mess: 'clear content'));
     }
-    emit(state.copyWith(imageList: []));
+    if (state.imageList.isNotEmpty) {
+      // onSendImage(keyId: chat.id_key, files: state.imageList.first, channel: chat.channel, idPage: chat.id_page);
+    }
+    emit(state.copyWith(imageList: [], mess: 'clear images'));
     // }
+  }
+
+//send file to server
+  onSendImage({String? idPage, String? keyId, String? channel, required File files}) async {
+    await _chatPageRepository.onSendImage(channel: channel, files: files, idPage: idPage, keyId: keyId);
   }
 
   Future fetchTicketClose({required String id}) async {
@@ -528,6 +567,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       List<ChatDataChild> preChat = [
         ChatDataChild(data: [...state.chatMessage])
       ];
+
       currentChat = preChat;
       List<ChatDataChild> newMessage = [...currentChat, ...newData.data];
       Data newData2 = Data.fromRawJson(value['data']);
@@ -551,5 +591,13 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
 
   void resetSentWidget(int senByMe, bool? isSent) {
     emit(state.copyWith(status: Status.success, sendByMe: senByMe, isSended: isSent, mess: "forward"));
+  }
+
+  Future onForWardLayout({String? name}) async {
+    String fullName = locator.get<UserLocator>().getUser().data_user.fullname;
+    BaseMessenger forward = BaseMessenger(reply: 2, message: "<b>$fullName </b> đã chuyển chat cho <b>$name</b>");
+    final listChat = state.chatMessage.toList();
+    listChat.insert(0, forward);
+    emit(state.copyWith(status: Status.success, chatMessage: listChat));
   }
 }

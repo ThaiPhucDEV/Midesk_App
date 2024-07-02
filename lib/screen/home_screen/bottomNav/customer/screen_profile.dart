@@ -27,6 +27,7 @@ import '../../../../utils/app_string.dart';
 import '../../../navigation/router.dart';
 import '../ticket/component/shimmer.dart';
 import '../ticket/item_ticket/item_ticket.dart';
+import '../ticket/screen/screen_details_ticket.dart';
 import 'item_customer/item_sms.dart';
 import 'item_customer/item_zns.dart';
 
@@ -378,7 +379,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                           child: Container(
                               padding: const EdgeInsets.only(left: 20.0),
                               alignment: Alignment.centerLeft,
-                              child: Text(state.contact.contactId)))
+                              child: Text('\t${state.contact.contactId}')))
                     ]),
                   ),
                   _buildItemCompanyEmail(
@@ -1568,7 +1569,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
     }
   }
 
-  _handleCall(String phone) {
+  _handleCall(String phone) async {
     if (MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
         MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.NONE") ||
         MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.UNREGISTERED")) {
@@ -1582,7 +1583,13 @@ class _ScreenProfileState extends State<ScreenProfile> {
         fontSize: 16.0,
       );
     } else if (MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.REGISTERED")) {
-      MifoneService.instance.makeCall(phone: phone); // 0768673001 // 0938790617
+      Future<bool> isSuccess = MifoneService.instance.makeCall(phone: phone);
+      if (await isSuccess) {
+        print('suceess call');
+      } else {
+        print('faill call');
+      }
+      // 0768673001 // 0938790617
       // Navigator.push(
       //     context,
       //     MaterialPageRoute(

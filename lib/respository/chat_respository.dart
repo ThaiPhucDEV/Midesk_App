@@ -1,10 +1,14 @@
 import 'dart:async';
 import 'dart:developer';
+import 'dart:io';
+import 'package:dio/dio.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/model/chat/QuickChat.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/network/constants_base.dart';
 import 'package:midesk/network/rest_api.dart';
+import 'package:mime/mime.dart';
 
 import '../model/home/ticket/ticket/tags.dart';
 import '../service/service_location.dart';
@@ -27,6 +31,7 @@ class ChatRepository {
       {int offset = 0,
       String? value = "",
       int index = 0,
+      int dateLoamore = 0,
       bool? isLoadmore,
       bool enableFilter = false,
       String startDate = '',
@@ -39,6 +44,7 @@ class ChatRepository {
         "offset": 0,
         "limit": 10,
         "search": "name<like>$value",
+        if (isLoadmore ?? false) "date": dateLoamore
       };
       if (enableFilter) {
         String queryChannel = '';
@@ -257,6 +263,52 @@ class ChatRepository {
       }
     } on AppException catch (e) {
       return Future.error(e);
+    }
+  }
+
+// get list agent online
+  getUsersOnline() async {
+    try {
+      return await apiDioHttpProvider.dioGetRequest('v3/chat/getAllUserOnline');
+    } catch (e, st) {
+      log('error users online $e , stacktrace $st');
+    }
+  }
+
+//forward chat for agent online
+  onForWardChat({String idChat = '', String idUser = '', String channel = ''}) async {
+    try {
+      final formData = FormData.fromMap({"channel": channel, "user_id": idUser});
+      return await apiDioHttpProvider.dioPostRequest('v3/chat/forward/$idChat', body: formData);
+    } catch (e, st) {
+      log('error users online $e , stacktrace $st');
+    }
+  }
+
+  bool _isImage(String path) {
+    final mimeType = lookupMimeType(path);
+
+    return mimeType!.startsWith('image/');
+  }
+
+//send file to server
+  onSendImage({String? idPage, String? keyId, String? channel, required File files}) async {
+    try {
+      String fileName = files.path.split('/').last;
+      bool isImage = _isImage(fileName);
+      MultipartFile resultFile = await MultipartFile.fromFile(files.path, filename: fileName);
+      FormData formData = FormData.fromMap({
+        'id_page': idPage,
+        'key_id': keyId,
+        "channel": channel,
+        if (isImage) "image": resultFile,
+        if (!isImage) 'file': resultFile
+      });
+
+      var result = await apiDioHttpProvider.dioPostRequest('v2/chat/sendMessage', body: formData);
+      log('send file success $result');
+    } catch (e, st) {
+      log('catch send file $e , st $st');
     }
   }
 }

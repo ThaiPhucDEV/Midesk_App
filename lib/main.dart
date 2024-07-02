@@ -1,6 +1,4 @@
 import 'dart:async';
-
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -10,7 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_seemore.dart';
+import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
@@ -45,7 +43,6 @@ import 'package:midesk/service/status_network/network_service.dart';
 import 'package:midesk/service/service_firebase.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
-import 'package:midesk/service/socket/socket_service_viewticket.dart';
 import 'package:midesk/utils/funtion_common.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'bloc/chat_bloc/chat_cubit.dart';
@@ -56,9 +53,7 @@ import 'bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'lang/l10n/language_constant.dart';
 import 'libs/dart_sip/src/mifone_helper.dart';
 import 'model/home/contacts/contact.dart';
-import 'model/home/contacts/contacts.dart';
 import 'network/api_provider/ticket_api.dart';
-import 'network/app_exception.dart';
 import 'screen/chat/chat_screen.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
@@ -80,7 +75,6 @@ Future main() async {
   await Firebase.initializeApp();
   IsarService().openDB();
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-
   runApp(MultiRepositoryProvider(
       providers: [
         RepositoryProvider(create: (context) => UserRepository()),
@@ -152,8 +146,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     print("[CHECK LifeCycleState stateInternet:  $state]");
     if (state == AppLifecycleState.detached) {
       PreferenceUtils.setBool('stateInternet', false);
-      var ss = PreferenceUtils.getBool('stateInternet') ?? false;
-      print("[CHECK LifeCycleState stateInternet:  $ss]");
+      var checkState = PreferenceUtils.getBool('stateInternet') ?? false;
+      print("[CHECK LifeCycleState stateInternet:  $checkState]");
       //Check call when open app from background
     }
   }

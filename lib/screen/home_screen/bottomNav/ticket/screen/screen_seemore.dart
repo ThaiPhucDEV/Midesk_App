@@ -250,7 +250,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                     icon: const Icon(
                       Icons.add_circle_outline,
                       size: 15,
-                      color: k9E9E9E,
+                      color: Colors.blue,
                     ))
               ],
             ),

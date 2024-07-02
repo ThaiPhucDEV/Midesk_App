@@ -49,6 +49,7 @@ enum StatusDetail {
 
 class TicketDetailState extends Equatable {
   bool checkItemMergeFirst;
+  bool isModeAddEvent;
   bool checkLoad;
   bool isRegistrantionSuccess;
   bool isSend;
@@ -146,6 +147,7 @@ class TicketDetailState extends Equatable {
       this.macros = const [],
       this.listIdTicket = const [],
       this.isRegistrantionSuccess = true,
+      this.isModeAddEvent = false,
       this.isSelectMacro = false,
       this.isOpenSearch = false,
       this.changeSubject = false,
@@ -212,6 +214,7 @@ class TicketDetailState extends Equatable {
       List<dynamic>? selectedLabels,
       List<dynamic>? searchedCategories,
       List<dynamic>? eventForms,
+      bool? isModeAddEvent,
       bool? checkLoad,
       bool? isSelect,
       List<Tickets>? tickestParent,
@@ -286,6 +289,7 @@ class TicketDetailState extends Equatable {
       String? category,
       String? label}) {
     return TicketDetailState(
+        isModeAddEvent: isModeAddEvent ?? this.isModeAddEvent,
         changeReply: changeReply ?? this.changeReply,
         eventForms: eventForms ?? this.eventForms,
         changeTag: changeTag ?? this.changeTag,
@@ -372,6 +376,7 @@ class TicketDetailState extends Equatable {
   @override
   // TODO: implement props
   List<Object?> get props => [
+        isModeAddEvent,
         changeReply,
         changeTag,
         changeLabel,

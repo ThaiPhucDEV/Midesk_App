@@ -197,7 +197,7 @@ class ChatMessage {
         countNew: jsonData['unread_count'] ?? 0,
         id_key: jsonData['type'] != 'comment'
             ? jsonData['key_id'] ?? jsonData['id_key'] ?? jsonData['id_channel'] ?? ""
-            : jsonData['id'].toString(),
+            : jsonData['id_key'].toString(),
         tags: (jsonData['get_all_tag'] == null)
             ? <Tags>[]
             : (jsonData['get_all_tag'] as List).map((e) => Tags.fromJson(e)).toList(),

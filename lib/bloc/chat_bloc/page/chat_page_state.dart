@@ -52,6 +52,7 @@ class ChatsPageState extends Equatable {
   String timeUpdate = '';
   List<EBaseMessenger> pinedList = [];
   int selectedPin;
+  List<AgentOnline> agentsOnline;
   ChatsPageState(
       {this.chatData = const [],
       this.isHideMoreAction = false,
@@ -60,6 +61,7 @@ class ChatsPageState extends Equatable {
       this.isSended = false,
       this.tags = const [],
       this.templates = const [],
+      this.agentsOnline = const [],
       this.chatMessage = const [],
       this.imageList = const [],
       this.newListen = const [],
@@ -89,6 +91,7 @@ class ChatsPageState extends Equatable {
       List<BaseMessenger>? newListen,
       List<BaseMessenger>? chatMessage,
       List<TagsChat>? tags,
+      List<AgentOnline>? agentsOnline,
       List<EBaseMessenger>? pinedList,
       bool? isHideMoreAction,
       bool? typing,
@@ -121,6 +124,7 @@ class ChatsPageState extends Equatable {
         chatMessage: chatMessage ?? this.chatMessage,
         chatData: chatData ?? this.chatData,
         timeUpdate: timeUpdate ?? this.timeUpdate,
+        agentsOnline: agentsOnline ?? this.agentsOnline,
         tags: tags ?? this.tags,
         loadedPin: loadedPin ?? this.loadedPin,
         selectedPin: selectedPin ?? this.selectedPin,
@@ -153,6 +157,7 @@ class ChatsPageState extends Equatable {
   List<Object?> get props => [
         isHideMoreAction,
         timeUpdate,
+        agentsOnline,
         loadedPin,
         chatData,
         canLoadmore,

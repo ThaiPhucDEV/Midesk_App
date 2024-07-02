@@ -46,7 +46,7 @@ class ActionChild {
                                             Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
                                                 arguments: ArgDetailTicket(index: index, id: item.id, isDeleted: item.isDeleted));
                                           },
-                                          indexx: 0,
+                                          indexx: 1,
                                           ticket: item.title,
                                           contentSystem: item.getTicketsComment.contentSystem,
                                           channel: item.channel,
@@ -59,7 +59,7 @@ class ActionChild {
                                           id: item.id,
                                           types: item.types,
                                           stringCategory: item.stringCategory,
-                                          hasView: item.firstNotify.hasView,
+                                          hasView: true,
                                           fullnameAssign: item.getTicketsAssign.fullname,
                                           ticketId: item.ticketId.replaceAll('#', ''),
                                           content: item.getTicketsComment.content,

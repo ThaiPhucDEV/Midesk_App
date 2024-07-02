@@ -230,7 +230,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                                               priority: state.ticket.priority,
                                               idAgent: state.ticket.assignAgent,
                                               status: state.ticket.status),
-                                          cubit.nofitiCloseChat(widget.idkey)
+                                          cubit.notifyCloseChat(widget.idkey)
                                         ]).whenComplete(() {
                                           Navigator.of(context).popUntil((route) => route.isFirst);
                                         });

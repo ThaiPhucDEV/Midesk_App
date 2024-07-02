@@ -89,10 +89,13 @@ class NotificationCubit extends Cubit<NotificationState> {
     await repo.fetchNotifications(id: id, page: state.page).then((value) {
       int lengthTotal = value['total'];
       int lengthTo = value['to'] ?? value['total'];
+
+      List<DataNotification> newData = (value['data'] as List).map((e) => DataNotification.fromJson(e)).toList();
+
       emit(state.copyWith(
           canLoadmore: true,
           state: StateNotifiCation.success,
-          notifications: [...state.notifications, ...value['data']],
+          notifications: [...state.notifications, ...newData], //  notifications: [...state.notifications, ...value['data']],
           page: state.page,
           total: value['countUnread'] ?? 0));
       if (lengthTo == lengthTotal) {

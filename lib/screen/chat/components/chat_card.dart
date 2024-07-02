@@ -30,7 +30,7 @@ class ChatCard extends StatelessWidget {
     sizer.SizeExtension().init(context);
     // final f = DateFormat('hh:mm a');
     var url = chats.avatar;
-    int isPageReply = chats.reply;
+    bool isPageReply = chats.reply == 1;
 
     return GestureDetector(
         onTap: press,
@@ -116,25 +116,20 @@ class ChatCard extends StatelessWidget {
                                         '${TranslateTime.numberMinHours} ${DateMonthLanguage.getTitle(TranslateTime.displayMinHours(chats.datecreate))}',
                                         style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 12.0),
                                       )))),
-                    if (chats.countNew != 0)
-                      Padding(
-                          padding: const EdgeInsets.only(top: 12.0),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              if (isPageReply == 1)
-                                const SizedBox(width: 15.0, child: Icon(Icons.reply, size: 16.0, color: Colors.green)),
-                              Container(
-                                  width: 20,
-                                  height: 15,
-                                  decoration: FunctionCommon.boxDecoration(color: Colors.redAccent),
-                                  child: const Align(
-                                      child: Text('N',
-                                          // chats.countNew
-                                          // .toString(), //chats.countNew.toString()
-                                          style: TextStyle(color: kWhiteColor, fontSize: 8.0)))),
-                            ],
-                          ))
+                    // if (chats.countNew != 0)
+                    Padding(
+                        padding: const EdgeInsets.only(top: 12.0),
+                        child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                          if (isPageReply) const SizedBox(width: 15.0, child: Icon(Icons.reply, size: 16.0, color: Colors.green)),
+                          if (!chats.seen)
+                            Container(
+                                width: 20,
+                                height: 15,
+                                decoration: FunctionCommon.boxDecoration(color: Colors.redAccent),
+                                child: const Align(
+                                    child: Text('N', // chats.countNew// .toString(), //chats.countNew.toString()
+                                        style: TextStyle(color: kWhiteColor, fontSize: 8.0))))
+                        ]))
                   ]))
                 ]),
                 Row(children: [

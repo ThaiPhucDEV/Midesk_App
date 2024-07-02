@@ -85,6 +85,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       "room": 'room_${locator.get<UserLocator>().getGroupId()}',
       "type": "add",
     });
+    //listen event called ,when called -> fetch api update ticket detail + local
     socketChat.handleUpdate(
       (data) {
         var rs = Content.fromJson(jsonDecode(data[0]['content']));
@@ -214,7 +215,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     emit(state.copyWith(ticketStatus: StatusDetail.success, events: data, loadingEvent: false));
 
     state.sumEvents = state.events.eventTicket.length;
-    emit(state.copyWith(sumEvents: int.parse(state.events.totalEvent.total)));
+    emit(state.copyWith(sumEvents: int.tryParse(state.events.totalEvent.total) ?? 0, mess: 'fetch event'));
   }
 
 //get list event
@@ -226,9 +227,14 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
 //change Selected event
-  changeSelectEvent(EventTicket event) {
+  changeSelectEvent({EventTicket event = const EventTicket.empty()}) {
     emit(state.copyWith(ticketStatus: StatusDetail.success, selectedEvent: event));
     print('changed ${state.selectedEvent}');
+  }
+
+  //on , off mode create event
+  onOffModeCreateEvent(bool value) {
+    emit(state.copyWith(isModeAddEvent: value, mess: "on/off data "));
   }
 
 //create new event ticket
@@ -584,6 +590,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
 // Get ticket show one
   Future fetchTicket({required String id, bool refresh = false}) async {
+    emit(state.copyWith(ticketStatus: StatusDetail.loading));
     if (refresh == true) {
       emit(state.copyWith(ticketStatus: StatusDetail.loading));
     }
@@ -1063,10 +1070,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
 //handle logic merge ticket
-  Future onMergeTicket(List<Datas2> listId, bool contentt, bool eventIdd, Datas2 selected) async {
-    //handle value
+  Future onMergeTicket(List<Datas2> listId, bool isGetContent, bool eventIdd, Datas2 selected) async {
+    //handle Merge Ticket
     String content, event = '';
-    contentt == true ? content = "1" : content = "0";
+    isGetContent == true ? content = "1" : content = "0";
     eventIdd == true ? event = "1" : event = "0";
     List<int> values = [];
     for (var i in listId) {

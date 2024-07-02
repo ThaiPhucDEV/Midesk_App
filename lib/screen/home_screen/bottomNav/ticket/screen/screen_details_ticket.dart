@@ -1,5 +1,6 @@
 import 'package:midesk/utils/accessories/size/scale_size.dart';
 
+import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../export/export_ticket_detail.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
@@ -760,23 +761,26 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             ? data.contains("[]")
                                 ? const Text('-')
                                 : Text(FunctionCommon.textCategory(data))
-                            : Text(
-                                FunctionCommon.textCategory([
-                                  if (state.selectedCategories.isNotEmpty)
-                                    for (var category in state.selectedCategories) category
-                                  else ...[
-                                    if (state.ticket.getTicketCategory.childrenLevel1.name == '') '-',
-                                    if (state.ticket.getTicketCategory.childrenLevel1.name.isNotEmpty)
-                                      state.ticket.getTicketCategory.childrenLevel1.name,
-                                    if (state.ticket.getTicketCategory.childrenLevel2.name.isNotEmpty)
-                                      state.ticket.getTicketCategory.childrenLevel2.name,
-                                    if (state.ticket.getTicketCategory.childrenLevel3.name.isNotEmpty)
-                                      state.ticket.getTicketCategory.childrenLevel3.name
-                                  ]
-                                ]),
-                                style: const TextStyle(fontSize: 14.0),
-                                overflow: TextOverflow.ellipsis,
-                                maxLines: 2),
+                            : SizedBox(
+                                width: SizeExtension.maxWidth * 0.8,
+                                child: Text(
+                                    FunctionCommon.textCategory([
+                                      if (state.selectedCategories.isNotEmpty)
+                                        for (var category in state.selectedCategories) category
+                                      else ...[
+                                        if (state.ticket.getTicketCategory.childrenLevel1.name == '') '-',
+                                        if (state.ticket.getTicketCategory.childrenLevel1.name.isNotEmpty)
+                                          state.ticket.getTicketCategory.childrenLevel1.name,
+                                        if (state.ticket.getTicketCategory.childrenLevel2.name.isNotEmpty)
+                                          state.ticket.getTicketCategory.childrenLevel2.name,
+                                        if (state.ticket.getTicketCategory.childrenLevel3.name.isNotEmpty)
+                                          state.ticket.getTicketCategory.childrenLevel3.name
+                                      ]
+                                    ]),
+                                    style: const TextStyle(fontSize: 14.0),
+                                    overflow: TextOverflow.ellipsis,
+                                    maxLines: 2),
+                              ),
                       ],
                     ),
                     Container(width: 45, height: 40, child: const Icon(Icons.edit, color: k9E9E9E, size: 15))
@@ -1280,22 +1284,25 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           _cubit.fetchListEvent('${widget.id}');
                           _cubit.fetchEventForm();
                           Future(() => showModalBottomSheet(
-                              isScrollControlled: true,
-                              shape: const RoundedRectangleBorder(
-                                borderRadius: BorderRadius.vertical(top: Radius.circular(20.0)),
-                              ),
-                              backgroundColor: Colors.white,
-                              context: context,
-                              builder: (context) => BlocProvider.value(
-                                    value: _cubit,
-                                    child: FractionallySizedBox(
-                                      heightFactor: 0.90, //0.92
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20.0),
-                                        child: const ListEventTicket(),
-                                      ),
-                                    ),
-                                  )).whenComplete(() => _cubit.changeSelectEvent(const EventTicket.empty())));
+                                  isScrollControlled: true,
+                                  shape: const RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.vertical(top: Radius.circular(20.0)),
+                                  ),
+                                  backgroundColor: Colors.white,
+                                  context: context,
+                                  builder: (context) => BlocProvider.value(
+                                        value: _cubit,
+                                        child: FractionallySizedBox(
+                                          heightFactor: 0.90, //0.92
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20.0),
+                                            child: const ListEventTicket(),
+                                          ),
+                                        ),
+                                      )).whenComplete(() {
+                                _cubit.changeSelectEvent();
+                                _cubit.onOffModeCreateEvent(false);
+                              }));
                         },
                         value: 4,
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -1303,7 +1310,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           const SizedBox(width: 8.0),
                           SizedBox(
                             width: 100.0,
-                            child: Text('Sự kiện (${state.sumEvents})',
+                            child: Text('${translation(context).event} (${state.sumEvents})',
                                 //create child tickets
                                 style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0)),
                           )

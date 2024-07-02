@@ -41,24 +41,15 @@ class MessageView extends StatefulWidget {
 
 class _MessageViewState extends State<MessageView> {
   final f = DateFormat('hh:mm a');
-
   bool isPin = false;
+
+  bool checkTypeChat() {
+    bool isTypeComment = widget.chat.type == 'comment';
+    return isTypeComment;
+  }
 
   @override
   Widget build(BuildContext context) {
-    if (widget.chat.id == null) {
-      return Center(
-          child: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: Text(
-          widget.chat.message,
-          style: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ));
-    }
     bool isSendByUser = _isSenderMe(widget.chat.reply);
     return GestureDetector(
         onLongPress: () {
@@ -66,7 +57,6 @@ class _MessageViewState extends State<MessageView> {
             isPin = !isPin;
             // ChatPageChild.pinnedMessageIndex = widget.index;
           });
-          print('indexx ${widget.index}');
           // print("pagee ${ChatPageChild.pinnedMessageIndex}");
           //FocusScope.of(context).unfocus();
 
@@ -107,125 +97,7 @@ class _MessageViewState extends State<MessageView> {
                             crossAxisAlignment: isSendByUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
                             children: [
                               const SizedBox(height: 10),
-                              (!isSendByUser)
-                                  ? Row(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              // if (!isSendByUser)
-                                              GestureDetector(
-                                                  onTap: () {
-                                                    ArgInforContact data = ArgInforContact(
-                                                        id: widget.id, tContact: TypeContact.fromChat, idKey: widget.idKey);
-                                                    Navigator.pushNamed(context, RoutePaths.screen_inforContact, arguments: data);
-                                                  },
-                                                  child: Container(
-                                                      padding: const EdgeInsets.only(right: 8),
-                                                      child: (widget.chat.avatar.isEmpty)
-                                                          ? const SizedBox.square(
-                                                              dimension: 30.0,
-                                                              child: CircleAvatar(
-                                                                  backgroundImage: AssetImage('assets/images/userunknow.png')))
-                                                          : CircleAvatar(
-                                                              radius: 14.0,
-                                                              backgroundImage: CachedNetworkImageProvider(widget.chat.avatar)))),
-                                              buildContentMessage(
-                                                  widget.chat, isSendByUser, widget.id, widget.datetime, widget.index)
-                                            ]),
-                                        const SizedBox(width: 10.0),
-                                        if (isPin)
-                                          RotationTransition(
-                                            turns: const AlwaysStoppedAnimation(45 / 360),
-                                            child: InkResponse(
-                                              radius: 18,
-                                              onTap: () {
-                                                showDialog(
-                                                  context: context,
-                                                  builder: (context) => Center(
-                                                    child: CupertinoAlertDialog(
-                                                      content: const Text(
-                                                        'Bạn có muốn ghim tin này không',
-                                                        style: TextStyle(fontSize: 16),
-                                                      ),
-                                                      actions: [
-                                                        TextButton(
-                                                            onPressed: () {
-                                                              setState(() {
-                                                                isPin = !isPin;
-                                                              });
-                                                              widget.onTap!();
-                                                              Navigator.of(context).pop();
-                                                            },
-                                                            child: const Text("OK")),
-                                                        TextButton(
-                                                            onPressed: () {
-                                                              Navigator.of(context).pop();
-                                                            },
-                                                            child: const Text("Cancel")),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                );
-                                              },
-                                              child: const Icon(
-                                                FontAwesomeIcons.thumbtack,
-                                                color: Colors.redAccent,
-                                                size: 18.0,
-                                              ),
-                                            ),
-                                          )
-                                      ],
-                                    )
-                                  : Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                      if (isPin)
-                                        RotationTransition(
-                                          turns: const AlwaysStoppedAnimation(45 / 360),
-                                          child: InkResponse(
-                                            radius: 18,
-                                            onTap: () {
-                                              showDialog(
-                                                context: context,
-                                                builder: (context) => Center(
-                                                  child: CupertinoAlertDialog(
-                                                    content: const Text(
-                                                      'Bạn có muốn ghim tin này không',
-                                                      style: TextStyle(fontSize: 16),
-                                                    ),
-                                                    actions: [
-                                                      TextButton(
-                                                          onPressed: () {
-                                                            setState(() {
-                                                              isPin = !isPin;
-                                                              // ChatPageChild.pinnedMessageIndex = widget.index;
-                                                            });
-                                                            widget.onTap!();
-
-                                                            Navigator.of(context).pop();
-                                                          },
-                                                          child: const Text("OK")),
-                                                      TextButton(
-                                                          onPressed: () {
-                                                            Navigator.of(context).pop();
-                                                          },
-                                                          child: const Text("Cancel")),
-                                                    ],
-                                                  ),
-                                                ),
-                                              );
-                                            },
-                                            child: const Icon(
-                                              FontAwesomeIcons.thumbtack,
-                                              color: Colors.redAccent,
-                                              size: 18.0,
-                                            ),
-                                          ),
-                                        ),
-                                      const SizedBox(width: 10.0),
-                                      buildContentMessage(widget.chat, isSendByUser, widget.id, widget.datetime, widget.index),
-                                    ]),
+                              (!isSendByUser) ? isCustomerSend(context, isSendByUser) : isSendByMe(context, isSendByUser),
                               const SizedBox(height: 4.0)
                             ])))
               ])
@@ -245,6 +117,182 @@ class _MessageViewState extends State<MessageView> {
                   ],
                 )));
   }
+
+  isSendByMe(BuildContext context, bool isSendByUser) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          if (isPin)
+            RotationTransition(
+              turns: const AlwaysStoppedAnimation(45 / 360),
+              child: InkResponse(
+                radius: 18,
+                onTap: () {
+                  showDialog(
+                    context: context,
+                    builder: (context) => Center(
+                      child: CupertinoAlertDialog(
+                        content: const Text(
+                          'Bạn có muốn ghim tin này không',
+                          style: TextStyle(fontSize: 16),
+                        ),
+                        actions: [
+                          TextButton(
+                              onPressed: () {
+                                setState(() {
+                                  isPin = !isPin;
+                                  // ChatPageChild.pinnedMessageIndex = widget.index;
+                                });
+                                widget.onTap!();
+
+                                Navigator.of(context).pop();
+                              },
+                              child: const Text("OK")),
+                          TextButton(
+                              onPressed: () {
+                                Navigator.of(context).pop();
+                              },
+                              child: const Text("Cancel")),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+                child: const Icon(
+                  FontAwesomeIcons.thumbtack,
+                  color: Colors.redAccent,
+                  size: 18.0,
+                ),
+              ),
+            ),
+          const SizedBox(width: 10.0),
+          buildContentMessage(widget.chat, isSendByUser, widget.id, widget.datetime, widget.index),
+        ]),
+        if (checkTypeChat())
+          Padding(
+            padding: const EdgeInsets.only(left: 20, top: 6.0),
+            child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+              buildActionMess(title: "Like", icon: FontAwesomeIcons.thumbsUp, onTap: () {}),
+              buildActionMess(title: "Hide", icon: FontAwesomeIcons.eyeSlash, onTap: () {}),
+              buildActionMess(title: "Delete", icon: FontAwesomeIcons.trashCan, onTap: () {})
+            ]),
+          ),
+        const SizedBox(height: 18.0)
+      ],
+    );
+  }
+
+  Column isCustomerSend(BuildContext context, bool isSendByUser) {
+    return Column(children: [
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                // if (!isSendByUser)
+                GestureDetector(
+                    onTap: () {
+                      ArgInforContact data = ArgInforContact(id: widget.id, tContact: TypeContact.fromChat, idKey: widget.idKey);
+                      Navigator.pushNamed(context, RoutePaths.screen_inforContact, arguments: data);
+                    },
+                    child: Container(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: (widget.chat.avatar.isEmpty)
+                            ? const SizedBox.square(
+                                dimension: 30.0, child: CircleAvatar(backgroundImage: AssetImage('assets/images/userunknow.png')))
+                            : CircleAvatar(radius: 14.0, backgroundImage: CachedNetworkImageProvider(widget.chat.avatar)))),
+                buildContentMessage(widget.chat, isSendByUser, widget.id, widget.datetime, widget.index)
+              ]),
+              // if (widget.chat.type == 'comment')
+            ],
+          ),
+          const SizedBox(width: 10.0),
+          if (isPin)
+            RotationTransition(
+              turns: const AlwaysStoppedAnimation(45 / 360),
+              child: InkResponse(
+                radius: 18,
+                onTap: () {
+                  showDialog(
+                    context: context,
+                    builder: (context) => Center(
+                      child: CupertinoAlertDialog(
+                        content: const Text(
+                          'Bạn có muốn ghim tin này không',
+                          style: TextStyle(fontSize: 16),
+                        ),
+                        actions: [
+                          TextButton(
+                              onPressed: () {
+                                setState(() {
+                                  isPin = !isPin;
+                                });
+                                widget.onTap!();
+                                Navigator.of(context).pop();
+                              },
+                              child: const Text("OK")),
+                          TextButton(
+                              onPressed: () {
+                                Navigator.of(context).pop();
+                              },
+                              child: const Text("Cancel")),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+                child: const Icon(
+                  FontAwesomeIcons.thumbtack,
+                  color: Colors.redAccent,
+                  size: 18.0,
+                ),
+              ),
+            )
+        ],
+      ),
+      if (checkTypeChat())
+        Container(
+            padding: const EdgeInsets.only(left: 20, top: 6.0, bottom: 6.0),
+            child: Row(children: [
+              buildActionMess(title: "Like", icon: FontAwesomeIcons.thumbsUp, onTap: () {}),
+              buildActionMess(
+                  title: "Hide",
+                  icon: FontAwesomeIcons.eyeSlash,
+                  onTap: () {
+                    setState(() {
+                      isHide = !isHide;
+                      print('select isHide ${widget.chat}');
+                    });
+                  }),
+              buildActionMess(title: "Message", icon: FontAwesomeIcons.message, onTap: () {}),
+              buildActionMess(title: "Delete", icon: FontAwesomeIcons.trashCan, onTap: () {})
+            ]))
+    ]);
+  }
+
+  bool isHide = true;
+  InkWell buildActionMess({String title = '', IconData? icon = Icons.add, double size = 12, Function? onTap}) {
+    return InkWell(
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4.0),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+            Icon(icon, size: size, color: Colors.black45),
+            const SizedBox(width: 2),
+            Text(isTitleHide(title), style: TextStyle(color: Colors.blue.shade500, fontSize: 12.0))
+          ]),
+        ),
+        onTap: () => onTap!());
+  }
+
+  String isTitleHide(String title) => title == 'Hide'
+      ? isHide
+          ? "Hide"
+          : "Unhide"
+      : title;
 
   // ignore: unused_element
   bool _isSenderMe(int rep) {
@@ -267,13 +315,14 @@ class _MessageViewState extends State<MessageView> {
   Widget buildContentMessage(BaseMessenger chatMessage, bool isSendByUser, int id, String datetime, int index) {
     if (chatMessage.image.isNotEmpty && chatMessage.link == '' && chatMessage.image.first != '') {
       print("BUILD MESSAGE IMGGGG-----------------------------------------------------");
-      return Column(mainAxisSize: MainAxisSize.min, children: [
+      return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
         Row(children: [
           for (var item in chatMessage.image)
             if (!chatMessage.image.toString().contains('null'))
               (isImage(fileName: item.split('/').last))
                   ? ImageMessage(
                       image: item,
+                      dateTime: datetime,
                       name: chatMessage.name,
                       sender: isSendByUser,
                     )
@@ -323,8 +372,10 @@ class _MessageViewState extends State<MessageView> {
 }
 
 class ImageMessage extends StatelessWidget {
-  const ImageMessage({Key? key, required this.image, required this.name, required this.sender}) : super(key: key);
+  const ImageMessage({Key? key, required this.image, required this.dateTime, required this.name, required this.sender})
+      : super(key: key);
 
+  final String dateTime;
   final String image;
   final String name;
   final bool sender;
@@ -359,6 +410,7 @@ class ImageMessage extends StatelessWidget {
       child: NetworkImageHandlerViewer(
         imageURL: uriImage,
         name: name,
+        dateTime: dateTime,
         sender: sender,
       ),
     );
@@ -458,7 +510,7 @@ class TextMessage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             mainAxisSize: MainAxisSize.min,
             children: [
-              for (var item in content.image) ImageMessage(image: item, name: name, sender: sender),
+              for (var item in content.image) ImageMessage(image: item, name: name, sender: sender, dateTime: datetime),
               const SizedBox(height: 10)
             ],
           ),
@@ -473,6 +525,7 @@ class TextMessage extends StatelessWidget {
 // ignore: must_be_immutable
 class NetworkImageHandlerViewer extends StatefulWidget {
   final String imageURL;
+  final String dateTime;
   final String name;
   final bool sender;
   bool errorFoundInImageLoad = false;
@@ -481,6 +534,7 @@ class NetworkImageHandlerViewer extends StatefulWidget {
     Key? key,
     required this.imageURL,
     required this.name,
+    required this.dateTime,
     required this.sender,
   }) : super(key: key);
 
@@ -614,11 +668,10 @@ class _NetworkImageHandlerViewerState extends State<NetworkImageHandlerViewer> {
           crossAxisAlignment: widget.sender ? CrossAxisAlignment.end : CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.only(bottom: 5.0, right: 5.0),
-              child: Text((widget.name),
-                  style: TextStyle(
-                      fontSize: 13.0, fontWeight: FontWeight.w400, color: widget.sender ? Colors.green : Colors.red[400])),
-            ),
+                padding: const EdgeInsets.only(bottom: 5.0, right: 5.0),
+                child: Text((widget.name),
+                    style: TextStyle(
+                        fontSize: 13.0, fontWeight: FontWeight.w400, color: widget.sender ? Colors.green : Colors.red[400]))),
             ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: SizedBox(
@@ -632,6 +685,9 @@ class _NetworkImageHandlerViewerState extends State<NetworkImageHandlerViewer> {
                       imageUrl: widget.imageURL,
                       fit: BoxFit.cover,
                     ))),
+            const SizedBox(height: 4.0),
+            Text(DateCommon.convertTimeStampToDMHM(int.parse(widget.dateTime)),
+                style: const TextStyle(fontSize: 8, color: Colors.grey)),
           ],
         ));
   }

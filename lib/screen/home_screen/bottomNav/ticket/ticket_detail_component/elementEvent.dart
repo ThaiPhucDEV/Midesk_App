@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
 
 import '../../../../../model/home/ticket/ticket/item_event.dart';
+import '../../../../../service/service_location.dart';
 
 class ElementEvent extends StatelessWidget {
-  const ElementEvent({super.key, required this.item, required this.onDelete, required this.onUpdate});
+  const ElementEvent({super.key, required this.item});
 
   final EventTicket item;
-  final Function onUpdate;
-  final Function onDelete;
   String getTimeDifference(DateTime targetDate) {
     DateTime currentDate = DateTime.now();
+    var context = translation(locator<NavigationService>().navigatorKey.currentContext!);
     // Kiểm tra nếu thời điểm đích lớn hơn thời điểm hiện tại
     if (targetDate.isAfter(currentDate)) {
       // Nếu đúng, hoán đổi vị trí giữa targetDate và currentDate
@@ -19,23 +20,24 @@ class ElementEvent extends StatelessWidget {
       currentDate = targetDate;
       targetDate = temp;
     }
+
     Duration difference = currentDate.difference(targetDate);
     if (difference.inDays >= 365) {
       int yearsDifference = difference.inDays ~/ 365;
-      return '$yearsDifference năm';
+      return '$yearsDifference ${context.year}';
     }
     if (difference.inDays >= 30) {
       int monthsDifference = difference.inDays ~/ 30;
-      return '$monthsDifference tháng';
+      return '$monthsDifference ${context.month}';
     } else if (difference.inDays >= 7) {
       int weeksDifference = difference.inDays ~/ 7;
-      return '$weeksDifference tuần';
+      return '$weeksDifference ${context.week}';
     } else if (difference.inDays > 0) {
-      return '${difference.inDays} ngày';
+      return '${difference.inDays} ${context.date}';
     } else if (difference.inHours > 0) {
-      return '${difference.inHours} giờ';
+      return '${difference.inHours} ${context.hours}';
     } else {
-      return '${difference.inMinutes} phút';
+      return '${difference.inMinutes} ${context.minsago}';
     }
   }
 
@@ -54,14 +56,14 @@ class ElementEvent extends StatelessWidget {
         Expanded(
           child: Container(
               decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.2)),
-              margin: const EdgeInsets.only(top: 12),
+              // margin: const EdgeInsets.only(top: 12),
               padding: const EdgeInsets.fromLTRB(10.0, 12.0, 0, 12.0),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Icon(Icons.calendar_month, color: Colors.black, size: 18),
                 const SizedBox(width: 8),
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   SizedBox(
-                      width: SizeExtension.maxWidth * 0.7,
+                      width: SizeExtension.maxWidth * 0.75,
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -86,58 +88,21 @@ class ElementEvent extends StatelessWidget {
                       SizedBox(
                           width: 130,
                           child: Text(
-                              "\t(${getTimeDifference(DateTime.parse(item.remindTime))} ${checkExpired() ? "" : "trước"}) ",
+                              "\t(${getTimeDifference(DateTime.parse(item.remindTime))} ${checkExpired() ? "" : translation(context).ago})"
+                                  .toLowerCase(),
                               maxLines: 1))
                     ]),
                   ),
-                  Row(children: [
-                    Text("Thời điểm: ", style: TextStyle(color: Colors.grey, fontWeight: FontWeight.w500)),
-                    SizedBox(
-                        width: SizeExtension.maxWidth * 0.5,
-                        child: Text(
-                          item.eventLocation,
-                          maxLines: 1,
-                        ))
+                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text("${translation(context).location}: ", style: TextStyle(color: Colors.grey, fontWeight: FontWeight.w500)),
+                    SizedBox(width: SizeExtension.maxWidth * 0.55, child: Text(item.eventLocation, maxLines: 2))
                   ]),
-                  Row(children: [
-                    const Text("Ghi chú: ", style: TextStyle(color: Colors.grey, fontWeight: FontWeight.w500)),
-                    SizedBox(
-                        width: SizeExtension.maxWidth * 0.5,
-                        child: Text(
-                          item.note,
-                          maxLines: 1,
-                        ))
+                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text("${translation(context).note}: ", style: TextStyle(color: Colors.grey, fontWeight: FontWeight.w500)),
+                    SizedBox(width: SizeExtension.maxWidth * 0.55, child: Text(item.note, maxLines: 2))
                   ])
-                ])
+                ]),
               ])),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(left: 5),
-          child: Column(
-            children: [
-              if (item.eventStatus == 'publish')
-                SizedBox.square(
-                  dimension: 25,
-                  child: InkResponse(
-                    radius: 18,
-                    onTap: () {
-                      onUpdate();
-                    },
-                    child: const Icon(Icons.edit, color: Colors.grey, size: 18.0),
-                  ),
-                ),
-              const SizedBox(height: 10.0),
-              if (item.eventStatus == 'publish')
-                SizedBox.square(
-                  dimension: 25,
-                  child: InkResponse(
-                    radius: 18,
-                    onTap: () => onDelete(),
-                    child: const Icon(Icons.highlight_remove_sharp, color: Colors.red, size: 18.0),
-                  ),
-                )
-            ],
-          ),
         ),
       ],
     );

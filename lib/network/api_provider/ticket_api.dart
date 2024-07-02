@@ -1325,6 +1325,7 @@ class TicketAPI {
     }
   }
 
+//action update event ticket
   updateEvent(NewEvent data) async {
     //{{url}}api/v3/event/6612
     final params = {
