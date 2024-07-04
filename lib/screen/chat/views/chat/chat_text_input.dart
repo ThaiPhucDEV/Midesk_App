@@ -15,6 +15,7 @@ import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/service/service_location.dart';
+import 'package:midesk/utils/action/download.dart';
 import 'package:open_file_plus/open_file_plus.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -730,34 +731,10 @@ class _InputMessage extends State<ChatTextInput> {
 
   Future openFile(BuildContext context,
       {required String name, required String fileOriginal, required String url, String? fileName}) async {
-    final file = await downloadFile(url, fileName!);
+    final file = await DownLoadService.downloadFile(url, fileName!);
     print('data file $file');
     if (file == null) return;
     print('Path:${file.path}');
-  }
-
-  Future downloadFile(String url, String name) async {
-    final appStorage = await getApplicationDocumentsDirectory();
-    final file = File('${appStorage.path}/$name');
-    try {
-      var syncPath = file.path; // for a file// await File(syncPath).exists();
-      bool existsFile = File(syncPath).existsSync();
-      print("Check exists file ${File(syncPath).existsSync()}");
-      if (!existsFile) {
-        final response = await Dio().get(url,
-            options: Options(
-                responseType: ResponseType.bytes, followRedirects: false, receiveTimeout: const Duration(milliseconds: 0)));
-        final raf = file.openSync(mode: FileMode.write);
-        raf.writeFromSync(response.data);
-        await raf.close();
-      }
-      // OpenFile.open(file.path);
-      print('path URL img----> ${file.path}');
-      return file;
-    } catch (e) {
-      print('downfile $e');
-      return null;
-    }
   }
 
   String splitPathFile(String url) {
@@ -856,8 +833,8 @@ class _InputMessage extends State<ChatTextInput> {
                                     for (var item in i.images) {
                                       if (item.isNotEmpty) {
                                         String name = splitPathFile(item.split('/').last);
-                                        print('item name img==>  $name');
-                                        image2 = await downloadFile(item, name);
+                                        print('item name img==>  $name  ');
+                                        image2 = await DownLoadService.downloadFile(item, name);
                                         ab.add(image2);
                                       }
                                     }

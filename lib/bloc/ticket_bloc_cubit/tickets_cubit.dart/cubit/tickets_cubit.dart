@@ -452,19 +452,19 @@ class TicketsCubit extends Cubit<TicketsState> {
 
 //insert item to pin
   addItemToPin(Tickets ticket) {
-    List<Tickets> data = state.tickets.toList();
-    data.remove(ticket);
-    data.insert(0, ticket);
+    // List<Tickets> data = state.tickets.toList();
+    // data.remove(ticket);
+    // data.insert(0, ticket);
     // state.isPin = true;
-    Future.delayed(const Duration(seconds: 3), () {
-      emit(state.copyWith(isPin: false));
-    });
-    emit(state.copyWith(
-        tickets: data,
-        // isPin: state.isPin,
-        isPinTicket: ticket,
-        showPin: state.showPin = true,
-        status: StateStatus.success));
+    // Future.delayed(const Duration(seconds: 3), () {
+    //   emit(state.copyWith(isPin: false));
+    // });
+    // emit(state.copyWith(
+    //     tickets: data,
+    //     // isPin: state.isPin,
+    //     isPinTicket: ticket,
+    //     showPin: state.showPin = true,
+    //     status: StateStatus.success));
     PreferenceUtils.setInt('deleteTicket', ticket.isDeleted);
     PreferenceUtils.setString('titleTicketPin', ticket.title);
     PreferenceUtils.setInt('idTicketPin', ticket.id);

@@ -299,7 +299,7 @@ class _ItemZNSState extends State<ItemZNS> {
           ],
         ));
       }
-      return loadingWidget(title: 'Loading...');
+      return LoadingWidget(title: translation(context).loading);
     });
   }
 }

@@ -33,4 +33,14 @@ class SettingRepo {
     var data = await settingAPI.getDataChart(rangeDate: rangeDate, idAgent: idAgent, idTeam: idTeam);
     return (DataReport.fromJson(data['data']));
   }
+
+  Future updateProfileRepo(
+      {required String firstName, required String lastName, required String email, required String phone}) async {
+    try {
+      return await settingAPI.updateProfileAPI(firstName: firstName, lastName: lastName, email: email, phone: phone);
+    } on AppException catch (e) {
+      print('error updateProfileRepo repo2 $e');
+      return Future.error(e);
+    }
+  }
 }

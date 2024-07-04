@@ -454,13 +454,9 @@ class DialogAssignee {
                                 //     )),
                                 TextButton(
                                     onPressed: () async {
+                                      final name = locator.get<UserLocator>().getUser().data_user;
                                       cubitDetails.changeIdRequester(idRequest: id);
-                                      cubitDetails.changeRequest(name: user.data_user.fullname, ticket: state.ticket);
-
-                                      // cubitDetails.updateTicketDetailRequester(
-                                      //     id: idContact,
-                                      //     idTicket: state.ticket.id);
-
+                                      cubitDetails.changeRequest(name: name.firstname + name.lastname, ticket: state.ticket);
                                       cubitDetails.isSend(valueNew: true);
                                       //  _cubit.changeIdRequester(idRequest: id);
                                       Navigator.pop(context);
@@ -624,8 +620,8 @@ class DialogAssignee {
                           ),
                           TextButton(
                               onPressed: () {
-                                cubitDetails.changeName(
-                                    ticket: state.ticket, name: locator.get<UserLocator>().getUser().data_user.fullname);
+                                final name = locator.get<UserLocator>().getUser().data_user;
+                                cubitDetails.changeName(ticket: state.ticket, name: name.firstname + name.lastname);
                                 cubitDetails.changeIdAgent(
                                   idAgent: locator.get<UserLocator>().getId(),
                                 );

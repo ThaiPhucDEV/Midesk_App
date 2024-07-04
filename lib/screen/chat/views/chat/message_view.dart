@@ -19,6 +19,7 @@ import 'package:midesk/utils/date_common.dart';
 import 'package:open_file_plus/open_file_plus.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../../../utils/action/download.dart';
 import '../../../home_screen/bottomNav/ticket/item_ticket/item_imagemore.dart';
 import '../../../navigation/router.dart';
 import 'chat_page.dart';
@@ -104,8 +105,7 @@ class _MessageViewState extends State<MessageView> {
             : Container(
                 padding: const EdgeInsets.symmetric(vertical: 12.0),
                 alignment: Alignment.center,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+                child: Wrap(
                   children: [
                     HtmlWidget(widget.chat.message,
                         textStyle: const TextStyle(
@@ -178,7 +178,7 @@ class _MessageViewState extends State<MessageView> {
               buildActionMess(title: "Delete", icon: FontAwesomeIcons.trashCan, onTap: () {})
             ]),
           ),
-        const SizedBox(height: 18.0)
+        if (checkTypeChat()) const SizedBox(height: 18.0)
       ],
     );
   }
@@ -255,7 +255,7 @@ class _MessageViewState extends State<MessageView> {
       ),
       if (checkTypeChat())
         Container(
-            padding: const EdgeInsets.only(left: 20, top: 6.0, bottom: 6.0),
+            padding: const EdgeInsets.only(left: 20, top: 10.0, bottom: 10.0),
             child: Row(children: [
               buildActionMess(title: "Like", icon: FontAwesomeIcons.thumbsUp, onTap: () {}),
               buildActionMess(
@@ -651,18 +651,21 @@ class DocsMessage extends StatelessWidget {
 class _NetworkImageHandlerViewerState extends State<NetworkImageHandlerViewer> {
   @override
   Widget build(BuildContext context) {
-    var size = MediaQuery.of(context).size;
-
     return GestureDetector(
-        onTap: () {
-          Navigator.push(context, CupertinoPageRoute(
-            builder: (context) {
-              return ImageMore(
-                src: widget.imageURL,
-                name: widget.imageURL.split('/').last,
-              );
-            },
-          ));
+        onTap: () async {
+          File fileName = await DownLoadService.downloadFile(widget.imageURL, widget.imageURL.split('/').last);
+          if (mounted) {
+            Navigator.push(context, CupertinoPageRoute(
+              builder: (context) {
+                return ImageMore(
+                  src: fileName.path,
+                  name: fileName.path.split('/').last,
+                  tag: widget.imageURL,
+                  offline: true,
+                );
+              },
+            ));
+          }
         },
         child: Column(
           crossAxisAlignment: widget.sender ? CrossAxisAlignment.end : CrossAxisAlignment.start,

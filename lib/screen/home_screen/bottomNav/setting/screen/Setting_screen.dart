@@ -5,20 +5,24 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:lottie/lottie.dart';
+import 'package:midesk/bloc/setting_bloc/cubit/setting_state.dart';
+import 'package:midesk/components/snackCustom.dart';
+import 'package:midesk/components/text_customize.dart';
+import 'package:midesk/libs/widgets/widget_emptydata.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_ticket_detail.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
 import 'package:midesk/utils/accessories/size/size.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
-import 'package:midesk/bloc/chart/chart_cubit.dart';
 import 'package:midesk/bloc/setting_bloc/cubit/setting_cubit.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/model/user/User.dart';
@@ -29,12 +33,10 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/component/avatar_widg
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/service/mifone_service.dart';
-import 'package:midesk/service/socket/socket_service_chat.dart';
 import 'package:midesk/utils/aes_cruypto.dart';
 import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-
 import '../../../../../bloc/chat_bloc/chat_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../../main.dart';
@@ -43,7 +45,6 @@ import '../../../../../service/status_network/network_service.dart';
 import '../../../../../service/service_location.dart';
 import '../../../../../utils/funtion_common.dart';
 import '../chartScreen/chart_screen.dart';
-import 'advanced_setting/menu_setting.dart';
 
 class SettingScreen extends StatefulWidget {
   const SettingScreen({Key? key}) : super(key: key);
@@ -58,9 +59,8 @@ class _SettingScreenState extends State<SettingScreen> {
   String? userExtension = '';
   bool checkRegister = false;
   Timer? _timer;
-  late TicketsCubit cubit;
-  late ChatCubit cubitChat;
-
+  late SettingCubit cubit;
+  final formKey = GlobalKey<FormState>();
   late int languageIndex;
 
   @override
@@ -79,8 +79,7 @@ class _SettingScreenState extends State<SettingScreen> {
     // });
     _checkLanguageDefauls(); // TODO: implement initState
     super.initState();
-    cubit = context.read<TicketsCubit>();
-    cubitChat = context.read<ChatCubit>();
+    cubit = context.read<SettingCubit>();
     _initPackageInfo();
     checkStatus();
     print('HOME SCREEN STATE:  ${MifoneService.instance.getStateRegistered()}');
@@ -92,7 +91,6 @@ class _SettingScreenState extends State<SettingScreen> {
 
   // bool notificationsEnabled = true;
   String language = "English";
-
   void _changeSettings(String name) {
     setState(() {
       language = name;
@@ -130,8 +128,7 @@ class _SettingScreenState extends State<SettingScreen> {
     });
   }
 
-  ScaffoldFeatureController<SnackBar, SnackBarClosedReason> snackBarWidget(
-      {required String data, Color color = Colors.redAccent}) {
+  dynamic snackBarWidget({required String data, Color color = Colors.redAccent}) {
     return ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         backgroundColor: color,
         // padding: EdgeInsets.all(4.0),
@@ -257,13 +254,13 @@ class _SettingScreenState extends State<SettingScreen> {
     ));
   }
 
-  Widget informationWidget({required String value1, required dynamic widget}) {
+  Widget informationWidget({required String title, required dynamic widget}) {
     return Padding(
         padding: const EdgeInsets.symmetric(vertical: 10.0),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(child: Text(value1, style: const TextStyle(fontWeight: FontWeight.w500))),
+          Expanded(child: Text(title, style: const TextStyle(fontWeight: FontWeight.w500))),
           const SizedBox(width: 15.0),
-          Expanded(child: widget, flex: 2)
+          Expanded(child: widget, flex: 2),
         ]));
   }
 
@@ -397,6 +394,12 @@ class _SettingScreenState extends State<SettingScreen> {
         onTap: () => onTap(), child: ListTile(trailing: trailingWidget(trailing), title: Row(children: [Text(country)])));
   }
 
+  // Initial Selected Value
+  String dropdownvalue = 'CS';
+
+  // List of items in our dropdown menu
+  var items = ['CS', 'Sales'];
+  bool isLoading = false;
   Widget _buildBody(BuildContext context) {
     var user = User.fromJson(locator.get<UserLocator>().getUserMap());
 
@@ -407,7 +410,6 @@ class _SettingScreenState extends State<SettingScreen> {
     if (user.departments.isNotEmpty) {
       value = user.departments.map((e) => e.name).toList().reduce((value, element) => value + ',' + element);
     }
-
     DataUser userData = user.data_user;
     var checkimg = userData.avatar.isNotEmpty ? true : false;
     String name = '';
@@ -419,249 +421,468 @@ class _SettingScreenState extends State<SettingScreen> {
     }
 
     var _pageSize = MediaQuery.of(context).size.height;
+    String firstName = userData.firstname;
+    String lastName = userData.lastname;
+    String phone = userData.phone;
+    String email = userData.email;
     return Scaffold(
-      bottomNavigationBar: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Align(
-                alignment: Alignment.topLeft,
-                child:
-                    Text('MiDesk', style: TextStyle(fontSize: textHeader, color: Colors.black54, fontWeight: FontWeight.bold))),
-            Container(
-                padding: const EdgeInsets.only(bottom: 0.0),
-                alignment: Alignment.topLeft,
-                child: Text(translation(context).poweredBy, textAlign: TextAlign.start, style: const TextStyle(color: k9E9E9E))),
-            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              RichText(
-                  overflow: TextOverflow.clip,
-                  text: TextSpan(children: <TextSpan>[
-                    TextSpan(text: translation(context).version, style: const TextStyle(color: kBlackColor, fontSize: 14)),
-                    TextSpan(text: "$version", style: const TextStyle(color: kBlackColor))
-                  ])),
+        bottomNavigationBar: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Align(
+                  alignment: Alignment.topLeft,
+                  child:
+                      Text('MiDesk', style: TextStyle(fontSize: textHeader, color: Colors.black54, fontWeight: FontWeight.bold))),
+              Container(
+                  padding: const EdgeInsets.only(bottom: 0.0),
+                  alignment: Alignment.topLeft,
+                  child:
+                      Text(translation(context).poweredBy, textAlign: TextAlign.start, style: const TextStyle(color: k9E9E9E))),
               Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                GestureDetector(
-                    onTap: () {
-                      _handleURLButtonPress(context, AppString.urlTextPrivacy, AppString.textPrivacy);
-                    },
-                    child: Text(
-                      translation(context).privacy,
-                      overflow: TextOverflow.visible,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.normal, color: kBlueColor, fontSize: 12, decoration: TextDecoration.underline),
-                    )),
-                const Text(' | '),
-                GestureDetector(
-                    onTap: () {
-                      _handleURLButtonPress(context, AppString.urlTextTerms, AppString.textTerms);
-                    },
-                    child: SizedBox(
-                      child: Text(translation(context).terms,
-                          overflow: TextOverflow.visible,
-                          style: const TextStyle(
-                              fontWeight: FontWeight.normal,
-                              color: kBlueColor,
-                              fontSize: 12,
-                              decoration: TextDecoration.underline)),
-                    ))
-              ])
-            ])
-          ])),
-      body: Container(
-        height: _pageSize,
-        padding: EdgeInsets.symmetric(horizontal: 14),
-        child: ListView(padding: EdgeInsets.zero, children: [
-          Column(children: [
-            const SizedBox(height: 20.0),
-            checkimg
-                ? Container(
-                    padding: const EdgeInsets.only(top: 10, bottom: 0),
-                    child: CustomizeAvatar(
-                      heigth: 80,
-                      width: 80,
-                      image: userData.avatar,
-                    ))
-                : Padding(
-                    padding: const EdgeInsets.only(top: 0, bottom: 0),
-                    child: CustomizeAvatar(
-                      heigth: 80,
-                      width: 80,
-                      image: 'https://cdn-icons-png.flaticon.com/512/3607/3607444.png',
-                    ),
-                  ),
-            informationWidget(
-                value1: translation(context).namest,
-                widget: Text(
-                  userData.fullname,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                )),
-            informationWidget(value1: translation(context).departmentst, widget: Wrap(children: [Text(value)])),
-            informationWidget(value1: translation(context).accountTypest, widget: Text(name)),
-            informationWidget(value1: translation(context).rolesst, widget: Text('${user.roles.nameRoles.name}')),
-            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  // Đặt crossAxisAlignment thành CrossAxisAlignment.start
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SizedBox(
-                        width: SizeExtension.sizeBox(260),
-                        child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
-                          Expanded(
-                              child: Text(
-                                translation(context).extensionst,
-                                style: const TextStyle(fontWeight: FontWeight.w500),
-                              ),
-                              flex: 2),
-                          Flexible(
-                              child: Container(
-                                // decoration: BoxDecoration(
-                                //     color: checkRegister ? kThemeApp : Colors.grey.withOpacity(0.6),
-                                //     borderRadius: BorderRadius.circular(10.0)),
-                                padding: const EdgeInsets.symmetric(vertical: 2.0),
-                                child: Text(
-                                    // checkRegister
-                                    //     ? '${userData.extension}'
-                                    //     : "Unkown",
-                                    userExtension!.isEmpty ? translation(context).unknow : "$userExtension",
-                                    style: const TextStyle(fontSize: 15)),
-                              ),
-                              flex: 2),
-                        ])),
-                    const SizedBox(height: 5.0),
-                    Row(
-                      children: [
-                        Text(checkRegister ? translation(context).onlinest : translation(context).offlinest,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: checkRegister ? kThemeApp : Colors.grey.withOpacity(0.6),
-                            )),
-                        Container(
-                            margin: EdgeInsets.only(left: 5.0),
-                            decoration: BoxDecoration(
-                                color: checkRegister ? kThemeApp : Colors.grey.withOpacity(0.6),
-                                borderRadius: BorderRadius.circular(10.0)),
-                            child: Container(width: 10.0, height: 10.0))
-                      ],
-                    )
-                  ]),
-              Switch(
-                  value: checkRegister,
-                  onChanged: (value) {
-                    checkRegister = value;
-                    handleEvent();
-                  },
-                  inactiveTrackColor: checkRegister ? Colors.green : Colors.grey,
-                  activeTrackColor: checkRegister ? Colors.green : Colors.grey,
-                  activeColor: checkRegister ? Colors.white : Colors.white)
-            ])
-          ]),
-          const Divider(thickness: 1.5),
-          const SizedBox(height: 10.0),
-          Text(translation(context).settings, style: const TextStyle(fontWeight: FontWeight.w500)),
-          Container(
-              margin: const EdgeInsets.symmetric(vertical: 8.0),
-              // padding: const EdgeInsets.all(8.0),
-              decoration: BoxDecoration(
-                  // color: Colors.grey[200],
-                  borderRadius: BorderRadius.circular(20.0)),
-              alignment: Alignment.centerLeft,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                GestureDetector(
-                  // borderRadius:
-                  //     const BorderRadius.all(Radius.circular(5.0)),
-                  onTap: () => {
-                    showDialog(
-                      builder: (context) {
-                        return Dialog(
-                            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20.0))),
-                            child: Column(mainAxisSize: MainAxisSize.min, children: [
-                              Container(
-                                  decoration: const BoxDecoration(
-                                      color: kAppBar,
-                                      borderRadius:
-                                          BorderRadius.only(topLeft: Radius.circular(20.0), topRight: Radius.circular(20.0))),
-                                  alignment: Alignment.center,
-                                  height: 50.0,
-                                  child: Text(translation(context).selectLanguage,
-                                      style: const TextStyle(fontSize: 18.0, color: kWhiteColor, fontWeight: FontWeight.bold))),
-                              Container(
-                                  decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(20.0))),
-                                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                    buildFlagItem(
-                                        context: context,
-                                        onTap: () {
-                                          changeLanguages(0, "en");
-                                          Navigator.pop(context);
-                                        },
-                                        country: '🇬🇧   English',
-                                        trailing: 0),
-                                    Container(height: 1.0, color: Colors.grey[350]),
-                                    buildFlagItem(
-                                        context: context,
-                                        onTap: () {
-                                          changeLanguages(1, "vi");
-                                          Navigator.pop(context);
-                                        },
-                                        country: '🇻🇳   Việt Nam',
-                                        trailing: 1)
-                                  ]))
-                            ]));
+                RichText(
+                    overflow: TextOverflow.clip,
+                    text: TextSpan(children: <TextSpan>[
+                      TextSpan(text: translation(context).version, style: const TextStyle(color: kBlackColor, fontSize: 14)),
+                      TextSpan(text: "$version", style: const TextStyle(color: kBlackColor))
+                    ])),
+                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                  GestureDetector(
+                      onTap: () {
+                        _handleURLButtonPress(context, AppString.urlTextPrivacy, AppString.textPrivacy);
                       },
-                      context: context,
-                    )
+                      child: Text(
+                        translation(context).privacy,
+                        overflow: TextOverflow.visible,
+                        style: const TextStyle(
+                            fontWeight: FontWeight.normal, color: kBlueColor, fontSize: 12, decoration: TextDecoration.underline),
+                      )),
+                  const Text(' | '),
+                  GestureDetector(
+                      onTap: () {
+                        _handleURLButtonPress(context, AppString.urlTextTerms, AppString.textTerms);
+                      },
+                      child: SizedBox(
+                        child: Text(translation(context).terms,
+                            overflow: TextOverflow.visible,
+                            style: const TextStyle(
+                                fontWeight: FontWeight.normal,
+                                color: kBlueColor,
+                                fontSize: 12,
+                                decoration: TextDecoration.underline)),
+                      ))
+                ])
+              ])
+            ])),
+        body: Container(
+          height: _pageSize,
+          padding: EdgeInsets.symmetric(horizontal: 14),
+          child: ListView(padding: EdgeInsets.zero, children: [
+            Column(children: [
+              const SizedBox(height: 20.0),
+              checkimg
+                  ? Container(
+                      padding: const EdgeInsets.only(top: 10, bottom: 0),
+                      child: CustomizeAvatar(heigth: 80, width: 80, image: userData.avatar))
+                  : Padding(
+                      padding: const EdgeInsets.only(top: 0, bottom: 0),
+                      child: CustomizeAvatar(
+                          heigth: 80, width: 80, image: 'https://cdn-icons-png.flaticon.com/512/3607/3607444.png')),
+              Stack(
+                children: [
+                  informationWidget(
+                      title: translation(context).namest,
+                      widget: Text(userData.firstname + ' ' + userData.lastname,
+                          style: const TextStyle(fontWeight: FontWeight.bold))),
+                  Positioned(
+                    right: 15.0,
+                    top: 8.0,
+                    child: InkResponse(
+                      radius: 20.0,
+                      child: const Icon(FontAwesomeIcons.penToSquare, size: 18.0, color: Colors.grey),
+                      onTap: () async {
+                        cubit.notifyChangeField(firstName: firstName, lastName: lastName, email: email, phone: phone);
 
-                    // Navigator.of(context).push(CupertinoPageRoute(
-                    //   builder: (_) => const SettingsScreenDetail(),
-                    // )),
-                  },
-                  child: buildButton(icon: FontAwesomeIcons.globe, data: "\t" + translation(context).language),
-                ),
-                GestureDetector(
+                        var isShowNotify = await showModalBottomSheet(
+                          isScrollControlled: true,
+                          useRootNavigator: false,
+                          clipBehavior: Clip.antiAliasWithSaveLayer,
+                          backgroundColor: Colors.white,
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: BorderRadius.vertical(
+                              top: Radius.circular(20),
+                            ),
+                          ),
+                          context: context,
+                          builder: (BuildContext dialogContext) {
+                            return FractionallySizedBox(
+                              heightFactor: 0.9,
+                              child: Scaffold(
+                                resizeToAvoidBottomInset: false,
+                                body: BlocConsumer<SettingCubit, SettingState>(
+                                  listener: (dialogContext, state) {
+                                    if (state.status == StatusSetting.updateFailed) {
+                                      MySnackBar.showSnackBar(dialogContext,
+                                          title: translation(context).update + ' ' + translation(context).fail.toLowerCase(),
+                                          color: Colors.redAccent);
+                                    }
+                                  },
+                                  builder: (context, state) {
+                                    return StatefulBuilder(
+                                      builder: (context, setState) => Container(
+                                        color: Colors.white,
+                                        child: Column(
+                                          children: [
+                                            Container(
+                                                child: Row(
+                                                    // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                    children: [
+                                                      IconButton(
+                                                        onPressed: () {},
+                                                        padding: EdgeInsets.zero,
+                                                        icon: Icon(null),
+                                                      ),
+                                                      Expanded(
+                                                          child: Center(
+                                                              child: Text(translation(context).accountSetting,
+                                                                  style: TextStyleCustom.dynamicBoldTextStyle(
+                                                                      fontSize: 18.0,
+                                                                      fontWeight: FontWeight.w500,
+                                                                      textColor: Colors.white)))),
+                                                      IconButton(
+                                                          onPressed: () {
+                                                            Navigator.pop(context);
+                                                          },
+                                                          padding: EdgeInsets.zero,
+                                                          color: Colors.redAccent,
+                                                          icon: Icon(Icons.highlight_remove_sharp))
+                                                    ]),
+                                                decoration: const BoxDecoration(color: kThemeApp),
+                                                height: 50.0),
+                                            // SizedBox(height: 20),
+                                            Padding(
+                                              padding: const EdgeInsets.symmetric(horizontal: 40.0, vertical: 10),
+                                              child: Form(
+                                                key: formKey,
+                                                child: Column(
+                                                  children: [
+                                                    const SizedBox(height: 20),
+                                                    buildFormFieldEdit(data: firstName, label: translation(context).firstName),
+                                                    buildFormFieldEdit(data: lastName, label: translation(context).lastName),
+                                                    buildFormFieldEdit(data: phone, label: translation(context).phone),
+                                                    buildFormFieldEdit(data: email, label: 'Email'),
+                                                    // Row(children: [
+                                                    //   Text("${translation(context).rolesst}:",
+                                                    //       style:
+                                                    //           TextStyleCustom.dynamicBoldTextStyle(fontWeight: FontWeight.w500)),
+                                                    //   Container(
+                                                    //       margin: const EdgeInsets.only(left: 20),
+                                                    //       width: 150,
+                                                    //       child: DropdownButton2(
+                                                    //         underline: const SizedBox(),
+                                                    //         buttonDecoration: BoxDecoration(
+                                                    //             border: Border.all(color: Colors.grey),
+                                                    //             borderRadius: BorderRadius.circular(10)),
+                                                    //         buttonHeight: 40,
+                                                    //         isExpanded: true,
+                                                    //         // Initial Value
+                                                    //         value: dropdownvalue,
+                                                    //         dropdownDecoration:
+                                                    //             BoxDecoration(borderRadius: BorderRadius.circular(12.0)),
+                                                    //         // Down Arrow Icon
+                                                    //         icon: const Icon(Icons.keyboard_arrow_down),
+                                                    //         // Array list of items
+                                                    //         items: items.map((String items) {
+                                                    //           return DropdownMenuItem(
+                                                    //             value: items,
+                                                    //             child: Text(items),
+                                                    //           );
+                                                    //         }).toList(),
+                                                    //         // After selecting the desired option,it will
+                                                    //         // change button value to selected value
+                                                    //         onChanged: (String? newValue) {
+                                                    //           setState(() {
+                                                    //             dropdownvalue = newValue!;
+                                                    //           });
+                                                    //         },
+                                                    //       ))
+                                                    // ])
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                            const SizedBox(height: 20.0),
+                                            SizedBox(
+                                              height: 40.0,
+                                              width: 200.0,
+                                              child: OutlinedButton(
+                                                  style: ButtonStyle(
+                                                      backgroundColor: MaterialStateProperty.all(Colors.green),
+                                                      shape: MaterialStatePropertyAll(
+                                                          RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.0)))),
+                                                  onPressed: () async {
+                                                    if (formKey.currentState!.validate()) {
+                                                      if (cubit.isUpdated()) {
+                                                        setState(() {
+                                                          isLoading = true;
+                                                        });
+                                                        var result = await cubit.handleUpdateProfile();
+                                                        if (result) {
+                                                          Navigator.pop(context, true);
+                                                        }
+                                                        setState(() {
+                                                          isLoading = false;
+                                                        });
+                                                      } else {}
+                                                    }
+                                                  },
+                                                  child: Row(
+                                                    mainAxisAlignment: MainAxisAlignment.center,
+                                                    children: [
+                                                      Text(translation(context).update.toUpperCase(),
+                                                          style:
+                                                              const TextStyle(color: Colors.white, fontWeight: FontWeight.w500)),
+                                                      const SizedBox(width: 4),
+                                                      if (isLoading) const CupertinoActivityIndicator()
+                                                    ],
+                                                  )),
+                                            )
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                            );
+                          },
+                        );
+                        if (isShowNotify != null && isShowNotify) {
+                          MySnackBar.showSnackBar(context,
+                              title: "${translation(context).update} ${translation(context).success.toLowerCase()}",
+                              color: kThemeApp);
+                        }
+                        setState(() {});
+                      },
+                    ),
+                  )
+                ],
+              ),
+              informationWidget(title: translation(context).departmentst, widget: Wrap(children: [Text(value)])),
+              informationWidget(title: translation(context).accountTypest, widget: Text(name)),
+              informationWidget(title: translation(context).rolesst, widget: Text('${user.roles.nameRoles.name}')),
+              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    // Đặt crossAxisAlignment thành CrossAxisAlignment.start
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(
+                          width: SizeExtension.sizeBox(260),
+                          child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
+                            Expanded(
+                                child: Text(
+                                  translation(context).extensionst,
+                                  style: const TextStyle(fontWeight: FontWeight.w500),
+                                ),
+                                flex: 2),
+                            Flexible(
+                                child: Container(
+                                  // decoration: BoxDecoration(
+                                  //     color: checkRegister ? kThemeApp : Colors.grey.withOpacity(0.6),
+                                  //     borderRadius: BorderRadius.circular(10.0)),
+                                  padding: const EdgeInsets.symmetric(vertical: 2.0),
+                                  child: Text(
+                                      // checkRegister
+                                      //     ? '${userData.extension}'
+                                      //     : "Unkown",
+                                      userExtension!.isEmpty ? translation(context).unknow : "$userExtension",
+                                      style: const TextStyle(fontSize: 15)),
+                                ),
+                                flex: 2),
+                          ])),
+                      const SizedBox(height: 5.0),
+                      Row(
+                        children: [
+                          Text(checkRegister ? translation(context).onlinest : translation(context).offlinest,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: checkRegister ? kThemeApp : Colors.grey.withOpacity(0.6),
+                              )),
+                          Container(
+                              margin: EdgeInsets.only(left: 5.0),
+                              decoration: BoxDecoration(
+                                  color: checkRegister ? kThemeApp : Colors.grey.withOpacity(0.6),
+                                  borderRadius: BorderRadius.circular(10.0)),
+                              child: Container(width: 10.0, height: 10.0))
+                        ],
+                      )
+                    ]),
+                Switch(
+                    value: checkRegister,
+                    onChanged: (value) {
+                      checkRegister = value;
+                      handleEvent();
+                    },
+                    inactiveTrackColor: checkRegister ? Colors.green : Colors.grey,
+                    activeTrackColor: checkRegister ? Colors.green : Colors.grey,
+                    activeColor: checkRegister ? Colors.white : Colors.white)
+              ])
+            ]),
+            const Divider(thickness: 1.5),
+            const SizedBox(height: 10.0),
+            Text(translation(context).settings, style: const TextStyle(fontWeight: FontWeight.w500)),
+            Container(
+                margin: const EdgeInsets.symmetric(vertical: 8.0),
+                // padding: const EdgeInsets.all(8.0),
+                decoration: BoxDecoration(
+                    // color: Colors.grey[200],
+                    borderRadius: BorderRadius.circular(20.0)),
+                alignment: Alignment.centerLeft,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  GestureDetector(
                     // borderRadius:
                     //     const BorderRadius.all(Radius.circular(5.0)),
-                    child: buildButton(icon: FontAwesomeIcons.lock, data: "\t" + translation(context).password),
-                    onTap: () {
-                      Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => BlocProvider(
-                                  create: (context) => SettingCubit(SettingRepo()), child: const ChangePasswordScreen())));
-                    }),
-                // if (kDebugMode)
-                // GestureDetector(
-                //     // borderRadius:
-                //     //     const BorderRadius.all(Radius.circular(5.0)),
-                //     child: buildButton(icon: FontAwesomeIcons.chartColumn, data: "\t" '${translation(context).report}'),
-                //     onTap: () {
-                //       Navigator.push(
-                //           context,
-                //           MaterialPageRoute(
-                //               builder: (context) => BlocProvider(
-                //                     create: (context) => ChartCubit(SettingRepo()),
-                //                     child: const ChartScreenMain(),
-                //                   ))).then((data) {
-                //         BlocProvider.of<TicketsCubit>(context).fetchAgentByName('');
-                //       });
-                //     })
-              ])),
-          Container(
-            padding: const EdgeInsets.only(right: 8.0),
-            alignment: Alignment.centerRight,
-            child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)), backgroundColor: Colors.red[400]),
-                onPressed: () async {
-                  await removeToken();
-                },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 0),
-                  child: Text(
-                    translation(context).logout,
-                    style: const TextStyle(color: kWhiteColor, fontWeight: FontWeight.w500),
+                    onTap: () => {
+                      showDialog(
+                        builder: (context) {
+                          return Dialog(
+                              shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20.0))),
+                              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                Container(
+                                    decoration: const BoxDecoration(
+                                        color: kAppBar,
+                                        borderRadius:
+                                            BorderRadius.only(topLeft: Radius.circular(20.0), topRight: Radius.circular(20.0))),
+                                    alignment: Alignment.center,
+                                    height: 50.0,
+                                    child: Text(translation(context).selectLanguage,
+                                        style: const TextStyle(fontSize: 18.0, color: kWhiteColor, fontWeight: FontWeight.bold))),
+                                Container(
+                                    decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(20.0))),
+                                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                      buildFlagItem(
+                                          context: context,
+                                          onTap: () {
+                                            changeLanguages(0, "en");
+                                            Navigator.pop(context);
+                                          },
+                                          country: '🇬🇧   English',
+                                          trailing: 0),
+                                      Container(height: 1.0, color: Colors.grey[350]),
+                                      buildFlagItem(
+                                          context: context,
+                                          onTap: () {
+                                            changeLanguages(1, "vi");
+                                            Navigator.pop(context);
+                                          },
+                                          country: '🇻🇳   Việt Nam',
+                                          trailing: 1)
+                                    ]))
+                              ]));
+                        },
+                        context: context,
+                      )
+
+                      // Navigator.of(context).push(CupertinoPageRoute(
+                      //   builder: (_) => const SettingsScreenDetail(),
+                      // )),
+                    },
+                    child: buildButton(icon: FontAwesomeIcons.globe, data: "\t" + translation(context).language),
                   ),
-                )),
-          ),
-        ]),
+                  GestureDetector(
+                      // borderRadius:
+                      //     const BorderRadius.all(Radius.circular(5.0)),
+                      child: buildButton(icon: FontAwesomeIcons.lock, data: "\t" + translation(context).password),
+                      onTap: () {
+                        Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) => BlocProvider(
+                                    create: (context) => SettingCubit(SettingRepo()), child: const ChangePasswordScreen())));
+                      }),
+                  // if (kDebugMode)
+                  // GestureDetector(
+                  //     // borderRadius:
+                  //     //     const BorderRadius.all(Radius.circular(5.0)),
+                  //     child: buildButton(icon: FontAwesomeIcons.chartColumn, data: "\t" '${translation(context).report}'),
+                  //     onTap: () {
+                  //       Navigator.push(
+                  //           context,
+                  //           MaterialPageRoute(
+                  //               builder: (context) => BlocProvider(
+                  //                     create: (context) => ChartCubit(SettingRepo()),
+                  //                     child: const ChartScreenMain(),
+                  //                   ))).then((data) {
+                  //         BlocProvider.of<TicketsCubit>(context).fetchAgentByName('');
+                  //       });
+                  //     })
+                ])),
+            Container(
+              padding: const EdgeInsets.only(right: 8.0),
+              alignment: Alignment.centerRight,
+              child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)), backgroundColor: Colors.red[400]),
+                  onPressed: () async {
+                    await removeToken();
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 0),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(FontAwesomeIcons.powerOff, size: 12.0),
+                        const SizedBox(width: 4),
+                        Text(
+                          translation(context).logout,
+                          style: const TextStyle(color: kWhiteColor, fontWeight: FontWeight.w500),
+                        ),
+                      ],
+                    ),
+                  )),
+            ),
+          ]),
+        ));
+  }
+
+  Widget buildFormFieldEdit({String label = '', String? data, TypeUpdateUser? type = TypeUpdateUser.firstName}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12.0),
+      child: TextFormField(
+        initialValue: data,
+        keyboardType: (label) == 'Phone' || label == 'Điện thoại' ? TextInputType.number : TextInputType.multiline,
+        decoration: InputDecoration(
+          labelText: label,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 17),
+          isDense: true,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.blue)),
+        ),
+        onChanged: (value) {
+          switch (label) {
+            case "First name":
+            case "Họ":
+              cubit.notifyChangeField(firstName: value);
+            case "Last name":
+            case "Tên":
+              cubit.notifyChangeField(lastName: value);
+            case "Phone":
+            case "Điện thoại":
+              cubit.notifyChangeField(phone: value);
+            case "Email":
+              cubit.notifyChangeField(email: value);
+            case "Roles":
+            case "Vai trò":
+              cubit.notifyChangeField(roles: value);
+          }
+        },
+        onFieldSubmitted: (data) {},
+        validator: (value) {
+          if (value == null || value.isEmpty) {
+            return 'Please enter $label';
+          }
+          return null;
+        },
       ),
     );
   }
@@ -680,3 +901,5 @@ class _SettingScreenState extends State<SettingScreen> {
         ]));
   }
 }
+
+enum TypeUpdateUser { firstName, lastName, phone, email, roles }

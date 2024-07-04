@@ -262,52 +262,7 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
                                                 style: TextStyle(
                                                     fontSize: 15,
                                                     fontWeight: widget.hasView ? FontWeight.normal : FontWeight.bold),
-                                              )
-                                              // ? RichText(
-                                              //     text: TextSpan(
-                                              //       style: DefaultTextStyle.of(context).style,
-                                              //       children: <TextSpan>[
-                                              //         TextSpan(
-                                              //             text: "${translation(context).from} ",
-                                              //             style: const TextStyle(
-                                              //                 // fontWeight:
-                                              //                 //     FontWeight.bold,
-                                              //                 fontSize: 12.0)),
-                                              //         TextSpan(
-                                              //             text: '${widget.fullnameContact}',
-                                              //             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.0)),
-                                              //         TextSpan(
-                                              //             text: " ${translation(context).assignTo} ".toLowerCase(),
-                                              //             style: const TextStyle(fontSize: 11.0)),
-                                              //         TextSpan(
-                                              //             text: ' ${widget.fullnameAssign}',
-                                              //             style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 12.0)),
-                                              //       ],
-                                              //     ),
-                                              //   )
-                                              // : RichText(
-                                              //     text: TextSpan(
-                                              //       style: DefaultTextStyle.of(context).style,
-                                              //       children: <TextSpan>[
-                                              //         TextSpan(
-                                              //             text: "${translation(context).from} ",
-                                              //             style: const TextStyle(
-                                              //                 // fontWeight:
-                                              //                 //     FontWeight.bold,
-                                              //                 fontSize: 12.0)),
-                                              //         TextSpan(
-                                              //             text: widget.fullnameContact,
-                                              //             style: const TextStyle(color: Colors.grey, fontWeight: FontWeight.bold, fontSize: 12.0)),
-                                              //         TextSpan(
-                                              //             text: " ${translation(context).assignTo} ".toLowerCase(),
-                                              //             style: const TextStyle(fontSize: 11.0)),
-                                              //         TextSpan(
-                                              //             text: widget.fullnameAssign,
-                                              //             style: const TextStyle(color: Colors.grey, fontWeight: FontWeight.bold, fontSize: 12.0)),
-                                              //       ],
-                                              //     ),
-                                              //   )
-                                              )),
+                                              ))),
                                       Container(
                                           margin: const EdgeInsets.only(left: 14.0),
                                           decoration: BoxDecoration(

@@ -7,13 +7,15 @@ import 'package:flutter/src/widgets/framework.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 class ImageMore extends StatelessWidget {
-  ImageMore({Key? key, required this.src, this.name = '', this.offline = false}) : super(key: key);
+  ImageMore({Key? key, required this.src, this.tag = '', this.name = '', this.offline = false}) : super(key: key);
   String src;
   String name;
+  String tag;
   bool offline;
 
   @override
   Widget build(BuildContext context) {
+    String tagHero = tag != '' ? tag : src;
     return Scaffold(
       appBar: AppBar(
           elevation: 0,
@@ -21,7 +23,7 @@ class ImageMore extends StatelessWidget {
           leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => Navigator.pop(context))),
       backgroundColor: Colors.black,
       body: Hero(
-        tag: src,
+        tag: tagHero,
         child: Center(
           child: offline ? Image.file(File(src), fit: BoxFit.contain) : Image.network(src, fit: BoxFit.contain),
         ),

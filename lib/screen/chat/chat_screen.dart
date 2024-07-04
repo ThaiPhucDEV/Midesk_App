@@ -531,7 +531,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                   ],
                 ),
               ),
-              if (state.status == StateStatus.loadingShadow) loadingWidget(title: "Loading")
+              if (state.status == StateStatus.loadingShadow) LoadingWidget(title: translation(context).loading)
             ],
           ),
           if (state.status == StateStatus.handleByStatusCode || state.status == StateStatus.noInternet)
@@ -629,7 +629,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                       )),
                 ),
               ),
-            if (state.status == StateStatus.loadingShadow) loadingWidget(title: "Loading")
+            if (state.status == StateStatus.loadingShadow) LoadingWidget(title: translation(context).loading)
           ],
         ),
         if (state.status == StateStatus.handleByStatusCode || state.status == StateStatus.noInternet)

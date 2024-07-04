@@ -39,7 +39,7 @@ class _PieChartItemState extends State<PieChartItem> {
               ))
             : Container(
                 padding: const EdgeInsets.only(top: 10),
-                constraints: const BoxConstraints.expand(height: 150.0, width: 150),
+                constraints: const BoxConstraints.expand(height: 150.0, width: 200),
                 child: PieChart(PieChartData(
                     pieTouchData: PieTouchData(touchCallback: (FlTouchEvent event, pieTouchResponse) {
                       setState(() {

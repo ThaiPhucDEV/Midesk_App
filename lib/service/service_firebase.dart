@@ -4,8 +4,8 @@ import '../screen/navigation/Argument/agrument.dart';
 import 'local_notification_service.dart';
 import 'package:html_unescape/html_unescape.dart';
 
-class ServiceFireBase {
-  ServiceFireBase();
+class FireBaseService {
+  FireBaseService();
   init() async {
     //run when kill
     await LocalNotificationService().intialize();
@@ -47,7 +47,6 @@ class ServiceFireBase {
       var route = message.data['screen'];
       var dataid = message.data["code"];
       // var datatitle = message.data["title"];
-      print('123123' + dataid.toString());
       if (route != null) {
         locator<NavigationService>()
             .navigatorKey

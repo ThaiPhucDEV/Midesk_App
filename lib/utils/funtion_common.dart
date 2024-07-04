@@ -217,8 +217,8 @@ class FunctionCommon {
       );
     } else if (files == 'png' || files == 'jpg') {
       return type = ClipRRect(
-        borderRadius: BorderRadius.circular(12.0),
-        child: SizedBox(width: 80.0, height: 80.0, child: CachedNetworkImage(imageUrl: link, fit: BoxFit.fill)),
+        borderRadius: BorderRadius.circular(10.0),
+        child: SizedBox(width: 80.0, height: 120.0, child: CachedNetworkImage(imageUrl: link, fit: BoxFit.cover)),
       );
     } else if (files == 'xlsx') {
       return type = SvgPicture.asset(

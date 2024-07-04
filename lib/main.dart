@@ -120,7 +120,7 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   // DioHttpProvider api = DioHttpProvider();
-  final _firebase = ServiceFireBase();
+  final _firebase = FireBaseService();
   final userRepository = UserRepository();
   final ticketRepo = TicketRepository();
   final customersRepo = ContactsRepo();

@@ -1,3 +1,5 @@
+import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_imagemore.dart';
+
 import '../../../../../components/snackCustom.dart';
 import '../export/export_new_ticket.dart';
 import 'package:path/path.dart' as p;
@@ -287,7 +289,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         if (state.state == StateStatus.loadingImage) {
           return Stack(children: [
             buildBody(context, state),
-            Scaffold(body: loadingWidget(title: translation(context).loadCreate), backgroundColor: Colors.transparent)
+            Scaffold(body: LoadingWidget(title: translation(context).loadCreate), backgroundColor: Colors.transparent)
           ]);
         }
 
@@ -824,9 +826,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                 ),
                                 TextButton(
                                     onPressed: () {
+                                      final user = locator.get<UserLocator>().getUser().data_user;
                                       cubit.onUpdateAssign(
                                           id: locator.get<UserLocator>().getId(),
-                                          data: locator.get<UserLocator>().getUser().data_user.fullname); //assign dung agent_id
+                                          data: user.firstname + user.lastname); //assign dung agent_id
 
                                       Navigator.pop(context);
                                     },
@@ -1309,9 +1312,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                             : const SizedBox(),
                                         TextButton(
                                             onPressed: () {
+                                              final user = locator.get<UserLocator>().getUser().data_user;
                                               cubit.onUpdateRequester(
-                                                  idRequest: locator.get<UserLocator>().getUser().data_user.agent_id,
-                                                  requester: locator.get<UserLocator>().getUser().data_user.fullname);
+                                                  idRequest: user.agent_id, requester: user.firstname + user.lastname);
                                               cubit.onUpdateKindSend(value: true);
                                               Navigator.pop(context);
                                             },
@@ -2076,29 +2079,36 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                   ),
                   itemBuilder: (BuildContext contexts, int index) {
                     return HeroMode(
-                        enabled: false,
+                        // enabled: false,
                         child: Hero(
-                            tag: 'photo',
+                            tag: state.images[index].path,
                             child: InkWell(
                                 onTap: () {
                                   Navigator.push(context, CupertinoPageRoute(builder: (context) {
-                                    return Scaffold(
-                                        backgroundColor: kBlackColor,
-                                        body: SafeArea(
-                                            child: SingleChildScrollView(
-                                                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                          IconButton(
-                                              onPressed: () {
-                                                Navigator.pop(context);
-                                              },
-                                              icon: const Icon(Icons.keyboard_backspace_rounded, color: kWhiteColor)),
-                                          Center(
-                                              child: HeroMode(
-                                                  enabled: false,
-                                                  child: Hero(
-                                                      tag: 'photo',
-                                                      child: Image.file(File(state.images[index].path), fit: BoxFit.contain))))
-                                        ]))));
+                                    return ImageMore(
+                                      src: state.images[index].path,
+                                      tag: state.images[index].path,
+                                      name: state.images[index].path.split('/').last,
+                                      offline: true,
+                                    );
+                                    //   Scaffold(
+                                    //     backgroundColor: kBlackColor,
+                                    //     body: SafeArea(
+                                    //         child: SingleChildScrollView(
+                                    //             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                    //       IconButton(
+                                    //           onPressed: () {
+                                    //             Navigator.pop(context);
+                                    //           },
+                                    //           icon: const Icon(Icons.keyboard_backspace_rounded, color: kWhiteColor)),
+                                    //       Center(
+                                    //           child: HeroMode(
+                                    //               enabled: false,
+                                    //               child: Hero(
+                                    //                   tag: 'photo',
+                                    //                   child: Image.file(File(state.images[index].path), fit: BoxFit.contain))))
+                                    //     ])))
+                                    // );
                                   }));
                                 },
                                 child: Stack(children: [

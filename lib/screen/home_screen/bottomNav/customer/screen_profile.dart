@@ -570,9 +570,9 @@ class _ScreenProfileState extends State<ScreenProfile> {
   }
 
   Icon iconAdd() => const Icon(
-        Icons.add,
+        Icons.add_circle_outline,
         color: Colors.grey,
-        size: 20,
+        size: 18,
       );
   _buildItemGroup(dynamic title, var color, ContactsState state) {
     return IntrinsicWidth(
@@ -1093,23 +1093,23 @@ class _ScreenProfileState extends State<ScreenProfile> {
   }
 
   String getTitle(String data) {
-    String dd = '';
+    String title = '';
     getLocale().then((value) {
       if (value.languageCode == "vi") {
         if (data == translation(context).phone) {
-          dd = "Điện thoại";
+          title = "Điện thoại";
         } else if (data == translation(context).namest) {
-          dd = "Họ tên";
+          title = "Họ tên";
         }
       } else {
         if (data == translation(context).phone) {
-          dd = "Phone";
+          title = "Phone";
         } else if (data == translation(context).namest) {
-          dd = "Name";
+          title = "Name";
         }
       }
     });
-    return dd;
+    return title;
   }
 
   dialogEditItems(BuildContext context,

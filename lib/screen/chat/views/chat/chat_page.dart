@@ -14,6 +14,7 @@ import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:lottie/lottie.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
+import 'package:midesk/model/chat/AgentOnline.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/components/text_customize.dart';
@@ -60,6 +61,7 @@ import 'message_view.dart';
 class ChatPage extends StatefulWidget {
   ChatPage(
       {Key? key,
+      this.typeChat = '',
       required this.chats,
       required this.idKey,
       required this.idChat,
@@ -71,6 +73,7 @@ class ChatPage extends StatefulWidget {
   ChatMessage chats;
   String avatar;
   String idKey;
+  String? typeChat;
   int countNewChat;
   int flag;
   int idChat;
@@ -99,7 +102,10 @@ class ChatPageChild extends State<ChatPage> {
     super.initState();
     _cubit = context.read<ChatPageCubit>();
     _cubit.chatId = widget.chats.id;
-    _cubit.initData(widget.chats.id_key, false, dataChat: widget.newChats, countNewChat: widget.countNewChat).then((value) {
+    _cubit
+        .initData(widget.chats.id_key, false,
+            dataChat: widget.newChats, countNewChat: widget.countNewChat, typeChat: widget.typeChat)
+        .then((value) {
       _cubit.changeIdKey(widget.idKey);
       _cubit.getTemplateMessage();
       _cubit.fetchTags();
@@ -570,7 +576,7 @@ class ChatPageChild extends State<ChatPage> {
                     //                         ]));
                     //                   }).toList()))))
                     // ]),
-                    if (state.status == Status.loadingBlur) loadingWidget(title: translation(context).loading)
+                    if (state.status == Status.loadingBlur) LoadingWidget(title: translation(context).loading)
                     // return Scaffold(
                     //   appBar: buildAppBar(context, state),
                     //   body: loadingInprocess(),
@@ -934,8 +940,11 @@ class ChatPageChild extends State<ChatPage> {
                                 return BlocProvider.value(
                                     value: _cubit,
                                     child: AlertDialog(
-                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                        title: const Text("Chuyển chat cho nhân viên"),
+                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                                        title: Text(
+                                          translation(context).listAgents,
+                                          style: TextStyle(fontWeight: FontWeight.w500),
+                                        ),
                                         content: SizedBox(
                                             height: 300,
                                             width: 350,
@@ -972,13 +981,13 @@ class ChatPageChild extends State<ChatPage> {
                                                                                     idUser: "${item.id}");
                                                                                 await _cubit.onForWardLayout(name: item.fullname);
                                                                                 if (mounted) {
+                                                                                  handleAcceptTransferChat(context, item);
                                                                                   Navigator.pop(context);
                                                                                 }
                                                                               },
                                                                               child: const Text("OK")),
                                                                           TextButton(
                                                                               onPressed: () {
-                                                                                _cubit.onForWardLayout(name: item.fullname);
                                                                                 Navigator.pop(context);
                                                                               },
                                                                               child: const Text("Cancel")),
@@ -1015,6 +1024,13 @@ class ChatPageChild extends State<ChatPage> {
                 // : const CircularProgressIndicator()
                 )
         ]);
+  }
+
+  void handleAcceptTransferChat(BuildContext context, AgentOnline item) {
+    String fullName = locator.get<UserLocator>().getUser().data_user.fullname;
+    final forward =
+        BaseMessenger(reply: 2, message: "<b>$fullName </b> ${translation(context).transferredChat} <b>${item.fullname}</b>");
+    _cubit.onForWardLayout(name: item.fullname, forward: forward);
   }
 
   Contact convertModel(ChatContact chat) {

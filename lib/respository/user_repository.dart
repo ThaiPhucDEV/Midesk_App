@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:dio/dio.dart';
 import 'dart:convert' show jsonDecode, jsonEncode;
 import 'package:midesk/libs/auths/authorize.dart';
@@ -43,19 +45,21 @@ class UserRepository {
     } else {
       mainUrl = AppEnvironment().getApiURL();
     }
+    //set url custom domain
     var loginUrl = '${mainUrl}v3/auth/login';
     locator<DioHttpProvider>().setBaseUrl(mainUrl);
     PreferenceUtils.setString("customDomain", mainUrl);
     print('loginUrl $loginUrl $username $password');
-    Response response = await _dio.post(loginUrl, data: {"email": username, "password": password});
 
-    Map<String, dynamic> jsonInput = jsonDecode(response.toString());
+    //call api get data user
+    Response response = await _dio.post(loginUrl, data: {"email": username, "password": password});
+    Map<String, dynamic> jsonInput = jsonDecode('$response');
     String user = jsonEncode(User.fromJson(jsonInput['data']));
     await PreferenceUtils.remove("profile");
     await PreferenceUtils.setString("profile", user);
-    var aa = User.fromJson(jsonInput['data']);
+    var dataUser = User.fromJson(jsonInput['data']);
     // print('------USER-------');
-    // print(user.toString());
+    log("dataUser $dataUser");
     return jsonInput['data']['access_token'];
   }
 }

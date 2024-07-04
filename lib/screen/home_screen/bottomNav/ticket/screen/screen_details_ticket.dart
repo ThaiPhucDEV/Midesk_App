@@ -8,6 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 import 'package:html_editor_enhanced/html_editor.dart';
 
+import '../item_ticket/item_imagemore.dart';
+
 class DetailTicketScreen extends StatefulWidget {
   DetailTicketScreen({Key? key, required this.id, this.title = ''}) : super(key: key);
   int id;
@@ -406,7 +408,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       ])),
                       buildBottom()
                     ])),
-            if (state.ticketStatus == StatusDetail.loadingImage) loadingWidget(title: translation(context).loading),
+            if (state.ticketStatus == StatusDetail.loadingImage) LoadingWidget(title: translation(context).loading),
             if (state.checkLoad == true)
               Container(
                   color: Colors.black.withOpacity(.5),
@@ -1626,68 +1628,51 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             crossAxisCount: 1,
                           ),
                           itemBuilder: (BuildContext contexts, int index) {
-                            return HeroMode(
-                                enabled: false,
-                                child: Hero(
-                                    tag: 'photo',
-                                    child: InkWell(
-                                        onTap: () {
-                                          Navigator.push(context, CupertinoPageRoute(builder: (context) {
-                                            return Scaffold(
-                                                backgroundColor: kBlackColor,
-                                                body: SafeArea(
-                                                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                                  IconButton(
-                                                      onPressed: () {
-                                                        Navigator.pop(context);
-                                                      },
-                                                      icon: const Icon(
-                                                        Icons.keyboard_backspace_rounded,
-                                                        color: kWhiteColor,
-                                                      )),
-                                                  Center(
-                                                      child: HeroMode(
-                                                          enabled: false,
-                                                          child: Hero(
-                                                              tag: 'photo',
-                                                              child: Image.file(File(state.images[index].path),
-                                                                  fit: BoxFit.contain))))
-                                                ])));
-                                          }));
-                                        },
-                                        child: Stack(children: [
-                                          Container(
-                                              margin: const EdgeInsets.only(left: 15.0, top: 8.0, right: 6.0),
-                                              child: Column(children: [
-                                                Expanded(
-                                                    flex: 5,
-                                                    child: Container(
-                                                        margin: const EdgeInsets.only(right: 4.0),
-                                                        decoration: BoxDecoration(
-                                                            borderRadius: const BorderRadius.all(Radius.circular(15.0)),
-                                                            image: DecorationImage(
-                                                                fit: BoxFit.cover,
-                                                                image: FileImage(File(state.images[index].path)))))),
-                                                Expanded(
-                                                    flex: 1,
-                                                    child: ConstrainedBox(
-                                                        constraints: const BoxConstraints(maxWidth: 100),
-                                                        child: Text(File(state.images[index].path).toString().split('/').last,
-                                                            style: const TextStyle(fontSize: 9.0))))
-                                              ])),
-                                          Positioned(
-                                              left: 95.0,
-                                              child: GestureDetector(
-                                                  onTap: () {
-                                                    // removeImages(contexts, index, state);
-                                                    _cubit.removeImage(index);
-                                                    setState(() {});
-                                                    if (state.images.isEmpty) {
-                                                      _cubit.isSend(valueNew: false);
-                                                    }
-                                                  },
-                                                  child: const Icon(Icons.remove_circle, color: Colors.red)))
-                                        ]))));
+                            return Hero(
+                                tag: state.images[index].path,
+                                child: InkWell(
+                                    onTap: () {
+                                      Navigator.push(context, CupertinoPageRoute(builder: (context) {
+                                        return ImageMore(
+                                          src: state.images[index].path,
+                                          name: state.images[index].path.split('/').last,
+                                          offline: true,
+                                        );
+                                      }));
+                                    },
+                                    child: Stack(children: [
+                                      Container(
+                                          margin: const EdgeInsets.only(left: 15.0, top: 8.0, right: 6.0),
+                                          child: Column(children: [
+                                            Expanded(
+                                                flex: 5,
+                                                child: Container(
+                                                    margin: const EdgeInsets.only(right: 4.0),
+                                                    decoration: BoxDecoration(
+                                                        borderRadius: const BorderRadius.all(Radius.circular(15.0)),
+                                                        image: DecorationImage(
+                                                            fit: BoxFit.cover,
+                                                            image: FileImage(File(state.images[index].path)))))),
+                                            Expanded(
+                                                flex: 1,
+                                                child: ConstrainedBox(
+                                                    constraints: const BoxConstraints(maxWidth: 100),
+                                                    child: Text(File(state.images[index].path).toString().split('/').last,
+                                                        style: const TextStyle(fontSize: 9.0))))
+                                          ])),
+                                      Positioned(
+                                          left: 95.0,
+                                          child: GestureDetector(
+                                              onTap: () {
+                                                // removeImages(contexts, index, state);
+                                                _cubit.removeImage(index);
+                                                setState(() {});
+                                                if (state.images.isEmpty) {
+                                                  _cubit.isSend(valueNew: false);
+                                                }
+                                              },
+                                              child: const Icon(Icons.remove_circle, color: Colors.red)))
+                                    ])));
                           }),
                     )
                   : const SizedBox(),

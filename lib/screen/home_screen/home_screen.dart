@@ -29,6 +29,7 @@ import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/contact/Contact_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/Ticket_screen.dart';
 import 'package:midesk/service/mifone_service.dart';
+import 'package:midesk/utils/action/debounce.dart';
 import 'package:midesk/utils/common.dart';
 import '../../bloc/call/bloc_call.dart';
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
@@ -264,6 +265,7 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
 
   int bottomSelectedIndex = 0;
   bool statusCallback = false;
+  Debouncer timer = Debouncer();
 
   @override
   Widget build(BuildContext context) {
@@ -345,9 +347,11 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
                                       label: translation(context).notification,
                                       // label: translation(context).notification,
                                       icon: BlocConsumer<TicketsCubit, TicketsState>(listener: (context, state) {
-                                        context
-                                            .read<NotificationCubit>()
-                                            .fetchNotifications(id: locator.get<UserLocator>().getId());
+                                        // timer.run(() {
+                                        //   context
+                                        //       .read<NotificationCubit>()
+                                        //       .fetchNotifications(id: locator.get<UserLocator>().getId());
+                                        // }, milisecon: 3000);
                                       }, builder: (context, state) {
                                         return BlocBuilder<NotificationCubit, NotificationState>(builder: (context, state) {
                                           return state.countUnread == 0

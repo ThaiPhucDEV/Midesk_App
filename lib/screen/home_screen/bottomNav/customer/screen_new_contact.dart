@@ -149,7 +149,7 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
         showDialog(
             context: context,
             builder: (context) {
-              return loadingWidget(title: translation(context).create);
+              return LoadingWidget(title: translation(context).create);
             });
       } else if (state.status == StateNewContact.noInternet) {
         // Navigator.pop(context);

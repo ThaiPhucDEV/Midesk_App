@@ -22,7 +22,7 @@ class MySnackBar {
             (icon ?? const SizedBox()),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(title ?? "", style: const TextStyle(fontSize: 12)),
+              child: Text(title ?? "", style: const TextStyle(fontSize: 14)),
             ),
             InkResponse(
                 radius: 15,

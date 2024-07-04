@@ -41,8 +41,9 @@ class ChatRepository {
       print('filterAdvancedd $filterAdvanced');
       Map<String, dynamic>? finalParams = {};
       Map<String, dynamic> params = {
-        "offset": 0,
-        "limit": 10,
+        // "offset": 0,
+        // "limit": 10,
+        "page": 1,
         "search": "name<like>$value",
         if (isLoadmore ?? false) "date": dateLoamore
       };
@@ -80,21 +81,25 @@ class ChatRepository {
         }
       }
       if (index == 0) {
-        params.addAll({"type": "inbox", "option": "no_closed", "offset": offset});
+        params.addAll({
+          "type": "inbox", "option": "no_closed",
+          // "offset": offset
+        });
         finalParams = params;
         log('final params $finalParams');
       } else if (index == 1) {
         //:{{url}}api/v3/comment?page=1&limit=10&search=name<like>facebook&order by =id:desc
-        params.addAll({"type": "comment", "search": "name<like>$value", "offset": offset});
+        params.addAll(
+            {"type": "comment", if (!enableFilter) 'option': 'no_closed', "search": "name<like>$value", "offset": offset});
         finalParams = params;
       } else if (index == 2) {
         //}api/v3/chat?page=1&limit=10&search=channel<=>chat,name<like>Tran
-        params.addAll({"search": "name<like>$value", "type": "live_chat", "offset": offset});
+        params.addAll({"search": "name<like>$value", if (!enableFilter) "type": "live_chat", "offset": offset});
 
         finalParams = params;
       } else if (index == 3) {
         //api/v3/chat?page=1&limit=&search=name<like>Nguyễn Hằng
-        params.addAll({"type": "history", "search": "name<like>$value", "offset": offset});
+        params.addAll({if (!enableFilter) "type": "history", "search": "name<like>$value", "offset": offset});
         finalParams = params;
       }
       final response =
@@ -142,12 +147,21 @@ class ChatRepository {
     }
   }
 
-  Future fetchingMessage(int page, String? id) async {
+  Future fetchingMessage(int page, String? id, String? typeChat) async {
     try {
-      Map<String, dynamic>? params = {"page": '$page', "limit": 10};
+      bool isTypeComment = typeChat == 'comment' ? true : false;
+      Map<String, dynamic>? params = {};
+      String url = '';
+      if (isTypeComment) {
+        url = "v2/chat/getContentDetail";
+        params = {"type": 'fb_comment', "offset": 0, 'limit': 10, 'id_key': id};
+      } else {
+        url = '${ConstantBase.getMessageDetail}$id';
+        params = {"page": '$page', "limit": 10};
+      }
       //{{url}}api/v3/chat/chatdetail-key/3905531048227821508_2724886159161384491?limit=15&order_by=id:desc&page=1
       print('fetchingMessage params $params');
-      var response = await apiDioHttpProvider.dioGetRequest('${ConstantBase.getMessageDetail}$id', params: params);
+      var response = await apiDioHttpProvider.dioGetRequest(url, params: params);
       return response;
     } on AppException catch (e) {
       return Future.error(e);

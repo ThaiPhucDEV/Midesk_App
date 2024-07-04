@@ -17,10 +17,12 @@ class ChatCard extends StatelessWidget {
     required this.chats,
     required this.avatar,
     required this.press,
+    this.typeChat = '',
   }) : super(key: key);
 
   final ChatMessage chats;
   final VoidCallback press;
+  String? typeChat;
   String avatar;
 
   @override

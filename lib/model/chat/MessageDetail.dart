@@ -349,7 +349,7 @@ class FacebookMessenger extends BaseMessenger {
     }
     return FacebookMessenger(
       image: db,
-      type: json['type'] ?? '',
+      type: json['type'] ?? json['item'] ?? "",
       item: json['item'] ?? '',
       idKey: json['id_key'] ?? '',
       photo: json['photo'] ?? '',

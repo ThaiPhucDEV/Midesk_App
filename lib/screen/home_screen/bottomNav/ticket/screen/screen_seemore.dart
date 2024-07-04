@@ -172,7 +172,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
       return Stack(
         children: [
           buidSuccess(state, context),
-          if (state.ticketStatus == StatusDetail.loadingImage) loadingWidget(title: translation(context).loading),
+          if (state.ticketStatus == StatusDetail.loadingImage) LoadingWidget(title: translation(context).loading),
           if (state.ticketStatus == StatusDetail.loadingData)
             Scaffold(
               backgroundColor: Color.fromARGB(179, 17, 16, 16),
@@ -328,7 +328,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                       icon: const Icon(
                         Icons.add_circle_outline,
                         size: 15,
-                        color: k9E9E9E,
+                        color: Colors.blue,
                       ))
                   : Container()
             ]),

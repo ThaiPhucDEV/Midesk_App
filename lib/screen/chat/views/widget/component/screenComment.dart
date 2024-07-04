@@ -75,6 +75,7 @@ class _ScreenCommentState extends State<ScreenComment> {
                   return Padding(
                     padding: const EdgeInsets.only(top: 0.0),
                     child: ChatCard(
+                        typeChat: state.chats[index].type,
                         avatar: state.chats[index].avatar,
                         chats: state.chats[index],
                         press: () {
@@ -97,6 +98,7 @@ class _ScreenCommentState extends State<ScreenComment> {
           create: (context) => ChatPageCubit(SocketChat(), ChatRepository(), TicketRepository()),
           child: ChatPage(
               idChat: state.chats[index].id,
+              typeChat: state.chats[index].type,
               flag: state.chats[index].flag,
               chats: state.chats[index],
               avatar: state.chats[index].avatarCard,
