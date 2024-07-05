@@ -94,8 +94,12 @@ class SettingCubit extends Cubit<SettingState> {
       var user = PreferenceUtils.getString("profile");
       User users = User.fromJson(jsonDecode(user ?? ""));
       User newData = users.copyWith(
-          data_user: users.data_user
-              .copyWith(firstname: state.firstName, lastname: state.lastName, email: state.email, phone: state.phone));
+          data_user: users.data_user.copyWith(
+              firstname: state.firstName,
+              lastname: state.lastName,
+              email: state.email,
+              phone: state.phone,
+              fullname: state.firstName + " " + state.lastName));
       PreferenceUtils.setString("profile", jsonEncode(newData));
       var user2 = PreferenceUtils.getString("profile");
       log('newData profile =>> $user2');

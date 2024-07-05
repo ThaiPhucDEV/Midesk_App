@@ -208,22 +208,22 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
               FunctionCommon().dialogHandleByStatusCode(state.message, state.message, () => Navigator.pop(context));
             }
             if (state.status == StateStatus.notifiSocket) {
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                  duration: const Duration(seconds: 2),
-                  width: MediaQuery.of(context).size.width - 140,
-                  elevation: 0,
-                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20.0))),
-                  backgroundColor: kThemeApp,
-                  content: Align(
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    const SizedBox(width: 22.0, height: 22.0, child: CircularProgressIndicator(color: Colors.blue)),
-                    const SizedBox(width: 8.0),
-                    Flexible(
-                      child: Text(translation(context).updateTicketFromServer,
-                          overflow: TextOverflow.ellipsis, style: const TextStyle(color: kWhiteColor)),
-                    )
-                  ])),
-                  behavior: SnackBarBehavior.floating));
+              // ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              //     duration: const Duration(seconds: 2),
+              //     width: MediaQuery.of(context).size.width - 140,
+              //     elevation: 0,
+              //     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20.0))),
+              //     backgroundColor: kThemeApp,
+              //     content: Align(
+              //         child: Row(mainAxisSize: MainAxisSize.min, children: [
+              //       const SizedBox(width: 22.0, height: 22.0, child: CircularProgressIndicator(color: Colors.blue)),
+              //       const SizedBox(width: 8.0),
+              //       Flexible(
+              //         child: Text(translation(context).updateTicketFromServer,
+              //             overflow: TextOverflow.ellipsis, style: const TextStyle(color: kWhiteColor)),
+              //       )
+              //     ])),
+              //     behavior: SnackBarBehavior.floating));
             }
             if (state.status == StateStatus.createTicketOff) {
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(

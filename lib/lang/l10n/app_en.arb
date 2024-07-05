@@ -1,4 +1,6 @@
 {
+     "alertScreenSwitch":"Screen switching",
+     "alertUpdatingTicket":"You are updating the Ticket, you will cancel the changes if you select OK",
     "warningPinTicket":"Pin tickets",
     "transferredChat":"transferred the conversation to",
     "listAgents":"List of employee",

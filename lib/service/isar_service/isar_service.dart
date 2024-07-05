@@ -710,6 +710,7 @@ class IsarService<T> {
   Future<List<ChatMessage>> getAllChatChannel() async {
     return await openDB().then((isar) {
       var data = isar.chatMessages;
+      log('lengthh ${data.filter().channelContains('chat').findAll()}');
       return data.filter().channelContains("chat").sortByDatecreateDesc().findAll();
     });
   }

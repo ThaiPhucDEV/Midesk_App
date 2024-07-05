@@ -823,7 +823,6 @@ class TicketAPI {
       //var params = {"search": "fullname<like>$value"};
       //searchContactAPI
       var res = await _apiDioHttpProvider.dioGetRequest(ConstantBase.getContactsV2, params: params);
-
       return res;
     } catch (e) {
       return Future.error(e);

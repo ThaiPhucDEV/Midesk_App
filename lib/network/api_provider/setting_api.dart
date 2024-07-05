@@ -1,6 +1,9 @@
+import 'dart:convert';
 import 'dart:developer';
 
+import '../../model/user/User.dart';
 import '../../service/service_location.dart';
+import '../../utils/preference_utils.dart';
 import '../app_exception.dart';
 import '../constants_base.dart';
 import '../rest_api.dart';
@@ -32,13 +35,15 @@ class SettingAPI {
   Future updateProfileAPI(
       {required String firstName, required String lastName, required String email, required String phone}) async {
     try {
+      var user = PreferenceUtils.getString("profile");
+      User users = User.fromJson(jsonDecode(user ?? ""));
       final params = {
         'firstname': firstName,
         'lastname': lastName,
         'email': email,
         'phone': phone,
       };
-      var data = await _apiDioHttpProvider.dioPostRequest('v2/user/update', params: params);
+      var data = await _apiDioHttpProvider.dioPutRequest('v3/agent/${users.data_user.agent_id}', params: params);
       log('response updateProfileAPI $data');
       return data;
     } catch (e, stacktrace) {

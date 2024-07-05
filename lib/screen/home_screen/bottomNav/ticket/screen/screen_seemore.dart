@@ -16,6 +16,7 @@ import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 import 'package:midesk/screen/navigation/router.dart';
+import '../../../../../components/text_customize.dart';
 import '../../../../../utils/accessories/size/scale_size.dart';
 import '../../../../../utils/accessories/size/size.dart';
 import '../../../../../utils/action/actionStatus.dart';
@@ -23,6 +24,7 @@ import '../../../../../model/user/user_locator.dart';
 import '../../../../../service/service_location.dart';
 import '../../../../../utils/app_string.dart';
 import '../../../../../utils/funtion_common.dart';
+import '../../../../../utils/translateError.dart';
 import '../../../../navigation/Argument/agrument.dart';
 import '../item_ticket/item_tag.dart';
 
@@ -65,7 +67,34 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<TicketDetailCubit, TicketDetailState>(
+    return BlocConsumer<TicketDetailCubit, TicketDetailState>(
+      listener: (context, state) {
+        if (state.ticketStatus == StatusDetail.noInternet) {
+          showDialog(
+              context: context,
+              builder: (context) => Container(
+                    color: Colors.black26.withOpacity(0.2),
+                    child: CupertinoAlertDialog(
+                      title: Text(FunctionCommon.getAlert(state.mess)),
+                      actions: [
+                        TextButton(
+                            onPressed: () {
+                              Navigator.pop(context);
+                            },
+                            child: const Text("OK"))
+                      ],
+                      content: Center(
+                          child: Text(
+                        TranslateError.changeLanguageError(state.mess),
+                        style: TextStyleCustom.dynamicLightTextStyle(
+                            // fontStyle: FontStyle.italic,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w300),
+                      )),
+                    ),
+                  ));
+        }
+      },
       builder: (context, state) {
         return GestureDetector(
           onHorizontalDragEnd: (details) {

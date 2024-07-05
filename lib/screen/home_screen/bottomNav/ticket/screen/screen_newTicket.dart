@@ -828,8 +828,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                     onPressed: () {
                                       final user = locator.get<UserLocator>().getUser().data_user;
                                       cubit.onUpdateAssign(
-                                          id: locator.get<UserLocator>().getId(),
-                                          data: user.firstname + user.lastname); //assign dung agent_id
+                                          id: locator.get<UserLocator>().getId(), data: user.fullname); //assign dung agent_id
 
                                       Navigator.pop(context);
                                     },
@@ -1313,8 +1312,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                         TextButton(
                                             onPressed: () {
                                               final user = locator.get<UserLocator>().getUser().data_user;
-                                              cubit.onUpdateRequester(
-                                                  idRequest: user.agent_id, requester: user.firstname + user.lastname);
+                                              cubit.onUpdateRequester(idRequest: user.agent_id, requester: user.fullname);
                                               cubit.onUpdateKindSend(value: true);
                                               Navigator.pop(context);
                                             },

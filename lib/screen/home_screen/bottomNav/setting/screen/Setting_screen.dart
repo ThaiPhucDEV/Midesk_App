@@ -878,8 +878,8 @@ class _SettingScreenState extends State<SettingScreen> {
         },
         onFieldSubmitted: (data) {},
         validator: (value) {
-          if (value == null || value.isEmpty) {
-            return 'Please enter $label';
+          if (value == null || value.isEmpty && label != 'Phone' && label != 'Điện thoại') {
+            return '${translation(context).alertEmpty}';
           }
           return null;
         },

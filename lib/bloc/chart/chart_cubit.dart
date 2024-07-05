@@ -1,5 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:intl/intl.dart';
 import 'package:midesk/respository/setting_repository.dart';
 
 import '../../model/home/contacts/contacts.dart';
@@ -66,6 +67,7 @@ class ChartCubit extends Cubit<ChartState> {
   }
 
   double resultChannel(int totalChannel) {
+    if (totalChannel <= 0) return 0.0.floorToDouble();
     Channel index = state.report.channel;
     double rs;
     List<int> data = [
@@ -86,11 +88,13 @@ class ChartCubit extends Cubit<ChartState> {
       sum = sum + i;
     }
     rs = (totalChannel / sum) * 100;
-    String result = rs.toStringAsFixed(1);
-    return double.parse(result);
+    // String result = rs.toStringAsFixed(1);
+    return rs.floorToDouble();
   }
 
   double resultSLA(int totalSLA) {
+    print('rs SLA input $totalSLA');
+    if (totalSLA <= 0) return 0.0.floorToDouble();
     double rs;
     List<int> data = [state.report.sla.success, state.report.sla.fail];
     int sum = 0;
@@ -99,10 +103,12 @@ class ChartCubit extends Cubit<ChartState> {
     }
     rs = (totalSLA / sum) * 100;
     String result = rs.toStringAsFixed(1);
+    print('rs SLA $rs');
     return double.parse(result);
   }
 
   double resultState(int totalSLA) {
+    if (totalSLA <= 0) return 0.0.floorToDouble();
     double rs;
     List<int> data = [
       state.report.newData,
@@ -203,14 +209,20 @@ class ChartCubit extends Cubit<ChartState> {
 //on update filter
   handleSelectFilter(String input) async {
     String result = '';
+    DateFormat format = DateFormat('d/M/yyyy');
+    DateTime now = DateTime.now();
     switch (input) {
       case "Hôm nay":
-        result = 'this:day';
+        result = '${format.format(now)}<=>${format.format(now)}';
       case "Hôm qua":
-        result = 'this:yesterday';
+        result = '${format.format(now.subtract(Duration(days: 1)))}<=>${format.format(now.subtract(Duration(days: 1)))}';
       case "Tháng trước":
-        result = 'last:month';
-      default:
+        final firstDayOfCurrentMonth = DateTime(now.year, now.month, 1);
+        final lastDayOfPreviousMonth = firstDayOfCurrentMonth.subtract(const Duration(days: 1));
+        final firstDateLastMonth = DateTime(lastDayOfPreviousMonth.year, lastDayOfPreviousMonth.month, 1);
+        result = "${format.format(firstDateLastMonth)}<=>${format.format(lastDayOfPreviousMonth)}";
+        print('send api $result');
+      default: //16/7/2024<=>18/7/2024
         result = input;
     }
 

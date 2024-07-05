@@ -7,6 +7,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/screen/chat/components/chat_card.dart';
 import '../../../../../lang/l10n/language_constant.dart';
+import '../../../../../main.dart';
+import '../../../../../service/status_network/network_service.dart';
 import '../../../../navigation/Argument/agrument.dart';
 import '../../../../navigation/router.dart';
 
@@ -108,7 +110,11 @@ class _ScreenInboxState extends State<ScreenInbox> with TickerProviderStateMixin
                 chats: state.chats[index],
                 idKey: state.chats[index].id_key.toString()))
         .then((value) {
-      _cubit.fetchChats(index: 0, isBackChat: true, first: true);
+      if (MyApp.network == NetworkStatus.connect) {
+        _cubit.fetchChats(index: 0, isBackChat: true, first: true);
+      } else {
+        _cubit.fetchChats(index: 0);
+      }
     });
   }
 }

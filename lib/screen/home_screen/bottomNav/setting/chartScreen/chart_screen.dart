@@ -436,15 +436,15 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                     PieChartItem(
                         title: "${translation(context).chartSLA}:",
                         dataPieChart: state.chartSla,
-                        isHidden: state.chartSla.every((element) => element.value == '0')),
+                        isHidden: state.chartSla.every((element) => element.value.contains('0.0'))),
                     PieChartItem(
                         title: "${translation(context).chartStatus}:",
                         dataPieChart: state.chartStatus,
-                        isHidden: state.chartStatus.every((element) => element.value == '0')),
+                        isHidden: state.chartStatus.every((element) => element.value.contains('0.0'))),
                     PieChartItem(
-                        title: translation(context).chartChannel + ":",
+                        title: "${translation(context).chartChannel}:",
                         dataPieChart: state.chartChannel,
-                        isHidden: state.chartChannel.every((element) => element.value == '0')),
+                        isHidden: state.chartChannel.every((element) => element.value.contains('0.0'))),
                   ]))),
                 ],
               ),

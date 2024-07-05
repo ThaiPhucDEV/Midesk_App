@@ -1,4 +1,6 @@
 {
+    "alertScreenSwitch":"Chuyển màn hình",
+    "alertUpdatingTicket":"Bạn đang cập nhật Ticket,Bạn sẽ huỷ các thay đổi nếu chọn OK",
     "warningPinTicket":"Ghim phiếu",
     "transferredChat":"đã chuyển chat cho",
     "listAgents":"Danh sách nhân viên",
