@@ -209,13 +209,16 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 //get list event
   Future<void> fetchListEvent(String idTicket, {String? filter}) async {
     if (filter != null) {
-      emit(state.copyWith(loadingEvent: true));
+      emit(state.copyWith(ticketStatus: StatusDetail.success, loadingEvent: true));
     }
     final data = await ticketRepo.fetchListEventRepo(idTicket, filter: filter);
-    emit(state.copyWith(ticketStatus: StatusDetail.success, events: data, loadingEvent: false));
-
     state.sumEvents = state.events.eventTicket.length;
-    emit(state.copyWith(sumEvents: int.tryParse(state.events.totalEvent.total) ?? 0, mess: 'fetch event'));
+    emit(state.copyWith(
+        ticketStatus: StatusDetail.success,
+        sumEvents: int.tryParse(state.events.totalEvent.total) ?? 0,
+        mess: 'fetch event',
+        events: data,
+        loadingEvent: false));
   }
 
 //get list event
@@ -310,8 +313,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
 //search contact
   Future searchContactsCubit({required String data}) async {
-    emit(state.copyWith(ticketStatus: StatusDetail.public, mess: 'Contacts.empty()'));
-
+    emit(state.copyWith(ticketStatus: StatusDetail.success, mess: 'search contact'));
     await ticketRepo.searchContactsRepo(data).then((value) {
       emit(state.copyWith(ticketStatus: StatusDetail.success, contacts: value, mess: 'empty data'));
     }).onError((String error, stackTrace) {
@@ -644,6 +646,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
           });
         } on AppException catch (e) {
           tryCatchError(e);
+          if (MyApp.network != NetworkStatus.connect) {
+            emit(state.copyWith(ticketStatus: StatusDetail.noInternet, mess: "noInternet"));
+          }
         }
         //     .onError((String error, stackTrace) {
         //   emit(state.copyWith(ticketStatus: StatusDetail.failure, mess: error));
@@ -926,15 +931,18 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   //-get labels data
   Future getLabelsCubit({int parent = 0}) async {
     var readData = await LabelSerivce().readFile();
-    // emit(state.copyWith(state: StateStatus.loadingData));
     if (readData.isEmpty) {
-      await ticketRepo.getLabels(idParent: parent).then((value) async {
-        List<NestedMenuItem> data = value;
-        await LabelSerivce().writeFile(data);
-        var readData = await LabelSerivce().readFile();
-        emit(state.copyWith(ticketStatus: StatusDetail.success, labels: readData));
-        return readData;
-      });
+      try {
+        await ticketRepo.getLabels(idParent: parent).then((value) async {
+          List<NestedMenuItem> data = value;
+          await LabelSerivce().writeFile(data);
+          var readData = await LabelSerivce().readFile();
+          emit(state.copyWith(ticketStatus: StatusDetail.success, labels: readData));
+          return readData;
+        });
+      } on AppException catch (e) {
+        tryCatchError(e);
+      }
     } else {
       var readData = await LabelSerivce().readFile();
       emit(state.copyWith(ticketStatus: StatusDetail.success));
@@ -999,12 +1007,6 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     } else {
       emit(state.copyWith(tags: searchResult, ticketStatus: StatusDetail.success));
     }
-
-    // await seemoreRepo.searchTagRepo(data).then((value) {
-
-    // }).onError((error, stackTrace) {
-    //   emit(state.copyWith(ticketstatus: StatusDetail.failureSearch));
-    // });
   }
 
   //-get category
@@ -1135,10 +1137,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       // macrosValue.removeWhere((e) {
       //   return e.action.value.contains('che anh') || e.action.value.isEmpty;
       // }); //remove html
-      emit(state.copyWith(
-          macros: macrosValue,
-          // ticketStatus: StatusDetail.success,
-          titleFirst: state.ticket.title));
+      emit(state.copyWith(macros: macrosValue, ticketStatus: StatusDetail.success, titleFirst: state.ticket.title));
     } on AppException catch (e) {
       tryCatchError(e);
     }
@@ -1148,7 +1147,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   initDropdown() {
     // emit(state.copyWith(ticketStatus: StatusDetail.loading));
     Macros data = Macros(action: ActionMacro(type: 'public_reply', value: ""));
-    emit(state.copyWith(dataMic: data));
+    emit(state.copyWith(ticketStatus: StatusDetail.success, dataMic: data));
   }
 
 //handle when onSelected Macros
@@ -1238,8 +1237,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
               isUpdateTitle: false,
               ticket: state.ticket.copyWith(getTicketLabel: state.ticket.getTicketLabel.copyWith(name: newName))));
         }
-      }).onError((String error, stackTrace) {
-        emit(state.copyWith(ticketStatus: StatusDetail.updateTagLabelFail, mess: error));
+      }).onError((AppException error, stackTrace) {
+        // emit(state.copyWith(ticketStatus: StatusDetail.updateTagLabelFail, mess: error));
+        tryCatchError(error);
+        emit(state.copyWith(ticketStatus: StatusDetail.success));
       });
     }
   }
@@ -1256,10 +1257,14 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       emit(state.copyWith(ticketStatus: StatusDetail.exitsTagLabel, mess: AppString.existsData('tag')));
       emit(state.copyWith(ticketStatus: StatusDetail.success));
     } else {
-      await seemoreRepo.updateTagRepo(idTag: idTag, idTicket: idTicket);
-      tagsOld.add(tag);
-      emit(state.copyWith(changeTag: true, ticketStatus: StatusDetail.success, ticket: state.ticket.copyWith(tags: tagsOld)));
-      await IsarService().saveTicketDetail(state.ticket);
+      try {
+        await seemoreRepo.updateTagRepo(idTag: idTag, idTicket: idTicket);
+        tagsOld.add(tag);
+        emit(state.copyWith(changeTag: true, ticketStatus: StatusDetail.success, ticket: state.ticket.copyWith(tags: tagsOld)));
+        await IsarService().saveTicketDetail(state.ticket);
+      } on AppException catch (e) {
+        tryCatchError(e);
+      }
     }
   }
 

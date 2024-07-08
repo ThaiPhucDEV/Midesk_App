@@ -100,8 +100,8 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
       },
       builder: (context, state) {
         if (state.stateStatus == StatusClose.loading) {
-          loadingWidget(
-            title: 'Loading...',
+          LoadingWidget(
+            title: translation(context).loading,
           );
         }
         if (state.stateStatus == StatusClose.success) {
@@ -491,8 +491,8 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
         ),
       ),
       if (state.stateStatus == StatusClose.loading)
-        loadingWidget(
-          title: 'Loading...',
+        LoadingWidget(
+          title: translation(context).loading,
         )
     ]);
   }

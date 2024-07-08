@@ -1,13 +1,22 @@
+import 'dart:convert';
+import 'dart:developer';
+
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:midesk/bloc/setting_bloc/cubit/setting_state.dart';
 import 'package:midesk/network/app_exception.dart';
 
+import '../../../model/user/User.dart';
 import '../../../respository/setting_repository.dart';
+import '../../../utils/preference_utils.dart';
 
 class SettingCubit extends Cubit<SettingState> {
   SettingCubit(this.settingRepo) : super(SettingState());
   late SettingRepo settingRepo;
+  String fName = '';
+  String lName = '';
+  String phone = '';
+  String email = '';
 
   //handle update password
   Future updatePassword(String oldPass, newPass) async {
@@ -54,6 +63,52 @@ class SettingCubit extends Cubit<SettingState> {
       emit(state.copyWith(status: StatusSetting.updateFailed, message: 'BadRequestException'));
     } else if (e is UnauthorisedException) {
       emit(state.copyWith(status: StatusSetting.updateFailed, message: 'UnauthorisedExceptionChanePassWord'));
+    }
+  }
+
+  void notifyChangeField(
+      {String? firstName, String? lastName, String? phone, String? email, String roles = '', bool initState = false}) {
+    if (initState) {}
+    fName = firstName ?? "";
+    lName = lastName ?? "";
+    this.phone = phone ?? "";
+    this.email = email ?? "";
+    print("value input $fName, $lName ,${this.phone} ,${this.email}");
+    emit(state.copyWith(firstName: firstName, lastName: lastName, phone: phone, email: email, roles: roles));
+  }
+
+//check changed
+  bool isUpdated() =>
+      (state.firstName != fName || state.lastName != lName || state.phone != phone || state.email != email) ? true : false;
+
+  //handle action update profile
+  Future<bool> handleUpdateProfile() async {
+    try {
+      //get api
+      final data = await settingRepo.updateProfileRepo(
+          firstName: state.firstName, lastName: state.lastName, email: state.email, phone: state.phone);
+      log('handle result $data');
+      emit(state.copyWith(status: StatusSetting.successUpdate, message: 'success'));
+
+      /// get data local
+      var user = PreferenceUtils.getString("profile");
+      User users = User.fromJson(jsonDecode(user ?? ""));
+      User newData = users.copyWith(
+          data_user: users.data_user.copyWith(
+              firstname: state.firstName,
+              lastname: state.lastName,
+              email: state.email,
+              phone: state.phone,
+              fullname: state.firstName + " " + state.lastName));
+      PreferenceUtils.setString("profile", jsonEncode(newData));
+      var user2 = PreferenceUtils.getString("profile");
+      log('newData profile =>> $user2');
+      return true;
+    } on AppException catch (e) {
+      emit(state.copyWith(status: StatusSetting.updateFailed, message: 'failed'));
+      emit(state.copyWith(status: StatusSetting.success, message: 'success'));
+      print('error update Cubit $e');
+      return false;
     }
   }
 }

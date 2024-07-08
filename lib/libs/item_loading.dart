@@ -32,8 +32,9 @@ class ItemLoading extends StatelessWidget {
   }
 }
 
-class loadingWidget extends StatelessWidget {
-  loadingWidget({Key? key, required this.title}) : super(key: key);
+// ignore: must_be_immutable
+class LoadingWidget extends StatelessWidget {
+  LoadingWidget({Key? key, required this.title}) : super(key: key);
   String title;
   @override
   Widget build(BuildContext context) {

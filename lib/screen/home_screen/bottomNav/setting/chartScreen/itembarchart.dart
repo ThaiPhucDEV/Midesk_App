@@ -3,11 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 
 import '../../../../../lang/l10n/language_constant.dart';
+import '../../../../../libs/widgets/widget_emptydata.dart';
 import '../../../../../model/home/setting/pieChart.dart';
 import 'chartt.dart';
 
 class PieChartItem extends StatefulWidget {
-  PieChartItem({super.key, required this.title, required this.isHidden, required this.dataPieChart});
+  PieChartItem({super.key, required this.title, this.isHidden = false, required this.dataPieChart});
   String title;
   List<DataPieChart> dataPieChart;
   bool isHidden;
@@ -32,14 +33,10 @@ class _PieChartItemState extends State<PieChartItem> {
         //         child: Text('Chưa có dữ liệu', style: TextStyle(color: Colors.grey)))
         //     :
         widget.isHidden
-            ? const Center(
-                child: Text(
-                'Chưa có dữ liệu ! ',
-                style: TextStyle(color: Colors.grey, fontSize: 12),
-              ))
+            ? Center(child: EmptyData())
             : Container(
                 padding: const EdgeInsets.only(top: 10),
-                constraints: const BoxConstraints.expand(height: 150.0, width: 150),
+                constraints: const BoxConstraints.expand(height: 200.0, width: 300),
                 child: PieChart(PieChartData(
                     pieTouchData: PieTouchData(touchCallback: (FlTouchEvent event, pieTouchResponse) {
                       setState(() {

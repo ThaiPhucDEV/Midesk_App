@@ -158,7 +158,7 @@ class _BodyChangePasswordState extends State<BodyChangePassword> {
                     confirmPassCtroller: confirmPassCtroller,
                     cubit: cubit),
             if (state.status == StatusSetting.loading)
-              Container(margin: const EdgeInsets.only(top: 180), child: loadingWidget(title: translation(context).loading))
+              Container(margin: const EdgeInsets.only(top: 180), child: LoadingWidget(title: translation(context).loading))
           ]);
         })));
   }

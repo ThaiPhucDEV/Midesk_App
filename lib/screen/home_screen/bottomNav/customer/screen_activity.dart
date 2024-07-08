@@ -78,7 +78,7 @@ class _ScreenActivityState extends State<ScreenActivity> {
     return BlocBuilder<ContactsCubit, ContactsState>(
       builder: (context, state) {
         if (state.status == StateContact.loading) {
-          return loadingWidget(title: translation(context).loading);
+          return LoadingWidget(title: translation(context).loading);
         }
         return state.activities.data.isNotEmpty
             ? Column(

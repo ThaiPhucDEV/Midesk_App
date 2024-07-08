@@ -323,7 +323,7 @@ class _ContactScreenState extends State<ContactScreen> {
               ),
             ),
           ),
-        if (state.status == StateContact.loadingSearch) loadingWidget(title: translation(context).searching)
+        if (state.status == StateContact.loadingSearch) LoadingWidget(title: translation(context).searching)
 
         // if (state.status == StateStatusContact.loading)
         //   LoadingWidget(title: AppString.textLoadingWait)

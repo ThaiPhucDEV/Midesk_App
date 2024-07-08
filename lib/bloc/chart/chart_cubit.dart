@@ -1,5 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:intl/intl.dart';
 import 'package:midesk/respository/setting_repository.dart';
 
 import '../../model/home/contacts/contacts.dart';
@@ -65,6 +66,65 @@ class ChartCubit extends Cubit<ChartState> {
     emit(state.copyWith(statusChart: StateChart.loaded));
   }
 
+  double resultChannel(int totalChannel) {
+    if (totalChannel <= 0) return 0.0.floorToDouble();
+    Channel index = state.report.channel;
+    double rs;
+    List<int> data = [
+      index.email.total,
+      index.event.total,
+      index.chat.total,
+      index.facebook.total,
+      index.webform.total,
+      index.sms.total,
+      index.instagram.total,
+      index.zalo.total,
+      index.api.total,
+      index.web.total,
+      index.voice.total,
+    ];
+    int sum = 0;
+    for (var i in data) {
+      sum = sum + i;
+    }
+    rs = (totalChannel / sum) * 100;
+    // String result = rs.toStringAsFixed(1);
+    return rs.floorToDouble();
+  }
+
+  double resultSLA(int totalSLA) {
+    print('rs SLA input $totalSLA');
+    if (totalSLA <= 0) return 0.0.floorToDouble();
+    double rs;
+    List<int> data = [state.report.sla.success, state.report.sla.fail];
+    int sum = 0;
+    for (var i in data) {
+      sum = sum + i;
+    }
+    rs = (totalSLA / sum) * 100;
+    String result = rs.toStringAsFixed(1);
+    print('rs SLA $rs');
+    return double.parse(result);
+  }
+
+  double resultState(int totalSLA) {
+    if (totalSLA <= 0) return 0.0.floorToDouble();
+    double rs;
+    List<int> data = [
+      state.report.newData,
+      state.report.open,
+      state.report.pending,
+      state.report.solved,
+    ];
+    int sum = 0;
+    for (var i in data) {
+      sum = sum + i;
+    }
+    rs = (totalSLA / sum) * 100;
+    String result = rs.toStringAsFixed(1);
+    return double.parse(result);
+  }
+
 //handle and get value of chart
   Future getDataChart({String? rangeDate, String idAgent = '', String idTeam = ''}) async {
     try {
@@ -79,8 +139,8 @@ class ChartCubit extends Cubit<ChartState> {
       String colorFail = state.report.sla.failColor;
 
       List<DataPieChart> dbSLA = [
-        DataPieChart(title: 'Đạt SLA', value: '$pass', color: colorSuccess),
-        DataPieChart(title: 'Không đạt SLA', value: '$fail', color: colorFail)
+        DataPieChart(title: 'Đạt SLA', value: "${resultSLA(pass)}", color: colorSuccess),
+        DataPieChart(title: 'Không đạt SLA', value: "${resultSLA(fail)}", color: colorFail)
       ];
       /**/
       int newData = state.report.newData;
@@ -90,24 +150,26 @@ class ChartCubit extends Cubit<ChartState> {
       StatusColor indexColor = state.report.statusColor;
 
       List<DataPieChart> dbStatus = [
-        DataPieChart(title: 'New', value: '$newData', color: indexColor.newData),
-        DataPieChart(title: 'Open', value: '$open', color: indexColor.open),
-        DataPieChart(title: 'Pending', value: '$pending', color: indexColor.pending),
-        DataPieChart(title: 'Solved', value: '$solved', color: indexColor.solved)
+        DataPieChart(title: 'New', value: '${resultState(newData)}', color: indexColor.newData),
+        DataPieChart(title: 'Open', value: '${resultState(open)}', color: indexColor.open),
+        DataPieChart(title: 'Pending', value: '${resultState(pending)}', color: indexColor.pending),
+        DataPieChart(title: 'Solved', value: '${resultState(solved)}', color: indexColor.solved)
       ];
       /**/
       Channel index = state.report.channel;
-      int api = index.api.total;
-      int chat = index.chat.total;
-      int email = index.email.total;
-      int instagram = index.instagram.total;
-      int event = index.event.total;
-      int fb = index.facebook.total;
-      int zalo = index.zalo.total;
-      int sms = index.sms.total;
-      int voice = index.voice.total;
-      int webform = index.webform.total;
-      int web = index.web.total;
+
+      double api = resultChannel(index.api.total);
+      double chat = resultChannel(index.chat.total);
+      double email = resultChannel(index.email.total);
+      double instagram = resultChannel(index.instagram.total);
+      double event = resultChannel(index.event.total);
+      double fb = resultChannel(index.facebook.total);
+      double zalo = resultChannel(index.zalo.total);
+      double sms = resultChannel(index.sms.total);
+      double voice = resultChannel(index.voice.total);
+      double webform = resultChannel(index.webform.total);
+      double web = resultChannel(index.web.total);
+
       /**/
       List<DataPieChart> dbChannel = [
         DataPieChart(title: 'API', value: '$api', color: index.api.color),
@@ -147,14 +209,20 @@ class ChartCubit extends Cubit<ChartState> {
 //on update filter
   handleSelectFilter(String input) async {
     String result = '';
+    DateFormat format = DateFormat('d/M/yyyy');
+    DateTime now = DateTime.now();
     switch (input) {
       case "Hôm nay":
-        result = 'this:day';
+        result = '${format.format(now)}<=>${format.format(now)}';
       case "Hôm qua":
-        result = 'this:yesterday';
+        result = '${format.format(now.subtract(Duration(days: 1)))}<=>${format.format(now.subtract(Duration(days: 1)))}';
       case "Tháng trước":
-        result = 'last:month';
-      default:
+        final firstDayOfCurrentMonth = DateTime(now.year, now.month, 1);
+        final lastDayOfPreviousMonth = firstDayOfCurrentMonth.subtract(const Duration(days: 1));
+        final firstDateLastMonth = DateTime(lastDayOfPreviousMonth.year, lastDayOfPreviousMonth.month, 1);
+        result = "${format.format(firstDateLastMonth)}<=>${format.format(lastDayOfPreviousMonth)}";
+        print('send api $result');
+      default: //16/7/2024<=>18/7/2024
         result = input;
     }
 

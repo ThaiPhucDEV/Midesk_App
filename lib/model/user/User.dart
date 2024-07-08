@@ -94,6 +94,26 @@ class User {
       "department": departments
     };
   }
+
+  User copyWith({
+    String? access_token,
+    String? token_type,
+    int? expires_in,
+    DataUser? data_user,
+    Roles? roles,
+    dynamic? permissionUser,
+    List<Department>? departments,
+  }) {
+    return User(
+      access_token: access_token ?? this.access_token,
+      token_type: token_type ?? this.token_type,
+      expires_in: expires_in ?? this.expires_in,
+      data_user: data_user ?? this.data_user,
+      roles: roles ?? this.roles,
+      permissionUser: permissionUser ?? this.permissionUser,
+      departments: departments ?? this.departments,
+    );
+  }
 }
 
 class DataUser {
@@ -108,9 +128,11 @@ class DataUser {
   final int contactId;
   final int groupId;
   final String amiDomain;
+  final String phone;
   const DataUser.empty(
       {this.agent_id = 0,
       this.amiDomain = "",
+      this.phone = "",
       this.avatar = "",
       this.groupId = -1,
       this.contactId = -1,
@@ -123,6 +145,7 @@ class DataUser {
   DataUser(
       {required this.agent_id,
       required this.avatar,
+      required this.phone,
       required this.email,
       required this.groupId,
       required this.contactId,
@@ -135,6 +158,7 @@ class DataUser {
 
   factory DataUser.fromRawJson(Map<String, dynamic> jsonData) {
     return DataUser(
+        phone: jsonData['phone'] ?? "0909090909**",
         agent_id: jsonData['agent_id'] ?? 0,
         avatar: jsonData['avatar'] ?? "",
         amiDomain: jsonData['ami_domain'] ?? "",
@@ -150,6 +174,7 @@ class DataUser {
   Map<String, dynamic> toJson() {
     return {
       "agent_id": agent_id,
+      "phone": phone,
       "email": email,
       "groupid": groupId,
       "firstname": firstname,
@@ -165,40 +190,38 @@ class DataUser {
 
   @override
   String toString() {
-    return 'DataUser(amiDomain: $amiDomain,agent_id: $agent_id, email: $email, firstname: $firstname, lastname: $lastname, fullname: $fullname, level: $level, extension: $extension,avata:$avatar)';
+    return 'DataUser(phone:: $phone ,amiDomain: $amiDomain,agent_id: $agent_id, email: $email, firstname: $firstname, lastname: $lastname, fullname: $fullname, level: $level, extension: $extension,avata:$avatar)';
   }
-}
 
-class PermissionnUser {
-  List<dynamic> dashboard;
-  List<dynamic> monitorChat;
-  PermissionnUser.empty({this.dashboard = const [], this.monitorChat = const []});
-  PermissionnUser({
-    required this.dashboard,
-    required this.monitorChat,
-  });
-
-  PermissionnUser copyWith({
-    List<dynamic>? dashboardCskh,
-    List<dynamic>? monitorChat,
+  DataUser copyWith({
+    int? agent_id,
+    String? email,
+    String? firstname,
+    String? lastname,
+    String? avatar,
+    String? fullname,
+    String? level,
+    String? extension,
+    int? contactId,
+    int? groupId,
+    String? amiDomain,
+    String? phone,
   }) {
-    return PermissionnUser(
-      dashboard: dashboardCskh ?? dashboard,
-      monitorChat: monitorChat ?? this.monitorChat,
+    return DataUser(
+      agent_id: agent_id ?? this.agent_id,
+      email: email ?? this.email,
+      firstname: firstname ?? this.firstname,
+      lastname: lastname ?? this.lastname,
+      avatar: avatar ?? this.avatar,
+      fullname: fullname ?? this.fullname,
+      level: level ?? this.level,
+      extension: extension ?? this.extension,
+      contactId: contactId ?? this.contactId,
+      groupId: groupId ?? this.groupId,
+      amiDomain: amiDomain ?? this.amiDomain,
+      phone: phone ?? this.phone,
     );
   }
-
-  factory PermissionnUser.fromJson(Map<String, dynamic> json) {
-    return PermissionnUser(
-        dashboard: json['dashboard'].cast<String>() ?? "", monitorChat: json['monitor_chat'].cast<String>() ?? "");
-  }
-
-  Map<String, dynamic> toJson() {
-    return {"monitor_chat": monitorChat, "dashboard": dashboard};
-  }
-
-  @override
-  String toString() => 'Permissions(dashboardCskh: $dashboard, monitorChat: $monitorChat)';
 }
 
 class Roles {

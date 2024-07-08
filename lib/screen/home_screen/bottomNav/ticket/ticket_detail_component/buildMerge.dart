@@ -529,7 +529,7 @@ class _buildMergeState extends State<buildMerge> {
         title: Row(children: [
           Image.asset('assets/images/merge.png', width: 14.0, height: 14.0),
           const SizedBox(width: 8.0),
-          Text(translation(context).mergeTicket, style: const TextStyle(fontSize: 16.0))
+          Text(translation(context).mergeTicket, style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.w600))
         ]),
         content: Text(translation(context).alertMergeTicket, style: const TextStyle(fontSize: 14.0)),
         actions: [

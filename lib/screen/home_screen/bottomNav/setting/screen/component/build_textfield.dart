@@ -50,8 +50,10 @@ class _BuildTextFieldState extends State<BuildTextField> {
             obscureText: isHide,
             controller: widget.controller,
             decoration: InputDecoration(
+                focusedBorder: const OutlineInputBorder(
+                    borderSide: BorderSide(color: Colors.blue), borderRadius: BorderRadius.all(Radius.circular(15))),
                 // hintText: widget.title,
-                prefixIcon: Icon(Icons.lock),
+                prefixIcon: const Icon(Icons.lock),
                 suffixIcon: GestureDetector(
                   onTap: () {
                     setState(() {

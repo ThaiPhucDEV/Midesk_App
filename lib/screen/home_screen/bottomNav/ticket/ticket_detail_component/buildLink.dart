@@ -146,7 +146,8 @@ class _buildLinkState extends State<buildLink> {
                                                                           size: 14, color: kBlackColor),
                                                                     ),
                                                                     Text(translation(context).linkTicket,
-                                                                        style: const TextStyle(fontSize: 16.0))
+                                                                        style: const TextStyle(
+                                                                            fontSize: 16.0, fontWeight: FontWeight.w600))
                                                                   ],
                                                                 ),
                                                                 content: Text(translation(context).alertLinkTicket,

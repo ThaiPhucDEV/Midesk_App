@@ -161,17 +161,17 @@ class DioHttpProvider {
       //   throw BadRequestException();
       // }
       responseJson = _returnResponse(res);
-      print('POST RESPONSE ' + responseJson.toString());
-    } on DioError catch (e) {
-      if (e.type == DioErrorType.receiveTimeout || e.type == DioErrorType.connectionTimeout) {
-        print('Exception connecttimout or timeout');
+      print('POST RESPONSE $responseJson');
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.receiveTimeout || e.type == DioExceptionType.connectionTimeout) {
+        print('Exception connection or timeout');
         throw TimeOutException(message: "No internet!!! connectimeout or timeout");
       }
       responseJson = _returnResponse(e.response);
       print('status code ${e.response!.statusCode}');
       throw FetchDataException(message: e.message);
     }
-    print('data reponse POST request' + responseJson.toString());
+    print('data reponse POST request$responseJson');
     return responseJson;
   }
 

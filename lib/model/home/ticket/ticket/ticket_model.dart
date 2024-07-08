@@ -456,6 +456,12 @@ class GetTicketsDetail {
 class Attaments {
   @ignore
   final dynamic fileSize;
+
+  @override
+  String toString() {
+    return 'Attaments{fileSize: $fileSize, fileExtension: $fileExtension, fileName: $fileName, fileOriginal: $fileOriginal, link: $link}';
+  }
+
   final String fileExtension;
   final String fileName;
   final String fileOriginal;
@@ -496,11 +502,6 @@ class Attaments {
     data['link'] = this.link;
     data['file_original'] = this.fileOriginal;
     return data;
-  }
-
-  @override
-  String toString() {
-    return 'Attaments(fileSize: $fileSize, fileExtension: $fileExtension, fileName: $fileName, fileOriginal: $fileOriginal)';
   }
 }
 

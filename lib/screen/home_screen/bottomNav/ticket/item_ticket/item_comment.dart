@@ -20,6 +20,7 @@ import 'package:midesk/utils/accessories/size/size.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_imagemore.dart';
+import 'package:midesk/utils/action/download.dart';
 import 'package:midesk/utils/date_common.dart';
 import 'package:midesk/utils/funtion_common.dart';
 import 'package:path_provider/path_provider.dart';
@@ -544,7 +545,21 @@ class _ItemCommentState extends State<ItemComment> {
 Future openFile(BuildContext context,
     {required String name, required String fileOriginal, required String url, String? fileName}) async {
   if (name.contains('png') || name.contains('jpg')) {
-    Navigator.push(context, MaterialPageRoute(builder: (context) => ImageMore(src: url, name: fileOriginal)));
+    // Navigator.push(context, MaterialPageRoute(builder: (context) => ImageMore(src: url, name: fileOriginal)));
+
+    File data = await DownLoadService.downloadFile(url, fileName!);
+    if (context.mounted) {
+      Navigator.push(context, CupertinoPageRoute(
+        builder: (context) {
+          return ImageMore(
+            tag: url,
+            src: data.path,
+            name: fileOriginal,
+            offline: true,
+          );
+        },
+      ));
+    }
   } else {
     final file = await downloadFile(url, fileName!);
     print('data file $file');

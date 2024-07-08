@@ -4,11 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:intl/intl.dart';
-import 'package:midesk/utils/accessories/size/scale_size.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/chart/chart_cubit.dart';
 import 'package:midesk/libs/item_loading.dart';
-
 import '../../../../../bloc/chart/chart_state.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../../lang/l10n/language_constant.dart';
@@ -331,9 +329,9 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                   // BarChartSample4(),
                   // if (state.statusChart == StateChart.loaded)
                   Container(
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: kF4F4F4,
-                        border: Border.fromBorderSide(BorderSide(width: 0)),
+                        border: Border.fromBorderSide(BorderSide(width: 0, color: Colors.grey.shade300)),
                         // borderRadius: BorderRadius.only(bottomLeft: Radius.circular(12), bottomRight: Radius.circular(12))
                       ),
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5.0),
@@ -438,19 +436,19 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                     PieChartItem(
                         title: "${translation(context).chartSLA}:",
                         dataPieChart: state.chartSla,
-                        isHidden: state.chartSla.every((element) => element.value == '0')),
+                        isHidden: state.chartSla.every((element) => element.value.contains('0.0'))),
                     PieChartItem(
                         title: "${translation(context).chartStatus}:",
                         dataPieChart: state.chartStatus,
-                        isHidden: state.chartStatus.every((element) => element.value == '0')),
+                        isHidden: state.chartStatus.every((element) => element.value.contains('0.0'))),
                     PieChartItem(
-                        title: translation(context).chartChannel + ":",
+                        title: "${translation(context).chartChannel}:",
                         dataPieChart: state.chartChannel,
-                        isHidden: state.chartChannel.every((element) => element.value == '0')),
+                        isHidden: state.chartChannel.every((element) => element.value.contains('0.0'))),
                   ]))),
                 ],
               ),
-              if (state.statusChart == StateChart.reportLoaded) loadingWidget(title: translation(context).loading),
+              if (state.statusChart == StateChart.reportLoaded) LoadingWidget(title: translation(context).loading),
               if (state.statusChart == StateChart.failure)
                 Container(
                   color: Colors.grey.withOpacity(0.5),
@@ -469,7 +467,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
             ],
           );
         }
-        return loadingWidget(title: 'no status');
+        return LoadingWidget(title: 'no status');
       },
     ));
   }

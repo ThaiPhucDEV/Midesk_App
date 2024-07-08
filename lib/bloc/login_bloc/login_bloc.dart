@@ -57,10 +57,8 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     emit(LoginLoading());
     try {
       String? key = event.key;
-      if (key != null && MyApp.network == NetworkStatus.connect) {
-        print('DEBUGAUTHENKEY1: $key');
+      if (key != null && MyApp.network == NetworkStatus.connect && key != '') {
         bool isAuthenticateSuccess = await authenticateCustomDomain(key);
-        print('DEBUGAUTHENKEY: isSuccess: $isAuthenticateSuccess');
         if (!isAuthenticateSuccess) {
           emit(AuthenticateKeyCustomState(false));
           return;
@@ -69,12 +67,9 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       //call api login
       await userRepository.login(event.username, event.password).then((value) async {
         emit(LoginSuccess(token: value));
-        print('DEBUGAUTHENKEY12: $key');
-
-        await LabelSerivce().deleteFile();
-        await CategorySerivce().deleteFile();
-        await TagService().deleteFile();
-
+        LabelSerivce().deleteFile();
+        CategorySerivce().deleteFile();
+        TagService().deleteFile();
         await ticketRepository.getLabels().then((value) async {
           List<NestedMenuItem> data = value;
           await LabelSerivce().writeFile(data);

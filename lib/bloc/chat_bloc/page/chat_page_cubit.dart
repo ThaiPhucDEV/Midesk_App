@@ -248,22 +248,23 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       }).onError((String error, stackTrace) {
         emit(state.copyWith(idTicket: false, status: Status.success));
       });
-    } on AppException catch (e) {
-      tryCatchError(e);
+    } on AppException catch (e, st) {
+      log('=====Exception from fetch ticket close Chat====>$e, stacktrace==>  $st');
     }
   }
 
   String? idChat;
-  Future initData(String id, bool isDelete, {List<ChatMessage>? dataChat = const [], int countNewChat = -1}) async {
+  Future initData(String id, bool isDelete,
+      {List<ChatMessage>? dataChat = const [], int countNewChat = -1, String? typeChat}) async {
     idChat = id;
     var dd = PreferenceUtils.getString('newChat') ?? "";
     //change seen
     if (dd.isNotEmpty) {
       List<ChatMessage> data = ChatMessage.decode(dd);
-      await fetchData(id: id, isReload: isDelete, dataChat: data);
+      await fetchData(id: id, isReload: isDelete, dataChat: data, typeChat: typeChat);
       // await initNewChat(data, id, countNewChat);
     } else {
-      await fetchData(id: id, isReload: isDelete, dataChat: []);
+      await fetchData(id: id, isReload: isDelete, dataChat: [], typeChat: typeChat);
     }
     await IsarService().changeSeenChatMessage(id);
   }
@@ -294,12 +295,16 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   }
 
   Future fetchData(
-      {required String id, bool refresh = false, bool isReload = false, List<ChatMessage> dataChat = const []}) async {
+      {required String id,
+      bool refresh = false,
+      bool isReload = false,
+      List<ChatMessage> dataChat = const [],
+      String? typeChat}) async {
     await IsarService().getDetailChat(id, dataChat).then((values) async {
       print('LENGTH VALUES ${values.length}');
       if (isReload == true) {
         try {
-          await _chatPageRepository.fetchingMessage(1, id).then((value) {
+          await _chatPageRepository.fetchingMessage(1, id, typeChat).then((value) {
             var newData = ResponseMessage.fromJson(value);
             if (newData.data.to < 10 || newData.data.total <= 10) {
               emit(state.copyWith(canLoadmore: false));
@@ -396,7 +401,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         lengthOffset = 10;
         emit(state.copyWith(status: Status.loading));
         try {
-          await _chatPageRepository.fetchingMessage(1, id).then((value) {
+          await _chatPageRepository.fetchingMessage(1, id, typeChat).then((value) {
             var newData = ResponseMessage.fromJson(value);
             if (newData.data.to < 10 || newData.data.total <= 10) {
               emit(state.copyWith(canLoadmore: false));
@@ -593,11 +598,11 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     emit(state.copyWith(status: Status.success, sendByMe: senByMe, isSended: isSent, mess: "forward"));
   }
 
-  Future onForWardLayout({String? name}) async {
-    String fullName = locator.get<UserLocator>().getUser().data_user.fullname;
-    BaseMessenger forward = BaseMessenger(reply: 2, message: "<b>$fullName </b> đã chuyển chat cho <b>$name</b>");
+  Future onForWardLayout({String? name, BaseMessenger? forward}) async {
     final listChat = state.chatMessage.toList();
-    listChat.insert(0, forward);
-    emit(state.copyWith(status: Status.success, chatMessage: listChat));
+    if (forward != null) {
+      listChat.insert(0, forward);
+      emit(state.copyWith(status: Status.success, chatMessage: listChat));
+    }
   }
 }
