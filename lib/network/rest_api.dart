@@ -76,7 +76,7 @@ class DioHttpProvider {
     // var responseJson;
     var responseJson;
     try {
-      print('dioPutRequest $url' + constantBase.toString() + params.toString());
+      print("dioPutRequest $url + $constantBase + param: $params");
       Response res = await dio!.put(constantBase!,
           data: body,
           options: Options(headers: {
@@ -126,9 +126,10 @@ class DioHttpProvider {
         queryParameters: params,
       );
       responseJson = _returnResponse(res);
+      print('STATUS CODE url :$constantBase ==> code:: ${res.statusCode}');
     } on DioException catch (e) {
-      print('error requester' + e.toString());
-      if (e.type == DioErrorType.receiveTimeout || e.type == DioErrorType.connectionTimeout) {
+      print('error requester $e');
+      if (e.type == DioExceptionType.receiveTimeout || e.type == DioExceptionType.connectionTimeout) {
         print('Exception connecttimout or timeout');
         throw TimeOutException(message: "No internet!!! connectimeout or timeout");
       }

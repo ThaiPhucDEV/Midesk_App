@@ -363,6 +363,7 @@
     "noChatToLoad":"No message to load!",
     "hasNetwork":"Connected to the network",
     "noNetwork":"Internet connection lost! Please check your internet and try again!",
+    "offlineNetwork":"Internet connection lost!You were unable to update your data, please try again!",
     "disconnect":"Disconnected!",
     "addTicketOff":"Offline tickets added successfully!",
     "mergeSuccess":"Merge tickets successfully",

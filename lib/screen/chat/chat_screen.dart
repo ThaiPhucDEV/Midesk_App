@@ -106,6 +106,8 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
     // _controller.removeListener(_onSearchChange);
     // widget.scrollController?.dispose();
     _tabbarController.dispose();
+    //when open again tab inbox -> render data this tab
+    _cubit.fetchChats(index: 0);
     super.dispose();
   }
 

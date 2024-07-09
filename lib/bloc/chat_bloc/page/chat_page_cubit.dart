@@ -34,14 +34,18 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     //initSocket
     _socket.connect();
     _socket.listenMessage((newMessages) {
+      String? idNewMess;
       if (state.status == Status.success) {
-        String idNewMess = newMessages.first.keyId;
-        int reply = newMessages.first.reply;
+        if (newMessages.first.channel == 'facebook') {
+          idNewMess = newMessages.first.keyId;
+        } else {
+          idNewMess = newMessages.first.idKey;
+        }
         String currentIdKey = state.idKey;
         if (idNewMess == currentIdKey) {
           print('idNewMess == currentIdKey $idNewMess$currentIdKey');
           mountedSocket = true;
-          List<BaseMessenger> msg = [];
+          List<dynamic> msg = [];
           msg.insertAll(0, newMessages);
           emit(state.copyWith(chatMessage: [...msg, ...state.chatMessage], status: Status.success, isSended: false));
           ChatPageCubit.imagesSending = [];
@@ -93,13 +97,16 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       },
     );
   }
+
 //declare value
+  static bool isLike = false;
   static List<File> imagesSending = [];
   int chatId = 0;
   bool data = false;
   bool isFirst = false;
   int lengthOffset = 0;
   late bool resultCompare;
+  int numberLiked = 0;
 
   void dispose() {
     _socket.dispose();
@@ -107,6 +114,21 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
 
   void changeContent(String data) {
     emit(state.copyWith(content: data));
+  }
+
+  //send reply comment on FB
+  handleReplyComment(String content) async {
+    var item = state.data.commentInfo;
+
+    final result = await _chatPageRepository.handleReplyComment(item.idPage, item.keyComment, item.keySendComment, content);
+    log('response reply comment $result');
+    return result;
+  }
+
+  //Like comment
+  handleLikeComment(String idChat, int isLike) async {
+    final result = await _chatPageRepository.handleLikeComment(idChat, isLike);
+    log('response handleLikeComment $result');
   }
 
   //get list agent online

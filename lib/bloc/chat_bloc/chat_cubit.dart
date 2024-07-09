@@ -195,6 +195,13 @@ class ChatCubit extends Cubit<ChatState> {
         if (isComment) {
           emit(state.copyWith(status: StateStatus.loaded, chats: result, canLoadmore: false));
         }
+        emit(state.copyWith(
+          status: StateStatus.loaded,
+          firstSolved: true,
+          firstInbox: true,
+          firstComment: true,
+          firstLChat: true,
+        ));
         return result;
       } else {
         emit(state.copyWith(canLoadmore: false));
@@ -256,8 +263,8 @@ class ChatCubit extends Cubit<ChatState> {
     int page = 1;
     //show once loading
     if (!loadingShimmer) {
-      emit(state.copyWith(status: StateStatus.loading));
       loadingShimmer = true;
+      emit(state.copyWith(status: StateStatus.loading));
     }
     if (loadingShadow) {
       emit(state.copyWith(status: StateStatus.loadingShadow));
@@ -265,13 +272,13 @@ class ChatCubit extends Cubit<ChatState> {
     emit(state.copyWith(page: 1));
     if (index == 0) {
       if (state.firstInbox == false || isBackChat == true) {
-        if (!state.firstInbox) {
+        if (state.firstInbox == false) {
           emit(state.copyWith(status: StateStatus.loading, pageIndex: 0, firstInbox: true));
         }
-        // emit(state.copyWith(firstInbox: true, pageIndex: 0));
         print('state.firstInbox ${state.firstInbox}');
-        var data = await fetchChatFromNetwork(page: page, index: index);
+        var data = await fetchChatFromNetwork(page: page, index: 0);
         emit(state.copyWith(status: StateStatus.loaded, chats: data, canLoadmore: false));
+        // emit(state.copyWith(firstInbox: true, pageIndex: 0));
         // await handleLogicInbox(page, first);
       } else if (state.firstInbox) {
         emit(state.copyWith(pageIndex: 0));
@@ -452,6 +459,7 @@ class ChatCubit extends Cubit<ChatState> {
         if (first == true) {
           // emit(state.copyWith(status: StateStatus.loadingShadow));
           await fetchChatUnRead().then((data) async {
+            print('fetch data iunread');
             await IsarService().getAllChatType('inbox').then((values) {
               if (state.status != StateStatus.handleByStatusCode) {
                 if (state.pageIndex == 0) {

@@ -881,10 +881,21 @@ class _SettingScreenState extends State<SettingScreen> {
           if (value == null || value.isEmpty && label != 'Phone' && label != 'Điện thoại') {
             return '${translation(context).alertEmpty}';
           }
+          if (label == 'Email') {
+            if (!isValidEmail(value)) {
+              return translation(context).alertEmailFormat;
+            }
+          }
           return null;
         },
       ),
     );
+  }
+
+  bool isValidEmail(String email) {
+    String emailPattern = r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$';
+    RegExp regExp = RegExp(emailPattern);
+    return regExp.hasMatch(email);
   }
 
   void _handleURLButtonPress(BuildContext context, String url, String title) {

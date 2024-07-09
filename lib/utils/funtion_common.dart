@@ -133,6 +133,8 @@ class FunctionCommon {
         return nagivator.fail;
       case "duplicate":
         return nagivator.existsData;
+      case "offlineNetwork":
+        return nagivator.disconnect;
       case "NoInternet":
         return nagivator.disconnect;
       case "noInternet":

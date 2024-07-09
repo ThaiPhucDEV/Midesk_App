@@ -32,7 +32,8 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   List<String> priorities = ['Urgent', 'High', 'Normal', 'Low'];
   List<String> date = ['Today', '1 week', '1 month', 'Custom'];
   List<String> dateOutCustom = ['Today', '1 week', '1 month'];
-
+// get state network
+  bool isConnected = MyApp.network == NetworkStatus.connect;
   String? isSelectDate;
   String? selectedDate;
   //
@@ -85,10 +86,12 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     authPermission.init(locator.get<UserLocator>().getUserMap());
     authorize.init(locator.get<UserLocator>().getUserMap());
     print("${locator.get<UserLocator>().getUser()}");
+    // if (isConnected) {
     _cubit.initialData(id);
     _cubit.fetchAgentByName("");
     _cubit.initialTicketLocal();
     _cubit.addItemMergesAndClear(isClearMerges: true);
+    // }
     strTitleTicketPrefe = PreferenceUtils.getString('titleTicketPin') ?? "";
     strTicketIdPrefe = PreferenceUtils.getString('ticketId') ?? "";
     deleteTicketPrefe = PreferenceUtils.getInt('deleteTicket') ?? -1;

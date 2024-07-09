@@ -562,7 +562,7 @@ class IsarService<T> {
   //   });
   // }
 
-  Future saveDetailChats(ZaloMessenger data) async {
+  Future saveDetailChats(BaseMessenger data) async {
     await openDB().then((value) async {
       value.writeTxn(() async {
         value.baseMessengers.put(data);

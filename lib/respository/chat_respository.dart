@@ -325,4 +325,21 @@ class ChatRepository {
       log('catch send file $e , st $st');
     }
   }
+
+  Future handleLikeComment(String idChat, int isLike) async {
+    //{{url}}api/v2/facebook/likeComment
+    if (isLike == 0) {
+      isLike = 1;
+    } else {
+      isLike = 0;
+    }
+
+    final params = {"comment_id": idChat, "is_like": isLike};
+    return await apiDioHttpProvider.dioPutRequest('v2/facebook/likeComment', params: params);
+  }
+
+  handleReplyComment(String? idPage, String? keyComment, String? keySend, String? content) async {
+    final params = {"id_page": idPage, "key_comment": keyComment, "key_send_comment": keySend, "message": content};
+    return await apiDioHttpProvider.dioPostRequest('v2/facebook/sendComment', params: params);
+  }
 }

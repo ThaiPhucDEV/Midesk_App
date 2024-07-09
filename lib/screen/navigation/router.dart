@@ -47,6 +47,7 @@ class AppRoute {
                   flag: arg.flag,
                   newChats: arg.newChats,
                   idChat: arg.idChat,
+                  typeChat: arg.typeChat,
                   avatar: arg.chats.avatar,
                   countNewChat: arg.countNewChat,
                   chats: arg.chats,

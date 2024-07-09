@@ -663,7 +663,11 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   void tryCatchError(AppException e) {
     if (e is NoInternet) {
       emit(state.copyWith(ticketStatus: StatusDetail.noInternet, mess: 'NoInternet'));
-    } else if (e is TimeOutException) {
+    }
+    // if (e is NoInternet) {
+    //   emit(state.copyWith(ticketStatus: StatusDetail.noInternet, mess: 'offlineNetwork'));
+    // }
+    else if (e is TimeOutException) {
       emit(state.copyWith(ticketStatus: StatusDetail.timeOutRequest, mess: 'TimeOutException'));
     } else if (e is PageNotFoundException) {
       emit(state.copyWith(ticketStatus: StatusDetail.timeOutRequest, mess: 'PageNotFoundException'));
@@ -1224,7 +1228,6 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       {String? title, required int id, int? idLabel, String label = '', int? idRequester, required String newName}) async {
     emit(state.copyWith(ticketStatus: StatusDetail.loadingImage));
     bool check = label.contains(newName);
-    print('====================  ${newName}');
     if (check == true) {
       emit(state.copyWith(ticketStatus: StatusDetail.exitsTagLabel, mess: AppString.existsData('label')));
       emit(state.copyWith(ticketStatus: StatusDetail.success));

@@ -6,8 +6,6 @@ import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/theme/image.dart';
-import 'package:midesk/utils/app_string.dart';
-import 'package:midesk/utils/date_common.dart';
 import '../../../../../utils/datemonth_language.dart';
 import '../../../utils/funtion_common.dart';
 

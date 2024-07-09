@@ -79,6 +79,7 @@ class ArgChatDetail {
   ChatMessage chats;
   String avatar;
   String idKey;
+  String? typeChat;
   int countNewChat;
   int idChat;
   int flag;
@@ -87,6 +88,7 @@ class ArgChatDetail {
   ArgChatDetail(
       {required this.chats,
       required this.idKey,
+      this.typeChat = '',
       required this.idChat,
       required this.avatar,
       required this.flag,
