@@ -32,7 +32,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   List<String> priorities = ['Urgent', 'High', 'Normal', 'Low'];
   List<String> date = ['Today', '1 week', '1 month', 'Custom'];
   List<String> dateOutCustom = ['Today', '1 week', '1 month'];
-// get state network
+  // get current state network
   bool isConnected = MyApp.network == NetworkStatus.connect;
   String? isSelectDate;
   String? selectedDate;
@@ -86,12 +86,13 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     authPermission.init(locator.get<UserLocator>().getUserMap());
     authorize.init(locator.get<UserLocator>().getUserMap());
     print("${locator.get<UserLocator>().getUser()}");
-    // if (isConnected) {
-    _cubit.initialData(id);
-    _cubit.fetchAgentByName("");
-    _cubit.initialTicketLocal();
-    _cubit.addItemMergesAndClear(isClearMerges: true);
-    // }
+    //call this function if connected with internet
+    if (isConnected) {
+      _cubit.initialData(id);
+      _cubit.fetchAgentByName("");
+      _cubit.initialTicketLocal();
+      _cubit.addItemMergesAndClear(isClearMerges: true);
+    }
     strTitleTicketPrefe = PreferenceUtils.getString('titleTicketPin') ?? "";
     strTicketIdPrefe = PreferenceUtils.getString('ticketId') ?? "";
     deleteTicketPrefe = PreferenceUtils.getInt('deleteTicket') ?? -1;
@@ -304,7 +305,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     if (state.status == StateStatus.success) {
       return ItemDropDown(
         value: state.filter,
-        value2: state.dataTotal,
+        valueTotal: state.dataTotal,
         onChangeCallback: () {
           BlocProvider.of<ShowHideBottomCubit>(context).emitHide(true);
           clearFilterTime();
@@ -330,7 +331,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     if (state.status == StateStatus.failure) {
       return ItemDropDown(
           value: state.filter,
-          value2: state.dataTotal,
+          valueTotal: state.dataTotal,
           onChangeCallback: () {
             clearFilterTime();
             resetFilter();
@@ -482,7 +483,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                 ? 70.0
                 : hiddenCalculator(state)
                     ? 110.0
-                    : 90.0,
+                    : 80.0,
             // state.showPin || showPin
             //         ? 110.0
             //         : 110.0, //hide and show timepicker when filter advanced

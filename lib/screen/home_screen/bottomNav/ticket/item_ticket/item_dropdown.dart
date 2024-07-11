@@ -8,10 +8,10 @@ import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_c
 // GlobalKey ticketDropdownKey = GlobalKey();
 
 class ItemDropDown extends StatefulWidget {
-  const ItemDropDown({Key? key, required this.value, required this.value2, required this.onChangeCallback}) : super(key: key);
+  const ItemDropDown({Key? key, required this.value, required this.valueTotal, required this.onChangeCallback}) : super(key: key);
   final TicketsFilter value;
   final Function onChangeCallback;
-  final List<dynamic> value2;
+  final List<dynamic> valueTotal;
 
   @override
   State<ItemDropDown> createState() => _ItemDropDownState();
@@ -30,7 +30,7 @@ class _ItemDropDownState extends State<ItemDropDown> {
   @override
   Widget build(BuildContext context) {
     size = MediaQuery.of(context).size.width <= 385 ? true : false;
-    var valuess = widget.value2.map((e) => e).toList();
+    var totalTicket = widget.valueTotal.map((e) => e).toList();
     return BlocBuilder<TicketsCubit, TicketsState>(
       builder: (context, state) {
         return state.hideTime == true
@@ -65,10 +65,10 @@ class _ItemDropDownState extends State<ItemDropDown> {
                             Text(getFilterName(TicketsFilter.values[i].name),
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(fontSize: size ? 13.0 : 15.0, fontWeight: FontWeight.w500, color: kWhiteColor)),
-                            valuess.isEmpty
+                            totalTicket.isEmpty
                                 ? const Text("\t\t\t\t\t\t")
                                 //number ticket
-                                : Text("\t${valuess[i].values}",
+                                : Text("\t${totalTicket[i].values}",
                                     style:
                                         TextStyle(fontSize: size ? 13.0 : 13.0, fontWeight: FontWeight.w500, color: kWhiteColor))
                           ]))

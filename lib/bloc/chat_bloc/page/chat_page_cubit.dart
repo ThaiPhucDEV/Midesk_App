@@ -36,14 +36,14 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     _socket.listenMessage((newMessages) {
       String? idNewMess;
       if (state.status == Status.success) {
-        if (newMessages.first.channel == 'facebook') {
-          idNewMess = newMessages.first.keyId;
-        } else {
-          idNewMess = newMessages.first.idKey;
-        }
+        // if (newMessages.first.channel == 'facebook') {
+        idNewMess = newMessages.first.keyId;
+        // } else {
+        //   idNewMess = newMessages.first.keyId;
+        // }
         String currentIdKey = state.idKey;
-        if (idNewMess == currentIdKey) {
-          print('idNewMess == currentIdKey $idNewMess$currentIdKey');
+        if (idNewMess == currentIdKey || currentIdKey == '') {
+          log('idNewMess == currentIdKey $idNewMess $currentIdKey');
           mountedSocket = true;
           List<dynamic> msg = [];
           msg.insertAll(0, newMessages);
@@ -52,13 +52,13 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
           switch (newMessages.first.reply) {
             case 1:
               {
-                print('data reply1 ${newMessages.first.reply}');
+                log('log reply1 ${newMessages.first.reply}');
                 emit(state.copyWith(status: Status.success, sendByMe: 1, isSended: false, mess: '0'));
                 break;
               }
             case 0:
               {
-                print('data reply2  ${newMessages.first.reply}');
+                log('log reply2  ${newMessages.first.reply}');
                 emit(state.copyWith(status: Status.success, sendByMe: 0, isSended: false, mess: '1'));
                 break;
               }
@@ -81,7 +81,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         //   emit(state.copyWith(status: Status.success, newMess: false));
         // }
       }
-      print('NEW listenMessage $newMessages');
+      log('NEW listenMessage $newMessages');
     });
     _socket.handleTyping(
       (dataListen) {
@@ -117,10 +117,10 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   }
 
   //send reply comment on FB
-  handleReplyComment(String content) async {
+  handleReplyComment({String content = ''}) async {
     var item = state.data.commentInfo;
-
-    final result = await _chatPageRepository.handleReplyComment(item.idPage, item.keyComment, item.keySendComment, content);
+    final result = await _chatPageRepository.handleReplyComment(item.idPage, item.keyComment, item.keySendComment, content,
+        file: content != '' ? null : state.imageList.first);
     log('response reply comment $result');
     return result;
   }
@@ -421,19 +421,21 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         }
       } else if (values.isEmpty) {
         lengthOffset = 10;
-        emit(state.copyWith(status: Status.loading));
+        if (typeChat == 'inbox') {
+          emit(state.copyWith(status: Status.loading));
+        }
         try {
           await _chatPageRepository.fetchingMessage(1, id, typeChat).then((value) {
             var newData = ResponseMessage.fromJson(value);
             if (newData.data.to < 10 || newData.data.total <= 10) {
               emit(state.copyWith(canLoadmore: false));
             }
-            if (newData.data.chatData.data.first.data.first.reply == 1) {
-              //user =0 , me = 1
-              emit(state.copyWith(sendByMe: 1, isSended: false));
-            } else {
-              emit(state.copyWith(sendByMe: 0, isSended: false));
-            }
+            // if (newData.data.chatData.data.first.data.first.reply == 1) {
+            //   //user =0 , me = 1
+            //   emit(state.copyWith(sendByMe: 1, isSended: false));
+            // } else {
+            //   emit(state.copyWith(sendByMe: 0, isSended: false));
+            // }
             IsarService().saveData(newData.data);
             log('ID_CHAT ${newData.data}');
             fetchTicketClose(id: '${newData.data.idChat}');
@@ -521,6 +523,16 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     }
     String output = ChatMessage.encode(newData);
     PreferenceUtils.setString("newChat", output);
+  }
+
+  //delete chat remove At
+  void handleRemoveElementChat(int index, BaseMessenger item) async {
+    List<BaseMessenger> listData = state.chatMessage.toList();
+    listData.removeAt(index);
+    emit(state.copyWith(chatMessage: listData));
+    var removeRs = await _chatPageRepository.removeItemChat(item.commentId);
+    await IsarService().deleteChatMessage(item.idKey);
+    log('Removed $removeRs');
   }
 
   Future updateMessPins({int index = 0, required BaseMessenger data, int? selectPin}) async {

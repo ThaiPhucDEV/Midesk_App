@@ -11,6 +11,7 @@ import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket/tickets.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
+import '../../../../main.dart';
 import '../../../../model/home/ticket/ticket/tags.dart';
 import '../../../../model/user/User.dart';
 import '../../../../model/user/user_locator.dart';
@@ -18,6 +19,7 @@ import '../../../../network/app_exception.dart';
 import '../../../../service/file_local_txt/read_write_tag.dart';
 import '../../../../service/service_location.dart';
 import '../../../../service/socket/socket_service_chat.dart';
+import '../../../../service/status_network/network_service.dart';
 import '../../../../utils/preference_utils.dart';
 part 'tickets_state.dart';
 
@@ -547,42 +549,43 @@ class TicketsCubit extends Cubit<TicketsState> {
     this.priority = priority;
     TicketsCubit.valueFilterSelected = filters ?? TicketsFilter.yourUnresolved;
     state.page = 1;
-    if (socketEvent) {
+    if (MyApp.network == NetworkStatus.connect) {
+      if (socketEvent) {
+        fetchTickets(
+            refresh: refresh ?? false,
+            filter: filters,
+            id: userMap.data_user.agent_id,
+            time: time,
+            status: status,
+            assigneeId: assigneeId,
+            departmentId: departmentId,
+            priority: priority,
+            requesterId: requesterId);
+        socketEvent = false;
+      }
+      List<int> idAssignTeam = [];
+      for (var i in userMap.departments) {
+        idAssignTeam.add(i.id);
+      }
       fetchTickets(
           refresh: refresh ?? false,
           filter: filters,
-          id: userMap.data_user.agent_id,
+          id: id,
+          isSelectDate: isSelectDate,
           time: time,
           status: status,
+          isSelectDateMost: isSelectDateMost,
+          isSelectNoDateMost: isSelectNoDateMost,
+          timeStart: timeStart,
+          timeEnd: timeEnd,
+          valueChannel: dataChannel,
+          isFilterAdvance: this.isFilterAdvance,
+          ticketId: idTicket,
           assigneeId: assigneeId,
           departmentId: departmentId,
           priority: priority,
           requesterId: requesterId);
-      socketEvent = false;
     }
-    var idUser = userMap.data_user.agent_id;
-    List<int> idAssignTeam = [];
-    for (var i in userMap.departments) {
-      idAssignTeam.add(i.id);
-    }
-    fetchTickets(
-        refresh: refresh ?? false,
-        filter: filters,
-        id: id,
-        isSelectDate: isSelectDate,
-        time: time,
-        status: status,
-        isSelectDateMost: isSelectDateMost,
-        isSelectNoDateMost: isSelectNoDateMost,
-        timeStart: timeStart,
-        timeEnd: timeEnd,
-        valueChannel: dataChannel,
-        isFilterAdvance: this.isFilterAdvance,
-        ticketId: idTicket,
-        assigneeId: assigneeId,
-        departmentId: departmentId,
-        priority: priority,
-        requesterId: requesterId);
   }
 
   //isar database

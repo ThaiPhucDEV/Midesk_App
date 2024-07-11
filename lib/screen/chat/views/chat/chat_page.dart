@@ -353,6 +353,9 @@ class ChatPageChild extends State<ChatPage> {
                                                   }
                                                 });
                                               },
+                                              onDelete: () {
+                                                _cubit.handleRemoveElementChat(item, element);
+                                              },
                                               index: item,
                                               chat: element,
                                               datetime: "${element.datecreate}",
@@ -391,17 +394,18 @@ class ChatPageChild extends State<ChatPage> {
                               ],
                             ),
                           ),
-                          if (state.sendByMe == 1 && !state.isSended!)
-                            Positioned(
-                                bottom: 5,
-                                right: 10,
-                                child: Padding(
-                                    padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 4.0),
-                                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                                      Text(translation(context).sent, style: const TextStyle(fontSize: 9.0)),
-                                      const SizedBox(width: 2.0),
-                                      Icon(Icons.check_circle, color: kThemeApp.withOpacity(0.8), size: 10.0)
-                                    ]))),
+                          if (widget.typeChat != 'comment')
+                            if (state.sendByMe == 1 && !state.isSended!)
+                              Positioned(
+                                  bottom: 5,
+                                  right: 10,
+                                  child: Padding(
+                                      padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 4.0),
+                                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                        Text(translation(context).sent, style: const TextStyle(fontSize: 9.0)),
+                                        const SizedBox(width: 2.0),
+                                        Icon(Icons.check_circle, color: kThemeApp.withOpacity(0.8), size: 10.0)
+                                      ]))),
                           Container(
                               alignment: Alignment.bottomCenter,
                               padding: const EdgeInsets.only(
@@ -508,11 +512,11 @@ class ChatPageChild extends State<ChatPage> {
                               color: Colors.white,
                               padding: const EdgeInsets.only(bottom: 30),
                               child: ChatTextInput(
+                                  typeChat: '${widget.typeChat}',
                                   idChat: widget.idChat,
                                   onChatSubmitted: (value) {
                                     if (widget.typeChat == "comment") {
-                                      print('ss1ss1');
-                                      _cubit.handleReplyComment(value);
+                                      _cubit.handleReplyComment(content: value);
                                     } else {
                                       print('submit on chat page $value');
                                       // if (value  && value.isNotEmpty) {
@@ -915,7 +919,7 @@ class ChatPageChild extends State<ChatPage> {
                               ArgInforContact(id: state.chatContact.id, idKey: widget.idKey, tContact: TypeContact.fromChat);
 
                           Navigator.pushNamed(context, RoutePaths.screen_inforContact, arguments: data).whenComplete(() {
-                            _cubit.initData(widget.chats.id_key, true);
+                            _cubit.initData(widget.chats.id_key, true, typeChat: widget.typeChat);
                           });
                         } else if (menu == 2) {
                           Navigator.of(context).push(CupertinoPageRoute(builder: (context) {

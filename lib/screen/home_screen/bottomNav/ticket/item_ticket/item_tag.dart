@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:midesk/main.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/utils/accessories/size/size.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 
 import '../../../../../model/home/ticket/ticket/tags.dart';
+import '../../../../../service/status_network/network_service.dart';
 
 class ItemTag extends StatelessWidget {
   ItemTag(
@@ -42,23 +44,24 @@ class ItemTag extends StatelessWidget {
   }
 
   Widget item({required String value, required String color, required BuildContext context}) {
-    var cubitt = BlocProvider.of<TicketDetailCubit>(context);
+    var cubitDetail = BlocProvider.of<TicketDetailCubit>(context);
     return InputChip(
       deleteIconColor: kWhiteColor,
       backgroundColor: color.HexToColor(),
       labelPadding: EdgeInsets.zero,
       onDeleted: isDeleted == 0
           ? () {
-              if (checkPer == true) {
-                cubitt.deleteTagCubit(idTicket: state.ticket.id, idTag: idTag, tag: tagg);
+              if (MyApp.network == NetworkStatus.disconnect) {
+                cubitDetail.updateStateTag();
+              } else {
+                if (checkPer == true) {
+                  cubitDetail.deleteTagCubit(idTicket: state.ticket.id, idTag: idTag, tag: tagg);
+                }
               }
               // .then((value) => contextt.read<TicketDetailCubit>().getTagsCubit());
             }
-          : () => null,
-      label: Text(
-        value.toString(),
-        style: TextStyle(color: Colors.white, fontSize: textSmall),
-      ),
+          : () {},
+      label: Text(value, style: TextStyle(color: Colors.white, fontSize: textSmall)),
     );
   }
 }

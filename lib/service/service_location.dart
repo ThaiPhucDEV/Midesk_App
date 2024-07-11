@@ -18,14 +18,13 @@ class SingletonService {
     locator.registerLazySingleton(() => SocketChat());
     locator.registerSingleton<DioHttpProvider>(DioHttpProvider());
     locator.registerSingleton<UserLocator>(UserLocator());
-    locator.registerSingletonAsync<SharedPreferencesManager>(
-      () => SharedPreferencesManager.getInstance(),
-    );
+    locator.registerSingletonAsync<SharedPreferencesManager>(() => SharedPreferencesManager.getInstance());
     await locator.allReady();
     //add route .key,pushname,class
   }
 }
 
+//get current context
 class NavigationService {
   final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
   Future<dynamic> navigateTo(String routeName) {

@@ -73,8 +73,7 @@ class _MessageViewState extends State<MessageView> {
   void initState() {
     // TODO: implement initState
     super.initState();
-
-    isHided = widget.chat.isHidden == 1 ? true : false;
+    isHided = widget.chat.isHidden == 1 ? true : false; //hide =1 / unhide =0
     isLiked = widget.chat.isLike == 1 ? true : false;
   }
 
@@ -198,9 +197,23 @@ class _MessageViewState extends State<MessageView> {
           Padding(
             padding: const EdgeInsets.only(left: 20, top: 6.0),
             child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-              buildActionMess(title: "Like", icon: FontAwesomeIcons.thumbsUp, onTap: () {}),
+              buildActionMess(
+                  title: "Like",
+                  icon: FontAwesomeIcons.thumbsUp,
+                  onTap: () {
+                    setState(() {
+                      isLiked = !isLiked;
+                      print('select isLiked $isLiked');
+                    });
+                    widget.onLike!(isLiked);
+                  }),
               buildActionMess(title: "Hide", icon: FontAwesomeIcons.eyeSlash, onTap: () {}),
-              buildActionMess(title: "Delete", icon: FontAwesomeIcons.trashCan, onTap: () {})
+              buildActionMess(
+                  title: "Delete",
+                  icon: FontAwesomeIcons.trashCan,
+                  onTap: () {
+                    widget.onDelete!();
+                  })
             ]),
           ),
         if (checkTypeChat()) const SizedBox(height: 18.0)
@@ -320,8 +333,12 @@ class _MessageViewState extends State<MessageView> {
                                 countNewChat: 0,
                                 idChat: widget.chat.id,
                                 chats: ChatMessage(
+                                    name: widget.chat.name,
+                                    channel: 'facebook',
+                                    id_page: widget.chat.pageId,
+                                    groupid: 2,
                                     //v3/chat/chatdetail-key/8655603491146884_101746899240033
-                                    id_key: widget.chat.idKey //136806009101136_841892310715510
+                                    id_key: "${widget.chat.userId}_${widget.chat.pageId}" //136806009101136_841892310715510
                                     ),
                                 idKey: widget.chat.idKey));
                       }),
@@ -329,7 +346,7 @@ class _MessageViewState extends State<MessageView> {
                       title: "Delete",
                       icon: FontAwesomeIcons.trashCan,
                       onTap: () {
-                        widget.onDelete;
+                        widget.onDelete!();
                         log('deletee');
                       })
                 ]))
@@ -353,7 +370,7 @@ class _MessageViewState extends State<MessageView> {
   }
 
   String isTitleHide(String title) => title == 'Hide'
-      ? isHided
+      ? !isHided
           ? "Hide"
           : "Unhide"
       : title == 'Like'
@@ -373,7 +390,11 @@ class _MessageViewState extends State<MessageView> {
 
   bool isImage({required String fileName}) {
     String ext = fileName.split('.').last;
-    if (ext == 'jpg' || ext == 'png' || ext == 'jpeg') {
+
+    if (fileName.contains('jpg') || fileName.contains('png') || fileName.contains('jpeg')) {
+      // if (ext == 'jpg' || ext == 'png' || ext == 'jpeg') {
+      //   return true;
+      // }
       return true;
     } else {
       return false;

@@ -109,6 +109,7 @@ class TicketDetailState extends Equatable {
   bool alertSelectMerge;
   List<Macros> macros = [];
   Macros dataMic;
+  String currentTime;
   String titleFirst;
   bool sizeTicketMerge;
   bool isSelectMacro;
@@ -193,6 +194,7 @@ class TicketDetailState extends Equatable {
       this.files = const [],
       this.classify = ClassifyComment.internal,
       this.department = '',
+      this.currentTime = '',
       this.agent = '',
       this.idAgent,
       this.idParentCategory = 0,
@@ -268,6 +270,7 @@ class TicketDetailState extends Equatable {
       List<XFile>? files,
       String? department,
       String? agent,
+      String? currentTime,
       String? dataStatus,
       int? dataPriority,
       int? idParentCategory,
@@ -290,6 +293,7 @@ class TicketDetailState extends Equatable {
       String? label}) {
     return TicketDetailState(
         isModeAddEvent: isModeAddEvent ?? this.isModeAddEvent,
+        currentTime: currentTime ?? this.currentTime,
         changeReply: changeReply ?? this.changeReply,
         eventForms: eventForms ?? this.eventForms,
         changeTag: changeTag ?? this.changeTag,
@@ -377,6 +381,7 @@ class TicketDetailState extends Equatable {
   // TODO: implement props
   List<Object?> get props => [
         isModeAddEvent,
+        currentTime,
         changeReply,
         changeTag,
         changeLabel,

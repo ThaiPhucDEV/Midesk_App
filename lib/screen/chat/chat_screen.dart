@@ -40,7 +40,6 @@ class ChatsScreen extends StatefulWidget {
 
 class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin {
   late TabController _tabbarController;
-  final int _selectedIndex = 1;
   bool extend = false;
   bool tokenExpired = false;
   bool rmIcons = false;
@@ -99,6 +98,21 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
   @override
   deactivate() {
     super.deactivate();
+  }
+
+//clear data when onTap Tabbar
+  clearSearch() {
+    final formatDateChat = DateFormat('dd/MM/yyyy');
+    setState(() {
+      selectChannels = [];
+      selectOptions = [];
+      selectAssignee = [];
+      selectFanpages = [];
+      selectTags = [];
+      endDate = "";
+      startDate = "";
+      selectDate = "${formatDateChat.format(DateTime.now())}-${formatDateChat.format(DateTime.now())}";
+    });
   }
 
   @override
@@ -292,8 +306,8 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                                       selectedDate: selectDate,
                                                       handle: (p0) {
                                                         selectDate = p0;
-                                                        String formattedStartDate = formatTime();
-                                                        print(formattedStartDate); // Output: 2024-06-26-2024-06-30
+                                                        formatTime();
+                                                        log('picked date :end :: $endDate =====  start :: $startDate '); // Output: 2024-06-26-2024-06-30
                                                       });
                                                   dialog.showDialogRangePicker(context, setState);
                                                 },
@@ -367,21 +381,10 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                                     shape: MaterialStatePropertyAll(
                                                         RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)))),
                                                 onPressed: () {
-                                                  setState(() {
-                                                    selectChannels = [];
-                                                    selectOptions = [];
-                                                    selectAssignee = [];
-                                                    selectFanpages = [];
-                                                    selectTags = [];
-                                                    endDate = "";
-                                                    startDate = "";
-                                                    selectDate =
-                                                        "${formatDateChat.format(DateTime.now())}-${formatDateChat.format(DateTime.now())}";
-                                                    formatTime();
-                                                  });
-                                                  _cubit.fetchParamsDynamic();
-                                                  _cubit.clearQuery();
-
+                                                  // clearSearch();
+                                                  // // _cubit.fetchParamsDynamic();
+                                                  // _cubit.clearQuery();
+                                                  log('channell $selectChannels');
                                                   Navigator.of(context).pop('CANCEL');
                                                 },
                                                 child: Text(translation(context).cancel))
@@ -393,8 +396,8 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                   ).then((value) {
                     if (value != null) {
                       if (value == 'CANCEL') {
-                        // Xử lý khi người dùng chọn Cancel
-                        _cubit.fetchChats(index: _cubit.state.pageIndex, isBackChat: true);
+                        log('xử lý khi người dùng chọn Cancel');
+                        // _cubit.fetchChats(index: state.pageIndex, isBackChat: true);
                       }
                     } else {
                       // Xử lý khi người dùng bấm ra ngoài hộp thoại
@@ -501,8 +504,11 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                   _cubit.fetchChats(index: 3);
                               }
                               _cubit.changeIndex(index);
+                              clearSearch();
+                              _cubit.clearQuery(setEnableFilter: true);
+                              // _cubit.fetchParamsDynamic();
                             },
-                            indicatorColor: kThemeApp,
+                            indicatorColor: state.enableFilter ? Colors.grey.withOpacity(0) : kThemeApp,
                             labelColor: Colors.black,
                             tabs: <Widget>[
                               for (var item in tabData)

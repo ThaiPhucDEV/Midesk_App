@@ -169,11 +169,11 @@ class ChatMessage {
     String dataInit = jsonData['name'];
     switch (input) {
       case "zalo":
-        result = jsonData['zalo_name'] ?? dataInit;
+        result = jsonData['name'] ?? dataInit;
       case "chat":
         result = jsonData['chat_name'] ?? dataInit;
       case "facebook" || "youtube" || "videocall":
-        result = jsonData['fb_name'] ?? dataInit;
+        result = jsonData['name'] ?? dataInit;
       default:
         result = dataInit;
     }
@@ -197,7 +197,7 @@ class ChatMessage {
         countNew: jsonData['unread_count'] ?? 0,
         id_key: jsonData['type'] != 'comment'
             ? jsonData['key_id'] ?? jsonData['id_key'] ?? jsonData['id_channel'] ?? ""
-            : jsonData['id_key'].toString(),
+            : jsonData['id_key'] ?? jsonData['key_comment'] ?? "",
         tags: (jsonData['get_all_tag'] == null)
             ? <Tags>[]
             : (jsonData['get_all_tag'] as List).map((e) => Tags.fromJson(e)).toList(),

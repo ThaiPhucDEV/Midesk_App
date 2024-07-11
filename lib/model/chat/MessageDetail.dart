@@ -32,6 +32,7 @@ class ResponseMessage {
 class BaseMessenger extends Equatable {
   int isLike;
   int isHidden;
+  String commentId;
   String channel;
   String message;
   int groupid;
@@ -105,6 +106,7 @@ class BaseMessenger extends Equatable {
       {this.channel = '',
       this.isLike = 0,
       this.isHidden = 0,
+      this.commentId = '',
       this.type = '',
       this.link = '',
       this.message = '',
@@ -128,6 +130,7 @@ class BaseMessenger extends Equatable {
       {this.channel = '',
       this.isLike = 0,
       this.isHidden = 0,
+      this.commentId = '',
       this.message = '',
       this.photo = '',
       this.image = const [],
@@ -174,14 +177,15 @@ class BaseMessenger extends Equatable {
       return FacebookMessenger.fromJson(json);
     } else if (json['channel'] == 'zalo') {
       return ZaloMessenger.fromJson(json);
-    } else {
+    } else if (json['channel'] == 'facebook') {
       return FacebookMessenger.fromJson(json);
     }
+    return BaseMessenger.fromJson(json);
   }
 
   @override
   String toString() {
-    return 'BaseMessenger(isLIke $isLike,channel: $channel, message: $message, groupid: $groupid, pageId: $pageId, keyId: $keyId, idKey: $idKey, userId: $userId, createdBy: $createdBy, id: $id, reply: $reply, replyby: $replyby, name: $name, item: $item, datecreate: $datecreate, avatar: $avatar, sender: $sender)';
+    return 'BaseMessenger(isLike $isLike,channel: $channel, message: $message, groupid: $groupid, pageId: $pageId, keyId: $keyId, idKey: $idKey, userId: $userId, createdBy: $createdBy, id: $id, reply: $reply, replyby: $replyby, name: $name, item: $item, datecreate: $datecreate, avatar: $avatar, sender: $sender)';
   }
 
   BaseMessenger copyWith({
@@ -363,26 +367,33 @@ class FacebookMessenger extends BaseMessenger {
     required super.createdBy,
     required super.image,
     required super.isHidden,
+    required super.commentId,
     required super.isLike,
     // required this.linkImages,
   });
 
   factory FacebookMessenger.fromJson(Map<String, dynamic> json) {
     List<String> db = [];
-    if (json['images'] == null && json['link'] == null) {
-      db = const [];
+    if (json['photo'] != null) {
+      db.add(json['photo'].toString());
     } else {
-      if (json['link'] != null) {
-        (json['link'] as List).map((e) => db.add(e.toString())).toList();
-      } else {
-        (json['images'] as List).map((e) => db.add(e.toString())).toList();
-      }
+      db = [];
     }
+    // if (json['images'] == null && json['link'] == null) {
+    //   // db = const [];
+    // } else {
+    //   if (json['link'] != null) {
+    //     (json['link'] as List).map((e) => db.add(e.toString())).toList();
+    //   } else {
+    //     (json['images'] as List).map((e) => db.add(e.toString())).toList();
+    //   }
+    // }
     var data = FacebookMessenger(
       image: db,
+      commentId: json['comment_id'] ?? '',
       type: json['type'] ?? json['item'] ?? "",
       item: json['item'] ?? "",
-      idKey: json['id_key'] ?? json['comment_id'],
+      idKey: json['id_key'] ?? json['key_id'] ?? json['comment_id'],
       photo: json['photo'] ?? '',
       avatar: json['avatar'] ?? '',
       sender: json['sender'] ?? '',
@@ -398,7 +409,7 @@ class FacebookMessenger extends BaseMessenger {
       replyby: json['replyby'] ?? 0,
       message: json['message'] ?? "",
       groupid: json['group_id'] ?? 0,
-      pageId: json['page_id'] ?? "",
+      pageId: json['page_id'] ?? json['id_page'] ?? '',
       keyId: json['key_id'] ?? json['key_comment'] ?? "",
       userId: json['user_id'] != null ? int.parse(json['user_id']) : 0,
       createdBy: json['created_by'] ?? "",
@@ -710,20 +721,25 @@ class ChatData {
 
   factory ChatData.fromRawJson(dynamic jsonData) {
     //List<List> jsonData
-    if (jsonData == null) return ChatData(data: []);
-    jsonData as List<dynamic>;
-    List<ChatDataChild> data = [];
-    for (var element in jsonData) {
-      element as List;
-      print('chat data from json');
-      log(element.toString());
-      // final messages =
-      //     e.map((data) => ChatDataChild.fromRawJson(data)).toList();
-      final messages = ChatDataChild.fromRawJson(element);
-      data.add(messages);
+    try {
+      if (jsonData == null) return ChatData(data: []);
+      jsonData as List<dynamic>;
+      List<ChatDataChild> data = [];
+      for (var element in jsonData) {
+        element as List;
+        print('chat data from json');
+        log(element.toString());
+        // final messages =
+        //     e.map((data) => ChatDataChild.fromRawJson(data)).toList();
+        final messages = ChatDataChild.fromRawJson(element);
+        data.add(messages);
+      }
+      return ChatData(data: data);
+    } catch (error, st) {
+      log('error $error , stacktrace $st');
     }
 
-    return ChatData(data: data);
+    return ChatData();
   }
 
   @override

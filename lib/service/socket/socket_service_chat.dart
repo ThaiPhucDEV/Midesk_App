@@ -341,7 +341,7 @@ class SocketChat {
         log("base64 $img");
         log("==== IS IMG ===== ${_isImage(filePath.path)}");
         paramsImageZalo.add({'type': _isImage(filePath.path) ? 'image' : 'file', 'filename': fileName, 'urlImage': img});
-        log('fileNamefileName $fileName');
+        log('fileName $fileName');
       }
       String keyProduct = getKeyProduct();
       // Tạo một buffer từ base64
@@ -391,7 +391,7 @@ class SocketChat {
 
   openTicket(Function(Map<String, dynamic>) onData) {
     _socket.on('OPEN TICKET', (data) {
-      log('openn ' + data.toString());
+      log('openn TICKET ' + data.toString());
       onData(data);
     });
   }

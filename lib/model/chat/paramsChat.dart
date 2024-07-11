@@ -249,6 +249,12 @@ class Tags {
 class ParentFilter {
   String subject;
   List<ItemFilter> itemFilter;
+
+  @override
+  String toString() {
+    return 'ParentFilter{subject: $subject, itemFilter: $itemFilter}';
+  }
+
   ParentFilter({this.subject = '', this.itemFilter = const []});
 }
 

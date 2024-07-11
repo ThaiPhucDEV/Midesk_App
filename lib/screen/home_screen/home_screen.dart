@@ -230,8 +230,9 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
   }
 
   init() async {
+    initChat();
     String deviceToken = await getDeviceToken();
-    print("TOKEN PUSH NOTIFICATION  [$deviceToken]");
+    print("=====>> TOKEN PUSH NOTIFICATION  [$deviceToken]");
     PreferenceUtils.setString("key-tokenFirebase", deviceToken);
     String platformDevice = await Common().getPlatform();
     String? deviceId = await Common().getId();
@@ -245,11 +246,21 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
             });
 
     bool isIncoming = await checkIncomingFlag();
-    BlocProvider.of<ChatCubit>(context).fetchChatFromNetwork(index: 0);
-    BlocProvider.of<ChatCubit>(context).fetchChatFromNetwork(index: 1);
-    BlocProvider.of<ChatCubit>(context).fetchChatFromNetwork(index: 2);
-    BlocProvider.of<ChatCubit>(context).fetchChatFromNetwork(index: 3);
+
     print('Is incoming flag: $isIncoming');
+  }
+
+  // initial for chat
+  void initChat() {
+    var cubit = BlocProvider.of<ChatCubit>(context);
+    List.generate(4, (index) {
+      log('element chat $index');
+      return cubit.fetchChatFromNetwork(index: index);
+    });
+    // cubit.fetchChatFromNetwork(index: 0);
+    // cubit.fetchChatFromNetwork(index: 1);
+    // cubit.fetchChatFromNetwork(index: 2);
+    // cubit.fetchChatFromNetwork(index: 3);
   }
 
   Future<bool> checkIncomingFlag() async {

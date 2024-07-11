@@ -44,6 +44,7 @@ import '../../../../../model/user/user_locator.dart';
 import '../../../../../service/status_network/network_service.dart';
 import '../../../../../service/service_location.dart';
 import '../../../../../utils/funtion_common.dart';
+import '../../../../assistant/drawT.dart';
 import '../chartScreen/chart_screen.dart';
 
 class SettingScreen extends StatefulWidget {
@@ -234,7 +235,7 @@ class _SettingScreenState extends State<SettingScreen> {
               Expanded(
                 child: TabBarView(
                   physics: const NeverScrollableScrollPhysics(),
-                  children: [_buildBody(context), ChartScreenMain()],
+                  children: [_buildBody(context), ChartScreenMain()], //CustomScreen
                 ),
               ),
             ],
