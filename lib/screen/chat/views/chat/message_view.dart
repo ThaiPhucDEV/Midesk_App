@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -5,11 +6,13 @@ import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:isar/isar.dart';
+import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
@@ -19,6 +22,7 @@ import 'package:midesk/utils/date_common.dart';
 import 'package:open_file_plus/open_file_plus.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../../../model/chat/ChatMessage.dart';
 import '../../../../utils/action/download.dart';
 import '../../../home_screen/bottomNav/ticket/item_ticket/item_imagemore.dart';
 import '../../../navigation/router.dart';
@@ -31,9 +35,23 @@ class MessageView extends StatefulWidget {
   int id;
   int index;
   Function? onTap;
+  Function? onHide;
+  Function(bool)? onLike;
+  Function? onDelete;
+  Function? onMessage;
 
   MessageView(
-      {Key? key, this.onTap, required this.index, required this.id, required this.chat, this.idKey = '', this.datetime = ''})
+      {Key? key,
+      this.onTap,
+      this.onHide,
+      this.onDelete,
+      this.onLike,
+      this.onMessage,
+      required this.index,
+      required this.id,
+      required this.chat,
+      this.idKey = '',
+      this.datetime = ''})
       : super(key: key);
 
   @override
@@ -47,6 +65,16 @@ class _MessageViewState extends State<MessageView> {
   bool checkTypeChat() {
     bool isTypeComment = widget.chat.type == 'comment';
     return isTypeComment;
+  }
+
+  bool isHided = false;
+  bool isLiked = false;
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    isHided = widget.chat.isHidden == 1 ? true : false; //hide =1 / unhide =0
+    isLiked = widget.chat.isLike == 1 ? true : false;
   }
 
   @override
@@ -159,11 +187,7 @@ class _MessageViewState extends State<MessageView> {
                     ),
                   );
                 },
-                child: const Icon(
-                  FontAwesomeIcons.thumbtack,
-                  color: Colors.redAccent,
-                  size: 18.0,
-                ),
+                child: const Icon(FontAwesomeIcons.thumbtack, color: Colors.redAccent, size: 18.0),
               ),
             ),
           const SizedBox(width: 10.0),
@@ -173,9 +197,23 @@ class _MessageViewState extends State<MessageView> {
           Padding(
             padding: const EdgeInsets.only(left: 20, top: 6.0),
             child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-              buildActionMess(title: "Like", icon: FontAwesomeIcons.thumbsUp, onTap: () {}),
+              buildActionMess(
+                  title: "Like",
+                  icon: FontAwesomeIcons.thumbsUp,
+                  onTap: () {
+                    setState(() {
+                      isLiked = !isLiked;
+                      print('select isLiked $isLiked');
+                    });
+                    widget.onLike!(isLiked);
+                  }),
               buildActionMess(title: "Hide", icon: FontAwesomeIcons.eyeSlash, onTap: () {}),
-              buildActionMess(title: "Delete", icon: FontAwesomeIcons.trashCan, onTap: () {})
+              buildActionMess(
+                  title: "Delete",
+                  icon: FontAwesomeIcons.trashCan,
+                  onTap: () {
+                    widget.onDelete!();
+                  })
             ]),
           ),
         if (checkTypeChat()) const SizedBox(height: 18.0)
@@ -183,97 +221,140 @@ class _MessageViewState extends State<MessageView> {
     );
   }
 
-  Column isCustomerSend(BuildContext context, bool isSendByUser) {
-    return Column(children: [
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Column(
-            mainAxisSize: MainAxisSize.min,
+  BlocBuilder isCustomerSend(BuildContext context, bool isSendByUser) {
+    return BlocBuilder<ChatPageCubit, ChatsPageState>(
+      builder: (context, state) {
+        return Column(children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                // if (!isSendByUser)
-                GestureDetector(
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    // if (!isSendByUser)
+                    GestureDetector(
+                        onTap: () {
+                          ArgInforContact data =
+                              ArgInforContact(id: widget.id, tContact: TypeContact.fromChat, idKey: widget.idKey);
+                          Navigator.pushNamed(context, RoutePaths.screen_inforContact, arguments: data);
+                        },
+                        child: Container(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: (widget.chat.avatar.isEmpty)
+                                ? const SizedBox.square(
+                                    dimension: 30.0,
+                                    child: CircleAvatar(backgroundImage: AssetImage('assets/images/userunknow.png')))
+                                : CircleAvatar(radius: 14.0, backgroundImage: CachedNetworkImageProvider(widget.chat.avatar)))),
+                    buildContentMessage(widget.chat, isSendByUser, widget.id, widget.datetime, widget.index)
+                  ]),
+                  // if (widget.chat.type == 'comment')
+                ],
+              ),
+              const SizedBox(width: 10.0),
+              if (isPin)
+                RotationTransition(
+                  turns: const AlwaysStoppedAnimation(45 / 360),
+                  child: InkResponse(
+                    radius: 18,
                     onTap: () {
-                      ArgInforContact data = ArgInforContact(id: widget.id, tContact: TypeContact.fromChat, idKey: widget.idKey);
-                      Navigator.pushNamed(context, RoutePaths.screen_inforContact, arguments: data);
+                      showDialog(
+                        context: context,
+                        builder: (context) => Center(
+                          child: CupertinoAlertDialog(
+                            content: const Text(
+                              'Bạn có muốn ghim tin này không',
+                              style: TextStyle(fontSize: 16),
+                            ),
+                            actions: [
+                              TextButton(
+                                  onPressed: () {
+                                    setState(() {
+                                      isPin = !isPin;
+                                    });
+                                    widget.onTap!();
+                                    Navigator.of(context).pop();
+                                  },
+                                  child: const Text("OK")),
+                              TextButton(
+                                  onPressed: () {
+                                    Navigator.of(context).pop();
+                                  },
+                                  child: const Text("Cancel")),
+                            ],
+                          ),
+                        ),
+                      );
                     },
-                    child: Container(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: (widget.chat.avatar.isEmpty)
-                            ? const SizedBox.square(
-                                dimension: 30.0, child: CircleAvatar(backgroundImage: AssetImage('assets/images/userunknow.png')))
-                            : CircleAvatar(radius: 14.0, backgroundImage: CachedNetworkImageProvider(widget.chat.avatar)))),
-                buildContentMessage(widget.chat, isSendByUser, widget.id, widget.datetime, widget.index)
-              ]),
-              // if (widget.chat.type == 'comment')
+                    child: const Icon(
+                      FontAwesomeIcons.thumbtack,
+                      color: Colors.redAccent,
+                      size: 18.0,
+                    ),
+                  ),
+                )
             ],
           ),
-          const SizedBox(width: 10.0),
-          if (isPin)
-            RotationTransition(
-              turns: const AlwaysStoppedAnimation(45 / 360),
-              child: InkResponse(
-                radius: 18,
-                onTap: () {
-                  showDialog(
-                    context: context,
-                    builder: (context) => Center(
-                      child: CupertinoAlertDialog(
-                        content: const Text(
-                          'Bạn có muốn ghim tin này không',
-                          style: TextStyle(fontSize: 16),
-                        ),
-                        actions: [
-                          TextButton(
-                              onPressed: () {
-                                setState(() {
-                                  isPin = !isPin;
-                                });
-                                widget.onTap!();
-                                Navigator.of(context).pop();
-                              },
-                              child: const Text("OK")),
-                          TextButton(
-                              onPressed: () {
-                                Navigator.of(context).pop();
-                              },
-                              child: const Text("Cancel")),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-                child: const Icon(
-                  FontAwesomeIcons.thumbtack,
-                  color: Colors.redAccent,
-                  size: 18.0,
-                ),
-              ),
-            )
-        ],
-      ),
-      if (checkTypeChat())
-        Container(
-            padding: const EdgeInsets.only(left: 20, top: 10.0, bottom: 10.0),
-            child: Row(children: [
-              buildActionMess(title: "Like", icon: FontAwesomeIcons.thumbsUp, onTap: () {}),
-              buildActionMess(
-                  title: "Hide",
-                  icon: FontAwesomeIcons.eyeSlash,
-                  onTap: () {
-                    setState(() {
-                      isHide = !isHide;
-                      print('select isHide ${widget.chat}');
-                    });
-                  }),
-              buildActionMess(title: "Message", icon: FontAwesomeIcons.message, onTap: () {}),
-              buildActionMess(title: "Delete", icon: FontAwesomeIcons.trashCan, onTap: () {})
-            ]))
-    ]);
+          if (checkTypeChat())
+            Container(
+                padding: const EdgeInsets.only(left: 20, top: 10.0, bottom: 10.0),
+                child: Row(children: [
+                  buildActionMess(
+                      title: "Like",
+                      icon: FontAwesomeIcons.thumbsUp,
+                      onTap: () {
+                        setState(() {
+                          isLiked = !isLiked;
+                          print('select isLiked $isLiked');
+                        });
+                        widget.onLike!(isLiked);
+                      }),
+                  buildActionMess(
+                      title: "Hide",
+                      icon: FontAwesomeIcons.eyeSlash,
+                      onTap: () {
+                        setState(() {
+                          isHided = !isHided;
+                          print('select isHide ${widget.chat}');
+
+                          log('onHide');
+                          widget.onHide;
+                        });
+                      }),
+                  buildActionMess(
+                      title: "Message",
+                      icon: FontAwesomeIcons.message,
+                      onTap: () {
+                        Navigator.pushNamed(context, RoutePaths.screen_chatDetail,
+                            arguments: ArgChatDetail(
+                                flag: 0,
+                                newChats: [],
+                                avatar: widget.chat.avatar,
+                                countNewChat: 0,
+                                idChat: widget.chat.id,
+                                chats: ChatMessage(
+                                    name: widget.chat.name,
+                                    channel: 'facebook',
+                                    id_page: widget.chat.pageId,
+                                    groupid: 2,
+                                    //v3/chat/chatdetail-key/8655603491146884_101746899240033
+                                    id_key: "${widget.chat.userId}_${widget.chat.pageId}" //136806009101136_841892310715510
+                                    ),
+                                idKey: widget.chat.idKey));
+                      }),
+                  buildActionMess(
+                      title: "Delete",
+                      icon: FontAwesomeIcons.trashCan,
+                      onTap: () {
+                        widget.onDelete!();
+                        log('deletee');
+                      })
+                ]))
+        ]);
+      },
+    );
   }
 
-  bool isHide = true;
   InkWell buildActionMess({String title = '', IconData? icon = Icons.add, double size = 12, Function? onTap}) {
     return InkWell(
         borderRadius: BorderRadius.circular(12),
@@ -289,10 +370,14 @@ class _MessageViewState extends State<MessageView> {
   }
 
   String isTitleHide(String title) => title == 'Hide'
-      ? isHide
+      ? !isHided
           ? "Hide"
           : "Unhide"
-      : title;
+      : title == 'Like'
+          ? isLiked
+              ? "Unlike"
+              : "Like"
+          : title;
 
   // ignore: unused_element
   bool _isSenderMe(int rep) {
@@ -305,7 +390,11 @@ class _MessageViewState extends State<MessageView> {
 
   bool isImage({required String fileName}) {
     String ext = fileName.split('.').last;
-    if (ext == 'jpg' || ext == 'png' || ext == 'jpeg') {
+
+    if (fileName.contains('jpg') || fileName.contains('png') || fileName.contains('jpeg')) {
+      // if (ext == 'jpg' || ext == 'png' || ext == 'jpeg') {
+      //   return true;
+      // }
       return true;
     } else {
       return false;

@@ -237,8 +237,6 @@ class LoginFormState extends State<LoginForm> {
 
   @override
   Widget build(BuildContext context) {
-    var _isLoading = false;
-
     return BlocListener<LoginBloc, LoginState>(listenWhen: (prev, curr) {
       return curr is LoginFailure || curr is LoginNoInternet || curr is LoginSuccess || curr is AuthenticateKeyCustomState;
     }, listener: (context, state) {
@@ -260,6 +258,7 @@ class LoginFormState extends State<LoginForm> {
         );
       }
       if (state is LoginSuccess) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
         BlocProvider.of<AuthenticationBloc>(context).add(AuthenticationTokenSaved(token: state.token));
       }
       if (state is AuthenticateKeyCustomState) {
@@ -386,19 +385,11 @@ class LoginFormState extends State<LoginForm> {
                                         crossAxisAlignment: CrossAxisAlignment.center,
                                         mainAxisAlignment: MainAxisAlignment.center,
                                         children: <Widget>[
-                                          Center(
-                                              child: Column(
-                                            mainAxisAlignment: MainAxisAlignment.center,
-                                            children: [
-                                              SizedBox(
-                                                height: 25.0,
-                                                width: 25.0,
-                                                child: CupertinoActivityIndicator(),
-                                              )
-                                            ],
-                                          ))
-                                        ],
-                                      )
+                                            Center(
+                                                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                                              SizedBox(height: 25.0, width: 25.0, child: CupertinoActivityIndicator())
+                                            ]))
+                                          ])
                                     : ElevatedButton(
                                         style: ButtonStyle(
                                             backgroundColor:

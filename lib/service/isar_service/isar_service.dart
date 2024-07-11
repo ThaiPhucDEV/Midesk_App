@@ -319,6 +319,15 @@ class IsarService<T> {
     });
   }
 
+  Future deleteChatMessage(String idKey) async {
+    await openDB().then((value) async {
+      value.writeTxn(() async {
+        var data = await value.chatMessages.filter().id_keyContains(idKey).deleteFirst();
+        print('DATA tickets ==>$data');
+      });
+    });
+  }
+
   Future deleteAllIsar() async {
     await openDB().then((isar) async {
       isar.writeTxn(() async {
@@ -562,7 +571,7 @@ class IsarService<T> {
   //   });
   // }
 
-  Future saveDetailChats(ZaloMessenger data) async {
+  Future saveDetailChats(BaseMessenger data) async {
     await openDB().then((value) async {
       value.writeTxn(() async {
         value.baseMessengers.put(data);

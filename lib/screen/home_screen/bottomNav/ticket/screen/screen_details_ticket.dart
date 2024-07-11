@@ -73,7 +73,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     auth.init(locator.get<UserLocator>().getUserMap());
     editRequesterController = TextEditingController();
     _cubit = context.read<TicketDetailCubit>();
-    _cubit.fetchTicket(id: widget.id.toString(), refresh: true);
+    //get detail
+    fetchInfoTicket();
     if (MyApp.network == NetworkStatus.connect) {
       _cubit.getMacros();
       _cubit.fetchRequester();
@@ -94,6 +95,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     listenConnect();
     // _cubit.initSocketChat();
     // _cubit.initSIPUser();
+  }
+
+  void fetchInfoTicket() async {
+    await _cubit.fetchTicket(id: widget.id.toString(), refresh: true);
+    _cubit.initAddView();
   }
 
   void listenConnect() async {
@@ -1402,6 +1408,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   void dispose() {
     focusNode.removeListener(() {});
     super.dispose();
+    _cubit.closeSocket();
   }
 
   inputChip(TicketDetailState state, {required color, required label, required icon, double? size = 0, required String title}) {

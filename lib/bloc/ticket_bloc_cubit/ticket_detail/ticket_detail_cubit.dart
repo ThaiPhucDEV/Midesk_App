@@ -63,28 +63,21 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     });
     socketChat.handleLisent(
       (p0) {
-        // if (p0['type'] == 'add') {
-        //   if (p0['view'].values.length > 1) {
-        //     emit(state.copyWith(isView: true, dataIsView: [p0['view'].values.toString()]));
-        //   } else if (p0['view'].values.length == 1 || p0['view'].values.toString().isEmpty) {
-        //     emit(state.copyWith(isView: false));
-        //   }
-        // } else if (p0['type'] == 'remove') {
-        //   if (p0['view'].values.length > 1) {
-        //     emit(state.copyWith(dataIsView: [p0['view'].values.toString()]));
-        //   } else if (p0['view'].values.length <= 1) {
-        //     emit(state.copyWith(isView: false));
-        //   }
-        // }
+        if (p0['type'] == 'add') {
+          // if (p0['view'].values.length > 1) {
+          emit(state.copyWith(isView: true, dataIsView: [p0['view'].values.toString()]));
+          // } else if (p0['view'].values.length == 1 || p0['view'].values.toString().isEmpty) {
+          //   emit(state.copyWith(isView: false));
+          // }
+        } else if (p0['type'] == 'remove') {
+          if (p0['view'].values.length > 1) {
+            emit(state.copyWith(dataIsView: [p0['view'].values.toString()]));
+          } else if (p0['view'].values.length <= 1) {
+            emit(state.copyWith(isView: false));
+          }
+        }
       },
     );
-    socketChat.handleViewAdd({
-      "user_id": locator.get<UserLocator>().getUser().data_user.agent_id.toString(),
-      "fullname": locator.get<UserLocator>().getUser().data_user.fullname.toString(),
-      "ticket_id": state.ticket.id.toString(),
-      "room": 'room_${locator.get<UserLocator>().getGroupId()}',
-      "type": "add",
-    });
     //listen event called ,when called -> fetch api update ticket detail + local
     socketChat.handleUpdate(
       (data) {
@@ -99,6 +92,17 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         }
       },
     );
+  }
+
+  initAddView() {
+    var user = locator.get<UserLocator>().getUser().data_user;
+    socketChat.handleViewAdd({
+      "user_id": user.agent_id.toString(),
+      "fullname": user.fullname.toString(),
+      "ticket_id": state.ticket.id.toString(),
+      "room": 'room_${locator.get<UserLocator>().getGroupId()}',
+      "type": "add",
+    });
   }
 
 // action restore
@@ -204,6 +208,11 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 //init service socket
   initSocketTicket(int data) async {
     emit(state.copyWith(ticket: state.ticket.copyWith(id: data)));
+  }
+
+  //close socket
+  closeSocket() {
+    socketChat.dispose();
   }
 
 //get list event
@@ -663,7 +672,11 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   void tryCatchError(AppException e) {
     if (e is NoInternet) {
       emit(state.copyWith(ticketStatus: StatusDetail.noInternet, mess: 'NoInternet'));
-    } else if (e is TimeOutException) {
+    }
+    // if (e is NoInternet) {
+    //   emit(state.copyWith(ticketStatus: StatusDetail.noInternet, mess: 'offlineNetwork'));
+    // }
+    else if (e is TimeOutException) {
       emit(state.copyWith(ticketStatus: StatusDetail.timeOutRequest, mess: 'TimeOutException'));
     } else if (e is PageNotFoundException) {
       emit(state.copyWith(ticketStatus: StatusDetail.timeOutRequest, mess: 'PageNotFoundException'));
@@ -1224,10 +1237,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       {String? title, required int id, int? idLabel, String label = '', int? idRequester, required String newName}) async {
     emit(state.copyWith(ticketStatus: StatusDetail.loadingImage));
     bool check = label.contains(newName);
-    print('====================  ${newName}');
     if (check == true) {
       emit(state.copyWith(ticketStatus: StatusDetail.exitsTagLabel, mess: AppString.existsData('label')));
-      emit(state.copyWith(ticketStatus: StatusDetail.success));
+      emit(state.copyWith(ticketStatus: StatusDetail.success, currentTime: "${DateTime.now().millisecondsSinceEpoch}"));
     } else {
       await ticketRepo.updateTicketRepo(id: id, data: title, idLabel: idLabel, idRequester: idRequester).then((value) {
         if (value['status'] == true) {
@@ -1266,6 +1278,12 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         tryCatchError(e);
       }
     }
+  }
+
+//
+  updateStateTag() {
+    emit(state.copyWith(
+        ticketStatus: StatusDetail.noInternet, mess: 'NoInternet', currentTime: '${DateTime.now().millisecondsSinceEpoch}'));
   }
 
   //delete tag

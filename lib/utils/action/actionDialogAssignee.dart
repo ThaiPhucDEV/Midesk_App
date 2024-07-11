@@ -4,6 +4,8 @@ import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import '../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
+import '../../main.dart';
+import '../../service/status_network/network_service.dart';
 import '../../utils/accessories/style/HexColor.dart';
 import '../../bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
@@ -14,6 +16,7 @@ import '../../model/user/user_locator.dart';
 import '../../service/service_location.dart';
 import '../../utils/app_string.dart';
 import '../../utils/funtion_common.dart';
+import '../accessories/size/scale_size.dart';
 
 class DialogAssignee {
   late TicketsCubit cubitTickets;
@@ -355,6 +358,15 @@ class DialogAssignee {
                             ),
                           ),
                           BlocBuilder<TicketDetailCubit, TicketDetailState>(builder: (context, state) {
+                            if (MyApp.network != NetworkStatus.connect) {
+                              return SizedBox(
+                                  height: SizeExtension.maxHeight * 0.4,
+                                  child: EmptyData(
+                                    height: 60.0,
+                                    changeTitle: translation(context).textSearchFailNameContact,
+                                    width: 60.0,
+                                  ));
+                            }
                             if (state.loading) {
                               return const SizedBox(height: 400, child: Center(child: CircularProgressIndicator()));
                             }
@@ -554,6 +566,15 @@ class DialogAssignee {
                           ),
                           BlocBuilder<TicketDetailCubit, TicketDetailState>(
                             builder: (context, state) {
+                              if (MyApp.network != NetworkStatus.connect) {
+                                return SizedBox(
+                                    height: size.height * 0.4,
+                                    child: EmptyData(
+                                      height: 60.0,
+                                      changeTitle: translation(context).textSearchFailNameContact,
+                                      width: 60.0,
+                                    ));
+                              }
                               if (state.loading) {
                                 return SizedBox(
                                     height: size.height * 0.4, child: const Center(child: CircularProgressIndicator()));

@@ -41,12 +41,11 @@ class ChatRepository {
       print('filterAdvancedd $filterAdvanced');
       Map<String, dynamic>? finalParams = {};
       Map<String, dynamic> params = {
-        // "offset": 0,
-        // "limit": 10,
         "page": 1,
         "search": "name<like>$value",
-        if (isLoadmore ?? false) "date": dateLoamore
+        if (isLoadmore ?? false) "date": dateLoamore,
       };
+
       if (enableFilter) {
         String queryChannel = '';
         String queryOption = '';
@@ -58,6 +57,7 @@ class ChatRepository {
         queryAssign = filterAdvanced[2].join(',');
         queryFanpage = filterAdvanced[3].join(',');
         queryTag = filterAdvanced[4].join(',');
+
         if (queryChannel != '') {
           params['chanel'] = queryChannel;
         }
@@ -81,31 +81,30 @@ class ChatRepository {
         }
       }
       if (index == 0) {
-        params.addAll({
-          "type": "inbox", "option": "no_closed",
-          // "offset": offset
-        });
+        if (!enableFilter) {
+          params.addAll({"type": "inbox", "option": "no_closed"});
+        }
         finalParams = params;
         log('final params $finalParams');
       } else if (index == 1) {
-        //:{{url}}api/v3/comment?page=1&limit=10&search=name<like>facebook&order by =id:desc
-        params.addAll(
-            {"type": "comment", if (!enableFilter) 'option': 'no_closed', "search": "name<like>$value", "offset": offset});
+        if (!enableFilter) {
+          params.addAll({"type": "comment", 'option': 'no_closed', "offset": offset});
+        }
         finalParams = params;
       } else if (index == 2) {
-        //}api/v3/chat?page=1&limit=10&search=channel<=>chat,name<like>Tran
-        params.addAll({"search": "name<like>$value", if (!enableFilter) "type": "live_chat", "offset": offset});
+        if (!enableFilter && isLoadmore == true) {
+          params.addAll({"search": "name<like>$value", 'option': 'no_closed', "type": "live_chat", "offset": offset});
+        }
 
         finalParams = params;
       } else if (index == 3) {
-        //api/v3/chat?page=1&limit=&search=name<like>Nguyễn Hằng
-        params.addAll({if (!enableFilter) "type": "history", "search": "name<like>$value", "offset": offset});
+        if (!enableFilter && isLoadmore == true) {
+          params.addAll({"type": "history", "search": "name<like>$value", "offset": offset});
+        }
         finalParams = params;
       }
-      final response =
-          // await apiDioHttpProvider.dioGetRequest(isUrl == true ? ConstantBase.getAllChat : 'v3/comment', params: paramss);
-          await apiDioHttpProvider.dioGetRequest(ConstantBase.getAllChat, params: finalParams);
-
+      final response = await apiDioHttpProvider.dioGetRequest(ConstantBase.getAllChat, params: finalParams);
+      // await apiDioHttpProvider.dioGetRequest(isUrl == true ? ConstantBase.getAllChat : 'v3/comment', params: paramss);
       log('data fetchChat $response');
       return response;
     } catch (e) {
@@ -324,5 +323,44 @@ class ChatRepository {
     } catch (e, st) {
       log('catch send file $e , st $st');
     }
+  }
+
+  Future handleLikeComment(String idChat, int isLike) async {
+    //{{url}}api/v2/facebook/likeComment
+    if (isLike == 0) {
+      isLike = 1;
+    } else {
+      isLike = 0;
+    }
+
+    final params = {
+      "comment_id": idChat,
+      "is_like": isLike,
+      "channel": "facebook",
+    };
+    return await apiDioHttpProvider.dioPutRequest('v2/chat/likeComment', params: params);
+  }
+
+  handleReplyComment(String? idPage, String? keyComment, String? keySend, String? content, {File? file}) async {
+    late MultipartFile fileData;
+    if (file != null) {
+      fileData = await MultipartFile.fromFile(file.path, filename: file.path.split('/').last);
+    }
+    FormData params = FormData.fromMap({
+      "id_page": idPage,
+      "key_comment": keyComment,
+      "key_send_comment": keySend,
+      "channel": "facebook",
+      if (content != '') "message": content,
+      if (file != null) "image": fileData
+    });
+
+    return await apiDioHttpProvider.dioPostRequest('v2/chat/sendComment', body: params);
+  }
+
+  removeItemChat(String id) async {
+    //api/v2/chat/deleteComment
+    final params = {"channel": "facebook", "comment_id": id};
+    return await apiDioHttpProvider.dioDeleteRequest('v2/chat/deleteComment', params: params);
   }
 }

@@ -1,16 +1,12 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
-
-import 'package:animated_text_kit/animated_text_kit.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:lottie/lottie.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
@@ -32,10 +28,7 @@ import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/funtion_common.dart';
 import 'package:mime/mime.dart';
 import 'package:url_launcher/url_launcher.dart';
-
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
-import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
-import '../../../../components/snackCustom.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_action.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
 import '../../../../libs/src_action_sheets/cancel_action.dart';
@@ -45,7 +38,6 @@ import '../../../../model/home/ticket/ticket/tags.dart';
 import '../../../../model/user/user_locator.dart';
 import '../../../../service/isar_service/isar_service.dart';
 import '../../../../service/service_location.dart';
-import '../../../../utils/date_common.dart';
 import '../../../../utils/scroll_to_index/item_positions_listener.dart';
 import '../../../../utils/scroll_to_index/scroll_offset_listener.dart';
 import '../../../../utils/scroll_to_index/scrollable_positioned_list.dart';
@@ -351,19 +343,29 @@ class ChatPageChild extends State<ChatPage> {
                                       } else {
                                         BaseMessenger element = state.chatMessage[item];
                                         print('index $item, text ${element.message}');
-                                        return MessageView(
-                                            onTap: () {
-                                              _cubit.updateMessPins(index: item, data: element).whenComplete(() {
-                                                if (state.pinedList.isEmpty) {
-                                                  _cubit.getChatsPined(widget.idKey);
-                                                }
-                                              });
-                                            },
-                                            index: item,
-                                            chat: element,
-                                            datetime: "${element.datecreate}",
-                                            idKey: widget.idKey,
-                                            id: state.chatContact.id);
+                                        return BlocProvider.value(
+                                          value: _cubit,
+                                          child: MessageView(
+                                              onTap: () {
+                                                _cubit.updateMessPins(index: item, data: element).whenComplete(() {
+                                                  if (state.pinedList.isEmpty) {
+                                                    _cubit.getChatsPined(widget.idKey);
+                                                  }
+                                                });
+                                              },
+                                              onDelete: () {
+                                                _cubit.handleRemoveElementChat(item, element);
+                                              },
+                                              index: item,
+                                              chat: element,
+                                              datetime: "${element.datecreate}",
+                                              idKey: widget.idKey,
+                                              id: state.chatContact.id,
+                                              onLike: (p0) {
+                                                var data = p0 ? 0 : 1;
+                                                return _cubit.handleLikeComment(element.idKey, data);
+                                              }),
+                                        );
                                       }
                                     },
                                     itemCount: state.chatMessage.length + 1,
@@ -392,17 +394,18 @@ class ChatPageChild extends State<ChatPage> {
                               ],
                             ),
                           ),
-                          if (state.sendByMe == 1 && !state.isSended!)
-                            Positioned(
-                                bottom: 5,
-                                right: 10,
-                                child: Padding(
-                                    padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 4.0),
-                                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                                      Text(translation(context).sent, style: const TextStyle(fontSize: 9.0)),
-                                      const SizedBox(width: 2.0),
-                                      Icon(Icons.check_circle, color: kThemeApp.withOpacity(0.8), size: 10.0)
-                                    ]))),
+                          if (widget.typeChat != 'comment')
+                            if (state.sendByMe == 1 && !state.isSended!)
+                              Positioned(
+                                  bottom: 5,
+                                  right: 10,
+                                  child: Padding(
+                                      padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 4.0),
+                                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                        Text(translation(context).sent, style: const TextStyle(fontSize: 9.0)),
+                                        const SizedBox(width: 2.0),
+                                        Icon(Icons.check_circle, color: kThemeApp.withOpacity(0.8), size: 10.0)
+                                      ]))),
                           Container(
                               alignment: Alignment.bottomCenter,
                               padding: const EdgeInsets.only(
@@ -509,14 +512,19 @@ class ChatPageChild extends State<ChatPage> {
                               color: Colors.white,
                               padding: const EdgeInsets.only(bottom: 30),
                               child: ChatTextInput(
+                                  typeChat: '${widget.typeChat}',
                                   idChat: widget.idChat,
                                   onChatSubmitted: (value) {
-                                    print('submit on chat page $value');
-                                    // if (value  && value.isNotEmpty) {
-                                    itemScrollController.scrollTo(
-                                        index: 0, duration: const Duration(milliseconds: 1), curve: Curves.easeInOut);
-                                    _cubit.sendMessage(widget.chats, value);
-                                    // }
+                                    if (widget.typeChat == "comment") {
+                                      _cubit.handleReplyComment(content: value);
+                                    } else {
+                                      print('submit on chat page $value');
+                                      // if (value  && value.isNotEmpty) {
+                                      itemScrollController.scrollTo(
+                                          index: 0, duration: const Duration(milliseconds: 1), curve: Curves.easeInOut);
+                                      _cubit.sendMessage(widget.chats, value);
+                                      // }
+                                    }
                                   },
                                   chats: widget.chats)))
                     ]),
@@ -911,7 +919,7 @@ class ChatPageChild extends State<ChatPage> {
                               ArgInforContact(id: state.chatContact.id, idKey: widget.idKey, tContact: TypeContact.fromChat);
 
                           Navigator.pushNamed(context, RoutePaths.screen_inforContact, arguments: data).whenComplete(() {
-                            _cubit.initData(widget.chats.id_key, true);
+                            _cubit.initData(widget.chats.id_key, true, typeChat: widget.typeChat);
                           });
                         } else if (menu == 2) {
                           Navigator.of(context).push(CupertinoPageRoute(builder: (context) {

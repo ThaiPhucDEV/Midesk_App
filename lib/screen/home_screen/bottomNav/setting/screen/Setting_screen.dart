@@ -44,6 +44,7 @@ import '../../../../../model/user/user_locator.dart';
 import '../../../../../service/status_network/network_service.dart';
 import '../../../../../service/service_location.dart';
 import '../../../../../utils/funtion_common.dart';
+import '../../../../assistant/drawT.dart';
 import '../chartScreen/chart_screen.dart';
 
 class SettingScreen extends StatefulWidget {
@@ -234,7 +235,7 @@ class _SettingScreenState extends State<SettingScreen> {
               Expanded(
                 child: TabBarView(
                   physics: const NeverScrollableScrollPhysics(),
-                  children: [_buildBody(context), ChartScreenMain()],
+                  children: [_buildBody(context), ChartScreenMain()], //CustomScreen
                 ),
               ),
             ],
@@ -881,10 +882,21 @@ class _SettingScreenState extends State<SettingScreen> {
           if (value == null || value.isEmpty && label != 'Phone' && label != 'Điện thoại') {
             return '${translation(context).alertEmpty}';
           }
+          if (label == 'Email') {
+            if (!isValidEmail(value)) {
+              return translation(context).alertEmailFormat;
+            }
+          }
           return null;
         },
       ),
     );
+  }
+
+  bool isValidEmail(String email) {
+    String emailPattern = r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$';
+    RegExp regExp = RegExp(emailPattern);
+    return regExp.hasMatch(email);
   }
 
   void _handleURLButtonPress(BuildContext context, String url, String title) {

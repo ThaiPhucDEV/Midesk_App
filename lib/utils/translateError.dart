@@ -10,6 +10,8 @@ class TranslateError {
         return translation(context).existMessPin;
       case "DataExists":
         return translation(context).existsData;
+      case "offlineNetwork":
+        return translation(context).offlineNetwork;
       case "NoInternet":
         return translation(context).noNetwork;
       case "noInternet":

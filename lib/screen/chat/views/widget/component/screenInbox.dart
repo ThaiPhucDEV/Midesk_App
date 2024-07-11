@@ -108,6 +108,7 @@ class _ScreenInboxState extends State<ScreenInbox> with TickerProviderStateMixin
                 countNewChat: widget.countNewChat,
                 idChat: state.chats[index].id,
                 chats: state.chats[index],
+                typeChat: state.chats[index].type,
                 idKey: state.chats[index].id_key.toString()))
         .then((value) {
       if (MyApp.network == NetworkStatus.connect) {

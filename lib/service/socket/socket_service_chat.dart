@@ -240,7 +240,7 @@ class SocketChat {
 //onData name function
   Future listenMessages(Function(List<ChatMessage>) onData) async {
     _socket.on('NEW_MESSAGE', (value) {
-      log("ON NEW MESSAGE ======== $value");
+      log("ON NEW MESSAGE list chat ======== $value");
       var json = value as List;
       if (json.isEmpty) {
         onData([]);
@@ -257,7 +257,7 @@ class SocketChat {
     });
   }
 
-  listenMessage(Function(List<BaseMessenger>) onData) {
+  listenMessage(Function(List<dynamic>) onData) {
     _socket.on('NEW_MESSAGE', (value) {
       log("ON NEW MESSAGE: ${value.toString()}");
       var json = value as List;
@@ -341,7 +341,7 @@ class SocketChat {
         log("base64 $img");
         log("==== IS IMG ===== ${_isImage(filePath.path)}");
         paramsImageZalo.add({'type': _isImage(filePath.path) ? 'image' : 'file', 'filename': fileName, 'urlImage': img});
-        log('fileNamefileName $fileName');
+        log('fileName $fileName');
       }
       String keyProduct = getKeyProduct();
       // Tạo một buffer từ base64
@@ -391,7 +391,7 @@ class SocketChat {
 
   openTicket(Function(Map<String, dynamic>) onData) {
     _socket.on('OPEN TICKET', (data) {
-      log('openn ' + data.toString());
+      log('openn TICKET ' + data.toString());
       onData(data);
     });
   }

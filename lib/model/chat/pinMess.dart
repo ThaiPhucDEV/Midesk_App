@@ -28,7 +28,7 @@ class Content {
   factory Content.fromJson(Map<String, dynamic> json) => Content(
         message: json["message"] ?? "",
         item: json["item"] ?? "",
-        url: List<String?>.from(json["url"].map((x) => x)) ?? [],
+        url: json['url'] is String ? [''] : List<String?>.from(json["url"].map((x) => x)),
         title: json["title"] ?? "",
         midId: json["mid_id"],
         photo: json["photo"],

@@ -6,6 +6,7 @@ import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/model/user/user_locator.dart';
 import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
+import 'package:midesk/service/status_network/network_service.dart';
 import 'package:midesk/service/store/share_preference_manager.dart';
 import 'package:midesk/utils/preference_utils.dart';
 
@@ -17,14 +18,13 @@ class SingletonService {
     locator.registerLazySingleton(() => SocketChat());
     locator.registerSingleton<DioHttpProvider>(DioHttpProvider());
     locator.registerSingleton<UserLocator>(UserLocator());
-    locator.registerSingletonAsync<SharedPreferencesManager>(
-      () => SharedPreferencesManager.getInstance(),
-    );
+    locator.registerSingletonAsync<SharedPreferencesManager>(() => SharedPreferencesManager.getInstance());
     await locator.allReady();
     //add route .key,pushname,class
   }
 }
 
+//get current context
 class NavigationService {
   final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
   Future<dynamic> navigateTo(String routeName) {

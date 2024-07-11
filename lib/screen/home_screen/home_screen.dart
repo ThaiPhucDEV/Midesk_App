@@ -24,7 +24,6 @@ import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/libs/dart_sip/src/mifone_helper.dart';
 import 'package:midesk/model/home/ticket/ticket/new_ticket_offline.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
-import 'package:midesk/respository/nofitication_repository.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/contact/Contact_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/Ticket_screen.dart';
@@ -32,6 +31,7 @@ import 'package:midesk/service/mifone_service.dart';
 import 'package:midesk/utils/action/debounce.dart';
 import 'package:midesk/utils/common.dart';
 import '../../bloc/call/bloc_call.dart';
+import '../../bloc/chat_bloc/chat_cubit.dart';
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../main.dart';
 import '../../model/home/contacts/contacts.dart';
@@ -39,13 +39,10 @@ import '../../model/user/user_locator.dart';
 import '../../network/api_provider/ticket_api.dart';
 import '../../network/app_exception.dart';
 import '../../service/isar_service/isar_service.dart';
-import '../../service/socket/socket_service_chat.dart';
 import '../../service/status_network/network_service.dart';
 import '../../service/service_location.dart';
 import '../../utils/preference_utils.dart';
 import '../chat/chat_screen.dart';
-import '../navigation/Argument/agrument.dart';
-import '../navigation/router.dart';
 import 'bottomNav/notification/Nofiti_screen.dart';
 import 'bottomNav/setting/screen/Setting_screen.dart';
 import 'bottomNav/ticket/component/show_hidden_bottombar.dart';
@@ -233,8 +230,9 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
   }
 
   init() async {
+    initChat();
     String deviceToken = await getDeviceToken();
-    print("TOKEN PUSH NOTIFICATION  [$deviceToken]");
+    print("=====>> TOKEN PUSH NOTIFICATION  [$deviceToken]");
     PreferenceUtils.setString("key-tokenFirebase", deviceToken);
     String platformDevice = await Common().getPlatform();
     String? deviceId = await Common().getId();
@@ -248,7 +246,21 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
             });
 
     bool isIncoming = await checkIncomingFlag();
+
     print('Is incoming flag: $isIncoming');
+  }
+
+  // initial for chat
+  void initChat() {
+    var cubit = BlocProvider.of<ChatCubit>(context);
+    List.generate(4, (index) {
+      log('element chat $index');
+      return cubit.fetchChatFromNetwork(index: index);
+    });
+    // cubit.fetchChatFromNetwork(index: 0);
+    // cubit.fetchChatFromNetwork(index: 1);
+    // cubit.fetchChatFromNetwork(index: 2);
+    // cubit.fetchChatFromNetwork(index: 3);
   }
 
   Future<bool> checkIncomingFlag() async {

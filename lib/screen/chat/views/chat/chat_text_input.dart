@@ -31,10 +31,17 @@ import '../../../home_screen/bottomNav/ticket/item_ticket/item_imagemore.dart';
 
 // ignore: must_be_immutable
 class ChatTextInput extends StatefulWidget {
-  ChatTextInput({Key? key, required this.chats, this.quickChat, required this.onChatSubmitted, required this.idChat})
+  ChatTextInput(
+      {Key? key,
+      required this.typeChat,
+      required this.chats,
+      this.quickChat,
+      required this.onChatSubmitted,
+      required this.idChat})
       : super(key: key);
   ChatMessage chats;
   QuickChat? quickChat;
+  String typeChat;
   int idChat;
   final Function(String value) onChatSubmitted;
 
@@ -462,7 +469,12 @@ class _InputMessage extends State<ChatTextInput> {
                   onData: () {
                     getImagePicker(state).whenComplete(() {
                       Navigator.pop(context);
-                      cubit.sendMessage(widget.chats, '');
+                      if (widget.typeChat == 'comment') {
+                        cubit.handleReplyComment(content: '');
+                        cubit.state.imageList.clear();
+                      } else {
+                        cubit.sendMessage(widget.chats, '');
+                      }
                     });
                   },
                   title: 'Select Image',
