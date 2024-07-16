@@ -154,15 +154,17 @@ class MifoneService implements MiFoneHelperListener {
     // TODO: implement callStateChanged
     print('CHECK CALL STATE:  ${call.remote_identity.toString()}');
 
-    if (state.state == CallStateEnum.ENDED) {
-      Navigator.pushNamed(locator<NavigationService>().navigatorKey.currentContext!, RoutePaths.screen_ticketDetail,
-          arguments: ArgDetailTicket(id: 22567, isDeleted: 0));
-      print('check call end==>  end');
-    }
+    // if (state.state == CallStateEnum.ENDED) {
+    //   Navigator.pushNamed(locator<NavigationService>().navigatorKey.currentContext!, RoutePaths.screen_ticketDetail,
+    //       arguments: ArgDetailTicket(id: 22567, isDeleted: 0));
+    //   print('check call end==>  end');
+    // } else {
     MifoneService.instance.initial(call);
+    print('state.state.toString() ${state.state.toString()}');
     if (state.state.toString() == 'CallStateEnum.CALL_INITIATION') {
       Navigator.push(locator<NavigationService>().navigatorKey.currentContext!,
           MaterialPageRoute(builder: (context) => CallScreenWidget(helper, call, call.direction)));
+      // }
     }
   }
 

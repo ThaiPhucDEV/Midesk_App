@@ -332,7 +332,7 @@
             }
         }
     },
-    "alertPin": "Bạn có muốn ghim phiếu {data} lên đầu không?",
+    "alertPin": "Bạn có muốn ghim phiếu {data} không?",
     "@alertPin": {
         "description": "A message with a single parameter",
         "placeholders": {
@@ -341,7 +341,7 @@
             }
         }
     },
-    "alertPined": "Bạn đã ghim phiếu {data} lên đầu",
+    "alertPined": "Bạn đã ghim phiếu {data} ",
     "@alertPined": {
         "description": "A message with a single parameter",
         "placeholders": {

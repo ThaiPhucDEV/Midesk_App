@@ -331,7 +331,7 @@
             }
         }
     },
-    "alertPin": "Would you like to pin {data} ticket to the top?",
+    "alertPin": "Would you like to pin {data} ticket?",
     "@alertPin": {
         "description": "A message with a single parameter",
         "placeholders": {
@@ -340,7 +340,7 @@
             }
         }
     },
-    "alertPined": "You've pinned ticket {data} to the top",
+    "alertPined": "You've pinned ticket {data}",
     "@alertPined": {
         "description": "A message with a single parameter",
         "placeholders": {

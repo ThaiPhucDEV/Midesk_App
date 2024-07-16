@@ -442,7 +442,6 @@ class _MessageViewState extends State<MessageView> {
         )
       ]);
     } else {
-      print("BUILD MESSAGE TEXTT-----------------------------------------------------");
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -743,6 +742,7 @@ class _NetworkImageHandlerViewerState extends State<NetworkImageHandlerViewer> {
     return GestureDetector(
         onTap: () async {
           File fileName = await DownLoadService.downloadFile(widget.imageURL, widget.imageURL.split('/').last);
+
           if (mounted) {
             Navigator.push(context, CupertinoPageRoute(
               builder: (context) {

@@ -500,8 +500,14 @@ class ContactsCubit extends Cubit<ContactsState> {
     if (type == TypeContact.fromChat) {
       emit(state.copyWith(status: StateContact.loading));
       await IsarService().getContactById(idKey).then((value) async {
-        var rs = ChatContact.convertChatContact(value);
-        emit(state.copyWith(status: StateContact.success, contact: rs));
+        if (value.id == ChatContact().id) {
+          await contactsRepo.fetchDetailContact(id).then((value) {
+            emit(state.copyWith(status: StateContact.success, contact: value));
+          });
+        } else {
+          var rs = ChatContact.convertChatContact(value);
+          emit(state.copyWith(status: StateContact.success, contact: rs));
+        }
       });
     } else {
       try {

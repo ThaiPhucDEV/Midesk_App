@@ -174,7 +174,7 @@ class BaseMessenger extends Equatable {
 
   factory BaseMessenger.fromJson(dynamic json) {
     if (json['channel'] == null) {
-      return FacebookMessenger.fromJson(json);
+      return ZaloMessenger.fromJson(json);
     } else if (json['channel'] == 'zalo') {
       return ZaloMessenger.fromJson(json);
     } else if (json['channel'] == 'facebook') {
@@ -297,29 +297,36 @@ class ZaloMessenger extends BaseMessenger {
         (json['images'] as List).map((e) => db.add(e.toString())).toList();
       }
     }
+    String imageUser = "https://uat2022.midesk.vn/upload/images/userthumb/no_user_photo-v1.jpg";
     var data = ZaloMessenger(
         datecreate: json['datecreate'] is int
             ? json['datecreate']
-            : DateTime.tryParse(json['datecreate'])?.millisecondsSinceEpoch ?? DateTime.now().millisecondsSinceEpoch,
+            : json['datecreate'] is String
+                ? int.parse(json['datecreate'])
+                : DateTime.tryParse(json['datecreate'])?.millisecondsSinceEpoch ?? DateTime.now().millisecondsSinceEpoch,
         item: json['item'] ?? 'text',
         type: json['type'] ?? "",
         sender: json['sender'] ?? '',
         // avatar: json['avatar'] ??
-        avatar: json['avatar'] ?? json['zalo_avatar'] ?? 'https://uat2022.midesk.vn/upload/images/userthumb/no_user_photo-v1.jpg',
+        avatar: json['avatar'] ?? json['zalo_avatar'] ?? imageUser,
         // "" ??,
         channel: json['channel'] ?? '',
-        message: json['message'] ?? '',
+        message: json['message'] ?? json['body'] ?? '',
         image: db,
         photo: json['zalo_file_name'] ?? '',
-        reply: json['reply'] ?? 0,
+        reply: (json['reply'] is String) ? int.parse(json['reply']) : json['reply'] ?? 0,
         replyby: json['replyby'] ?? 0,
-        name: json['name'] ?? '',
+        name: (json['name'] == null)
+            ? json['name'] ?? (json['firstname'] == '' || json['lastname'] == '')
+                ? 'No name'
+                : json['firstname'] + '\t' + json['lastname'] ?? 'no name'
+            : json['name'],
         id: json['id'] ?? 0,
         idKey: json['id_key'] ?? "",
         groupid: json['group_id'] ?? 0,
         pageId: json['page_id'] ?? '',
         keyId: json['key_id'] ?? "",
-        userId: int.tryParse(json['user_id']) ?? 0, //??
+        userId: (json['user_id'] != null) ? int.parse(json['user_id']) : 0, //??
         createdBy: json['created_by'] ?? "");
     IsarService().saveDetailChats(data);
     return data;
@@ -331,16 +338,36 @@ class CommentInfo {
   final String? idPage;
   final String? keyComment;
   final String? keySendComment;
-  CommentInfo({this.idPage = '', this.keyComment = '', this.keySendComment = ''});
+  final PostFaceBook postFb;
+  CommentInfo({this.idPage = '', this.keyComment = '', this.keySendComment = '', this.postFb = const PostFaceBook.empty()});
   factory CommentInfo.fromJson(Map<String, dynamic> json) {
     return CommentInfo(
       idPage: json['id_page'] ?? "",
       keyComment: json['key_comment'] ?? "",
+      postFb: (json['post'] != null) ? PostFaceBook.fromJson(json['post']) : const PostFaceBook.empty(),
       keySendComment: json['key_send_comment'] ?? "",
     );
   }
 
-  const CommentInfo.empty({this.idPage = '', this.keyComment = '', this.keySendComment = ''});
+  const CommentInfo.empty(
+      {this.idPage = '', this.keyComment = '', this.keySendComment = '', this.postFb = const PostFaceBook.empty()});
+}
+
+@embedded
+class PostFaceBook {
+  final String? message;
+  final String? photo;
+  PostFaceBook({this.photo = '', this.message = ''});
+  factory PostFaceBook.fromJson(Map<String, dynamic> json) {
+    return PostFaceBook(
+      message: json['message'] ?? "",
+      photo: json['photo'] ?? "",
+    );
+  }
+  const PostFaceBook.empty({
+    this.message = '',
+    this.photo = '',
+  });
 }
 
 //send fb
@@ -452,6 +479,7 @@ class Data {
   final int total;
   final int idChat;
   final String idKey;
+  final int idChatContact;
   Id get isarId => fastHash(idKey);
   int fastHash(String string) {
     var hash = 0xcbf29ce484222325;
@@ -471,6 +499,7 @@ class Data {
   const Data.empty(
       {this.chatContact = const ChatContact.empty(),
       this.to = -1,
+      this.idChatContact = -1,
       this.idKey = '-1',
       this.total = -1,
       this.commentInfo = const CommentInfo.empty(),
@@ -478,6 +507,7 @@ class Data {
       this.chatData = const ChatData.empty()});
   Data(
       {this.chatContact = const ChatContact.empty(),
+      this.idChatContact = -1,
       this.to = -1,
       this.total = -1,
       this.commentInfo = const CommentInfo.empty(),
@@ -488,6 +518,7 @@ class Data {
   factory Data.fromRawJson(Map<String, dynamic> jsonData) {
     return Data(
         commentInfo: (jsonData['comment_info'] != null) ? CommentInfo.fromJson(jsonData['comment_info']) : CommentInfo.empty(),
+        idChatContact: jsonData['chat_contact_id'] ?? -1,
         idKey: jsonData['id_key'] ?? "",
         to: jsonData['to'] ?? jsonData['total'],
         total: jsonData['total'],
@@ -508,7 +539,7 @@ class Data {
 
   @override
   String toString() {
-    return 'Data(commentInfo $commentInfo chatContact: $chatContact, chatData: $chatData, to: $to, total: $total, "idchat" $idChat)';
+    return 'Data(chat_contact_id: $idChatContact, commentInfo $commentInfo chatContact: $chatContact, chatData: $chatData, to: $to, total: $total, "idchat" $idChat)';
   }
 }
 

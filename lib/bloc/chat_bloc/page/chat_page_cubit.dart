@@ -276,17 +276,16 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   }
 
   String? idChat;
-  Future initData(String id, bool isDelete,
-      {List<ChatMessage>? dataChat = const [], int countNewChat = -1, String? typeChat}) async {
+  Future initData(String id, {List<ChatMessage>? dataChat = const [], int countNewChat = -1, String? typeChat}) async {
     idChat = id;
     var dd = PreferenceUtils.getString('newChat') ?? "";
     //change seen
     if (dd.isNotEmpty) {
       List<ChatMessage> data = ChatMessage.decode(dd);
-      await fetchData(id: id, isReload: isDelete, dataChat: data, typeChat: typeChat);
+      await fetchData(id: id, dataChat: data, typeChat: typeChat);
       // await initNewChat(data, id, countNewChat);
     } else {
-      await fetchData(id: id, isReload: isDelete, dataChat: [], typeChat: typeChat);
+      await fetchData(id: id, dataChat: [], typeChat: typeChat);
     }
     await IsarService().changeSeenChatMessage(id);
   }
@@ -324,33 +323,33 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       String? typeChat}) async {
     await IsarService().getDetailChat(id, dataChat).then((values) async {
       print('LENGTH VALUES ${values.length}');
-      if (isReload == true) {
-        try {
-          await _chatPageRepository.fetchingMessage(1, id, typeChat).then((value) {
-            var newData = ResponseMessage.fromJson(value);
-            if (newData.data.to < 10 || newData.data.total <= 10) {
-              emit(state.copyWith(canLoadmore: false));
-            }
-            IsarService().saveData(newData.data);
-            log('ID_CHAT ${newData.data}');
-            try {
-              fetchTicketClose(id: '${newData.data.idChat}');
-            } on AppException catch (e) {
-              tryCatchError(e);
-            }
-            emit(state.copyWith(
-                data: newData.data,
-                status: Status.success,
-                chatContact: newData.data.chatContact,
-                chatData: newData.data.chatData.data));
-          }).onError((String error, stackTrace) {
-            print(stackTrace);
-            emit(state.copyWith(status: Status.failure, mess: error));
-          });
-        } on AppException catch (e) {
-          tryCatchError(e);
-        }
-      }
+      // if (isReload == true) {
+      //   try {
+      //     await _chatPageRepository.fetchingMessage(1, id, typeChat).then((value) {
+      //       var newData = ResponseMessage.fromJson(value);
+      //       if (newData.data.to < 10 || newData.data.total <= 10) {
+      //         emit(state.copyWith(canLoadmore: false));
+      //       }
+      //       IsarService().saveData(newData.data);
+      //       log('ID_CHAT ${newData.data}');
+      //       try {
+      //         fetchTicketClose(id: '${newData.data.idChat}');
+      //       } on AppException catch (e) {
+      //         tryCatchError(e);
+      //       }
+      //       emit(state.copyWith(
+      //           data: newData.data,
+      //           status: Status.success,
+      //           chatContact: newData.data.chatContact,
+      //           chatData: newData.data.chatData.data));
+      //     }).onError((String error, stackTrace) {
+      //       print(stackTrace);
+      //       emit(state.copyWith(status: Status.failure, mess: error));
+      //     });
+      //   } on AppException catch (e) {
+      //     tryCatchError(e);
+      //   }
+      // }
       if (values.isNotEmpty) {
         lengthOffset = values.length;
         // print('%length isNotEmpty $lengthOffset');
@@ -364,7 +363,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         List<BaseMessenger> ds = filterElement(results);
         emit(state.copyWith(status: Status.success, chatData: results, chatMessage: ds));
         await IsarService().getDataById(id).then((value) {
-          emit(state.copyWith(data: value, status: Status.success, chatContact: value.chatContact));
+          emit(state.copyWith(data: value, status: Status.success, idContact: value.chatContact.id));
           try {
             fetchTicketClose(id: '${value.idChat}');
           } on AppException catch (e) {
@@ -380,19 +379,26 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         int nanosecondsSinceEpoch = microsecondsSinceEpoch * 1000;
         String output = nanosecondsSinceEpoch.toString().substring(0, 10);
         int date = int.parse(output);
-        await _chatPageRepository.fetchMessageLoadMore(id, date);
+        int params = 0;
+        if (typeChat == 'liveChat') {
+          params = state.chatMessage.length;
+        } else {
+          params = date;
+        }
+
+        await _chatPageRepository.fetchMessageLoadMore(id, params, typeChat);
         if (input == false) {
           //"thời gian không hợp lệ"
           lengthOffset = values.length;
           emit(state.copyWith(loadChatCheckTime: true));
           try {
-            await _chatPageRepository.fetchMessageLoadMore(id, date).then((value) {
+            await _chatPageRepository.fetchMessageLoadMore(id, params, typeChat).then((value) {
               var newData = ResponseMessage.fromJson(value);
               if (newData.data.to < 10 || newData.data.total <= 10) {
                 emit(state.copyWith(canLoadmore: false));
               }
               IsarService().saveData(newData.data);
-              log('ID_CHAT ${newData.data}');
+              log('ID_CHAT2 ${newData.data}');
               // fetchTicketClose(id: '${newData.data.idChat}');
               if (newData.data.chatData.data.isNotEmpty) {
                 IsarService().getDetailChat(id, dataChat).then((values) {
@@ -403,7 +409,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
                       data: newData.data,
                       status: Status.success,
                       chatMessage: ds,
-                      chatContact: newData.data.chatContact,
+                      idContact: newData.data.chatContact.id,
                       chatData: results,
                       loadChatCheckTime: false));
                 });
@@ -437,14 +443,20 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
             //   emit(state.copyWith(sendByMe: 0, isSended: false));
             // }
             IsarService().saveData(newData.data);
-            log('ID_CHAT ${newData.data}');
+            log('ID_CHAT1 ${newData.data}');
             fetchTicketClose(id: '${newData.data.idChat}');
             List<BaseMessenger> ds = filterElement(newData.data.chatData.data);
+
+            var getCurrentData = newData.data.chatContact.id;
+            //get id to call api activities
+            int finalId = getCurrentData == 0 ? newData.data.idChatContact : getCurrentData;
+
             emit(state.copyWith(
                 chatMessage: ds,
                 data: newData.data,
+                postFb: newData.data.commentInfo.postFb,
                 status: Status.success,
-                chatContact: newData.data.chatContact,
+                idContact: finalId,
                 chatData: newData.data.chatData.data));
           }).onError((String error, stackTrace) {
             print(stackTrace);
@@ -589,16 +601,22 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     });
   }
 
-  Future fetchDetailLoadMore({required String id, bool refresh = false}) async {
+  Future fetchDetailLoadMore({required String id, bool refresh = false, String? type}) async {
     if (isFirst == false) {
       isFirst = true;
     } else {
       lengthOffset = lengthOffset + 10;
     }
+    var dataInput;
     // await IsarService().getDetailChatLoadMore(id, lengthOffset).then((value) async {
-    var dataInput = state.chatMessage.last.datecreate;
+    if (type == 'liveChat') {
+      dataInput = state.chatMessage.length;
+    } else {
+      dataInput = state.chatMessage.last.datecreate;
+    }
+
     print('time lastt $dataInput title :${state.chatMessage.last.message}');
-    await _chatPageRepository.fetchMessageLoadMore(id, dataInput).then((value) {
+    await _chatPageRepository.fetchMessageLoadMore(id, dataInput, type).then((value) {
       // ResponseMessage newData = ResponseMessage.fromJson(value);
       ChatData newData = ChatData.fromRawJson(value['data']['chat_data']);
 

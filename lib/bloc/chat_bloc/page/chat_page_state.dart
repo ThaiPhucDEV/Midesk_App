@@ -28,7 +28,7 @@ class ChatsPageState extends Equatable {
   List<BaseMessenger> chatMessage;
   List<Template> templates;
   List<TagsChat> tags;
-  ChatContact chatContact;
+  int idContact;
   bool typing;
   String idKey;
   Status status;
@@ -53,9 +53,11 @@ class ChatsPageState extends Equatable {
   List<EBaseMessenger> pinedList = [];
   int selectedPin;
   List<AgentOnline> agentsOnline;
+  PostFaceBook postFb;
   ChatsPageState(
       {this.chatData = const [],
       this.isHideMoreAction = false,
+      this.postFb = const PostFaceBook.empty(),
       this.canLoadmore = false,
       this.pinedList = const [],
       this.isSended = false,
@@ -77,7 +79,7 @@ class ChatsPageState extends Equatable {
       this.content = '',
       this.idKey = '',
       this.idChat = '',
-      this.chatContact = const ChatContact.empty(),
+      this.idContact = -1,
       this.page = 1,
       this.sendByMe = 1,
       this.selectedPin = 0,
@@ -102,13 +104,14 @@ class ChatsPageState extends Equatable {
       bool? loadedPin,
       bool? isVisible,
       bool? isSended,
+      PostFaceBook? postFb,
       String? fullname,
       String? timeUpdate,
       String? mess,
       String? content,
       String? idChat,
       Ticketdetail? ticket,
-      ChatContact? chatContact,
+      int? idContact,
       int? countNewMess,
       int? selectedPin,
       int? page,
@@ -126,6 +129,7 @@ class ChatsPageState extends Equatable {
         timeUpdate: timeUpdate ?? this.timeUpdate,
         agentsOnline: agentsOnline ?? this.agentsOnline,
         tags: tags ?? this.tags,
+        postFb: postFb ?? this.postFb,
         loadedPin: loadedPin ?? this.loadedPin,
         selectedPin: selectedPin ?? this.selectedPin,
         templates: templates ?? this.templates,
@@ -142,7 +146,7 @@ class ChatsPageState extends Equatable {
         mess: mess ?? this.mess,
         newMess: newMess ?? this.newMess,
         newListen: newListen ?? this.newListen,
-        chatContact: chatContact ?? this.chatContact,
+        idContact: idContact ?? this.idContact,
         ticket: ticket ?? this.ticket,
         idChat: idChat ?? this.idChat,
         idKey: idKey ?? this.idKey,
@@ -156,6 +160,7 @@ class ChatsPageState extends Equatable {
   // TODO: implement props
   List<Object?> get props => [
         isHideMoreAction,
+        postFb,
         timeUpdate,
         agentsOnline,
         loadedPin,
@@ -179,7 +184,7 @@ class ChatsPageState extends Equatable {
         content,
         idKey,
         idChat,
-        chatContact,
+        idContact,
         page,
         sendByMe,
         countNewMess,

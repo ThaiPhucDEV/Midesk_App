@@ -11,6 +11,8 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:lottie/lottie.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/model/chat/AgentOnline.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_new_ticket.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_imagemore.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/components/text_customize.dart';
@@ -89,14 +91,14 @@ class ChatPageChild extends State<ChatPage> {
   final ScrollOffsetController scrollOffsetController = ScrollOffsetController();
   final ItemPositionsListener itemPositionsListener = ItemPositionsListener.create();
   final ScrollOffsetListener scrollOffsetListener = ScrollOffsetListener.create();
+  bool? chatSolved;
   @override
   void initState() {
     super.initState();
     _cubit = context.read<ChatPageCubit>();
     _cubit.chatId = widget.chats.id;
     _cubit
-        .initData(widget.chats.id_key, false,
-            dataChat: widget.newChats, countNewChat: widget.countNewChat, typeChat: widget.typeChat)
+        .initData(widget.chats.id_key, dataChat: widget.newChats, countNewChat: widget.countNewChat, typeChat: widget.typeChat)
         .then((value) {
       _cubit.changeIdKey(widget.idKey);
       _cubit.getTemplateMessage();
@@ -106,8 +108,14 @@ class ChatPageChild extends State<ChatPage> {
     scrollController.addListener(setupScrollController);
     itemPositionsListener.itemPositions.addListener(scrollListener);
     chatBackup = widget.chats;
+
     // _cubit.fetchTicketClose(id: widget.chats.id.toString());
+
+    //chat solved -> hide feature forwarding chat another agent
+    checkSolvedChat();
   }
+
+  checkSolvedChat() => chatSolved = widget.flag == 0;
 
   void scrollListener() {
     final indices = itemPositionsListener.itemPositions.value.map((position) => position.index).toList();
@@ -117,7 +125,9 @@ class ChatPageChild extends State<ChatPage> {
       _debounce = Timer(const Duration(milliseconds: 1000), () async {
         // do something with query
         print('Đã cuộn đến cuối danh sách');
-        await _cubit.fetchDetailLoadMore(id: widget.idKey);
+        if (widget.typeChat != 'comment') {
+          await _cubit.fetchDetailLoadMore(id: widget.idKey);
+        }
         if (_cubit.state.selectedPin != 0) {
           print('selectedPin ${_cubit.state.selectedPin} chatData2 ${_cubit.state.chatMessage.length}');
           Future.delayed(const Duration(milliseconds: 500), () {
@@ -324,6 +334,7 @@ class ChatPageChild extends State<ChatPage> {
                                                           ]));
                                                     }).toList()))))
                                   ]),
+
                                 Expanded(
                                   child: ScrollablePositionedList.builder(
                                     itemScrollController: itemScrollController,
@@ -334,12 +345,44 @@ class ChatPageChild extends State<ChatPage> {
                                       if (item == state.chatMessage.length) {
                                         return (state.canLoadmore == true)
                                             ? itemLoading()
-                                            : Container(
-                                                alignment: Alignment.center,
-                                                margin: const EdgeInsets.symmetric(vertical: 8.0),
-                                                child: const Text('No more chat to load ',
-                                                    style: TextStyle(
-                                                        fontStyle: FontStyle.italic, fontSize: 14.0, color: Colors.black54)));
+                                            : (widget.typeChat == 'comment')
+                                                ? Column(children: [
+                                                    if ("${state.postFb.message}" != '')
+                                                      Padding(
+                                                        padding: const EdgeInsets.all(8.0),
+                                                        child: Text("${state.postFb.message}",
+                                                            style: TextStyle(fontWeight: FontWeight.w600)),
+                                                      ),
+                                                    Hero(
+                                                      tag: "${state.postFb.photo}",
+                                                      child: GestureDetector(
+                                                        onTap: () {
+                                                          Navigator.push(
+                                                              context,
+                                                              CupertinoPageRoute(
+                                                                  builder: (context) => ImageMore(src: '${state.postFb.photo}')));
+                                                        },
+                                                        child: ClipRRect(
+                                                            borderRadius: BorderRadius.circular(12),
+                                                            clipBehavior: Clip.antiAlias,
+                                                            child: state.postFb.photo == ''
+                                                                ? const SizedBox()
+                                                                : SizedBox(
+                                                                    width: 150,
+                                                                    height: 200,
+                                                                    child: Image.network('${state.postFb.photo}',
+                                                                        fit: BoxFit.cover))),
+                                                      ),
+                                                    ),
+                                                    const SizedBox(height: 8),
+                                                    const Divider(thickness: 0.5)
+                                                  ])
+                                                : Container(
+                                                    alignment: Alignment.center,
+                                                    margin: const EdgeInsets.symmetric(vertical: 8.0),
+                                                    child: const Text('No more chat to load ',
+                                                        style: TextStyle(
+                                                            fontStyle: FontStyle.italic, fontSize: 14.0, color: Colors.black54)));
                                       } else {
                                         BaseMessenger element = state.chatMessage[item];
                                         print('index $item, text ${element.message}');
@@ -360,7 +403,7 @@ class ChatPageChild extends State<ChatPage> {
                                               chat: element,
                                               datetime: "${element.datecreate}",
                                               idKey: widget.idKey,
-                                              id: state.chatContact.id,
+                                              id: state.idContact,
                                               onLike: (p0) {
                                                 var data = p0 ? 0 : 1;
                                                 return _cubit.handleLikeComment(element.idKey, data);
@@ -692,7 +735,7 @@ class ChatPageChild extends State<ChatPage> {
                 .copyWith(message: state.content, reply: 1, name: locator.get<UserLocator>().getUser().data_user.fullname),
             datetime: timeCreate,
             idKey: widget.idKey,
-            id: state.chatContact.id),
+            id: state.idContact),
         if (ChatPageCubit.imagesSending.isNotEmpty && state.isSended!)
           Container(
             width: (isImg) ? 100 : 350,
@@ -775,12 +818,11 @@ class ChatPageChild extends State<ChatPage> {
         title: BlocBuilder<ChatPageCubit, ChatsPageState>(builder: (context, state) {
           return GestureDetector(
               onTap: () {
-                ArgInforContact data =
-                    ArgInforContact(id: state.chatContact.id, tContact: TypeContact.fromChat, idKey: widget.idKey);
-
-                Navigator.pushNamed(context, RoutePaths.screen_inforContact, arguments: data).whenComplete(() {
-                  _cubit.initData(widget.chats.id_key, true);
-                });
+                // ArgInforContact data =
+                //     ArgInforContact(id: state.chatContact.id, tContact: TypeContact.fromChat, idKey: widget.idKey);
+                // Navigator.pushNamed(context, RoutePaths.screen_inforContact, arguments: data).whenComplete(() {
+                // _cubit.initData(widget.chats.id_key, true);
+                // });
               },
               child: Row(children: [
                 Flexible(
@@ -908,18 +950,18 @@ class ChatPageChild extends State<ChatPage> {
                             // : const PopupMenuItem(child: CircularProgressIndicator()
                             // )
                             ,
-                            PopupMenuItem(
-                                value: 5,
-                                child: Text(translation(context).transferChat,
-                                    style: TextStyleCustom.dynamicBoldTextStyle(fontWeight: FontWeight.w500, fontSize: 16))),
+                            if (chatSolved!)
+                              PopupMenuItem(
+                                  value: 5,
+                                  child: Text(translation(context).transferChat,
+                                      style: TextStyleCustom.dynamicBoldTextStyle(fontWeight: FontWeight.w500, fontSize: 16))),
                           ],
                       onSelected: (int menu) {
                         if (menu == 1) {
                           ArgInforContact data =
-                              ArgInforContact(id: state.chatContact.id, idKey: widget.idKey, tContact: TypeContact.fromChat);
-
+                              ArgInforContact(id: state.idContact, idKey: widget.idKey, tContact: TypeContact.fromChat);
                           Navigator.pushNamed(context, RoutePaths.screen_inforContact, arguments: data).whenComplete(() {
-                            _cubit.initData(widget.chats.id_key, true, typeChat: widget.typeChat);
+                            _cubit.initData(widget.chats.id_key, typeChat: widget.typeChat);
                           });
                         } else if (menu == 2) {
                           Navigator.of(context).push(CupertinoPageRoute(builder: (context) {
@@ -933,7 +975,7 @@ class ChatPageChild extends State<ChatPage> {
                         } else if (menu == 3) {
                           ArgInforContact data = ArgInforContact(
                               tContact: TypeContact.fromChat,
-                              id: state.chatContact.id,
+                              id: state.idContact,
                               type: TypeScreen.fromChat,
                               idKey: widget.idKey);
                           Navigator.pushNamed(context, RoutePaths.screen_inforContact, arguments: data);

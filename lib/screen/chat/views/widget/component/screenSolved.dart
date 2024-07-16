@@ -90,7 +90,7 @@ class _ScreenSolvedState extends State<ScreenSolved> {
                     typeChat: state.chats[index].type,
                     chats: state.chats[index],
                     idKey: state.chats[index].id_key.toString())))).then((value) {
-      _cubit.fetchChats(index: 3);
+      _cubit.fetchChats(index: 3, isBackChat: true);
     });
     print('idkey ${state.chats[index].id_key}');
   }

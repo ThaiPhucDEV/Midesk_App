@@ -92,13 +92,13 @@ class ChatRepository {
         }
         finalParams = params;
       } else if (index == 2) {
-        if (!enableFilter && isLoadmore == true) {
+        if (!enableFilter) {
           params.addAll({"search": "name<like>$value", 'option': 'no_closed', "type": "live_chat", "offset": offset});
         }
 
         finalParams = params;
       } else if (index == 3) {
-        if (!enableFilter && isLoadmore == true) {
+        if (!enableFilter) {
           params.addAll({"type": "history", "search": "name<like>$value", "offset": offset});
         }
         finalParams = params;
@@ -148,31 +148,36 @@ class ChatRepository {
 
   Future fetchingMessage(int page, String? id, String? typeChat) async {
     try {
-      bool isTypeComment = typeChat == 'comment' ? true : false;
       Map<String, dynamic>? params = {};
       String url = '';
-      if (isTypeComment) {
+      if (typeChat == 'comment') {
         url = "v2/chat/getContentDetail";
         params = {"type": 'fb_comment', "offset": 0, 'limit': 10, 'id_key': id};
+      } else if (typeChat == 'liveChat') {
+        url = "v2/chat/getContentDetail";
+        params = {"visitor_jid": '$id', "offset": 0, 'limit': 10, 'type': 'live_chat'};
       } else {
         url = '${ConstantBase.getMessageDetail}$id';
         params = {"page": '$page', "limit": 10};
       }
       //{{url}}api/v3/chat/chatdetail-key/3905531048227821508_2724886159161384491?limit=15&order_by=id:desc&page=1
-      print('fetchingMessage params $params');
+
       var response = await apiDioHttpProvider.dioGetRequest(url, params: params);
+      print('fetchingMessage params $response');
       return response;
     } on AppException catch (e) {
       return Future.error(e);
     }
   }
 
-  Future fetchMessageLoadMore(String? id, int date) async {
+  Future fetchMessageLoadMore(String? id, int date, String? typeChat) async {
     try {
-      Map<String, dynamic>? params = {
-        "date": date,
-        "limit": 10,
-      };
+      Map<String, dynamic>? params = {"limit": 10};
+      if (typeChat == 'liveChat') {
+        params['offset'] = date;
+      } else {
+        params['date'] = date;
+      }
       //{{url}}api/v3/chat/chatdetail-key/3905531048227821508_2724886159161384491?limit=15&order_by=id:desc&page=1
       print(params);
       var response = await apiDioHttpProvider.dioGetRequest('${ConstantBase.getMessageDetail}$id', params: params);

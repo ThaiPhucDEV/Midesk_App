@@ -261,6 +261,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
               debugShowCheckedModeBanner: false,
               navigatorKey: locator<NavigationService>().navigatorKey,
               theme: ThemeData(
+                useMaterial3: false,
                 textTheme: const TextTheme(
                   displayMedium: TextStyle(color: Colors.red),
                   bodyLarge: TextStyle(color: Colors.black),

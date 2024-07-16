@@ -2,6 +2,7 @@
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:developer';
 import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
@@ -46,6 +47,7 @@ import '../../../../../service/service_location.dart';
 import '../../../../../utils/funtion_common.dart';
 import '../../../../assistant/drawT.dart';
 import '../chartScreen/chart_screen.dart';
+import 'observeH.dart';
 
 class SettingScreen extends StatefulWidget {
   const SettingScreen({Key? key}) : super(key: key);
@@ -212,6 +214,24 @@ class _SettingScreenState extends State<SettingScreen> {
     return DefaultTabController(
       length: 2,
       child: Scaffold(
+          // floatingActionButton: FloatingActionButton(
+          //   onPressed: () {
+          //     Subject subject = Subject();
+          //     StateObserverH observer = StateObserverH();
+          //     StateObserverH observer2 = StateObserverH();
+          //     StateObserverH observer3 = StateObserverH();
+          //     subject.addObserver(observer);
+          //     subject.changeState("New State22");
+          //     Future.delayed(Duration(seconds: 1), () {
+          //       subject.removeObserver(observer);
+          //       subject.addObserver(observer2);
+          //       subject.addObserver(observer3);
+          //       // Thay đổi trạng thái và thông báo cho các observer
+          //       subject.changeState("New State");
+          //     });
+          //   },
+          //   child: Text("S"),
+          // ),
           appBar: AppBar(
               elevation: 0,
               centerTitle: true,

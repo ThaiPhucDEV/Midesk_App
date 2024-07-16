@@ -376,7 +376,6 @@ class SocketChat {
   }
 
   Future<List<dynamic>> fileUpload(List<String> filepath) async {
-    List uploadList = [];
     var formData = FormData();
     for (var file in filepath) {
       formData.files.addAll([

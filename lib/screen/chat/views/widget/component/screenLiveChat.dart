@@ -99,6 +99,7 @@ class _ScreenLiveChatState extends State<ScreenLiveChat> {
           create: (context) => ChatPageCubit(SocketChat(), ChatRepository(), TicketRepository()),
           child: ChatPage(
               flag: state.chats[index].flag,
+              typeChat: state.chats[index].typeChat,
               idChat: state.chats[index].id,
               chats: state.chats[index],
               avatar: state.chats[index].avatarCard,
@@ -106,7 +107,7 @@ class _ScreenLiveChatState extends State<ScreenLiveChat> {
         ),
       ),
     ).then((value) {
-      _cubit.fetchChats(index: 2);
+      _cubit.fetchChats(index: 2, isBackChat: true);
     });
     print('idkey ${state.chats[index].id_key}');
   }
