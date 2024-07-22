@@ -1,10 +1,6 @@
 import 'dart:convert';
-
 import 'package:isar/isar.dart';
-
-import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
-
 import '../home/ticket/ticket/tags.dart';
 
 part 'ChatMessage.g.dart';
@@ -185,18 +181,18 @@ class ChatMessage {
         flag: jsonData['flag'] ?? 0,
         avatarCard: jsonData['zalo_avatar'] ?? jsonData['avatar'] ?? "",
         reply: jsonData['reply'] ?? -1,
-        typeChat: jsonData['type_chat'] ?? '',
+        typeChat: (jsonData['channel'] == 'chat') ? "liveChat" : jsonData['type_chat'] ?? '',
         message: jsonData['message'] ?? "",
         datecreate: jsonData['datecreate'] ?? 0,
         phone: jsonData['phone'] ?? "",
         type: jsonData['type'] == null ? "" : (jsonData['type']),
         email: jsonData['email'] ?? "",
         channel: jsonData['channel'] ?? "",
-        id_channel: jsonData['id_channel'] ?? jsonData['key_id'] ?? "",
+        id_channel: jsonData['id_channel'] ?? jsonData['key_id'] ?? jsonData['chat_id'] ?? "",
         id_page: jsonData['id_page'] ?? "",
         countNew: jsonData['unread_count'] ?? 0,
         id_key: jsonData['type'] != 'comment'
-            ? jsonData['key_id'] ?? jsonData['id_key'] ?? jsonData['id_channel'] ?? ""
+            ? jsonData['key_id'] ?? jsonData['id_key'] ?? jsonData['id_channel'] ?? jsonData['chat_id'] ?? ""
             : jsonData['id_key'] ?? jsonData['key_comment'] ?? "",
         tags: (jsonData['get_all_tag'] == null)
             ? <Tags>[]
@@ -210,7 +206,9 @@ class ChatMessage {
     //         .map((e) => Tags.fromJson(e))
     //         .toList();
     // tags.addAll(tags);
-    IsarService().checkDataExists(chatMessage);
+    // if (jsonData['chat_id'] == null) {
+    IsarService().checkDataExists(chatMessage, 'fromjson');
+    // }
     // IsarService().saveAllTags(tags);
     return chatMessage;
   }

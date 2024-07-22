@@ -6,12 +6,14 @@ import 'package:bloc/bloc.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:equatable/equatable.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'package:midesk/main.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart' as mod;
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
+import 'package:midesk/service/socket/observerCall.dart';
 import 'package:midesk/service/status_network/network_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../libs/widgets/advanced_search.dart';
@@ -36,7 +38,7 @@ import '../../../utils/aes_cruypto.dart';
 import '../../../utils/app_string.dart';
 part 'ticket_detail_state.dart';
 
-class TicketDetailCubit extends Cubit<TicketDetailState> {
+class TicketDetailCubit extends Cubit<TicketDetailState> implements ObserverCall {
   late SocketChat socketChat;
   final TicketRepository ticketRepo;
   final SeemoreRepository seemoreRepo;
@@ -60,6 +62,15 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
           // do something with query
         });
       }
+    });
+    socketChat.openTicket((p0) {
+      /////handle update when call
+      print("open ticket DETAIL $p0");
+      // int id = 7638;
+      int id = p0['id'];
+      print('ticket id called $id');
+      String room = p0['room'];
+      emit(state.copyWith(idTicketCalled: '$id', roomCalled: room));
     });
     socketChat.handleLisent(
       (p0) {
@@ -764,7 +775,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       print(value);
       if (value['status'] == true) {
         // await IsarService().updateDeleteTicket(id);
-        socketChat.connect();
+        // socketChat.connect();
         socketChat.sendRemoveTicket(
             createby: locator.get<UserLocator>().getId().toString(),
             groupid: locator.get<UserLocator>().getGroupId().toString(),
@@ -1367,5 +1378,14 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       changeCategory: false,
     ));
     isSend();
+  }
+
+  @override
+  void update(String data) {
+    log('observer detail +====>>> $data');
+    if (data == 'CallStateEnum.ENDED') {
+      emit(state.copyWith(ticketStatus: StatusDetail.openTicketCalled));
+    }
+    // TODO: implement update
   }
 }

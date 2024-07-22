@@ -473,7 +473,7 @@ class _InputMessage extends State<ChatTextInput> {
                         cubit.handleReplyComment(content: '');
                         cubit.state.imageList.clear();
                       } else {
-                        cubit.sendMessage(widget.chats, '');
+                        cubit.sendMessage(widget.chats, '', widget.typeChat);
                       }
                     });
                   },
@@ -491,7 +491,7 @@ class _InputMessage extends State<ChatTextInput> {
                   onData: () {
                     getFile().whenComplete(() {
                       Navigator.pop(context);
-                      cubit.sendMessage(widget.chats, '');
+                      cubit.sendMessage(widget.chats, '', widget.typeChat);
                     });
                   },
                   title: 'Select File',

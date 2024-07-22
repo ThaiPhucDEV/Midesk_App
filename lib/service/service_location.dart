@@ -10,6 +10,12 @@ import 'package:midesk/service/status_network/network_service.dart';
 import 'package:midesk/service/store/share_preference_manager.dart';
 import 'package:midesk/utils/preference_utils.dart';
 
+import '../bloc/contact_bloc/cubit/contact_cubit.dart';
+import '../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
+import '../respository/contacts_repository.dart';
+import '../respository/seemore_repository.dart';
+import '../respository/ticket_repository.dart';
+
 GetIt locator = GetIt.instance;
 
 class SingletonService {

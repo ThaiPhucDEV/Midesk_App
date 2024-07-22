@@ -125,46 +125,48 @@ class FunctionCommon {
   }
 
   static String getAlert(String data) {
-    var nagivator = translation(locator<NavigationService>().navigatorKey.currentContext!);
+    var navigator = translation(locator<NavigationService>().navigatorKey.currentContext!);
     switch (data) {
       case "Successfully" || "Successfully!":
-        return nagivator.success;
+        return navigator.success;
       case "Create Failed":
-        return nagivator.fail;
+        return navigator.fail;
       case "duplicate":
-        return nagivator.existsData;
+        return navigator.existsData;
       case "offlineNetwork":
-        return nagivator.disconnect;
+        return navigator.disconnect;
       case "NoInternet":
-        return nagivator.disconnect;
+        return navigator.disconnect;
       case "noInternet":
-        return nagivator.disconnect;
+        return navigator.disconnect;
       case "You can not merge the child type ticket":
-        return nagivator.failMergeChildTypeTicket;
+        return navigator.failMergeChildTypeTicket;
       case "Failed":
-        return nagivator.fail;
+        return navigator.fail;
       case "Phone number can\'t contain characters! ":
-        return nagivator.alertContainCharacter;
+        return navigator.alertContainCharacter;
       case "Page not found":
-        return nagivator.errorMergeChild;
+        return navigator.errorMergeChild;
       case "Data already exists!":
-        return nagivator.existsData;
+        return navigator.existsData;
       case 'has internet':
-        return nagivator.hasNetwork;
+        return navigator.hasNetwork;
       case 'no internet':
-        return nagivator.noNetwork;
+        return navigator.noNetwork;
       case "TimeOutException":
-        return nagivator.titleTimeoutRequest;
+        return navigator.titleTimeoutRequest;
       case "ManyRequestException":
-        return nagivator.alertManyRequest;
+        return navigator.alertManyRequest;
       case "BadRequestException":
-        return nagivator.fail;
+        return navigator.fail;
       case "DataExists":
-        return nagivator.fail;
+        return navigator.fail;
       case "PageNotFoundException":
-        return nagivator.pageNotFound;
+        return navigator.pageNotFound;
+      case "ExpiredTokenPage":
+        return navigator.expiredPage;
       case "This phone already exists, Please try again! ":
-        return nagivator.existsPhone;
+        return navigator.existsPhone;
     }
     return 'nulls';
   }

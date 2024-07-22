@@ -5,6 +5,8 @@ import 'package:midesk/model/home/contacts/activities.dart';
 import 'package:midesk/model/home/contacts/contacts.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
+import 'package:midesk/service/socket/socket_service_chat.dart';
+import 'package:midesk/utils/action/debounce.dart';
 import '../../../model/chat/MessageDetail.dart';
 import '../../../model/home/contacts/contact.dart';
 import '../../../model/home/ticket/ticket/tags.dart';
@@ -16,7 +18,17 @@ import '../../../utils/app_string.dart';
 part 'contact_state.dart';
 
 class ContactsCubit extends Cubit<ContactsState> {
-  ContactsCubit(this.contactsRepo) : super(ContactsState(fieldOA: FieldsOA(key: [], title: '')));
+  ContactsCubit(this.contactsRepo) : super(ContactsState(fieldOA: FieldsOA(key: [], title: ''))) {
+    SocketChat socketChat = SocketChat();
+    socketChat.connect();
+    socketChat.openTicket((p0) {
+      /////handle update when call
+      print("open ticket PROFILE $p0");
+      // int id = 7638;
+      int id = p0['id'];
+      print('ticket id called PROFILE:: $id');
+    });
+  }
   late ContactsRepo contactsRepo;
   bool firstRefresh = false;
 
@@ -244,7 +256,7 @@ class ContactsCubit extends Cubit<ContactsState> {
             contact: state.contact.copyWith(email: data.email)));
       });
     }).onError((String error, stackTrace) {
-      emit(state.copyWith(status: StateContact.actionFailure, message: "Failed"));
+      emit(state.copyWith(status: StateContact.actionFailure, message: error));
     });
   }
 
@@ -301,13 +313,12 @@ class ContactsCubit extends Cubit<ContactsState> {
     await contactsRepo
         .updatePhoneEmail(state.phone, state.email, id, indexEmail, indexPhone, idTag, idAssign)
         .then((value) async {
+      emit(state.copyWith(email: "", phone: ""));
       await contactsRepo.fetchDetailContact(id).then((data) {
-        emit(state.copyWith(
-            email: "", contact: data, phone: "", status: StateContact.actionSuccess, message: AppString.textSuccessfully));
-        emit(state.copyWith(status: StateContact.success));
+        emit(state.copyWith(contact: data, status: StateContact.actionSuccess, message: AppString.textSuccessfully));
       });
     }).onError((String error, stackTrace) {
-      emit(state.copyWith(status: StateContact.actionFailure, message: error));
+      emit(state.copyWith(status: StateContact.actionFailure, message: error, email: "", phone: ""));
     });
   }
 
@@ -643,4 +654,16 @@ class ContactsCubit extends Cubit<ContactsState> {
       emit(state.copyWith(status: StateContact.actionFailure, message: "Failed"));
     });
   }
+
+  // @override
+  // void update(String data) {
+  //   log('state contact cubit $data');
+  //   if (data.contains('CallStateEnum.ENDED')) {
+  //     print('equal ended');
+  //     Future.delayed(Duration(seconds: 4), () {
+  //       emit(state.copyWith(status: StateContact.openTicketCalled, message: 'open call'));
+  //     });
+  //   }
+  //   // TODO: implement update
+  // }
 }

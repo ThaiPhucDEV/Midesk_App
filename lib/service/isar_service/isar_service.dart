@@ -302,11 +302,11 @@ class IsarService<T> {
     await openDB().then((value) async {});
   }
 
-  Future checkDataExists(ChatMessage data) async {
-    await openDB().then((value) async {
+  Future checkDataExists(ChatMessage data, String location) async {
+    openDB().then((value) {
       value.writeTxn(() => value.chatMessages.put(data));
       // IsarService().checkTime();
-      print('DATA DUOC SAVE ==>' + data.toString());
+      print('$location:: DATA DUOC SAVE ==>$data');
     });
   }
 
@@ -395,7 +395,7 @@ class IsarService<T> {
   }
 
   Future saveAllChatMessage({required ChatMessage data}) async {
-    await checkDataExists(data);
+    // await checkDataExists(data);
   }
 
   //Requesters
@@ -707,6 +707,8 @@ class IsarService<T> {
       return data
           .filter()
           .typeContains(condition)
+          // .or()
+          // .channelContains('chat')
           .and()
           .flagEqualTo(0)
           .and()

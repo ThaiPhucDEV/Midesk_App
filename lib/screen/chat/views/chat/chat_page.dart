@@ -98,7 +98,7 @@ class ChatPageChild extends State<ChatPage> {
     _cubit = context.read<ChatPageCubit>();
     _cubit.chatId = widget.chats.id;
     _cubit
-        .initData(widget.chats.id_key, dataChat: widget.newChats, countNewChat: widget.countNewChat, typeChat: widget.typeChat)
+        .initData(widget.chats, dataChat: widget.newChats, countNewChat: widget.countNewChat, typeChat: widget.typeChat)
         .then((value) {
       _cubit.changeIdKey(widget.idKey);
       _cubit.getTemplateMessage();
@@ -126,7 +126,7 @@ class ChatPageChild extends State<ChatPage> {
         // do something with query
         print('Đã cuộn đến cuối danh sách');
         if (widget.typeChat != 'comment') {
-          await _cubit.fetchDetailLoadMore(id: widget.idKey);
+          await _cubit.fetchDetailLoadMore(id: widget.idKey, type: widget.typeChat, channel: widget.chats.channel);
         }
         if (_cubit.state.selectedPin != 0) {
           print('selectedPin ${_cubit.state.selectedPin} chatData2 ${_cubit.state.chatMessage.length}');
@@ -345,7 +345,7 @@ class ChatPageChild extends State<ChatPage> {
                                       if (item == state.chatMessage.length) {
                                         return (state.canLoadmore == true)
                                             ? itemLoading()
-                                            : (widget.typeChat == 'comment')
+                                            : (widget.typeChat == 'comment' && state.postFb.photo != '')
                                                 ? Column(children: [
                                                     if ("${state.postFb.message}" != '')
                                                       Padding(
@@ -565,7 +565,7 @@ class ChatPageChild extends State<ChatPage> {
                                       // if (value  && value.isNotEmpty) {
                                       itemScrollController.scrollTo(
                                           index: 0, duration: const Duration(milliseconds: 1), curve: Curves.easeInOut);
-                                      _cubit.sendMessage(widget.chats, value);
+                                      _cubit.sendMessage(widget.chats, value, widget.typeChat ?? "");
                                       // }
                                     }
                                   },
@@ -961,7 +961,7 @@ class ChatPageChild extends State<ChatPage> {
                           ArgInforContact data =
                               ArgInforContact(id: state.idContact, idKey: widget.idKey, tContact: TypeContact.fromChat);
                           Navigator.pushNamed(context, RoutePaths.screen_inforContact, arguments: data).whenComplete(() {
-                            _cubit.initData(widget.chats.id_key, typeChat: widget.typeChat);
+                            _cubit.initData(widget.chats, typeChat: widget.typeChat);
                           });
                         } else if (menu == 2) {
                           Navigator.of(context).push(CupertinoPageRoute(builder: (context) {

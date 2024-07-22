@@ -1,4 +1,6 @@
 {
+    "alertExpiredPage":"Trang đã hết hạn,vui lòng kiểm tra lại",
+    "expiredPage":"Trang này đã hết hạn",
     "alertScreenSwitch":"Chuyển màn hình",
     "alertUpdatingTicket":"Bạn đang cập nhật Ticket,Bạn sẽ huỷ các thay đổi nếu chọn OK",
     "warningPinTicket":"Ghim phiếu",

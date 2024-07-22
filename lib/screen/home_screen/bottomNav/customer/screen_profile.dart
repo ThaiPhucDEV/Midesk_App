@@ -133,6 +133,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
     print("size ${MediaQuery.of(context).size.width}");
     // authPermission.IsHidePhone('config_hide');
     return BlocConsumer<ContactsCubit, ContactsState>(listener: (context, state) {
+      print('current STATE :: ${state.status}');
       if (state.status == StateContact.handleStatusCode) {
         FunctionCommon().dialogHandleByStatusCode(state.message, state.message, () {
           Navigator.pop(context);
@@ -780,17 +781,15 @@ class _ScreenProfileState extends State<ScreenProfile> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           // crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            SizedBox(width: isCenter ? 25 : 0),
             Expanded(
-              child: Container(
-                alignment: isCenter ? Alignment.center : Alignment.centerLeft,
-                padding: const EdgeInsets.only(bottom: 8.0, left: 0),
-                child: SelectableText(
-                  // authPermission.IsView('hide_contact') ? showEmail : content,
-                  content,
-                  style: const TextStyle(fontSize: 13),
-                ),
-              ),
-            ),
+                child: Container(
+                    alignment: isCenter ? Alignment.center : Alignment.centerLeft,
+                    padding: const EdgeInsets.only(bottom: 8.0, left: 0),
+                    child: SelectableText(
+                        // authPermission.IsView('hide_contact') ? showEmail : content,
+                        content,
+                        style: const TextStyle(fontSize: 13)))),
             if (state.isEdit == true)
               Row(children: [
                 if (title != "Company" && title != 'Email')

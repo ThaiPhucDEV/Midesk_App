@@ -10,6 +10,7 @@ import 'package:midesk/network/constants_base.dart';
 import 'package:midesk/network/rest_api.dart';
 import 'package:mime/mime.dart';
 
+import '../model/chat/ChatMessage.dart';
 import '../model/home/ticket/ticket/tags.dart';
 import '../service/service_location.dart';
 import '../utils/app_string.dart';
@@ -146,19 +147,29 @@ class ChatRepository {
     }
   }
 
-  Future fetchingMessage(int page, String? id, String? typeChat) async {
+  Future fetchingMessage(int page, String? id, String? typeChat, {String? channel}) async {
     try {
-      Map<String, dynamic>? params = {};
-      String url = '';
+      Map<String, dynamic> params = {};
+      String url = 'v2/chat/getContentDetail';
       if (typeChat == 'comment') {
-        url = "v2/chat/getContentDetail";
-        params = {"type": 'fb_comment', "offset": 0, 'limit': 10, 'id_key': id};
-      } else if (typeChat == 'liveChat') {
-        url = "v2/chat/getContentDetail";
-        params = {"visitor_jid": '$id', "offset": 0, 'limit': 10, 'type': 'live_chat'};
-      } else {
-        url = '${ConstantBase.getMessageDetail}$id';
-        params = {"page": '$page', "limit": 10};
+        params = {
+          "type": 'fb_comment',
+          "offset": 0,
+          'limit': 10,
+          'id_key': id,
+        };
+      } else if (typeChat == 'liveChat' && channel == 'chat' || typeChat == 'inbox' && channel == 'chat') {
+        params = {
+          "visitor_jid": '$id',
+          "offset": 0,
+          'limit': 10,
+          'type': 'live_chat',
+        };
+      } else if (channel == 'facebook') {
+        params = {"type": 'fb_inbox', "offset": 0, 'limit': 10, 'id_key': id};
+      } else if (typeChat == 'inbox' && channel == 'zalo') {
+        params = {"type": 'zalo_inbox', "offset": 0, 'limit': 10, 'id_key': id};
+        // url = '${ConstantBase.getMessageDetail}$id';
       }
       //{{url}}api/v3/chat/chatdetail-key/3905531048227821508_2724886159161384491?limit=15&order_by=id:desc&page=1
 
@@ -170,17 +181,27 @@ class ChatRepository {
     }
   }
 
-  Future fetchMessageLoadMore(String? id, int date, String? typeChat) async {
+  Future fetchMessageLoadMore(String? id, int dataOffset, String? typeChat, String? channel) async {
     try {
-      Map<String, dynamic>? params = {"limit": 10};
-      if (typeChat == 'liveChat') {
-        params['offset'] = date;
-      } else {
-        params['date'] = date;
+      Map<String, dynamic>? params = {"limit": 10, "offset": dataOffset};
+
+      String url = 'v2/chat/getContentDetail';
+
+      if (typeChat == 'liveChat' || channel == 'chat') {
+        params['type'] = 'live_chat';
+        params['visitor_jid'] = id;
+      } else if (typeChat == 'comment' || channel == 'facebook') {
+        //fb_comment ko có vì sẽ trả full
+        params['type'] = 'fb_inbox';
+        params['id_key'] = id;
+      } else if (channel == 'zalo' && typeChat == 'inbox') {
+        params['type'] = 'zalo_inbox';
+        params['id_key'] = id;
       }
       //{{url}}api/v3/chat/chatdetail-key/3905531048227821508_2724886159161384491?limit=15&order_by=id:desc&page=1
       print(params);
-      var response = await apiDioHttpProvider.dioGetRequest('${ConstantBase.getMessageDetail}$id', params: params);
+      var response = await apiDioHttpProvider.dioGetRequest(url, params: params);
+      //ConstantBase.getContentComment
       return response;
     } on AppException catch (e) {
       return Future.error(e);
@@ -347,20 +368,25 @@ class ChatRepository {
   }
 
   handleReplyComment(String? idPage, String? keyComment, String? keySend, String? content, {File? file}) async {
-    late MultipartFile fileData;
-    if (file != null) {
-      fileData = await MultipartFile.fromFile(file.path, filename: file.path.split('/').last);
-    }
-    FormData params = FormData.fromMap({
-      "id_page": idPage,
-      "key_comment": keyComment,
-      "key_send_comment": keySend,
-      "channel": "facebook",
-      if (content != '') "message": content,
-      if (file != null) "image": fileData
-    });
+    try {
+      late MultipartFile fileData;
+      if (file != null) {
+        fileData = await MultipartFile.fromFile(file.path, filename: file.path.split('/').last);
+      }
+      FormData params = FormData.fromMap({
+        "id_page": idPage,
+        "key_comment": keyComment,
+        "key_send_comment": keySend,
+        "channel": "facebook",
+        if (content != '') "message": content,
+        if (file != null) "image": fileData
+      });
 
-    return await apiDioHttpProvider.dioPostRequest('v2/chat/sendComment', body: params);
+      return await apiDioHttpProvider.dioPostRequest('v2/chat/sendComment', body: params);
+    } on AppException catch (e, st) {
+      log('handle reply bug  $e ==== > st $st');
+      return Future.error(e);
+    }
   }
 
   removeItemChat(String id) async {

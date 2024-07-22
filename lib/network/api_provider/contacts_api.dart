@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/model/home/contacts/contacts.dart';
 import 'package:midesk/network/app_exception.dart';
@@ -247,10 +249,10 @@ class ContactAPI {
         "email": {"value": data}
       };
       var rs = await _apiDioHttpProvider.dioPutRequest('v2/contact/special-update/$id', params: body);
-      print('this is data from updateNewEmail ' + rs.toString());
+      print('this is data from updateNewEmail $rs');
       return rs;
-    } catch (e) {
-      print(e.toString());
+    } on AppException catch (e) {
+      log("this is BUG updateNewEmail " + e.toString());
       return Future.error(e);
     }
   }

@@ -1,4 +1,6 @@
 {
+     "alertExpiredPage":"The page has expired, please try again",
+     "expiredPage":"This page has expired",
      "alertScreenSwitch":"Screen switching",
      "alertUpdatingTicket":"You are updating the Ticket, you will cancel the changes if you select OK",
     "warningPinTicket":"Pin tickets",

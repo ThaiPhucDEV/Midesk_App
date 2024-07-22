@@ -1,6 +1,7 @@
 // ignore_for_file: avoid_init_to_null
 import 'dart:convert';
 import 'dart:developer';
+import 'dart:typed_data';
 import 'package:equatable/equatable.dart';
 import 'package:html/dom.dart';
 import 'package:isar/isar.dart';
@@ -173,8 +174,8 @@ class BaseMessenger extends Equatable {
   }
 
   factory BaseMessenger.fromJson(dynamic json) {
-    if (json['channel'] == null) {
-      return ZaloMessenger.fromJson(json);
+    if (json['channel'] == 'chat') {
+      return LiveChat.fromJson(json);
     } else if (json['channel'] == 'zalo') {
       return ZaloMessenger.fromJson(json);
     } else if (json['channel'] == 'facebook') {
@@ -262,6 +263,60 @@ class BaseMessenger extends Equatable {
       ];
 }
 
+class LiveChat extends BaseMessenger {
+  String idJid;
+  LiveChat({
+    this.idJid = '',
+    super.avatar,
+    super.datecreate,
+    super.channel,
+    super.item,
+    super.name,
+    super.reply,
+    super.replyby,
+    super.sender,
+    super.message,
+    super.groupid,
+    super.pageId,
+    super.image,
+    super.photo,
+    super.id,
+    super.idKey,
+    super.keyId,
+    super.type,
+    super.userId,
+    super.createdBy,
+  });
+  factory LiveChat.fromJson(Map<String, dynamic> json) {
+    String numericString = json['visitor_jid'].toString().replaceAll(RegExp(r'[^0-9]'), '');
+
+    // Chuyển chuỗi số thành số nguyên
+    int parsedInt = convert(numericString).round();
+    var data = LiveChat(
+        id: parsedInt ?? 0,
+        idKey: json['chat_id'] ?? "",
+        reply: (json['reply'] is int) ? json['reply'] : int.parse(json['reply']) ?? 0,
+        message: json['body'] ?? json["message"] ?? "",
+        datecreate: (json['datecreate'] is int) ? json['datecreate'] : int.parse(json['datecreate']),
+        channel: json['channel'] ?? "",
+        keyId: json['from'] ?? "",
+        name: json['name'] ?? "no name", //json['firstname'] ?? "first name" + '\t' +
+        avatar: json['avatar'] ?? "");
+    log('livechatt $data');
+    // IsarService().saveAllChatMessage(data: data);
+    return data;
+  }
+}
+
+double convert(String hexString) {
+  final String hexStringPadded = hexString.padLeft(16, '0');
+
+  return (ByteData(8)
+        ..setInt32(0, int.parse(hexStringPadded.substring(0, 8), radix: 16))
+        ..setInt32(4, int.parse(hexStringPadded.substring(8, 16), radix: 16)))
+      .getFloat64(0);
+}
+
 //send zalo
 class ZaloMessenger extends BaseMessenger {
   ZaloMessenger({
@@ -290,11 +345,13 @@ class ZaloMessenger extends BaseMessenger {
     if (json['images'] == null && json['link'] == null) {
       db = const [];
     } else {
-      if (json['link'] != null) {
-        (json['link'] as List).map((e) => db.add(e.toString())).toList();
-      } else {
+      // if (json['link'] != null) {
+      //   (json['link'] as List).map((e) => db.add("$e")).toList();
+      // }
+      // else
+      {
         // db = (json['images'] as List).map((e) => e.toString()).toList();
-        (json['images'] as List).map((e) => db.add(e.toString())).toList();
+        (json['images'] as List).map((e) => db.add("$e")).toList();
       }
     }
     String imageUser = "https://uat2022.midesk.vn/upload/images/userthumb/no_user_photo-v1.jpg";
@@ -319,13 +376,13 @@ class ZaloMessenger extends BaseMessenger {
         name: (json['name'] == null)
             ? json['name'] ?? (json['firstname'] == '' || json['lastname'] == '')
                 ? 'No name'
-                : json['firstname'] + '\t' + json['lastname'] ?? 'no name'
+                : json['firstname'] ?? "" + '\t' + json['lastname'] ?? 'no name'
             : json['name'],
         id: json['id'] ?? 0,
-        idKey: json['id_key'] ?? "",
+        idKey: json['id_key'] ?? json['chat_id'] ?? "",
         groupid: json['group_id'] ?? 0,
         pageId: json['page_id'] ?? '',
-        keyId: json['key_id'] ?? "",
+        keyId: json['key_id'] ?? json['chat_id'] ?? "",
         userId: (json['user_id'] != null) ? int.parse(json['user_id']) : 0, //??
         createdBy: json['created_by'] ?? "");
     IsarService().saveDetailChats(data);

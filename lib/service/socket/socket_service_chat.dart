@@ -29,6 +29,17 @@ class SocketChat {
   late String url = AppEnvironment().getSocketURL();
   late io.Socket _socket;
   String? userName;
+  static String idTicketCall = '';
+
+  void setTicketCall(String data) {
+    idTicketCall = data;
+    log('idticketcall SocketChat $idTicketCall');
+  }
+
+  String get getTicketCall {
+    print("get method idCALL => ${idTicketCall}");
+    return idTicketCall;
+  }
 
   // SocketChat() {
   //   _socket = openSocket('$url');
@@ -319,7 +330,7 @@ class SocketChat {
     }
   }
 
-  Future sendMessage(ChatMessage chats, String? message, List<File> files) async {
+  Future sendMessage(ChatMessage chats, String? message, List<File> files, String typeChat) async {
     try {
       DataUser dataUser = locator.get<UserLocator>().getUser().data_user;
       // _socket.connect();
@@ -345,19 +356,27 @@ class SocketChat {
       }
       String keyProduct = getKeyProduct();
       // Tạo một buffer từ base64
-      var formData = {
-        'channel': chats.channel,
-        'group_id': chats.groupid,
-        'product': keyProduct,
-        'message': '$message',
-        'page_id': chats.id_page,
-        'link_images': paramsImageZalo,
-        'key_id': chats.id_key,
-        'user_id': userId,
-        'created_by': fullName
-      };
+      var formData = {};
+      if (typeChat == 'liveChat' || chats.channel == 'chat' && typeChat == 'inbox') {
+        formData = {"body": "$message", "groupid": chats.groupid, "from": userId, "name": fullName, "visitor_jid": chats.id_key};
+      } else {
+        formData = {
+          'channel': chats.channel,
+          'group_id': chats.groupid,
+          'product': keyProduct,
+          'message': '$message',
+          'page_id': chats.id_page,
+          'link_images': paramsImageZalo,
+          'key_id': chats.id_key,
+          'user_id': userId,
+          'created_by': fullName
+        };
+      }
       log("=============== sendMessage =================== + $formData");
-      _socket.emit('SEND_MESSAGE_SOCIAL', formData);
+      (typeChat == 'liveChat' || chats.channel == 'chat' && typeChat == 'inbox')
+          ? _socket.emit('SEND_MESSAGE_LIVE_CHAT', formData)
+          : _socket.emit('SEND_MESSAGE_SOCIAL', formData);
+      // _socket.emit('SEND_MESSAGE_LIVE_CHAT', formData); //SEND_MESSAGE_LIVE_CHAT//SEND_MESSAGE_SOCIAL
       log('url socket chat $url');
     } catch (e) {
       log("=============== sendMessage Error =================== + $e");
@@ -391,6 +410,9 @@ class SocketChat {
   openTicket(Function(Map<String, dynamic>) onData) {
     _socket.on('OPEN TICKET', (data) {
       log('openn TICKET ' + data.toString());
+      int id = data['id'];
+      print('ticket id called openTicket  $id');
+      SocketChat().setTicketCall("${data['id']}");
       onData(data);
     });
   }

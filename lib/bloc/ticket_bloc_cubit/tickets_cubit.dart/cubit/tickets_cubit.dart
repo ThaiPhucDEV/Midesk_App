@@ -143,24 +143,6 @@ class TicketsCubit extends Cubit<TicketsState> {
   //initial socket
   void initSocket() {
     socket.connect();
-    socket.openTicket((p0) {
-      /////handle update when call
-      int idAccount = locator.get<UserLocator>().getId();
-      int idAgent = int.parse(p0['assign_agent']);
-      if (idAccount == idAgent) {
-        // fetchTickets(
-        //     refresh: false,
-        //     filter: valueFilterSelected,
-        //     id: id,
-        //     time: time,
-        //     status: status,
-        //     assigneeId: assigneeId,
-        //     departmentId: departmentId,
-        //     priority: priority,
-        //     requesterId: requesterId);
-      }
-    });
-    socket.listenMessages((p0) {});
     socket.insertTicket(
       (data) async {
         int id = locator.get<UserLocator>().getId();

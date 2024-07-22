@@ -105,15 +105,11 @@ class LocalNotificationService {
   }
 
   void onSelectNotification(String? payload) {
-    print('payload $payload');
+    print('payload onSelectNotification $payload');
     var data = jsonDecode(payload!);
     if (payload != null && payload.isNotEmpty) {
       var naviKey = locator<NavigationService>().navigatorKey;
-      naviKey.currentState!.pushNamed('/' + data['name_router'],
-          arguments: ArgDetailTicket(
-            index: 2,
-            id: data['code'],
-          ));
+      naviKey.currentState!.pushNamed('/' + data['name_router'], arguments: ArgDetailTicket(id: data['code']));
     }
   }
 }

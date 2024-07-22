@@ -10,6 +10,7 @@ enum StateContact {
   submited,
   loadingSearch,
   actionSuccess,
+  openTicketCalled,
   actionFailure
 }
 

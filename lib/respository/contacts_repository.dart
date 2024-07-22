@@ -235,11 +235,13 @@ class ContactsRepo {
     }
   }
 
-  Future createNewEmail(String email, int id) {
+  Future createNewEmail(String email, int id) async {
     try {
-      return api.updateNewEmail(email, id);
+      return await api.updateNewEmail(email, id);
     } on TimeOutException {
       return Future.error(AppString.textInternetFail);
+    } on ExistsException {
+      return Future.error('duplicate');
     } on BadRequestException {
       return Future.error('Data already exists!');
     } on ManyRequestException {
