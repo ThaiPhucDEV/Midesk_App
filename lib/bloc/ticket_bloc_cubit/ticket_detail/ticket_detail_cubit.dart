@@ -38,7 +38,7 @@ import '../../../utils/aes_cruypto.dart';
 import '../../../utils/app_string.dart';
 part 'ticket_detail_state.dart';
 
-class TicketDetailCubit extends Cubit<TicketDetailState> implements ObserverCall {
+class TicketDetailCubit extends Cubit<TicketDetailState> {
   late SocketChat socketChat;
   final TicketRepository ticketRepo;
   final SeemoreRepository seemoreRepo;
@@ -1378,14 +1378,5 @@ class TicketDetailCubit extends Cubit<TicketDetailState> implements ObserverCall
       changeCategory: false,
     ));
     isSend();
-  }
-
-  @override
-  void update(String data) {
-    log('observer detail +====>>> $data');
-    if (data == 'CallStateEnum.ENDED') {
-      emit(state.copyWith(ticketStatus: StatusDetail.openTicketCalled));
-    }
-    // TODO: implement update
   }
 }

@@ -241,7 +241,7 @@ class _MessageViewState extends State<MessageView> {
                         },
                         child: Container(
                             padding: const EdgeInsets.only(right: 8),
-                            child: (widget.chat.avatar.isEmpty)
+                            child: (widget.chat.avatar.isEmpty || !widget.chat.avatar.contains('http'))
                                 ? const SizedBox.square(
                                     dimension: 30.0,
                                     child: CircleAvatar(backgroundImage: AssetImage('assets/images/userunknow.png')))

@@ -1,15 +1,17 @@
-abstract class ObserverCall {
+//Đối tượng nhận thông báo khi trạng thái của subject thay đổi.
+abstract class ObserverCalls {
   void update(String data);
 }
 
+//Subject: Đối tượng mà các observers đăng ký để nhận thông báo
 class SubjectCall {
-  List<ObserverCall> listOb = [];
+  List<ObserverCalls> listOb = [];
 
-  void append(ObserverCall data) {
+  void append(ObserverCalls data) {
     listOb.add(data);
   }
 
-  void remove(ObserverCall data) {
+  void remove(ObserverCalls data) {
     listOb.remove(data);
   }
 

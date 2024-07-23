@@ -159,23 +159,21 @@ class MifoneService implements MiFoneHelperListener {
 
   @override
   void callStateChanged(Call call, CallState state) async {
+    Debouncer timer = Debouncer();
     // TODO: implement callStateChanged
     print('CHECK CALL STATE:  ${call.remote_identity.toString()}');
-
     MifoneService.instance.initial(call);
     SubjectCall subject = SubjectCall();
+    var data;
+    subject.append(data);
     subject.notify("${state.state}");
     if (state.state == CallStateEnum.ENDED) {
-      // Future.delayed(Duration(seconds: 2), () {
-      Debouncer timer = Debouncer();
       var dataId = SocketChat().getTicketCall;
       timer.run(() {
         print('data id ended call $dataId');
         Navigator.pushReplacement(locator<NavigationService>().navigatorKey.currentContext!,
             MaterialPageRoute(builder: (context) => DetailTicketScreen(id: int.parse(dataId))));
       }, milisecon: 1500);
-
-      // });
     } else {
       print('state.state.toString() ${state.state.toString()}');
       if (state.state.toString() == 'CallStateEnum.CALL_INITIATION') {

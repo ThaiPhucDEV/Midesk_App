@@ -65,11 +65,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   bool checkboxEvent = true;
   String valueCboContent = '';
   String valueCboEvent = '';
+
   @override
   void initState() {
     super.initState();
     authPermission.init(locator.get<UserLocator>().getUserMap());
-    controller.setFullScreen();
     auth.init(locator.get<UserLocator>().getUserMap());
     editRequesterController = TextEditingController();
     _cubit = context.read<TicketDetailCubit>();
@@ -93,6 +93,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     });
     _cubit.initSocketTicket(widget.id);
     listenConnect();
+    controller.setFullScreen();
     // _cubit.initSocketChat();
     // _cubit.initSIPUser();
   }
@@ -1409,6 +1410,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     focusNode.removeListener(() {});
     super.dispose();
     _cubit.closeSocket();
+    controller.clearFocus();
   }
 
   inputChip(TicketDetailState state, {required color, required label, required icon, double? size = 0, required String title}) {
