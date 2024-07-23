@@ -179,6 +179,7 @@ class ChatCubit extends Cubit<ChatState> {
             : (response['data']['data']);
       });
     } on AppException catch (e) {
+      log('handle Code fetchChatUnRead $e');
       tryCatchError(e);
     }
   }
@@ -244,6 +245,7 @@ class ChatCubit extends Cubit<ChatState> {
         return [];
       }
     } on AppException catch (e) {
+      log('handle Code fetchChatFromNetwork $e');
       tryCatchError(e);
       return [];
     }
@@ -252,6 +254,7 @@ class ChatCubit extends Cubit<ChatState> {
 //handle try catch
   void tryCatchError(AppException e) {
     bool showError = true;
+    log('handle Code tryCatchError $e');
     if (e is TimeOutException) {
       emit(state.copyWith(status: StateStatus.handleByStatusCode, mess: 'TimeOutException', isVisibi: true));
     } else if (e is NoInternet) {
@@ -394,6 +397,7 @@ class ChatCubit extends Cubit<ChatState> {
             }
           });
         } on AppException catch (e) {
+          log('handle Code handleLogicLiveChat $e');
           tryCatchError(e);
         }
       }
@@ -428,6 +432,7 @@ class ChatCubit extends Cubit<ChatState> {
             }
           });
         } on AppException catch (e) {
+          log('handle Code handleLogicComment $e');
           tryCatchError(e);
         }
       }
@@ -516,7 +521,7 @@ class ChatCubit extends Cubit<ChatState> {
         // } else {
         if (equalCurrentPage) {
           emit(state.copyWith(
-              status: StateStatus.handleByStatusCode, chats: chatMessage, mess: state.mess, canLoadmore: false, isVisibi: true));
+              status: StateStatus.loaded, chats: chatMessage, mess: state.mess, canLoadmore: false, isVisibi: true));
         } // }
       } else if (value.isNotEmpty) {
         //first ==true when called initState
@@ -576,6 +581,7 @@ class ChatCubit extends Cubit<ChatState> {
               }
             });
           } on AppException catch (e) {
+            log('handle Code handleChatSolved $e');
             tryCatchError(e);
           }
         }
@@ -607,6 +613,7 @@ class ChatCubit extends Cubit<ChatState> {
         }
       });
     } on AppException catch (e) {
+      log('handle Code searchContactsCubit $e');
       tryCatchError(e);
     }
   }

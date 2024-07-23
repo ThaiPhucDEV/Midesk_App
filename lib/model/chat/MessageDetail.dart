@@ -485,7 +485,7 @@ class FacebookMessenger extends BaseMessenger {
           ? json['datecreate']
           : DateTime.tryParse(json['datecreate'])?.millisecondsSinceEpoch ?? DateTime.now().millisecondsSinceEpoch,
       channel: json['channel'] ?? '',
-      name: json['name'] ?? 0,
+      name: json['name'] ?? '',
       id: json['id'] ?? 0,
       reply: json['reply'] ?? 0,
       isHidden: json['is_hidden'] ?? 0,
@@ -579,7 +579,7 @@ class Data {
         idKey: jsonData['id_key'] ?? "",
         to: jsonData['to'] ?? jsonData['total'],
         total: jsonData['total'],
-        idChat: jsonData['id_chat'] ?? -1,
+        idChat: jsonData['chat_id'] ?? -1,
         chatContact: jsonData['chat_contact'] == null || jsonData['chat_contact'] == [] || jsonData['chat_contact'].isEmpty
             ? ChatContact.empty()
             : ChatContact.fromRawJson(jsonData['chat_contact']),

@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
@@ -313,10 +315,10 @@ class ContactsCubit extends Cubit<ContactsState> {
     await contactsRepo
         .updatePhoneEmail(state.phone, state.email, id, indexEmail, indexPhone, idTag, idAssign)
         .then((value) async {
-      emit(state.copyWith(email: "", phone: ""));
       await contactsRepo.fetchDetailContact(id).then((data) {
         emit(state.copyWith(contact: data, status: StateContact.actionSuccess, message: AppString.textSuccessfully));
       });
+      emit(state.copyWith(email: "", phone: "", status: StateContact.success));
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateContact.actionFailure, message: error, email: "", phone: ""));
     });
@@ -507,7 +509,6 @@ class ContactsCubit extends Cubit<ContactsState> {
 //get data detail contact
   Future fetchDetailContacts(
       {int id = 315770, bool refresh = true, String idKey = '', TypeContact type = TypeContact.fromChat}) async {
-    initCompany();
     if (type == TypeContact.fromChat) {
       emit(state.copyWith(status: StateContact.loading));
       await IsarService().getContactById(idKey).then((value) async {
@@ -519,6 +520,7 @@ class ContactsCubit extends Cubit<ContactsState> {
           var rs = ChatContact.convertChatContact(value);
           emit(state.copyWith(status: StateContact.success, contact: rs));
         }
+        initCompany();
       });
     } else {
       try {
@@ -529,6 +531,7 @@ class ContactsCubit extends Cubit<ContactsState> {
         // emit(state.copyWith(status: StateStatusContact.loading));
         await contactsRepo.fetchDetailContact(id).then((value) {
           emit(state.copyWith(status: StateContact.success, contact: value));
+          initCompany();
         }).onError((String error, stackTrace) {
           emit(state.copyWith(status: StateContact.failure, message: error));
         });
@@ -578,12 +581,15 @@ class ContactsCubit extends Cubit<ContactsState> {
 
   //initial data of phone,fullname contact
   void initDataTextField(TextEditingController data1, TextEditingController data2) {
+    print("state phonee ${state.phoneNumber}");
+    print("state fullnamee ${state.contact.fullname}");
     data1.text = state.phoneNumber;
     data2.text = state.contact.fullname;
   }
 
   //get init of company
   void getInitCompany() {
+    log('data companyy ${state.initCompany}');
     emit(state.copyWith(contact: state.contact.copyWith(getCustomer: state.initCompany), status: StateContact.success));
   }
 

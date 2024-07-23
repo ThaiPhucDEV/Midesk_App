@@ -27,7 +27,6 @@ class _ItemZNSState extends State<ItemZNS> {
   void initState() {
     super.initState();
     cubit = BlocProvider.of<ContactsCubit>(context);
-
     cubit.initDataTextField(phoneController, nameController);
   }
 

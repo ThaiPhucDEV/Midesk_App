@@ -1,5 +1,3 @@
-import 'package:get/get.dart';
-
 class Authorize {
   Map<String, dynamic> _permission = {};
   Map<String, dynamic> _roles = {};

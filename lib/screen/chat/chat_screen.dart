@@ -470,10 +470,10 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
       translation(ctt).solved,
     ];
     var size = SizeExtension.maxWidth;
-    ;
+
     print('size chat $size');
     return BlocBuilder<ChatCubit, ChatState>(builder: (context, state) {
-      print('STATE ${state.status}');
+      print('STATE hanlde :: ${state.status} ==> messs : ${state.mess}');
       if (state.status == StateStatus.loading) {
         return LoadingShimmer.loadingShimmer(type: TypeLoading.chat);
       }

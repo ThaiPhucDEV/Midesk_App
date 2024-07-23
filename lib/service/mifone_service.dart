@@ -164,9 +164,6 @@ class MifoneService implements MiFoneHelperListener {
 
     MifoneService.instance.initial(call);
     SubjectCall subject = SubjectCall();
-    // ObserverCall data = ContactsCubit(ContactsRepo());
-    // var data = TicketDetailCubit(TicketRepository(), SeemoreRepository(), SocketChat());
-    // subject.append(data);
     subject.notify("${state.state}");
     if (state.state == CallStateEnum.ENDED) {
       // Future.delayed(Duration(seconds: 2), () {
