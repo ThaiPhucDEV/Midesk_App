@@ -294,17 +294,18 @@ class LiveChat extends BaseMessenger {
     int parsedInt = convert(numericString).round();
     var data = LiveChat(
         id: parsedInt ?? 0,
+        name: json['name'] ?? "",
         idKey: json['chat_id'] ?? "",
         reply: (json['reply'] is int) ? json['reply'] : int.parse(json['reply']) ?? 0,
         message: json['body'] ?? json["message"] ?? "",
         datecreate: (json['datecreate'] is int) ? json['datecreate'] : int.parse(json['datecreate']),
         channel: json['channel'] ?? "",
+        image: json['images'] != null ? (json['images'] as List).map((e) => e.toString()).toList() : [],
         keyId: json['from'] ?? "",
-        name: json['name'] ?? "no name", //json['firstname'] ?? "first name" + '\t' +
-        avatar: json['avatar'] ?? "");
-    log('livechatt $data');
-    // IsarService().saveAllChatMessage(data: data);
+        userId: (json['user_id'] != null) ? int.parse(json['user_id']) : 0, //??
+        createdBy: json['created_by'] ?? "");
     return data;
+    // IsarService().saveAllChatMessage(data: data);
   }
 }
 
@@ -345,13 +346,11 @@ class ZaloMessenger extends BaseMessenger {
     if (json['images'] == null && json['link'] == null) {
       db = const [];
     } else {
-      // if (json['link'] != null) {
-      //   (json['link'] as List).map((e) => db.add("$e")).toList();
-      // }
-      // else
-      {
-        // db = (json['images'] as List).map((e) => e.toString()).toList();
-        (json['images'] as List).map((e) => db.add("$e")).toList();
+      if (json['link'] != null) {
+        (json['link'] as List).map((e) => db.add("$e")).toList();
+      } else {
+        db = (json['images'] as List).map((e) => e.toString()).toList();
+        // (json['images'] as List).map((e) => db.add("$e")).toList();
       }
     }
     String imageUser = "https://uat2022.midesk.vn/upload/images/userthumb/no_user_photo-v1.jpg";

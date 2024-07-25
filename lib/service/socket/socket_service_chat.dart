@@ -95,11 +95,15 @@ class SocketChat {
           'product': productKey,
           'fullname': fullName,
           'level': level,
-          'accountid': 1999,
+          'accountid': dataUser.data_user.agent_id,
           'array_agent': "",
           'array_team': "",
-          'exten': extension
+          'exten': extension,
         });
+        _socket.emit(
+          'userConnect',
+          {"${dataUser.data_user.agent_id}"},
+        );
         log('====socketChat chat connected===');
       });
     } catch (e) {
@@ -114,7 +118,30 @@ class SocketChat {
   //event close ticket
   listenCloseTab(Function(Map<String, dynamic>) onData) {
     _socket.on('CLOSED_TAB', (value) {
-      log("value data close $value");
+      log("value data CLOSED_TAB $value");
+      onData(value);
+    });
+  }
+
+  //send Close ticket
+  sendCloseTab(String idChat) {
+    //{room: room_2, fullname: Hoàng Kha dev, accountid: 1061, id: 3613079250380768467_2724886159161384491}
+    var dataUser = User.fromJson(locator.get<UserLocator>().getUserMap()).data_user;
+    var params = {
+      "room": "room_${dataUser.groupId}",
+      "fullname": "${dataUser.fullname}",
+      "accountid": "${dataUser.agent_id}",
+      "id": idChat,
+    };
+    log('send remove_tab $params');
+
+    _socket.emit('CLOSED_TAB', params);
+  }
+
+//event HANDLE_ERROR_SOCIAL
+  listenHandleMess(Function(Map<String, dynamic>) onData) {
+    _socket.on('HANDLE_ERROR_SOCIAL', (value) {
+      log("value HANDLE_ERROR_SOCIAL $value");
       onData(value);
     });
   }
@@ -123,31 +150,6 @@ class SocketChat {
     _socket.on('TYPING_SOCIAL', (data) {
       log('typing...$data');
       onData(data);
-    });
-  }
-
-  startCall(Function(Map<String, dynamic>) onData) {
-    // Future.delayed(Duration(seconds: 10), () {
-    //   var data = {"OPEN_TICKET": 'fakeCall'};
-    //   onData(data);
-    //   log('open ticket listen $data');
-    // });
-    // Future.delayed(Duration(seconds: 20), () {
-    //   var data = {"OPEN_TICKET": 'fakeCall'};
-    //   onData(data);
-    //   log('open ticket listen $data');
-    // });
-  }
-
-  endCall(Function(Map<String, dynamic>) onData) {
-    // _socket.on('OPEN_TICKET', (data) {
-    //   log('fake OPEN_TICKET $data');
-    //
-    // });
-    Future.delayed(Duration(seconds: 20), () {
-      var data = {"POPUP EVENT AMI": 'end'};
-      onData(data);
-      log('check POPUP EVENT AMI $data');
     });
   }
 
@@ -227,22 +229,22 @@ class SocketChat {
     data['product'] = key;
     log('view add $data');
     _socket.emit('VIEWING_TICKET', data);
-    log('handleViewAdd' + data.toString());
+    log('handleViewAdd VIEWING_TICKET $data');
   }
 
-  handleLisent(Function(Map<String, dynamic>) onData) {
+  handleListentView(Function(Map<String, dynamic>) onData) {
     _socket.on('VIEWING_TICKET', (data) {
-      log('handleLisent' + data.toString());
+      log('handleListent VIEWING_TICKET $data');
       onData(data);
     });
   }
 
-  hanldeViewRemove(Map<String, dynamic> data) {
+  handleViewRemove(Map<String, dynamic> data) {
     String key = getKeyProduct();
     data['product'] = key;
     log('view remove $data');
     _socket.emit('VIEWING_TICKET', data);
-    log('hanldeViewRemove' + data.toString());
+    log('handleViewRemove VIEWING_TICKET $data');
     log(data.toString());
     // log
     // ('REMOVE SOCKET TICKET:' + data['view'].values.toString());
@@ -315,14 +317,7 @@ class SocketChat {
   void sendInsertTicket({required String idAssigne, createby, groupid, requester, room}) {
     try {
       String keyProduct = getKeyProduct();
-      var formData = {
-        "assignee": idAssigne,
-        "createby": createby,
-        "groupid": groupid,
-        "requester": requester,
-        "room": "room_$groupid",
-        'product': keyProduct
-      };
+      var formData = {"assignee": idAssigne, "createby": createby, "groupid": groupid, "requester": requester, "room": "room_$groupid", 'product': keyProduct};
       _socket.emit('NEW_INSERT_TICKET', formData);
       log('send sendInsertTicket success ');
     } catch (e) {
@@ -373,9 +368,7 @@ class SocketChat {
         };
       }
       log("=============== sendMessage =================== + $formData");
-      (typeChat == 'liveChat' || chats.channel == 'chat' && typeChat == 'inbox')
-          ? _socket.emit('SEND_MESSAGE_LIVE_CHAT', formData)
-          : _socket.emit('SEND_MESSAGE_SOCIAL', formData);
+      (typeChat == 'liveChat' || chats.channel == 'chat' && typeChat == 'inbox') ? _socket.emit('SEND_MESSAGE_LIVE_CHAT', formData) : _socket.emit('SEND_MESSAGE_SOCIAL', formData);
       // _socket.emit('SEND_MESSAGE_LIVE_CHAT', formData); //SEND_MESSAGE_LIVE_CHAT//SEND_MESSAGE_SOCIAL
       log('url socket chat $url');
     } catch (e) {
@@ -435,7 +428,7 @@ class SocketChat {
                 'accountid': 1999,
                 'array_agent': "",
                 'array_team': "",
-                'exten': 888888
+                'exten': 888888,
               }),
               log('connected')
             });

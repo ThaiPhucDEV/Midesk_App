@@ -93,10 +93,10 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
       prefs.remove('ticketId');
       prefs.remove('showPin');
       prefs.remove('deleteTicket');
-      prefs.remove('page0');
-      prefs.remove('page1');
-      prefs.remove('page2');
-      prefs.remove('page3');
+      // prefs.remove('page0');
+      // prefs.remove('page1');
+      // prefs.remove('page2');
+      // prefs.remove('page3');
       prefs.remove('PinTickets');
       log('remove keys');
     });

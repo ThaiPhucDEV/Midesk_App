@@ -28,9 +28,15 @@ class ChatRepository {
     }
   }
 
+  addToParamsIfNotEmpty(Map<String, dynamic> params, String key, String value) {
+    if (value != '') {
+      return params[key] = value;
+    }
+  }
+
   Future<dynamic> fetchChat(
       {int offset = 0,
-      String? value = "",
+      String? dataSearch = "",
       int index = 0,
       int dateLoamore = 0,
       bool? isLoadmore,
@@ -43,7 +49,7 @@ class ChatRepository {
       Map<String, dynamic>? finalParams = {};
       Map<String, dynamic> params = {
         "page": 1,
-        "search": "name<like>$value",
+        "search": "name<like>$dataSearch",
         if (isLoadmore ?? false) "date": dateLoamore,
       };
 
@@ -53,55 +59,72 @@ class ChatRepository {
         String queryAssign = '';
         String queryFanpage = '';
         String queryTag = '';
-        queryChannel = filterAdvanced![0].join(',');
-        queryOption = filterAdvanced[1].join(',');
-        queryAssign = filterAdvanced[2].join(',');
-        queryFanpage = filterAdvanced[3].join(',');
-        queryTag = filterAdvanced[4].join(',');
+        if (filterAdvanced != null) {
+          queryChannel = filterAdvanced[0].join(',');
+          queryOption = filterAdvanced[1].join(',');
+          queryAssign = filterAdvanced[2].join(',');
+          queryFanpage = filterAdvanced[3].join(',');
+          queryTag = filterAdvanced[4].join(',');
 
-        if (queryChannel != '') {
-          params['chanel'] = queryChannel;
+          addToParamsIfNotEmpty(params, 'channel', queryChannel);
+          addToParamsIfNotEmpty(params, 'option', queryOption);
+          addToParamsIfNotEmpty(params, 'assign', queryAssign);
+          addToParamsIfNotEmpty(params, 'fanpage', queryFanpage);
+          addToParamsIfNotEmpty(params, 'tag', queryTag);
+          if (startDate != "" || startDate.isNotEmpty) {
+            params['start_date'] = startDate;
+          }
+          if (endDate != '' || endDate.isNotEmpty) {
+            params['end_date'] = endDate;
+          }
         }
-        if (queryOption != '') {
-          params['option'] = queryOption;
-        }
-        if (queryAssign != '') {
-          params['assign'] = queryAssign;
-        }
-        if (queryFanpage != '') {
-          params['fanpage'] = queryFanpage;
-        }
-        if (queryTag != '') {
-          params['tag'] = queryTag;
-        }
-        if (startDate != "" || startDate.isNotEmpty) {
-          params['start_date'] = startDate;
-        }
-        if (endDate != '' || endDate.isNotEmpty) {
-          params['end_date'] = endDate;
-        }
+        // if (queryChannel != '') {
+        //   params['chanel'] = queryChannel;
+        // }
+        // if (queryOption != '') {
+        //   params['option'] = queryOption;
+        // }
+        // if (queryAssign != '') {
+        //   params['assign'] = queryAssign;
+        // }
+        // if (queryFanpage != '') {
+        //   params['fanpage'] = queryFanpage;
+        // }
+        // if (queryTag != '') {
+        //   params['tag'] = queryTag;
+        // }
       }
-      if (index == 0) {
-        if (!enableFilter) {
-          params.addAll({"type": "inbox", "option": "no_closed"});
+      if (dataSearch!.isEmpty) {
+        if (index == 0) {
+          if (!enableFilter) {
+            params.addAll({"type": "inbox", "option": "no_closed"});
+          }
+          finalParams = params;
+          log('final params $finalParams');
+        } else if (index == 1) {
+          if (!enableFilter) {
+            params.addAll({"type": "comment", 'option': 'no_closed', "offset": offset});
+          }
+          finalParams = params;
+        } else if (index == 2) {
+          if (!enableFilter) {
+            params.addAll({
+              // "search": "name<like>$dataSearch",
+              'option': 'no_closed', "type": "live_chat", "offset": offset
+            });
+          }
+          finalParams = params;
+        } else if (index == 3) {
+          if (!enableFilter) {
+            params.addAll({
+              "type": "history",
+              // "search": "name<like>$dataSearch",
+              "offset": offset
+            });
+          }
+          finalParams = params;
         }
-        finalParams = params;
-        log('final params $finalParams');
-      } else if (index == 1) {
-        if (!enableFilter) {
-          params.addAll({"type": "comment", 'option': 'no_closed', "offset": offset});
-        }
-        finalParams = params;
-      } else if (index == 2) {
-        if (!enableFilter) {
-          params.addAll({"search": "name<like>$value", 'option': 'no_closed', "type": "live_chat", "offset": offset});
-        }
-
-        finalParams = params;
-      } else if (index == 3) {
-        if (!enableFilter) {
-          params.addAll({"type": "history", "search": "name<like>$value", "offset": offset});
-        }
+      } else {
         finalParams = params;
       }
       final response = await apiDioHttpProvider.dioGetRequest(ConstantBase.getAllChat, params: finalParams);
@@ -237,12 +260,8 @@ class ChatRepository {
 
   Future fetchChatUnRead() async {
     try {
-      final response = await apiDioHttpProvider.dioGetRequest('v3/chat', params: {
-        "offset": 0,
-        "limit": 10,
-        "option": 'no_closed',
-        "type": 'inbox'
-      }); //{{url}}api/v3/chat?page=1&limit=10&order_by=datecreate:desc,id:asc&GetAll=1&isSeen=1
+      final response = await apiDioHttpProvider.dioGetRequest('v3/chat',
+          params: {"offset": 0, "limit": 10, "option": 'no_closed', "type": 'inbox'}); //{{url}}api/v3/chat?page=1&limit=10&order_by=datecreate:desc,id:asc&GetAll=1&isSeen=1
       print('=>>>>> fetchChatUnRead res $response');
       return response;
     } on AppException catch (e) {
@@ -264,8 +283,7 @@ class ChatRepository {
   Future getChatsPinedRepo(String id) async {
     try {
       //{{url}}api/v3/chat/pin-list/2240984329355646190_2724886159161384491
-      final response = await apiDioHttpProvider.dioGetRequest(
-          'v3/chat/pin-list/$id'); //{{url}}api/v3/chat?page=1&limit=10&order_by=datecreate:desc,id:asc&GetAll=1&isSeen=1
+      final response = await apiDioHttpProvider.dioGetRequest('v3/chat/pin-list/$id'); //{{url}}api/v3/chat?page=1&limit=10&order_by=datecreate:desc,id:asc&GetAll=1&isSeen=1
       print('getChatsPinedRepo $response');
       return response;
     } on AppException catch (e) {
@@ -336,13 +354,7 @@ class ChatRepository {
       String fileName = files.path.split('/').last;
       bool isImage = _isImage(fileName);
       MultipartFile resultFile = await MultipartFile.fromFile(files.path, filename: fileName);
-      FormData formData = FormData.fromMap({
-        'id_page': idPage,
-        'key_id': keyId,
-        "channel": channel,
-        if (isImage) "image": resultFile,
-        if (!isImage) 'file': resultFile
-      });
+      FormData formData = FormData.fromMap({'id_page': idPage, 'key_id': keyId, "channel": channel, if (isImage) "image": resultFile, if (!isImage) 'file': resultFile});
 
       var result = await apiDioHttpProvider.dioPostRequest('v2/chat/sendMessage', body: formData);
       log('send file success $result');

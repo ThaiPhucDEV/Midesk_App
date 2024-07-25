@@ -1,4 +1,6 @@
 {
+    "alertNoMessageYet":"Chưa có tin nhắn!",
+    "alertReconnectOA":"Vui lòng kết nối lại với OA",
     "alertExpiredPage":"Trang đã hết hạn,vui lòng kiểm tra lại",
     "expiredPage":"Trang này đã hết hạn",
     "alertScreenSwitch":"Chuyển màn hình",
@@ -385,5 +387,7 @@
     "listMessageTags":"Danh sách tag của tin nhắn",
     "addTagSuccess":"Thêm Tag thành công",
     "alertSearchIdOrRequester":"Vui lòng tìm kiếm id hoặc người yêu cầu",
-    "noInternetCreate":"Bạn bị ngắt kết nối, dữ liệu sẽ được lưu cục bộ và sẽ được đồng bộ khi có kết nối mạng trở lại"
+    "noInternetCreate":"Bạn bị ngắt kết nối, dữ liệu sẽ được lưu cục bộ và sẽ được đồng bộ khi có kết nối mạng trở lại",
+    "errorImage":"Đường dẫn bị sai, hãy kiểm tra lại!",
+    "alertBlockSendFB":"Đã hơn 24h khách hàng này không tương tác với trang. Theo chính sách mới của Facebook, trong vòng 7 ngày kể từ thời điểm khách hàng tương tác lần cuối, nhân viên tư vấn có thể gửi tin nhắn để phản hồi yêu cầu trước đó của khách hàng. Tin nhắn không chứa quảng cáo hay khuyến mãi."
 }

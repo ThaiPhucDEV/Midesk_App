@@ -133,21 +133,18 @@ class _ItemCommentState extends State<ItemComment> {
                     child: Row(children: [
                       widget.image == ""
                           ? ClipOval(child: CircleAvatar(child: Image.asset('assets/images/userunknow.png')))
-                          : SizedBox(
-                              child: CustomizeAvatar(heigth: 40.0, image: widget.image, width: 40.0), height: 40.0, width: 40.0),
+                          : SizedBox(child: CustomizeAvatar(heigth: 40.0, image: widget.image, width: 40.0), height: 40.0, width: 40.0),
                       const SizedBox(width: 10.0),
                       Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                         SizedBox(width: 170, child: Text(widget.name, overflow: TextOverflow.ellipsis, maxLines: 2)),
                         Padding(
                           padding: const EdgeInsets.only(top: 4.0),
-                          child: Text(
-                              DateMonthLanguage.getTitle(TranslateTime.getMonth(DateCommon.formatTime(widget.date))) + datee,
+                          child: Text(DateMonthLanguage.getTitle(TranslateTime.getMonth(DateCommon.formatTime(widget.date))) + datee,
                               style: const TextStyle(fontSize: 13.0, color: kDateTime)),
                         )
                       ])
                     ])),
-                IconButton(
-                    onPressed: () => Navigator.of(context).pop(), icon: const Icon(Icons.highlight_remove, color: Colors.grey))
+                IconButton(onPressed: () => Navigator.of(context).pop(), icon: const Icon(Icons.highlight_remove, color: Colors.grey))
               ]),
               const Divider(color: kBlackColor),
               Expanded(
@@ -409,28 +406,22 @@ class _ItemCommentState extends State<ItemComment> {
                   children: [
                     widget.image == ""
                         ? ClipOval(child: CircleAvatar(child: Image.asset('assets/images/userunknow.png')))
-                        : SizedBox(
-                            child: CustomizeAvatar(heigth: 40.0, image: widget.image, width: 40.0), height: 40.0, width: 40.0),
+                        : SizedBox(child: CustomizeAvatar(heigth: 40.0, image: widget.image, width: 40.0), height: 40.0, width: 40.0),
                     Container(
                         padding: const EdgeInsets.only(left: 13.0),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Container(
                               width: MediaQuery.of(context).size.width * 0.5,
                               padding: const EdgeInsets.only(bottom: 5.0),
-                              child: Text(
-                                  widget.name.toString() == "Unknow" ? translation(context).unknow : widget.name.toString(),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(fontSize: textMedium))),
+                              child: Text(widget.name.toString() == "Unknow" ? translation(context).unknow : widget.name.toString(),
+                                  maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: textMedium))),
                           Text("${DateCommon.formatTime(widget.date)}", style: const TextStyle(fontSize: 13.0, color: kDateTime))
                           // Text(DateMonthLanguage.getTitle(TranslateTime.getMonth()) + date,
                           //     style: const TextStyle(fontSize: 13.0, color: kDateTime))
                         ]))
                   ],
                 ),
-                if (widget.title.toString().contains('<p>') ||
-                    widget.title.toString().contains('Nội dung chat') ||
-                    widget.title.toString().contains('<h'))
+                if (widget.title.toString().contains('<p>') || widget.title.toString().contains('Nội dung chat') || widget.title.toString().contains('<h'))
                   IconButton(
                       onPressed: () {
                         _handleURLButtonPress(widget.title);
@@ -442,8 +433,7 @@ class _ItemCommentState extends State<ItemComment> {
                   child: Builder(builder: (context) {
                     return Platform.isIOS && !widget.audio.contains("null")
                         ? buildContextIOS(widget.audio, widget.tag_content)
-                        : widget.title.toString().contains(
-                                    '<p>') || /*
+                        : widget.title.toString().contains('<p>') || /*
                                 widget.title.toString().contains('Nội dung chat') ||*/
                                 widget.title.toString().contains('<h')
                             ? SizedBox(
@@ -475,16 +465,14 @@ class _ItemCommentState extends State<ItemComment> {
                                 )
                             // : Text(widget.title + '\naaa');
                             : HtmlWidget(widget.title.toString().replaceAll('\n', '<br>'), onTapUrl: (p0) {
-                                Navigator.push(
-                                    context, CupertinoPageRoute(builder: (context) => ScreenWebView(url: p0, title: p0)));
+                                Navigator.push(context, CupertinoPageRoute(builder: (context) => ScreenWebView(url: p0, title: p0)));
                                 return true;
                               });
                   })),
               widget.file?.length != 0
                   ? Padding(
                       padding: const EdgeInsets.only(bottom: 5.0),
-                      child: Text(translation(context).attachments,
-                          style: const TextStyle(fontSize: 12.0, fontWeight: FontWeight.w300)))
+                      child: Text(translation(context).attachments, style: const TextStyle(fontSize: 12.0, fontWeight: FontWeight.w300)))
                   : const SizedBox(),
               if (widget.file?.length != 0)
                 SizedBox(
@@ -494,19 +482,10 @@ class _ItemCommentState extends State<ItemComment> {
                         onTap: () async {
                           if (i.link == '') {
                             print("[TEST] openFile offline");
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (context) => ImageMore(
-                                        name: i.fileOriginal.toString().split('-').last,
-                                        src: i.fileOriginal.toString(),
-                                        offline: true)));
+                            Navigator.push(context,
+                                MaterialPageRoute(builder: (context) => ImageMore(name: i.fileOriginal.toString().split('-').last, src: i.fileOriginal.toString(), offline: true)));
                           } else {
-                            await openFile(context,
-                                name: i.fileName,
-                                fileOriginal: i.fileOriginal.toString().split('-').last ?? "",
-                                url: i.link.toString(),
-                                fileName: i.fileName);
+                            await openFile(context, name: i.fileName, fileOriginal: i.fileOriginal.toString().split('-').last ?? "", url: i.link.toString(), fileName: i.fileName);
                           }
                         },
                         child: Hero(
@@ -520,21 +499,14 @@ class _ItemCommentState extends State<ItemComment> {
                                             height: 80.0,
                                             width: 80.0,
                                             decoration: BoxDecoration(
-                                                borderRadius: BorderRadius.circular(12.0),
-                                                image:
-                                                    DecorationImage(fit: BoxFit.cover, image: FileImage(File(i.fileOriginal)))),
+                                                borderRadius: BorderRadius.circular(12.0), image: DecorationImage(fit: BoxFit.cover, image: FileImage(File(i.fileOriginal)))),
                                           )
                                         : FunctionCommon().iconFile(i.fileExtension, i.link ?? ""),
                                     Container(
                                         width: 80,
                                         padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                        child: Text(
-                                            i.link == ''
-                                                ? i.fileOriginal.toString().split('/').toString().split('-').last ?? ""
-                                                : i.fileOriginal.toString().split('-').last ?? "",
-                                            maxLines: 2,
-                                            style: TextStyle(fontSize: textMiniSmall),
-                                            overflow: TextOverflow.ellipsis))
+                                        child: Text(i.link == '' ? "${i.fileOriginal}".split('/').toString().split('-').last ?? "" : "${i.fileOriginal}".split('-').last ?? "",
+                                            maxLines: 2, style: TextStyle(fontSize: textMiniSmall), overflow: TextOverflow.ellipsis))
                                   ]))),
                         ))
                 ]))
@@ -542,8 +514,7 @@ class _ItemCommentState extends State<ItemComment> {
   }
 }
 
-Future openFile(BuildContext context,
-    {required String name, required String fileOriginal, required String url, String? fileName}) async {
+Future openFile(BuildContext context, {required String name, required String fileOriginal, required String url, String? fileName}) async {
   if (name.contains('png') || name.contains('jpg')) {
     // Navigator.push(context, MaterialPageRoute(builder: (context) => ImageMore(src: url, name: fileOriginal)));
 
@@ -631,9 +602,7 @@ Future<File?> downloadFile(String url, String name) async {
   final appStorage = await getApplicationDocumentsDirectory();
   final file = File('${appStorage.path}/$name');
   try {
-    final response = await Dio().get(url,
-        options:
-            Options(responseType: ResponseType.bytes, followRedirects: false, receiveTimeout: const Duration(milliseconds: 0)));
+    final response = await Dio().get(url, options: Options(responseType: ResponseType.bytes, followRedirects: false, receiveTimeout: const Duration(milliseconds: 0)));
     final raf = file.openSync(mode: FileMode.write);
     raf.writeFromSync(response.data);
     await raf.close();

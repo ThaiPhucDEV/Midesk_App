@@ -29,6 +29,7 @@ class ChatsPageState extends Equatable {
   List<Template> templates;
   List<TagsChat> tags;
   int idContact;
+  bool isBlockSendMessFB;
   bool typing;
   String idKey;
   Status status;
@@ -54,12 +55,15 @@ class ChatsPageState extends Equatable {
   int selectedPin;
   List<AgentOnline> agentsOnline;
   PostFaceBook postFb;
+  bool chatEmpty;
   ChatsPageState(
       {this.chatData = const [],
       this.isHideMoreAction = false,
       this.postFb = const PostFaceBook.empty(),
+      this.isBlockSendMessFB = false,
       this.canLoadmore = false,
       this.pinedList = const [],
+      this.chatEmpty = false,
       this.isSended = false,
       this.tags = const [],
       this.templates = const [],
@@ -116,12 +120,16 @@ class ChatsPageState extends Equatable {
       int? selectedPin,
       int? page,
       int? sendByMe,
+      bool? isBlockSendMessFB,
       bool? idTicket,
       bool? loadChatCheckTime,
+      bool? chatEmpty,
       Data? data,
       String? idKey,
       Status? status}) {
     return ChatsPageState(
+        chatEmpty: chatEmpty ?? this.chatEmpty,
+        isBlockSendMessFB: isBlockSendMessFB ?? this.isBlockSendMessFB,
         isHideMoreAction: isHideMoreAction ?? this.isHideMoreAction,
         isVisible: isVisible ?? this.isVisible,
         chatMessage: chatMessage ?? this.chatMessage,
@@ -159,8 +167,10 @@ class ChatsPageState extends Equatable {
   @override
   // TODO: implement props
   List<Object?> get props => [
+        chatEmpty,
         isHideMoreAction,
         postFb,
+        isBlockSendMessFB,
         timeUpdate,
         agentsOnline,
         loadedPin,

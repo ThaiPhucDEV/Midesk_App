@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -31,18 +32,13 @@ import '../../../home_screen/bottomNav/ticket/item_ticket/item_imagemore.dart';
 
 // ignore: must_be_immutable
 class ChatTextInput extends StatefulWidget {
-  ChatTextInput(
-      {Key? key,
-      required this.typeChat,
-      required this.chats,
-      this.quickChat,
-      required this.onChatSubmitted,
-      required this.idChat})
+  ChatTextInput({Key? key, required this.typeChat, required this.chats, required this.isBlockSendFB, this.quickChat, required this.onChatSubmitted, required this.idChat})
       : super(key: key);
   ChatMessage chats;
   QuickChat? quickChat;
   String typeChat;
   int idChat;
+  bool isBlockSendFB;
   final Function(String value) onChatSubmitted;
 
   @override
@@ -199,9 +195,7 @@ class _InputMessage extends State<ChatTextInput> {
                                           margin: EdgeInsets.only(top: 10.0, right: 4.0),
                                           decoration: item.split('/').last.contains('png') || item.split('/').last.contains('jpg')
                                               ? null
-                                              : BoxDecoration(
-                                                  border: Border.all(color: kBlackColor.withOpacity(0.3)),
-                                                  borderRadius: BorderRadius.circular(12.0)),
+                                              : BoxDecoration(border: Border.all(color: kBlackColor.withOpacity(0.3)), borderRadius: BorderRadius.circular(12.0)),
                                           alignment: Alignment.center,
                                           padding: const EdgeInsets.only(right: 5.0),
                                           child: Column(children: [
@@ -258,8 +252,7 @@ class _InputMessage extends State<ChatTextInput> {
                           hintText: translation(context).sendAMessage,
                           border: InputBorder.none,
                           prefixIcon: InkWell(
-                              child:
-                                  Image.asset('assets/images/attachment_4.png', width: 25.0, height: 25.0, color: kGreyTextColor),
+                              child: Image.asset('assets/images/attachment_4.png', width: 25.0, height: 25.0, color: kGreyTextColor),
                               onTap: () {
                                 showModal(state);
                               }),
@@ -346,18 +339,20 @@ class _InputMessage extends State<ChatTextInput> {
                       icon: const Icon(Icons.send),
                       iconSize: 25,
                       color: Theme.of(context).primaryColor,
-                      onPressed: () {
-                        // //socket?.sendMessage(widget.chats, textController.text);
-                        // if (textController.text.isNotEmpty || state.imageList.isNotEmpty) {
-                        //   widget.onChatSubmitted(textController.text);
-                        // }
+                      onPressed: (!widget.isBlockSendFB)
+                          ? () {
+                              // //socket?.sendMessage(widget.chats, textController.text);
+                              // if (textController.text.isNotEmpty || state.imageList.isNotEmpty) {
+                              //   widget.onChatSubmitted(textController.text);
+                              // }
 
-                        if (textController.text.isNotEmpty || state.imageList.isNotEmpty) {
-                          widget.onChatSubmitted(textController.text);
-                          textController.text = '';
-                        }
-                        focusNode.requestFocus();
-                      })
+                              if (textController.text.isNotEmpty || state.imageList.isNotEmpty) {
+                                widget.onChatSubmitted(textController.text);
+                                textController.text = '';
+                              }
+                              focusNode.requestFocus();
+                            }
+                          : null)
                 ])
               ])),
           showEmoji ? showEmojiPicker() : const SizedBox()
@@ -380,8 +375,7 @@ class _InputMessage extends State<ChatTextInput> {
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Padding(
                     padding: const EdgeInsets.only(top: 20.0, bottom: 15.0),
-                    child: Text('${translation(context).add}\tTag',
-                        style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold))),
+                    child: Text('${translation(context).add}\tTag', style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold))),
                 Expanded(
                     child: ListView(
                         children: state.tags
@@ -409,10 +403,9 @@ class _InputMessage extends State<ChatTextInput> {
                                     color: Colors.white,
                                     margin: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
                                     padding: const EdgeInsets.all(10.0),
-                                    child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                                      Text(item.name.toString()),
-                                      Container(color: item.color.HexToColor(), height: 20.0, width: 20.0)
-                                    ]))))
+                                    child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [Text(item.name.toString()), Container(color: item.color.HexToColor(), height: 20.0, width: 20.0)]))))
                             .toList())),
                 Align(
                   alignment: Alignment.centerRight,
@@ -555,8 +548,7 @@ class _InputMessage extends State<ChatTextInput> {
           children: [
             Container(
               padding: const EdgeInsets.all(8.0),
-              decoration:
-                  BoxDecoration(color: kThemeApp.withOpacity(0.7), borderRadius: const BorderRadius.all(Radius.circular(24.0))),
+              decoration: BoxDecoration(color: kThemeApp.withOpacity(0.7), borderRadius: const BorderRadius.all(Radius.circular(24.0))),
               child: Image.asset(
                 url,
                 height: 30.0,
@@ -741,8 +733,7 @@ class _InputMessage extends State<ChatTextInput> {
     // ignore: use_build_context_synchronously
   }
 
-  Future openFile(BuildContext context,
-      {required String name, required String fileOriginal, required String url, String? fileName}) async {
+  Future openFile(BuildContext context, {required String name, required String fileOriginal, required String url, String? fileName}) async {
     final file = await DownLoadService.downloadFile(url, fileName!);
     print('data file $file');
     if (file == null) return;
@@ -893,8 +884,7 @@ class _InputMessage extends State<ChatTextInput> {
                                                       if (i.images.length > 1)
                                                         Text(
                                                           "${i.images.length - 1}+",
-                                                          style:
-                                                              const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                                                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                                                         )
                                                     ],
                                                   ),

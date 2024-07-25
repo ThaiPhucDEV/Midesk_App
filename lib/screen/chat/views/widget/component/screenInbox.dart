@@ -64,9 +64,7 @@ class _ScreenInboxState extends State<ScreenInbox> with TickerProviderStateMixin
                         child: Align(
                             alignment: Alignment.center,
                             child: (state.canLoadmore == true)
-                                ? Container(
-                                    margin: const EdgeInsets.symmetric(vertical: 15.0),
-                                    child: const CircularProgressIndicator(color: kThemeApp))
+                                ? Container(margin: const EdgeInsets.symmetric(vertical: 15.0), child: const CircularProgressIndicator(color: kThemeApp))
                                 : const Text('',
                                     // translation(context).noChatToLoad,
                                     style: TextStyle(fontSize: 14.0, color: Colors.black54))),
@@ -112,7 +110,7 @@ class _ScreenInboxState extends State<ScreenInbox> with TickerProviderStateMixin
                 idKey: state.chats[index].id_key.toString()))
         .then((value) {
       if (MyApp.network == NetworkStatus.connect) {
-        _cubit.fetchChats(index: 0, isBackChat: true, first: true);
+        // _cubit.fetchChats(index: 0, isBackChat: true, first: true);
       } else {
         _cubit.fetchChats(index: 0);
       }

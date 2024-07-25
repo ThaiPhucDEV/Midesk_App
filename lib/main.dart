@@ -181,28 +181,20 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
         providers: [
-          BlocProvider<TicketsCubit>(
-              create: (context) => TicketsCubit(ticketRepo, socketChat), child: TicketScreen(scrollController: scrollController)),
-          BlocProvider<ShowHideBottomCubit>(
-              create: (context) => ShowHideBottomCubit(), child: TicketScreen(scrollController: scrollController)),
-          BlocProvider<TicketDetailCubit>(
-              create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketChat),
-              child: TicketScreen(scrollController: scrollController)),
+          BlocProvider<TicketsCubit>(create: (context) => TicketsCubit(ticketRepo, socketChat), child: TicketScreen(scrollController: scrollController)),
+          BlocProvider<ShowHideBottomCubit>(create: (context) => ShowHideBottomCubit(), child: TicketScreen(scrollController: scrollController)),
+          BlocProvider<TicketDetailCubit>(create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketChat), child: TicketScreen(scrollController: scrollController)),
           BlocProvider<ChatCubit>(create: (context) => ChatCubit(SocketChat()), child: ChatsScreen()),
           BlocProvider<ContactsCubit>(create: (context) => ContactsCubit(customersRepo), child: ContactScreen()),
           BlocProvider<SettingCubit>(create: (context) => SettingCubit(SettingRepo()), child: ContactScreen()),
           // BlocProvider<NotificationCubit>(create: (context) => NotificationCubit(notifiRepo, socketChat)),
           BlocProvider<NotificationCubit>(create: (context) => NotificationCubit(notifiRepo, socketChat), child: HomeScreen()),
-          BlocProvider<TicketNewCubit>(
-            create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat),
-            child: ScreenNewTicket(newContact: const Contact.empty()),
-          ),
+          BlocProvider<TicketNewCubit>(create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat), child: ScreenNewTicket(newContact: const Contact.empty())),
           BlocProvider<ChatCubit>(create: (context) => ChatCubit(SocketChat()), child: TicketScreen()),
-          BlocProvider<CloseChatCubit>(create: (context) => CloseChatCubit(TicketRepository()), child: ScreenCloseChat()),
+          BlocProvider<CloseChatCubit>(create: (context) => CloseChatCubit(TicketRepository(), socketChat), child: ScreenCloseChat()),
           BlocProvider<ContactNewCubit>(create: (context) => ContactNewCubit(customersRepo), child: const ScreenNewContact()),
           BlocProvider<ChartCubit>(create: (context) => ChartCubit(SettingRepo())),
-          BlocProvider<TicketNewCubit>(
-              create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat), child: const HomeScreen()),
+          BlocProvider<TicketNewCubit>(create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat), child: const HomeScreen()),
         ],
         child: ScreenUtilInit(
           designSize: const Size(360, 690),
@@ -277,7 +269,6 @@ void showMyDialog({String message = ''}) {
 
 void routerCallScreen({required MiFoneHelper helper, required Call currentCall}) {
   if (locator<NavigationService>().navigatorKey.currentContext != null) {
-    Navigator.push(locator<NavigationService>().navigatorKey.currentContext!,
-        MaterialPageRoute(builder: (context) => CallScreenWidget(helper, currentCall, "INCOMING")));
+    Navigator.push(locator<NavigationService>().navigatorKey.currentContext!, MaterialPageRoute(builder: (context) => CallScreenWidget(helper, currentCall, "INCOMING")));
   }
 }

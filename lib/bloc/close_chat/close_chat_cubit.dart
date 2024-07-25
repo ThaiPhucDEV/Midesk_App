@@ -2,6 +2,7 @@ import 'package:bloc/bloc.dart';
 import 'package:isar/isar.dart';
 import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
 import '../../model/home/contacts/contacts.dart';
 import '../../model/home/ticket/ticket/category.dart';
@@ -14,8 +15,10 @@ import '../../service/file_local_txt/read_write_tag.dart';
 part 'close_chat_state.dart';
 
 class CloseChatCubit extends Cubit<CloseChatState> {
-  CloseChatCubit(this.ticketRepo) : super(CloseChatState());
-
+  CloseChatCubit(this.ticketRepo, this.socket) : super(CloseChatState()) {
+    socket.connect();
+  }
+  final SocketChat socket;
   final TicketRepository ticketRepo;
 
   //change data subject
@@ -31,9 +34,7 @@ class CloseChatCubit extends Cubit<CloseChatState> {
 
 //update name requester
   changNameRequester(String newName, {int? id}) {
-    emit(state.copyWith(
-        stateStatus: StatusClose.success,
-        ticket: state.ticket.copyWith(requesterInfo: state.ticket.requesterInfo.copyWith(fullname: newName))));
+    emit(state.copyWith(stateStatus: StatusClose.success, ticket: state.ticket.copyWith(requesterInfo: state.ticket.requesterInfo.copyWith(fullname: newName))));
   }
 
 //update priority
@@ -43,10 +44,7 @@ class CloseChatCubit extends Cubit<CloseChatState> {
 
 //change data of assignee
   changeAssign({required String data, int? id}) {
-    emit(state.copyWith(
-        stateStatus: StatusClose.success,
-        ticket: state.ticket.copyWith(getTicketAssign: state.ticket.getTicketAssign.copyWith(fullname: data)),
-        idAgent: id));
+    emit(state.copyWith(stateStatus: StatusClose.success, ticket: state.ticket.copyWith(getTicketAssign: state.ticket.getTicketAssign.copyWith(fullname: data)), idAgent: id));
   }
 
 //get list category
@@ -84,6 +82,7 @@ class CloseChatCubit extends Cubit<CloseChatState> {
         });
       }
     });
+    socket.sendCloseTab(idChats);
   }
 
 //submit data to API , creat chat

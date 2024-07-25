@@ -112,7 +112,7 @@ class _ContactScreenState extends State<ContactScreen> {
                     actionIcon = const Icon(Icons.search);
                     appBarTitle = Text(translation(context).contact);
                     _controller.text = "";
-                    _cubit.fetchContacts();
+                    _cubit.fetchContacts(refresh: true);
                     widget.scrollController?.animateTo(0, duration: const Duration(milliseconds: 1000), curve: Curves.easeInOut);
                   }
                 });
@@ -262,22 +262,18 @@ class _ContactScreenState extends State<ContactScreen> {
                               if (index == state.contacts.length) {
                                 if (state.canLoadmore) {
                                   return const Padding(
-                                      padding: EdgeInsets.symmetric(vertical: 8.0),
-                                      child:
-                                          Align(alignment: Alignment.center, child: CircularProgressIndicator(color: kThemeApp)));
+                                      padding: EdgeInsets.symmetric(vertical: 8.0), child: Align(alignment: Alignment.center, child: CircularProgressIndicator(color: kThemeApp)));
                                 } else {
                                   return Container(
                                       padding: const EdgeInsets.all(10.0),
                                       alignment: Alignment.center,
-                                      child: Text(translation(context).noContactToLoad,
-                                          style: TextStyle(fontSize: 14.0, color: Colors.black54)));
+                                      child: Text(translation(context).noContactToLoad, style: TextStyle(fontSize: 14.0, color: Colors.black54)));
                                 }
                               }
                               return InkWell(
                                   onTap: () {
                                     Navigator.pushNamed(context, RoutePaths.screen_inforContact,
-                                            arguments:
-                                                ArgInforContact(id: state.contacts[index].id, tContact: TypeContact.fromMain))
+                                            arguments: ArgInforContact(id: state.contacts[index].id, tContact: TypeContact.fromMain))
                                         .then((value) => _cubit.fetchContacts());
                                     context.read<TicketsCubit>().onUpdateIdContact(state.contacts[index].id);
                                   },
@@ -296,9 +292,7 @@ class _ContactScreenState extends State<ContactScreen> {
                           SizedBox(
                               height: MediaQuery.of(context).size.height - 260.0,
                               child: Column(
-                                  mainAxisSize: MainAxisSize.max,
-                                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                                  children: [const SizedBox(), EmptyData(), const SizedBox()]))
+                                  mainAxisSize: MainAxisSize.max, mainAxisAlignment: MainAxisAlignment.spaceAround, children: [const SizedBox(), EmptyData(), const SizedBox()]))
                         ],
                       ))
               ],

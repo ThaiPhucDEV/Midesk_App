@@ -163,10 +163,10 @@ class MifoneService implements MiFoneHelperListener {
     // TODO: implement callStateChanged
     print('CHECK CALL STATE:  ${call.remote_identity.toString()}');
     MifoneService.instance.initial(call);
-    SubjectCall subject = SubjectCall();
-    var data;
-    subject.append(data);
-    subject.notify("${state.state}");
+    // SubjectCall subject = SubjectCall();
+    // var data;
+    // subject.append(data);
+    // subject.notify("${state.state}");
     if (state.state == CallStateEnum.ENDED) {
       var dataId = SocketChat().getTicketCall;
       timer.run(() {
