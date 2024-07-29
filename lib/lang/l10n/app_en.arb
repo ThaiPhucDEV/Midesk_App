@@ -1,4 +1,5 @@
 {
+    "listChatPined":"List of pinned messages",
     "alertReconnectOA":"Please reconnect OA",
     "alertNoMessageYet":"No messages yet!",
     "alertExpiredPage":"The page has expired, please try again",
@@ -268,7 +269,7 @@
     "fullname": "Full Name",
     "pageNotFound": "Page not found",
     "titlePageNotFound": "Page not found, please try again !",
-    "timeoutRequest": "This request takes too long to process, it is timed out by the server, please try again!",
+    "timeoutRequest": "This request takes too long to process, please try again!",
     "titleTimeoutRequest": "Expired Time!",
     "manyRequestException": "Sorry! You have sent too many requests in a given amount of time, please try again!",
     "duplicates": "Duplicates",

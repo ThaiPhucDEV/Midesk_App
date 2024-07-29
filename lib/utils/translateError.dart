@@ -8,7 +8,6 @@ class TranslateError {
     switch (input) {
       case "ExistMess":
         return translation(context).existMessPin;
-        ;
       case "ExpiredTokenPage":
         return translation(context).alertExpiredPage; //The page has expired, please check again
       case "DataExists":

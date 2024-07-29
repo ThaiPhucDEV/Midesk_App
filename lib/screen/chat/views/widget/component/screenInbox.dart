@@ -109,8 +109,14 @@ class _ScreenInboxState extends State<ScreenInbox> with TickerProviderStateMixin
                 typeChat: state.chats[index].type,
                 idKey: state.chats[index].id_key.toString()))
         .then((value) {
+      ChatCubit.isContextDetail = false;
+      print("current currentDetailChat ${ChatCubit.isContextDetail}");
       if (MyApp.network == NetworkStatus.connect) {
         // _cubit.fetchChats(index: 0, isBackChat: true, first: true);
+        //Call local data to update when notified
+        if (!ChatCubit.enableFilterChat) {
+          _cubit.fetchChats(index: 0);
+        }
       } else {
         _cubit.fetchChats(index: 0);
       }

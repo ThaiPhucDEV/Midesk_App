@@ -1,5 +1,6 @@
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
+import 'bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'bloc/close_chat/close_chat_cubit.dart';
 import 'bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
@@ -39,23 +40,12 @@ Future main() async {
       child: MultiBlocProvider(providers: [
         BlocProvider<TicketsCubit>(create: (context) => TicketsCubit(TicketRepository(), SocketChat()), child: MyApp()),
         BlocProvider<AuthenticationBloc>(create: (context) {
+          // return AuthenticationBloc(
+          // userRepository: context.read<UserRepository>());
           return AuthenticationBloc(userRepository: context.read<UserRepository>())..add(AuthenticationInited());
         })
       ], child: MyApp())));
 }
-
-List<String> extractNumbers(String input) {
-  RegExp regex = RegExp(r'\b\d+\b');
-  Iterable<RegExpMatch> matches = regex.allMatches(input);
-
-  List<String> numbers = [];
-  for (RegExpMatch match in matches) {
-    numbers.add(match.group(0)!);
-  }
-  return numbers;
-}
-
-final userRepository = UserRepository();
 
 class MyApp extends StatefulWidget {
   MyApp({Key? key}) : super(key: key);
@@ -72,6 +62,7 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
+  // late AuthenticationBloc authenBloc;
   // DioHttpProvider api = DioHttpProvider();
   final _firebase = FireBaseService();
   final userRepository = UserRepository();
@@ -118,6 +109,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     PreferenceUtils.setBool('stateInternet', false);
     listenConnect();
     WidgetsBinding.instance.addObserver(this);
+    // authenBloc = context.read<AuthenticationBloc>();
+    // authenBloc.add(AuthenticationInited());
   }
 
   void listenConnect() async {
@@ -185,6 +178,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           BlocProvider<ShowHideBottomCubit>(create: (context) => ShowHideBottomCubit(), child: TicketScreen(scrollController: scrollController)),
           BlocProvider<TicketDetailCubit>(create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketChat), child: TicketScreen(scrollController: scrollController)),
           BlocProvider<ChatCubit>(create: (context) => ChatCubit(SocketChat()), child: ChatsScreen()),
+          BlocProvider<ChatPageCubit>(create: (context) => ChatPageCubit(SocketChat(), ChatRepository(), ticketRepo)),
           BlocProvider<ContactsCubit>(create: (context) => ContactsCubit(customersRepo), child: ContactScreen()),
           BlocProvider<SettingCubit>(create: (context) => SettingCubit(SettingRepo()), child: ContactScreen()),
           // BlocProvider<NotificationCubit>(create: (context) => NotificationCubit(notifiRepo, socketChat)),
@@ -241,6 +235,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   }
 }
 
+final userRepository = UserRepository();
 void showMyDialog({String message = ''}) {
   if (locator<NavigationService>().navigatorKey.currentContext != null) {
     showDialog(

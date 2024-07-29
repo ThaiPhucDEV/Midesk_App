@@ -88,11 +88,12 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
           //   emit(state.copyWith(isView: false));
           // }
         } else if (p0['type'] == 'remove') {
-          if (p0['view'].values.length > 1) {
-            emit(state.copyWith(dataIsView: [p0['view'].values.toString()]));
-          } else if (p0['view'].values.length <= 1) {
-            emit(state.copyWith(isView: false));
-          }
+          emit(state.copyWith(ticketStatus: StatusDetail.success, isView: true, dataIsView: [p0['view'].values.toString()]));
+          // if (p0['view'].values.length > 1) {
+          //   emit(state.copyWith(dataIsView: [p0['view'].values.toString()]));
+          // } else if (p0['view'].values.length <= 1) {
+          //   emit(state.copyWith(isView: false));
+          // }
         }
       },
     );
@@ -715,11 +716,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   Future restoreTicket(int id) async {
     emit(state.copyWith(ticketStatus: StatusDetail.loadingImage));
     await ticketRepo.reStoreTicketRepo(id).then((value) {
-      if (value['status'] == true) {
+      if (value['status'].toString() == 'true') {
         emit(state.copyWith(ticketStatus: StatusDetail.reStoreSuccess));
         IsarService().deleteTicketDetail(id);
-      }
-      if (value['status'] == false) {
+      } else if (value['status'].toString() == 'false') {
         emit(state.copyWith(ticketStatus: StatusDetail.failure, mess: state.mess));
       }
     }).onError((String error, stackTrace) {

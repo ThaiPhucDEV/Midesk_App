@@ -787,9 +787,10 @@ class TicketsCubit extends Cubit<TicketsState> {
               date: (startDate != null) ? "$startDate<=>$endDate" : null)
           .then((value) {
         List<Tickets>? data2 = value['data']['data'] != null ? (value['data']['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() : [];
-        IsarService().saveAllTickets(data2);
+        // IsarService().saveAllTickets(data2);
         int lengthTo = value['data']['to'] ?? value['data']['total'];
         int lengthTotal = value['data']['total'] ?? 0;
+
         if (lengthTo == lengthTotal) {
           emit(state.copyWith(canLoadmore: false));
         } else {

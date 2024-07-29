@@ -27,12 +27,7 @@ class ContactAPI {
   // create contact
   Future createContactAPI({required DataContacts contact}) async {
     String url = 'contact';
-    Map<String, dynamic> body = {
-      'fullname': contact.fullname,
-      'phone': contact.phone,
-      'email': contact.email,
-      'address': contact.address
-    };
+    Map<String, dynamic> body = {'fullname': contact.fullname, 'phone': contact.phone, 'email': contact.email, 'address': contact.address};
     //case 1
     // await _apiDioHttpProvider.dioPostRequest(ConstantBase.getAllContact, body: body).onError((AppException error, stackTrace) {
     //   print('bugg ' + error.toString());
@@ -186,24 +181,11 @@ class ContactAPI {
     }
   }
 
-  Future sendZNS(
-      {required String idContact,
-      required String name,
-      required String phone,
-      required List<String> fields,
-      required String oaId,
-      required String templateId}) async {
+  Future sendZNS({required String idContact, required String name, required String phone, required List<String> fields, required String oaId, required String templateId}) async {
     //{{url}}api/v2/marketting/Send-SMS
     try {
       print("field $fields");
-      Map<String, dynamic> params = {
-        "id": idContact,
-        "fullname": name,
-        "phone": phone,
-        "field": fields,
-        "oa_id": oaId,
-        "template_id": templateId
-      };
+      Map<String, dynamic> params = {"id": idContact, "fullname": name, "phone": phone, "field": fields, "oa_id": oaId, "template_id": templateId};
       var rs = await _apiDioHttpProvider.dioPostRequest('v2/marketting/Send-ZNS', body: params);
       print('sendZNS $rs');
     } catch (e) {
@@ -215,14 +197,7 @@ class ContactAPI {
   Future sendSMS(BranchSMS branch, TypeSend typeSend, String number, String name, String content, String idContact) async {
     //{{url}}api/v2/marketting/Send-SMS
     try {
-      Map<String, dynamic> params = {
-        "brandname": branch.branchName,
-        "type_send": typeSend.name,
-        "id": idContact,
-        "fullname": name,
-        "recipient": number,
-        "message": content
-      };
+      Map<String, dynamic> params = {"brandname": branch.branchName, "type_send": typeSend.name, "id": idContact, "fullname": name, "recipient": number, "message": content};
       var rs = await _apiDioHttpProvider.dioPostRequest('v2/marketting/Send-SMS', params: params);
       print('sendSMS$rs');
     } catch (e) {
@@ -277,8 +252,7 @@ class ContactAPI {
     return rs;
   }
 
-  Future createCompany(
-      {required String textName, required String text2, String? textEmail, String? textAddress, required int id}) async {
+  Future createCompany({required String textName, required String text2, String? textEmail, String? textAddress, required int id}) async {
     try {
       var body = {
         "company": {"fullname": textName, "phone": text2, "email": textEmail, "address": textAddress}
@@ -309,8 +283,7 @@ class ContactAPI {
     }
   }
 
-  Future removeAddPosGroupRela(
-      int id, int? deleteAdd, int? deletePos, int? deleteGroup, int? deleteRela, int? facebook, int? zalo) async {
+  Future removeAddPosGroupRela(int id, int? deleteAdd, int? deletePos, int? deleteGroup, int? deleteRela, int? facebook, int? zalo) async {
     try {
       var body = {
         "position_delete": deletePos,

@@ -1,4 +1,5 @@
 {
+    "listChatPined":"Danh sách tin nhắn đã ghim",
     "alertNoMessageYet":"Chưa có tin nhắn!",
     "alertReconnectOA":"Vui lòng kết nối lại với OA",
     "alertExpiredPage":"Trang đã hết hạn,vui lòng kiểm tra lại",
@@ -267,8 +268,8 @@
     "unknow": "Không xác định",
     "pageNotFound": "Không tìm thấy trang",
     "titlePageNotFound": "Không tìm thấy trang, Vui lòng thử lại sau !",
-    "timeoutRequest": "Yêu cầu này mất quá nhiều thời gian để xử lý, máy chủ đã hết thời gian chờ, vui lòng thử lại sau!",
-    "titleTimeoutRequest": "Hết thời gian chờ !",
+    "timeoutRequest": "Yêu cầu này mất quá nhiều thời gian để xử lý,vui lòng thử lại sau!",
+    "titleTimeoutRequest": "Hết thời gian chờ!",
     "manyRequestException": "Xin lỗi, bạn đã gửi yêu cầu nhiều lần trong một lúc, vui lòng thử lại sau!",
     "duplicates": "Dữ liệu đã tồn tại",
     "manyRequest": "Máy chủ bị quá tải",

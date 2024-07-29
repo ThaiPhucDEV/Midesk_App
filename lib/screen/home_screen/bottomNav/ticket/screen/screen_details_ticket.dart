@@ -1827,15 +1827,31 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   current.ticketStatus == StatusDetail.removeFromServer);
             },
             listener: (context, state) {
-              if (state.ticketStatus == StatusDetail.removeSuccess || state.ticketStatus == StatusDetail.reStoreSuccess) {
+              if (state.ticketStatus == StatusDetail.removeSuccess) {
                 Navigator.of(context).popUntil((route) => route.isFirst);
                 locator.get<UserLocator>().setRemoveRestore = RemoveRestore.restore;
                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                     padding: const EdgeInsets.all(8.0),
                     backgroundColor: kThemeApp,
-                    width: 200,
+                    width: 250,
                     content: Text(
                       state.ticketStatus == StatusDetail.removeSuccess ? translation(context).deletedSuccess : translation(context).deletedFail,
+                      textAlign: TextAlign.center,
+                    ),
+                    behavior: SnackBarBehavior.floating,
+                    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12.0)))));
+              }
+              if (state.ticketStatus == StatusDetail.reStoreSuccess) {
+                Navigator.of(context).popUntil((route) => route.isFirst);
+                locator.get<UserLocator>().setRemoveRestore = RemoveRestore.restore;
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    padding: const EdgeInsets.all(8.0),
+                    backgroundColor: kThemeApp,
+                    width: 250,
+                    content: Text(
+                      state.ticketStatus == StatusDetail.reStoreSuccess
+                          ? '${translation(context).restore} ${translation(context).success.toLowerCase()}'
+                          : '${translation(context).restore} ${translation(context).fail.toLowerCase()}',
                       textAlign: TextAlign.center,
                     ),
                     behavior: SnackBarBehavior.floating,

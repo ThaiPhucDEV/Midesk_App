@@ -13,6 +13,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:isar/isar.dart';
 import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
+import 'package:midesk/components/snackCustom.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
@@ -555,26 +556,6 @@ class TextMessage extends StatelessWidget {
   }
 }
 
-// ignore: must_be_immutable
-class NetworkImageHandlerViewer extends StatefulWidget {
-  final String imageURL;
-  final String dateTime;
-  final String name;
-  final bool sender;
-  bool errorFoundInImageLoad = false;
-
-  NetworkImageHandlerViewer({
-    Key? key,
-    required this.imageURL,
-    required this.name,
-    required this.dateTime,
-    required this.sender,
-  }) : super(key: key);
-
-  @override
-  _NetworkImageHandlerViewerState createState() => _NetworkImageHandlerViewerState();
-}
-
 class DocsMessage extends StatelessWidget {
   const DocsMessage({
     super.key,
@@ -682,7 +663,29 @@ class DocsMessage extends StatelessWidget {
   }
 }
 
+// ignore: must_be_immutable
+class NetworkImageHandlerViewer extends StatefulWidget {
+  final String imageURL;
+  final String dateTime;
+  final String name;
+  final bool sender;
+  bool errorFoundInImageLoad = false;
+
+  NetworkImageHandlerViewer({
+    Key? key,
+    required this.imageURL,
+    required this.name,
+    required this.dateTime,
+    required this.sender,
+  }) : super(key: key);
+
+  @override
+  _NetworkImageHandlerViewerState createState() => _NetworkImageHandlerViewerState();
+}
+
 class _NetworkImageHandlerViewerState extends State<NetworkImageHandlerViewer> {
+  bool canOpenImage = true;
+
   bool isImage({required String fileName}) {
     String ext = fileName.split('.').last;
     if (fileName.contains('token')) {
@@ -696,7 +699,7 @@ class _NetworkImageHandlerViewerState extends State<NetworkImageHandlerViewer> {
   Widget build(BuildContext context) {
     bool isPicture = isImage(fileName: widget.imageURL) ? true : false;
     return GestureDetector(
-        onTap: !isPicture
+        onTap: canOpenImage
             ? () async {
                 File fileName = File('');
                 if (!isPicture) {
@@ -715,7 +718,7 @@ class _NetworkImageHandlerViewerState extends State<NetworkImageHandlerViewer> {
                   ));
                 }
               }
-            : () {},
+            : null,
         child: Column(
           crossAxisAlignment: widget.sender ? CrossAxisAlignment.end : CrossAxisAlignment.start,
           children: [
@@ -743,13 +746,14 @@ class _NetworkImageHandlerViewerState extends State<NetworkImageHandlerViewer> {
                                 width: 250,
                                 height: 160,
                                 errorWidget: (context, url, error) {
+                                  canOpenImage = false;
                                   return Center(
                                       child: Column(mainAxisSize: MainAxisSize.min, children: [
                                     Text(translation(context).errorImage, textAlign: TextAlign.center),
                                     Image.asset('assets/images/emptydata.png', width: 50, height: 50)
                                   ]));
                                 },
-                                placeholder: (context, url) => Container(),
+                                placeholder: (context, url) => CupertinoActivityIndicator(),
                                 imageUrl: widget.imageURL,
                                 fit: BoxFit.cover))),
                   ),

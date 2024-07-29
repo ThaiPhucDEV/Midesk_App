@@ -10,6 +10,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:lottie/lottie.dart';
+import 'package:midesk/bloc/chat_bloc/chat_state.dart';
 import 'package:midesk/components/snackCustom.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/model/chat/AgentOnline.dart';
@@ -32,6 +33,7 @@ import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/funtion_common.dart';
 import 'package:mime/mime.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../../../bloc/chat_bloc/chat_cubit.dart';
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_action.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
@@ -533,15 +535,17 @@ class ChatPageChild extends State<ChatPage> {
                       if (state.loadChatCheckTime) ColoredBox(color: kThemeApp.withOpacity(0.15), child: Column(mainAxisSize: MainAxisSize.min, children: [itemLoading()])),
                       if (state.isBlockSendMessFB)
                         Container(
-                          padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          color: '#FFEEC7'.HexToColor(),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(translation(context).alertBlockSendFB, style: TextStyle(fontSize: 12.0)),
-                              ),
-                            ],
-                          ),
+                          color: kThemeApp.withOpacity(0.2),
+                          child: Container(
+                              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              color: '#FFEEC7'.HexToColor(),
+                              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                const Padding(
+                                  padding: EdgeInsets.only(right: 4.0),
+                                  child: Icon(Icons.info_outline, color: Colors.redAccent, size: 18),
+                                ),
+                                Expanded(child: Text(translation(context).alertBlockSendFB, style: TextStyle(fontSize: 12.0)))
+                              ])),
                         ),
                       BlocProvider.value(
                           value: _cubit,
@@ -839,7 +843,7 @@ class ChatPageChild extends State<ChatPage> {
                                                     Container(
                                                         padding: const EdgeInsets.symmetric(vertical: 20),
                                                         alignment: Alignment.center,
-                                                        child: Text("Danh sách tin nhắn đã ghim", style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 18))),
+                                                        child: Text(translation(context).listChatPined, style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 18))),
                                                     !state.loadedPin //false
                                                         ? const SizedBox(height: 300, child: Center(child: CircularProgressIndicator(color: kThemeApp)))
                                                         : Flexible(
@@ -879,7 +883,7 @@ class ChatPageChild extends State<ChatPage> {
                         },
                         icon: const Icon(FontAwesomeIcons.thumbtack, color: Colors.redAccent),
                         iconSize: 18.0),
-                  ).animate(effects: [FadeEffect(duration: 350.ms)])
+                  ).animate(effects: [FadeEffect(duration: 350.ms)]),
               ]));
         }),
         actions: [

@@ -89,6 +89,9 @@ class _ScreenSolvedState extends State<ScreenSolved> {
                     chats: state.chats[index],
                     idKey: state.chats[index].id_key.toString())))).then((value) {
       // _cubit.fetchChats(index: 3, isBackChat: true);
+      if (!ChatCubit.enableFilterChat) {
+        _cubit.fetchChats(index: 3);
+      }
     });
     print('idkey ${state.chats[index].id_key}');
   }

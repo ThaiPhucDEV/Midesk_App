@@ -109,6 +109,14 @@ class IsarService<T> {
     });
   }
 
+  Future<List<Tickets>> getTicketOfMe() async {
+    var idUser = 1047;
+
+    return await openDB().then((value) async {
+      return await value.tickets.where().filter().assignAgentEqualTo(idUser).not().statusContains('Solved').isDeletedEqualTo(0).sortByDatecreateDesc().findAll();
+    });
+  }
+
   Future<List<Tickets>> getTicketFilter(int idUser, int index, List<int> idAssignTeam, {List<int>? idTicketFl, String dataChannel = "", bool? selectChannel}) async {
     List<Tickets> tickets = [];
     await openDB().then((value) async {
@@ -539,6 +547,7 @@ class IsarService<T> {
   Future saveDetailChats(BaseMessenger data) async {
     await openDB().then((value) async {
       value.writeTxn(() async {
+        log('save detail chat ::: $data');
         value.baseMessengers.put(data);
       });
     });

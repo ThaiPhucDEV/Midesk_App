@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 import 'package:bloc/bloc.dart';
@@ -16,7 +15,6 @@ import '../../../model/chat/TemplateMess.dart';
 import '../../../model/chat/pinMess.dart';
 import '../../../model/home/ticket/ticket/tags.dart';
 import '../../../model/home/ticket/ticket/ticket_model.dart';
-import '../../../model/user/user_locator.dart';
 import '../../../network/app_exception.dart';
 import '../../../respository/ticket_repository.dart';
 import '../../../screen/home_screen/bottomNav/ticket/export/export_new_ticket.dart';
@@ -43,6 +41,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       }
     });
     _socket.listenMessage((newMessages) {
+      log('NEW listenMessage $newMessages');
       if (_isDisposed) {
         return;
       }
@@ -54,10 +53,10 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
                 ? newMessages.first.idKey
                 : newMessages.first.keyId
             : newMessages.first.keyId;
-        print('rusn of type ${newMessages.first.runtimeType}');
         // } else {
         //   idNewMess = newMessages.first.keyId;
         // }
+        log('data listen $newMessages');
         String currentIdKey = state.idKey;
         log('idNewMess = $idNewMess = currentIdKey $currentIdKey');
         if (idNewMess == currentIdKey || currentIdKey == '') {
@@ -98,7 +97,6 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         //   emit(state.copyWith(status: Status.success, newMess: false));
         // }
       }
-      log('NEW listenMessage $newMessages');
     });
     _socket.handleTyping(
       (dataListen) {
@@ -302,6 +300,8 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
 
   String? idChat;
   Future initData(ChatMessage chats, {List<ChatMessage>? dataChat = const [], int countNewChat = -1, String? typeChat}) async {
+    //currentDetailChat
+    ChatCubit.isContextDetail = true;
     idChat = chats.id.toString();
     var dd = PreferenceUtils.getString('newChat') ?? "";
     //change seen
@@ -483,7 +483,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
             }
             if (state.chatMessage.isNotEmpty) {
               var lastDateSend = state.chatMessage.firstWhere((element) => element.reply == 0); //1721009521
-              if (!isWithinSevenDays(lastDateSend.datecreate) && channel == 'facebook') {
+              if (!isWithinSevenDays(lastDateSend.datecreate) && channel == 'facebook' && typeChat == 'inbox') {
                 emit(state.copyWith(isBlockSendMessFB: true, isSended: false, sendByMe: 0));
               } else {
                 emit(state.copyWith(isBlockSendMessFB: false));

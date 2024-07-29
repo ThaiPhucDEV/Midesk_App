@@ -133,7 +133,7 @@ class _ItemCommentState extends State<ItemComment> {
                     child: Row(children: [
                       widget.image == ""
                           ? ClipOval(child: CircleAvatar(child: Image.asset('assets/images/userunknow.png')))
-                          : SizedBox(child: CustomizeAvatar(heigth: 40.0, image: widget.image, width: 40.0), height: 40.0, width: 40.0),
+                          : SizedBox(child: CustomizeAvatar(height: 40.0, image: widget.image, width: 40.0), height: 40.0, width: 40.0),
                       const SizedBox(width: 10.0),
                       Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                         SizedBox(width: 170, child: Text(widget.name, overflow: TextOverflow.ellipsis, maxLines: 2)),
@@ -406,7 +406,7 @@ class _ItemCommentState extends State<ItemComment> {
                   children: [
                     widget.image == ""
                         ? ClipOval(child: CircleAvatar(child: Image.asset('assets/images/userunknow.png')))
-                        : SizedBox(child: CustomizeAvatar(heigth: 40.0, image: widget.image, width: 40.0), height: 40.0, width: 40.0),
+                        : SizedBox(child: CustomizeAvatar(height: 40.0, image: widget.image, width: 40.0), height: 40.0, width: 40.0),
                     Container(
                         padding: const EdgeInsets.only(left: 13.0),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

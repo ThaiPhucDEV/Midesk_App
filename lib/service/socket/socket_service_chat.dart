@@ -6,6 +6,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/model/user/User.dart';
@@ -14,6 +15,7 @@ import 'package:midesk/utils/preference_utils.dart';
 import 'package:mime/mime.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 
+import '../../bloc/chat_bloc/chat_state.dart';
 import '../../model/user/user_locator.dart';
 import '../../network/rest_api.dart';
 import '../../utils/app_env.dart';
@@ -252,6 +254,7 @@ class SocketChat {
 
 //onData name function
   Future listenMessages(Function(List<ChatMessage>) onData) async {
+    ChatMessage payload = ChatMessage();
     _socket.on('NEW_MESSAGE', (value) {
       log("ON NEW MESSAGE list chat ======== $value");
       var json = value as List;
@@ -259,13 +262,27 @@ class SocketChat {
         onData([]);
       } else {
         var messages = json.map((e) => ChatMessage.fromRawJson(e)).toList();
-        for (var i in messages) {
-          if (i.name != AppString.textMiDesk) {
-            messages.last.name = i.name;
+        if (ChatCubit.outPuts.isNotEmpty) {
+          for (var item in messages) {
+            for (var element in ChatCubit.outPuts) {
+              if (item.id_key == element.id_key) {
+                print("equal keyy ${item.id_key} == ${element.id_key}");
+                item.name = element.name;
+                item.tags = element.tags;
+                item.avatar = element.avatar;
+                item.assign_name = element.assign_name;
+                payload = item;
+              }
+            }
           }
         }
+        // for (var i in messages) {
+        //   if (i.name != AppString.textMiDesk) {
+        //     messages.last.name = i.name;
+        //   }
+        // }
         log('data from listenMessages socket New_message ${messages.last}');
-        onData(messages);
+        onData([payload]);
       }
     });
   }

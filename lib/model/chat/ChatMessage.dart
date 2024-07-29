@@ -33,9 +33,7 @@ class DataMessage {
   }
 
   factory DataMessage.fromRawJson(Map<String, dynamic> jsonData) {
-    return DataMessage(
-        current_page: jsonData['current_page'],
-        data: (jsonData['data'] as List<dynamic>).map((e) => ChatMessage.fromRawJson(e)).toList());
+    return DataMessage(current_page: jsonData['current_page'], data: (jsonData['data'] as List<dynamic>).map((e) => ChatMessage.fromRawJson(e)).toList());
   }
   Map<String, dynamic> toJson() {
     return {
@@ -128,11 +126,9 @@ class ChatMessage {
     return hash;
   }
 
-  static String encode(List<ChatMessage> musics) =>
-      json.encode(musics.map<Map<String, dynamic>>((e) => ChatMessage.toMap(e)).toList());
+  static String encode(List<ChatMessage> musics) => json.encode(musics.map<Map<String, dynamic>>((e) => ChatMessage.toMap(e)).toList());
 
-  static List<ChatMessage> decode(String data) =>
-      (json.decode(data) as List<dynamic>).map<ChatMessage>((item) => ChatMessage.fromRawJson(item)).toList();
+  static List<ChatMessage> decode(String data) => (json.decode(data) as List<dynamic>).map<ChatMessage>((item) => ChatMessage.fromRawJson(item)).toList();
 
   static Map<String, dynamic> toMap(ChatMessage e) {
     return {
@@ -194,9 +190,7 @@ class ChatMessage {
         id_key: jsonData['type'] != 'comment'
             ? jsonData['key_id'] ?? jsonData['id_key'] ?? jsonData['id_channel'] ?? jsonData['chat_id'] ?? ""
             : jsonData['id_key'] ?? jsonData['key_comment'] ?? "",
-        tags: (jsonData['get_all_tag'] == null)
-            ? <Tags>[]
-            : (jsonData['get_all_tag'] as List).map((e) => Tags.fromJson(e)).toList(),
+        tags: (jsonData['get_all_tag'] == null) ? <Tags>[] : (jsonData['get_all_tag'] as List).map((e) => Tags.fromJson(e)).toList(),
         avatar: jsonData['zalo_avatar'] ?? jsonData['zalo_avatar_page'] ?? "",
         assign_name: jsonData['assign_name'] == null ? "" : (jsonData['assign_name']));
 
