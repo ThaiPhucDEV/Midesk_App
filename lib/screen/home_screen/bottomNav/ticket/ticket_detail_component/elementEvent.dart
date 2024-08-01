@@ -88,7 +88,7 @@ class ElementEvent extends StatelessWidget {
                       SizedBox(
                           width: 130,
                           child: Text(
-                              "\t(${getTimeDifference(DateTime.parse(item.remindTime))} ${checkExpired() ? "" : translation(context).ago})"
+                              "\t(${getTimeDifference(DateTime.parse(item.remindTime))}${checkExpired() ? "" : " " + translation(context).ago})"
                                   .toLowerCase(),
                               maxLines: 1))
                     ]),

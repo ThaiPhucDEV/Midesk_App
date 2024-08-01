@@ -74,26 +74,27 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     });
     socketChat.handleListentView(
       (p0) {
-        print('eventt ticket $p0');
-        if (p0['type'] == 'add') {
-          // if (p0['view'].values.length > 1) {
-          if (p0['view'] != null) {
+        if (p0['data']['ticket_id'] == state.ticket.id.toString()) {
+          if (p0['type'] == 'add') {
+            // if (p0['view'].values.length > 1) {
+            if (p0['view'] != null) {
+              emit(state.copyWith(ticketStatus: StatusDetail.success, isView: true, dataIsView: [p0['view'].values.toString()]));
+            }
+            // else
+            // {
+            //   emit(state.copyWith(isView: true, dataIsView: [p0['fullname'].toString()]));
+            // }
+            // } else if (p0['view'].values.length == 1 || p0['view'].values.toString().isEmpty) {
+            //   emit(state.copyWith(isView: false));
+            // }
+          } else if (p0['type'] == 'remove') {
             emit(state.copyWith(ticketStatus: StatusDetail.success, isView: true, dataIsView: [p0['view'].values.toString()]));
+            // if (p0['view'].values.length > 1) {
+            //   emit(state.copyWith(dataIsView: [p0['view'].values.toString()]));
+            // } else if (p0['view'].values.length <= 1) {
+            //   emit(state.copyWith(isView: false));
+            // }
           }
-          // else
-          // {
-          //   emit(state.copyWith(isView: true, dataIsView: [p0['fullname'].toString()]));
-          // }
-          // } else if (p0['view'].values.length == 1 || p0['view'].values.toString().isEmpty) {
-          //   emit(state.copyWith(isView: false));
-          // }
-        } else if (p0['type'] == 'remove') {
-          emit(state.copyWith(ticketStatus: StatusDetail.success, isView: true, dataIsView: [p0['view'].values.toString()]));
-          // if (p0['view'].values.length > 1) {
-          //   emit(state.copyWith(dataIsView: [p0['view'].values.toString()]));
-          // } else if (p0['view'].values.length <= 1) {
-          //   emit(state.copyWith(isView: false));
-          // }
         }
       },
     );
@@ -249,7 +250,12 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     }
     final data = await ticketRepo.fetchListEventRepo(idTicket, filter: filter);
     state.sumEvents = state.events.eventTicket.length;
-    emit(state.copyWith(ticketStatus: StatusDetail.success, sumEvents: int.tryParse(state.events.totalEvent.total) ?? 0, mess: 'fetch event', events: data, loadingEvent: false));
+    emit(state.copyWith(
+        ticketStatus: StatusDetail.success,
+        sumEvents: int.tryParse(state.events.totalEvent.total) ?? 0,
+        mess: 'fetch event',
+        events: data,
+        loadingEvent: false));
   }
 
 //get list event
@@ -426,7 +432,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     emit(state.copyWith(ticket: ticket.copyWith(getTicketAssign: ticket.getTicketAssign.copyWith(fullname: name))));
     bool change = state.ticket.getTicketAssign.fullname != state.originalTicket.getTicketAssign.fullname;
 
-    emit(state.copyWith(ticketStatus: StatusDetail.success, changeAssign: change, idAgent: change ? state.idAgent : null, isSend: change ? true : false));
+    emit(state.copyWith(
+        ticketStatus: StatusDetail.success, changeAssign: change, idAgent: change ? state.idAgent : null, isSend: change ? true : false));
     print('ca2 ${state.isSend}');
     countChanges();
   }
@@ -782,7 +789,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       if (value['status'] == true) {
         // await IsarService().updateDeleteTicket(id);
         // socketChat.connect();
-        socketChat.sendRemoveTicket(createby: locator.get<UserLocator>().getId().toString(), groupid: locator.get<UserLocator>().getGroupId().toString(), ticketid: id);
+        socketChat.sendRemoveTicket(
+            createby: locator.get<UserLocator>().getId().toString(), groupid: locator.get<UserLocator>().getGroupId().toString(), ticketid: id);
         emit(state.copyWith(ticketStatus: StatusDetail.removeSuccess));
       }
     }).onError((String error, stackTrace) {
@@ -818,7 +826,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   //classify comment
   Future classifyCommentCubit({required ClassifyComment classifyComment, required String content, required String id, required int idTicket}) async {
     emit(state.copyWith(ticketStatus: StatusDetail.loadingImage));
-    await ticketRepo.classComment(classifyComment: classifyComment, content: content, idTicket: idTicket).whenComplete(() => emit(state.copyWith(isComment: false)));
+    await ticketRepo
+        .classComment(classifyComment: classifyComment, content: content, idTicket: idTicket)
+        .whenComplete(() => emit(state.copyWith(isComment: false)));
     fetchTicket(id: idTicket.toString(), refresh: false);
     print('action Comment no IMAGE');
     emit(state.copyWith(ticketStatus: StatusDetail.success));
@@ -851,7 +861,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
 // update state of priority and status
   updateStatusPriority({String? dataStatus, int? dataPriority}) {
-    emit(state.copyWith(ticketStatus: StatusDetail.success, dataStatus: dataStatus ?? state.dataStatus, dataPriority: dataPriority ?? state.dataPriority));
+    emit(state.copyWith(
+        ticketStatus: StatusDetail.success, dataStatus: dataStatus ?? state.dataStatus, dataPriority: dataPriority ?? state.dataPriority));
   }
 
 //update id category when onTap
@@ -882,7 +893,15 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
 //handle update ticket
-  Future updateTicketAll({String? title, required String content, int? priority, String? status, int? category, int? idRequester, int? idAgent, required int idTicket}) async {
+  Future updateTicketAll(
+      {String? title,
+      required String content,
+      int? priority,
+      String? status,
+      int? category,
+      int? idRequester,
+      int? idAgent,
+      required int idTicket}) async {
     var dataImage = state.images.toList();
     var value = state.files;
     var db = <XFile>[];
@@ -1072,7 +1091,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
 // clear data html
   clearHtml() {
-    emit(state.copyWith(isSend: false, isAnswerText: true, isSelectMacro: false, dataMic: state.dataMic.copyWith(action: ActionMacro(type: 'public_reply'))));
+    emit(state.copyWith(
+        isSend: false, isAnswerText: true, isSelectMacro: false, dataMic: state.dataMic.copyWith(action: ActionMacro(type: 'public_reply'))));
   }
 
 //action notify success  merge
@@ -1313,9 +1333,12 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         emit(state.copyWith(
             ticket: state.ticket.copyWith(
                 getTicketCategory: state.ticket.getTicketCategory.copyWith(
-                    childrenLevel1: state.ticket.getTicketCategory.childrenLevel1.copyWith(name: state.originalTicket.getTicketCategory.childrenLevel1.name),
-                    childrenLevel2: state.ticket.getTicketCategory.childrenLevel2.copyWith(name: state.originalTicket.getTicketCategory.childrenLevel2.name),
-                    childrenLevel3: state.ticket.getTicketCategory.childrenLevel3.copyWith(name: state.originalTicket.getTicketCategory.childrenLevel3.name))),
+                    childrenLevel1:
+                        state.ticket.getTicketCategory.childrenLevel1.copyWith(name: state.originalTicket.getTicketCategory.childrenLevel1.name),
+                    childrenLevel2:
+                        state.ticket.getTicketCategory.childrenLevel2.copyWith(name: state.originalTicket.getTicketCategory.childrenLevel2.name),
+                    childrenLevel3:
+                        state.ticket.getTicketCategory.childrenLevel3.copyWith(name: state.originalTicket.getTicketCategory.childrenLevel3.name))),
             tabLevel: 1,
             changeCategory: false,
             selectedCategories: selectedCategories));

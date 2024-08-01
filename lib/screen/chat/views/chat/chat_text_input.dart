@@ -16,7 +16,7 @@ import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/service/service_location.dart';
-import 'package:midesk/utils/action/download.dart';
+import 'package:midesk/utils/download_service.dart';
 import 'package:open_file_plus/open_file_plus.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -32,7 +32,14 @@ import '../../../home_screen/bottomNav/ticket/item_ticket/item_imagemore.dart';
 
 // ignore: must_be_immutable
 class ChatTextInput extends StatefulWidget {
-  ChatTextInput({Key? key, required this.typeChat, required this.chats, required this.isBlockSendFB, this.quickChat, required this.onChatSubmitted, required this.idChat})
+  ChatTextInput(
+      {Key? key,
+      required this.typeChat,
+      required this.chats,
+      required this.isBlockSendFB,
+      this.quickChat,
+      required this.onChatSubmitted,
+      required this.idChat})
       : super(key: key);
   ChatMessage chats;
   QuickChat? quickChat;
@@ -195,7 +202,8 @@ class _InputMessage extends State<ChatTextInput> {
                                           margin: EdgeInsets.only(top: 10.0, right: 4.0),
                                           decoration: item.split('/').last.contains('png') || item.split('/').last.contains('jpg')
                                               ? null
-                                              : BoxDecoration(border: Border.all(color: kBlackColor.withOpacity(0.3)), borderRadius: BorderRadius.circular(12.0)),
+                                              : BoxDecoration(
+                                                  border: Border.all(color: kBlackColor.withOpacity(0.3)), borderRadius: BorderRadius.circular(12.0)),
                                           alignment: Alignment.center,
                                           padding: const EdgeInsets.only(right: 5.0),
                                           child: Column(children: [
@@ -403,9 +411,10 @@ class _InputMessage extends State<ChatTextInput> {
                                     color: Colors.white,
                                     margin: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
                                     padding: const EdgeInsets.all(10.0),
-                                    child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [Text(item.name.toString()), Container(color: item.color.HexToColor(), height: 20.0, width: 20.0)]))))
+                                    child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                                      Text(item.name.toString()),
+                                      Container(color: item.color.HexToColor(), height: 20.0, width: 20.0)
+                                    ]))))
                             .toList())),
                 Align(
                   alignment: Alignment.centerRight,
@@ -458,12 +467,15 @@ class _InputMessage extends State<ChatTextInput> {
               const SizedBox(
                 height: 10.0,
               ),
-              itemBottomsheet(
+              itemBottomSheet(
                   onData: () {
                     getImagePicker(state).whenComplete(() {
                       Navigator.pop(context);
                       if (widget.typeChat == 'comment') {
                         cubit.handleReplyComment(content: '');
+                        cubit.state.imageList.clear();
+                      } else if (widget.chats.typeChat == 'liveChat') {
+                        cubit.handleSendFileLiveChat();
                         cubit.state.imageList.clear();
                       } else {
                         cubit.sendMessage(widget.chats, '', widget.typeChat);
@@ -480,11 +492,21 @@ class _InputMessage extends State<ChatTextInput> {
               //     },
               //     title: 'Take a photo',
               //     url: 'assets/images/camera_4.png'),
-              itemBottomsheet(
+              itemBottomSheet(
                   onData: () {
+                    if (isTypeFB()) {
+                      Navigator.of(context).pop();
+                      return;
+                    }
                     getFile().whenComplete(() {
+                      if (widget.chats.typeChat == 'liveChat') {
+                        cubit.handleSendFileLiveChat();
+                        cubit.state.imageList.clear();
+                      } else {
+                        //send file in zalo
+                        cubit.sendMessage(widget.chats, '', widget.typeChat);
+                      }
                       Navigator.pop(context);
-                      cubit.sendMessage(widget.chats, '', widget.typeChat);
                     });
                   },
                   title: 'Select File',
@@ -500,11 +522,18 @@ class _InputMessage extends State<ChatTextInput> {
     );
   }
 
+  // check type if type is fb -> block send file
+  bool isTypeFB() =>
+      widget.chats.channel == 'facebook' && widget.chats.type == 'inbox' || widget.chats.channel == 'facebook' && widget.chats.type == 'comment';
+  // check type if type is fb -> block send file
+  bool isTypeLiveChat() =>
+      widget.chats.channel == 'facebook' && widget.chats.type == 'inbox' || widget.chats.channel == 'facebook' && widget.chats.type == 'comment';
+
   Future getFile() async {
     FilePickerResult? rs = await FilePicker.platform.pickFiles(
         // allowMultiple: true,
         type: FileType.custom,
-        allowedExtensions: ['docx', 'pdf', 'xlsx', 'pptx', 'ppt']);
+        allowedExtensions: ['docx', 'doc', 'pdf', 'xlsx', 'xls', 'pptx', 'ppt']);
 
     var path = rs.toString();
     final extension = p.extension(path);
@@ -536,7 +565,7 @@ class _InputMessage extends State<ChatTextInput> {
     }
   }
 
-  Widget itemBottomsheet({required Function onData, required String title, required String url}) {
+  Widget itemBottomSheet({required Function onData, required String title, required String url}) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
       child: GestureDetector(
@@ -684,8 +713,6 @@ class _InputMessage extends State<ChatTextInput> {
 
   Future<void> getImagePicker(ChatsPageState state) async {
     List<File> dataImage1 = [];
-    List<File> dataImage2 = [];
-    final ImagePicker _picker = ImagePicker();
     var images = await ImagePicker.platform.getImage(
       source: ImageSource.gallery,
       maxHeight: 800,
@@ -693,30 +720,6 @@ class _InputMessage extends State<ChatTextInput> {
       imageQuality: 1,
       // source: ImageSource.gallery
     );
-    // List<XFile> images = await _picker.pickMultiImage();
-    // List<File>? dataImage = await ImagePicker.platform.getMultiImage(
-    //   maxHeight: 800,
-    //   maxWidth: 800,
-    //   imageQuality: 70,
-    //   // source: ImageSource.gallery
-    // );
-
-    // images?.forEach((image) {
-    //   dataImage2.add(File(image.path));
-    // });
-    // if (images!.isNotEmpty) {
-    //   for (var filePath in images) {
-    //     final bytes = (await filePath.readAsBytes()).lengthInBytes;
-    //     final kb = bytes / 1024;
-    //     final mb = kb / 1024;
-    //     if (mb > 1) {
-    //       print('dont send , $mb >1.0MB');
-    //       cubit.loadingFileFail();
-    //     } else {
-    //     }
-    //   }
-    //   cubit.loadingFile(dataImage1);
-    // }
     final bytes = (await images!.readAsBytes()).lengthInBytes;
     final kb = bytes / 1024;
     final mb = kb / 1024;

@@ -148,6 +148,13 @@ class SocketChat {
     });
   }
 
+  listenHandleMessNotToken(Function(Map<String, dynamic>) onData) {
+    _socket.on('RESPONSE_SEND_MESSAGE_SOCIAL', (value) {
+      log("value RESPONSE_SEND_MESSAGE_SOCIAL $value");
+      onData(value);
+    });
+  }
+
   handleTyping(Function(Map<String, dynamic>) onData) {
     _socket.on('TYPING_SOCIAL', (data) {
       log('typing...$data');
@@ -262,9 +269,9 @@ class SocketChat {
         onData([]);
       } else {
         var messages = json.map((e) => ChatMessage.fromRawJson(e)).toList();
-        if (ChatCubit.outPuts.isNotEmpty) {
+        if (ChatCubit.chatsOriginal.isNotEmpty) {
           for (var item in messages) {
-            for (var element in ChatCubit.outPuts) {
+            for (var element in ChatCubit.chatsOriginal) {
               if (item.id_key == element.id_key) {
                 print("equal keyy ${item.id_key} == ${element.id_key}");
                 item.name = element.name;
@@ -334,7 +341,14 @@ class SocketChat {
   void sendInsertTicket({required String idAssigne, createby, groupid, requester, room}) {
     try {
       String keyProduct = getKeyProduct();
-      var formData = {"assignee": idAssigne, "createby": createby, "groupid": groupid, "requester": requester, "room": "room_$groupid", 'product': keyProduct};
+      var formData = {
+        "assignee": idAssigne,
+        "createby": createby,
+        "groupid": groupid,
+        "requester": requester,
+        "room": "room_$groupid",
+        'product': keyProduct
+      };
       _socket.emit('NEW_INSERT_TICKET', formData);
       log('send sendInsertTicket success ');
     } catch (e) {
@@ -385,7 +399,9 @@ class SocketChat {
         };
       }
       log("=============== sendMessage =================== + $formData");
-      (typeChat == 'liveChat' || chats.channel == 'chat' && typeChat == 'inbox') ? _socket.emit('SEND_MESSAGE_LIVE_CHAT', formData) : _socket.emit('SEND_MESSAGE_SOCIAL', formData);
+      (typeChat == 'liveChat' || chats.channel == 'chat' && typeChat == 'inbox')
+          ? _socket.emit('SEND_MESSAGE_LIVE_CHAT', formData)
+          : _socket.emit('SEND_MESSAGE_SOCIAL', formData);
       // _socket.emit('SEND_MESSAGE_LIVE_CHAT', formData); //SEND_MESSAGE_LIVE_CHAT//SEND_MESSAGE_SOCIAL
       log('url socket chat $url');
     } catch (e) {

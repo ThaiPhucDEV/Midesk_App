@@ -1,4 +1,5 @@
 {
+    "notifyCanOpenFile":"Can't open file, please try again",
     "listChatPined":"List of pinned messages",
     "alertReconnectOA":"Please reconnect OA",
     "alertNoMessageYet":"No messages yet!",
@@ -261,7 +262,7 @@
     "assignTo": "Assign to",
     "hours": "hours",
     "yesterday": "Yesterday",
-    "minsago": "mins ago",
+    "minsago": "mins",
     "updateTicketFromServer": "Updating ticket",
     "alertTitleUpdateTicket": "This ticket has been changed\nDo you want to update?",
     "unknow": "Unknow",

@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/model/chat/QuickChat.dart';
+import 'package:midesk/model/user/user_locator.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/network/constants_base.dart';
 import 'package:midesk/network/rest_api.dart';
@@ -260,8 +261,12 @@ class ChatRepository {
 
   Future fetchChatUnRead() async {
     try {
-      final response = await apiDioHttpProvider.dioGetRequest('v3/chat',
-          params: {"offset": 0, "limit": 10, "option": 'no_closed', "type": 'inbox'}); //{{url}}api/v3/chat?page=1&limit=10&order_by=datecreate:desc,id:asc&GetAll=1&isSeen=1
+      final response = await apiDioHttpProvider.dioGetRequest('v3/chat', params: {
+        "offset": 0,
+        "limit": 10,
+        "option": 'no_closed',
+        "type": 'inbox'
+      }); //{{url}}api/v3/chat?page=1&limit=10&order_by=datecreate:desc,id:asc&GetAll=1&isSeen=1
       print('=>>>>> fetchChatUnRead res $response');
       return response;
     } on AppException catch (e) {
@@ -283,7 +288,8 @@ class ChatRepository {
   Future getChatsPinedRepo(String id) async {
     try {
       //{{url}}api/v3/chat/pin-list/2240984329355646190_2724886159161384491
-      final response = await apiDioHttpProvider.dioGetRequest('v3/chat/pin-list/$id'); //{{url}}api/v3/chat?page=1&limit=10&order_by=datecreate:desc,id:asc&GetAll=1&isSeen=1
+      final response = await apiDioHttpProvider
+          .dioGetRequest('v3/chat/pin-list/$id'); //{{url}}api/v3/chat?page=1&limit=10&order_by=datecreate:desc,id:asc&GetAll=1&isSeen=1
       print('getChatsPinedRepo $response');
       return response;
     } on AppException catch (e) {
@@ -354,7 +360,8 @@ class ChatRepository {
       String fileName = files.path.split('/').last;
       bool isImage = _isImage(fileName);
       MultipartFile resultFile = await MultipartFile.fromFile(files.path, filename: fileName);
-      FormData formData = FormData.fromMap({'id_page': idPage, 'key_id': keyId, "channel": channel, if (isImage) "image": resultFile, if (!isImage) 'file': resultFile});
+      FormData formData = FormData.fromMap(
+          {'id_page': idPage, 'key_id': keyId, "channel": channel, if (isImage) "image": resultFile, if (!isImage) 'file': resultFile});
 
       var result = await apiDioHttpProvider.dioPostRequest('v2/chat/sendMessage', body: formData);
       log('send file success $result');
@@ -405,5 +412,19 @@ class ChatRepository {
     //api/v2/chat/deleteComment
     final params = {"channel": "facebook", "comment_id": id};
     return await apiDioHttpProvider.dioDeleteRequest('v2/chat/deleteComment', params: params);
+  }
+
+  sendFileLiveChat(File file, String visitorJid) async {
+    String url = "https://socket-uat-mobile-app.midesk.vn/live-chat/send";
+    final user = UserLocator().getUser();
+    final id = user.data_user.agent_id;
+    final groupId = user.data_user.groupId;
+    final name = user.data_user.fullname;
+    late MultipartFile fileData;
+    if (file != null) {
+      fileData = await MultipartFile.fromFile(file.path, filename: file.path.split('/').last);
+    }
+    FormData params = FormData.fromMap({"file": fileData, "visitor_jid": visitorJid, "groupid": "$groupId", "from": "$id", "name": name});
+    return await apiDioHttpProvider.dioPostRequest(url, body: params);
   }
 }

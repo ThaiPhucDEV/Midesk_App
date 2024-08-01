@@ -11,10 +11,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
-import 'package:isar/isar.dart';
 import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'package:midesk/components/snackCustom.dart';
-import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
@@ -24,12 +22,10 @@ import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/utils/date_common.dart';
 import 'package:open_file_plus/open_file_plus.dart';
 import 'package:path_provider/path_provider.dart';
-
 import '../../../../model/chat/ChatMessage.dart';
-import '../../../../utils/action/download.dart';
+import '../../../../utils/download_service.dart';
 import '../../../home_screen/bottomNav/ticket/item_ticket/item_imagemore.dart';
 import '../../../navigation/router.dart';
-import 'chat_page.dart';
 
 class MessageView extends StatefulWidget {
   String idKey;
@@ -137,7 +133,8 @@ class _MessageViewState extends State<MessageView> {
                 child: Wrap(
                   children: [
                     HtmlWidget(widget.chat.message,
-                        textStyle: const TextStyle(fontSize: (10.0), textBaseline: TextBaseline.ideographic, fontStyle: FontStyle.italic, color: Colors.grey)),
+                        textStyle: const TextStyle(
+                            fontSize: (10.0), textBaseline: TextBaseline.ideographic, fontStyle: FontStyle.italic, color: Colors.grey)),
                     if (kDebugMode) Text(widget.index.toString())
                   ],
                 )));
@@ -405,7 +402,8 @@ class _MessageViewState extends State<MessageView> {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextMessage(message: chatMessage, idKey: widget.idKey, datetime: datetime, id: id, isSender: isSendByUser, name: widget.chat.name, image: !true),
+            TextMessage(
+                message: chatMessage, idKey: widget.idKey, datetime: datetime, id: id, isSender: isSendByUser, name: widget.chat.name, image: !true),
             if (kDebugMode) Text(widget.index.toString()),
           ],
         )
@@ -475,7 +473,15 @@ class TextMessage extends StatelessWidget {
   final String name;
   String datetime;
 
-  TextMessage({Key? key, this.message, this.idKey = '', required this.isSender, required this.datetime, required this.id, this.image = false, required this.name})
+  TextMessage(
+      {Key? key,
+      this.message,
+      this.idKey = '',
+      required this.isSender,
+      required this.datetime,
+      required this.id,
+      this.image = false,
+      required this.name})
       : super(key: key);
   @override
   Widget build(BuildContext context) {
@@ -544,10 +550,10 @@ class TextMessage extends StatelessWidget {
             child: Text((name), style: TextStyle(fontSize: 13.0, fontWeight: FontWeight.w400, color: sender ? Colors.green : Colors.red[400]))),
         const SizedBox(height: 5.0),
         if (image)
-          Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              mainAxisSize: MainAxisSize.min,
-              children: [for (var item in content.image) ImageMessage(image: item, name: name, sender: sender, dateTime: datetime), const SizedBox(height: 10)]),
+          Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
+            for (var item in content.image) ImageMessage(image: item, name: name, sender: sender, dateTime: datetime),
+            const SizedBox(height: 10)
+          ]),
         message!.message.isEmpty ? const Text('Sorry, invalid data') : SelectableText(content.message),
         const SizedBox(height: 8.0),
         Text(DateCommon.convertTimeStampToDMHM(int.parse(datetime)), style: const TextStyle(fontSize: 8, color: Colors.grey))
@@ -556,7 +562,7 @@ class TextMessage extends StatelessWidget {
   }
 }
 
-class DocsMessage extends StatelessWidget {
+class DocsMessage extends StatefulWidget {
   const DocsMessage({
     super.key,
     required this.message,
@@ -571,8 +577,13 @@ class DocsMessage extends StatelessWidget {
   final BaseMessenger message;
 
   @override
+  State<DocsMessage> createState() => _DocsMessageState();
+}
+
+class _DocsMessageState extends State<DocsMessage> {
+  @override
   Widget build(BuildContext context) {
-    String ext = fileName.split('.').last;
+    String ext = widget.fileName.split('.').last;
     late String assetString;
     switch (ext) {
       case 'pdf':
@@ -599,28 +610,36 @@ class DocsMessage extends StatelessWidget {
         padding: const EdgeInsets.all(10),
         constraints: BoxConstraints(maxWidth: size.width * 0.5, minWidth: size.width * 0.01),
         decoration: BoxDecoration(
-            border: Border.all(color: !isSender ? Colors.grey.withOpacity(0.5) : Colors.grey.withOpacity(0.5), width: 0.3),
-            borderRadius: isSender
+            border: Border.all(color: !widget.isSender ? Colors.grey.withOpacity(0.5) : Colors.grey.withOpacity(0.5), width: 0.3),
+            borderRadius: widget.isSender
                 ? const BorderRadius.only(topLeft: Radius.circular(12.0), topRight: Radius.circular(15.0), bottomLeft: Radius.circular(12.0))
                 : const BorderRadius.only(topRight: Radius.circular(12.0), topLeft: Radius.circular(15.0), bottomRight: Radius.circular(12.0)),
-            color: isSender ? kThemeApp.withOpacity(0.25) : Colors.white.withOpacity(0.7)),
+            color: widget.isSender ? kThemeApp.withOpacity(0.25) : Colors.white.withOpacity(0.7)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           GestureDetector(
-            onTap: isSender == false
+            onTap: widget.isSender == false
                 ? () {
-                    ArgInforContact data = ArgInforContact(id: message.id, tContact: TypeContact.fromChat, idKey: message.idKey);
+                    ArgInforContact data = ArgInforContact(id: widget.message.id, tContact: TypeContact.fromChat, idKey: widget.message.idKey);
                     Navigator.pushNamed(context, RoutePaths.screen_inforContact, arguments: data);
                   }
                 : () {},
             child: Text(
-              message.name,
-              style: TextStyle(fontSize: 11.0, fontWeight: FontWeight.w400, color: isSender ? kBlueColor : Colors.red[400]),
+              widget.message.name,
+              style: TextStyle(fontSize: 11.0, fontWeight: FontWeight.w400, color: widget.isSender ? kBlueColor : Colors.red[400]),
             ),
           ),
           const SizedBox(height: 5.0),
           InkWell(
               onTap: () async {
-                await openFile(context, name: fileName, url: linkFile, fileName: fileName);
+                // await openFile(context, name: fileName, url: linkFile, fileName: fileName);
+                final file = await DownLoadService.downloadFile(widget.linkFile, widget.fileName);
+                if (file == null) {
+                  if (mounted) {
+                    MySnackBar.showSnackBar(context, title: translation(context).notifyCanOpenFile, color: kredAccent);
+                  }
+                } else {
+                  OpenFile.open(file.path);
+                }
               },
               child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
                 SvgPicture.asset(
@@ -630,10 +649,10 @@ class DocsMessage extends StatelessWidget {
                   color: assetString.contains('emptyData') ? Colors.grey : null,
                 ),
                 const SizedBox(width: 8.0),
-                Expanded(child: Text(fileName))
+                Expanded(child: Text(widget.fileName))
               ])),
           const SizedBox(height: 8.0),
-          Text(DateCommon.convertTimeStampToDMHM(message.datecreate), style: const TextStyle(fontSize: 10)),
+          Text(DateCommon.convertTimeStampToDMHM(widget.message.datecreate), style: const TextStyle(fontSize: 10)),
         ]));
   }
 
@@ -650,12 +669,18 @@ class DocsMessage extends StatelessWidget {
 
   Future<File?> downloadFile(String url, String name) async {
     final appStorage = await getApplicationDocumentsDirectory();
+
     final file = File('${appStorage.path}/$name');
+    bool existsFile = File(file.path).existsSync();
     try {
-      final response = await Dio().get(url, options: Options(responseType: ResponseType.bytes, followRedirects: false, receiveTimeout: const Duration(milliseconds: 0)));
-      final raf = file.openSync(mode: FileMode.write);
-      raf.writeFromSync(response.data);
-      await raf.close();
+      if (!existsFile) {
+        final response = await Dio()
+            .get(url, options: Options(responseType: ResponseType.bytes, followRedirects: false, receiveTimeout: const Duration(milliseconds: 0)));
+        final raf = file.openSync(mode: FileMode.write);
+        raf.writeFromSync(response.data);
+        await raf.close();
+      }
+      print('existsFile $existsFile');
       return file;
     } catch (e) {
       return null;
@@ -704,6 +729,7 @@ class _NetworkImageHandlerViewerState extends State<NetworkImageHandlerViewer> {
                 File fileName = File('');
                 if (!isPicture) {
                   fileName = await DownLoadService.downloadFile(widget.imageURL, widget.imageURL.split('/').last);
+                  print('haha2 ${fileName.lastModifiedSync()}');
                 }
                 if (mounted) {
                   Navigator.push(context, CupertinoPageRoute(
@@ -734,8 +760,9 @@ class _NetworkImageHandlerViewerState extends State<NetworkImageHandlerViewer> {
                 children: [
                   Row(children: [
                     Expanded(
-                        child:
-                            Text((widget.name), maxLines: 1, style: TextStyle(fontSize: 13.0, fontWeight: FontWeight.w400, color: widget.sender ? Colors.green : Colors.red[400])))
+                        child: Text((widget.name),
+                            maxLines: 1,
+                            style: TextStyle(fontSize: 13.0, fontWeight: FontWeight.w400, color: widget.sender ? Colors.green : Colors.red[400])))
                   ]),
                   const SizedBox(height: 4),
                   Expanded(
@@ -753,7 +780,7 @@ class _NetworkImageHandlerViewerState extends State<NetworkImageHandlerViewer> {
                                     Image.asset('assets/images/emptydata.png', width: 50, height: 50)
                                   ]));
                                 },
-                                placeholder: (context, url) => CupertinoActivityIndicator(),
+                                placeholder: (context, url) => const CupertinoActivityIndicator(),
                                 imageUrl: widget.imageURL,
                                 fit: BoxFit.cover))),
                   ),

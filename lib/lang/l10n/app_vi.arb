@@ -1,4 +1,5 @@
 {
+    "notifyCanOpenFile":"Không mở được tệp, hãy thử lại sau",
     "listChatPined":"Danh sách tin nhắn đã ghim",
     "alertNoMessageYet":"Chưa có tin nhắn!",
     "alertReconnectOA":"Vui lòng kết nối lại với OA",

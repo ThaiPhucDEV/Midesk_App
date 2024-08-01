@@ -46,18 +46,6 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
     }
   }
 
-  Future<String?> _getDeviceName() async {
-    var deviceInfo = DeviceInfoPlugin();
-    if (Platform.isIOS) {
-      var iosDeviceInfo = await deviceInfo.iosInfo;
-      return iosDeviceInfo.name;
-    } else if (Platform.isAndroid) {
-      var androidDeviceInfo = await deviceInfo.androidInfo;
-      return androidDeviceInfo.device;
-    }
-    return null;
-  }
-
 //handle logout action
   void loggedOut(AuthenticationLoggedOut event, Emitter<AuthenticationState> emit) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -93,10 +81,6 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
       prefs.remove('ticketId');
       prefs.remove('showPin');
       prefs.remove('deleteTicket');
-      // prefs.remove('page0');
-      // prefs.remove('page1');
-      // prefs.remove('page2');
-      // prefs.remove('page3');
       prefs.remove('PinTickets');
       log('remove keys');
     });

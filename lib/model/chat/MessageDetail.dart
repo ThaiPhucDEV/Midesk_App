@@ -237,8 +237,29 @@ class BaseMessenger extends Equatable {
   @ignore
   @override
   // TODO: implement props
-  List<Object?> get props =>
-      [isLike, isHidden, channel, link, message, item, photo, avatar, datecreate, idKey, groupid, reply, replyby, id, name, image, pageId, sender, keyId, userId, createdBy];
+  List<Object?> get props => [
+        isLike,
+        isHidden,
+        channel,
+        link,
+        message,
+        item,
+        photo,
+        avatar,
+        datecreate,
+        idKey,
+        groupid,
+        reply,
+        replyby,
+        id,
+        name,
+        image,
+        pageId,
+        sender,
+        keyId,
+        userId,
+        createdBy
+      ];
 }
 
 class LiveChat extends BaseMessenger {
@@ -270,6 +291,17 @@ class LiveChat extends BaseMessenger {
 
     // Chuyển chuỗi số thành số nguyên
     int parsedInt = convert(numericString).round();
+    List<String> images = [];
+    if (json['images'] == null && json['link'] == null) {
+      images = const [];
+    } else {
+      if (json['link'] != null) {
+        (json['link'] as List).map((e) => images.add("$e")).toList();
+      } else {
+        images = (json['images'] as List).map((e) => e.toString()).toList();
+        // (json['images'] as List).map((e) => images.add("$e")).toList();
+      }
+    }
     var data = LiveChat(
         id: parsedInt ?? 0,
         name: json['name'] ?? "",
@@ -278,7 +310,8 @@ class LiveChat extends BaseMessenger {
         message: json['body'] ?? json["message"] ?? "",
         datecreate: (json['datecreate'] is int) ? json['datecreate'] : int.parse(json['datecreate']),
         channel: json['channel'] ?? "",
-        image: json['images'] != null ? (json['images'] as List).map((e) => e.toString()).toList() : [],
+        image: images,
+        photo: json['photo'] ?? json['zalo_file_name'] ?? "",
         keyId: json['from'] ?? "",
         userId: (json['user_id'] != null) ? int.parse(json['user_id']) : 0, //??
         createdBy: json['created_by'] ?? "");
@@ -435,10 +468,9 @@ class FacebookMessenger extends BaseMessenger {
   factory FacebookMessenger.fromJson(Map<String, dynamic> json) {
     List<String> db = [];
 
-    // else {
-    //   db = [];
-    // }
-    if (json['images'] == null && json['link'] == null) {
+    if (json['photo'] != null) {
+      db.add(json['photo'].toString());
+    } else if (json['images'] == null && json['link'] == null) {
       db = const [];
     } else {
       if (json['link'] != null) {
@@ -447,19 +479,18 @@ class FacebookMessenger extends BaseMessenger {
         (json['images'] as List).map((e) => db.add(e.toString())).toList();
       }
     }
-    if (json['photo'] != null) {
-      db.add(json['photo'].toString());
-    }
     var data = FacebookMessenger(
       image: db,
       commentId: json['comment_id'] ?? '',
       type: json['type'] ?? json['item'] ?? "",
       item: json['item'] ?? "",
       idKey: json['id_key'] ?? json['key_id'] ?? json['comment_id'],
-      photo: json['photo'] ?? '',
+      photo: json['photo'] ?? json['zalo_file_name'] ?? '',
       avatar: json['avatar'] ?? '',
       sender: json['sender'] ?? '',
-      datecreate: json['datecreate'] is int ? json['datecreate'] : DateTime.tryParse(json['datecreate'])?.millisecondsSinceEpoch ?? DateTime.now().millisecondsSinceEpoch,
+      datecreate: json['datecreate'] is int
+          ? json['datecreate']
+          : DateTime.tryParse(json['datecreate'])?.millisecondsSinceEpoch ?? DateTime.now().millisecondsSinceEpoch,
       channel: json['channel'] ?? '',
       name: json['name'] ?? '',
       id: json['id'] ?? 0,
@@ -559,7 +590,9 @@ class Data {
         chatContact: jsonData['chat_contact'] == null || jsonData['chat_contact'] == [] || jsonData['chat_contact'].isEmpty
             ? ChatContact.empty()
             : ChatContact.fromRawJson(jsonData['chat_contact']),
-        chatData: jsonData['chat_data'] == null || jsonData['chat_data'] == [] || jsonData['chat_data'].isEmpty ? ChatData.empty() : ChatData.fromRawJson(jsonData['chat_data']));
+        chatData: jsonData['chat_data'] == null || jsonData['chat_data'] == [] || jsonData['chat_data'].isEmpty
+            ? ChatData.empty()
+            : ChatData.fromRawJson(jsonData['chat_data']));
   }
   Map<String, dynamic> toJson() {
     return {
@@ -684,10 +717,13 @@ class ChatContact {
         group: (jsonData['group'] != null) ? Group.fromRawJson(jsonData['group']) : const Group.empty(),
         zaloAvatar: jsonData['zalo_avatar'] ?? "",
         // group: Group.fromRawJson((jsonData['group'] ?? "")),
-        company: (jsonData['get_customer'] != null || jsonData['get_customer'] != []) ? (jsonData['get_customer'] as List).map((e) => Company.fromRawJson(e)).toList() : [],
+        company: (jsonData['get_customer'] != null || jsonData['get_customer'] != [])
+            ? (jsonData['get_customer'] as List).map((e) => Company.fromRawJson(e)).toList()
+            : [],
         relation: jsonData['relation'] != null ? Relationship.fromRawJson(jsonData['relation']) : const Relationship.empty(),
         tagList: (jsonData['get_all_tag'] != null) ? (jsonData['get_all_tag'] as List<dynamic>).map((e) => TagsContact.fromJson(e)).toList() : [],
-        owner: (jsonData['get_all_tag'] != null) ? (jsonData['get_assgin_agent'] as List<dynamic>).map((e) => GetAssginAgent.fromJson(e)).toList() : []);
+        owner:
+            (jsonData['get_all_tag'] != null) ? (jsonData['get_assgin_agent'] as List<dynamic>).map((e) => GetAssginAgent.fromJson(e)).toList() : []);
     return dataContact;
   }
 

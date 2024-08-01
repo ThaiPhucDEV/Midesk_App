@@ -2,6 +2,11 @@
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:developer';
+import 'dart:developer';
+import 'dart:developer';
+import 'dart:developer';
+import 'dart:developer';
 import 'dart:io';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:dio/dio.dart';
@@ -20,7 +25,7 @@ import 'package:midesk/utils/accessories/size/size.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_imagemore.dart';
-import 'package:midesk/utils/action/download.dart';
+import 'package:midesk/utils/download_service.dart';
 import 'package:midesk/utils/date_common.dart';
 import 'package:midesk/utils/funtion_common.dart';
 import 'package:path_provider/path_provider.dart';
@@ -421,7 +426,9 @@ class _ItemCommentState extends State<ItemComment> {
                         ]))
                   ],
                 ),
-                if (widget.title.toString().contains('<p>') || widget.title.toString().contains('Nội dung chat') || widget.title.toString().contains('<h'))
+                if (widget.title.toString().contains('<p>') ||
+                    widget.title.toString().contains('Nội dung chat') ||
+                    widget.title.toString().contains('<h'))
                   IconButton(
                       onPressed: () {
                         _handleURLButtonPress(widget.title);
@@ -433,7 +440,9 @@ class _ItemCommentState extends State<ItemComment> {
                   child: Builder(builder: (context) {
                     return Platform.isIOS && !widget.audio.contains("null")
                         ? buildContextIOS(widget.audio, widget.tag_content)
-                        : widget.title.toString().contains('<p>') || /*
+                        : widget.title
+                                    .toString()
+                                    .contains('<p>') || /*
                                 widget.title.toString().contains('Nội dung chat') ||*/
                                 widget.title.toString().contains('<h')
                             ? SizedBox(
@@ -482,10 +491,17 @@ class _ItemCommentState extends State<ItemComment> {
                         onTap: () async {
                           if (i.link == '') {
                             print("[TEST] openFile offline");
-                            Navigator.push(context,
-                                MaterialPageRoute(builder: (context) => ImageMore(name: i.fileOriginal.toString().split('-').last, src: i.fileOriginal.toString(), offline: true)));
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (context) =>
+                                        ImageMore(name: i.fileOriginal.toString().split('-').last, src: i.fileOriginal.toString(), offline: true)));
                           } else {
-                            await openFile(context, name: i.fileName, fileOriginal: i.fileOriginal.toString().split('-').last ?? "", url: i.link.toString(), fileName: i.fileName);
+                            await openFile(context,
+                                name: i.fileName,
+                                fileOriginal: i.fileOriginal.toString().split('-').last ?? "",
+                                url: i.link.toString(),
+                                fileName: i.fileName);
                           }
                         },
                         child: Hero(
@@ -499,14 +515,20 @@ class _ItemCommentState extends State<ItemComment> {
                                             height: 80.0,
                                             width: 80.0,
                                             decoration: BoxDecoration(
-                                                borderRadius: BorderRadius.circular(12.0), image: DecorationImage(fit: BoxFit.cover, image: FileImage(File(i.fileOriginal)))),
+                                                borderRadius: BorderRadius.circular(12.0),
+                                                image: DecorationImage(fit: BoxFit.cover, image: FileImage(File(i.fileOriginal)))),
                                           )
                                         : FunctionCommon().iconFile(i.fileExtension, i.link ?? ""),
                                     Container(
                                         width: 80,
                                         padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                        child: Text(i.link == '' ? "${i.fileOriginal}".split('/').toString().split('-').last ?? "" : "${i.fileOriginal}".split('-').last ?? "",
-                                            maxLines: 2, style: TextStyle(fontSize: textMiniSmall), overflow: TextOverflow.ellipsis))
+                                        child: Text(
+                                            i.link == ''
+                                                ? "${i.fileOriginal}".split('/').toString().split('-').last ?? ""
+                                                : "${i.fileOriginal}".split('-').last ?? "",
+                                            maxLines: 2,
+                                            style: TextStyle(fontSize: textMiniSmall),
+                                            overflow: TextOverflow.ellipsis))
                                   ]))),
                         ))
                 ]))
@@ -515,10 +537,9 @@ class _ItemCommentState extends State<ItemComment> {
 }
 
 Future openFile(BuildContext context, {required String name, required String fileOriginal, required String url, String? fileName}) async {
+  File data = await DownLoadService.downloadFile(url, fileName!);
   if (name.contains('png') || name.contains('jpg')) {
     // Navigator.push(context, MaterialPageRoute(builder: (context) => ImageMore(src: url, name: fileOriginal)));
-
-    File data = await DownLoadService.downloadFile(url, fileName!);
     if (context.mounted) {
       Navigator.push(context, CupertinoPageRoute(
         builder: (context) {
@@ -532,11 +553,10 @@ Future openFile(BuildContext context, {required String name, required String fil
       ));
     }
   } else {
-    final file = await downloadFile(url, fileName!);
-    print('data file $file');
-    if (file == null) return;
-    print('Path:${file.path}');
-    OpenFile.open(file.path);
+    log('data file $data');
+    if (data == null) return;
+    log('Path:${data.path}');
+    OpenFile.open(data.path);
   }
 }
 
@@ -548,11 +568,11 @@ Future<String> convertOggToWav(String oggUrl) async {
   FFmpegKit.execute('-y -i $oggFilePath -c:a pcm_s16le $wavFilePaths').then((session) async {
     final returnCode = await session.getReturnCode();
     if (ReturnCode.isSuccess(returnCode)) {
-      print("[FFmpegKit Success]");
+      log("[FFmpegKit Success]");
     } else if (ReturnCode.isCancel(returnCode)) {
-      print('[FFmpegKit] cancel: $wavFilePaths');
+      log('[FFmpegKit] cancel: $wavFilePaths');
     } else {
-      print('[FFmpegKit] error: $wavFilePaths');
+      log('[FFmpegKit] error: $wavFilePaths');
     }
   });
   return wavFilePaths;
@@ -602,7 +622,8 @@ Future<File?> downloadFile(String url, String name) async {
   final appStorage = await getApplicationDocumentsDirectory();
   final file = File('${appStorage.path}/$name');
   try {
-    final response = await Dio().get(url, options: Options(responseType: ResponseType.bytes, followRedirects: false, receiveTimeout: const Duration(milliseconds: 0)));
+    final response = await Dio()
+        .get(url, options: Options(responseType: ResponseType.bytes, followRedirects: false, receiveTimeout: const Duration(milliseconds: 0)));
     final raf = file.openSync(mode: FileMode.write);
     raf.writeFromSync(response.data);
     await raf.close();

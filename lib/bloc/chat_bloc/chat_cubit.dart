@@ -14,9 +14,12 @@ class ChatCubit extends Cubit<ChatState> {
   late SocketChat socket;
   ChatRepository chatRepo = ChatRepository();
   int? result;
-  static List<ChatMessage> outPuts = [];
+  static List<ChatMessage> chatsOriginal = [];
   bool loadingShimmer = false;
+  // check current context is Detail or List chat
   static bool isContextDetail = false;
+  // turn on mode filter Chat
+  static bool enableFilterChat = false;
   int numPage = 0;
   ChatCubit(this.socket) : super(ChatState()) {
     socket.connect();
@@ -86,9 +89,7 @@ class ChatCubit extends Cubit<ChatState> {
             emit(state.copyWith(chats: chats));
           });
         case 2:
-          log('lastkey ${messages}');
           for (var item in state.chats) {
-            log('index key ${item.id_key}');
             if (messages.last.id_key == item.id_key) {
               result = 1 + item.countNew;
               item.countNew = result ?? 0;
@@ -181,7 +182,9 @@ class ChatCubit extends Cubit<ChatState> {
   Future fetchChatUnRead() async {
     try {
       return await chatRepo.fetchChatUnRead().then((response) async {
-        return response['data']['data'] != null ? (response['data']['data'] as List).map((e) => ChatMessage.fromRawJson(e)).toList() : (response['data']['data']);
+        return response['data']['data'] != null
+            ? (response['data']['data'] as List).map((e) => ChatMessage.fromRawJson(e)).toList()
+            : (response['data']['data']);
       });
     } on AppException catch (e) {
       log('handle Code fetchChatUnRead $e');
@@ -201,7 +204,13 @@ class ChatCubit extends Cubit<ChatState> {
 
 // handle fetch chat
   Future<List<ChatMessage>> fetchChatFromNetwork(
-      {int page = 1, int offset = 0, int index = 0, bool isComment = false, bool enableFilter = false, List<List<String>>? filterAdvanced, bool isLoadmore = false}) async {
+      {int page = 1,
+      int offset = 0,
+      int index = 0,
+      bool isComment = false,
+      bool enableFilter = false,
+      List<List<String>>? filterAdvanced,
+      bool isLoadmore = false}) async {
     try {
       // int offset = state.chats.isEmpty ? 0 : state.chats.length;
       int dateLoadMore = state.chats.isEmpty ? 0 : state.chats.last.datecreate;
@@ -273,9 +282,11 @@ class ChatCubit extends Cubit<ChatState> {
     await chatRepo.fetchParamsDynamic().then((value) {
       DynamicFilterChat data = DynamicFilterChat.fromJson(value['data']);
       List<ParentFilter> itemRow = [
-        ParentFilter(
-            subject: 'Channels',
-            itemFilter: [ItemFilter(title: 'Zalo', query: "zalo"), ItemFilter(title: 'Chat', query: "chat"), ItemFilter(title: 'Facebook', query: "facebook")]),
+        ParentFilter(subject: 'Channels', itemFilter: [
+          ItemFilter(title: 'Zalo', query: "zalo"),
+          ItemFilter(title: 'Chat', query: "chat"),
+          ItemFilter(title: 'Facebook', query: "facebook")
+        ]),
         ParentFilter(subject: 'Options', itemFilter: [
           ItemFilter(title: 'Trả lời', query: "is_reply"),
           ItemFilter(title: 'Chưa trả lời', query: "no_reply"),
@@ -295,9 +306,10 @@ class ChatCubit extends Cubit<ChatState> {
 
   //fetch list chats
   Future fetchChats({required int index, bool? first = false, bool? isBackChat = false, bool loadingShadow = false}) async {
-    //set off mode filter chat
-    enableFilterChat = false;
+    //set mode filter chat and current context
     int page = 1;
+    isContextDetail = false;
+    enableFilterChat = false;
     //show once loading
     if (!loadingShimmer) {
       loadingShimmer = true;
@@ -369,9 +381,9 @@ class ChatCubit extends Cubit<ChatState> {
   }
 
   //clear data backup (handle name ChatMessage when receiver new_message)
-  clearBackup() {
-    outPuts = [];
-    outPuts = state.chats;
+  void clearBackup() {
+    chatsOriginal = [];
+    chatsOriginal = state.chats;
   }
 
 // handle logic of tab Livechat
@@ -388,11 +400,15 @@ class ChatCubit extends Cubit<ChatState> {
         log('when not first getAllChatFromChannel isEmpty ${value.length}');
         try {
           await ChatRepository().fetchChat(offset: page, index: 2).then((response) async {
-            response['data']['data'] != null ? (response['data']['data'] as List).map((e) => ChatMessage.fromRawJson(e)).toList() : (response['data']['data']);
+            response['data']['data'] != null
+                ? (response['data']['data'] as List).map((e) => ChatMessage.fromRawJson(e)).toList()
+                : (response['data']['data']);
             int total = response['data']['total'];
             int to = (response['data']['to']) != null ? response['data']['to'] : response['data']['total'];
             print("data from fetch $response");
-            (to == total) ? emit(state.copyWith(status: StateStatus.loaded, canLoadmore: false)) : emit(state.copyWith(status: StateStatus.loaded, canLoadmore: true));
+            (to == total)
+                ? emit(state.copyWith(status: StateStatus.loaded, canLoadmore: false))
+                : emit(state.copyWith(status: StateStatus.loaded, canLoadmore: true));
             if (equalCurrentPage) {
               emit(state.copyWith(status: StateStatus.loaded, canLoadmore: false, chats: value));
             }
@@ -417,7 +433,9 @@ class ChatCubit extends Cubit<ChatState> {
       } else if (value.isEmpty) {
         try {
           await ChatRepository().fetchChat(offset: page, index: 1).then((response) async {
-            response['data']['data'] != null ? (response['data']['data'] as List).map((e) => ChatMessage.fromRawJson(e)).toList() : (response['data']['data']);
+            response['data']['data'] != null
+                ? (response['data']['data'] as List).map((e) => ChatMessage.fromRawJson(e)).toList()
+                : (response['data']['data']);
             int total = response['data']['total'];
             int to = (response['data']['to']) != null ? response['data']['to'] : response['data']['total'];
             log("data from fetch $response");
@@ -445,8 +463,8 @@ class ChatCubit extends Cubit<ChatState> {
       return;
     } else {
       List<List<String>> listQuery = [_channels ?? [], _options ?? [], _assignee ?? [], _fanpages ?? [], _tags ?? []];
-      List<ChatMessage> data =
-          await fetchChatFromNetwork(enableFilter: state.enableFilter, isLoadmore: state.canLoadmore, index: state.index, offset: state.chats.length, filterAdvanced: listQuery);
+      List<ChatMessage> data = await fetchChatFromNetwork(
+          enableFilter: state.enableFilter, isLoadmore: state.canLoadmore, index: state.index, offset: state.chats.length, filterAdvanced: listQuery);
       emit(state.copyWith(status: StateStatus.loaded, chats: [...state.chats, ...data], page: state.page));
       clearBackup();
     }
@@ -476,7 +494,13 @@ class ChatCubit extends Cubit<ChatState> {
 
   // action submit filter chat
   void filterChat(
-      {List<String>? tags, List<String>? options, List<String>? fanpages, List<String>? channels, List<String>? assignee, String startDate = '', String endDate = ''}) async {
+      {List<String>? tags,
+      List<String>? options,
+      List<String>? fanpages,
+      List<String>? channels,
+      List<String>? assignee,
+      String startDate = '',
+      String endDate = ''}) async {
     emit(state.copyWith(status: StateStatus.loadingShadow, enableFilter: true));
     List<List<String>> data = [channels ?? [], options ?? [], assignee ?? [], fanpages ?? [], tags ?? []];
     enableFilterChat = true; // enable filter chat
@@ -495,8 +519,6 @@ class ChatCubit extends Cubit<ChatState> {
       emit(state.copyWith(status: StateStatus.loaded, enableFilter: true, chats: data));
     });
   }
-
-  static bool enableFilterChat = false;
 
   //handle logic Tab inbox
   Future<void> handleLogicInbox(int page, bool? first, int index) async {
@@ -529,6 +551,7 @@ class ChatCubit extends Cubit<ChatState> {
                 if (state.pageIndex == index) {
                   print('log indexx ${state.pageIndex}');
                   emit(state.copyWith(chats: values, status: StateStatus.loaded, canLoadmore: false));
+                  clearBackup();
                   log('fetchChatUnRead $values');
                 }
               }
@@ -543,6 +566,7 @@ class ChatCubit extends Cubit<ChatState> {
             if (state.pageIndex == index) {
               print('log indexx2 ${state.pageIndex}');
               emit(state.copyWith(chats: values, status: StateStatus.loaded, canLoadmore: false));
+              clearBackup();
             }
           }).onError((String error, stackTrace) {
             emit(state.copyWith(status: StateStatus.failure, mess: error));
@@ -590,7 +614,8 @@ class ChatCubit extends Cubit<ChatState> {
     emit(state.copyWith(status: StateStatus.loadingShadow));
     try {
       await ChatRepository().fetchChat(dataSearch: data, index: state.index).then((newsChat) {
-        List<ChatMessage> data = newsChat['data']['data'] != null ? (newsChat['data']['data'] as List).map((e) => ChatMessage.fromRawJson(e)).toList() : [];
+        List<ChatMessage> data =
+            newsChat['data']['data'] != null ? (newsChat['data']['data'] as List).map((e) => ChatMessage.fromRawJson(e)).toList() : [];
         int lengthTo = (newsChat['data']['to']) != null ? newsChat['data']['to'] : newsChat['data']['total'];
         int lengthTotal = newsChat['data']['total'];
 
