@@ -6,8 +6,14 @@ class TranslateError {
   static String changeLanguageError(String input) {
     var context = locator<NavigationService>().navigatorKey.currentContext!;
     switch (input) {
+      case "DisconnectZalo":
+        return 'Not found token page';
+      case "Reconnect OA":
+        return 'Please reconnect OA';
       case "ExistMess":
         return translation(context).existMessPin;
+      case "ExpiredTokenPage":
+        return translation(context).alertExpiredPage; //The page has expired, please check again
       case "DataExists":
         return translation(context).existsData;
       case "offlineNetwork":

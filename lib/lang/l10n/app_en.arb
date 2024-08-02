@@ -1,6 +1,12 @@
 {
-     "alertScreenSwitch":"Screen switching",
-     "alertUpdatingTicket":"You are updating the Ticket, you will cancel the changes if you select OK",
+    "notifyCanOpenFile":"Can't open file, please try again",
+    "listChatPined":"List of pinned messages",
+    "alertReconnectOA":"Please reconnect OA",
+    "alertNoMessageYet":"No messages yet!",
+    "alertExpiredPage":"The page has expired, please try again",
+    "expiredPage":"This page has expired",
+    "alertScreenSwitch":"Screen switching",
+    "alertUpdatingTicket":"You are updating the Ticket, you will cancel the changes if you select OK",
     "warningPinTicket":"Pin tickets",
     "transferredChat":"transferred the conversation to",
     "listAgents":"List of employee",
@@ -256,7 +262,7 @@
     "assignTo": "Assign to",
     "hours": "hours",
     "yesterday": "Yesterday",
-    "minsago": "mins ago",
+    "minsago": "mins",
     "updateTicketFromServer": "Updating ticket",
     "alertTitleUpdateTicket": "This ticket has been changed\nDo you want to update?",
     "unknow": "Unknow",
@@ -264,7 +270,7 @@
     "fullname": "Full Name",
     "pageNotFound": "Page not found",
     "titlePageNotFound": "Page not found, please try again !",
-    "timeoutRequest": "This request takes too long to process, it is timed out by the server, please try again!",
+    "timeoutRequest": "This request takes too long to process, please try again!",
     "titleTimeoutRequest": "Expired Time!",
     "manyRequestException": "Sorry! You have sent too many requests in a given amount of time, please try again!",
     "duplicates": "Duplicates",
@@ -331,7 +337,7 @@
             }
         }
     },
-    "alertPin": "Would you like to pin {data} ticket to the top?",
+    "alertPin": "Would you like to pin {data} ticket?",
     "@alertPin": {
         "description": "A message with a single parameter",
         "placeholders": {
@@ -340,7 +346,7 @@
             }
         }
     },
-    "alertPined": "You've pinned ticket {data} to the top",
+    "alertPined": "You've pinned ticket {data}",
     "@alertPined": {
         "description": "A message with a single parameter",
         "placeholders": {
@@ -383,5 +389,7 @@
      "listMessageTags":"Message tag list",
     "addTagSuccess":"Add Tag successfully",
     "alertSearchIdOrRequester":"Please search by id or requester",
-    "noInternetCreate":"You have been disconnected, data will be saved locally and will sync when internet connection is restored"
+    "noInternetCreate":"You have been disconnected, data will be saved locally and will sync when internet connection is restored",
+    "errorImage":"The link is incorrect, please try again!",
+    "alertBlockSendFB":"This customer has not interacted with the page for more than 24 hours. According to Facebook's new policy, within 7 days from the time the customer last interacted, the consultant can send a message to respond. respond to the customer's previous request. The message does not contain advertising or promotions"
 }

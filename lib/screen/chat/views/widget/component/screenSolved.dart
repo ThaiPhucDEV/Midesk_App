@@ -57,9 +57,7 @@ class _ScreenSolvedState extends State<ScreenSolved> {
                           child: Align(
                               alignment: Alignment.center,
                               child: (state.canLoadmore == true)
-                                  ? Container(
-                                      margin: const EdgeInsets.symmetric(vertical: 15.0),
-                                      child: const CircularProgressIndicator(color: kThemeApp))
+                                  ? Container(margin: const EdgeInsets.symmetric(vertical: 15.0), child: const CircularProgressIndicator(color: kThemeApp))
                                   : const Text('',
                                       // translation(context).noChatToLoad,
                                       style: TextStyle(fontSize: 14.0, color: Colors.black54))));
@@ -90,7 +88,10 @@ class _ScreenSolvedState extends State<ScreenSolved> {
                     typeChat: state.chats[index].type,
                     chats: state.chats[index],
                     idKey: state.chats[index].id_key.toString())))).then((value) {
-      _cubit.fetchChats(index: 3);
+      // _cubit.fetchChats(index: 3, isBackChat: true);
+      if (!ChatCubit.enableFilterChat) {
+        _cubit.fetchChats(index: 3);
+      }
     });
     print('idkey ${state.chats[index].id_key}');
   }

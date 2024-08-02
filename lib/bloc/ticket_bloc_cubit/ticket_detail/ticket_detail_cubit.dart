@@ -6,12 +6,14 @@ import 'package:bloc/bloc.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:equatable/equatable.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'package:midesk/main.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart' as mod;
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
+import 'package:midesk/service/socket/observerCall.dart';
 import 'package:midesk/service/status_network/network_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../libs/widgets/advanced_search.dart';
@@ -61,19 +63,37 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         });
       }
     });
-    socketChat.handleLisent(
+    socketChat.openTicket((p0) {
+      /////handle update when call
+      print("open ticket DETAIL $p0");
+      // int id = 7638;
+      int id = p0['id'];
+      print('ticket id called $id');
+      String room = p0['room'];
+      emit(state.copyWith(idTicketCalled: '$id', roomCalled: room));
+    });
+    socketChat.handleListentView(
       (p0) {
-        if (p0['type'] == 'add') {
-          // if (p0['view'].values.length > 1) {
-          emit(state.copyWith(isView: true, dataIsView: [p0['view'].values.toString()]));
-          // } else if (p0['view'].values.length == 1 || p0['view'].values.toString().isEmpty) {
-          //   emit(state.copyWith(isView: false));
-          // }
-        } else if (p0['type'] == 'remove') {
-          if (p0['view'].values.length > 1) {
-            emit(state.copyWith(dataIsView: [p0['view'].values.toString()]));
-          } else if (p0['view'].values.length <= 1) {
-            emit(state.copyWith(isView: false));
+        if (p0['data']['ticket_id'] == state.ticket.id.toString()) {
+          if (p0['type'] == 'add') {
+            // if (p0['view'].values.length > 1) {
+            if (p0['view'] != null) {
+              emit(state.copyWith(ticketStatus: StatusDetail.success, isView: true, dataIsView: [p0['view'].values.toString()]));
+            }
+            // else
+            // {
+            //   emit(state.copyWith(isView: true, dataIsView: [p0['fullname'].toString()]));
+            // }
+            // } else if (p0['view'].values.length == 1 || p0['view'].values.toString().isEmpty) {
+            //   emit(state.copyWith(isView: false));
+            // }
+          } else if (p0['type'] == 'remove') {
+            emit(state.copyWith(ticketStatus: StatusDetail.success, isView: true, dataIsView: [p0['view'].values.toString()]));
+            // if (p0['view'].values.length > 1) {
+            //   emit(state.copyWith(dataIsView: [p0['view'].values.toString()]));
+            // } else if (p0['view'].values.length <= 1) {
+            //   emit(state.copyWith(isView: false));
+            // }
           }
         }
       },
@@ -97,9 +117,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   initAddView() {
     var user = locator.get<UserLocator>().getUser().data_user;
     socketChat.handleViewAdd({
-      "user_id": user.agent_id.toString(),
-      "fullname": user.fullname.toString(),
-      "ticket_id": state.ticket.id.toString(),
+      "user_id": "${user.agent_id}",
+      "fullname": user.fullname,
+      "ticket_id": "${state.ticket.id}",
       "room": 'room_${locator.get<UserLocator>().getGroupId()}',
       "type": "add",
     });
@@ -211,7 +231,15 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   //close socket
-  closeSocket() {
+  closeSocket() async {
+    var user = locator.get<UserLocator>().getUser().data_user;
+    await socketChat.handleViewRemove({
+      "user_id": "${user.agent_id}",
+      "fullname": user.fullname,
+      "ticket_id": "${state.ticket.id}",
+      "room": 'room_${locator.get<UserLocator>().getGroupId()}',
+      "type": "remove",
+    });
     socketChat.dispose();
   }
 
@@ -405,10 +433,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     bool change = state.ticket.getTicketAssign.fullname != state.originalTicket.getTicketAssign.fullname;
 
     emit(state.copyWith(
-        ticketStatus: StatusDetail.success,
-        changeAssign: change,
-        idAgent: change ? state.idAgent : null,
-        isSend: change ? true : false));
+        ticketStatus: StatusDetail.success, changeAssign: change, idAgent: change ? state.idAgent : null, isSend: change ? true : false));
     print('ca2 ${state.isSend}');
     countChanges();
   }
@@ -698,11 +723,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   Future restoreTicket(int id) async {
     emit(state.copyWith(ticketStatus: StatusDetail.loadingImage));
     await ticketRepo.reStoreTicketRepo(id).then((value) {
-      if (value['status'] == true) {
+      if (value['status'].toString() == 'true') {
         emit(state.copyWith(ticketStatus: StatusDetail.reStoreSuccess));
         IsarService().deleteTicketDetail(id);
-      }
-      if (value['status'] == false) {
+      } else if (value['status'].toString() == 'false') {
         emit(state.copyWith(ticketStatus: StatusDetail.failure, mess: state.mess));
       }
     }).onError((String error, stackTrace) {
@@ -764,11 +788,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       print(value);
       if (value['status'] == true) {
         // await IsarService().updateDeleteTicket(id);
-        socketChat.connect();
+        // socketChat.connect();
         socketChat.sendRemoveTicket(
-            createby: locator.get<UserLocator>().getId().toString(),
-            groupid: locator.get<UserLocator>().getGroupId().toString(),
-            ticketid: id);
+            createby: locator.get<UserLocator>().getId().toString(), groupid: locator.get<UserLocator>().getGroupId().toString(), ticketid: id);
         emit(state.copyWith(ticketStatus: StatusDetail.removeSuccess));
       }
     }).onError((String error, stackTrace) {
@@ -802,8 +824,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   //classify comment
-  Future classifyCommentCubit(
-      {required ClassifyComment classifyComment, required String content, required String id, required int idTicket}) async {
+  Future classifyCommentCubit({required ClassifyComment classifyComment, required String content, required String id, required int idTicket}) async {
     emit(state.copyWith(ticketStatus: StatusDetail.loadingImage));
     await ticketRepo
         .classComment(classifyComment: classifyComment, content: content, idTicket: idTicket)
@@ -841,9 +862,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 // update state of priority and status
   updateStatusPriority({String? dataStatus, int? dataPriority}) {
     emit(state.copyWith(
-        ticketStatus: StatusDetail.success,
-        dataStatus: dataStatus ?? state.dataStatus,
-        dataPriority: dataPriority ?? state.dataPriority));
+        ticketStatus: StatusDetail.success, dataStatus: dataStatus ?? state.dataStatus, dataPriority: dataPriority ?? state.dataPriority));
   }
 
 //update id category when onTap
@@ -1073,10 +1092,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 // clear data html
   clearHtml() {
     emit(state.copyWith(
-        isSend: false,
-        isAnswerText: true,
-        isSelectMacro: false,
-        dataMic: state.dataMic.copyWith(action: ActionMacro(type: 'public_reply'))));
+        isSend: false, isAnswerText: true, isSelectMacro: false, dataMic: state.dataMic.copyWith(action: ActionMacro(type: 'public_reply'))));
   }
 
 //action notify success  merge
@@ -1233,8 +1249,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
 // update label
-  Future updateLabelTicketCubit(
-      {String? title, required int id, int? idLabel, String label = '', int? idRequester, required String newName}) async {
+  Future updateLabelTicketCubit({String? title, required int id, int? idLabel, String label = '', int? idRequester, required String newName}) async {
     emit(state.copyWith(ticketStatus: StatusDetail.loadingImage));
     bool check = label.contains(newName);
     if (check == true) {
@@ -1282,8 +1297,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
 //
   updateStateTag() {
-    emit(state.copyWith(
-        ticketStatus: StatusDetail.noInternet, mess: 'NoInternet', currentTime: '${DateTime.now().millisecondsSinceEpoch}'));
+    emit(state.copyWith(ticketStatus: StatusDetail.noInternet, mess: 'NoInternet', currentTime: '${DateTime.now().millisecondsSinceEpoch}'));
   }
 
   //delete tag
@@ -1319,12 +1333,12 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         emit(state.copyWith(
             ticket: state.ticket.copyWith(
                 getTicketCategory: state.ticket.getTicketCategory.copyWith(
-                    childrenLevel1: state.ticket.getTicketCategory.childrenLevel1
-                        .copyWith(name: state.originalTicket.getTicketCategory.childrenLevel1.name),
-                    childrenLevel2: state.ticket.getTicketCategory.childrenLevel2
-                        .copyWith(name: state.originalTicket.getTicketCategory.childrenLevel2.name),
-                    childrenLevel3: state.ticket.getTicketCategory.childrenLevel3
-                        .copyWith(name: state.originalTicket.getTicketCategory.childrenLevel3.name))),
+                    childrenLevel1:
+                        state.ticket.getTicketCategory.childrenLevel1.copyWith(name: state.originalTicket.getTicketCategory.childrenLevel1.name),
+                    childrenLevel2:
+                        state.ticket.getTicketCategory.childrenLevel2.copyWith(name: state.originalTicket.getTicketCategory.childrenLevel2.name),
+                    childrenLevel3:
+                        state.ticket.getTicketCategory.childrenLevel3.copyWith(name: state.originalTicket.getTicketCategory.childrenLevel3.name))),
             tabLevel: 1,
             changeCategory: false,
             selectedCategories: selectedCategories));

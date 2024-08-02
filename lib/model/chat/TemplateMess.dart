@@ -44,7 +44,7 @@ class Template {
         keyWord: json["key_word"],
         type2: json["type2"],
         type2Id: json["type2_id"],
-        images: json["images"] != null ? (json["images"] as List).map((e) => payload.toString()).toList() : []);
+        images: json["images"] != null ? (json["images"] as List).map((e) => e.toString()).toList() : []);
   }
 
   Map<String, dynamic> toJson() => {

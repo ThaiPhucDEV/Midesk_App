@@ -17,13 +17,11 @@ class AppString {
 
   static const String textOmniChannel = 'Omni-channel';
   static const String textMultiChannel = 'Multi-channel';
-  static const String textIntroMidesk =
-      ' "MiDesk - Manage customer requests from multiple channels seamlessly, ensuring consistency, continuity and synchronization.';
+  static const String textIntroMidesk = ' "MiDesk - Manage customer requests from multiple channels seamlessly, ensuring consistency, continuity and synchronization.';
 
   static const String textIntroMultiChannel = "Multi-channel Muti-channel lacks unity due to disjointed channels."
       "\n The steps of customer support and care must use each channel, each platform.";
-  static const String textIntroOmnicannel =
-      'Omni-channel connects all channels into one system"\n Optimize support work, customer equipment on a single system.';
+  static const String textIntroOmnicannel = 'Omni-channel connects all channels into one system"\n Optimize support work, customer equipment on a single system.';
   static const String checkboxRename = 'Remember';
   static const String checkCallRegisterFailed = 'Please check the connection to the server when registering';
   static const String textForgotpassword = 'Forgot Password';
@@ -172,6 +170,8 @@ class AppString {
   static const String textThisWeek = 'This week';
   static const String textCreatedTime = 'Created time';
   static const String textCreatedBy = 'Created by';
+
+  ///shared preferences
 //==>image<==//
   static const sendIcon = 'assets/icon/send_icon.svg';
 }

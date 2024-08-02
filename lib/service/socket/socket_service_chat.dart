@@ -6,6 +6,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/model/user/User.dart';
@@ -14,6 +15,7 @@ import 'package:midesk/utils/preference_utils.dart';
 import 'package:mime/mime.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 
+import '../../bloc/chat_bloc/chat_state.dart';
 import '../../model/user/user_locator.dart';
 import '../../network/rest_api.dart';
 import '../../utils/app_env.dart';
@@ -29,6 +31,17 @@ class SocketChat {
   late String url = AppEnvironment().getSocketURL();
   late io.Socket _socket;
   String? userName;
+  static String idTicketCall = '';
+
+  void setTicketCall(String data) {
+    idTicketCall = data;
+    log('idticketcall SocketChat $idTicketCall');
+  }
+
+  String get getTicketCall {
+    print("get method idCALL => ${idTicketCall}");
+    return idTicketCall;
+  }
 
   // SocketChat() {
   //   _socket = openSocket('$url');
@@ -84,11 +97,15 @@ class SocketChat {
           'product': productKey,
           'fullname': fullName,
           'level': level,
-          'accountid': 1999,
+          'accountid': dataUser.data_user.agent_id,
           'array_agent': "",
           'array_team': "",
-          'exten': extension
+          'exten': extension,
         });
+        _socket.emit(
+          'userConnect',
+          {"${dataUser.data_user.agent_id}"},
+        );
         log('====socketChat chat connected===');
       });
     } catch (e) {
@@ -103,7 +120,37 @@ class SocketChat {
   //event close ticket
   listenCloseTab(Function(Map<String, dynamic>) onData) {
     _socket.on('CLOSED_TAB', (value) {
-      log("value data close $value");
+      log("value data CLOSED_TAB $value");
+      onData(value);
+    });
+  }
+
+  //send Close ticket
+  sendCloseTab(String idChat) {
+    //{room: room_2, fullname: Hoàng Kha dev, accountid: 1061, id: 3613079250380768467_2724886159161384491}
+    var dataUser = User.fromJson(locator.get<UserLocator>().getUserMap()).data_user;
+    var params = {
+      "room": "room_${dataUser.groupId}",
+      "fullname": "${dataUser.fullname}",
+      "accountid": "${dataUser.agent_id}",
+      "id": idChat,
+    };
+    log('send remove_tab $params');
+
+    _socket.emit('CLOSED_TAB', params);
+  }
+
+//event HANDLE_ERROR_SOCIAL
+  listenHandleMess(Function(Map<String, dynamic>) onData) {
+    _socket.on('HANDLE_ERROR_SOCIAL', (value) {
+      log("value HANDLE_ERROR_SOCIAL $value");
+      onData(value);
+    });
+  }
+
+  listenHandleMessNotToken(Function(Map<String, dynamic>) onData) {
+    _socket.on('RESPONSE_SEND_MESSAGE_SOCIAL', (value) {
+      log("value RESPONSE_SEND_MESSAGE_SOCIAL $value");
       onData(value);
     });
   }
@@ -112,31 +159,6 @@ class SocketChat {
     _socket.on('TYPING_SOCIAL', (data) {
       log('typing...$data');
       onData(data);
-    });
-  }
-
-  startCall(Function(Map<String, dynamic>) onData) {
-    // Future.delayed(Duration(seconds: 10), () {
-    //   var data = {"OPEN_TICKET": 'fakeCall'};
-    //   onData(data);
-    //   log('open ticket listen $data');
-    // });
-    // Future.delayed(Duration(seconds: 20), () {
-    //   var data = {"OPEN_TICKET": 'fakeCall'};
-    //   onData(data);
-    //   log('open ticket listen $data');
-    // });
-  }
-
-  endCall(Function(Map<String, dynamic>) onData) {
-    // _socket.on('OPEN_TICKET', (data) {
-    //   log('fake OPEN_TICKET $data');
-    //
-    // });
-    Future.delayed(Duration(seconds: 20), () {
-      var data = {"POPUP EVENT AMI": 'end'};
-      onData(data);
-      log('check POPUP EVENT AMI $data');
     });
   }
 
@@ -216,22 +238,22 @@ class SocketChat {
     data['product'] = key;
     log('view add $data');
     _socket.emit('VIEWING_TICKET', data);
-    log('handleViewAdd' + data.toString());
+    log('handleViewAdd VIEWING_TICKET $data');
   }
 
-  handleLisent(Function(Map<String, dynamic>) onData) {
+  handleListentView(Function(Map<String, dynamic>) onData) {
     _socket.on('VIEWING_TICKET', (data) {
-      log('handleLisent' + data.toString());
+      log('handleListent VIEWING_TICKET $data');
       onData(data);
     });
   }
 
-  hanldeViewRemove(Map<String, dynamic> data) {
+  handleViewRemove(Map<String, dynamic> data) {
     String key = getKeyProduct();
     data['product'] = key;
     log('view remove $data');
     _socket.emit('VIEWING_TICKET', data);
-    log('hanldeViewRemove' + data.toString());
+    log('handleViewRemove VIEWING_TICKET $data');
     log(data.toString());
     // log
     // ('REMOVE SOCKET TICKET:' + data['view'].values.toString());
@@ -239,6 +261,7 @@ class SocketChat {
 
 //onData name function
   Future listenMessages(Function(List<ChatMessage>) onData) async {
+    ChatMessage payload = ChatMessage();
     _socket.on('NEW_MESSAGE', (value) {
       log("ON NEW MESSAGE list chat ======== $value");
       var json = value as List;
@@ -246,13 +269,27 @@ class SocketChat {
         onData([]);
       } else {
         var messages = json.map((e) => ChatMessage.fromRawJson(e)).toList();
-        for (var i in messages) {
-          if (i.name != AppString.textMiDesk) {
-            messages.last.name = i.name;
+        if (ChatCubit.chatsOriginal.isNotEmpty) {
+          for (var item in messages) {
+            for (var element in ChatCubit.chatsOriginal) {
+              if (item.id_key == element.id_key) {
+                print("equal keyy ${item.id_key} == ${element.id_key}");
+                item.name = element.name;
+                item.tags = element.tags;
+                item.avatar = element.avatar;
+                item.assign_name = element.assign_name;
+                payload = item;
+              }
+            }
           }
         }
+        // for (var i in messages) {
+        //   if (i.name != AppString.textMiDesk) {
+        //     messages.last.name = i.name;
+        //   }
+        // }
         log('data from listenMessages socket New_message ${messages.last}');
-        onData(messages);
+        onData([payload]);
       }
     });
   }
@@ -319,7 +356,7 @@ class SocketChat {
     }
   }
 
-  Future sendMessage(ChatMessage chats, String? message, List<File> files) async {
+  Future sendMessage(ChatMessage chats, String? message, List<File> files, String typeChat) async {
     try {
       DataUser dataUser = locator.get<UserLocator>().getUser().data_user;
       // _socket.connect();
@@ -345,19 +382,27 @@ class SocketChat {
       }
       String keyProduct = getKeyProduct();
       // Tạo một buffer từ base64
-      var formData = {
-        'channel': chats.channel,
-        'group_id': chats.groupid,
-        'product': keyProduct,
-        'message': '$message',
-        'page_id': chats.id_page,
-        'link_images': paramsImageZalo,
-        'key_id': chats.id_key,
-        'user_id': userId,
-        'created_by': fullName
-      };
+      var formData = {};
+      if (typeChat == 'liveChat' || chats.channel == 'chat' && typeChat == 'inbox') {
+        formData = {"body": "$message", "groupid": chats.groupid, "from": userId, "name": fullName, "visitor_jid": chats.id_key};
+      } else {
+        formData = {
+          'channel': chats.channel,
+          'group_id': chats.groupid,
+          'product': keyProduct,
+          'message': '$message',
+          'page_id': chats.id_page,
+          'link_images': paramsImageZalo,
+          'key_id': chats.id_key,
+          'user_id': userId,
+          'created_by': fullName
+        };
+      }
       log("=============== sendMessage =================== + $formData");
-      _socket.emit('SEND_MESSAGE_SOCIAL', formData);
+      (typeChat == 'liveChat' || chats.channel == 'chat' && typeChat == 'inbox')
+          ? _socket.emit('SEND_MESSAGE_LIVE_CHAT', formData)
+          : _socket.emit('SEND_MESSAGE_SOCIAL', formData);
+      // _socket.emit('SEND_MESSAGE_LIVE_CHAT', formData); //SEND_MESSAGE_LIVE_CHAT//SEND_MESSAGE_SOCIAL
       log('url socket chat $url');
     } catch (e) {
       log("=============== sendMessage Error =================== + $e");
@@ -376,7 +421,6 @@ class SocketChat {
   }
 
   Future<List<dynamic>> fileUpload(List<String> filepath) async {
-    List uploadList = [];
     var formData = FormData();
     for (var file in filepath) {
       formData.files.addAll([
@@ -392,6 +436,9 @@ class SocketChat {
   openTicket(Function(Map<String, dynamic>) onData) {
     _socket.on('OPEN TICKET', (data) {
       log('openn TICKET ' + data.toString());
+      int id = data['id'];
+      print('ticket id called openTicket $id');
+      SocketChat().setTicketCall("${data['id']}");
       onData(data);
     });
   }
@@ -414,7 +461,7 @@ class SocketChat {
                 'accountid': 1999,
                 'array_agent': "",
                 'array_team': "",
-                'exten': 888888
+                'exten': 888888,
               }),
               log('connected')
             });

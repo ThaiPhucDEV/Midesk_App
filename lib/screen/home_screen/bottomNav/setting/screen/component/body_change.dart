@@ -54,8 +54,7 @@ class _BodyChangePasswordState extends State<BodyChangePassword> {
                 builder: (context) {
                   return Dialog(
                       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
-                      child:
-                          Padding(padding: const EdgeInsets.only(top: 20.0), child: buildDialogFailed(context, state.message)));
+                      child: Padding(padding: const EdgeInsets.only(top: 20.0), child: buildDialogFailed(context, state.message)));
                 });
           }
         }, builder: (context, state) {
@@ -279,15 +278,14 @@ class buildBody extends StatelessWidget {
                 children: [
                   BuildTextField(title: translation(context).currentPassword, controller: oldPassCtroller),
                   BuildTextField(title: translation(context).newPassword, controller: newPassCtroller),
-                  BuildTextFieldConfirm(
-                      title: translation(context).confirmPassword, controller: confirmPassCtroller, controller2: newPassCtroller),
+                  BuildTextFieldConfirm(title: translation(context).confirmPassword, controller: confirmPassCtroller, controller2: newPassCtroller),
                   // BuildTextField(
                   //     title: 'Confirm Password',
                   //     controller: confirmPassCtroller),
                   Container(
                     margin: const EdgeInsets.only(top: 24.0),
                     width: 200,
-                    height: 35,
+                    height: 40,
                     child: ElevatedButton(
                         style: ButtonStyle(
                             backgroundColor: MaterialStateProperty.all(kThemeApp),

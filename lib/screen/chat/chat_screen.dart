@@ -2,8 +2,6 @@ import 'dart:async';
 import 'dart:developer';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/model/chat/paramsChat.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
@@ -23,7 +21,6 @@ import '../../components/text_customize.dart';
 import '../../libs/widgets/widget_emptydata.dart';
 import '../../main.dart';
 import '../../utils/action/dialogRangDate.dart';
-import '../../utils/app_string.dart';
 import '../../utils/funtion_common.dart';
 import '../../utils/translateError.dart';
 import '../home_screen/bottomNav/ticket/component/shimmer.dart';
@@ -216,8 +213,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                         child: Column(mainAxisSize: MainAxisSize.min, children: [
                                           Padding(
                                             padding: const EdgeInsets.symmetric(vertical: 15),
-                                            child: Text(translation(context).filter,
-                                                style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 16)),
+                                            child: Text(translation(context).filter, style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 16)),
                                           ),
                                           const Divider(thickness: 0.1, color: Colors.black),
                                           Flexible(
@@ -231,12 +227,9 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                                     collapsedBackgroundColor: Colors.grey.shade100,
                                                     textColor: Colors.blue,
                                                     backgroundColor: Colors.grey.shade100,
-                                                    title: Text(element.subject,
-                                                        style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14)),
-                                                    shape: const RoundedRectangleBorder(
-                                                        borderRadius: BorderRadius.all(Radius.circular(20))),
-                                                    collapsedShape: const RoundedRectangleBorder(
-                                                        borderRadius: BorderRadius.all(Radius.circular(20))),
+                                                    title: Text(element.subject, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14)),
+                                                    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
+                                                    collapsedShape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
                                                     children: [
                                                       SizedBox(
                                                           height: element.itemFilter.length > 3 ? 300 : 130.0,
@@ -251,35 +244,29 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                                                           appendData(key, selectTags);
                                                                         });
                                                                       },
-                                                                      child: Row(
-                                                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                                          children: [
-                                                                            Container(
-                                                                              margin: const EdgeInsets.only(left: 20),
-                                                                              padding: const EdgeInsets.symmetric(
-                                                                                  horizontal: 5, vertical: 3),
-                                                                              decoration: BoxDecoration(
-                                                                                  borderRadius: BorderRadius.circular(12),
-                                                                                  color: key.color!.HexToColor()),
-                                                                              child: Text(key.title),
-                                                                            ),
-                                                                            Checkbox(
-                                                                                value: key.checked,
-                                                                                onChanged: (data) {
-                                                                                  setState(() {
-                                                                                    key.checked = data!;
-                                                                                    appendData(key, selectTags);
-                                                                                  });
-                                                                                })
-                                                                          ]),
+                                                                      child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                                                                        Container(
+                                                                          margin: const EdgeInsets.only(left: 20),
+                                                                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+                                                                          decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: key.color!.HexToColor()),
+                                                                          child: Text(key.title),
+                                                                        ),
+                                                                        Checkbox(
+                                                                            value: key.checked,
+                                                                            onChanged: (data) {
+                                                                              setState(() {
+                                                                                key.checked = data!;
+                                                                                appendData(key, selectTags);
+                                                                              });
+                                                                            })
+                                                                      ]),
                                                                     )
                                                                   : Padding(
                                                                       padding: const EdgeInsets.only(left: 20.0),
                                                                       child: CheckboxListTile(
                                                                           visualDensity: VisualDensity.compact,
                                                                           dense: true,
-                                                                          title: Text(translationTitleOption(key.title),
-                                                                              style: const TextStyle(fontSize: 12)),
+                                                                          title: Text(translationTitleOption(key.title), style: const TextStyle(fontSize: 12)),
                                                                           value: key.checked,
                                                                           onChanged: (value) {
                                                                             if (element.subject == "Fanpage") {
@@ -313,24 +300,15 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                                 },
                                                 child: Container(
                                                     margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-                                                    decoration: BoxDecoration(
-                                                        borderRadius: BorderRadius.circular(20), color: Colors.grey.shade100),
+                                                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), color: Colors.grey.shade100),
                                                     padding: const EdgeInsets.all(20),
                                                     alignment: Alignment.centerLeft,
                                                     child: Row(
-                                                        mainAxisAlignment: (initDateChat() != currentDate)
-                                                            ? MainAxisAlignment.spaceBetween
-                                                            : MainAxisAlignment.start,
+                                                        mainAxisAlignment: (initDateChat() != currentDate) ? MainAxisAlignment.spaceBetween : MainAxisAlignment.start,
                                                         children: [
-                                                          const Text("Custom",
-                                                              style: TextStyle(
-                                                                  fontWeight: FontWeight.w500,
-                                                                  fontSize: 14,
-                                                                  color: Colors.black)),
-                                                          Text("\t\t${selectDate.split('-').first} to ",
-                                                              style: const TextStyle(fontSize: 12, color: Colors.grey)),
-                                                          Text(selectDate.split('-').last,
-                                                              style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                                                          const Text("Custom", style: TextStyle(fontWeight: FontWeight.w500, fontSize: 14, color: Colors.black)),
+                                                          Text("\t\t${selectDate.split('-').first} to ", style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                                                          Text(selectDate.split('-').last, style: const TextStyle(fontSize: 12, color: Colors.grey)),
                                                           if (initDateChat() != currentDate)
                                                             Material(
                                                               color: Colors.grey.shade100,
@@ -341,13 +319,11 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                                                   // radius: 20,
                                                                   onTap: () {
                                                                     setState(() {
-                                                                      selectDate =
-                                                                          "${formatDateChat.format(DateTime.now())}-${formatDateChat.format(DateTime.now())}";
+                                                                      selectDate = "${formatDateChat.format(DateTime.now())}-${formatDateChat.format(DateTime.now())}";
                                                                       formatTime();
                                                                     });
                                                                   },
-                                                                  child: const Icon(Icons.highlight_remove_sharp,
-                                                                      color: Colors.grey, size: 18),
+                                                                  child: const Icon(Icons.highlight_remove_sharp, color: Colors.grey, size: 18),
                                                                   // alignment: Alignment.center, padding: EdgeInsets.zero,
                                                                   // iconSize: 18, splashRadius: 30,
                                                                 ),
@@ -360,8 +336,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                             ElevatedButton(
                                                 style: ButtonStyle(
                                                     backgroundColor: const MaterialStatePropertyAll(kThemeApp),
-                                                    shape: MaterialStatePropertyAll(
-                                                        RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)))),
+                                                    shape: MaterialStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)))),
                                                 onPressed: () {
                                                   _cubit.filterChat(
                                                       channels: selectChannels,
@@ -378,8 +353,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                             ElevatedButton(
                                                 style: ButtonStyle(
                                                     backgroundColor: MaterialStatePropertyAll(Colors.grey.shade500),
-                                                    shape: MaterialStatePropertyAll(
-                                                        RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)))),
+                                                    shape: MaterialStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)))),
                                                 onPressed: () {
                                                   // clearSearch();
                                                   // // _cubit.fetchParamsDynamic();
@@ -408,8 +382,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
           ]),
           body: SafeArea(
               child: Stack(children: [
-            Column(
-                crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: SafeArea(child: _buildBody(context)))])
+            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: SafeArea(child: _buildBody(context)))])
           ])));
     });
   }
@@ -473,10 +446,10 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
       translation(ctt).solved,
     ];
     var size = SizeExtension.maxWidth;
-    ;
+
     print('size chat $size');
     return BlocBuilder<ChatCubit, ChatState>(builder: (context, state) {
-      print('STATE ${state.status}');
+      print('STATE hanlde :: ${state.status} ==> messs : ${state.mess}');
       if (state.status == StateStatus.loading) {
         return LoadingShimmer.loadingShimmer(type: TypeLoading.chat);
       }
@@ -526,10 +499,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                               physics: const NeverScrollableScrollPhysics(),
                               controller: _tabbarController,
                               children: [
-                                ScreenInbox(
-                                    newChats: state.chatsNew,
-                                    countNewChat: state.countNewChat,
-                                    scrollController: widget.scrollController!),
+                                ScreenInbox(newChats: state.chatsNew, countNewChat: state.countNewChat, scrollController: widget.scrollController!),
                                 ScreenComment(scrollController: widget.scrollController!),
                                 ScreenLiveChat(scrollController: widget.scrollController!),
                                 ScreenSolved(scrollController: widget.scrollController!),
@@ -592,13 +562,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                           },
                           indicatorColor: kThemeApp,
                           labelColor: Colors.black,
-                          tabs: <Widget>[
-                            for (var item in tabData)
-                              Container(
-                                  alignment: Alignment.center,
-                                  height: 40,
-                                  child: Text(item, style: const TextStyle(fontSize: 12.0)))
-                          ],
+                          tabs: <Widget>[for (var item in tabData) Container(alignment: Alignment.center, height: 40, child: Text(item, style: const TextStyle(fontSize: 12.0)))],
                           controller: _tabbarController)),
                   Expanded(
                     child: (state.chats.isEmpty)
@@ -607,10 +571,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                             physics: const NeverScrollableScrollPhysics(),
                             controller: _tabbarController,
                             children: [
-                              ScreenInbox(
-                                  newChats: state.chatsNew,
-                                  countNewChat: state.countNewChat,
-                                  scrollController: widget.scrollController!),
+                              ScreenInbox(newChats: state.chatsNew, countNewChat: state.countNewChat, scrollController: widget.scrollController!),
                               ScreenComment(scrollController: widget.scrollController!),
                               ScreenLiveChat(scrollController: widget.scrollController!),
                               ScreenSolved(scrollController: widget.scrollController!),
@@ -671,8 +632,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
   _buildChild(BuildContext context) {
     return Container(
       height: 150,
-      decoration: const BoxDecoration(
-          color: Colors.redAccent, shape: BoxShape.rectangle, borderRadius: BorderRadius.all(Radius.circular(12))),
+      decoration: const BoxDecoration(color: Colors.redAccent, shape: BoxShape.rectangle, borderRadius: BorderRadius.all(Radius.circular(12))),
       child: Column(
         children: <Widget>[
           Container(
@@ -686,10 +646,8 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
               ),
             ),
             width: double.infinity,
-            decoration: const BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.rectangle,
-                borderRadius: BorderRadius.only(topLeft: Radius.circular(12), topRight: Radius.circular(12))),
+            decoration:
+                const BoxDecoration(color: Colors.white, shape: BoxShape.rectangle, borderRadius: BorderRadius.only(topLeft: Radius.circular(12), topRight: Radius.circular(12))),
           ),
           const SizedBox(
             height: 20,

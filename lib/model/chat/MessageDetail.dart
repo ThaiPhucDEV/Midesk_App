@@ -1,6 +1,7 @@
 // ignore_for_file: avoid_init_to_null
 import 'dart:convert';
 import 'dart:developer';
+import 'dart:typed_data';
 import 'package:equatable/equatable.dart';
 import 'package:html/dom.dart';
 import 'package:isar/isar.dart';
@@ -17,8 +18,7 @@ class ResponseMessage {
   // const ResponseMessage.empty({this.data = const Data.empty()});
 
   factory ResponseMessage.fromJson(Map<String, dynamic> jsonData) {
-    return ResponseMessage(
-        data: (jsonData['data'] == [] || jsonData['data'].isEmpty) ? Data() : Data.fromRawJson(jsonData['data']));
+    return ResponseMessage(data: (jsonData['data'] == [] || jsonData['data'].isEmpty) ? Data() : Data.fromRawJson(jsonData['data']));
   }
   Map<String, dynamic> toJson() {
     return {"data": data};
@@ -173,8 +173,8 @@ class BaseMessenger extends Equatable {
   }
 
   factory BaseMessenger.fromJson(dynamic json) {
-    if (json['channel'] == null) {
-      return FacebookMessenger.fromJson(json);
+    if (json['channel'] == 'chat') {
+      return LiveChat.fromJson(json);
     } else if (json['channel'] == 'zalo') {
       return ZaloMessenger.fromJson(json);
     } else if (json['channel'] == 'facebook') {
@@ -262,6 +262,73 @@ class BaseMessenger extends Equatable {
       ];
 }
 
+class LiveChat extends BaseMessenger {
+  String idJid;
+  LiveChat({
+    this.idJid = '',
+    super.avatar,
+    super.datecreate,
+    super.channel,
+    super.item,
+    super.name,
+    super.reply,
+    super.replyby,
+    super.sender,
+    super.message,
+    super.groupid,
+    super.pageId,
+    super.image,
+    super.photo,
+    super.id,
+    super.idKey,
+    super.keyId,
+    super.type,
+    super.userId,
+    super.createdBy,
+  });
+  factory LiveChat.fromJson(Map<String, dynamic> json) {
+    String numericString = json['visitor_jid'].toString().replaceAll(RegExp(r'[^0-9]'), '');
+
+    // Chuyển chuỗi số thành số nguyên
+    int parsedInt = convert(numericString).round();
+    List<String> images = [];
+    if (json['images'] == null && json['link'] == null) {
+      images = const [];
+    } else {
+      if (json['link'] != null) {
+        (json['link'] as List).map((e) => images.add("$e")).toList();
+      } else {
+        images = (json['images'] as List).map((e) => e.toString()).toList();
+        // (json['images'] as List).map((e) => images.add("$e")).toList();
+      }
+    }
+    var data = LiveChat(
+        id: parsedInt ?? 0,
+        name: json['name'] ?? "",
+        idKey: json['chat_id'] ?? "",
+        reply: (json['reply'] is int) ? json['reply'] : int.parse(json['reply']) ?? 0,
+        message: json['body'] ?? json["message"] ?? "",
+        datecreate: (json['datecreate'] is int) ? json['datecreate'] : int.parse(json['datecreate']),
+        channel: json['channel'] ?? "",
+        image: images,
+        photo: json['photo'] ?? json['zalo_file_name'] ?? "",
+        keyId: json['from'] ?? "",
+        userId: (json['user_id'] != null) ? int.parse(json['user_id']) : 0, //??
+        createdBy: json['created_by'] ?? "");
+    return data;
+    // IsarService().saveAllChatMessage(data: data);
+  }
+}
+
+double convert(String hexString) {
+  final String hexStringPadded = hexString.padLeft(16, '0');
+
+  return (ByteData(8)
+        ..setInt32(0, int.parse(hexStringPadded.substring(0, 8), radix: 16))
+        ..setInt32(4, int.parse(hexStringPadded.substring(8, 16), radix: 16)))
+      .getFloat64(0);
+}
+
 //send zalo
 class ZaloMessenger extends BaseMessenger {
   ZaloMessenger({
@@ -291,35 +358,42 @@ class ZaloMessenger extends BaseMessenger {
       db = const [];
     } else {
       if (json['link'] != null) {
-        (json['link'] as List).map((e) => db.add(e.toString())).toList();
+        (json['link'] as List).map((e) => db.add("$e")).toList();
       } else {
-        // db = (json['images'] as List).map((e) => e.toString()).toList();
-        (json['images'] as List).map((e) => db.add(e.toString())).toList();
+        db = (json['images'] as List).map((e) => e.toString()).toList();
+        // (json['images'] as List).map((e) => db.add("$e")).toList();
       }
     }
+    String imageUser = "https://uat2022.midesk.vn/upload/images/userthumb/no_user_photo-v1.jpg";
     var data = ZaloMessenger(
         datecreate: json['datecreate'] is int
             ? json['datecreate']
-            : DateTime.tryParse(json['datecreate'])?.millisecondsSinceEpoch ?? DateTime.now().millisecondsSinceEpoch,
+            : json['datecreate'] is String
+                ? int.parse(json['datecreate'])
+                : DateTime.tryParse(json['datecreate'])?.millisecondsSinceEpoch ?? DateTime.now().millisecondsSinceEpoch,
         item: json['item'] ?? 'text',
         type: json['type'] ?? "",
         sender: json['sender'] ?? '',
         // avatar: json['avatar'] ??
-        avatar: json['avatar'] ?? json['zalo_avatar'] ?? 'https://uat2022.midesk.vn/upload/images/userthumb/no_user_photo-v1.jpg',
+        avatar: json['avatar'] ?? json['zalo_avatar'] ?? imageUser,
         // "" ??,
         channel: json['channel'] ?? '',
-        message: json['message'] ?? '',
+        message: json['message'] ?? json['body'] ?? '',
         image: db,
         photo: json['zalo_file_name'] ?? '',
-        reply: json['reply'] ?? 0,
+        reply: (json['reply'] is String) ? int.parse(json['reply']) : json['reply'] ?? 0,
         replyby: json['replyby'] ?? 0,
-        name: json['name'] ?? '',
+        name: (json['name'] == null)
+            ? json['name'] ?? (json['firstname'] == '' || json['lastname'] == '')
+                ? 'No name'
+                : json['firstname'] ?? "" + '\t' + json['lastname'] ?? 'no name'
+            : json['name'],
         id: json['id'] ?? 0,
-        idKey: json['id_key'] ?? "",
+        idKey: json['id_key'] ?? json['chat_id'] ?? "",
         groupid: json['group_id'] ?? 0,
         pageId: json['page_id'] ?? '',
-        keyId: json['key_id'] ?? "",
-        userId: int.tryParse(json['user_id']) ?? 0, //??
+        keyId: json['key_id'] ?? json['chat_id'] ?? "",
+        userId: (json['user_id'] != null) ? int.parse(json['user_id']) : 0, //??
         createdBy: json['created_by'] ?? "");
     IsarService().saveDetailChats(data);
     return data;
@@ -331,16 +405,35 @@ class CommentInfo {
   final String? idPage;
   final String? keyComment;
   final String? keySendComment;
-  CommentInfo({this.idPage = '', this.keyComment = '', this.keySendComment = ''});
+  final PostFaceBook postFb;
+  CommentInfo({this.idPage = '', this.keyComment = '', this.keySendComment = '', this.postFb = const PostFaceBook.empty()});
   factory CommentInfo.fromJson(Map<String, dynamic> json) {
     return CommentInfo(
       idPage: json['id_page'] ?? "",
       keyComment: json['key_comment'] ?? "",
+      postFb: (json['post'] != null) ? PostFaceBook.fromJson(json['post']) : const PostFaceBook.empty(),
       keySendComment: json['key_send_comment'] ?? "",
     );
   }
 
-  const CommentInfo.empty({this.idPage = '', this.keyComment = '', this.keySendComment = ''});
+  const CommentInfo.empty({this.idPage = '', this.keyComment = '', this.keySendComment = '', this.postFb = const PostFaceBook.empty()});
+}
+
+@embedded
+class PostFaceBook {
+  final String? message;
+  final String? photo;
+  PostFaceBook({this.photo = '', this.message = ''});
+  factory PostFaceBook.fromJson(Map<String, dynamic> json) {
+    return PostFaceBook(
+      message: json['message'] ?? "",
+      photo: json['photo'] ?? "",
+    );
+  }
+  const PostFaceBook.empty({
+    this.message = '',
+    this.photo = '',
+  });
 }
 
 //send fb
@@ -374,34 +467,32 @@ class FacebookMessenger extends BaseMessenger {
 
   factory FacebookMessenger.fromJson(Map<String, dynamic> json) {
     List<String> db = [];
+
     if (json['photo'] != null) {
       db.add(json['photo'].toString());
+    } else if (json['images'] == null && json['link'] == null) {
+      db = const [];
     } else {
-      db = [];
+      if (json['link'] != null) {
+        (json['link'] as List).map((e) => db.add(e.toString())).toList();
+      } else {
+        (json['images'] as List).map((e) => db.add(e.toString())).toList();
+      }
     }
-    // if (json['images'] == null && json['link'] == null) {
-    //   // db = const [];
-    // } else {
-    //   if (json['link'] != null) {
-    //     (json['link'] as List).map((e) => db.add(e.toString())).toList();
-    //   } else {
-    //     (json['images'] as List).map((e) => db.add(e.toString())).toList();
-    //   }
-    // }
     var data = FacebookMessenger(
       image: db,
       commentId: json['comment_id'] ?? '',
       type: json['type'] ?? json['item'] ?? "",
       item: json['item'] ?? "",
       idKey: json['id_key'] ?? json['key_id'] ?? json['comment_id'],
-      photo: json['photo'] ?? '',
+      photo: json['photo'] ?? json['zalo_file_name'] ?? '',
       avatar: json['avatar'] ?? '',
       sender: json['sender'] ?? '',
       datecreate: json['datecreate'] is int
           ? json['datecreate']
           : DateTime.tryParse(json['datecreate'])?.millisecondsSinceEpoch ?? DateTime.now().millisecondsSinceEpoch,
       channel: json['channel'] ?? '',
-      name: json['name'] ?? 0,
+      name: json['name'] ?? '',
       id: json['id'] ?? 0,
       reply: json['reply'] ?? 0,
       isHidden: json['is_hidden'] ?? 0,
@@ -452,6 +543,7 @@ class Data {
   final int total;
   final int idChat;
   final String idKey;
+  final int idChatContact;
   Id get isarId => fastHash(idKey);
   int fastHash(String string) {
     var hash = 0xcbf29ce484222325;
@@ -471,6 +563,7 @@ class Data {
   const Data.empty(
       {this.chatContact = const ChatContact.empty(),
       this.to = -1,
+      this.idChatContact = -1,
       this.idKey = '-1',
       this.total = -1,
       this.commentInfo = const CommentInfo.empty(),
@@ -478,6 +571,7 @@ class Data {
       this.chatData = const ChatData.empty()});
   Data(
       {this.chatContact = const ChatContact.empty(),
+      this.idChatContact = -1,
       this.to = -1,
       this.total = -1,
       this.commentInfo = const CommentInfo.empty(),
@@ -488,10 +582,11 @@ class Data {
   factory Data.fromRawJson(Map<String, dynamic> jsonData) {
     return Data(
         commentInfo: (jsonData['comment_info'] != null) ? CommentInfo.fromJson(jsonData['comment_info']) : CommentInfo.empty(),
+        idChatContact: jsonData['chat_contact_id'] ?? -1,
         idKey: jsonData['id_key'] ?? "",
         to: jsonData['to'] ?? jsonData['total'],
         total: jsonData['total'],
-        idChat: jsonData['id_chat'] ?? -1,
+        idChat: jsonData['chat_id'] ?? -1,
         chatContact: jsonData['chat_contact'] == null || jsonData['chat_contact'] == [] || jsonData['chat_contact'].isEmpty
             ? ChatContact.empty()
             : ChatContact.fromRawJson(jsonData['chat_contact']),
@@ -508,7 +603,7 @@ class Data {
 
   @override
   String toString() {
-    return 'Data(commentInfo $commentInfo chatContact: $chatContact, chatData: $chatData, to: $to, total: $total, "idchat" $idChat)';
+    return 'Data(chat_contact_id: $idChatContact, commentInfo $commentInfo chatContact: $chatContact, chatData: $chatData, to: $to, total: $total, "idchat" $idChat)';
   }
 }
 
@@ -626,12 +721,9 @@ class ChatContact {
             ? (jsonData['get_customer'] as List).map((e) => Company.fromRawJson(e)).toList()
             : [],
         relation: jsonData['relation'] != null ? Relationship.fromRawJson(jsonData['relation']) : const Relationship.empty(),
-        tagList: (jsonData['get_all_tag'] != null)
-            ? (jsonData['get_all_tag'] as List<dynamic>).map((e) => TagsContact.fromJson(e)).toList()
-            : [],
-        owner: (jsonData['get_all_tag'] != null)
-            ? (jsonData['get_assgin_agent'] as List<dynamic>).map((e) => GetAssginAgent.fromJson(e)).toList()
-            : []);
+        tagList: (jsonData['get_all_tag'] != null) ? (jsonData['get_all_tag'] as List<dynamic>).map((e) => TagsContact.fromJson(e)).toList() : [],
+        owner:
+            (jsonData['get_all_tag'] != null) ? (jsonData['get_assgin_agent'] as List<dynamic>).map((e) => GetAssginAgent.fromJson(e)).toList() : []);
     return dataContact;
   }
 
@@ -780,11 +872,7 @@ class Users {
   });
 
   factory Users.fromRawJson(Map<dynamic, dynamic> jsonData) {
-    return Users(
-        fullname: jsonData['fullname'],
-        groupid: jsonData['groupid'],
-        datecreate: jsonData['datecreate'],
-        picture: jsonData['picture']);
+    return Users(fullname: jsonData['fullname'], groupid: jsonData['groupid'], datecreate: jsonData['datecreate'], picture: jsonData['picture']);
   }
 
   Map<String, dynamic> toJson() {
@@ -959,8 +1047,8 @@ class ListenTicket {
   int ticketId;
   int groupdId;
 
-  factory ListenTicket.fromJson(Map<String, dynamic> json) => ListenTicket(
-      content: Content.fromJson(json['content'] ?? ""), groupdId: json['groupid'] ?? "", ticketId: json['ticket_id'] ?? "");
+  factory ListenTicket.fromJson(Map<String, dynamic> json) =>
+      ListenTicket(content: Content.fromJson(json['content'] ?? ""), groupdId: json['groupid'] ?? "", ticketId: json['ticket_id'] ?? "");
 
   ListenTicket copyWith({
     Content? content,

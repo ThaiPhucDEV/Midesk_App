@@ -1,18 +1,19 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class CustomizeAvatar extends StatelessWidget {
-  CustomizeAvatar({super.key, required this.image, required this.heigth, required this.width, this.color = Colors.grey});
+  CustomizeAvatar({super.key, required this.image, required this.height, required this.width, this.color = Colors.grey});
   String image;
-  double heigth, width;
+  double height, width;
   Color color;
   @override
   Widget build(BuildContext context) {
     return CachedNetworkImage(
       placeholder: (context, url) => Container(
         width: width,
-        height: heigth,
-        child: CircularProgressIndicator(
+        height: height,
+        child: CupertinoActivityIndicator(
           color: color,
         ),
       ),
@@ -20,7 +21,7 @@ class CustomizeAvatar extends StatelessWidget {
       imageBuilder: (context, imageProvider) {
         return Container(
           width: width,
-          height: heigth,
+          height: height,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             image: DecorationImage(image: imageProvider, fit: BoxFit.cover),

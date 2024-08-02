@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -15,7 +16,7 @@ import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/service/service_location.dart';
-import 'package:midesk/utils/action/download.dart';
+import 'package:midesk/utils/download_service.dart';
 import 'package:open_file_plus/open_file_plus.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -35,6 +36,7 @@ class ChatTextInput extends StatefulWidget {
       {Key? key,
       required this.typeChat,
       required this.chats,
+      required this.isBlockSendFB,
       this.quickChat,
       required this.onChatSubmitted,
       required this.idChat})
@@ -43,6 +45,7 @@ class ChatTextInput extends StatefulWidget {
   QuickChat? quickChat;
   String typeChat;
   int idChat;
+  bool isBlockSendFB;
   final Function(String value) onChatSubmitted;
 
   @override
@@ -200,8 +203,7 @@ class _InputMessage extends State<ChatTextInput> {
                                           decoration: item.split('/').last.contains('png') || item.split('/').last.contains('jpg')
                                               ? null
                                               : BoxDecoration(
-                                                  border: Border.all(color: kBlackColor.withOpacity(0.3)),
-                                                  borderRadius: BorderRadius.circular(12.0)),
+                                                  border: Border.all(color: kBlackColor.withOpacity(0.3)), borderRadius: BorderRadius.circular(12.0)),
                                           alignment: Alignment.center,
                                           padding: const EdgeInsets.only(right: 5.0),
                                           child: Column(children: [
@@ -258,8 +260,7 @@ class _InputMessage extends State<ChatTextInput> {
                           hintText: translation(context).sendAMessage,
                           border: InputBorder.none,
                           prefixIcon: InkWell(
-                              child:
-                                  Image.asset('assets/images/attachment_4.png', width: 25.0, height: 25.0, color: kGreyTextColor),
+                              child: Image.asset('assets/images/attachment_4.png', width: 25.0, height: 25.0, color: kGreyTextColor),
                               onTap: () {
                                 showModal(state);
                               }),
@@ -346,18 +347,20 @@ class _InputMessage extends State<ChatTextInput> {
                       icon: const Icon(Icons.send),
                       iconSize: 25,
                       color: Theme.of(context).primaryColor,
-                      onPressed: () {
-                        // //socket?.sendMessage(widget.chats, textController.text);
-                        // if (textController.text.isNotEmpty || state.imageList.isNotEmpty) {
-                        //   widget.onChatSubmitted(textController.text);
-                        // }
+                      onPressed: (!widget.isBlockSendFB)
+                          ? () {
+                              // //socket?.sendMessage(widget.chats, textController.text);
+                              // if (textController.text.isNotEmpty || state.imageList.isNotEmpty) {
+                              //   widget.onChatSubmitted(textController.text);
+                              // }
 
-                        if (textController.text.isNotEmpty || state.imageList.isNotEmpty) {
-                          widget.onChatSubmitted(textController.text);
-                          textController.text = '';
-                        }
-                        focusNode.requestFocus();
-                      })
+                              if (textController.text.isNotEmpty || state.imageList.isNotEmpty) {
+                                widget.onChatSubmitted(textController.text);
+                                textController.text = '';
+                              }
+                              focusNode.requestFocus();
+                            }
+                          : null)
                 ])
               ])),
           showEmoji ? showEmojiPicker() : const SizedBox()
@@ -380,8 +383,7 @@ class _InputMessage extends State<ChatTextInput> {
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Padding(
                     padding: const EdgeInsets.only(top: 20.0, bottom: 15.0),
-                    child: Text('${translation(context).add}\tTag',
-                        style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold))),
+                    child: Text('${translation(context).add}\tTag', style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold))),
                 Expanded(
                     child: ListView(
                         children: state.tags
@@ -465,15 +467,18 @@ class _InputMessage extends State<ChatTextInput> {
               const SizedBox(
                 height: 10.0,
               ),
-              itemBottomsheet(
+              itemBottomSheet(
                   onData: () {
                     getImagePicker(state).whenComplete(() {
                       Navigator.pop(context);
                       if (widget.typeChat == 'comment') {
                         cubit.handleReplyComment(content: '');
                         cubit.state.imageList.clear();
+                      } else if (widget.chats.typeChat == 'liveChat') {
+                        cubit.handleSendFileLiveChat();
+                        cubit.state.imageList.clear();
                       } else {
-                        cubit.sendMessage(widget.chats, '');
+                        cubit.sendMessage(widget.chats, '', widget.typeChat);
                       }
                     });
                   },
@@ -487,11 +492,21 @@ class _InputMessage extends State<ChatTextInput> {
               //     },
               //     title: 'Take a photo',
               //     url: 'assets/images/camera_4.png'),
-              itemBottomsheet(
+              itemBottomSheet(
                   onData: () {
+                    if (isTypeFB()) {
+                      Navigator.of(context).pop();
+                      return;
+                    }
                     getFile().whenComplete(() {
+                      if (widget.chats.typeChat == 'liveChat') {
+                        cubit.handleSendFileLiveChat();
+                        cubit.state.imageList.clear();
+                      } else {
+                        //send file in zalo
+                        cubit.sendMessage(widget.chats, '', widget.typeChat);
+                      }
                       Navigator.pop(context);
-                      cubit.sendMessage(widget.chats, '');
                     });
                   },
                   title: 'Select File',
@@ -507,11 +522,18 @@ class _InputMessage extends State<ChatTextInput> {
     );
   }
 
+  // check type if type is fb -> block send file
+  bool isTypeFB() =>
+      widget.chats.channel == 'facebook' && widget.chats.type == 'inbox' || widget.chats.channel == 'facebook' && widget.chats.type == 'comment';
+  // check type if type is fb -> block send file
+  bool isTypeLiveChat() =>
+      widget.chats.channel == 'facebook' && widget.chats.type == 'inbox' || widget.chats.channel == 'facebook' && widget.chats.type == 'comment';
+
   Future getFile() async {
     FilePickerResult? rs = await FilePicker.platform.pickFiles(
         // allowMultiple: true,
         type: FileType.custom,
-        allowedExtensions: ['docx', 'pdf', 'xlsx', 'pptx', 'ppt']);
+        allowedExtensions: ['docx', 'doc', 'pdf', 'xlsx', 'xls', 'pptx', 'ppt']);
 
     var path = rs.toString();
     final extension = p.extension(path);
@@ -543,7 +565,7 @@ class _InputMessage extends State<ChatTextInput> {
     }
   }
 
-  Widget itemBottomsheet({required Function onData, required String title, required String url}) {
+  Widget itemBottomSheet({required Function onData, required String title, required String url}) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
       child: GestureDetector(
@@ -555,8 +577,7 @@ class _InputMessage extends State<ChatTextInput> {
           children: [
             Container(
               padding: const EdgeInsets.all(8.0),
-              decoration:
-                  BoxDecoration(color: kThemeApp.withOpacity(0.7), borderRadius: const BorderRadius.all(Radius.circular(24.0))),
+              decoration: BoxDecoration(color: kThemeApp.withOpacity(0.7), borderRadius: const BorderRadius.all(Radius.circular(24.0))),
               child: Image.asset(
                 url,
                 height: 30.0,
@@ -692,8 +713,6 @@ class _InputMessage extends State<ChatTextInput> {
 
   Future<void> getImagePicker(ChatsPageState state) async {
     List<File> dataImage1 = [];
-    List<File> dataImage2 = [];
-    final ImagePicker _picker = ImagePicker();
     var images = await ImagePicker.platform.getImage(
       source: ImageSource.gallery,
       maxHeight: 800,
@@ -701,30 +720,6 @@ class _InputMessage extends State<ChatTextInput> {
       imageQuality: 1,
       // source: ImageSource.gallery
     );
-    // List<XFile> images = await _picker.pickMultiImage();
-    // List<File>? dataImage = await ImagePicker.platform.getMultiImage(
-    //   maxHeight: 800,
-    //   maxWidth: 800,
-    //   imageQuality: 70,
-    //   // source: ImageSource.gallery
-    // );
-
-    // images?.forEach((image) {
-    //   dataImage2.add(File(image.path));
-    // });
-    // if (images!.isNotEmpty) {
-    //   for (var filePath in images) {
-    //     final bytes = (await filePath.readAsBytes()).lengthInBytes;
-    //     final kb = bytes / 1024;
-    //     final mb = kb / 1024;
-    //     if (mb > 1) {
-    //       print('dont send , $mb >1.0MB');
-    //       cubit.loadingFileFail();
-    //     } else {
-    //     }
-    //   }
-    //   cubit.loadingFile(dataImage1);
-    // }
     final bytes = (await images!.readAsBytes()).lengthInBytes;
     final kb = bytes / 1024;
     final mb = kb / 1024;
@@ -741,8 +736,7 @@ class _InputMessage extends State<ChatTextInput> {
     // ignore: use_build_context_synchronously
   }
 
-  Future openFile(BuildContext context,
-      {required String name, required String fileOriginal, required String url, String? fileName}) async {
+  Future openFile(BuildContext context, {required String name, required String fileOriginal, required String url, String? fileName}) async {
     final file = await DownLoadService.downloadFile(url, fileName!);
     print('data file $file');
     if (file == null) return;
@@ -893,8 +887,7 @@ class _InputMessage extends State<ChatTextInput> {
                                                       if (i.images.length > 1)
                                                         Text(
                                                           "${i.images.length - 1}+",
-                                                          style:
-                                                              const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                                                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                                                         )
                                                     ],
                                                   ),

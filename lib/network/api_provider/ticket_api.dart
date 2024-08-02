@@ -34,12 +34,7 @@ class TicketAPI {
       FilterTicketStatus filterTicketStatus = FilterTicketStatus.statusDefault,
       required int id}) async {
     try {
-      var param = {
-        'page': page,
-        'order_by': "id:desc",
-        'datetime': filterTimeFilter.time,
-        'search': 'status<like>${filterTicketStatus.status}'
-      };
+      var param = {'page': page, 'order_by': "id:desc", 'datetime': filterTimeFilter.time, 'search': 'status<like>${filterTicketStatus.status}'};
       var res = await _apiDioHttpProvider.dioGetRequest('${ConstantBase.filterTicketsContactApi}$id', params: param);
       if (res != null) {
         return res;
@@ -113,7 +108,9 @@ class TicketAPI {
   reStoreTicketApi(int id) async {
     try {
       url = 'ticket/revive/$id';
+
       var rs = await _apiDioHttpProvider.dioGetRequest('${ConstantBase.reStoreTicketApi}$id');
+      log('restoree $rs');
       return rs;
     } on AppException catch (e) {
       return Future.error(e);
@@ -190,11 +187,9 @@ class TicketAPI {
     if (timeStart != null) {
       params['date'] += '$timeStart<=>$timeEnd';
     }
-
     if (valueChannel != null) {
       params['search'] += 'channel<=>$valueChannel,';
     }
-
     if (ticketId != null) {
       params['search'] += 'ticket_id<=>$ticketId,';
     }
@@ -268,53 +263,44 @@ class TicketAPI {
         url = 'v2/getall/ticket';
         if (!isFilterAdvance) params.addAll(params2);
         break;
-      case TicketsFilter.pending: //{{url}}api/v2/pending/ticket?page=2&limit=1
-        params2 = {'order_by': 'id:desc', "search_or": (isLoadMore) ? valueSearchOrLoadMore : null};
 
+      case TicketsFilter.pending: //{{url}}api/v2/pending/ticket?page=2&limit=1
+
+        params2 = {'order_by': 'id:desc', "search_or": (isLoadMore) ? valueSearchOrLoadMore : null};
         url = 'v2/pending/ticket';
         if (!isFilterAdvance) params.addAll(params2);
         break;
-      case TicketsFilter.ticketSolved:
-        params2 = {
-          'order_by': 'id:desc,groupid:desc',
-          'field': 'tag',
-          'search_or': (isLoadMore) ? valueSearchOrLoadMore : 'status<like>solved'
-        };
 
+      case TicketsFilter.ticketSolved:
+        params2 = {'order_by': 'id:desc,groupid:desc', 'field': 'tag', 'search_or': (isLoadMore) ? valueSearchOrLoadMore : 'status<like>solved'};
         url = 'v2/solved/ticket';
         if (!isFilterAdvance) params.addAll(params2);
         break;
+
       case TicketsFilter.follow:
         url = 'v2/ticket/ticketFollow/$assigneeId';
-
         if (!isFilterAdvance) {
           params.addAll(params2);
         }
-
         break;
+
       case TicketsFilter.created:
-        params2 = {
-          'order_by': 'id:DESC',
-          'search': 'createby<=>$assigneeId',
-        };
+        params2 = {'order_by': 'id:DESC', 'search': 'createby<=>$assigneeId'};
         url = 'v2/getall/ticket';
-
         if (!isFilterAdvance) {
           params.addAll(params2);
         }
         break;
+
       case TicketsFilter.closed:
-        params2 = {
-          'order_by': 'id:DESC',
-          'search_or': (isLoadMore) ? valueSearchOrLoadMore : 'status<like>closed',
-          'groupid': 'desc&field=tag,createby'
-        };
+        params2 = {'order_by': 'id:DESC', 'search_or': (isLoadMore) ? valueSearchOrLoadMore : 'status<like>closed', 'groupid': 'desc&field=tag,createby'};
         url = 'v2/closed/ticket';
 
         if (!isFilterAdvance) {
           params.addAll(params2);
         }
         break;
+
       case TicketsFilter.deleted:
         params2 = {'order_by': 'is_delete_date:DESC', 'search_or': (isLoadMore) ? valueSearchOrLoadMore : null};
         url = 'v2/deleteList/ticket';
@@ -323,6 +309,7 @@ class TicketAPI {
           params.addAll(params2);
         }
         break;
+
       default:
         break;
     }
@@ -331,7 +318,6 @@ class TicketAPI {
       params.addAll(subfield);
       print("IS FILTER ADV: $isFilterAdvance");
       var res = await _apiDioHttpProvider.dioGetRequest((isFilterAdvance) ? ConstantBase.filterTicketAPI : url, params: params);
-
       // print('result fetch ticket $res');
       return res;
     } on AppException catch (e) {
@@ -459,8 +445,8 @@ class TicketAPI {
 
   Future updateTicketApi2({String? status, int? idLabel, required int id, int? idCategory, int? idRequester}) async {
     try {
-      var result = await _apiDioHttpProvider.dioPutRequest('${ConstantBase.updateTicketWithID}$id',
-          body: {"title": status, "label": idLabel, "category": idCategory, "user_id": idRequester});
+      var result = await _apiDioHttpProvider
+          .dioPutRequest('${ConstantBase.updateTicketWithID}$id', body: {"title": status, "label": idLabel, "category": idCategory, "user_id": idRequester});
       print('KET QUA' + result.toString());
       return result;
     } on AppException catch (e) {
@@ -597,8 +583,7 @@ class TicketAPI {
   Future<Map<String, dynamic>> getTicketDetail(String id) async {
     try {
       // var res = await _apiDioHttpProvider.dioGetRequestWithV2('${ConstantBase.getTicketDetail}$id');
-      var res = await _apiDioHttpProvider
-          .dioGetRequest('${ConstantBase.getTicketDetail}$id?notification=1'); //add notifi for Be check hasview
+      var res = await _apiDioHttpProvider.dioGetRequest('${ConstantBase.getTicketDetail}$id?notification=1'); //add notifi for Be check hasview
       return res;
     } on AppException catch (e) {
       return Future.error(e);
@@ -648,12 +633,7 @@ class TicketAPI {
   /*--Get List Department--*/
   Future fetchDepartmentsApi({String? name}) async {
     try {
-      var params = {
-        'page': 1,
-        "limit": 50,
-        "order_by": "team_id:asc,groupid:desc",
-        if (name != null) 'search': "team_name<like>$name"
-      };
+      var params = {'page': 1, "limit": 50, "order_by": "team_id:asc,groupid:desc", if (name != null) 'search': "team_name<like>$name"};
       var response = await _apiDioHttpProvider.dioGetRequest(ConstantBase.fetchDepartmentsApi, params: params);
       return response;
     } on AppException catch (e) {
@@ -878,8 +858,7 @@ class TicketAPI {
         for (var item in files) {
           file.add(item.path.toString());
         }
-        saveDataLocal(
-            title, titleCategory, nameTag, nameLabel, idAssign, idPriority, content, nameAssign, file, nameRequester, private);
+        saveDataLocal(title, titleCategory, nameTag, nameLabel, idAssign, idPriority, content, nameAssign, file, nameRequester, private);
 
         Map<String, dynamic> jsonData = {
           "title": title,
@@ -973,8 +952,7 @@ class TicketAPI {
             file.add(item.path.toString());
           }
         }
-        saveDataLocal(
-            title, titleCategory, nameTag, nameLabel, idAssign, idPriority, content, nameAssign, file, nameRequester, private);
+        saveDataLocal(title, titleCategory, nameTag, nameLabel, idAssign, idPriority, content, nameAssign, file, nameRequester, private);
         Map<String, dynamic> jsonData = {
           "title": title,
           "assign": "$idAssign",
@@ -1011,8 +989,8 @@ class TicketAPI {
     }
   }
 
-  void saveDataLocal(String title, String titleCategory, String nameTag, String nameLabel, int idAssign, int idPriority,
-      String content, String nameAssign, List<String> file, String nameRequester, int private) {
+  void saveDataLocal(String title, String titleCategory, String nameTag, String nameLabel, int idAssign, int idPriority, String content, String nameAssign, List<String> file,
+      String nameRequester, int private) {
     int idTicket = PreferenceUtils.getInt('idTicketOff') ?? 0;
     idTicket = idTicket + 1;
     var dataUser = locator<UserLocator>().getUser();
@@ -1032,8 +1010,7 @@ class TicketAPI {
         getTicketsComment: GetTicketsComment(content: content, contentSystem: content),
         datecreate: date,
         getTicketsAssign: GetTicketsAssign(fullname: nameAssign, id: idAssign),
-        requesterInfo:
-            RequesterInfo(fullname: dataUser.data_user.fullname, phone: '0909090909', email: dataUser.data_user.email));
+        requesterInfo: RequesterInfo(fullname: dataUser.data_user.fullname, phone: '0909090909', email: dataUser.data_user.email));
     var encode = jsonEncode(ticket.toJson());
     //get data list Ticket and addpend more ticket to convert List -> show data on screen
     String ticketsOff = PreferenceUtils.getString('ticketsOff') ?? "";

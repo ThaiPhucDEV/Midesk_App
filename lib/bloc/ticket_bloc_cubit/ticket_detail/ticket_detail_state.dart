@@ -44,10 +44,13 @@ enum StatusDetail {
   loadMacroEmpty,
   loadingMacros,
   loadedMacro,
-  reconnect
+  reconnect,
+  openTicketCalled
 }
 
 class TicketDetailState extends Equatable {
+  String idTicketCalled;
+  String roomCalled;
   bool checkItemMergeFirst;
   bool isModeAddEvent;
   bool checkLoad;
@@ -131,6 +134,8 @@ class TicketDetailState extends Equatable {
 
   TicketDetailState(
       {this.ticketStatus = StatusDetail.init,
+      this.idTicketCalled = '',
+      this.roomCalled = '',
       this.mess = ' ',
       this.selectedEvent = const EventTicket.empty(),
       this.eventForms = const [],
@@ -245,6 +250,8 @@ class TicketDetailState extends Equatable {
       int? selectId,
       String? mess,
       String? titleFirst,
+      String? roomCalled,
+      String? idTicketCalled,
       Macros? dataMic,
       List<Macros>? macros,
       bool? isVisible,
@@ -294,6 +301,8 @@ class TicketDetailState extends Equatable {
     return TicketDetailState(
         isModeAddEvent: isModeAddEvent ?? this.isModeAddEvent,
         currentTime: currentTime ?? this.currentTime,
+        idTicketCalled: idTicketCalled ?? this.idTicketCalled,
+        roomCalled: roomCalled ?? this.roomCalled,
         changeReply: changeReply ?? this.changeReply,
         eventForms: eventForms ?? this.eventForms,
         changeTag: changeTag ?? this.changeTag,
@@ -383,6 +392,8 @@ class TicketDetailState extends Equatable {
         isModeAddEvent,
         currentTime,
         changeReply,
+        idTicketCalled,
+        roomCalled,
         changeTag,
         changeLabel,
         loadingEvent,

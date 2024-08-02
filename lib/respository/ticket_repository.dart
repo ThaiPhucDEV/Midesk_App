@@ -61,8 +61,8 @@ class TicketRepository {
     return kq;
   }
 
-  Future<dynamic> getTicketFilter(TicketsFilter? filter, String? startDate, String? endDate, String? priority,
-      List<String>? status, String? requesterId, String? assignAgents, String? departmentId) async {
+  Future<dynamic> getTicketFilter(
+      TicketsFilter? filter, String? startDate, String? endDate, String? priority, List<String>? status, String? requesterId, String? assignAgents, String? departmentId) async {
     Map<String, dynamic> params = {};
     params['page'] = 1;
     params['limit'] = 10;
@@ -279,8 +279,7 @@ class TicketRepository {
   Future<List<Tickets>> fetchParentChild(int id) async {
     try {
       var data = await api.fetchParentChild(id);
-      List<Tickets> result =
-          data['data']['data'] != null ? (data['data']['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() : [];
+      List<Tickets> result = data['data']['data'] != null ? (data['data']['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() : [];
       return result;
     } on AppException catch (e) {
       return Future.error(e);
@@ -337,6 +336,7 @@ class TicketRepository {
   }
 
   Future<Ticketdetail> fetchTicketDetailCloseChat(String id) async {
+    print('id fetchTicketDetailCloseChat::: $id');
     try {
       var rs = await api.getTicketDetailCloseChat(id);
       var data = rs['data'];
@@ -344,10 +344,11 @@ class TicketRepository {
         return Ticketdetail.empty();
       } else {
         var tickets = Ticketdetail.fromJson(rs['data']);
-        print('my data ticket $tickets');
+
         return tickets;
       }
     } on AppException catch (e) {
+      print('my data ticket $e =>id $id');
       return Future.error(e);
     }
     // on TimeOutException catch (e) {
@@ -500,8 +501,7 @@ class TicketRepository {
 
   Future updateTicketRepo({required int id, String? data, int? idLabel, int? idCategory, int? idRequester}) async {
     try {
-      var rs =
-          await api.updateTicketApi2(id: id, status: data, idLabel: idLabel, idCategory: idCategory, idRequester: idRequester);
+      var rs = await api.updateTicketApi2(id: id, status: data, idLabel: idLabel, idCategory: idCategory, idRequester: idRequester);
       return rs;
     } on TimeOutException {
       return Future.error('Cannot communication to server');
@@ -592,14 +592,9 @@ class TicketRepository {
     return rs;
   }
 
-  Future<Datas1> fetchTicketContacts(
-      {int? id,
-      required int page,
-      required FilterTimeTicketContact filter,
-      required FilterTicketStatus filterTicketStatus}) async {
+  Future<Datas1> fetchTicketContacts({int? id, required int page, required FilterTimeTicketContact filter, required FilterTicketStatus filterTicketStatus}) async {
     try {
-      var response = await api.filterTicketsContactApi(
-          id: id ?? 0, page: page, filterTimeFilter: filter, filterTicketStatus: filterTicketStatus);
+      var response = await api.filterTicketsContactApi(id: id ?? 0, page: page, filterTimeFilter: filter, filterTicketStatus: filterTicketStatus);
       return Datas1.fromJson(response['data']);
     } on AppException catch (e) {
       return Future.error(e);

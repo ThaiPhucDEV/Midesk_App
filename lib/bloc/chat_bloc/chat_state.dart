@@ -31,6 +31,7 @@ class ChatState extends Equatable {
   bool enableFilter;
   DynamicFilterChat? dynamicFilter;
   List<ParentFilter> rowDialogFilter;
+  String dateUpdate;
   ChatState(
       {this.chatsNew = const [],
       this.chats = const [],
@@ -45,6 +46,7 @@ class ChatState extends Equatable {
       this.countNewChat = 0,
       this.timestamp = 0,
       this.type = 'inbox',
+      this.dateUpdate = '',
       this.mess = '',
       this.enableFilter = false,
       this.loadPin = false,
@@ -62,6 +64,7 @@ class ChatState extends Equatable {
       List<ParentFilter>? rowDialogFilter,
       DynamicFilterChat? dynamicFilter,
       String? type,
+      String? dateUpdate,
       String? mess,
       int? pageIndex,
       int? page,
@@ -83,6 +86,7 @@ class ChatState extends Equatable {
       bool? canLoadmore}) {
     print('dynamicFilter ${this.dynamicFilter} ');
     return ChatState(
+      dateUpdate: dateUpdate ?? this.dateUpdate,
       enableFilter: enableFilter ?? this.enableFilter,
       rowDialogFilter: rowDialogFilter ?? this.rowDialogFilter,
       pageIndex: pageIndex ?? this.pageIndex,
@@ -114,6 +118,7 @@ class ChatState extends Equatable {
   // TODO: implement props
   List<Object?> get props => [
         rowDialogFilter,
+        dateUpdate,
         dynamicFilter,
         enableFilter,
         pageIndex,

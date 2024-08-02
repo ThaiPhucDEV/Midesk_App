@@ -43,9 +43,7 @@ class ChatCard extends StatelessWidget {
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Stack(children: [
                     SizedBox(
-                        width: 45.0,
-                        height: 45.0,
-                        child: PreviewCardImage(url: url, errorImage: const AssetImage('assets/images/userunknow.png'))),
+                        width: 45.0, height: 45.0, child: PreviewCardImage(url: url, errorImage: const AssetImage('assets/images/userunknow.png'))),
                     Positioned(
                         right: 0,
                         bottom: 0,
@@ -83,8 +81,7 @@ class ChatCard extends StatelessWidget {
                                 : Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text(chats.name,
-                                          maxLines: 1, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                                      Text(chats.name, maxLines: 1, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
                                       if (kDebugMode)
                                         Text(
                                           chats.id_key,
@@ -98,29 +95,13 @@ class ChatCard extends StatelessWidget {
                                 child: Text(chats.message == "" ? translation(context).sendAMessage : chats.message,
                                     maxLines: 1,
                                     style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: chats.seen ? null : FontWeight.w500,
-                                        color: chats.seen ? kGreyText : null),
+                                        fontSize: 13, fontWeight: chats.seen ? null : FontWeight.w500, color: chats.seen ? kGreyText : null),
                                     overflow: TextOverflow.ellipsis),
                               ),
                               // isPageReply   ////   if (isPageReply == 1) const SizedBox(width: 15.0, child: Icon(Icons.reply, size: 16.0, color: Colors.green))
                             ])
                           ]))),
-                  // Padding(
-                  //     padding: const EdgeInsets.only(top: 12.0),
-                  //     child: Container(
-                  //         width: 20,
-                  //         height: 20,
-                  //         decoration: const BoxDecoration(
-                  //             color: Colors.redAccent,
-                  //             borderRadius:
-                  //                 BorderRadius.all(Radius.circular(12.0))),
-                  //         child: const Align(
-                  //             child: Text('New', //chats.countNew.toString()
-                  //                 style: TextStyle(
-                  //                     color: kWhiteColor, fontSize: 8))))),
-                  Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: <Widget>[
+                  Column(crossAxisAlignment: CrossAxisAlignment.end, children: <Widget>[
                     Align(
                         alignment: Alignment.centerRight,
                         // ignore: avoid_unnecessary_containers
@@ -135,7 +116,7 @@ class ChatCard extends StatelessWidget {
                                     // getDateMonthLanguage.getTitle(data))
                                     : Text(
                                         '${TranslateTime.numberMinHours} ${DateMonthLanguage.getTitle(TranslateTime.displayMinHours(chats.datecreate))}',
-                                        style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 12.0),
+                                        style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 11.0),
                                       )))),
                     // if (chats.countNew != 0)
                     Padding(
@@ -151,7 +132,7 @@ class ChatCard extends StatelessWidget {
                                     child: Text('N', // chats.countNew// .toString(), //chats.countNew.toString()
                                         style: TextStyle(color: kWhiteColor, fontSize: 8.0))))
                         ]))
-                  ]))
+                  ])
                 ]),
                 Row(children: [
                   if (chats.tags.isNotEmpty)
@@ -170,12 +151,11 @@ class ChatCard extends StatelessWidget {
                                 return Container(
                                     alignment: Alignment.center,
                                     padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 2.0),
-                                    decoration: BoxDecoration(
-                                        color: e.color.HexToColor(), borderRadius: const BorderRadius.all(Radius.circular(4.0))),
+                                    decoration:
+                                        BoxDecoration(color: e.color.HexToColor(), borderRadius: const BorderRadius.all(Radius.circular(4.0))),
                                     margin: const EdgeInsets.only(right: 2.0),
                                     child: FittedBox(
-                                        fit: BoxFit.contain,
-                                        child: Text(e.name, style: const TextStyle(fontSize: 12.0, color: kWhiteColor))));
+                                        fit: BoxFit.contain, child: Text(e.name, style: const TextStyle(fontSize: 12.0, color: kWhiteColor))));
                               }).toList())),
                     )),
                 ]),
@@ -195,20 +175,15 @@ class ChatCard extends StatelessWidget {
                                     overflow: TextOverflow.ellipsis,
                                     text: TextSpan(style: DefaultTextStyle.of(context).style, children: <TextSpan>[
                                       if (chats.assign_name != '')
-                                        TextSpan(
-                                            text: '${translation(context).assignTo}: ', style: const TextStyle(fontSize: 11.0)),
+                                        TextSpan(text: '${translation(context).assignTo}: ', style: const TextStyle(fontSize: 11.0)),
                                       chats.seen
                                           ? TextSpan(
                                               text: chats.assign_name,
-                                              style: const TextStyle(
-                                                  overflow: TextOverflow.ellipsis, fontWeight: FontWeight.w500, fontSize: 10.0))
+                                              style: const TextStyle(overflow: TextOverflow.ellipsis, fontWeight: FontWeight.w500, fontSize: 10.0))
                                           : TextSpan(
                                               text: chats.assign_name,
                                               style: const TextStyle(
-                                                  overflow: TextOverflow.ellipsis,
-                                                  color: Colors.black,
-                                                  fontWeight: FontWeight.bold,
-                                                  fontSize: 10.0))
+                                                  overflow: TextOverflow.ellipsis, color: Colors.black, fontWeight: FontWeight.bold, fontSize: 10.0))
                                     ])))))
                   ],
                 )
@@ -281,8 +256,7 @@ class PreviewCardImage extends StatelessWidget {
             decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(25),
                 color: Colors.white,
-                image:
-                    DecorationImage(image: errorImage ?? const AssetImage('assets/images/userunknow.png'), fit: BoxFit.fill))));
+                image: DecorationImage(image: errorImage ?? const AssetImage('assets/images/userunknow.png'), fit: BoxFit.fill))));
   }
 }
 
@@ -301,9 +275,7 @@ class _NetworkImageHandlerViewerState extends State<NetworkImageHandlerViewer> {
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
           child: (widget.errorFoundInImageLoad)
               ? Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  const Text(
-                    "Unable To Fetch Image",
-                  ),
+                  const Text("Unable To Fetch Image"),
                   IconButton(
                     iconSize: 40,
                     onPressed: () {

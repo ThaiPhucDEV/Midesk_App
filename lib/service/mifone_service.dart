@@ -3,17 +3,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/libs/dart_sip/src/mifone_helper.dart';
+import 'package:midesk/respository/seemore_repository.dart';
+import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/service/call_service.dart';
 import 'package:midesk/service/service_location.dart';
+import 'package:midesk/service/socket/observerCall.dart';
+import 'package:midesk/service/socket/socket_service_chat.dart';
 import 'package:midesk/utils/common.dart';
 import 'package:midesk/utils/preference_utils.dart';
 
+import '../bloc/contact_bloc/cubit/contact_cubit.dart';
 import '../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import '../respository/contacts_repository.dart';
 import '../screen/home_screen/bottomNav/ticket/screen/screen_details_ticket.dart';
 import '../screen/navigation/Argument/agrument.dart';
 import '../screen/navigation/router.dart';
+import '../utils/action/debounce.dart';
 
 class MifoneService implements MiFoneHelperListener {
   static final MifoneService _instance = MifoneService._internal();
@@ -151,18 +159,27 @@ class MifoneService implements MiFoneHelperListener {
 
   @override
   void callStateChanged(Call call, CallState state) async {
+    Debouncer timer = Debouncer();
     // TODO: implement callStateChanged
     print('CHECK CALL STATE:  ${call.remote_identity.toString()}');
-
-    if (state.state == CallStateEnum.ENDED) {
-      Navigator.pushNamed(locator<NavigationService>().navigatorKey.currentContext!, RoutePaths.screen_ticketDetail,
-          arguments: ArgDetailTicket(id: 22567, isDeleted: 0));
-      print('check call end==>  end');
-    }
     MifoneService.instance.initial(call);
-    if (state.state.toString() == 'CallStateEnum.CALL_INITIATION') {
-      Navigator.push(locator<NavigationService>().navigatorKey.currentContext!,
-          MaterialPageRoute(builder: (context) => CallScreenWidget(helper, call, call.direction)));
+    // SubjectCall subject = SubjectCall();
+    // var data;
+    // subject.append(data);
+    // subject.notify("${state.state}");
+    if (state.state == CallStateEnum.ENDED) {
+      var dataId = SocketChat().getTicketCall;
+      timer.run(() {
+        print('data id ended call $dataId');
+        Navigator.pushReplacement(locator<NavigationService>().navigatorKey.currentContext!,
+            MaterialPageRoute(builder: (context) => DetailTicketScreen(id: int.parse(dataId))));
+      }, milisecon: 1500);
+    } else {
+      print('state.state.toString() ${state.state.toString()}');
+      if (state.state.toString() == 'CallStateEnum.CALL_INITIATION') {
+        Navigator.push(locator<NavigationService>().navigatorKey.currentContext!,
+            MaterialPageRoute(builder: (context) => CallScreenWidget(helper, call, call.direction)));
+      }
     }
   }
 
@@ -178,6 +195,7 @@ class MifoneService implements MiFoneHelperListener {
 
   @override
   void registrationStateChanged(RegistrationState state) {
+    print('log status register ${state.state}');
     // TODO: implement registrationStateChanged
   }
 

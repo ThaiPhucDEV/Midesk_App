@@ -39,7 +39,7 @@ class DateMonthLanguage {
       case "hours":
         return trans.hours;
       case "mins ago":
-        return trans.minsago;
+        return '${trans.minsago} ${trans.ago.toString().toLowerCase()}';
       case "Monday":
         return trans.mon;
       case "Tuesday":

@@ -359,11 +359,11 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
                                       label: translation(context).notification,
                                       // label: translation(context).notification,
                                       icon: BlocConsumer<TicketsCubit, TicketsState>(listener: (context, state) {
-                                        // timer.run(() {
-                                        //   context
-                                        //       .read<NotificationCubit>()
-                                        //       .fetchNotifications(id: locator.get<UserLocator>().getId());
-                                        // }, milisecon: 3000);
+                                        timer.run(() {
+                                          context
+                                              .read<NotificationCubit>()
+                                              .fetchNotifications(id: locator.get<UserLocator>().getId());
+                                        }, milisecon: 3000);
                                       }, builder: (context, state) {
                                         return BlocBuilder<NotificationCubit, NotificationState>(builder: (context, state) {
                                           return state.countUnread == 0

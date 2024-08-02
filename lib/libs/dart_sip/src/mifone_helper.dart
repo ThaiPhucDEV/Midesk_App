@@ -29,8 +29,7 @@ class MiFoneHelper extends EventManager {
   UaSettings? _uaSettings;
   final Map<String?, Call> _calls = <String?, Call>{};
 
-  RegistrationState _registerState =
-      RegistrationState(state: RegistrationStateEnum.NONE);
+  RegistrationState _registerState = RegistrationState(state: RegistrationStateEnum.NONE);
 
   bool get registered {
     if (_ua != null) {
@@ -64,8 +63,7 @@ class MiFoneHelper extends EventManager {
   }
 
   void register() {
-    assert(_ua != null,
-        'register called but not started, you must call start first.');
+    assert(_ua != null, 'register called but not started, you must call start first.');
     _ua!.register();
   }
 
@@ -79,10 +77,7 @@ class MiFoneHelper extends EventManager {
   }
 
   Future<bool> call(String target,
-      {bool voiceonly = false,
-      MediaStream? mediaStream,
-      List<String>? headers,
-      Map<String, dynamic>? customOptions}) async {
+      {bool voiceonly = false, MediaStream? mediaStream, List<String>? headers, Map<String, dynamic>? customOptions}) async {
     if (_ua != null && _ua!.isConnected()) {
       Map<String, dynamic> options = buildCallOptions(voiceonly);
       if (customOptions != null) {
@@ -97,8 +92,7 @@ class MiFoneHelper extends EventManager {
       _ua!.call(target, options);
       return true;
     } else {
-      logger.e(
-          'Not connected, you will need to register.', null, StackTraceNJ());
+      logger.e('Not connected, you will need to register.', null, StackTraceNJ());
     }
     return false;
   }
@@ -121,8 +115,7 @@ class MiFoneHelper extends EventManager {
 
     _settings = Settings();
     WebSocketInterface socket = WebSocketInterface(uaSettings.webSocketUrl,
-        messageDelay: _settings.sip_message_delay,
-        webSocketSettings: uaSettings.webSocketSettings);
+        messageDelay: _settings.sip_message_delay, webSocketSettings: uaSettings.webSocketSettings);
     _settings.sockets = <WebSocketInterface>[socket];
     _settings.uri = uaSettings.uri;
     _settings.sip_message_delay = uaSettings.sip_message_delay;
@@ -135,8 +128,7 @@ class MiFoneHelper extends EventManager {
     _settings.register = uaSettings.register;
     _settings.register_expires = uaSettings.register_expires;
     _settings.register_extra_headers = uaSettings.registerParams.extraHeaders;
-    _settings.register_extra_contact_uri_params =
-        uaSettings.registerParams.extraContactUriParams;
+    _settings.register_extra_contact_uri_params = uaSettings.registerParams.extraContactUriParams;
     _settings.dtmf_mode = uaSettings.dtmfMode;
     _settings.session_timers = uaSettings.sessionTimers;
     _settings.ice_gathering_timeout = uaSettings.iceGatheringTimeout;
@@ -147,42 +139,34 @@ class MiFoneHelper extends EventManager {
       _ua = UA(_settings);
       _ua!.on(EventSocketConnecting(), (EventSocketConnecting event) {
         logger.d('connecting => $event');
-        _notifyTransportStateListeners(
-            TransportState(TransportStateEnum.CONNECTING));
+        _notifyTransportStateListeners(TransportState(TransportStateEnum.CONNECTING));
       });
 
       _ua!.on(EventSocketConnected(), (EventSocketConnected event) {
         logger.d('connected => $event');
-        _notifyTransportStateListeners(
-            TransportState(TransportStateEnum.CONNECTED));
+        _notifyTransportStateListeners(TransportState(TransportStateEnum.CONNECTED));
       });
 
       _ua!.on(EventSocketDisconnected(), (EventSocketDisconnected event) {
         logger.d('disconnected => ${event.cause}');
-        _notifyTransportStateListeners(TransportState(
-            TransportStateEnum.DISCONNECTED,
-            cause: event.cause));
+        _notifyTransportStateListeners(TransportState(TransportStateEnum.DISCONNECTED, cause: event.cause));
       });
 
       _ua!.on(EventRegistered(), (EventRegistered event) {
         logger.d('registered => ${event.cause}');
-        _registerState = RegistrationState(
-            state: RegistrationStateEnum.REGISTERED, cause: event.cause);
+        _registerState = RegistrationState(state: RegistrationStateEnum.REGISTERED, cause: event.cause);
         _notifyRegistrationStateListeners(_registerState);
       });
 
       _ua!.on(EventUnregister(), (EventUnregister event) {
         logger.d('unregistered => ${event.cause}');
-        _registerState = RegistrationState(
-            state: RegistrationStateEnum.UNREGISTERED, cause: event.cause);
+        _registerState = RegistrationState(state: RegistrationStateEnum.UNREGISTERED, cause: event.cause);
         _notifyRegistrationStateListeners(_registerState);
       });
 
       _ua!.on(EventRegistrationFailed(), (EventRegistrationFailed event) {
         logger.d('registrationFailed => ${event.cause}');
-        _registerState = RegistrationState(
-            state: RegistrationStateEnum.REGISTRATION_FAILED,
-            cause: event.cause);
+        _registerState = RegistrationState(state: RegistrationStateEnum.REGISTRATION_FAILED, cause: event.cause);
         _notifyRegistrationStateListeners(_registerState);
       });
 
@@ -191,21 +175,17 @@ class MiFoneHelper extends EventManager {
         RTCSession session = event.session!;
         if (session.direction == 'incoming') {
           // Set event handlers.
-          session.addAllEventHandlers(
-              buildCallOptions()['eventHandlers'] as EventManager);
+          session.addAllEventHandlers(buildCallOptions()['eventHandlers'] as EventManager);
         }
-        _calls[event.id] =
-            Call(event.id, session, CallStateEnum.CALL_INITIATION);
-        _notifyCallStateListeners(
-            event, CallState(CallStateEnum.CALL_INITIATION));
+        _calls[event.id] = Call(event.id, session, CallStateEnum.CALL_INITIATION);
+        _notifyCallStateListeners(event, CallState(CallStateEnum.CALL_INITIATION));
       });
 
       _ua!.on(EventNewMessage(), (EventNewMessage event) {
         logger.d('newMessage => $event');
         //Only notify incoming message to listener
         if (event.message!.direction == 'incoming') {
-          MiFoneMessageRequest message = MiFoneMessageRequest(
-              event.message, event.originator, event.request);
+          MiFoneMessageRequest message = MiFoneMessageRequest(event.message, event.originator, event.request);
           _notifyNewMessageListeners(message);
         }
       });
@@ -216,8 +196,7 @@ class MiFoneHelper extends EventManager {
     }
   }
 
-  Map<String, dynamic> buildCallOptions([bool voiceonly = false]) =>
-      _options(voiceonly);
+  Map<String, dynamic> buildCallOptions([bool voiceonly = false]) => _options(voiceonly);
 
   Map<String, dynamic> _options([bool voiceonly = false]) {
     // Register callbacks to desired call events
@@ -228,23 +207,16 @@ class MiFoneHelper extends EventManager {
     });
     handlers.on(EventCallProgress(), (EventCallProgress event) {
       logger.d('call is in progress');
-      _notifyCallStateListeners(event,
-          CallState(CallStateEnum.PROGRESS, originator: event.originator));
+      _notifyCallStateListeners(event, CallState(CallStateEnum.PROGRESS, originator: event.originator));
     });
     handlers.on(EventCallFailed(), (EventCallFailed event) {
       logger.d('call failed with cause: ${event.cause}');
-      _notifyCallStateListeners(
-          event,
-          CallState(CallStateEnum.FAILED,
-              originator: event.originator, cause: event.cause));
+      _notifyCallStateListeners(event, CallState(CallStateEnum.FAILED, originator: event.originator, cause: event.cause));
       _calls.remove(event.id);
     });
     handlers.on(EventCallEnded(), (EventCallEnded event) {
       logger.d('call ended with cause: ${event.cause}');
-      _notifyCallStateListeners(
-          event,
-          CallState(CallStateEnum.ENDED,
-              originator: event.originator, cause: event.cause));
+      _notifyCallStateListeners(event, CallState(CallStateEnum.ENDED, originator: event.originator, cause: event.cause));
       _calls.remove(event.id);
     });
     handlers.on(EventCallAccepted(), (EventCallAccepted event) {
@@ -257,41 +229,29 @@ class MiFoneHelper extends EventManager {
     });
     handlers.on(EventCallHold(), (EventCallHold event) {
       logger.d('call hold');
-      _notifyCallStateListeners(
-          event, CallState(CallStateEnum.HOLD, originator: event.originator));
+      _notifyCallStateListeners(event, CallState(CallStateEnum.HOLD, originator: event.originator));
     });
     handlers.on(EventCallUnhold(), (EventCallUnhold event) {
       logger.d('call unhold');
-      _notifyCallStateListeners(
-          event, CallState(CallStateEnum.UNHOLD, originator: event.originator));
+      _notifyCallStateListeners(event, CallState(CallStateEnum.UNHOLD, originator: event.originator));
     });
     handlers.on(EventCallMuted(), (EventCallMuted event) {
       logger.d('call muted');
-      _notifyCallStateListeners(
-          event,
-          CallState(CallStateEnum.MUTED,
-              audio: event.audio, video: event.video));
+      _notifyCallStateListeners(event, CallState(CallStateEnum.MUTED, audio: event.audio, video: event.video));
     });
     handlers.on(EventCallUnmuted(), (EventCallUnmuted event) {
       logger.d('call unmuted');
-      _notifyCallStateListeners(
-          event,
-          CallState(CallStateEnum.UNMUTED,
-              audio: event.audio, video: event.video));
+      _notifyCallStateListeners(event, CallState(CallStateEnum.UNMUTED, audio: event.audio, video: event.video));
     });
     handlers.on(EventStream(), (EventStream event) async {
       // Waiting for callscreen ready.
       Timer(const Duration(milliseconds: 100), () {
-        _notifyCallStateListeners(
-            event,
-            CallState(CallStateEnum.STREAM,
-                stream: event.stream, originator: event.originator));
+        _notifyCallStateListeners(event, CallState(CallStateEnum.STREAM, stream: event.stream, originator: event.originator));
       });
     });
     handlers.on(EventCallRefer(), (EventCallRefer refer) async {
       logger.d('Refer received, Transfer current call to => ${refer.aor}');
-      _notifyCallStateListeners(
-          refer, CallState(CallStateEnum.REFER, refer: refer));
+      _notifyCallStateListeners(refer, CallState(CallStateEnum.REFER, refer: refer));
       //Always accept.
       refer.accept((RTCSession session) {
         logger.d('session initialized.');
@@ -301,10 +261,7 @@ class MiFoneHelper extends EventManager {
     Map<String, dynamic> defaultOptions = <String, dynamic>{
       'eventHandlers': handlers,
       'extraHeaders': <dynamic>[],
-      'pcConfig': <String, dynamic>{
-        'sdpSemantics': 'unified-plan',
-        'iceServers': _uaSettings?.iceServers
-      },
+      'pcConfig': <String, dynamic>{'sdpSemantics': 'unified-plan', 'iceServers': _uaSettings?.iceServers},
       'mediaConstraints': <String, dynamic>{
         'audio': true,
         'earlyMedia': true,
@@ -345,8 +302,7 @@ class MiFoneHelper extends EventManager {
     return defaultOptions;
   }
 
-  Message sendMessage(String target, String body,
-      [Map<String, dynamic>? options, Map<String, dynamic>? params]) {
+  Message sendMessage(String target, String body, [Map<String, dynamic>? options, Map<String, dynamic>? params]) {
     return _ua!.sendMessage(target, body, options, params);
   }
 
@@ -364,8 +320,7 @@ class MiFoneHelper extends EventManager {
     _ua!.terminateSessions(options);
   }
 
-  final Set<MiFoneHelperListener> _sipMiFoneHelperListeners =
-      <MiFoneHelperListener>{};
+  final Set<MiFoneHelperListener> _sipMiFoneHelperListeners = <MiFoneHelperListener>{};
 
   // final Set<MiFoneListenerCallState> _sipMiFoneListenerCallState =
   //     <MiFoneListenerCallState>{};
@@ -534,23 +489,19 @@ class Call {
 
     options?.putIfAbsent('body', () => body);
 
-    _session.sendRequest(MiFoneSIP_C.SipMethod.MESSAGE,
-        options ?? <String, dynamic>{'body': body});
+    _session.sendRequest(MiFoneSIP_C.SipMethod.MESSAGE, options ?? <String, dynamic>{'body': body});
   }
 
   String? get remote_display_name {
-    assert(_session != null,
-        'ERROR(get remote_identity): rtc session is invalid!');
-    if (_session.remote_identity != null &&
-        _session.remote_identity!.display_name != null) {
+    assert(_session != null, 'ERROR(get remote_identity): rtc session is invalid!');
+    if (_session.remote_identity != null && _session.remote_identity!.display_name != null) {
       return _session.remote_identity!.display_name;
     }
     return '';
   }
 
   String? get remote_identity {
-    assert(_session != null,
-        'ERROR(get remote_identity): rtc session is invalid!');
+    assert(_session != null, 'ERROR(get remote_identity): rtc session is invalid!');
     if (_session.remote_identity != null &&
         _session.remote_identity!.uri != null &&
         _session.remote_identity!.uri!.user != null) {
@@ -560,11 +511,8 @@ class Call {
   }
 
   String? get local_identity {
-    assert(
-        _session != null, 'ERROR(get local_identity): rtc session is invalid!');
-    if (_session.local_identity != null &&
-        _session.local_identity!.uri != null &&
-        _session.local_identity!.uri!.user != null) {
+    assert(_session != null, 'ERROR(get local_identity): rtc session is invalid!');
+    if (_session.local_identity != null && _session.local_identity!.uri != null && _session.local_identity!.uri!.user != null) {
       return _session.local_identity!.uri!.user;
     }
     return '';
@@ -591,8 +539,7 @@ class Call {
   bool get remote_has_video => _peerHasMediaLine('video');
 
   bool _peerHasMediaLine(String media) {
-    assert(
-        _session != null, 'ERROR(_peerHasMediaLine): rtc session is invalid!');
+    assert(_session != null, 'ERROR(_peerHasMediaLine): rtc session is invalid!');
     if (_session.request == null) {
       return false;
     }
@@ -621,13 +568,7 @@ class Call {
 }
 
 class CallState {
-  CallState(this.state,
-      {this.originator,
-      this.audio,
-      this.video,
-      this.stream,
-      this.cause,
-      this.refer});
+  CallState(this.state, {this.originator, this.audio, this.video, this.stream, this.cause, this.refer});
   CallStateEnum state;
   ErrorCause? cause;
   String? originator;
@@ -670,6 +611,7 @@ class MiFoneMessageRequest {
   Message? message;
 }
 
+/// observer
 abstract class MiFoneHelperListener {
   void transportStateChanged(TransportState state);
   void registrationStateChanged(RegistrationState state);

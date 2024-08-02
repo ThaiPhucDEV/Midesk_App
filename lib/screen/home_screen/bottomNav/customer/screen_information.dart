@@ -242,16 +242,17 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                           const Icon(FontAwesomeIcons.penToSquare, color: Colors.black, size: 16)
                                         ],
                                       )),
-                                PopupMenuItem(
-                                    value: 2,
-                                    child: Row(
-                                      children: [
-                                        Text(translation(context).delete,
-                                            style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500)),
-                                        const SizedBox(width: 4),
-                                        const Icon(FontAwesomeIcons.trash, color: Colors.black87, size: 14)
-                                      ],
-                                    ))
+                                if (authorize.IsDelete('contact'))
+                                  PopupMenuItem(
+                                      value: 2,
+                                      child: Row(
+                                        children: [
+                                          Text(translation(context).delete,
+                                              style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500)),
+                                          const SizedBox(width: 4),
+                                          const Icon(FontAwesomeIcons.trash, color: Colors.black87, size: 14)
+                                        ],
+                                      ))
                               ],
                               onSelected: (int menu) {
                                 if (menu == 1) {

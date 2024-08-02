@@ -37,9 +37,9 @@ class ImageMore extends StatelessWidget {
         // },
         flightShuttleBuilder: (flightContext, animation, direction, fromContext, toContext) {
           if (direction == HeroFlightDirection.push) {
-            return const Icon(FontAwesomeIcons.fileImage, color: Colors.lightBlueAccent, size: 100.0);
+            return const Icon(FontAwesomeIcons.image, color: Colors.lightBlueAccent, size: 100.0);
           } else if (direction == HeroFlightDirection.pop) {
-            return const Icon(FontAwesomeIcons.fileImage, color: Colors.lightBlueAccent, size: 50.0);
+            return const Icon(FontAwesomeIcons.image, color: Colors.lightBlueAccent, size: 50.0);
           }
           return const Icon(FontAwesomeIcons.fileImage, size: 100.0);
         },

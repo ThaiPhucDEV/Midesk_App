@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:midesk/service/service_location.dart';
 import '../screen/navigation/Argument/agrument.dart';
@@ -15,10 +17,7 @@ class FireBaseService {
         var dataId = message.data["code"];
         // var datatitle = message.data["title"];
         if (route != null) {
-          locator<NavigationService>()
-              .navigatorKey
-              .currentState
-              ?.pushNamed('/$route', arguments: ArgDetailTicket(index: 2, id: int.parse(dataId)));
+          locator<NavigationService>().navigatorKey.currentState?.pushNamed('/$route', arguments: ArgDetailTicket(index: 2, id: int.parse(dataId)));
         }
       }
     });
@@ -26,7 +25,7 @@ class FireBaseService {
     //get token
     var token = await FirebaseMessaging.instance.getToken();
     print('getToken Device:$token');
-    //when app foreground // app open
+    //when app foreground // app using open
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       print("Message nhận được:  ${message.data}");
       if (message.notification != null) {
@@ -38,21 +37,21 @@ class FireBaseService {
             payload: message.data['payload']);
       }
     });
-    //start when tap on notifi
+    //start when tap on notify
     ///When the app is in background but opened and user taps
     ///on the notification
     FirebaseMessaging.onMessageOpenedApp.listen((message) {
       print('[FCM] Tab in Background:  ${message.data}');
       LocalNotificationService().onSelectNotification(message.data['payload']);
-      var route = message.data['screen'];
-      var dataid = message.data["code"];
-      // var datatitle = message.data["title"];
-      if (route != null) {
-        locator<NavigationService>()
-            .navigatorKey
-            .currentState
-            ?.pushNamed('/$route', arguments: ArgDetailTicket(index: 2, id: int.parse(dataid)));
-      }
+      // var route = message.data['screen'];
+      // var dataId = message.data["code"];
+      // // var datatitle = message.data["title"];
+      // if (route != null) {
+      //   locator<NavigationService>()
+      //       .navigatorKey
+      //       .currentState
+      //       ?.pushNamed('/$route', arguments: ArgDetailTicket(id: int.parse(dataId)));
+      // }
       print('Background Tapped Notification  ${message}');
     });
   }

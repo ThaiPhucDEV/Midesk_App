@@ -24,6 +24,7 @@ class ConstantBase {
   //Chat
   static String getAllChat = "v3/chat"; // Future fetchChat
   static String getMessageDetail = "v3/chat/chatdetail-key/"; // Future getMessageDetails
+  static String getContentComment = "v2/chat/getContentDetail/"; // Future getMessageDetails
   static String getMessageDetail2 = "v3/chat/chatdetail/"; // Future getMessageDetails
   static String getQuickChat = 'v3/quickchat?'; // Future getQuickChat
   static String closeChat = 'v3/chat/close/';

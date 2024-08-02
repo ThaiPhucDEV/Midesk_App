@@ -1,17 +1,6 @@
 part of 'contact_cubit.dart';
 
-enum StateContact {
-  init,
-  loading,
-  success,
-  noInternet,
-  failure,
-  handleStatusCode,
-  submited,
-  loadingSearch,
-  actionSuccess,
-  actionFailure
-}
+enum StateContact { init, loading, success, noInternet, failure, handleStatusCode, submited, loadingSearch, actionSuccess, openTicketCalled, actionFailure }
 
 class ContactsState extends Equatable {
   StateContact status;
@@ -50,6 +39,8 @@ class ContactsState extends Equatable {
   MainSMS mainSms;
   //activities
   Activities activities;
+  //time update
+  String updateTime;
 
   ContactsState(
       {this.status = StateContact.init,
@@ -60,6 +51,7 @@ class ContactsState extends Equatable {
       this.mainSms = const MainSMS.empty(),
       this.content = '',
       this.message = '',
+      this.updateTime = '',
       this.branch = const BranchSMS.empty(),
       this.listFieldOA = const [],
       this.datas = const [],
@@ -113,6 +105,7 @@ class ContactsState extends Equatable {
       List<FieldData>? fields,
       FieldsOA? fieldOA,
       String? phone,
+      String? updateTime,
       int? index,
       int? page,
       List<Relation>? relationships,
@@ -121,6 +114,7 @@ class ContactsState extends Equatable {
       Contact? contact}) {
     return ContactsState(
       status: status ?? this.status,
+      updateTime: updateTime ?? this.updateTime,
       listFieldOA: listFieldOA ?? this.listFieldOA,
       branchSMS: branchSMS ?? this.branchSMS,
       email: email ?? this.email,
@@ -162,6 +156,7 @@ class ContactsState extends Equatable {
 
   @override
   List<Object?> get props => [
+        updateTime,
         status,
         listFieldOA,
         branchSMS,
