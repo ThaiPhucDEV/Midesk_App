@@ -42,7 +42,7 @@ class TranslateError {
         return translation(context).badRequest;
       case "Data dont exists, please check again!!":
         return translation(context).textSearchFailNameContact;
-      case "Contact dont exists":
+      case "Contact don't exists":
         return translation(context).contactDontExists;
       default:
         return input;

@@ -45,7 +45,7 @@ class _buildLinkState extends State<buildLink> {
     });
   }
 
-  final _debouncer = Debouncers(milliseconds: 1000);
+  final _debouncer = Debouncers();
   void onTextChangeNameLink(String text) {
     _debouncer.run(() {
       if (text.isEmpty) {
@@ -54,7 +54,7 @@ class _buildLinkState extends State<buildLink> {
         _cubit.openSearchRequester(true);
         _cubit.searchContactsCubit(data: searchNameController.text);
       }
-    });
+    }, milliseconds: 1000);
   }
 
   void onTextChangeIdLink(String data) {
@@ -64,7 +64,7 @@ class _buildLinkState extends State<buildLink> {
       } else {
         _cubit.searchMergeTicket(id: searchIdController.text, isLink: true);
       }
-    });
+    }, milliseconds: 1000);
   }
 
   @override
@@ -122,8 +122,7 @@ class _buildLinkState extends State<buildLink> {
                                       Expanded(
                                         flex: 3,
                                         child: Text("${translation(context).linkTicket} ${state.ticket.ticketId}",
-                                            textAlign: TextAlign.center,
-                                            style: TextStyle(fontWeight: FontWeight.w500, fontSize: textMedium)),
+                                            textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w500, fontSize: textMedium)),
                                       ),
                                       Expanded(
                                           child: Align(
@@ -136,18 +135,15 @@ class _buildLinkState extends State<buildLink> {
                                                           barrierDismissible: false,
                                                           builder: (context) {
                                                             return AlertDialog(
-                                                                shape: RoundedRectangleBorder(
-                                                                    borderRadius: BorderRadius.circular(12.0)),
+                                                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
                                                                 title: Row(
                                                                   children: [
                                                                     const Padding(
                                                                       padding: EdgeInsets.only(right: 6.0),
-                                                                      child: Icon(FontAwesomeIcons.link,
-                                                                          size: 14, color: kBlackColor),
+                                                                      child: Icon(FontAwesomeIcons.link, size: 14, color: kBlackColor),
                                                                     ),
                                                                     Text(translation(context).linkTicket,
-                                                                        style: const TextStyle(
-                                                                            fontSize: 16.0, fontWeight: FontWeight.w600))
+                                                                        style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.w600))
                                                                   ],
                                                                 ),
                                                                 content: Text(translation(context).alertLinkTicket,
@@ -160,8 +156,7 @@ class _buildLinkState extends State<buildLink> {
                                                                           _cubit.onLinkTicket(value, state.ticket.id);
                                                                           Navigator.of(context).pop();
                                                                         }
-                                                                        _cubit.fetchTicket(
-                                                                            refresh: false, id: widget.id.toString());
+                                                                        _cubit.fetchTicket(refresh: false, id: widget.id.toString());
                                                                         Navigator.of(context).pop();
                                                                       }),
                                                                   TextButton(
@@ -177,10 +172,8 @@ class _buildLinkState extends State<buildLink> {
                                                   },
                                                   child: links.value.isNotEmpty
                                                       ? const Text("Link",
-                                                              style: TextStyle(
-                                                                  fontSize: 16.0,
-                                                                  decoration: TextDecoration.underline,
-                                                                  color: kBlueColor))
+                                                              style:
+                                                                  TextStyle(fontSize: 16.0, decoration: TextDecoration.underline, color: kBlueColor))
                                                           .animate(effects: [FadeEffect(duration: 1.0.seconds)])
                                                       : const Text(''))))
                                     ]),
@@ -191,21 +184,18 @@ class _buildLinkState extends State<buildLink> {
                                           Container(
                                               margin: const EdgeInsets.symmetric(vertical: 5.0),
                                               decoration: BoxDecoration(
-                                                  border: Border.all(color: Colors.grey, width: 1.0),
-                                                  borderRadius: BorderRadius.circular(8.0)),
+                                                  border: Border.all(color: Colors.grey, width: 1.0), borderRadius: BorderRadius.circular(8.0)),
                                               child: DropdownButtonHideUnderline(
                                                   child: DropdownButton2(
                                                       dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
                                                       hint: Padding(
                                                           padding: const EdgeInsets.all(10.0),
                                                           child: Text(AppString.textRequester,
-                                                              style:
-                                                                  TextStyle(fontSize: 12.0, color: Theme.of(context).hintColor))),
+                                                              style: TextStyle(fontSize: 12.0, color: Theme.of(context).hintColor))),
                                                       items: itemsRequester
                                                           .map((itemm) => DropdownMenuItem<String>(
                                                               value: itemm,
-                                                              child: SizedBox(
-                                                                  child: Text(itemm, style: const TextStyle(fontSize: 13.0)))))
+                                                              child: SizedBox(child: Text(itemm, style: const TextStyle(fontSize: 13.0)))))
                                                           .toList(),
                                                       value: selectedRequester,
                                                       onChanged: (value) {
@@ -218,9 +208,7 @@ class _buildLinkState extends State<buildLink> {
                                                       buttonHeight: 25.0,
                                                       itemHeight: 35.0))),
                                           //dropdown search
-                                          !selectedRequester.contains('ID')
-                                              ? buildSearchRequester(context, state)
-                                              : buildSearchID(context, state)
+                                          !selectedRequester.contains('ID') ? buildSearchRequester(context, state) : buildSearchID(context, state)
                                         ])),
                                     const Divider(indent: 20, endIndent: 20, color: Colors.black),
                                     Container(
@@ -241,8 +229,7 @@ class _buildLinkState extends State<buildLink> {
                                                         Padding(
                                                             padding: const EdgeInsets.symmetric(vertical: 8.0),
                                                             child: Text("\t${translation(context).alertSelectTicket}",
-                                                                style: const TextStyle(
-                                                                    fontWeight: FontWeight.bold, color: kRedColor)))
+                                                                style: const TextStyle(fontWeight: FontWeight.bold, color: kRedColor)))
                                                       ])
                                                     : Padding(
                                                         padding: const EdgeInsets.symmetric(vertical: 8.0),
@@ -263,8 +250,7 @@ class _buildLinkState extends State<buildLink> {
                                                                   child: InputChip(
                                                                       padding: EdgeInsets.zero,
                                                                       selectedColor: kThemeApp,
-                                                                      label: Text(i.ticketId.toString(),
-                                                                          style: const TextStyle(fontSize: 12.0)),
+                                                                      label: Text(i.ticketId.toString(), style: const TextStyle(fontSize: 12.0)),
                                                                       onPressed: () {
                                                                         onTapInputLink(links, i, value, state);
                                                                       }))
@@ -273,8 +259,7 @@ class _buildLinkState extends State<buildLink> {
                                                       ),
                                                       if (value.isNotEmpty)
                                                         IconButton(
-                                                          icon: const Icon(FontAwesomeIcons.trash,
-                                                              color: Colors.black54, size: 18.0),
+                                                          icon: const Icon(FontAwesomeIcons.trash, color: Colors.black54, size: 18.0),
                                                           onPressed: () {
                                                             links.value = [];
                                                           },
@@ -325,86 +310,76 @@ class _buildLinkState extends State<buildLink> {
                               top: 105.0,
                               right: 0,
                               child: Container(
-                                  decoration: BoxDecoration(
-                                      color: Colors.grey.shade300, borderRadius: const BorderRadius.all(Radius.circular(12.0))),
+                                  decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: const BorderRadius.all(Radius.circular(12.0))),
                                   height: 250,
                                   width: size.width * 0.5,
-                                  child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      crossAxisAlignment: CrossAxisAlignment.end,
+                                  child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            const SizedBox(width: 30.0),
-                                            Flexible(
-                                              child: Text(translation(context).listResult,
-                                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5)),
-                                            ),
-                                            IconButton(
-                                              padding: EdgeInsets.zero,
-                                              icon: const Icon(Icons.close),
-                                              onPressed: () {
-                                                _cubit.openSearchRequester(false);
-                                              },
-                                              color: kredAccent,
-                                            ),
-                                          ],
+                                        const SizedBox(width: 30.0),
+                                        Flexible(
+                                          child: Text(translation(context).listResult,
+                                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5)),
                                         ),
-                                        Expanded(
-                                            child: ListView(padding: const EdgeInsets.symmetric(horizontal: 10.0), children: [
-                                          if (state.contacts.data.isNotEmpty)
-                                            for (var i in state.contacts.data)
-                                              Padding(
-                                                  padding: const EdgeInsets.only(top: 0.0),
-                                                  child: InkWell(
-                                                      child: Container(
-                                                          padding: const EdgeInsets.symmetric(vertical: 8),
-                                                          decoration: const BoxDecoration(
-                                                              borderRadius: BorderRadius.all(Radius.circular(12))),
-                                                          child: Row(
-                                                              mainAxisAlignment: MainAxisAlignment.start,
-                                                              crossAxisAlignment: CrossAxisAlignment.center,
-                                                              children: [
-                                                                Container(
-                                                                    decoration: BoxDecoration(
-                                                                        color: kWhiteColor,
-                                                                        borderRadius: BorderRadius.circular(15.0)),
-                                                                    margin: const EdgeInsets.only(right: 8),
-                                                                    height: 30,
-                                                                    width: 30,
-                                                                    child: const Icon(Icons.person)),
-                                                                Column(
-                                                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                                                    mainAxisAlignment: MainAxisAlignment.center,
-                                                                    children: [
-                                                                      SizedBox(
-                                                                          width: size.width * 0.31,
-                                                                          child: Text(i.fullname,
-                                                                              style: const TextStyle(
-                                                                                  color: Colors.black, fontSize: 12))),
-                                                                      SizedBox(
-                                                                          width: size.width * 0.31,
-                                                                          child: Text(i.email != "" ? i.email : "No email",
-                                                                              style: const TextStyle(
-                                                                                  color: Colors.black, fontSize: 12)))
-                                                                    ])
-                                                              ])),
-                                                      onTap: () {
-                                                        setState(() => selectedData = i);
-                                                        searchNameController.text = selectedData?.fullname ?? "";
-                                                        searchNameController.selection =
-                                                            TextSelection.collapsed(offset: searchNameController.text.length);
-                                                        _cubit.openSearchRequester(!state.isOpenSearch);
-                                                        _cubit.searchMergeTicket(requester: i.id.toString(), isLink: true);
-                                                      })),
-                                          if (state.contacts.data.isEmpty)
-                                            Padding(
-                                                padding: const EdgeInsets.only(top: 28.0),
-                                                child: EmptyData(height: 60, width: 60))
-                                        ])),
-                                        const SizedBox(height: 10.0)
-                                      ])))
+                                        IconButton(
+                                          padding: EdgeInsets.zero,
+                                          icon: const Icon(Icons.close),
+                                          onPressed: () {
+                                            _cubit.openSearchRequester(false);
+                                          },
+                                          color: kredAccent,
+                                        ),
+                                      ],
+                                    ),
+                                    Expanded(
+                                        child: ListView(padding: const EdgeInsets.symmetric(horizontal: 10.0), children: [
+                                      if (state.contacts.data.isNotEmpty)
+                                        for (var i in state.contacts.data)
+                                          Padding(
+                                              padding: const EdgeInsets.only(top: 0.0),
+                                              child: InkWell(
+                                                  child: Container(
+                                                      padding: const EdgeInsets.symmetric(vertical: 8),
+                                                      decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(12))),
+                                                      child: Row(
+                                                          mainAxisAlignment: MainAxisAlignment.start,
+                                                          crossAxisAlignment: CrossAxisAlignment.center,
+                                                          children: [
+                                                            Container(
+                                                                decoration:
+                                                                    BoxDecoration(color: kWhiteColor, borderRadius: BorderRadius.circular(15.0)),
+                                                                margin: const EdgeInsets.only(right: 8),
+                                                                height: 30,
+                                                                width: 30,
+                                                                child: const Icon(Icons.person)),
+                                                            Column(
+                                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                                children: [
+                                                                  SizedBox(
+                                                                      width: size.width * 0.31,
+                                                                      child: Text(i.fullname,
+                                                                          style: const TextStyle(color: Colors.black, fontSize: 12))),
+                                                                  SizedBox(
+                                                                      width: size.width * 0.31,
+                                                                      child: Text(i.email != "" ? i.email : "No email",
+                                                                          style: const TextStyle(color: Colors.black, fontSize: 12)))
+                                                                ])
+                                                          ])),
+                                                  onTap: () {
+                                                    setState(() => selectedData = i);
+                                                    searchNameController.text = selectedData?.fullname ?? "";
+                                                    searchNameController.selection =
+                                                        TextSelection.collapsed(offset: searchNameController.text.length);
+                                                    _cubit.openSearchRequester(!state.isOpenSearch);
+                                                    _cubit.searchMergeTicket(requester: i.id.toString(), isLink: true);
+                                                  })),
+                                      if (state.contacts.data.isEmpty)
+                                        Padding(padding: const EdgeInsets.only(top: 28.0), child: EmptyData(height: 60, width: 60))
+                                    ])),
+                                    const SizedBox(height: 10.0)
+                                  ])))
                       ],
                     );
                   })));
@@ -425,10 +400,10 @@ class _buildLinkState extends State<buildLink> {
             },
             decoration: InputDecoration(
                 contentPadding: const EdgeInsets.only(left: 8.0),
-                focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.grey, width: 1.0)),
-                enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.grey, width: 1.0)),
+                focusedBorder:
+                    OutlineInputBorder(borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.grey, width: 1.0)),
+                enabledBorder:
+                    OutlineInputBorder(borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.grey, width: 1.0)),
                 isDense: true,
                 hintText: "${translation(context).search} ID Ticket",
                 hintStyle: const TextStyle(color: kCFCFCF, fontSize: 13.0),
@@ -461,10 +436,8 @@ class _buildLinkState extends State<buildLink> {
           cursorHeight: 15.0,
           decoration: InputDecoration(
             contentPadding: const EdgeInsets.only(left: 8.0),
-            focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.grey, width: 1.0)),
-            enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.grey, width: 1.0)),
+            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.grey, width: 1.0)),
+            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.grey, width: 1.0)),
             suffixIcon: IconButton(
                 padding: EdgeInsets.zero,
                 icon: searchNameController.text.isEmpty ? const Icon(Icons.search) : const Icon(Icons.clear),

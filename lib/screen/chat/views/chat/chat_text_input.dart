@@ -11,6 +11,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:http/http.dart' show get;
 import 'package:image_picker/image_picker.dart';
+import 'package:midesk/components/snackCustom.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
@@ -53,8 +54,6 @@ class ChatTextInput extends StatefulWidget {
 }
 
 class _InputMessage extends State<ChatTextInput> {
-  static late List<XFile> _image = [];
-  late final List<File> _files = [];
   final ImagePicker imagePicker = ImagePicker();
   var uri = '';
   bool showEmoji = false;
@@ -495,6 +494,7 @@ class _InputMessage extends State<ChatTextInput> {
               itemBottomSheet(
                   onData: () {
                     if (isTypeFB()) {
+                      MySnackBar.showSnackBar(context, title: translation(context).alertNoSupportFileFB, color: kredAccent);
                       Navigator.of(context).pop();
                       return;
                     }
@@ -720,18 +720,20 @@ class _InputMessage extends State<ChatTextInput> {
       imageQuality: 1,
       // source: ImageSource.gallery
     );
-    final bytes = (await images!.readAsBytes()).lengthInBytes;
-    final kb = bytes / 1024;
-    final mb = kb / 1024;
-    if (mb > 1) {
-      print('cant send , $mb >1.0MB');
-      cubit.loadingFileFail();
-    } else {
-      dataImage1.add(File(images.path));
-      print('MB => $mb can send ');
+    if (images != null) {
+      final bytes = (await images!.readAsBytes()).lengthInBytes;
+      final kb = bytes / 1024;
+      final mb = kb / 1024;
+      if (mb > 1) {
+        print('cant send , $mb >1.0MB');
+        cubit.loadingFileFail();
+      } else {
+        dataImage1.add(File(images.path));
+        print('MB => $mb can send ');
+      }
+      // dataImage1.add(File(images.path));
+      cubit.loadingFile(dataImage1);
     }
-    // dataImage1.add(File(images.path));
-    cubit.loadingFile(dataImage1);
 
     // ignore: use_build_context_synchronously
   }

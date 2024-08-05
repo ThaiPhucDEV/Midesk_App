@@ -185,7 +185,7 @@ class BaseMessenger extends Equatable {
 
   @override
   String toString() {
-    return 'BaseMessenger(isLike $isLike,channel: $channel, message: $message, groupid: $groupid, pageId: $pageId, keyId: $keyId, idKey: $idKey, userId: $userId, createdBy: $createdBy, id: $id, reply: $reply, replyby: $replyby, name: $name, item: $item, datecreate: $datecreate, avatar: $avatar, sender: $sender)';
+    return 'BaseMessenger(img&link $image ,isLike $isLike,channel: $channel, message: $message, groupid: $groupid, pageId: $pageId, keyId: $keyId, idKey: $idKey, userId: $userId, createdBy: $createdBy, id: $id, reply: $reply, replyby: $replyby, name: $name, item: $item, datecreate: $datecreate, avatar: $avatar, sender: $sender)';
   }
 
   BaseMessenger copyWith({
@@ -464,7 +464,6 @@ class FacebookMessenger extends BaseMessenger {
     required super.isLike,
     // required this.linkImages,
   });
-
   factory FacebookMessenger.fromJson(Map<String, dynamic> json) {
     List<String> db = [];
 
@@ -479,6 +478,7 @@ class FacebookMessenger extends BaseMessenger {
         (json['images'] as List).map((e) => db.add(e.toString())).toList();
       }
     }
+    log('images FacebookMessenger ==: $db');
     var data = FacebookMessenger(
       image: db,
       commentId: json['comment_id'] ?? '',

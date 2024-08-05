@@ -293,7 +293,11 @@ class TicketAPI {
         break;
 
       case TicketsFilter.closed:
-        params2 = {'order_by': 'id:DESC', 'search_or': (isLoadMore) ? valueSearchOrLoadMore : 'status<like>closed', 'groupid': 'desc&field=tag,createby'};
+        params2 = {
+          'order_by': 'id:DESC',
+          'search_or': (isLoadMore) ? valueSearchOrLoadMore : 'status<like>closed',
+          'groupid': 'desc&field=tag,createby'
+        };
         url = 'v2/closed/ticket';
 
         if (!isFilterAdvance) {
@@ -445,8 +449,8 @@ class TicketAPI {
 
   Future updateTicketApi2({String? status, int? idLabel, required int id, int? idCategory, int? idRequester}) async {
     try {
-      var result = await _apiDioHttpProvider
-          .dioPutRequest('${ConstantBase.updateTicketWithID}$id', body: {"title": status, "label": idLabel, "category": idCategory, "user_id": idRequester});
+      var result = await _apiDioHttpProvider.dioPutRequest('${ConstantBase.updateTicketWithID}$id',
+          body: {"title": status, "label": idLabel, "category": idCategory, "user_id": idRequester});
       print('KET QUA' + result.toString());
       return result;
     } on AppException catch (e) {
@@ -594,6 +598,7 @@ class TicketAPI {
     try {
       // var res = await _apiDioHttpProvider.dioGetRequestWithV2('${ConstantBase.getTicketDetail}$id');
       var res = await _apiDioHttpProvider.dioGetRequest('v3/chat/ticket/$id'); //{{url}}api/v3/chat/ticket/109
+      log('fetch ticket close $res');
       return res;
     } on AppException catch (e) {
       print('error getTicketDetailCloseChat $e');
@@ -989,8 +994,8 @@ class TicketAPI {
     }
   }
 
-  void saveDataLocal(String title, String titleCategory, String nameTag, String nameLabel, int idAssign, int idPriority, String content, String nameAssign, List<String> file,
-      String nameRequester, int private) {
+  void saveDataLocal(String title, String titleCategory, String nameTag, String nameLabel, int idAssign, int idPriority, String content,
+      String nameAssign, List<String> file, String nameRequester, int private) {
     int idTicket = PreferenceUtils.getInt('idTicketOff') ?? 0;
     idTicket = idTicket + 1;
     var dataUser = locator<UserLocator>().getUser();

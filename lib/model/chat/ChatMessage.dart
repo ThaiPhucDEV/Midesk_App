@@ -33,7 +33,8 @@ class DataMessage {
   }
 
   factory DataMessage.fromRawJson(Map<String, dynamic> jsonData) {
-    return DataMessage(current_page: jsonData['current_page'], data: (jsonData['data'] as List<dynamic>).map((e) => ChatMessage.fromRawJson(e)).toList());
+    return DataMessage(
+        current_page: jsonData['current_page'], data: (jsonData['data'] as List<dynamic>).map((e) => ChatMessage.fromRawJson(e)).toList());
   }
   Map<String, dynamic> toJson() {
     return {
@@ -128,7 +129,8 @@ class ChatMessage {
 
   static String encode(List<ChatMessage> musics) => json.encode(musics.map<Map<String, dynamic>>((e) => ChatMessage.toMap(e)).toList());
 
-  static List<ChatMessage> decode(String data) => (json.decode(data) as List<dynamic>).map<ChatMessage>((item) => ChatMessage.fromRawJson(item)).toList();
+  static List<ChatMessage> decode(String data) =>
+      (json.decode(data) as List<dynamic>).map<ChatMessage>((item) => ChatMessage.fromRawJson(item)).toList();
 
   static Map<String, dynamic> toMap(ChatMessage e) {
     return {
@@ -158,7 +160,7 @@ class ChatMessage {
   factory ChatMessage.fromRawJson(Map<String, dynamic> jsonData) {
     String input = jsonData['channel'];
     String result = '';
-    String dataInit = jsonData['name'];
+    String dataInit = jsonData['name'] ?? "";
     switch (input) {
       case "zalo":
         result = jsonData['name'] ?? dataInit;

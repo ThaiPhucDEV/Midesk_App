@@ -1,4 +1,5 @@
 {
+    "alertNoSupportFileFB":"Facebook does not support this file type!",
     "notifyCanOpenFile":"Can't open file, please try again",
     "listChatPined":"List of pinned messages",
     "alertReconnectOA":"Please reconnect OA",
@@ -374,7 +375,7 @@
     "addTicketOff":"Offline tickets added successfully!",
     "mergeSuccess":"Merge tickets successfully",
     "mergeFail":"Merge tickets failed",
-    "contactDontExists":"Contact dont exists,please try again!",
+    "contactDontExists":"Contact don't exists,please try again!",
     "userDoesCredentials":"User does not have credentials to connect! Please check again!",
     "parentChildRelatitionShip":"Parent - Child Relationship Ticket",
     "parentTickets":"List of parent tickets",

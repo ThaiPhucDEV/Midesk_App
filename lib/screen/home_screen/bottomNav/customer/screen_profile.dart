@@ -135,6 +135,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
     return BlocConsumer<ContactsCubit, ContactsState>(listener: (context, state) {
       print('current STATE :: ${state.status}');
       if (state.status == StateContact.handleStatusCode) {
+        print('eerror state.message ${state.message}');
         FunctionCommon().dialogHandleByStatusCode(state.message, state.message, () {
           Navigator.pop(context);
         });

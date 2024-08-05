@@ -104,11 +104,11 @@ class ChatPageChild extends State<ChatPage> {
     _cubit = context.read<ChatPageCubit>();
     _cubit.chatId = widget.chats.id;
     _cubit.initData(widget.chats, dataChat: widget.newChats, countNewChat: widget.countNewChat, typeChat: widget.typeChat).then((value) {
-      _cubit.changeIdKey(widget.idKey);
       _cubit.getTemplateMessage();
       _cubit.fetchTags();
       _cubit.getChatsPined(widget.idKey);
     });
+    _cubit.changeIdKey(widget.idKey);
     scrollController.addListener(setupScrollController);
     itemPositionsListener.itemPositions.addListener(scrollListener);
     chatBackup = widget.chats;
@@ -189,6 +189,9 @@ class ChatPageChild extends State<ChatPage> {
           if (state.status == Status.loadFileFail) {
             ScaffoldMessenger.of(ctt)
                 .showSnackBar(const SnackBar(backgroundColor: Colors.redAccent, content: Text('Cant load file ,because file more than 1MB')));
+          }
+          if (state.mess == 'You can not send this file') {
+            MySnackBar.showSnackBar(ctt, title: 'This file type is not supported, please choose another file', color: kredAccent);
           }
           // if (state.mess == "ExistMess" || state.mess == "PinedMess") {
           //   bool existMess = state.mess == "ExistMess";
