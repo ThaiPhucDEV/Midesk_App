@@ -145,13 +145,15 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   //send reply comment on FB
   handleReplyComment({String content = ''}) async {
     try {
-      emit(state.copyWith(isSended: true));
-      imagesSending = state.imageList.toList();
-      var item = state.data.commentInfo;
-      final result = await _chatPageRepository.handleReplyComment(item.idPage, item.keyComment, item.keySendComment, content,
-          file: content != '' ? null : state.imageList.first);
-      log('response reply comment $result');
-      return result;
+      if (state.imageList.isNotEmpty || content != '') {
+        emit(state.copyWith(isSended: true));
+        imagesSending = state.imageList.toList();
+        var item = state.data.commentInfo;
+        final result = await _chatPageRepository.handleReplyComment(item.idPage, item.keyComment, item.keySendComment, content,
+            file: content != '' ? null : state.imageList.first);
+        log('response reply comment $result');
+        return result;
+      }
     } on AppException catch (e) {
       if ("${e.message}".contains('Not found Token Page')) {
         emit(state.copyWith(status: Status.noInternet, mess: 'ExpiredTokenPage'));
@@ -165,6 +167,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     try {
       emit(state.copyWith(isSended: true));
       imagesSending = state.imageList.toList();
+
       final result = await _chatPageRepository.sendFileLiveChat(state.imageList.first, state.chatMessage.first.idKey.toString());
       log('response handleSendFileLiveChat $result');
       return result;
@@ -294,7 +297,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     print('templates ${state.templates}');
   }
 
-  void sendMessage(ChatMessage chat, String message, String typeChat) async {
+  Future sendMessage(ChatMessage chat, String message, String typeChat) async {
     // if (state.isSended == false) {
     emit(state.copyWith(isSended: true));
     imagesSending = state.imageList.toList();

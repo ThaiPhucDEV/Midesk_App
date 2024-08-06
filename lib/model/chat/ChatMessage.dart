@@ -160,7 +160,7 @@ class ChatMessage {
   factory ChatMessage.fromRawJson(Map<String, dynamic> jsonData) {
     String input = jsonData['channel'];
     String result = '';
-    String dataInit = jsonData['name'] ?? "";
+    String dataInit = jsonData['name'] ?? "No name";
     switch (input) {
       case "zalo":
         result = jsonData['name'] ?? dataInit;

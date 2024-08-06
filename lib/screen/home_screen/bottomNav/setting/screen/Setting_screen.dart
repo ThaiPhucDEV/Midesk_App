@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:lottie/lottie.dart';
+import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
 import 'package:midesk/bloc/setting_bloc/cubit/setting_state.dart';
 import 'package:midesk/components/snackCustom.dart';
 import 'package:midesk/components/text_customize.dart';
@@ -64,6 +65,7 @@ class _SettingScreenState extends State<SettingScreen> {
   bool checkRegister = false;
   Timer? _timer;
   late SettingCubit cubit;
+  late NotificationCubit cubit2;
   final formKey = GlobalKey<FormState>();
   late int languageIndex;
 
@@ -84,6 +86,7 @@ class _SettingScreenState extends State<SettingScreen> {
     _checkLanguageDefauls(); // TODO: implement initState
     super.initState();
     cubit = context.read<SettingCubit>();
+    cubit2 = context.read<NotificationCubit>();
     _initPackageInfo();
     checkStatus();
     print('HOME SCREEN STATE:  ${MifoneService.instance.getStateRegistered()}');
@@ -829,6 +832,7 @@ class _SettingScreenState extends State<SettingScreen> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)), backgroundColor: Colors.red[400]),
                   onPressed: () async {
                     await removeToken();
+                    ChatCubit.chatsOriginal = [];
                   },
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 0),

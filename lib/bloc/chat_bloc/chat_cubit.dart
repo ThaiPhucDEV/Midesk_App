@@ -1,5 +1,6 @@
 import 'dart:developer';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get/state_manager.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/chat_respository.dart';
@@ -78,7 +79,7 @@ class ChatCubit extends Cubit<ChatState> {
                 // emit(state.copyWith(chats: state.chats, countNewChat: 1, status: StateStatus.loaded));
                 if (existsChat == false) {
                   //handle data when 1st connected
-                  print('call api first if doesnt exists');
+                  print('call api if no exists:::::');
                   fetchChats(index: 0, isBackChat: true);
                 }
               }
@@ -237,6 +238,7 @@ class ChatCubit extends Cubit<ChatState> {
           firstComment: true,
           firstLChat: true,
         ));
+        clearBackup();
         return result;
       } else {
         emit(state.copyWith(canLoadmore: false));
@@ -374,8 +376,18 @@ class ChatCubit extends Cubit<ChatState> {
 
   //clear data backup (handle name ChatMessage when receiver new_message)
   void clearBackup() {
-    chatsOriginal = [];
-    chatsOriginal = state.chats;
+    // chatsOriginal = [];
+    // chatsOriginal = state.chats; //old
+
+    //check data if dont exist in array to be added
+    List<ChatMessage> chats = [];
+    chats.addAll(state.chats);
+    for (var item in chats) {
+      if (!chatsOriginal.any((e) => item.id_key == e.id_key)) {
+        chatsOriginal.add(item);
+      }
+    }
+    log('length chats ${chatsOriginal.length}');
   }
 
 // handle logic of tab Livechat
@@ -398,9 +410,7 @@ class ChatCubit extends Cubit<ChatState> {
             int total = response['data']['total'];
             int to = (response['data']['to']) != null ? response['data']['to'] : response['data']['total'];
             print("data from fetch $response");
-            (to == total)
-                ? emit(state.copyWith(status: StateStatus.loaded, canLoadmore: false))
-                : emit(state.copyWith(status: StateStatus.loaded, canLoadmore: true));
+            emit(state.copyWith(status: StateStatus.loaded, canLoadmore: to == total ? false : true));
             if (equalCurrentPage) {
               emit(state.copyWith(status: StateStatus.loaded, canLoadmore: false, chats: value));
             }

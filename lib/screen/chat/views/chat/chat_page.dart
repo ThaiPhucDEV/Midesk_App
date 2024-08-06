@@ -339,7 +339,6 @@ class ChatPageChild extends State<ChatPage> {
                                                           ]));
                                                     }).toList()))))
                                   ]),
-
                                 Expanded(
                                   child: ScrollablePositionedList.builder(
                                     itemScrollController: itemScrollController,
@@ -386,7 +385,7 @@ class ChatPageChild extends State<ChatPage> {
                                     },
                                     itemCount: state.chatMessage.length + 1,
                                     reverse: true,
-                                    padding: const EdgeInsets.only(bottom: 20.0),
+                                    padding: const EdgeInsets.only(bottom: 10.0), //20.0),
                                     physics: const BouncingScrollPhysics(),
                                   ),
                                 ),
@@ -397,30 +396,28 @@ class ChatPageChild extends State<ChatPage> {
                                 //       alignment: Alignment.bottomCenter,
                                 //       child: Container(
                                 //           margin: const EdgeInsets.only(bottom: 6.0),
-                                //           decoration: const BoxDecoration(
-                                //               color: Colors.black45, borderRadius: BorderRadius.all(Radius.circular(20))),
+                                //           decoration: const BoxDecoration(color: Colors.black45, borderRadius: BorderRadius.all(Radius.circular(20))),
                                 //           child: const Padding(
                                 //               padding: EdgeInsets.symmetric(vertical: 2.0, horizontal: 6.0),
                                 //               child: Text('New message',
-                                //                   style:
-                                //                       TextStyle(fontSize: 15.0, color: Colors.white, fontStyle: FontStyle.italic),
+                                //                   style: TextStyle(fontSize: 15.0, color: Colors.white, fontStyle: FontStyle.italic),
                                 //                   maxLines: 1,
                                 //                   overflow: TextOverflow.ellipsis)))),
                               ],
                             ),
                           ),
                           // if (widget.typeChat != 'comment')
-                          if (widget.typeChat != 'comment' && state.sendByMe == 1 && !state.isSended!)
-                            Positioned(
-                                bottom: 5,
-                                right: 10,
-                                child: Padding(
-                                    padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 4.0),
-                                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                                      Text(translation(context).sent, style: const TextStyle(fontSize: 9.0)),
-                                      const SizedBox(width: 2.0),
-                                      Icon(Icons.check_circle, color: kThemeApp.withOpacity(0.8), size: 10.0)
-                                    ]))),
+                          // if (widget.typeChat != 'comment' && state.sendByMe == 1 && !state.isSended!)
+                          //   Positioned(
+                          //       bottom: 0,
+                          //       right: 10,
+                          //       child: Padding(
+                          //           padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 4.0),
+                          //           child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          //             Text(translation(context).sent, style: const TextStyle(fontSize: 9.0)),
+                          //             const SizedBox(width: 2.0),
+                          //             Icon(Icons.check_circle, color: kThemeApp.withOpacity(0.8), size: 10.0)
+                          //           ]))),
                           Container(
                               alignment: Alignment.bottomCenter,
                               padding: const EdgeInsets.only(
@@ -546,6 +543,7 @@ class ChatPageChild extends State<ChatPage> {
                                       // if (value  && value.isNotEmpty) {
                                       itemScrollController.scrollTo(index: 0, duration: const Duration(milliseconds: 1), curve: Curves.easeInOut);
                                       _cubit.sendMessage(widget.chats, value, widget.typeChat ?? "");
+
                                       // }
                                     }
                                   },
@@ -729,7 +727,6 @@ class ChatPageChild extends State<ChatPage> {
 
   sendingWidget(ChatsPageState state, String timeCreate, BuildContext context) {
     print('SENDING WIDGET CALLED');
-    Size size = MediaQuery.of(context).size;
     bool isImg = false;
     if (ChatPageCubit.imagesSending.isNotEmpty && state.isSended!) {
       isImg = _isImage(ChatPageCubit.imagesSending[0].path);
