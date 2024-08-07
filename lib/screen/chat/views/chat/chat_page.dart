@@ -918,7 +918,7 @@ class ChatPageChild extends State<ChatPage> {
                 width: 35.0,
                 child:
                     // state.idTicket
-                    // ?
+                    //     ?
                     BlocProvider.value(
                   value: _cubit,
                   child: PopupMenuButton<int>(
@@ -978,6 +978,14 @@ class ChatPageChild extends State<ChatPage> {
                           showDialog(
                               context: context,
                               builder: (context) {
+                                String title = '';
+                                getLocale().then((value) {
+                                  if (value.languageCode == 'vi') {
+                                    title = 'Chuyển chat';
+                                  } else {
+                                    title = 'Transfer chat';
+                                  }
+                                });
                                 return BlocProvider.value(
                                     value: _cubit,
                                     child: AlertDialog(
@@ -1005,9 +1013,9 @@ class ChatPageChild extends State<ChatPage> {
                                                                   context: context,
                                                                   builder: (context) => AlertDialog(
                                                                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                                                        title: const Text("Chuyển chat"),
+                                                                        title: Text(title),
                                                                         content: Column(mainAxisSize: MainAxisSize.min, children: [
-                                                                          const Text('Bạn có muốn chuyển chat cho'),
+                                                                          Text(translation(context).alertTransferChat),
                                                                           Text(item.fullname ?? "Unknown",
                                                                               style: const TextStyle(fontWeight: FontWeight.w600))
                                                                         ]),

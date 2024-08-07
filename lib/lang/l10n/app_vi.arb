@@ -1,4 +1,5 @@
 {
+    "alertTransferChat":"Bạn có muốn chuyển chat cho",
     "alertNoSupportFileFB":"Facebook chưa hỗ trợ loại file này!",
     "notifyCanOpenFile":"Không mở được tệp, hãy thử lại sau",
     "listChatPined":"Danh sách tin nhắn đã ghim",
@@ -15,7 +16,7 @@
     "firstName":"Họ",
     "lastName":"Tên",
     "alertTicketPined":"Phiếu này đã được ghim",
-    "transferChat":"Chuyển chat cho\nnhân viên",
+    "transferChat":"Chuyển chat cho nhân viên",
     "shortcut":"Phím tắt",
     "sampleMess":"Trả lời mẫu",
     "allDepartments":"Tất cả phòng ban",

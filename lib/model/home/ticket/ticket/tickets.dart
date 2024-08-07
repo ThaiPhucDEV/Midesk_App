@@ -113,8 +113,7 @@ class ListTicket {
 // factorytic
   factory ListTicket.fromRawJson(Map<String, dynamic> map) {
     return ListTicket(
-        data: map['data'] != null ? (map['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() : [],
-        to: map['to'] != null ? map['to'] : 0);
+        data: map['data'] != null ? (map['data'] as List).map((e) => Tickets.fromRawJson(e)).toList() : [], to: map['to'] != null ? map['to'] : 0);
   }
 
   Map<String, dynamic> toJson() {
@@ -280,15 +279,11 @@ class Tickets {
         channel: json['channel'] ?? "",
         datecreate: json['datecreate'] ?? 0,
         dateupdate: json['dateupdate'] ?? 0,
-        getTicketsAssign: (json['get_ticket_assign'] != null)
-            ? GetTicketsAssign.fromJson(json['get_ticket_assign'])
-            : const GetTicketsAssign.empty(),
-        getTicketsComment: (json['get_tickets_comment']) != null
-            ? GetTicketsComment.fromJson(json['get_tickets_comment'])
-            : const GetTicketsComment.empty(),
-        getTicketContact: (json['get_ticket_contact']) != null
-            ? GetTicketContact.fromJson(json['get_ticket_contact'])
-            : const GetTicketContact.empty());
+        getTicketsAssign: (json['get_ticket_assign'] != null) ? GetTicketsAssign.fromJson(json['get_ticket_assign']) : const GetTicketsAssign.empty(),
+        getTicketsComment:
+            (json['get_tickets_comment']) != null ? GetTicketsComment.fromJson(json['get_tickets_comment']) : const GetTicketsComment.empty(),
+        getTicketContact:
+            (json['get_ticket_contact']) != null ? GetTicketContact.fromJson(json['get_ticket_contact']) : const GetTicketContact.empty());
   }
 
   Map<String, dynamic> toJson() {
@@ -309,16 +304,16 @@ class Tickets {
     data['dateupdate'] = this.dateupdate;
     data['is_delete_date'] = this.isDeleteDate;
     if (this.requesterInfo != null) {
-      data['requester_info'] = this.requesterInfo!.toJson();
+      data['requester_info'] = this.requesterInfo.toJson();
     }
     if (this.firstNotify != null) {
-      data['first_notify'] = this.firstNotify!.toMap();
+      data['first_notify'] = this.firstNotify.toMap();
     }
     if (this.getTicketsComment != null) {
-      data['get_tickets_comment'] = this.getTicketsComment!.toJson();
+      data['get_tickets_comment'] = this.getTicketsComment.toJson();
     }
     if (this.getTicketsAssign != null) {
-      data['get_ticket_assign'] = this.getTicketsAssign!.toJson();
+      data['get_ticket_assign'] = this.getTicketsAssign.toJson();
     }
     return data;
   }

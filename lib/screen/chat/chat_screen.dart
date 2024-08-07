@@ -248,7 +248,9 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                                                         Container(
                                                                           margin: const EdgeInsets.only(left: 20),
                                                                           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-                                                                          decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: key.color!.HexToColor()),
+                                                                          decoration: BoxDecoration(
+                                                                              borderRadius: BorderRadius.circular(12),
+                                                                              color: key.color!.HexToColor()),
                                                                           child: Text(key.title),
                                                                         ),
                                                                         Checkbox(
@@ -266,7 +268,8 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                                                       child: CheckboxListTile(
                                                                           visualDensity: VisualDensity.compact,
                                                                           dense: true,
-                                                                          title: Text(translationTitleOption(key.title), style: const TextStyle(fontSize: 12)),
+                                                                          title: Text(translationTitleOption(key.title),
+                                                                              style: const TextStyle(fontSize: 12)),
                                                                           value: key.checked,
                                                                           onChanged: (value) {
                                                                             if (element.subject == "Fanpage") {
@@ -304,10 +307,14 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                                     padding: const EdgeInsets.all(20),
                                                     alignment: Alignment.centerLeft,
                                                     child: Row(
-                                                        mainAxisAlignment: (initDateChat() != currentDate) ? MainAxisAlignment.spaceBetween : MainAxisAlignment.start,
+                                                        mainAxisAlignment: (initDateChat() != currentDate)
+                                                            ? MainAxisAlignment.spaceBetween
+                                                            : MainAxisAlignment.start,
                                                         children: [
-                                                          const Text("Custom", style: TextStyle(fontWeight: FontWeight.w500, fontSize: 14, color: Colors.black)),
-                                                          Text("\t\t${selectDate.split('-').first} to ", style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                                                          const Text("Custom",
+                                                              style: TextStyle(fontWeight: FontWeight.w500, fontSize: 14, color: Colors.black)),
+                                                          Text("\t\t${selectDate.split('-').first} to ",
+                                                              style: const TextStyle(fontSize: 12, color: Colors.grey)),
                                                           Text(selectDate.split('-').last, style: const TextStyle(fontSize: 12, color: Colors.grey)),
                                                           if (initDateChat() != currentDate)
                                                             Material(
@@ -319,7 +326,8 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                                                   // radius: 20,
                                                                   onTap: () {
                                                                     setState(() {
-                                                                      selectDate = "${formatDateChat.format(DateTime.now())}-${formatDateChat.format(DateTime.now())}";
+                                                                      selectDate =
+                                                                          "${formatDateChat.format(DateTime.now())}-${formatDateChat.format(DateTime.now())}";
                                                                       formatTime();
                                                                     });
                                                                   },
@@ -562,7 +570,10 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                           },
                           indicatorColor: kThemeApp,
                           labelColor: Colors.black,
-                          tabs: <Widget>[for (var item in tabData) Container(alignment: Alignment.center, height: 40, child: Text(item, style: const TextStyle(fontSize: 12.0)))],
+                          tabs: <Widget>[
+                            for (var item in tabData)
+                              Container(alignment: Alignment.center, height: 40, child: Text(item, style: const TextStyle(fontSize: 12.0)))
+                          ],
                           controller: _tabbarController)),
                   Expanded(
                     child: (state.chats.isEmpty)
@@ -646,8 +657,10 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
               ),
             ),
             width: double.infinity,
-            decoration:
-                const BoxDecoration(color: Colors.white, shape: BoxShape.rectangle, borderRadius: BorderRadius.only(topLeft: Radius.circular(12), topRight: Radius.circular(12))),
+            decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.rectangle,
+                borderRadius: BorderRadius.only(topLeft: Radius.circular(12), topRight: Radius.circular(12))),
           ),
           const SizedBox(
             height: 20,

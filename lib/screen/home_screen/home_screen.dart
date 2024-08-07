@@ -99,6 +99,12 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
     initNetWork();
     //init data contact for isar
     context.read<TicketNewCubit>().fetchRequester();
+    fetchNotify();
+  }
+
+  void fetchNotify() {
+    var getId = locator<UserLocator>().getId();
+    context.read<NotificationCubit>().fetchNotifications(id: getId);
   }
 
   static List<TicketOffline> parseJsonToList(String jsonString) {
@@ -353,28 +359,22 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
                                               height: SizeExtension.safeBlockHorizontal! * 6)),
                                       label: translation(context).notification,
                                       // label: translation(context).notification,
-                                      icon: BlocConsumer<TicketsCubit, TicketsState>(listener: (context, state) {
-                                        // timer.run(() {
-                                        //   context.read<NotificationCubit>().fetchNotifications(id: locator.get<UserLocator>().getId());
-                                        // }, milisecon: 3000);
-                                      }, builder: (context, state) {
-                                        return BlocBuilder<NotificationCubit, NotificationState>(builder: (context, state) {
-                                          return state.countUnread == 0
-                                              ? Padding(
-                                                  padding: const EdgeInsets.only(bottom: 5),
-                                                  child: Image.asset('assets/images/bell_ring.png',
-                                                      width: SizeExtension.safeBlockVertical! * 8, height: SizeExtension.safeBlockHorizontal! * 6))
-                                              : Padding(
-                                                  padding: const EdgeInsets.only(bottom: 5),
-                                                  child: Badge(
-                                                      alignment: Alignment.topCenter,
-                                                      offset: Offset(8, -4),
-                                                      backgroundColor: kredAccent,
-                                                      label: Text('${state.countUnread}'),
-                                                      child: Image.asset('assets/images/bell_ring.png',
-                                                          width: SizeExtension.safeBlockVertical! * 8,
-                                                          height: SizeExtension.safeBlockHorizontal! * 6)));
-                                        });
+                                      icon: BlocBuilder<NotificationCubit, NotificationState>(builder: (context, state) {
+                                        return state.countUnread == 0
+                                            ? Padding(
+                                                padding: const EdgeInsets.only(bottom: 5),
+                                                child: Image.asset('assets/images/bell_ring.png',
+                                                    width: SizeExtension.safeBlockVertical! * 8, height: SizeExtension.safeBlockHorizontal! * 6))
+                                            : Padding(
+                                                padding: const EdgeInsets.only(bottom: 5),
+                                                child: Badge(
+                                                    alignment: Alignment.topCenter,
+                                                    offset: const Offset(8, -4),
+                                                    backgroundColor: kredAccent,
+                                                    label: Text('${state.countUnread}'),
+                                                    child: Image.asset('assets/images/bell_ring.png',
+                                                        width: SizeExtension.safeBlockVertical! * 8,
+                                                        height: SizeExtension.safeBlockHorizontal! * 6)));
                                       })),
                                 BottomNavigationBarItem(
                                     activeIcon: Padding(

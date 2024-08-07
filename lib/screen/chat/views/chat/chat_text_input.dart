@@ -736,7 +736,7 @@ class _InputMessage extends State<ChatTextInput> {
       // source: ImageSource.gallery
     );
     if (images != null) {
-      final bytes = (await images!.readAsBytes()).lengthInBytes;
+      final bytes = (await images.readAsBytes()).lengthInBytes;
       final kb = bytes / 1024;
       final mb = kb / 1024;
       if (mb > 1) {
