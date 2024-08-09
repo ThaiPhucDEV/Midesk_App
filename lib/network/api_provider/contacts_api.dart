@@ -176,7 +176,7 @@ class ContactAPI {
       log('getBranchSMS $rs');
       return rs;
     } on AppException catch (e) {
-      print(e.toString());
+      log("getBranchSMS error $e");
       return Future.error(e);
     }
   }

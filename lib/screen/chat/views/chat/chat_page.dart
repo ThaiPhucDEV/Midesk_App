@@ -924,35 +924,38 @@ class ChatPageChild extends State<ChatPage> {
                   child: PopupMenuButton<int>(
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.0)),
                       padding: EdgeInsets.zero,
-                      itemBuilder: (context) => [
+                      itemBuilder: (context) {
+                        state.chatMessage.first;
+                        return [
+                          PopupMenuItem(
+                              value: 1,
+                              child: Text(translation(context).contactProfile,
+                                  style: TextStyleCustom.dynamicBoldTextStyle(fontWeight: FontWeight.w500, fontSize: 16))),
+                          if (!state.chatSolved)
                             PopupMenuItem(
-                                value: 1,
-                                child: Text(translation(context).contactProfile,
+                                value: 2,
+                                child: Text(translation(context).closeChat,
                                     style: TextStyleCustom.dynamicBoldTextStyle(fontWeight: FontWeight.w500, fontSize: 16))),
-                            if (state.idTicket == true)
-                              PopupMenuItem(
-                                  value: 2,
-                                  child: Text(translation(context).closeChat,
-                                      style: TextStyleCustom.dynamicBoldTextStyle(fontWeight: FontWeight.w500, fontSize: 16))),
+                          PopupMenuItem(
+                              value: 3,
+                              child: Text(translation(context).ticketHistory,
+                                  style: TextStyleCustom.dynamicBoldTextStyle(fontWeight: FontWeight.w500, fontSize: 16))),
+                          // state.idTicket == true
+                          //     ?
+                          PopupMenuItem(
+                              value: 4,
+                              child: Text(translation(context).ticket,
+                                  style: TextStyleCustom.dynamicBoldTextStyle(fontWeight: FontWeight.w500, fontSize: 16)))
+                          // : const PopupMenuItem(child: CircularProgressIndicator()
+                          // )
+                          ,
+                          if (chatSolved!)
                             PopupMenuItem(
-                                value: 3,
-                                child: Text(translation(context).ticketHistory,
+                                value: 5,
+                                child: Text(translation(context).transferChat,
                                     style: TextStyleCustom.dynamicBoldTextStyle(fontWeight: FontWeight.w500, fontSize: 16))),
-                            // state.idTicket == true
-                            //     ?
-                            PopupMenuItem(
-                                value: 4,
-                                child: Text(translation(context).ticket,
-                                    style: TextStyleCustom.dynamicBoldTextStyle(fontWeight: FontWeight.w500, fontSize: 16)))
-                            // : const PopupMenuItem(child: CircularProgressIndicator()
-                            // )
-                            ,
-                            if (chatSolved!)
-                              PopupMenuItem(
-                                  value: 5,
-                                  child: Text(translation(context).transferChat,
-                                      style: TextStyleCustom.dynamicBoldTextStyle(fontWeight: FontWeight.w500, fontSize: 16))),
-                          ],
+                        ];
+                      },
                       onSelected: (int menu) {
                         if (menu == 1) {
                           ArgInforContact data = ArgInforContact(id: state.idContact, idKey: widget.idKey, tContact: TypeContact.fromChat);

@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -63,6 +65,9 @@ class LoginFormState extends State<LoginForm> {
   int? languageIndex;
   String version = '';
 
+  String? valueSelected;
+  String? valueVersion;
+  List<String> keyDatas = ['Midesk Portal', 'Midesk Omni', 'Midesk Omni v3'];
   @override
   void initState() {
     super.initState();
@@ -72,6 +77,7 @@ class LoginFormState extends State<LoginForm> {
     if (customDomainController.text != '') {
       isCustomDomain = true;
     }
+
     _loadUserEmailPassword();
     //language
 
@@ -120,8 +126,7 @@ class LoginFormState extends State<LoginForm> {
     }
   }
 
-  ScaffoldFeatureController<SnackBar, SnackBarClosedReason> snackBarWidget(
-      {required String data, Color color = Colors.redAccent}) {
+  ScaffoldFeatureController<SnackBar, SnackBarClosedReason> snackBarWidget({required String data, Color color = Colors.redAccent}) {
     return ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         backgroundColor: color,
         // padding: EdgeInsets.all(4.0),
@@ -227,8 +232,7 @@ class LoginFormState extends State<LoginForm> {
       }
       if (!_isUserError! && !_isPassError!) {
         BlocProvider.of<LoginBloc>(context).add(
-          LoginButtonPressed(
-              username: Urtext.text, password: Passkeys.text, key: (isCustomDomain) ? customDomainController.text : null),
+          LoginButtonPressed(username: Urtext.text, password: Passkeys.text, key: valueVersion),
         );
         //   userRepository.isLogin = true;
       }
@@ -263,8 +267,7 @@ class LoginFormState extends State<LoginForm> {
       }
       if (state is AuthenticateKeyCustomState) {
         if (!state.isSuccess) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(translation(context).notFoundDomain), backgroundColor: Colors.red));
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(translation(context).notFoundDomain), backgroundColor: Colors.red));
         }
       }
     }, child: BlocBuilder<LoginBloc, LoginState>(builder: (context, state) {
@@ -353,28 +356,198 @@ class LoginFormState extends State<LoginForm> {
                       ),
 
                       /////////////AUTHEN FIELD
-                      Visibility(
-                        visible: isCustomDomain,
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(10.0, 10.0, 10.0, 0),
-                          child: Stack(
-                            alignment: AlignmentDirectional.centerEnd,
-                            children: <Widget>[
-                              TextField(
-                                controller: customDomainController,
-                                decoration: const InputDecoration(
-                                  labelText: "Key",
-                                  hintText: "Key",
-                                  // suffixIcon: Icon(Icons.key)
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                      // Visibility(
+                      //   visible: isCustomDomain,
+                      //   child: Padding(
+                      //     padding: const EdgeInsets.fromLTRB(10.0, 20.0, 10.0, 10),
+                      //     child: Stack(
+                      //       alignment: AlignmentDirectional.centerEnd,
+                      //       children: <Widget>[
+                      //         Row(
+                      //           children: [
+                      //             Text('Version:'),
+                      //             SizedBox(width: 20),
+                      //             DropdownButton2<String>(
+                      //                 items: <String>['Midesk Portal', 'Midesk Omni', 'Midesk Omni v3'].map((String value) {
+                      //                   return DropdownMenuItem<String>(
+                      //                     value: value,
+                      //                     child: Text(value),
+                      //                   );
+                      //                 }).toList(),
+                      //                 onChanged: (data) {
+                      //                   setState(() {
+                      //                     valueVersion = data!;
+                      //                   });
+                      //                 },
+                      //                 isDense: true,
+                      //                 style: TextStyle(fontSize: 12, color: Colors.black),
+                      //                 value: valueVersion,
+                      //                 offset: Offset(0, 0),
+                      //                 dropdownPadding: EdgeInsets.zero,
+                      //                 buttonDecoration:
+                      //                     BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(width: 0.2, color: Colors.grey)),
+                      //                 dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
+                      //                 underline: SizedBox()),
+                      //           ],
+                      //         )
+                      //
+                      //         // TextField(
+                      //         //   controller: customDomainController,
+                      //         //   decoration: const InputDecoration(
+                      //         //     labelText: "Version",
+                      //         //     hintText: "Version",
+                      //         //     // suffixIcon: Icon(Icons.key)
+                      //         //   ),
+                      //         // ),
+                      //       ],
+                      //     ),
+                      //   ),
+                      // ),
+                      Container(
+                          margin: const EdgeInsets.only(top: 20.0, right: 10, left: 10),
+                          child: DropdownButtonHideUnderline(
+                              child: DropdownButtonFormField2(
+                                  buttonPadding: EdgeInsets.zero,
+                                  itemPadding: EdgeInsets.zero,
+                                  offset: const Offset(0.0, -10),
+                                  decoration: InputDecoration(
+                                    labelText: "${translation(context).version}",
+                                    contentPadding: const EdgeInsets.symmetric(vertical: 4, horizontal: 1),
+                                    isDense: true,
+                                    // border: OutlineInputBorder(
+                                    //   borderSide: const BorderSide(color: Colors.red, width: 2.0),
+                                    //   borderRadius: BorderRadius.circular(10.0),
+                                    // ),
+                                  ),
+                                  dropdownPadding: EdgeInsets.only(left: 10),
+                                  dropdownDecoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(10),
+                                    color: kF4F4F4,
+                                  ),
+                                  // dropdownPadding: EdgeInsets.only(left: 10),
+                                  hint: Text(
+                                    "${translation(context).choose} ${translation(context).version.toLowerCase()}",
+                                    style: TextStyle(color: Colors.grey.shade500),
+                                  ),
+                                  value: valueSelected,
+                                  icon: const Padding(
+                                    padding: EdgeInsets.only(right: 0.0),
+                                    child: Icon(Icons.keyboard_arrow_down, color: kBlackColor),
+                                  ),
+                                  items: keyDatas.map((String data) {
+                                    return DropdownMenuItem(
+                                      value: data,
+                                      child: Row(children: [Text(data)]),
+                                    );
+                                  }).toList(),
+                                  onChanged: (String? newValue) {
+                                    switch (newValue) {
+                                      case "Midesk Portal":
+                                        valueVersion = 'midesk-omni-uat';
+                                      case "Midesk Omni":
+                                        valueVersion = 'midesk-omni';
+                                      case "Midesk Omni v3":
+                                        valueVersion = 'midesk-omni-v3';
+                                    }
+                                    print('data cyy $valueVersion');
+                                  }))),
+
+                      // Visibility(
+                      //   visible: isCustomDomain,
+                      //   child: Padding(
+                      //     padding: const EdgeInsets.fromLTRB(10.0, 20.0, 10.0, 10),
+                      //     child: Stack(
+                      //       alignment: AlignmentDirectional.centerEnd,
+                      //       children: <Widget>[
+                      //         Row(
+                      //           children: [
+                      //             Text('Ngôn ngữ:'),
+                      //             SizedBox(width: 10),
+                      //             DropdownButton2<String>(
+                      //                 items: <String>['Việt nam', 'English'].map((String value) {
+                      //                   return DropdownMenuItem<String>(
+                      //                     value: value,
+                      //                     child: Text(value),
+                      //                   );
+                      //                 }).toList(),
+                      //                 onChanged: (data) {
+                      //                   setState(() {
+                      //                     valueVersion2 = data!;
+                      //                   });
+                      //                 },
+                      //                 isDense: true,
+                      //                 style: TextStyle(fontSize: 12, color: Colors.black),
+                      //                 value: valueVersion2,
+                      //                 offset: Offset(0, 0),
+                      //                 dropdownPadding: EdgeInsets.zero,
+                      //                 buttonDecoration:
+                      //                     BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(width: 0.2, color: Colors.grey)),
+                      //                 dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
+                      //                 underline: SizedBox()),
+                      //           ],
+                      //         )
+                      //
+                      //         // TextField(
+                      //         //   controller: customDomainController,
+                      //         //   decoration: const InputDecoration(
+                      //         //     labelText: "Version",
+                      //         //     hintText: "Version",
+                      //         //     // suffixIcon: Icon(Icons.key)
+                      //         //   ),
+                      //         // ),
+                      //       ],
+                      //     ),
+                      //   ),
+                      // ),
+                      // Container(
+                      //     margin: const EdgeInsets.only(top: 20.0, right: 0),
+                      //     child: DropdownButtonHideUnderline(
+                      //         child: DropdownButtonFormField2(
+                      //             buttonPadding: EdgeInsets.zero,
+                      //             offset: const Offset(0.0, -10),
+                      //             decoration: InputDecoration(
+                      //               labelText: translation(context).selectLanguage,
+                      //               contentPadding: const EdgeInsets.all(8.0),
+                      //               isDense: true,
+                      //               border: OutlineInputBorder(
+                      //                 borderSide: const BorderSide(color: Colors.red, width: 2.0),
+                      //                 borderRadius: BorderRadius.circular(10.0),
+                      //               ),
+                      //             ),
+                      //             dropdownDecoration: BoxDecoration(
+                      //               borderRadius: BorderRadius.circular(10),
+                      //               color: kF4F4F4,
+                      //             ),
+                      //             value: dropdownvalue,
+                      //             icon: const Padding(
+                      //               padding: EdgeInsets.only(right: 0.0),
+                      //               child: Icon(Icons.keyboard_arrow_down, color: kBlackColor),
+                      //             ),
+                      //             items: items.map((String data) {
+                      //               return DropdownMenuItem(
+                      //                 value: data,
+                      //                 child: Row(
+                      //                   children: [
+                      //                     Text(data),
+                      //                     // Checkbox(
+                      //                     //   value: newValueLanguage == dropdownvalue,
+                      //                     //   onChanged: (data) {},
+                      //                     //   tristate: true,
+                      //                     // )
+                      //                   ],
+                      //                 ),
+                      //               );
+                      //             }).toList(),
+                      //             onChanged: (String? newValue) {
+                      //               if (newValue == "Việt Nam") {
+                      //                 changeLanguages(1, "vi");
+                      //               } else {
+                      //                 changeLanguages(2, "en");
+                      //               }
+                      //             }))),
 
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(10.0, 40.0, 10.0, 10.0),
+                        padding: const EdgeInsets.fromLTRB(10.0, 20.0, 10.0, 10.0),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: <Widget>[
@@ -386,66 +559,18 @@ class LoginFormState extends State<LoginForm> {
                                         mainAxisAlignment: MainAxisAlignment.center,
                                         children: <Widget>[
                                             Center(
-                                                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                                              SizedBox(height: 25.0, width: 25.0, child: CupertinoActivityIndicator())
-                                            ]))
+                                                child: Column(
+                                                    mainAxisAlignment: MainAxisAlignment.center,
+                                                    children: [SizedBox(height: 25.0, width: 25.0, child: CupertinoActivityIndicator())]))
                                           ])
                                     : ElevatedButton(
                                         style: ButtonStyle(
-                                            backgroundColor:
-                                                MaterialStateProperty.all<Color>(const Color.fromARGB(255, 11, 147, 115)),
+                                            backgroundColor: MaterialStateProperty.all<Color>(const Color.fromARGB(255, 11, 147, 115)),
                                             shape: MaterialStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(
                                                 borderRadius: BorderRadius.circular(16.0), side: BorderSide(color: kThemeApp)))),
                                         onPressed: _onLoginButtonPressed,
                                         child: Text(translation(context).login.toUpperCase(),
-                                            style: const TextStyle(
-                                                fontSize: 12.0, fontWeight: FontWeight.bold, color: Colors.white)))),
-                            Container(
-                                padding: const EdgeInsets.only(top: 20.0),
-                                child: DropdownButtonHideUnderline(
-                                    child: DropdownButtonFormField2(
-                                        buttonPadding: EdgeInsets.zero,
-                                        offset: const Offset(0.0, -10),
-                                        decoration: InputDecoration(
-                                          labelText: translation(context).selectLanguage,
-                                          contentPadding: const EdgeInsets.all(8.0),
-                                          isDense: true,
-                                          border: OutlineInputBorder(
-                                            borderSide: const BorderSide(color: Colors.red, width: 2.0),
-                                            borderRadius: BorderRadius.circular(10.0),
-                                          ),
-                                        ),
-                                        dropdownDecoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(10),
-                                          color: kF4F4F4,
-                                        ),
-                                        value: dropdownvalue,
-                                        icon: const Padding(
-                                          padding: EdgeInsets.only(right: 0.0),
-                                          child: Icon(Icons.keyboard_arrow_down, color: kBlackColor),
-                                        ),
-                                        items: items.map((String data) {
-                                          return DropdownMenuItem(
-                                            value: data,
-                                            child: Row(
-                                              children: [
-                                                Text(data),
-                                                // Checkbox(
-                                                //   value: newValueLanguage == dropdownvalue,
-                                                //   onChanged: (data) {},
-                                                //   tristate: true,
-                                                // )
-                                              ],
-                                            ),
-                                          );
-                                        }).toList(),
-                                        onChanged: (String? newValue) {
-                                          if (newValue == "Việt Nam") {
-                                            changeLanguages(1, "vi");
-                                          } else {
-                                            changeLanguages(2, "en");
-                                          }
-                                        }))),
+                                            style: const TextStyle(fontSize: 12.0, fontWeight: FontWeight.bold, color: Colors.white)))),
                           ],
                         ),
                       ),
@@ -466,29 +591,36 @@ class LoginFormState extends State<LoginForm> {
                               Text(translation(context).remember)
                             ],
                           ),
+                          TextButton(
+                              onPressed: () {},
+                              child: Text(
+                                "Quên mật khẩu",
+                                style: TextStyle(color: Colors.blue),
+                              ))
                         ],
                       ),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Checkbox(
-                            checkColor: Colors.white,
-                            value: isCustomDomain,
-                            shape: const CircleBorder(),
-                            onChanged: (value) {
-                              if (value != null) {
-                                setState(() {
-                                  isCustomDomain = value;
-                                  initDomain();
-                                });
-                                // scrollBottom();
-                                BlocProvider.of<LoginBloc>(context).add(ToggleCustomDomainEvent(value));
-                              }
-                            },
-                          ),
-                          Text(translation(context).customDomain)
-                        ],
-                      ),
+
+                      // Row(
+                      //   crossAxisAlignment: CrossAxisAlignment.center,
+                      //   children: [
+                      //     Checkbox(
+                      //       checkColor: Colors.white,
+                      //       value: isCustomDomain,
+                      //       shape: const CircleBorder(),
+                      //       onChanged: (value) {
+                      //         if (value != null) {
+                      //           setState(() {
+                      //             isCustomDomain = value;
+                      //             initDomain();
+                      //           });
+                      //           // scrollBottom();
+                      //           BlocProvider.of<LoginBloc>(context).add(ToggleCustomDomainEvent(value));
+                      //         }
+                      //       },
+                      //     ),
+                      //     Text(translation(context).customDomain)
+                      //   ],
+                      // ),
                       // Padding(
                       //   padding: EdgeInsets.all(8.0),
                       //   child: SizedBox(
@@ -532,9 +664,7 @@ class LoginFormState extends State<LoginForm> {
                 RichText(
                     overflow: TextOverflow.clip,
                     text: TextSpan(children: <TextSpan>[
-                      TextSpan(
-                          text: translation(context).version,
-                          style: TextStyle(color: kBlackColor.withOpacity(0.5), fontSize: 12.0)),
+                      TextSpan(text: translation(context).version, style: TextStyle(color: kBlackColor.withOpacity(0.5), fontSize: 12.0)),
                       TextSpan(text: version, style: TextStyle(color: kBlackColor.withOpacity(0.5), fontSize: 12.0))
                     ])),
               ],

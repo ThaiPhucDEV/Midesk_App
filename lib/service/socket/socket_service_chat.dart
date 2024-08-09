@@ -28,7 +28,10 @@ class SocketChat {
   // }
   // SocketChat._internal();
 
+  // if case update link socket by api ->  comment
   late String url = AppEnvironment().getSocketURL();
+  // if case update link socket by api ->  uncomment
+  // String url = '';
   late io.Socket _socket;
   String? userName;
   static String idTicketCall = '';
@@ -48,8 +51,9 @@ class SocketChat {
   // }
   void setBaseUrl(String value) {
     url = value;
-    userName = url;
-    PreferenceUtils.setString('socketChat', userName ?? "");
+    PreferenceUtils.setString('socketChat', value ?? "");
+    var ss = PreferenceUtils.getString('socketChat');
+    print('setbaseurl socket $ss');
   }
 
   bool _isImage(String path) {
@@ -263,32 +267,38 @@ class SocketChat {
   Future listenMessages(Function(List<ChatMessage>) onData) async {
     ChatMessage payload = ChatMessage();
     _socket.on('NEW_MESSAGE', (value) {
+      bool checkExists = false;
       log("ON NEW MESSAGE list chat ======== $value");
       var json = value as List;
       if (json.isEmpty) {
         onData([]);
       } else {
         List<ChatMessage> messages = json.map((e) => ChatMessage.fromRawJson(e)).toList();
-        if (ChatCubit.chatsOriginal.isNotEmpty) {
-          for (var item in messages) {
-            for (var element in ChatCubit.chatsOriginal) {
-              if (item.id_key == element.id_key) {
-                print("equal keyy ${item.id_key} == ${element.id_key}");
-                item.name = element.name;
-                item.tags = element.tags;
-                item.avatar = element.avatar;
-                item.assign_name = element.assign_name;
-                payload = item;
-              }
+
+        for (var item in messages) {
+          for (var element in ChatCubit.chatsOriginal) {
+            if (item.id_key == element.id_key) {
+              checkExists = true;
+              print("equal keyy ${item.id_key} == ${element.id_key}");
+              item.name = element.name;
+              item.tags = element.tags;
+              item.avatar = element.avatar;
+              item.assign_name = element.assign_name;
+              payload = item;
             }
           }
         }
+        if (checkExists == false) {
+          log('checkExists $checkExists');
+          payload = messages.last;
+        }
+
         // for (var i in messages) {
         //   if (i.name != AppString.textMiDesk) {
         //     messages.last.name = i.name;
         //   }
         // }
-        log('data from listenMessages socket New_message ${messages.last}');
+        log('data from listenMessages socket New_message $payload');
         onData([payload]);
       }
     });

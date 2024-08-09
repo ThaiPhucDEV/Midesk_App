@@ -88,7 +88,17 @@ class ContactsCubit extends Cubit<ContactsState> {
   void getApiDropdown() async {
     try {
       emit(state.copyWith(status: StateContact.loading));
-      await contactsRepo.getBranchSMS().then((value) {
+      contactsRepo.getOaZNS().then((value) {
+        emit(state.copyWith(
+            status: StateContact.success,
+            listFieldOA: value,
+            // dataa: aa.first,
+            datas: state.mainSms.sms));
+        Future.delayed(const Duration(seconds: 1), () {
+          emit(state.copyWith(status: StateContact.success, fieldOA: state.listFieldOA.first));
+        });
+      });
+      contactsRepo.getBranchSMS().then((value) {
         emit(state.copyWith(mainSms: value));
         emit(state.copyWith(
             mainSms: value,
@@ -105,16 +115,6 @@ class ContactsCubit extends Cubit<ContactsState> {
       // dataInput = (drops['data']['data'] as List)
       //     .map((e) => FieldsOA.fromJson(e))
       //     .toList();
-      await contactsRepo.getOaZNS().then((value) {
-        emit(state.copyWith(
-            status: StateContact.success,
-            listFieldOA: value,
-            // dataa: aa.first,
-            datas: state.mainSms.sms));
-        Future.delayed(const Duration(seconds: 1), () {
-          emit(state.copyWith(status: StateContact.success, fieldOA: state.listFieldOA.first));
-        });
-      });
     } on AppException catch (e) {
       tryCatchError(e);
     }

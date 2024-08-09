@@ -91,6 +91,7 @@ class ChatCubit extends Cubit<ChatState> {
             if (isContextDetail) {
               emit(state.copyWith(chats: messages, countNewChat: 1, status: StateStatus.loaded));
             } else {
+              log('current state $messages');
               emit(state.copyWith(chats: chats));
               clearBackup();
             }
@@ -138,7 +139,7 @@ class ChatCubit extends Cubit<ChatState> {
           // final chats = fetchChats(index: 3, isBackChat: true);
           final chats = await IsarService().getChatFlag();
           print('check chat flag $chats');
-        // emit(state.copyWith(chats: chats));
+          emit(state.copyWith(chats: chats));
         default:
           print('case default');
           final chats = await IsarService().getAllChatType('inbox');
