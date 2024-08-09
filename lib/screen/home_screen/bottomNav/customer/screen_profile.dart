@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:lottie/lottie.dart';
+import 'package:midesk/components/snackCustom.dart';
 import 'package:midesk/utils/accessories/size/size.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
@@ -135,23 +136,33 @@ class _ScreenProfileState extends State<ScreenProfile> {
     return BlocConsumer<ContactsCubit, ContactsState>(listener: (context, state) {
       print('current STATE :: ${state.status}');
       if (state.status == StateContact.handleStatusCode) {
+        print('eerror state.message ${state.message}');
         FunctionCommon().dialogHandleByStatusCode(state.message, state.message, () {
           Navigator.pop(context);
         });
       }
       if (state.status == StateContact.actionSuccess) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            padding: const EdgeInsets.all(4.0),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-            content: Row(
+        MySnackBar.showSnackBar(context,
+            title: FunctionCommon.getAlert(state.message),
+            icon: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Lottie.asset('assets/lottie/checked.json', animate: true, height: 45.0, width: 45.0),
-                Text(FunctionCommon.getAlert(state.message))
+                Lottie.asset('assets/lottie/checked.json', animate: true, height: 25.0, width: 25.0),
               ],
             ),
-            behavior: SnackBarBehavior.floating,
-            backgroundColor: kThemeApp));
+            color: kThemeApp);
+        // ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        //     padding: const EdgeInsets.all(4.0),
+        //     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+        //     content: Row(
+        //       mainAxisSize: MainAxisSize.min,
+        //       children: [
+        //         Lottie.asset('assets/lottie/checked.json', animate: true, height: 30.0, width: 45.0),
+        //         Text(FunctionCommon.getAlert(state.message))
+        //       ],
+        //     ),
+        //     behavior: SnackBarBehavior.floating,
+        //     backgroundColor: kThemeApp));
       }
       if (state.status == StateContact.actionFailure) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -164,6 +175,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
             backgroundColor: Colors.red));
       }
     }, builder: (context, state) {
+      //init data
+      initDataTextField(state);
       if (state.status == StateContact.loading) {
         return LoadingShimmer.loadingShimmer(type: TypeLoading.profileContact, typeScr: widget.type);
       }
@@ -172,17 +185,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
           child: Text('${FunctionCommon.getAlert((state.message))},Try again!'),
         );
       }
-      companyController.text = state.contact.getCustomer.map((e) => (e.fullname)).join(", ");
-      positionController.text = state.contact.position;
-      phoneController.text = state.contact.phone.join(", ");
-      emailController.text = state.contact.email.map((e) => (e)).join(", ");
-      facebookController.text = state.contact.facebookName;
-      zaloController.text = state.contact.zaloName;
-      addressController.text = state.contact.address;
-      relationshipController.text = state.contact.relationTitle;
-      groupController.text = state.contact.groupTitle;
-      tagController.text = state.contact.getAllTag.map((e) => (e.name)).join(", ");
-      ownerController.text = state.contact.getAssginAgent.map((e) => (e.fullname)).toString();
+
       return Scaffold(
           appBar: widget.type == TypeScreen.fromChat
               ? AppBar(
@@ -230,6 +233,20 @@ class _ScreenProfileState extends State<ScreenProfile> {
               : null,
           body: _buildBody(context, state));
     });
+  }
+
+  void initDataTextField(ContactsState state) {
+    companyController.text = state.contact.getCustomer.map((e) => (e.fullname)).join(", ");
+    positionController.text = state.contact.position;
+    phoneController.text = state.contact.phone.join(", ");
+    emailController.text = state.contact.email.map((e) => (e)).join(", ");
+    facebookController.text = state.contact.facebookName;
+    zaloController.text = state.contact.zaloName;
+    addressController.text = state.contact.address;
+    relationshipController.text = state.contact.relationTitle;
+    groupController.text = state.contact.groupTitle;
+    tagController.text = state.contact.getAllTag.map((e) => (e.name)).join(", ");
+    ownerController.text = state.contact.getAssginAgent.map((e) => (e.fullname)).toString();
   }
 
   itemTags(String title, dynamic color, ContactsState state, String titleItem, {int? id}) {

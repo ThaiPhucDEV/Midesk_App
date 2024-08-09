@@ -7,7 +7,7 @@ class MySnackBar {
       {String? title,
       Color? color,
       Color? colorIconClose,
-      Icon? icon,
+      Widget? icon,
       var duration = const Duration(seconds: 3),
       var behavior = SnackBarBehavior.floating}) {
     ScaffoldMessenger.of(context).showSnackBar(

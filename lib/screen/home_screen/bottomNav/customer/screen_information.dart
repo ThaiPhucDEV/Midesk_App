@@ -28,12 +28,7 @@ import 'screen_tickets_contact.dart';
 // ignore: must_be_immutable
 class ScreenInformation extends StatefulWidget {
   ScreenInformation(
-      {Key? key,
-      required this.id,
-      this.idKey = '',
-      this.contactType = 'contact',
-      this.type = TypeScreen.fromTicket,
-      required this.tContact})
+      {Key? key, required this.id, this.idKey = '', this.contactType = 'contact', this.type = TypeScreen.fromTicket, required this.tContact})
       : super(key: key);
   int id;
   String contactType = 'contact';
@@ -207,8 +202,8 @@ class _ScreenInformationState extends State<ScreenInformation> {
                 Expanded(
                     flex: 7,
                     child: Center(
-                        child: Text(state.contact.fullname,
-                            style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold, color: Colors.white)))),
+                        child:
+                            Text(state.contact.fullname, style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold, color: Colors.white)))),
                 if (DefaultTabController.of(context).index == 1)
                   IconButton(
                     icon: const Icon(Icons.filter_alt, color: kWhiteColor),
@@ -233,22 +228,23 @@ class _ScreenInformationState extends State<ScreenInformation> {
                               itemBuilder: (context) => [
                                 if (authorize.IsEdit('contact'))
                                   PopupMenuItem(
+                                      padding: EdgeInsets.only(left: 8),
                                       value: 1,
                                       child: Row(
                                         children: [
                                           Text(state.isEdit ? translation(context).unEdit : translation(context).edit,
                                               style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500)),
                                           const SizedBox(width: 4),
-                                          const Icon(FontAwesomeIcons.penToSquare, color: Colors.black, size: 16)
+                                          const Icon(FontAwesomeIcons.penToSquare, color: Colors.black, size: 14)
                                         ],
                                       )),
                                 if (authorize.IsDelete('contact'))
                                   PopupMenuItem(
+                                      padding: EdgeInsets.only(left: 8),
                                       value: 2,
                                       child: Row(
                                         children: [
-                                          Text(translation(context).delete,
-                                              style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500)),
+                                          Text(translation(context).delete, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500)),
                                           const SizedBox(width: 4),
                                           const Icon(FontAwesomeIcons.trash, color: Colors.black87, size: 14)
                                         ],
@@ -267,16 +263,14 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                             //     const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
                                             content: Padding(
                                               padding: const EdgeInsets.only(top: 8.0),
-                                              child: Text(translation(context).alertDeleteContentContact,
-                                                  style: const TextStyle(fontSize: 14.0)),
+                                              child: Text(translation(context).alertDeleteContentContact, style: const TextStyle(fontSize: 14.0)),
                                             ),
                                             title: Row(children: [
                                               const Padding(
                                                 padding: EdgeInsets.only(right: 4.0),
                                                 child: Icon(FontAwesomeIcons.trash, color: Colors.red, size: 16.0),
                                               ),
-                                              Text(translation(context).alertDeleteTitleContact,
-                                                  style: const TextStyle(fontSize: 16.0))
+                                              Text(translation(context).alertDeleteTitleContact, style: const TextStyle(fontSize: 16.0))
                                             ]),
                                             actions: [
                                               TextButton(
@@ -284,9 +278,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                                         Navigator.of(context).popUntil((route) => route.isFirst);
                                                       }),
                                                   child: Text(translation(context).delete)),
-                                              TextButton(
-                                                  onPressed: () => Navigator.of(context).pop(),
-                                                  child: Text(translation(context).cancel))
+                                              TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(translation(context).cancel))
                                             ]);
                                       });
                                 }
@@ -455,16 +447,13 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                                         child: Padding(
                                                             padding: const EdgeInsets.only(left: 10.0),
                                                             child: Text(getTitleItemFilterStatus(itemm.nameStatusTicketContact),
-                                                                maxLines: 1,
-                                                                style: const TextStyle(
-                                                                    fontSize: 13.0, fontWeight: FontWeight.w500))))))
+                                                                maxLines: 1, style: const TextStyle(fontSize: 13.0, fontWeight: FontWeight.w500))))))
                                                 .toList(),
                                             value: state.filterTicketStatus,
                                             onChanged: (value) {
                                               if (value != null) {
                                                 _ticketsCubit.changeFilter(
-                                                    filterTicketStatus: value,
-                                                    filterTimeTicketContact: state.filterTimeTicketContact);
+                                                    filterTicketStatus: value, filterTimeTicketContact: state.filterTimeTicketContact);
                                               }
                                             },
                                             itemHeight: 35.0)))),
@@ -474,16 +463,13 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                   ElevatedButton(
                                       onPressed: () => Navigator.pop(context),
                                       style: ElevatedButton.styleFrom(
-                                          shape: const StadiumBorder(),
-                                          disabledBackgroundColor: Colors.grey,
-                                          backgroundColor: Colors.grey
+                                          shape: const StadiumBorder(), disabledBackgroundColor: Colors.grey, backgroundColor: Colors.grey
                                           // side: BorderSide(color: Colors.black, width: 0.6),
                                           ),
                                       child: Padding(
                                           padding: const EdgeInsets.symmetric(horizontal: 10),
                                           child: Text(translation(context).cancel,
-                                              style: TextStyle(
-                                                  color: Colors.black, fontWeight: FontWeight.w500, fontSize: textSmall)))),
+                                              style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: textSmall)))),
                                   const SizedBox(width: 12.0),
                                   ElevatedButton(
                                       onPressed: () {
@@ -493,13 +479,11 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                             filterTimeTicket: state.filterTimeTicketContact);
                                         Navigator.pop(context);
                                       },
-                                      style: ElevatedButton.styleFrom(
-                                          shape: const StadiumBorder(), backgroundColor: Colors.green[400]),
+                                      style: ElevatedButton.styleFrom(shape: const StadiumBorder(), backgroundColor: Colors.green[400]),
                                       child: Padding(
                                           padding: const EdgeInsets.symmetric(horizontal: 10.0),
                                           child: Text(translation(context).submit,
-                                              style: TextStyle(
-                                                  color: Colors.white, fontWeight: FontWeight.w500, fontSize: textSmall))))
+                                              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w500, fontSize: textSmall))))
                                 ]))
                           ]))));
             }
@@ -508,8 +492,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
   }
 
   void handleSubmitFilter(BuildContext context, TicketsState state) {
-    _ticketsCubit.onChangeFilter(
-        filterTicketStatus: state.filterTicketStatus, id: state.idcontact, filterTimeTicket: state.filterTimeTicketContact);
+    _ticketsCubit.onChangeFilter(filterTicketStatus: state.filterTicketStatus, id: state.idcontact, filterTimeTicket: state.filterTimeTicketContact);
     Navigator.pop(context);
   }
 }

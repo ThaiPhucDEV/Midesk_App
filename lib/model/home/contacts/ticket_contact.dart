@@ -14,9 +14,7 @@ class Datas1 extends Equatable {
 
   factory Datas1.fromJson(Map<String, dynamic> json) {
     return Datas1(
-        data: json['data'] != null || json['data'] is! List<dynamic>
-            ? (json['data'] as List).map((e) => Datas2.fromJson(e)).toList()
-            : const [],
+        data: json['data'] != null || json['data'] is! List<dynamic> ? (json['data'] as List).map((e) => Datas2.fromJson(e)).toList() : const [],
         to: json['to'] ?? json['total'],
         total: json['total']);
   }
@@ -191,8 +189,7 @@ class Datas2 extends Equatable {
       this.requester = -1});
 
   factory Datas2.fromJson(Map<String, dynamic> json) {
-    String idTicket =
-        json['ticket_id'] != null || json['ticket_id'] != '' ? json['ticket_id'].toString().replaceAll('#', '') : '';
+    String idTicket = json['ticket_id'] != null || json['ticket_id'] != '' ? json['ticket_id'].toString().replaceAll('#', '') : '';
     return Datas2(
         id: json['id'] ?? 0,
         types: json['typeList'] != null ? (json['typeList'] as List).map((e) => e.toString()).toList() : const [],
@@ -201,9 +198,8 @@ class Datas2 extends Equatable {
         isDeleted: json['is_delete'] ?? 0,
         title: json['title'] ?? "",
         priority: json['priority'] ?? 0,
-        requesterInfo: json['requester_info'] == null || json['requester_info'] == []
-            ? RequesterInfo.empty()
-            : RequesterInfo.fromJson(json['requester_info']),
+        requesterInfo:
+            json['requester_info'] == null || json['requester_info'] == [] ? RequesterInfo.empty() : RequesterInfo.fromJson(json['requester_info']),
         status: json['status'] ?? "",
         assignAgent: json['assign_agent'] ?? 0,
         channel: json['channel'] ?? "",
@@ -211,15 +207,11 @@ class Datas2 extends Equatable {
         datecreate: json['datecreate'] ?? 0,
         dateupdate: json['dateupdate'] ?? 0,
         requester: json['requester'] ?? 0,
-        getTicketCreator: json['get_ticket_creator'] != null
-            ? GetTicketCreator.fromJson(json['get_ticket_creator'])
-            : const GetTicketCreator.empty(),
-        getTicketAssigncontact: json['get_ticket_assign'] != null
-            ? GetTicketAssignContact.fromJson(json['get_ticket_assign'])
-            : const GetTicketAssignContact.empty(),
-        getTicketsDetail: json['get_tickets_detail'] != null
-            ? (json['get_tickets_detail'] as List).map((e) => GetTicketsDetail.fromJson(e)).toList()
-            : []);
+        getTicketCreator: json['get_ticket_creator'] != null ? GetTicketCreator.fromJson(json['get_ticket_creator']) : const GetTicketCreator.empty(),
+        getTicketAssigncontact:
+            json['get_ticket_assign'] != null ? GetTicketAssignContact.fromJson(json['get_ticket_assign']) : const GetTicketAssignContact.empty(),
+        getTicketsDetail:
+            json['get_tickets_detail'] != null ? (json['get_tickets_detail'] as List).map((e) => GetTicketsDetail.fromJson(e)).toList() : []);
   }
 
   Map<String, dynamic> toJson() {
@@ -292,7 +284,7 @@ class Datas2 extends Equatable {
 
 class GetTicketsContent {
   int? ticketId;
-  Null? content;
+  Null content;
 
   GetTicketsContent({this.ticketId, this.content});
 

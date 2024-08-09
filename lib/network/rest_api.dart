@@ -126,15 +126,15 @@ class DioHttpProvider {
         queryParameters: params,
       );
       responseJson = _returnResponse(res);
-      print('STATUS CODE url :$constantBase ==> code:: ${res.statusCode}');
+      print('STATUS CODE SUCCESS:: url :$constantBase ==> code:: ${res.statusCode}');
     } on DioException catch (e) {
-      print('error requester $e');
+      print('Exception Request:: $e');
+      print('STATUS CODE FAIL:: $url url:: $constantBase + params:: $params"  response::$responseJson');
       if (e.type == DioExceptionType.receiveTimeout || e.type == DioExceptionType.connectionTimeout) {
         print('Exception connecttimout or timeout');
         throw TimeOutException(message: "No internet!!! connectimeout or timeout");
       }
       responseJson = _returnResponse(e.response);
-      print('try catch Api DioError $url url + $constantBase + $params" $responseJson');
       responseJson = e.response!.data;
       print('status code ${e.response!.statusCode}');
       throw FetchDataException(message: e.message);
@@ -156,13 +156,11 @@ class DioHttpProvider {
         queryParameters: params,
         // options: Options(contentType: 'multipart/form-data')
       );
-      print(res.toString());
-      print("POST RESPONSE ${res.statusCode}");
       // if (res.statusCode == 401) {
       //   throw BadRequestException();
       // }
       responseJson = _returnResponse(res);
-      print('POST RESPONSE $responseJson');
+      print('POST RESPONSE:: $responseJson');
     } on DioException catch (e) {
       if (e.type == DioExceptionType.receiveTimeout || e.type == DioExceptionType.connectionTimeout) {
         print('Exception connection or timeout');
@@ -172,7 +170,7 @@ class DioHttpProvider {
       print('status code ${e.response!.statusCode}');
       throw FetchDataException(message: e.message);
     }
-    print('data reponse POST request$responseJson');
+    print('Exception Post request:: $responseJson');
     return responseJson;
   }
 
@@ -180,8 +178,7 @@ class DioHttpProvider {
     print("dioPostRequest $url");
     var responseJson;
     try {
-      Response res =
-          await dio!.post(constantBase!, data: body, options: Options(headers: {"Content-Type": "multipart/form-data"}));
+      Response res = await dio!.post(constantBase!, data: body, options: Options(headers: {"Content-Type": "multipart/form-data"}));
       print("POST RESPONSE ${res.statusCode}");
 
       responseJson = _returnResponse(res);
@@ -278,8 +275,7 @@ class DioHttpProvider {
       method: requestOptions.method,
       headers: requestOptions.headers,
     );
-    return dio!.request<dynamic>(requestOptions.path,
-        data: requestOptions.data, queryParameters: requestOptions.queryParameters, options: options);
+    return dio!.request<dynamic>(requestOptions.path, data: requestOptions.data, queryParameters: requestOptions.queryParameters, options: options);
   }
 
   Future<bool> refreshToken() async {
@@ -321,9 +317,7 @@ class DioHttpProvider {
         } catch (e) {
           data["message"] = "Internal Error Catch";
         }
-      } else if (e.type == DioErrorType.connectionTimeout ||
-          e.type == DioErrorType.receiveTimeout ||
-          e.type == DioErrorType.sendTimeout) {
+      } else if (e.type == DioErrorType.connectionTimeout || e.type == DioErrorType.receiveTimeout || e.type == DioErrorType.sendTimeout) {
         data["message"] = "Request timeout";
         data["statusCode"] = 408;
       } else if (e.error is SocketException) {

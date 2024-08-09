@@ -108,6 +108,7 @@ class _ScreenCommentState extends State<ScreenComment> {
         // _cubit.fetchChats(index: 1, isBackChat: true);
         _cubit.fetchChats(index: 1);
       }
+      ChatCubit.isContextDetail = false;
     });
   }
 }

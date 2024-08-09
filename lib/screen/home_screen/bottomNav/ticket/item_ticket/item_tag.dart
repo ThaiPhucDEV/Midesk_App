@@ -48,7 +48,7 @@ class ItemTag extends StatelessWidget {
     return InputChip(
       deleteIconColor: kWhiteColor,
       backgroundColor: color.HexToColor(),
-      labelPadding: EdgeInsets.zero,
+      labelPadding: EdgeInsets.only(left: 4.0),
       onDeleted: isDeleted == 0
           ? () {
               if (MyApp.network == NetworkStatus.disconnect) {

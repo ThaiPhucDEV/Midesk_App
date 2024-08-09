@@ -423,7 +423,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                       : isSelected
                           ? '#5BA46C'.HexToColor()
                           : kWhiteColor,
-                  borderRadius: const BorderRadius.all(Radius.circular(8))),
+                  borderRadius: const BorderRadius.all(Radius.circular(10))),
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 (pathSvg != null)
                     ? SvgPicture.asset(

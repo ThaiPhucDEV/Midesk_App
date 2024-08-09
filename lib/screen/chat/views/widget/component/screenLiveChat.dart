@@ -111,6 +111,7 @@ class _ScreenLiveChatState extends State<ScreenLiveChat> {
       if (!ChatCubit.enableFilterChat) {
         _cubit.fetchChats(index: 2);
       }
+      ChatCubit.isContextDetail = false;
     });
     print('idkey ${state.chats[index].id_key}');
   }

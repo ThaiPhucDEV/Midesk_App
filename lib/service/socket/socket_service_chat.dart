@@ -268,7 +268,7 @@ class SocketChat {
       if (json.isEmpty) {
         onData([]);
       } else {
-        var messages = json.map((e) => ChatMessage.fromRawJson(e)).toList();
+        List<ChatMessage> messages = json.map((e) => ChatMessage.fromRawJson(e)).toList();
         if (ChatCubit.chatsOriginal.isNotEmpty) {
           for (var item in messages) {
             for (var element in ChatCubit.chatsOriginal) {
@@ -298,12 +298,12 @@ class SocketChat {
     _socket.on('NEW_MESSAGE', (value) {
       log("ON NEW MESSAGE: ${value.toString()}");
       var json = value as List;
-      log('listenMessage NEW_MESSAGE BaseMessenger :$value');
+      log('listenMessage NEW_MESSAGE DETAIL::: $value');
       if (json.isEmpty) {
         onData([]);
       } else {
         var messages = json.map((e) => BaseMessenger.fromJson(e)).toList();
-        log('json listenMessage NEW_MESSAGE $messages');
+        log('parse NEW_MESSAGE DETAIL::: $messages');
         onData(messages);
       }
     });
