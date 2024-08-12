@@ -1,24 +1,18 @@
 // ignore_for_file: no_leading_underscores_for_local_identifiers
 
 import 'dart:async';
-import 'dart:convert';
 import 'dart:developer';
-import 'dart:io';
+
 import 'package:bloc/bloc.dart';
-import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/auth_bloc/auth_state.dart';
-import 'package:midesk/bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
-import 'package:midesk/service/mifone_service.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../model/user/User.dart';
-import '../../model/user/user_locator.dart';
+
 import '../../network/rest_api.dart';
-import '../../utils/preference_utils.dart';
 
 class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> {
   final UserRepository userRepository;
@@ -52,18 +46,19 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
     removeKeys();
     IsarService().deleteAllIsar();
     locator<DioHttpProvider>().setBaseUrl("");
-    if (!(MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-        MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.NONE") ||
-        MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.UNREGISTERED"))) {
-      prefs.remove('token');
-      prefs.remove("profile");
-      prefs.remove("key-sip");
-      await MifoneService.instance.unregister();
-    } else {
-      prefs.remove('token');
-      prefs.remove("profile");
-      prefs.remove("key-sip");
-    }
+    // Dien handle sau
+    // if (!(MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
+    //     MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.NONE") ||
+    //     MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.UNREGISTERED"))) {
+    //   prefs.remove('token');
+    //   prefs.remove("profile");
+    //   prefs.remove("key-sip");
+    //   await MifoneService.instance.unregister();
+    // } else {
+    //   prefs.remove('token');
+    //   prefs.remove("profile");
+    //   prefs.remove("key-sip");
+    // }
     emit(state.copyWith(page: AuthenticationPage.login));
   }
 
@@ -81,6 +76,7 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
       prefs.remove('ticketId');
       prefs.remove('showPin');
       prefs.remove('deleteTicket');
+      prefs.remove('key-sip');
       prefs.remove('PinTickets');
       log('remove keys');
     });

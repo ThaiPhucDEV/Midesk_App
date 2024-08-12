@@ -5,32 +5,30 @@ import 'dart:developer';
 import 'dart:io';
 import 'dart:ui';
 
-import 'package:dio/dio.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
-import 'package:midesk/utils/accessories/size/scale_size.dart';
-import 'package:midesk/utils/accessories/style/HexColor.dart';
-import 'package:midesk/bloc/call/bloc_call_event.dart';
-import 'package:midesk/bloc/call/bloc_call_state.dart';
 import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
+import 'package:midesk/bloc/sip/cubit.dart';
+import 'package:midesk/bloc/sip/state.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/auths/authorize.dart';
-import 'package:midesk/libs/dart_sip/src/mifone_helper.dart';
 import 'package:midesk/model/home/ticket/ticket/new_ticket_offline.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/contact/Contact_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/Ticket_screen.dart';
-import 'package:midesk/service/mifone_service.dart';
+import 'package:midesk/utils/accessories/size/scale_size.dart';
+import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/utils/action/debounce.dart';
 import 'package:midesk/utils/common.dart';
-import '../../bloc/call/bloc_call.dart';
+
 import '../../bloc/chat_bloc/chat_cubit.dart';
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../main.dart';
@@ -39,14 +37,13 @@ import '../../model/user/user_locator.dart';
 import '../../network/api_provider/ticket_api.dart';
 import '../../network/app_exception.dart';
 import '../../service/isar_service/isar_service.dart';
-import '../../service/status_network/network_service.dart';
 import '../../service/service_location.dart';
+import '../../service/status_network/network_service.dart';
 import '../../utils/preference_utils.dart';
 import '../chat/chat_screen.dart';
 import 'bottomNav/notification/Nofiti_screen.dart';
 import 'bottomNav/setting/screen/Setting_screen.dart';
 import 'bottomNav/ticket/component/show_hidden_bottombar.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 bool mountedSocket = false;
 
@@ -57,18 +54,17 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => HomeScreenState();
 }
 
-class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener, WidgetsBindingObserver {
+class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserver {
   ScrollController scrollController = ScrollController();
   ScrollController homecontroller = ScrollController();
   var auth = Authorize();
   late TicketNewCubit cubit;
   late TicketsCubit cubitTickets;
   late TicketDetailCubit cubitDetail;
+  SipCubit sipCubit = SipCubit();
   String deviceTokenVOIP = "";
   int count = 1;
   final RouteObserver<PageRoute> routeObserver = RouteObserver<PageRoute>();
-  late final CallBloc bloc;
-  final MiFoneHelper _helper = MiFoneHelper();
   TicketAPI api = TicketAPI();
   MethodChannel channel = const MethodChannel("channel_check_flag");
   bool isIncomingFlag = false;
@@ -81,7 +77,6 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
 
   @override
   void didChangeDependencies() {
-    // TODO: implement didChangeDependencies
     super.didChangeDependencies();
   }
 
@@ -90,12 +85,6 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
     scrollController = ScrollController();
     init();
     cubitTickets = BlocProvider.of<TicketsCubit>(context);
-    // BlocProvider.of<AuthenticationBloc>(context)
-    //               .add(AuthenticationLoggedOut());
-    MifoneService.init();
-    _helper.addMiFoneHelperListener(this);
-    bloc = CallBloc(helper: _helper);
-    bloc.add(FetchConfigEvent());
     super.initState();
     initNetWork();
     //init data contact for isar
@@ -223,6 +212,27 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
   @override
   Future<void> didChangeAppLifecycleState(AppLifecycleState state) async {
     print("[CHECK LifeCycleState:  $state]");
+    if (Platform.isAndroid) {
+      if (state == AppLifecycleState.hidden) {
+        if (sipCubit.helper.registered || sipCubit.helper.connecting) {
+          sipCubit.unregister();
+        }
+      } else if (state == AppLifecycleState.resumed) {
+        if (!sipCubit.helper.registered) sipCubit.registerSip();
+      }
+    } else {
+      if (state == AppLifecycleState.resumed) {
+        if (!sipCubit.helper.registered) {
+          sipCubit.registerSip();
+        }
+      } else if (state == AppLifecycleState.inactive) {
+        if (sipCubit.helper.registered || sipCubit.helper.connecting) {
+          sipCubit.unregister();
+        }
+      } else if (state == AppLifecycleState.hidden) {
+        // await MethodUtil.instance.invokeMethod(MethodKey.closeApp);
+      }
+    }
     if (state == AppLifecycleState.detached) {
       PreferenceUtils.setBool('stateInternet', false);
       //Check call when open app from background
@@ -230,6 +240,23 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
   }
 
   init() async {
+    bool isIncomingFromPusher = await checkIncomingFlag();
+    if (isIncomingFromPusher) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => CallingPage(
+            isCallOut: false,
+            helper: sipCubit.helper,
+            isFromPusher: true,
+            extension: "Incoming call",
+            displayName: 'Incoming call',
+          ),
+        ),
+      );
+    } else {
+      sipCubit.init();
+    }
     initChat();
     String deviceToken = await getDeviceToken();
     print("=====>> TOKEN PUSH NOTIFICATION  [$deviceToken]");
@@ -239,15 +266,12 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
     String? deviceName = await Common().getDeviceName();
     var dataUser = locator.get<UserLocator>().getUser().data_user;
     await FirebaseTokenRepository()
-        .insertToken(deviceToken, platformDevice, deviceId!, deviceName!, dataUser.agent_id, dataUser.extension)
+        .insertToken(deviceToken, platformDevice, deviceId!, deviceName!, dataUser.agent_id,
+            dataUser.extension)
         .then((value) => {
               print("[PUSH TOKEN TO SERVER]  ${value.toString()}"),
               PreferenceUtils.setBool("key-PushNotification", true),
             });
-
-    bool isIncoming = await checkIncomingFlag();
-
-    print('Is incoming flag: $isIncoming');
   }
 
   // initial for chat
@@ -264,12 +288,12 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
   }
 
   Future<bool> checkIncomingFlag() async {
-    try {
-      final bool isIncomingFlag = await channel.invokeMethod('check_flag_incoming');
+    if (Platform.isAndroid) {
+      bool isIncomingFlag = PreferenceUtils.getBool(PrefKey.isIncomingFromFCM) ?? false;
       return isIncomingFlag;
-    } on PlatformException catch (e) {
-      print('Error: ${e.message}');
-      return false;
+    } else {
+      bool isIncomingFlag = await channel.invokeMethod('check_flag_incoming');
+      return isIncomingFlag;
     }
   }
 
@@ -283,133 +307,150 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
   Widget build(BuildContext context) {
     auth.init(locator.get<UserLocator>().getUserMap());
     SizeExtension().init(context);
-    return BlocProvider(
-        create: (context) => bloc,
-        child: Builder(builder: (context) {
-          return BlocListener<CallBloc, CallBlocState>(
-              listenWhen: (prev, curr) {
-                return curr is FetchConfigSuccess || curr is RegisterCallLoaded || curr is IncomingCallState;
+    return Builder(builder: (context) {
+      return WillPopScope(
+        onWillPop: () async => false,
+        child: Scaffold(
+          bottomNavigationBar: ShowHideBottomBar(
+            scrollController: scrollController,
+            height: Platform.isIOS
+                ? (SizeExtension.safeBlockVertical! * 8)
+                : (SizeExtension.safeBlockVertical! * 6.8),
+            child: BottomNavigationBar(
+              selectedFontSize: (SizeExtension.safeBlockHorizontal! * 2.5),
+              unselectedFontSize: SizeExtension.safeBlockHorizontal! * 2.5,
+              selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
+              unselectedItemColor: Colors.black,
+              selectedItemColor: Colors.blue,
+              backgroundColor: kF4F4F4,
+              items: <BottomNavigationBarItem>[
+                BottomNavigationBarItem(
+                    activeIcon: Padding(
+                        padding: const EdgeInsets.only(bottom: 5.0),
+                        child: Image.asset('assets/images/ticket.png',
+                            color: kBlueColor,
+                            width: SizeExtension.safeBlockVertical! * 8,
+                            height: SizeExtension.safeBlockHorizontal! * 6)),
+                    label: AppLocalizations.of(context)!.ticket,
+                    icon: Padding(
+                        padding: const EdgeInsets.only(bottom: 5),
+                        child: Image.asset('assets/images/ticket.png',
+                            width: SizeExtension.safeBlockVertical! * 8,
+                            height: SizeExtension.safeBlockHorizontal! * 6))),
+                if (auth.IsView('social'))
+                  BottomNavigationBarItem(
+                      activeIcon: Padding(
+                          padding: const EdgeInsets.only(bottom: 5),
+                          child: Image.asset('assets/images/chatt.png',
+                              color: kBlueColor,
+                              width: SizeExtension.safeBlockVertical! * 8,
+                              height: SizeExtension.safeBlockHorizontal! * 6)),
+                      //label: AppString.textMessage,
+                      label: AppLocalizations.of(context)!.message,
+                      icon: Padding(
+                          padding: const EdgeInsets.only(bottom: 5),
+                          child: Image.asset('assets/images/chatt.png',
+                              width: SizeExtension.safeBlockVertical! * 8,
+                              height: SizeExtension.safeBlockHorizontal! * 6))),
+                BottomNavigationBarItem(
+                    activeIcon: Padding(
+                        padding: const EdgeInsets.only(bottom: 5),
+                        child: Image.asset('assets/images/people.png',
+                            color: kBlueColor,
+                            width: SizeExtension.safeBlockVertical! * 8,
+                            height: SizeExtension.safeBlockHorizontal! * 6)),
+                    label: translation(context).contact,
+                    // label: translation(context).contact,
+                    icon: Padding(
+                        padding: const EdgeInsets.only(bottom: 5),
+                        child: Image.asset('assets/images/people.png',
+                            width: SizeExtension.safeBlockVertical! * 8,
+                            height: SizeExtension.safeBlockHorizontal! * 6))),
+                if (auth.IsView('social'))
+                  BottomNavigationBarItem(
+                      activeIcon: Padding(
+                          padding: const EdgeInsets.only(bottom: 5),
+                          child: Image.asset('assets/images/bell_ring.png',
+                              color: kBlueColor,
+                              width: SizeExtension.safeBlockVertical! * 8,
+                              height: SizeExtension.safeBlockHorizontal! * 6)),
+                      label: translation(context).notification,
+                      // label: translation(context).notification,
+                      icon: BlocConsumer<TicketsCubit, TicketsState>(listener: (context, state) {
+                        timer.run(() {
+                          context
+                              .read<NotificationCubit>()
+                              .fetchNotifications(id: locator.get<UserLocator>().getId());
+                        }, milisecon: 3000);
+                      }, builder: (context, state) {
+                        return BlocBuilder<NotificationCubit, NotificationState>(
+                            builder: (context, state) {
+                          return state.countUnread == 0
+                              ? Padding(
+                                  padding: const EdgeInsets.only(bottom: 5),
+                                  child: Image.asset('assets/images/bell_ring.png',
+                                      width: SizeExtension.safeBlockVertical! * 8,
+                                      height: SizeExtension.safeBlockHorizontal! * 6))
+                              : Padding(
+                                  padding: const EdgeInsets.only(bottom: 5),
+                                  child: Badge(
+                                      alignment: Alignment.topCenter,
+                                      offset: Offset(8, -4),
+                                      backgroundColor: kredAccent,
+                                      label: Text('${state.countUnread}'),
+                                      child: Image.asset('assets/images/bell_ring.png',
+                                          width: SizeExtension.safeBlockVertical! * 8,
+                                          height: SizeExtension.safeBlockHorizontal! * 6)));
+                        });
+                      })),
+                BottomNavigationBarItem(
+                    activeIcon: Padding(
+                        padding: const EdgeInsets.only(bottom: 5),
+                        child: Image.asset('assets/images/settings.png',
+                            color: kBlueColor,
+                            width: SizeExtension.safeBlockVertical! * 8,
+                            height: SizeExtension.safeBlockHorizontal! * 6)),
+                    label: translation(context).settings,
+                    // label: translation(context).setting,
+                    icon: Padding(
+                        padding: const EdgeInsets.only(bottom: 5),
+                        child: Image.asset('assets/images/settings.png',
+                            width: SizeExtension.safeBlockVertical! * 8,
+                            height: SizeExtension.safeBlockHorizontal! * 6))),
+              ],
+              currentIndex: bottomSelectedIndex,
+              onTap: (index) {
+                setState(() {
+                  bottomSelectedIndex = index;
+                  selectedIndex = index;
+                });
               },
-              listener: (context, state) {},
-              child: WillPopScope(
-                  onWillPop: () async => false,
-                  child: Scaffold(
-                      bottomNavigationBar: ShowHideBottomBar(
-                          scrollController: scrollController,
-                          height:
-                              Platform.isIOS ? (SizeExtension.safeBlockVertical! * 8) : (SizeExtension.safeBlockVertical! * 6.8),
-                          child: BottomNavigationBar(
-                              selectedFontSize: (SizeExtension.safeBlockHorizontal! * 2.5),
-                              unselectedFontSize: SizeExtension.safeBlockHorizontal! * 2.5,
-                              selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
-                              unselectedItemColor: Colors.black,
-                              selectedItemColor: Colors.blue,
-                              backgroundColor: kF4F4F4,
-                              items: <BottomNavigationBarItem>[
-                                BottomNavigationBarItem(
-                                    activeIcon: Padding(
-                                        padding: const EdgeInsets.only(bottom: 5.0),
-                                        child: Image.asset('assets/images/ticket.png',
-                                            color: kBlueColor,
-                                            width: SizeExtension.safeBlockVertical! * 8,
-                                            height: SizeExtension.safeBlockHorizontal! * 6)),
-                                    label: AppLocalizations.of(context)!.ticket,
-                                    icon: Padding(
-                                        padding: const EdgeInsets.only(bottom: 5),
-                                        child: Image.asset('assets/images/ticket.png',
-                                            width: SizeExtension.safeBlockVertical! * 8,
-                                            height: SizeExtension.safeBlockHorizontal! * 6))),
-                                if (auth.IsView('social'))
-                                  BottomNavigationBarItem(
-                                      activeIcon: Padding(
-                                          padding: const EdgeInsets.only(bottom: 5),
-                                          child: Image.asset('assets/images/chatt.png',
-                                              color: kBlueColor,
-                                              width: SizeExtension.safeBlockVertical! * 8,
-                                              height: SizeExtension.safeBlockHorizontal! * 6)),
-                                      //label: AppString.textMessage,
-                                      label: AppLocalizations.of(context)!.message,
-                                      icon: Padding(
-                                          padding: const EdgeInsets.only(bottom: 5),
-                                          child: Image.asset('assets/images/chatt.png',
-                                              width: SizeExtension.safeBlockVertical! * 8,
-                                              height: SizeExtension.safeBlockHorizontal! * 6))),
-                                BottomNavigationBarItem(
-                                    activeIcon: Padding(
-                                        padding: const EdgeInsets.only(bottom: 5),
-                                        child: Image.asset('assets/images/people.png',
-                                            color: kBlueColor,
-                                            width: SizeExtension.safeBlockVertical! * 8,
-                                            height: SizeExtension.safeBlockHorizontal! * 6)),
-                                    label: translation(context).contact,
-                                    // label: translation(context).contact,
-                                    icon: Padding(
-                                        padding: const EdgeInsets.only(bottom: 5),
-                                        child: Image.asset('assets/images/people.png',
-                                            width: SizeExtension.safeBlockVertical! * 8,
-                                            height: SizeExtension.safeBlockHorizontal! * 6))),
-                                if (auth.IsView('social'))
-                                  BottomNavigationBarItem(
-                                      activeIcon: Padding(
-                                          padding: const EdgeInsets.only(bottom: 5),
-                                          child: Image.asset('assets/images/bell_ring.png',
-                                              color: kBlueColor,
-                                              width: SizeExtension.safeBlockVertical! * 8,
-                                              height: SizeExtension.safeBlockHorizontal! * 6)),
-                                      label: translation(context).notification,
-                                      // label: translation(context).notification,
-                                      icon: BlocConsumer<TicketsCubit, TicketsState>(listener: (context, state) {
-                                        timer.run(() {
-                                          context
-                                              .read<NotificationCubit>()
-                                              .fetchNotifications(id: locator.get<UserLocator>().getId());
-                                        }, milisecon: 3000);
-                                      }, builder: (context, state) {
-                                        return BlocBuilder<NotificationCubit, NotificationState>(builder: (context, state) {
-                                          return state.countUnread == 0
-                                              ? Padding(
-                                                  padding: const EdgeInsets.only(bottom: 5),
-                                                  child: Image.asset('assets/images/bell_ring.png',
-                                                      width: SizeExtension.safeBlockVertical! * 8,
-                                                      height: SizeExtension.safeBlockHorizontal! * 6))
-                                              : Padding(
-                                                  padding: const EdgeInsets.only(bottom: 5),
-                                                  child: Badge(
-                                                      alignment: Alignment.topCenter,
-                                                      offset: Offset(8, -4),
-                                                      backgroundColor: kredAccent,
-                                                      label: Text('${state.countUnread}'),
-                                                      child: Image.asset('assets/images/bell_ring.png',
-                                                          width: SizeExtension.safeBlockVertical! * 8,
-                                                          height: SizeExtension.safeBlockHorizontal! * 6)));
-                                        });
-                                      })),
-                                BottomNavigationBarItem(
-                                    activeIcon: Padding(
-                                        padding: const EdgeInsets.only(bottom: 5),
-                                        child: Image.asset('assets/images/settings.png',
-                                            color: kBlueColor,
-                                            width: SizeExtension.safeBlockVertical! * 8,
-                                            height: SizeExtension.safeBlockHorizontal! * 6)),
-                                    label: translation(context).settings,
-                                    // label: translation(context).setting,
-                                    icon: Padding(
-                                        padding: const EdgeInsets.only(bottom: 5),
-                                        child: Image.asset('assets/images/settings.png',
-                                            width: SizeExtension.safeBlockVertical! * 8,
-                                            height: SizeExtension.safeBlockHorizontal! * 6))),
-                              ],
-                              currentIndex: bottomSelectedIndex,
-                              onTap: (index) {
-                                setState(() {
-                                  bottomSelectedIndex = index;
-                                  selectedIndex = index;
-                                });
-                              })),
-                      body: BlocBuilder<CallBloc, CallBlocState>(builder: (context, state) {
-                        return _buildBody();
-                      }))));
-        }));
+            ),
+          ),
+          body: BlocProvider(
+            create: (context) => sipCubit,
+            child: BlocListener<SipCubit, SipState>(
+              listener: (context, state) {
+                if (state is SipIncomingCallState) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => CallingPage(
+                        isCallOut: false,
+                        extension: state.call.remote_identity!,
+                        helper: sipCubit.helper,
+                        displayName: state.call.remote_identity!,
+                      ),
+                    ),
+                  );
+                }
+              },
+              child: _buildBody(),
+            ),
+          ),
+        ),
+      );
+    });
   }
 
   Future getDeviceToken() async {
@@ -450,36 +491,6 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
           return TicketScreen(scrollController: scrollController);
       }
     }
-  }
-
-  @override
-  void callStateChanged(Call call, CallState state) {
-    if (state.state.toString() == 'CallStateEnum.CALL_INITIATION') {
-      String remoteCall = call.remote_identity.toString();
-      MifoneService.instance.initial(call);
-      Navigator.push(context, MaterialPageRoute(builder: (context) => CallScreenWidget(_helper, call, call.direction)))
-          .then((_) => setState(() {}));
-    }
-  }
-
-  @override
-  void onNewMessage(MiFoneMessageRequest msg) {
-    // TODO: implement onNewMessage
-  }
-
-  @override
-  void onNewNotify(Notify ntf) {
-    // TODO: implement onNewNotify
-  }
-
-  @override
-  void registrationStateChanged(RegistrationState state) {
-    // TODO: implement registrationStateChanged
-  }
-
-  @override
-  void transportStateChanged(TransportState state) {
-    // TODO: implement transportStateChanged
   }
 
   @override

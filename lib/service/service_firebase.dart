@@ -1,10 +1,9 @@
-import 'dart:developer';
-
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:html_unescape/html_unescape.dart';
 import 'package:midesk/service/service_location.dart';
+
 import '../screen/navigation/Argument/agrument.dart';
 import 'local_notification_service.dart';
-import 'package:html_unescape/html_unescape.dart';
 
 class FireBaseService {
   FireBaseService();
@@ -17,7 +16,10 @@ class FireBaseService {
         var dataId = message.data["code"];
         // var datatitle = message.data["title"];
         if (route != null) {
-          locator<NavigationService>().navigatorKey.currentState?.pushNamed('/$route', arguments: ArgDetailTicket(index: 2, id: int.parse(dataId)));
+          locator<NavigationService>()
+              .navigatorKey
+              .currentState
+              ?.pushNamed('/$route', arguments: ArgDetailTicket(index: 2, id: int.parse(dataId)));
         }
       }
     });
@@ -56,7 +58,8 @@ class FireBaseService {
     });
   }
 
-  void listenToNotification() => LocalNotificationService().onNotificationClick.stream.listen(onNoticationListener);
+  void listenToNotification() =>
+      LocalNotificationService().onNotificationClick.stream.listen(onNoticationListener);
 
   void onNoticationListener(String? payload) {
     if (payload != null && payload.isNotEmpty) {

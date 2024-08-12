@@ -1,15 +1,14 @@
+import 'dart:convert';
 import 'dart:developer';
 
 import 'package:dio/dio.dart';
-import 'dart:convert' show jsonDecode, jsonEncode;
 import 'package:midesk/libs/auths/authorize.dart';
-import 'package:midesk/model/user/User.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../model/user/User.dart';
 import '../network/rest_api.dart';
 import '../service/service_location.dart';
-import '../service/socket/socket_service_viewticket.dart';
 import '../utils/app_env.dart';
 
 class UserRepository {
@@ -52,14 +51,20 @@ class UserRepository {
     print('loginUrl $loginUrl $username $password');
 
     //call api get data user
-    Response response = await _dio.post(loginUrl, data: {"email": username, "password": password});
-    Map<String, dynamic> jsonInput = jsonDecode('$response');
-    String user = jsonEncode(User.fromJson(jsonInput['data']));
-    await PreferenceUtils.remove("profile");
-    await PreferenceUtils.setString("profile", user);
-    var dataUser = User.fromJson(jsonInput['data']);
-    // print('------USER-------');
-    log("dataUser $dataUser");
-    return jsonInput['data']['access_token'];
+    try {
+      Response response =
+          await _dio.post(loginUrl, data: {"email": username, "password": password});
+      Map<String, dynamic> jsonInput = jsonDecode('$response');
+      String user = jsonEncode(User.fromJson(jsonInput['data']));
+      await PreferenceUtils.remove("profile");
+      await PreferenceUtils.setString("profile", user);
+      var dataUser = User.fromJson(jsonInput['data']);
+      // print('------USER-------');
+      log("dataUser $dataUser");
+      return jsonInput['data']['access_token'];
+    } catch (e, stacktrace) {
+      log("error login: $e, $stacktrace");
+      return '';
+    }
   }
 }

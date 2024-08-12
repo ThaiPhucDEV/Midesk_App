@@ -1,19 +1,170 @@
+import 'package:flutter_callkeep/flutter_callkeep.dart';
+import 'package:midesk/libs/dart_sip/src/constants.dart';
+import 'package:midesk/model/call/sip_info.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_ticket_detail.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
+import 'package:midesk/utils/aes_cruypto.dart';
+import 'package:midesk/utils/app_method_channel.dart';
+import 'package:uuid/uuid.dart';
+
 import 'bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'bloc/close_chat/close_chat_cubit.dart';
 import 'bloc/contact_bloc/cubit/contact_cubit.dart';
-import 'bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
-import 'lang/l10n/language_constant.dart';
 import 'libs/dart_sip/src/mifone_helper.dart';
 import 'model/home/contacts/contact.dart';
 import 'network/api_provider/ticket_api.dart';
 import 'screen/chat/chat_screen.dart';
 
-// 1 check backgroundless
+class ListenRejectCallSip implements MiFoneHelperListener {
+  MiFoneHelper helper;
+  ListenRejectCallSip(this.helper);
+
+  @override
+  void callStateChanged(Call call, CallState state) {
+    print("CallState reject call: ${state.state}");
+    if (state.state == CallStateEnum.PROGRESS) {
+      call.hangup({"cause": Causes.BUSY, "status_code": 486});
+    } else if (state.state == CallStateEnum.FAILED) {
+      helper.unregister(true);
+    }
+  }
+
+  @override
+  void registrationStateChanged(RegistrationState state) {
+    print("RegistrationState reject call: ${state.state}");
+  }
+
+  @override
+  void onNewMessage(MiFoneMessageRequest msg) {
+    // TODO: implement onNewMessage
+  }
+
+  @override
+  void onNewNotify(Notify ntf) {
+    // TODO: implement onNewNotify
+  }
+
+  @override
+  void transportStateChanged(TransportState state) {
+    // TODO: implement transportStateChanged
+  }
+}
+
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  print("Handling a background message: $message");
+  await Firebase.initializeApp();
+  AppMethodChannel.init();
+  await PreferenceUtils.init();
+  FirebaseMessaging messaging = FirebaseMessaging.instance;
+  Map<String, dynamic> data = message.data;
+  Map<String, dynamic> dataMessageRaw = message.toMap();
+  print("Raw message: $dataMessageRaw");
+  String type = data['type'];
+  if (type == "logout") {
+    // Logout
+    return;
+  }
+  if (type == "endcall") {
+    await PreferenceUtils.setBool(PrefKey.isEndCallFromFCM, true);
+    await CallKeep.instance.endAllCalls();
+    final callKeepBaseConfig = CallKeepBaseConfig(
+      appName: 'MiDesk',
+      androidConfig: CallKeepAndroidConfig(
+        logo: 'mipmap/launcher_icon',
+        accentColor: "#FF006766",
+        notificationIcon: 'mipmap/launcher_icon',
+      ),
+      iosConfig: CallKeepIosConfig(
+          iconName: 'Icon', maximumCallGroups: 1, handleType: CallKitHandleType.generic),
+    );
+    var uuid = const Uuid().v4();
+    final config = CallKeepIncomingConfig.fromBaseConfig(
+      config: callKeepBaseConfig,
+      uuid: uuid,
+      contentTitle: PreferenceUtils.getString(PrefKey.prevDisplayName) ?? 'Unknow',
+      hasVideo: false,
+      handle: PreferenceUtils.getString(PrefKey.prevCallNum) ?? 'Unknow',
+      callerName: PreferenceUtils.getString(PrefKey.prevDisplayName) ?? 'Unknow',
+      extra: {"data1": "ddwwd", "data2": 'dwqddddd'},
+    );
+    await CallKeep.instance.showMissCallNotification(config);
+    return;
+  }
+  String callNum = data['call-num'];
+  String displayName = callNum;
+  await PreferenceUtils.setString(PrefKey.prevCallNum, callNum);
+  await PreferenceUtils.setString(PrefKey.prevDisplayName, displayName);
+
+  final callKeepBaseConfig = CallKeepBaseConfig(
+    appName: 'MiDesk',
+    androidConfig: CallKeepAndroidConfig(
+      logo: 'mipmap/launcher_icon',
+      accentColor: "#FF006766",
+      notificationIcon: 'mipmap/launcher_icon',
+    ),
+    iosConfig: CallKeepIosConfig(
+        iconName: 'Icon', maximumCallGroups: 1, handleType: CallKitHandleType.generic),
+  );
+  var uuid = const Uuid().v4();
+  final config = CallKeepIncomingConfig.fromBaseConfig(
+    config: callKeepBaseConfig,
+    uuid: uuid,
+    contentTitle: displayName,
+    hasVideo: false,
+    handle: callNum,
+    callerName: displayName,
+    extra: {"data1": "ddwwd", "data2": 'dwqddddd'},
+  );
+  await CallKeep.instance.displayIncomingCall(config);
+  await PreferenceUtils.setBool(PrefKey.isIncomingFromFCM, true);
+  CallKeep.instance.onEvent.listen((event) async {
+    if (event == null) return;
+    switch (event.type) {
+      case CallKeepEventType.callAccept:
+        await PreferenceUtils.setBool(PrefKey.isAnswerCall, true);
+        break;
+      case CallKeepEventType.callDecline:
+        if (PreferenceUtils.getBool(PrefKey.isEndCallFromFCM) ?? false) {
+          await PreferenceUtils.setBool(PrefKey.isEndCallFromFCM, false);
+          await PreferenceUtils.setBool(PrefKey.isIncomingFromFCM, false);
+          return;
+        }
+        await PreferenceUtils.setBool(PrefKey.isIncomingFromFCM, false);
+        print("DECLINED =========================================");
+        MiFoneHelper helper = MiFoneHelper();
+        helper.addMiFoneHelperListener(ListenRejectCallSip(helper));
+        SipInfo sipInfo = DecryptionUtil.getSipInfo();
+        String sipProxy = sipInfo.proxy;
+        String port = sipInfo.port;
+        String ext = sipInfo.extension;
+        String password = sipInfo.password;
+        String domain = sipInfo.domain;
+        UaSettings settings = UaSettings();
+        settings.webSocketUrl = "wss://$sipProxy:$port/wss";
+        final Map<String, String> wsExtraHeaders = {
+          'Origin': 'https://$sipProxy',
+          'Host': '$sipProxy:$port'
+        };
+        settings.domain = domain;
+        settings.webSocketSettings.extraHeaders = wsExtraHeaders;
+        settings.webSocketSettings.allowBadCertificate = true;
+        settings.uri = "sip:$ext@$domain";
+        settings.authorizationUser = ext;
+        settings.password = password;
+        settings.displayName = ext;
+        settings.userAgent = 'MiDesk App';
+        settings.dtmfMode = DtmfMode.RFC2833;
+        helper.start(settings);
+        break;
+      case CallKeepEventType.callTimedOut:
+      case CallKeepEventType.callEnded:
+        await PreferenceUtils.setBool(PrefKey.isIncomingFromFCM, false);
+        break;
+      default:
+        break;
+    }
+  });
 }
 
 String locateCurrent = '';
@@ -21,11 +172,12 @@ Future main() async {
   debugPaintSizeEnabled = false;
   WidgetsFlutterBinding.ensureInitialized();
   await ScreenUtil.ensureScreenSize();
+  AppMethodChannel.init();
   // await SingletonService().
   await SingletonService().setupLocator();
   await PreferenceUtils.init();
   await dotenv.load(fileName: ".env");
-  Bloc.observer = MyBlocObserver();
+  // Bloc.observer = MyBlocObserver();
   await Firebase.initializeApp();
   IsarService().openDB();
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
@@ -38,11 +190,13 @@ Future main() async {
         RepositoryProvider(create: (context) => ChatRepository()),
       ],
       child: MultiBlocProvider(providers: [
-        BlocProvider<TicketsCubit>(create: (context) => TicketsCubit(TicketRepository(), SocketChat()), child: MyApp()),
+        BlocProvider<TicketsCubit>(
+            create: (context) => TicketsCubit(TicketRepository(), SocketChat()), child: MyApp()),
         BlocProvider<AuthenticationBloc>(create: (context) {
           // return AuthenticationBloc(
           // userRepository: context.read<UserRepository>());
-          return AuthenticationBloc(userRepository: context.read<UserRepository>())..add(AuthenticationInited());
+          return AuthenticationBloc(userRepository: context.read<UserRepository>())
+            ..add(AuthenticationInited());
         })
       ], child: MyApp())));
 }
@@ -57,6 +211,7 @@ class MyApp extends StatefulWidget {
 
   static String checkConnect = '';
   static NetworkStatus network = NetworkStatus.connect;
+
   @override
   State<StatefulWidget> createState() => _MyAppState();
 }
@@ -102,6 +257,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     super.didChangeDependencies();
   }
 
+  bool isIncomingFlag = false;
+
   @override
   void initState() {
     _firebase.init();
@@ -109,6 +266,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     PreferenceUtils.setBool('stateInternet', false);
     listenConnect();
     WidgetsBinding.instance.addObserver(this);
+    isIncomingFlag = PreferenceUtils.getBool(PrefKey.isIncomingFromFCM) ?? false;
+    if (isIncomingFlag) {}
     // authenBloc = context.read<AuthenticationBloc>();
     // authenBloc.add(AuthenticationInited());
   }
@@ -155,12 +314,16 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         content: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            NetworkStatus.connect == MyApp.network ? const Icon(Icons.wifi) : const Icon(Icons.wifi_off),
+            NetworkStatus.connect == MyApp.network
+                ? const Icon(Icons.wifi)
+                : const Icon(Icons.wifi_off),
             const SizedBox(width: 8.0),
             SizedBox(
               width: 300,
               child: Text(
-                NetworkStatus.connect == MyApp.network ? FunctionCommon.getAlert(hasConnect) : FunctionCommon.getAlert(noConnect),
+                NetworkStatus.connect == MyApp.network
+                    ? FunctionCommon.getAlert(hasConnect)
+                    : FunctionCommon.getAlert(noConnect),
                 maxLines: 2,
               ),
             )
@@ -174,63 +337,83 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
         providers: [
-          BlocProvider<TicketsCubit>(create: (context) => TicketsCubit(ticketRepo, socketChat), child: TicketScreen(scrollController: scrollController)),
-          BlocProvider<ShowHideBottomCubit>(create: (context) => ShowHideBottomCubit(), child: TicketScreen(scrollController: scrollController)),
-          BlocProvider<TicketDetailCubit>(create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketChat), child: TicketScreen(scrollController: scrollController)),
-          BlocProvider<ChatCubit>(create: (context) => ChatCubit(SocketChat()), child: ChatsScreen()),
-          BlocProvider<ChatPageCubit>(create: (context) => ChatPageCubit(SocketChat(), ChatRepository(), ticketRepo)),
-          BlocProvider<ContactsCubit>(create: (context) => ContactsCubit(customersRepo), child: ContactScreen()),
-          BlocProvider<SettingCubit>(create: (context) => SettingCubit(SettingRepo()), child: ContactScreen()),
+          BlocProvider<TicketsCubit>(
+              create: (context) => TicketsCubit(ticketRepo, socketChat),
+              child: TicketScreen(scrollController: scrollController)),
+          BlocProvider<ShowHideBottomCubit>(
+              create: (context) => ShowHideBottomCubit(),
+              child: TicketScreen(scrollController: scrollController)),
+          BlocProvider<TicketDetailCubit>(
+              create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketChat),
+              child: TicketScreen(scrollController: scrollController)),
+          BlocProvider<ChatCubit>(
+              create: (context) => ChatCubit(SocketChat()), child: ChatsScreen()),
+          BlocProvider<ChatPageCubit>(
+              create: (context) => ChatPageCubit(SocketChat(), ChatRepository(), ticketRepo)),
+          BlocProvider<ContactsCubit>(
+              create: (context) => ContactsCubit(customersRepo), child: ContactScreen()),
+          BlocProvider<SettingCubit>(
+              create: (context) => SettingCubit(SettingRepo()), child: ContactScreen()),
           // BlocProvider<NotificationCubit>(create: (context) => NotificationCubit(notifiRepo, socketChat)),
-          BlocProvider<NotificationCubit>(create: (context) => NotificationCubit(notifiRepo, socketChat), child: HomeScreen()),
-          BlocProvider<TicketNewCubit>(create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat), child: ScreenNewTicket(newContact: const Contact.empty())),
-          BlocProvider<ChatCubit>(create: (context) => ChatCubit(SocketChat()), child: TicketScreen()),
-          BlocProvider<CloseChatCubit>(create: (context) => CloseChatCubit(TicketRepository(), socketChat), child: ScreenCloseChat()),
-          BlocProvider<ContactNewCubit>(create: (context) => ContactNewCubit(customersRepo), child: const ScreenNewContact()),
+          BlocProvider<NotificationCubit>(
+              create: (context) => NotificationCubit(notifiRepo, socketChat), child: HomeScreen()),
+          BlocProvider<TicketNewCubit>(
+              create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat),
+              child: ScreenNewTicket(newContact: const Contact.empty())),
+          BlocProvider<ChatCubit>(
+              create: (context) => ChatCubit(SocketChat()), child: TicketScreen()),
+          BlocProvider<CloseChatCubit>(
+              create: (context) => CloseChatCubit(TicketRepository(), socketChat),
+              child: ScreenCloseChat()),
+          BlocProvider<ContactNewCubit>(
+              create: (context) => ContactNewCubit(customersRepo), child: const ScreenNewContact()),
           BlocProvider<ChartCubit>(create: (context) => ChartCubit(SettingRepo())),
-          BlocProvider<TicketNewCubit>(create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat), child: const HomeScreen()),
+          BlocProvider<TicketNewCubit>(
+              create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat),
+              child: const HomeScreen()),
         ],
         child: ScreenUtilInit(
           designSize: const Size(360, 690),
           minTextAdapt: true,
           splitScreenMode: true,
           child: MaterialApp(
-              navigatorObservers: [routeObserver],
-              onGenerateRoute: AppRoute().generateRoute,
-              debugShowCheckedModeBanner: false,
-              navigatorKey: locator<NavigationService>().navigatorKey,
-              theme: ThemeData(
-                useMaterial3: false,
-                textTheme: const TextTheme(
-                  displayMedium: TextStyle(color: Colors.red),
-                  bodyLarge: TextStyle(color: Colors.black),
-                ),
-                appBarTheme: const AppBarTheme(
-                  color: kThemeApp, // Màu chủ đề cho AppBar
-                ),
-                fontFamily: 'Rubik',
-                primarySwatch: Colors.blueGrey,
+            navigatorObservers: [routeObserver],
+            onGenerateRoute: AppRoute().generateRoute,
+            debugShowCheckedModeBanner: false,
+            navigatorKey: locator<NavigationService>().navigatorKey,
+            theme: ThemeData(
+              useMaterial3: false,
+              textTheme: const TextTheme(
+                displayMedium: TextStyle(color: Colors.red),
+                bodyLarge: TextStyle(color: Colors.black),
               ),
-              // theme: ThemeData(),
-              // darkTheme: ThemeData.dark(), MODE follow system device
-              themeMode: ThemeMode.system,
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              locale: _locale,
-              home: BlocBuilder<AuthenticationBloc, AuthenticationState>(builder: (context, state) {
-                switch (state.page) {
-                  case AuthenticationPage.intro:
-                    return IntroPage(
-                      userRepository: userRepository,
-                    );
-                  case AuthenticationPage.login:
-                    return LoginScreen(
-                      userRepository: userRepository,
-                    );
-                  case AuthenticationPage.main:
-                    return const HomeScreen();
-                }
-              })),
+              appBarTheme: const AppBarTheme(
+                color: kThemeApp, // Màu chủ đề cho AppBar
+              ),
+              fontFamily: 'Rubik',
+              primarySwatch: Colors.blueGrey,
+            ),
+            // theme: ThemeData(),
+            // darkTheme: ThemeData.dark(), MODE follow system device
+            themeMode: ThemeMode.system,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: _locale,
+            home: BlocBuilder<AuthenticationBloc, AuthenticationState>(builder: (context, state) {
+              switch (state.page) {
+                case AuthenticationPage.intro:
+                  return IntroPage(
+                    userRepository: userRepository,
+                  );
+                case AuthenticationPage.login:
+                  return LoginScreen(
+                    userRepository: userRepository,
+                  );
+                case AuthenticationPage.main:
+                  return const HomeScreen();
+              }
+            }),
+          ),
         ));
   }
 }
@@ -262,8 +445,9 @@ void showMyDialog({String message = ''}) {
   }
 }
 
-void routerCallScreen({required MiFoneHelper helper, required Call currentCall}) {
-  if (locator<NavigationService>().navigatorKey.currentContext != null) {
-    Navigator.push(locator<NavigationService>().navigatorKey.currentContext!, MaterialPageRoute(builder: (context) => CallScreenWidget(helper, currentCall, "INCOMING")));
-  }
-}
+// void routerCallScreen({required MiFoneHelper helper, required Call currentCall}) {
+//   if (locator<NavigationService>().navigatorKey.currentContext != null) {
+//     Navigator.push(locator<NavigationService>().navigatorKey.currentContext!,
+//         MaterialPageRoute(builder: (context) => CallScreenWidget(helper, currentCall, "INCOMING")));
+//   }
+// }
