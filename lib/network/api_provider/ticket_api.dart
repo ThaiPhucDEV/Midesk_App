@@ -34,7 +34,16 @@ class TicketAPI {
       FilterTicketStatus filterTicketStatus = FilterTicketStatus.statusDefault,
       required int id}) async {
     try {
-      var param = {'page': page, 'order_by': "id:desc", 'datetime': filterTimeFilter.time, 'search': 'status<like>${filterTicketStatus.status}'};
+      // String date = filterTimeFilter.time;
+      // if (date == '') {
+      //   return null;
+      // }
+      var param = {
+        'page': page,
+        'order_by': "id:desc",
+        if (filterTimeFilter.time != '') 'datetime': filterTimeFilter.time,
+        if (filterTicketStatus.status != '') 'search': 'status<=>${filterTicketStatus.status}'
+      };
       var res = await _apiDioHttpProvider.dioGetRequest('${ConstantBase.filterTicketsContactApi}$id', params: param);
       if (res != null) {
         return res;
@@ -504,7 +513,8 @@ class TicketAPI {
 
       print('KET QUA$result');
       return result;
-    } on AppException catch (e) {
+    } on AppException catch (e, st) {
+      log('error close chat $e , st $st');
       return Future.error(e);
     }
   }
@@ -1248,7 +1258,8 @@ class TicketAPI {
       var res = await _apiDioHttpProvider.dioGetRequest('v2/eventTicket/$idTicket', params: params);
       print("fetch event $res");
       return res;
-    } on AppException catch (e) {
+    } on AppException catch (e, st) {
+      log('bug fetch list event $e ');
       return Future.error(e);
     }
   }

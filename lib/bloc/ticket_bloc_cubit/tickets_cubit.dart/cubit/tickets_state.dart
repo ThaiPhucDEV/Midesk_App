@@ -28,15 +28,15 @@ enum FilterTimeTicketContact {
   String get time {
     switch (this) {
       case FilterTimeTicketContact.home:
-        return "''-month";
+        return '';
       case FilterTimeTicketContact.week:
-        return '1-week';
+        return 'last_week'; //last_week
       case FilterTimeTicketContact.month:
-        return '1-month';
+        return 'last_month'; //last_month
       case FilterTimeTicketContact.year:
-        return '1-year';
+        return 'last_year'; //last_year
       default:
-        return "''-month";
+        return '';
     }
   }
 

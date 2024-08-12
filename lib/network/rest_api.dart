@@ -131,7 +131,7 @@ class DioHttpProvider {
       responseJson = _returnResponse(res);
       print('STATUS CODE SUCCESS:: url :$constantBase ==> code:: ${res.statusCode}');
     } on DioException catch (e) {
-      print('Exception Request:: $e');
+      print('Exception Request:: $e BUG :: $e');
       print('STATUS CODE FAIL:: $url url:: $constantBase + params:: $params"  response::$responseJson');
       if (e.type == DioExceptionType.receiveTimeout || e.type == DioExceptionType.connectionTimeout) {
         print('Exception connecttimout or timeout');
@@ -165,7 +165,7 @@ class DioHttpProvider {
       responseJson = _returnResponse(res);
       print('POST RESPONSE:: $responseJson');
     } on DioException catch (e) {
-      print('STATUS CODE Post FAIL:: $url url:: $constantBase + params:: $params"  response::$responseJson');
+      print('STATUS CODE Post FAIL:: $url url:: $constantBase + params:: $params"  response::$responseJson \n BUG:: $e');
       if (e.type == DioExceptionType.receiveTimeout || e.type == DioExceptionType.connectionTimeout) {
         print('Exception connection or timeout');
         throw TimeOutException(message: "No internet!!! connectimeout or timeout");
@@ -291,7 +291,7 @@ class DioHttpProvider {
       var id = user.data_user.agent_id;
 
       Response response = await dio!.post('${url}v3/auth/refresh/$id');
-      print('respone refreshToken : $response');
+      log('respone refreshToken : $response');
       var jsonInput = jsonDecode(response.toString());
       if (response.statusCode == 200 || response.statusCode == 201) {
         await sharedPre.setString('token', jsonInput['data']['original']['access_token']);

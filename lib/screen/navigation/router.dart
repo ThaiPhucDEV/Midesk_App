@@ -7,7 +7,7 @@ import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/respository/user_repository.dart';
-import 'package:midesk/screen/assistant/login_screen.dart';
+import 'package:midesk/screen/login/login_screen.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/chat/views/chat/chat_page.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_information.dart';

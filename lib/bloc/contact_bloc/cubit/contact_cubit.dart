@@ -244,6 +244,7 @@ class ContactsCubit extends Cubit<ContactsState> {
       contactsRepo.fetchDetailContact(id).then((data) {
         emit(state.copyWith(
             email: "", status: StateContact.actionSuccess, message: 'Successfully', contact: state.contact.copyWith(email: data.email)));
+        emit(state.copyWith(status: StateContact.success));
       });
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateContact.actionFailure, message: error));
@@ -361,8 +362,9 @@ class ContactsCubit extends Cubit<ContactsState> {
         if (state.contact.email.indexOf(e) == index) {
           if (email != null) {
             e = email;
-            emit(state.copyWith(email: e));
+
             print('==data emaixl' + state.email);
+            emit(state.copyWith(email: e, status: StateContact.success));
           }
         }
       }).toList();

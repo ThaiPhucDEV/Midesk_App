@@ -262,7 +262,8 @@ class _ContactScreenState extends State<ContactScreen> {
                               if (index == state.contacts.length) {
                                 if (state.canLoadmore) {
                                   return const Padding(
-                                      padding: EdgeInsets.symmetric(vertical: 8.0), child: Align(alignment: Alignment.center, child: CircularProgressIndicator(color: kThemeApp)));
+                                      padding: EdgeInsets.symmetric(vertical: 8.0),
+                                      child: Align(alignment: Alignment.center, child: CircularProgressIndicator(color: kThemeApp)));
                                 } else {
                                   return Container(
                                       padding: const EdgeInsets.all(10.0),
@@ -274,7 +275,11 @@ class _ContactScreenState extends State<ContactScreen> {
                                   onTap: () {
                                     Navigator.pushNamed(context, RoutePaths.screen_inforContact,
                                             arguments: ArgInforContact(id: state.contacts[index].id, tContact: TypeContact.fromMain))
-                                        .then((value) => _cubit.fetchContacts());
+                                        .then((value) {
+                                      _controller.text = "";
+                                      _cubit.fetchContacts(refresh: true);
+                                      widget.scrollController?.animateTo(0, duration: const Duration(milliseconds: 1000), curve: Curves.easeInOut);
+                                    });
                                     context.read<TicketsCubit>().onUpdateIdContact(state.contacts[index].id);
                                   },
                                   child: ItemContact(
@@ -292,7 +297,9 @@ class _ContactScreenState extends State<ContactScreen> {
                           SizedBox(
                               height: MediaQuery.of(context).size.height - 260.0,
                               child: Column(
-                                  mainAxisSize: MainAxisSize.max, mainAxisAlignment: MainAxisAlignment.spaceAround, children: [const SizedBox(), EmptyData(), const SizedBox()]))
+                                  mainAxisSize: MainAxisSize.max,
+                                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                  children: [const SizedBox(), EmptyData(), const SizedBox()]))
                         ],
                       ))
               ],

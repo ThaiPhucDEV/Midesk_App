@@ -26,7 +26,7 @@ export 'package:midesk/respository/seemore_repository.dart';
 export 'package:midesk/respository/setting_repository.dart';
 export 'package:midesk/respository/ticket_repository.dart';
 export 'package:midesk/respository/user_repository.dart';
-export 'package:midesk/screen/assistant/login_screen.dart';
+export 'package:midesk/screen/login/login_screen.dart';
 export 'package:midesk/screen/chat/call/callscreen.dart';
 export 'package:midesk/screen/chat/views/chat/close_chat/screen_close_chat.dart';
 export 'package:midesk/screen/home_screen/bottomNav/contact/Contact_screen.dart';

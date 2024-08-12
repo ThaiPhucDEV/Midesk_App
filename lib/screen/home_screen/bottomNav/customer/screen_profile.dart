@@ -769,7 +769,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          // crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (isCenter && state.isEdit) SizedBox(width: 60),
             // SizedBox(width: isCenter ? 60 : 0),

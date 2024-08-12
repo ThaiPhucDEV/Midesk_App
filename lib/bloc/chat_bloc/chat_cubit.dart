@@ -2,12 +2,14 @@ import 'dart:developer';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/state_manager.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
+import 'package:midesk/model/user/user_locator.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 import '../../model/chat/paramsChat.dart';
 import '../../screen/home_screen/home_screen.dart';
+import '../../service/service_location.dart';
 import '../../utils/app_string.dart';
 import 'chat_state.dart';
 
@@ -23,12 +25,13 @@ class ChatCubit extends Cubit<ChatState> {
   static bool enableFilterChat = false;
   int numPage = 0;
   ChatCubit(this.socket) : super(ChatState()) {
+    int idAgent = locator<UserLocator>().getId();
     socket.connect();
     socket.listenCloseTab((data) {
       String idChat = data['id'];
+      String idUserClose = data['accountid'];
       IsarService().notifyCloseChat(idChat).then((value) async {
-        // final chats = await IsarService().getAllChatType('inbox');// emit(state.copyWith(chats: chats));
-        fetchChats(index: state.pageIndex, isBackChat: true);
+        (idUserClose == '$idAgent') ? fetchChats(index: state.pageIndex) : fetchChats(index: state.pageIndex, isBackChat: true);
         log('close_tabb');
       });
     });

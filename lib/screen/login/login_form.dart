@@ -12,7 +12,8 @@ import 'package:midesk/bloc/login_bloc/login_event.dart';
 import 'package:midesk/bloc/login_bloc/login_state.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/respository/user_repository.dart';
-import 'package:midesk/screen/assistant/camera_qrcode.dart';
+import 'package:midesk/screen/login/camera_qrcode.dart';
+import 'package:midesk/screen/login/screen_verification.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -34,6 +35,11 @@ class LoginForm extends StatefulWidget {
   @override
   // ignore: no_logic_in_create_state
   State<LoginForm> createState() => LoginFormState();
+}
+
+class VersionKey {
+  String name = '';
+  VersionKey(this.name);
 }
 
 class LoginFormState extends State<LoginForm> {
@@ -65,22 +71,23 @@ class LoginFormState extends State<LoginForm> {
   int? languageIndex;
   String version = '';
 
-  String? valueSelected;
+  VersionKey? valueSelected;
   String? valueVersion;
-  List<String> keyDatas = ['Midesk Portal', 'Midesk Omni', 'Midesk Omni v3'];
+  List<VersionKey> keyDatas = [VersionKey('Midesk Portal'), VersionKey('Midesk Omni'), VersionKey('Midesk Omni v3')];
   @override
   void initState() {
     super.initState();
     _initPackageInfo();
     String keyDomain = PreferenceUtils.getString('keyDomain') ?? "";
+    valueVersion = keyDomain;
     customDomainController.text = keyDomain;
     if (customDomainController.text != '') {
       isCustomDomain = true;
     }
-
+    //import
+    getKeyForVersion();
     _loadUserEmailPassword();
     //language
-
     getLocale().then((value) {
       if (value.languageCode == 'vi') {
         languageIndex = 1;
@@ -90,6 +97,23 @@ class LoginFormState extends State<LoginForm> {
         dropdownvalue = "English";
       }
     });
+  }
+
+  void getKeyForVersion() {
+    switch (valueVersion) {
+      case "midesk-portal":
+        setState(() {
+          valueSelected = keyDatas[0];
+        });
+      case "midesk-omni":
+        setState(() {
+          valueSelected = keyDatas[1];
+        });
+      case "midesk-omni-v3":
+        setState(() {
+          valueSelected = keyDatas[2];
+        });
+    }
   }
 
   void scrollBottom() {
@@ -406,7 +430,7 @@ class LoginFormState extends State<LoginForm> {
                       Container(
                           margin: const EdgeInsets.only(top: 20.0, right: 10, left: 10),
                           child: DropdownButtonHideUnderline(
-                              child: DropdownButtonFormField2(
+                              child: DropdownButtonFormField2<VersionKey>(
                                   buttonPadding: EdgeInsets.zero,
                                   itemPadding: EdgeInsets.zero,
                                   offset: const Offset(0.0, -10),
@@ -434,16 +458,16 @@ class LoginFormState extends State<LoginForm> {
                                     padding: EdgeInsets.only(right: 0.0),
                                     child: Icon(Icons.keyboard_arrow_down, color: kBlackColor),
                                   ),
-                                  items: keyDatas.map((String data) {
+                                  items: keyDatas.map((VersionKey data) {
                                     return DropdownMenuItem(
                                       value: data,
-                                      child: Row(children: [Text(data)]),
+                                      child: Row(children: [Text(data.name)]),
                                     );
                                   }).toList(),
-                                  onChanged: (String? newValue) {
-                                    switch (newValue) {
+                                  onChanged: (VersionKey? newValue) {
+                                    switch (newValue!.name) {
                                       case "Midesk Portal":
-                                        valueVersion = 'midesk-omni-uat';
+                                        valueVersion = 'midesk-portal';
                                       case "Midesk Omni":
                                         valueVersion = 'midesk-omni';
                                       case "Midesk Omni v3":
@@ -592,9 +616,15 @@ class LoginFormState extends State<LoginForm> {
                             ],
                           ),
                           TextButton(
-                              onPressed: () {},
+                              onPressed: () {
+                                Navigator.push(context, MaterialPageRoute(
+                                  builder: (context) {
+                                    return ScreenSendOTP();
+                                  },
+                                ));
+                              },
                               child: Text(
-                                "Quên mật khẩu",
+                                "Forget password",
                                 style: TextStyle(color: Colors.blue),
                               ))
                         ],

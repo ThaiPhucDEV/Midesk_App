@@ -851,7 +851,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                         foregroundColor: Colors.white,
                                         borderRadius: const BorderRadius.only(bottomLeft: Radius.circular(12.0), topLeft: Radius.circular(12.0)),
                                         icon: Icons.push_pin,
-                                        label: translation(context).pinTicket,
+                                        label: translation(context).warningPinTicket,
                                       ),
                                     ],
                                   ),
