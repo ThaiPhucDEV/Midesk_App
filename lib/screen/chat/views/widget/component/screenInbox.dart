@@ -13,10 +13,10 @@ import '../../../../navigation/Argument/agrument.dart';
 import '../../../../navigation/router.dart';
 
 class ScreenInbox extends StatefulWidget {
-  ScreenInbox({super.key, required this.scrollController, required this.newChats, this.countNewChat = -1});
-  ScrollController scrollController;
-  int countNewChat;
-  List<ChatMessage> newChats;
+  const ScreenInbox({super.key, required this.scrollController, required this.newChats, this.countNewChat = -1});
+  final ScrollController scrollController;
+  final int countNewChat;
+  final List<ChatMessage> newChats;
   @override
   State<ScreenInbox> createState() => _ScreenInboxState();
 }
@@ -64,7 +64,8 @@ class _ScreenInboxState extends State<ScreenInbox> with TickerProviderStateMixin
                         child: Align(
                             alignment: Alignment.center,
                             child: (state.canLoadmore == true)
-                                ? Container(margin: const EdgeInsets.symmetric(vertical: 15.0), child: const CircularProgressIndicator(color: kThemeApp))
+                                ? Container(
+                                    margin: const EdgeInsets.symmetric(vertical: 15.0), child: const CircularProgressIndicator(color: kThemeApp))
                                 : const Text('',
                                     // translation(context).noChatToLoad,
                                     style: TextStyle(fontSize: 14.0, color: Colors.black54))),
@@ -116,6 +117,8 @@ class _ScreenInboxState extends State<ScreenInbox> with TickerProviderStateMixin
         //Call local data to update when notified
         if (!ChatCubit.enableFilterChat) {
           _cubit.fetchChats(index: 0);
+
+          print("step 3");
         }
       } else {
         _cubit.fetchChats(index: 0);

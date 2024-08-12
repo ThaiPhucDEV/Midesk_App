@@ -48,7 +48,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       }
     });
     _socket.listenMessage((newMessages) {
-      log('NEW listenMessage $newMessages');
+      log('NEW listenMess3age $newMessages');
       if (_isDisposed) {
         return;
       }
@@ -344,6 +344,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       await fetchData(id: chats.channel == 'chat' ? chats.id_channel : chats.id_key, dataChat: [], typeChat: typeChat, channel: chats.channel);
     }
     await IsarService().changeSeenChatMessage("${chats.id}");
+    emit(state.copyWith(chatSolved: chats.flag == 1 ? true : false));
   }
 
   Future<bool> checkTimeChat(String idChat) async {

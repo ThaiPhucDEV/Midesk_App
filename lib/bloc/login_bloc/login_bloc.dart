@@ -33,13 +33,15 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     print('key: $key');
     Map<String, String> mapData = {"key": key};
     try {
-      var responseAuth = (await dio.Dio(dio.BaseOptions(baseUrl: "https://webapp-api-dev.micxm.vn/"))
-          .post("user/middleware/auth?code=Prd2023%23", data: mapData));
+      var responseAuth =
+          (await dio.Dio(dio.BaseOptions(baseUrl: "https://webapp-api-dev.micxm.vn/")).post("user/middleware/auth?code=Prd2023%23", data: mapData));
       if ((responseAuth.data["status"] as bool)) {
         String url = responseAuth.data!['data']['url'];
         String socketUrl = responseAuth.data!['data']['socket_url'];
+
         PreferenceUtils.setStringDomain(url, socketUrl);
         PreferenceUtils.setString('keyDomain', key);
+
         print("URL Signing: $url");
         isCustomDomain = true;
         return true;

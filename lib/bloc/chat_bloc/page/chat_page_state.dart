@@ -22,6 +22,7 @@ class EBaseMessenger {
 }
 
 class ChatsPageState extends Equatable {
+  bool chatSolved;
   bool isHideMoreAction;
   List<ChatDataChild> chatData;
   List<BaseMessenger> newListen;
@@ -60,6 +61,7 @@ class ChatsPageState extends Equatable {
       {this.chatData = const [],
       this.isHideMoreAction = false,
       this.postFb = const PostFaceBook.empty(),
+      this.chatSolved = false,
       this.isBlockSendMessFB = false,
       this.canLoadmore = false,
       this.pinedList = const [],
@@ -99,6 +101,7 @@ class ChatsPageState extends Equatable {
       List<TagsChat>? tags,
       List<AgentOnline>? agentsOnline,
       List<EBaseMessenger>? pinedList,
+      bool? chatSolved,
       bool? isHideMoreAction,
       bool? typing,
       List<File>? imageList,
@@ -128,6 +131,7 @@ class ChatsPageState extends Equatable {
       String? idKey,
       Status? status}) {
     return ChatsPageState(
+        chatSolved: chatSolved ?? this.chatSolved,
         chatEmpty: chatEmpty ?? this.chatEmpty,
         isBlockSendMessFB: isBlockSendMessFB ?? this.isBlockSendMessFB,
         isHideMoreAction: isHideMoreAction ?? this.isHideMoreAction,
@@ -168,6 +172,7 @@ class ChatsPageState extends Equatable {
   // TODO: implement props
   List<Object?> get props => [
         chatEmpty,
+        chatSolved,
         isHideMoreAction,
         postFb,
         isBlockSendMessFB,

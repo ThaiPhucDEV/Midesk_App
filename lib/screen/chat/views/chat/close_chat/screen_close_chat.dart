@@ -219,21 +219,19 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                                 actions: [
                                   TextButton(
                                       onPressed: () async {
+                                        var item = state.ticket;
                                         Navigator.pop(contextt);
-                                        await Future.wait([
-                                          cubit.createChat(
-                                              idCate: state.onTapCategoryId,
-                                              title: state.ticket.title,
-                                              category: int.tryParse(state.idCate),
-                                              idRequester: state.ticket.requester,
-                                              idTicket: widget.id,
-                                              priority: state.ticket.priority,
-                                              idAgent: state.ticket.assignAgent,
-                                              status: state.ticket.status),
-                                          cubit.notifyCloseChat(widget.idkey)
-                                        ]).whenComplete(() {
-                                          Navigator.of(context).popUntil((route) => route.isFirst);
-                                        });
+                                        await cubit.createChat(
+                                            idCate: state.onTapCategoryId,
+                                            title: item.title,
+                                            category: int.tryParse(state.idCate),
+                                            idRequester: item.requester,
+                                            idTicket: widget.id,
+                                            priority: item.priority,
+                                            idAgent: item.assignAgent,
+                                            status: item.status);
+                                        await cubit.notifyCloseChat(widget.idkey);
+                                        Navigator.of(context).popUntil((route) => route.isFirst);
                                       },
                                       child: Text(translation(context).submit)),
                                   TextButton(
@@ -252,8 +250,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
             )
           ],
         ),
-        body:
-            Padding(padding: const EdgeInsets.symmetric(vertical: 10.0, horizontal: 10.0), child: buildSuccess(context, state)));
+        body: Padding(padding: const EdgeInsets.symmetric(vertical: 10.0, horizontal: 10.0), child: buildSuccess(context, state)));
   }
 
   Widget buildSuccess(BuildContext context, CloseChatState state) {
@@ -293,8 +290,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                           controller: controller..text = state.ticket.title)
                       : divider()),
               itemColumn(context, title: "Requester", function: () {
-                buildActionRequest(
-                    context: context, textController2: controllerRequester, title: translation(context).requester, state: state);
+                buildActionRequest(context: context, textController2: controllerRequester, title: translation(context).requester, state: state);
               },
                   state: state,
                   widget: state.ticket.requesterInfo.fullname.isEmpty || state.ticket.requesterInfo.fullname.contains('Unknow')
@@ -304,10 +300,9 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                 dialogAssigneeCreate(state: state, contextt: context);
               },
                   state: state,
-                  widget:
-                      state.ticket.getTicketAssign.fullname.isEmpty || state.ticket.getTicketAssign.fullname.contains('Unknow')
-                          ? divider()
-                          : Text(state.ticket.getTicketAssign.fullname)),
+                  widget: state.ticket.getTicketAssign.fullname.isEmpty || state.ticket.getTicketAssign.fullname.contains('Unknow')
+                      ? divider()
+                      : Text(state.ticket.getTicketAssign.fullname)),
               itemColumn(context, title: "Priority", function: () {
                 showDialog(
                     context: context,
@@ -323,8 +318,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                                 Container(
                                   alignment: Alignment.center,
                                   padding: const EdgeInsets.only(top: 20.0, bottom: 15.0),
-                                  child: Text(translation(context).priority,
-                                      style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold)),
+                                  child: Text(translation(context).priority, style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold)),
                                 ),
                                 const Padding(
                                   padding: EdgeInsets.symmetric(horizontal: 20.0),
@@ -383,8 +377,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                     barrierDismissible: false,
                     context: context,
                     builder: (BuildContext context) {
-                      return BlocProvider.value(
-                          value: cubit, child: NestedCategoryPage(state: state, menuItems: nestedMenuItems));
+                      return BlocProvider.value(value: cubit, child: NestedCategoryPage(state: state, menuItems: nestedMenuItems));
                     });
               },
                   state: state,
@@ -394,12 +387,9 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                           for (var category in state.onTapCategory) category
                         else ...[
                           if (state.ticket.getTicketCategory.childrenLevel1.name.isEmpty) '-',
-                          if (state.ticket.getTicketCategory.childrenLevel1.name.isNotEmpty)
-                            state.ticket.getTicketCategory.childrenLevel1.name,
-                          if (state.ticket.getTicketCategory.childrenLevel2.name.isNotEmpty)
-                            state.ticket.getTicketCategory.childrenLevel2.name,
-                          if (state.ticket.getTicketCategory.childrenLevel3.name.isNotEmpty)
-                            state.ticket.getTicketCategory.childrenLevel3.name
+                          if (state.ticket.getTicketCategory.childrenLevel1.name.isNotEmpty) state.ticket.getTicketCategory.childrenLevel1.name,
+                          if (state.ticket.getTicketCategory.childrenLevel2.name.isNotEmpty) state.ticket.getTicketCategory.childrenLevel2.name,
+                          if (state.ticket.getTicketCategory.childrenLevel3.name.isNotEmpty) state.ticket.getTicketCategory.childrenLevel3.name
                         ]
                       ]),
                       maxLines: 10,
@@ -423,8 +413,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                                 Container(
                                   alignment: Alignment.center,
                                   padding: const EdgeInsets.only(top: 20.0, bottom: 15.0),
-                                  child: Text(translation(context).status,
-                                      style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold)),
+                                  child: Text(translation(context).status, style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold)),
                                 ),
                                 const Padding(
                                   padding: EdgeInsets.symmetric(horizontal: 20.0),
@@ -459,8 +448,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                       : Container(
                           padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 6.0),
                           decoration: BoxDecoration(
-                              color: buildColor(context, state.ticket.status),
-                              borderRadius: const BorderRadius.all(Radius.circular(20.0))),
+                              color: buildColor(context, state.ticket.status), borderRadius: const BorderRadius.all(Radius.circular(20.0))),
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
                             Text(
                               FunctionCommon.titleStatus(state.ticket.status),
@@ -478,8 +466,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                             for (var i in state.ticket.tags)
                               Container(
                                 margin: const EdgeInsets.only(left: 2.0, bottom: 2.0),
-                                decoration: BoxDecoration(
-                                    color: i.color.HexToColor(), borderRadius: const BorderRadius.all(Radius.circular(20.0))),
+                                decoration: BoxDecoration(color: i.color.HexToColor(), borderRadius: const BorderRadius.all(Radius.circular(20.0))),
                                 padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 12.0),
                                 child: Text(i.name, style: const TextStyle(color: kWhiteColor)),
                               )
@@ -529,8 +516,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
     return color;
   }
 
-  dialogAssigneeCreate(
-      {required BuildContext contextt, required CloseChatState state, TextEditingController? editingController}) {
+  dialogAssigneeCreate({required BuildContext contextt, required CloseChatState state, TextEditingController? editingController}) {
     var size = MediaQuery.of(context).size;
     bool loading = false;
     cubit.fetchDepartmentsCubit().then((value) => loading = true);
@@ -593,8 +579,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                                           return Card(
                                             child: ListTile(
                                               onTap: () async {
-                                                var data = await cubit.fetchAgentByDepartmentsCubit(
-                                                    id: state.departments[index]['team_id']);
+                                                var data = await cubit.fetchAgentByDepartmentsCubit(id: state.departments[index]['team_id']);
                                                 Navigator.pop(context);
                                                 // ignore: use_build_context_synchronously
                                                 dialogAgent(
@@ -614,8 +599,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                                                 overflow: TextOverflow.ellipsis,
                                               ),
                                               leading: CircleAvatar(
-                                                  backgroundColor: Colors.amber,
-                                                  child: Text(state.departments[index]['team_name'].toString()[0])),
+                                                  backgroundColor: Colors.amber, child: Text(state.departments[index]['team_name'].toString()[0])),
                                               subtitle: Text(
                                                 "${state.departments[index]['countAgent']}\tMembers",
                                                 maxLines: 2,
@@ -736,8 +720,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                                           maxLines: 2,
                                           overflow: TextOverflow.ellipsis,
                                         ),
-                                        leading: CircleAvatar(
-                                            backgroundColor: Colors.red, child: Text(data[index]['fullname'].toString()[0])),
+                                        leading: CircleAvatar(backgroundColor: Colors.red, child: Text(data[index]['fullname'].toString()[0])),
                                         subtitle: Text(
                                           data[index]['email'] ?? "null email",
                                           maxLines: 2,
@@ -763,10 +746,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
   }
 
   buildActionRequest(
-      {required BuildContext context,
-      required String title,
-      required CloseChatState state,
-      required TextEditingController textController2}) {
+      {required BuildContext context, required String title, required CloseChatState state, required TextEditingController textController2}) {
     cubit = BlocProvider.of<CloseChatCubit>(context);
     bool loading = false;
     cubit.fetchRequester().then((value) => loading = true);
@@ -813,8 +793,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                                               icon: const Icon(Icons.search),
                                               onPressed: () {
                                                 // cubit.setLoading(true);
-                                                BlocProvider.of<TicketDetailCubit>(context)
-                                                    .searchContactsCubit(data: textController2.text);
+                                                BlocProvider.of<TicketDetailCubit>(context).searchContactsCubit(data: textController2.text);
                                                 //     .then((value) =>
                                                 //         cubitDetails.setLoading(false));
                                               },

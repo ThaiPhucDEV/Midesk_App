@@ -47,7 +47,7 @@ import '../../../../../model/user/user_locator.dart';
 import '../../../../../service/status_network/network_service.dart';
 import '../../../../../service/service_location.dart';
 import '../../../../../utils/funtion_common.dart';
-import '../../../../assistant/drawT.dart';
+import '../../../../login/drawT.dart';
 import '../chartScreen/chart_screen.dart';
 import 'observeH.dart';
 
@@ -693,22 +693,23 @@ class _SettingScreenState extends State<SettingScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       SizedBox(
-                          width: SizeExtension.screenWidth! * 0.38,
+                          // width: SizeExtension.screenWidth! * 0.50,
                           child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
-                            Expanded(child: Text(translation(context).extensionst, style: const TextStyle(fontWeight: FontWeight.w500)), flex: 2),
-                            Container(
-                              // decoration: BoxDecoration(
-                              //     color: checkRegister ? kThemeApp : Colors.grey.withOpacity(0.6),
-                              //     borderRadius: BorderRadius.circular(10.0)),
-                              padding: const EdgeInsets.symmetric(vertical: 2.0),
-                              child: Text(
-                                  // checkRegister
-                                  //     ? '${userData.extension}'
-                                  //     : "Unkown",
-                                  userExtension!.isEmpty ? translation(context).unknow : "$userExtension",
-                                  style: const TextStyle(fontSize: 15)),
-                            ),
-                          ])),
+                        Text(translation(context).extensionst, style: const TextStyle(fontWeight: FontWeight.w500)),
+                        SizedBox(width: 40),
+                        Container(
+                          // decoration: BoxDecoration(
+                          //     color: checkRegister ? kThemeApp : Colors.grey.withOpacity(0.6),
+                          //     borderRadius: BorderRadius.circular(10.0)),
+                          padding: const EdgeInsets.symmetric(vertical: 2.0),
+                          child: Text(
+                              // checkRegister
+                              //     ? '${userData.extension}'
+                              //     : "Unkown",
+                              userExtension!.isEmpty ? translation(context).unknow : "$userExtension",
+                              style: const TextStyle(fontSize: 15)),
+                        ),
+                      ])),
                       const SizedBox(height: 5.0),
                       Row(
                         children: [

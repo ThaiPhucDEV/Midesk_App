@@ -203,6 +203,12 @@ class FunctionCommon {
         height: 25.0,
         width: 25.0,
       );
+    } else if (files == 'ppt') {
+      return type = SvgPicture.asset(
+        'assets/icon/icon-ppt.svg',
+        height: 35.0,
+        width: 25.0,
+      );
     } else if (files == 'docx') {
       return type = SvgPicture.asset(
         'assets/icon/docx-icon.svg',

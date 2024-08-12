@@ -88,7 +88,17 @@ class ContactsCubit extends Cubit<ContactsState> {
   void getApiDropdown() async {
     try {
       emit(state.copyWith(status: StateContact.loading));
-      await contactsRepo.getBranchSMS().then((value) {
+      contactsRepo.getOaZNS().then((value) {
+        emit(state.copyWith(
+            status: StateContact.success,
+            listFieldOA: value,
+            // dataa: aa.first,
+            datas: state.mainSms.sms));
+        Future.delayed(const Duration(seconds: 1), () {
+          emit(state.copyWith(status: StateContact.success, fieldOA: state.listFieldOA.first));
+        });
+      });
+      contactsRepo.getBranchSMS().then((value) {
         emit(state.copyWith(mainSms: value));
         emit(state.copyWith(
             mainSms: value,
@@ -105,16 +115,6 @@ class ContactsCubit extends Cubit<ContactsState> {
       // dataInput = (drops['data']['data'] as List)
       //     .map((e) => FieldsOA.fromJson(e))
       //     .toList();
-      await contactsRepo.getOaZNS().then((value) {
-        emit(state.copyWith(
-            status: StateContact.success,
-            listFieldOA: value,
-            // dataa: aa.first,
-            datas: state.mainSms.sms));
-        Future.delayed(const Duration(seconds: 1), () {
-          emit(state.copyWith(status: StateContact.success, fieldOA: state.listFieldOA.first));
-        });
-      });
     } on AppException catch (e) {
       tryCatchError(e);
     }
@@ -244,6 +244,7 @@ class ContactsCubit extends Cubit<ContactsState> {
       contactsRepo.fetchDetailContact(id).then((data) {
         emit(state.copyWith(
             email: "", status: StateContact.actionSuccess, message: 'Successfully', contact: state.contact.copyWith(email: data.email)));
+        emit(state.copyWith(status: StateContact.success));
       });
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateContact.actionFailure, message: error));
@@ -361,8 +362,9 @@ class ContactsCubit extends Cubit<ContactsState> {
         if (state.contact.email.indexOf(e) == index) {
           if (email != null) {
             e = email;
-            emit(state.copyWith(email: e));
+
             print('==data emaixl' + state.email);
+            emit(state.copyWith(email: e, status: StateContact.success));
           }
         }
       }).toList();

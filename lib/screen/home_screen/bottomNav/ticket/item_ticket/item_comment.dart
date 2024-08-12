@@ -504,7 +504,7 @@ class _ItemCommentState extends State<ItemComment> {
                           tag: i.link,
                           child: SingleChildScrollView(
                               child: Container(
-                                  padding: EdgeInsets.only(right: 5),
+                                  padding: const EdgeInsets.only(right: 5),
                                   child: Column(mainAxisSize: MainAxisSize.min, children: [
                                     i.link == ''
                                         ? Container(

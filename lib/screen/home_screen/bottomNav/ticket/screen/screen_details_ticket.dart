@@ -1,6 +1,4 @@
 import 'package:midesk/utils/accessories/size/scale_size.dart';
-
-import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../export/export_ticket_detail.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
@@ -169,14 +167,16 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     return BlocConsumer<TicketDetailCubit, TicketDetailState>(listener: (context, state) {
       if (state.ticketStatus == StatusDetail.reconnect) {
         Navigator.of(context).popUntil((route) => route.isFirst);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(translation(context).hasNetwork), behavior: SnackBarBehavior.floating, backgroundColor: kThemeApp));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(translation(context).hasNetwork), behavior: SnackBarBehavior.floating, backgroundColor: kThemeApp));
       }
       if (state.ticketStatus == StatusDetail.createFailed) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(FunctionCommon.getAlert(state.mess)), behavior: SnackBarBehavior.floating, backgroundColor: Colors.red));
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(FunctionCommon.getAlert(state.mess)), behavior: SnackBarBehavior.floating, backgroundColor: Colors.red));
       }
       if (state.ticketStatus == StatusDetail.createSuccess) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(FunctionCommon.getAlert(state.mess)), behavior: SnackBarBehavior.floating, backgroundColor: Colors.green));
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(FunctionCommon.getAlert(state.mess)), behavior: SnackBarBehavior.floating, backgroundColor: Colors.green));
       }
     }, builder: (context, state) {
       List<String> data = [];
@@ -209,7 +209,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       child: Stack(children: [
                     Container(
                         color: kWhiteColor,
-                        child: ListView(primary: true, shrinkWrap: true, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, children: [
+                        child:
+                            ListView(primary: true, shrinkWrap: true, keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, children: [
                           Column(mainAxisSize: MainAxisSize.min, children: [
                             Container(
                                 decoration: const BoxDecoration(color: kF4F4F4),
@@ -225,7 +226,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                   key: UniqueKey(),
                                                   onTap: checkDelete
                                                       ? () {
-                                                          if (checkPerEdit()) {
+                                                          if (enableEdit()) {
                                                             dialogSubject(context, state);
                                                           }
                                                           // _cubit.changeStateCheckValue(valueNew: true);
@@ -254,7 +255,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                       ),
                                                       fillColor: kF4F4F4,
                                                       filled: true),
-                                                  style: const TextStyle(fontWeight: FontWeight.w900, overflow: TextOverflow.ellipsis, fontSize: 15.0, color: kBlackColor)))),
+                                                  style: const TextStyle(
+                                                      fontWeight: FontWeight.w900,
+                                                      overflow: TextOverflow.ellipsis,
+                                                      fontSize: 15.0,
+                                                      color: kBlackColor)))),
                                     ],
                                   ),
                                   buildContent(state, context, data)
@@ -268,7 +273,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     child: ItemComment(
                                       date: state.ticket.getTicketsDetail.first.dateCreate,
                                       private: state.ticket.getTicketsDetail.first.private,
-                                      image: state.ticket.getTicketsDetail.first.getTicketCreator != null ? state.ticket.getTicketsDetail.first.getTicketCreator.path : "",
+                                      image: state.ticket.getTicketsDetail.first.getTicketCreator != null
+                                          ? state.ticket.getTicketsDetail.first.getTicketCreator.path
+                                          : "",
                                       name: state.ticket.getTicketsDetail.first.getTicketCreator.fullname.toString(),
                                       file: state.ticket.getTicketsDetail.first.attaments,
                                       title: state.ticket.getTicketsDetail.first.content.toString(),
@@ -303,7 +310,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                   child: CircleAvatar(
                                                       radius: 16.0,
                                                       backgroundColor: kD9D9D9,
-                                                      child: Text('${state.ticket.getTicketsDetail.length - 2}', style: const TextStyle(fontSize: 13.0, color: Colors.black))))
+                                                      child: Text('${state.ticket.getTicketsDetail.length - 2}',
+                                                          style: const TextStyle(fontSize: 13.0, color: Colors.black))))
                                             ]))))
                                 : Container(
                                     color: kWhiteColor,
@@ -407,7 +415,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               _cubit.closeAlert();
                             }),
                         TextButton(
-                            child: Text(translation(context).update), onPressed: () => [_cubit.actionAlertUpdate(), _cubit.closeAlert(), _cubit.fetchListEvent('${widget.id}')])
+                            child: Text(translation(context).update),
+                            onPressed: () => [_cubit.actionAlertUpdate(), _cubit.closeAlert(), _cubit.fetchListEvent('${widget.id}')])
                       ],
                       content: SizedBox(child: Text(translation(context).alertTitleUpdateTicket))))),
         if (state.ticketStatus == StatusDetail.noInternet)
@@ -479,8 +488,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                               TextButton(
                                                   onPressed: () {
                                                     Navigator.pop(context);
-                                                    ArgInforContact data =
-                                                        ArgInforContact(contactType: state.ticket.requesterType, id: state.ticket.requester, tContact: TypeContact.fromMain);
+                                                    ArgInforContact data = ArgInforContact(
+                                                        contactType: state.ticket.requesterType,
+                                                        id: state.ticket.requester,
+                                                        tContact: TypeContact.fromMain);
                                                     Navigator.pushNamed(context, RoutePaths.screen_inforContact, arguments: data).whenComplete(() {
                                                       _cubit.fetchTicket(refresh: false, id: widget.id.toString());
                                                       _cubit.isSend(reset: true);
@@ -490,7 +501,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                             ],
                                           ))
                                   : Navigator.pushNamed(context, RoutePaths.screen_inforContact,
-                                          arguments: ArgInforContact(contactType: state.ticket.requesterType, id: state.ticket.requester, tContact: TypeContact.fromMain))
+                                          arguments: ArgInforContact(
+                                              contactType: state.ticket.requesterType, id: state.ticket.requester, tContact: TypeContact.fromMain))
                                       .whenComplete(() {
                                       // _cubit.fetchTicket(refresh: false, id: widget.id.toString());
                                       // _cubit.resetChangeState();
@@ -526,7 +538,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         children: [
                                           Flexible(
                                             child: Text(state.ticket.requesterInfo.fullname,
-                                                maxLines: 2, style: TextStyle(color: kThemeApp, overflow: TextOverflow.ellipsis, fontSize: textMedium)),
+                                                maxLines: 2,
+                                                style: TextStyle(color: kThemeApp, overflow: TextOverflow.ellipsis, fontSize: textMedium)),
                                           ),
                                           if (state.changeRequester)
                                             Padding(
@@ -562,7 +575,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                 child: Form(
                                                     key: _formKey2,
                                                     child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                                      Text(translation(context).addPhoneNumber, style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 16)),
+                                                      Text(translation(context).addPhoneNumber,
+                                                          style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 16)),
                                                       const SizedBox(height: 20),
                                                       TextFormField(
                                                         keyboardType: TextInputType.number,
@@ -589,7 +603,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                             child: Text(translation(context).submit),
                                                             onPressed: () {
                                                               if (_formKey2.currentState!.validate()) {
-                                                                _cubit.createPhoneContact(txtSewPhoneController.text, state.ticket.requester).then((value) {
+                                                                _cubit
+                                                                    .createPhoneContact(txtSewPhoneController.text, state.ticket.requester)
+                                                                    .then((value) {
                                                                   // _cubit.changeStatePhone(txtSewPhoneController.text);
                                                                   Navigator.pop(context);
                                                                   // ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Create phone successfully'), behavior: SnackBarBehavior.floating, backgroundColor: Colors.green));
@@ -611,8 +627,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   customSnackBar(context, state.ticket.requesterInfo.phone);
                                 }
                               } else {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(content: Text(translation(context).checkCallRegisterFailed), behavior: SnackBarBehavior.floating, backgroundColor: Colors.red));
+                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                                    content: Text(translation(context).checkCallRegisterFailed),
+                                    behavior: SnackBarBehavior.floating,
+                                    backgroundColor: Colors.red));
                               }
                             }
                           : null,
@@ -620,7 +638,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           ? const SizedBox()
                           : Container(
                               decoration: BoxDecoration(
-                                  color: state.ticket.requesterInfo.phone.isNotEmpty ? Colors.green : Colors.grey, borderRadius: const BorderRadius.all(Radius.circular(25.0))),
+                                  color: state.ticket.requesterInfo.phone.isNotEmpty ? Colors.green : Colors.grey,
+                                  borderRadius: const BorderRadius.all(Radius.circular(25.0))),
                               width: 20,
                               height: 20,
                               child: const Icon(Icons.call, color: Colors.white, size: 12.0)),
@@ -631,10 +650,14 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           // alignment: Alignment.topCenter,
                           onTap: (checkDelete)
                               ? () async {
-                                  if (checkPerEdit()) {
+                                  if (enableEdit()) {
                                     editRequesterController.clear();
                                     var data2 = DialogAssignee();
-                                    data2.buildActionRequest(state: state, context: context, title: translation(context).requester, textController2: editRequesterController);
+                                    data2.buildActionRequest(
+                                        state: state,
+                                        context: context,
+                                        title: translation(context).requester,
+                                        textController2: editRequesterController);
                                   }
                                 }
                               : null,
@@ -654,9 +677,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       ? GestureDetector(
                           onTap: checkDelete
                               ? () {
-                                  if (checkPerEdit()) {
-                                    DialogAssignee()
-                                        .dialogAssigneeDetail(idTicket: widget.id.toString(), context: context, state: state, editingController: textSearchAssigneeController);
+                                  if (enableEdit()) {
+                                    DialogAssignee().dialogAssigneeDetail(
+                                        idTicket: widget.id.toString(),
+                                        context: context,
+                                        state: state,
+                                        editingController: textSearchAssigneeController);
                                   }
                                 }
                               : null,
@@ -674,9 +700,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     ),
                                     onDeleted: checkDelete
                                         ? () {
-                                            if (checkPerEdit()) {
+                                            if (enableEdit()) {
                                               DialogAssignee().dialogAssigneeDetail(
-                                                  state: state, idTicket: widget.id.toString(), context: context, editingController: textSearchAssigneeController);
+                                                  state: state,
+                                                  idTicket: widget.id.toString(),
+                                                  context: context,
+                                                  editingController: textSearchAssigneeController);
                                             }
                                           }
                                         : () {})),
@@ -688,8 +717,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               child: const Text('${"+ ${AppString.textAssign}"}'),
                               style: ElevatedButton.styleFrom(primary: kBlueColor),
                               onPressed: () {
-                                DialogAssignee()
-                                    .dialogAssigneeDetail(idTicket: widget.id.toString(), state: state, context: context, editingController: textSearchAssigneeController);
+                                DialogAssignee().dialogAssigneeDetail(
+                                    idTicket: widget.id.toString(), state: state, context: context, editingController: textSearchAssigneeController);
                               }))
                 ])
               ]),
@@ -697,7 +726,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               InkWell(
                 onTap: checkDelete
                     ? () async {
-                        if (checkPerEdit()) {
+                        if (enableEdit()) {
                           if (state.selectedCategories.isNotEmpty) {
                             _cubit.removeSelectedCategories();
                           }
@@ -714,7 +743,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       children: [
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [Text('${translation(context).category}*', style: const TextStyle(color: k9E9E9E, fontSize: 13.0)), if (state.changeCategory) iconChanged()],
+                          children: [
+                            Text('${translation(context).category}*', style: const TextStyle(color: k9E9E9E, fontSize: 13.0)),
+                            if (state.changeCategory) iconChanged()
+                          ],
                         ),
                         MyApp.network != NetworkStatus.connect
                             ? data.contains("[]")
@@ -728,9 +760,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         for (var category in state.selectedCategories) category
                                       else ...[
                                         if (state.ticket.getTicketCategory.childrenLevel1.name == '') '-',
-                                        if (state.ticket.getTicketCategory.childrenLevel1.name.isNotEmpty) state.ticket.getTicketCategory.childrenLevel1.name,
-                                        if (state.ticket.getTicketCategory.childrenLevel2.name.isNotEmpty) state.ticket.getTicketCategory.childrenLevel2.name,
-                                        if (state.ticket.getTicketCategory.childrenLevel3.name.isNotEmpty) state.ticket.getTicketCategory.childrenLevel3.name
+                                        if (state.ticket.getTicketCategory.childrenLevel1.name.isNotEmpty)
+                                          state.ticket.getTicketCategory.childrenLevel1.name,
+                                        if (state.ticket.getTicketCategory.childrenLevel2.name.isNotEmpty)
+                                          state.ticket.getTicketCategory.childrenLevel2.name,
+                                        if (state.ticket.getTicketCategory.childrenLevel3.name.isNotEmpty)
+                                          state.ticket.getTicketCategory.childrenLevel3.name
                                       ]
                                     ]),
                                     style: const TextStyle(fontSize: 14.0),
@@ -748,7 +783,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 InkWell(
                     onTap: checkDelete
                         ? () {
-                            if (checkPerEdit()) {
+                            if (enableEdit()) {
                               action.showDialogStatusPriority(
                                   context,
                                   translation(context).status,
@@ -774,8 +809,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 InkWell(
                     onTap: checkDelete
                         ? () {
-                            if (checkPerEdit()) {
-                              action.showDialogStatusPriority(context, translation(context).priority, ActionPriorityChange(ticket: state.ticket, color: colorPriority));
+                            if (enableEdit()) {
+                              action.showDialogStatusPriority(
+                                  context, translation(context).priority, ActionPriorityChange(ticket: state.ticket, color: colorPriority));
                             }
                           }
                         : null,
@@ -785,15 +821,17 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             title: translation(context).priority,
                             color: changeColorPriority(state.ticket.priority.toString()),
                             label: ItemPriority(selectedRadioPriority: state.ticket.priority.toString()),
-                            icon:
-                                state.ticket.priority == 0 || state.ticket.priority == -1 ? const Icon(Icons.add_circle_outline, size: 15.0, color: kBlueColor) : const SizedBox()),
+                            icon: state.ticket.priority == 0 || state.ticket.priority == -1
+                                ? const Icon(Icons.add_circle_outline, size: 15.0, color: kBlueColor)
+                                : const SizedBox()),
                         if (state.changePriority) iconChanged()
                       ],
                     )),
                 InkWell(
                     child: Padding(
                         padding: const EdgeInsets.fromLTRB(4.0, 4.0, 14.0, 4.0),
-                        child: Text(translation(context).seemore, style: TextStyle(color: Colors.blue, fontSize: textSeemore, fontWeight: FontWeight.w500))),
+                        child: Text(translation(context).seemore,
+                            style: TextStyle(color: Colors.blue, fontSize: textSeemore, fontWeight: FontWeight.w500))),
                     onTap: () {
                       ArgSeemore argument = ArgSeemore(
                           id: widget.id.toString(),
@@ -827,7 +865,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     txtWriteReplyController.text = "";
   }
 
-  Widget iconChanged() => Container(width: 6.0, height: 6.0, decoration: BoxDecoration(color: Colors.redAccent, borderRadius: BorderRadius.circular(10)));
+  Widget iconChanged() =>
+      Container(width: 6.0, height: 6.0, decoration: BoxDecoration(color: Colors.redAccent, borderRadius: BorderRadius.circular(10)));
 
   bool isConnected() {
     return !(MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
@@ -861,7 +900,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       Expanded(
                           flex: 2,
                           child: GestureDetector(
-                            child: const RippleAnimation(color: Colors.redAccent, repeat: true, ripplesCount: 2, minRadius: 13.0, child: Icon(Icons.remove_red_eye_sharp)),
+                            child: const RippleAnimation(
+                                color: Colors.redAccent, repeat: true, ripplesCount: 2, minRadius: 13.0, child: Icon(Icons.remove_red_eye_sharp)),
                             onTap: () {
                               showDialog(
                                   context: context,
@@ -1015,7 +1055,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           Navigator.pop(context);
                           return;
                         },
-                        child: Text(translation(context).cancel, style: TextStyle(color: kBlueColor, fontWeight: FontWeight.bold, fontSize: textSmall)))),
+                        child: Text(translation(context).cancel,
+                            style: TextStyle(color: kBlueColor, fontWeight: FontWeight.bold, fontSize: textSmall)))),
                 Padding(
                     padding: const EdgeInsets.only(right: 25, bottom: 15),
                     child: GestureDetector(
@@ -1026,12 +1067,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           //     data: edittitleController.text, id: state.ticket.id);
                           Navigator.pop(context);
                         },
-                        child: Text(translation(context).submit, style: TextStyle(color: kBlueColor, fontWeight: FontWeight.bold, fontSize: textSmall))))
+                        child:
+                            Text(translation(context).submit, style: TextStyle(color: kBlueColor, fontWeight: FontWeight.bold, fontSize: textSmall))))
               ]);
         });
   }
 
-  checkPerEdit() {
+  enableEdit() {
     return auth.IsEdit('timeline');
   }
 
@@ -1086,7 +1128,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         Text(translation(context).alertDeleteTicket)
                                       ]),
                                       content: SingleChildScrollView(
-                                          child: ListBody(children: [Padding(padding: const EdgeInsets.only(top: 4.0), child: Text(translation(context).alertTitleDeleteTicket))])),
+                                          child: ListBody(children: [
+                                        Padding(padding: const EdgeInsets.only(top: 4.0), child: Text(translation(context).alertTitleDeleteTicket))
+                                      ])),
                                       actions: [
                                         TextButton(
                                             child: Text(translation(context).delete, style: const TextStyle(color: Colors.black)),
@@ -1094,7 +1138,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                               Navigator.pop(context);
                                               await _cubit.removeTicket(id: state.ticket.id);
                                             }),
-                                        TextButton(child: Text(translation(context).cancel, style: const TextStyle(color: Colors.black)), onPressed: () => Navigator.pop(context))
+                                        TextButton(
+                                            child: Text(translation(context).cancel, style: const TextStyle(color: Colors.black)),
+                                            onPressed: () => Navigator.pop(context))
                                       ]);
                                 }));
                           },
@@ -1102,7 +1148,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
                             const Icon(FontAwesomeIcons.trash, color: Colors.red, size: 14.0),
                             const SizedBox(width: 8.0),
-                            Text(translation(context).delete, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0))
+                            Text(translation(context).delete,
+                                style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0))
                           ])),
                     if (state.ticket.isDeleted != 1)
                       PopupMenuItem(
@@ -1185,7 +1232,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                 _cubit.onRestoreTicket();
                                               });
                                             }),
-                                        TextButton(child: const Text(AppString.textCancel, style: TextStyle(color: Colors.black)), onPressed: () => Navigator.pop(context))
+                                        TextButton(
+                                            child: const Text(AppString.textCancel, style: TextStyle(color: Colors.black)),
+                                            onPressed: () => Navigator.pop(context))
                                       ]);
                                 }));
                           },
@@ -1219,42 +1268,43 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0)),
                             )
                           ])),
-                    PopupMenuItem(
-                        onTap: () async {
-                          _cubit.fetchListEvent('${widget.id}');
-                          _cubit.fetchEventForm();
-                          Future(() => showModalBottomSheet(
-                                  isScrollControlled: true,
-                                  shape: const RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.vertical(top: Radius.circular(20.0)),
-                                  ),
-                                  backgroundColor: Colors.white,
-                                  context: context,
-                                  builder: (context) => BlocProvider.value(
-                                        value: _cubit,
-                                        child: FractionallySizedBox(
-                                          heightFactor: 0.90, //0.92
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20.0),
-                                            child: const ListEventTicket(),
+                    if (checkDelete)
+                      PopupMenuItem(
+                          onTap: () async {
+                            _cubit.fetchListEvent('${widget.id}');
+                            _cubit.fetchEventForm();
+                            Future(() => showModalBottomSheet(
+                                    isScrollControlled: true,
+                                    shape: const RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.vertical(top: Radius.circular(20.0)),
+                                    ),
+                                    backgroundColor: Colors.white,
+                                    context: context,
+                                    builder: (context) => BlocProvider.value(
+                                          value: _cubit,
+                                          child: FractionallySizedBox(
+                                            heightFactor: 0.90, //0.92
+                                            child: Container(
+                                              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20.0),
+                                              child: const ListEventTicket(),
+                                            ),
                                           ),
-                                        ),
-                                      )).whenComplete(() {
-                                _cubit.changeSelectEvent();
-                                _cubit.onOffModeCreateEvent(false);
-                              }));
-                        },
-                        value: 4,
-                        child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          const Icon(FontAwesomeIcons.calendar, color: Colors.black87, size: 14.0),
-                          const SizedBox(width: 8.0),
-                          SizedBox(
-                            width: 100.0,
-                            child: Text('${translation(context).event} (${state.sumEvents})',
-                                //create child tickets
-                                style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0)),
-                          )
-                        ]))
+                                        )).whenComplete(() {
+                                  _cubit.changeSelectEvent();
+                                  _cubit.onOffModeCreateEvent(false);
+                                }));
+                          },
+                          value: 4,
+                          child: Row(mainAxisSize: MainAxisSize.min, children: [
+                            const Icon(FontAwesomeIcons.calendar, color: Colors.black87, size: 14.0),
+                            const SizedBox(width: 8.0),
+                            SizedBox(
+                              width: 100.0,
+                              child: Text('${translation(context).event} (${state.sumEvents})',
+                                  //create child tickets
+                                  style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0)),
+                            )
+                          ]))
                   ],
               icon: const Icon(Icons.more_vert_rounded, color: kWhiteColor),
               offset: const Offset(40, 50.0));
@@ -1314,13 +1364,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   }
 
   Future getFile() async {
-    FilePickerResult? rs = await FilePicker.platform.pickFiles(allowMultiple: true, type: FileType.custom, allowedExtensions: ['docx', 'pdf', 'xlsx', 'pptx', 'ppt']);
+    FilePickerResult? rs =
+        await FilePicker.platform.pickFiles(allowMultiple: true, type: FileType.custom, allowedExtensions: ['docx', 'pdf', 'xlsx', 'pptx', 'ppt']);
 
     var path = rs.toString();
     final extension = p.extension(path);
     isPdf = extension.contains('pdf');
-
-    print('extension');
+    print('extension $extension');
     if (rs != null) {
       List<XFile> files = rs.paths.map((path) => XFile(path!)).toList();
 
@@ -1401,9 +1451,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                           alignment: Alignment.centerRight,
                                           child: state.macros.isEmpty
                                               ? Text(translation(context).emptyMacros,
-                                                  textAlign: TextAlign.end, style: const TextStyle(fontSize: 14, color: Colors.grey), overflow: TextOverflow.ellipsis)
+                                                  textAlign: TextAlign.end,
+                                                  style: const TextStyle(fontSize: 14, color: Colors.grey),
+                                                  overflow: TextOverflow.ellipsis)
                                               : Text(translation(context).macros,
-                                                  textAlign: TextAlign.end, style: const TextStyle(fontSize: 14, color: Colors.grey), overflow: TextOverflow.ellipsis),
+                                                  textAlign: TextAlign.end,
+                                                  style: const TextStyle(fontSize: 14, color: Colors.grey),
+                                                  overflow: TextOverflow.ellipsis),
                                         ),
                                         value: isSelected,
                                         items: <DropdownMenuItem>[
@@ -1414,9 +1468,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                   if (checkDelete) {
                                                     focusNode.requestFocus();
                                                     // _cubit.changeTitle(i.action.value);
-                                                    txtWriteReplyController.text = _cubit.changeEdittingAnswer(i.action.value, i.action.type);
+                                                    txtWriteReplyController.text = _cubit.changeTextFieldAnswer(i.action.value, i.action.type);
                                                     await _cubit.changeDataMacro(i);
-                                                    txtWriteReplyController.selection = TextSelection.fromPosition(TextPosition(offset: txtWriteReplyController.text.length));
+                                                    txtWriteReplyController.selection =
+                                                        TextSelection.fromPosition(TextPosition(offset: txtWriteReplyController.text.length));
                                                     controller.clear();
                                                     String replaceData = buildReplaceAll(i.answer, state);
                                                     controller.insertHtml(replaceData);
@@ -1425,7 +1480,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                 child: SizedBox(
                                                     width: 120.0,
                                                     child: Padding(
-                                                        padding: const EdgeInsets.only(left: 8.0), child: Text(i.action.value, maxLines: 2, overflow: TextOverflow.ellipsis))))
+                                                        padding: const EdgeInsets.only(left: 8.0),
+                                                        child: Text(i.action.value, maxLines: 2, overflow: TextOverflow.ellipsis))))
                                         ],
                                         onChanged: (data) {
                                           if (checkDelete) {
@@ -1435,7 +1491,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                           }
                                         }),
                                   ),
-                                  if (state.isSelectMacro) IconButton(icon: const Icon(Icons.highlight_remove_rounded, size: 18.0), onPressed: () => clearDataSwipe())
+                                  if (state.isSelectMacro)
+                                    IconButton(icon: const Icon(Icons.highlight_remove_rounded, size: 18.0), onPressed: () => clearDataSwipe())
                                 ])
                             ]),
                             Container(
@@ -1497,7 +1554,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                 child: HtmlEditor(
                                                     controller: controller,
                                                     htmlEditorOptions: HtmlEditorOptions(
-                                                        hint: 'Your text here...', shouldEnsureVisible: true, initialText: buildReplaceAll(state.dataMic.answer, state)),
+                                                        hint: 'Your text here...',
+                                                        shouldEnsureVisible: true,
+                                                        initialText: buildReplaceAll(state.dataMic.answer, state)),
                                                     htmlToolbarOptions: HtmlToolbarOptions(
                                                         toolbarItemHeight: 20,
                                                         toolbarPosition: ToolbarPosition.aboveEditor,
@@ -1508,7 +1567,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                           print("button '${describeEnum(type)}' pressed, the current selected status is $status");
                                                           return true;
                                                         },
-                                                        onDropdownChanged: (DropdownType type, dynamic changed, Function(dynamic)? updateSelectedItem) {
+                                                        onDropdownChanged:
+                                                            (DropdownType type, dynamic changed, Function(dynamic)? updateSelectedItem) {
                                                           print("dropdown '${describeEnum(type)}' changed to $changed");
                                                           return true;
                                                         },
@@ -1535,7 +1595,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               if (state.images.isNotEmpty) //&& _files.isEmpty
                 Padding(
                     padding: const EdgeInsets.only(left: 15.0, bottom: 3.0, top: 3.0),
-                    child: Text('${AppString.textAttachedFiles} ${state.images.length + state.files.length}', style: const TextStyle(fontSize: 12.0) //+ _files.length
+                    child: Text('${AppString.textAttachedFiles} ${state.images.length + state.files.length}',
+                        style: const TextStyle(fontSize: 12.0) //+ _files.length
                         )),
               // _image.isEmpty
               //     ? Visibility(visible: visibility, child: const SizedBox())
@@ -1555,7 +1616,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 child: InkWell(
                                     onTap: () {
                                       Navigator.push(context, CupertinoPageRoute(builder: (context) {
-                                        return ImageMore(src: state.images[index].path, name: state.images[index].path.split('/').last, offline: true);
+                                        return ImageMore(
+                                            src: state.images[index].path, name: state.images[index].path.split('/').last, offline: true);
                                       }));
                                     },
                                     child: Stack(children: [
@@ -1568,12 +1630,14 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                     margin: const EdgeInsets.only(right: 4.0),
                                                     decoration: BoxDecoration(
                                                         borderRadius: const BorderRadius.all(Radius.circular(15.0)),
-                                                        image: DecorationImage(fit: BoxFit.cover, image: FileImage(File(state.images[index].path)))))),
+                                                        image:
+                                                            DecorationImage(fit: BoxFit.cover, image: FileImage(File(state.images[index].path)))))),
                                             Expanded(
                                                 flex: 1,
                                                 child: ConstrainedBox(
                                                     constraints: const BoxConstraints(maxWidth: 100),
-                                                    child: Text(File(state.images[index].path).toString().split('/').last, style: const TextStyle(fontSize: 9.0))))
+                                                    child: Text(File(state.images[index].path).toString().split('/').last,
+                                                        style: const TextStyle(fontSize: 9.0))))
                                           ])),
                                       Positioned(
                                           left: 95.0,
@@ -1641,12 +1705,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         })),
               const SizedBox(height: 15.0),
               if (state.isShowOption)
-                buildItemsOption(
-                    keyForm: formKey,
-                    handleSubmited: () => handleSubmited(state),
-                    getFile: () => getFile(),
-                    loadingImage: () => loadingImage(),
-                    getImageFromCamera: () => getImageFromCamera()),
+                if (checkDelete)
+                  buildItemsOption(
+                      keyForm: formKey,
+                      handleSubmited: () => handleSubmited(state),
+                      getFile: () => getFile(),
+                      loadingImage: () => loadingImage(),
+                      getImageFromCamera: () => getImageFromCamera()),
               if (expandText == false) const SizedBox(height: 15)
             ]),
           ));
@@ -1798,7 +1863,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           ),
           value: classifyComment,
           items: ClassifyComment.values
-              .map((item) => DropdownMenuItem(value: item, child: Text(FunctionCommon.getInternal(item.classify), style: const TextStyle(fontSize: 12, color: Colors.blue))))
+              .map((item) => DropdownMenuItem(
+                  value: item, child: Text(FunctionCommon.getInternal(item.classify), style: const TextStyle(fontSize: 12, color: Colors.blue))))
               .toList(),
           onChanged: (value) {
             if (value != null) {
@@ -1893,6 +1959,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 return buildSuccess(context);
               }
               if (state.ticketStatus == StatusDetail.success) {
+                //check ticket deleted
                 checkDelete = state.ticket.isDeleted == 0;
                 if (state.checkItemMergeFirst == false) {
                   initFirstItemMerge(state);
@@ -1911,7 +1978,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               width: 300,
                               child: Dialog(
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
-                                  child: Padding(padding: const EdgeInsets.only(top: 22.0), child: ItemLoading(title: translation(context).loading))))))
+                                  child:
+                                      Padding(padding: const EdgeInsets.only(top: 22.0), child: ItemLoading(title: translation(context).loading))))))
                 ]);
               }
               if (state.ticketStatus == StatusDetail.timeOutRequest) {

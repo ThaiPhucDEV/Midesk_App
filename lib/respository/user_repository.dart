@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'dart:convert' show jsonDecode, jsonEncode;
 import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/model/user/User.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -39,15 +40,27 @@ class UserRepository {
 
   Future<String> login(String username, String password) async {
     String mainUrl = "";
+    String mainUrlSocket = "";
     String inPut = PreferenceUtils.getString('customDomain') ?? "";
+    String socketUrl = PreferenceUtils.getString('socketChat') ?? "";
     if (inPut != "") {
       mainUrl = inPut;
     } else {
       mainUrl = AppEnvironment().getApiURL();
     }
+
+    // if case update link socket by api -> uncomment
+    // if (socketUrl != '') {
+    //   mainUrlSocket = socketUrl;
+    //   locator<SocketChat>().setBaseUrl(mainUrlSocket);
+    // } else {
+    //   mainUrlSocket = AppEnvironment().getSocketURL();
+    // }
     //set url custom domain
     var loginUrl = '${mainUrl}v3/auth/login';
     locator<DioHttpProvider>().setBaseUrl(mainUrl);
+    // if case update link socket by api -> uncomment
+    // locator<SocketChat>().setBaseUrl(mainUrlSocket);
     PreferenceUtils.setString("customDomain", mainUrl);
     print('loginUrl $loginUrl $username $password');
 

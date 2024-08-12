@@ -4,7 +4,7 @@ import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/login_bloc/login_bloc.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/respository/user_repository.dart';
-import 'package:midesk/screen/assistant/login_form.dart';
+import 'package:midesk/screen/login/login_form.dart';
 
 class LoginScreen extends StatelessWidget {
   final UserRepository userRepository;
@@ -17,9 +17,7 @@ class LoginScreen extends StatelessWidget {
       resizeToAvoidBottomInset: false,
       body: BlocProvider(
         create: (context) {
-          return LoginBloc(
-              userRepository: userRepository,
-              ticketRepository: TicketRepository());
+          return LoginBloc(userRepository: userRepository, ticketRepository: TicketRepository());
         },
         child: LoginForm(
             // ignore: null_check_always_fails
