@@ -13,12 +13,10 @@ class CallingPage extends StatefulWidget {
       {Key? key,
       required this.isCallOut,
       required this.extension,
-      required this.helper,
       this.currCall,
       this.isFromPusher = false,
       required this.displayName})
       : super(key: key);
-  MiFoneHelper helper;
   final String displayName;
   final bool isFromPusher;
   final bool isCallOut;
@@ -69,7 +67,6 @@ class CallingPageState extends State<CallingPage>
     WidgetsBinding.instance.addObserver(this);
     callCubit = CallCubit(
       isFromPusher: widget.isFromPusher,
-      helper: widget.helper,
       remoteTarget: widget.extension,
       isCallOut: widget.isCallOut,
       currCall: widget.currCall,

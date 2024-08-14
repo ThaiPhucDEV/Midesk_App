@@ -11,7 +11,9 @@ import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
 import 'package:midesk/bloc/setting_bloc/cubit/setting_cubit.dart';
 import 'package:midesk/bloc/setting_bloc/cubit/setting_state.dart';
+import 'package:midesk/bloc/sip/cubit.dart';
 import 'package:midesk/components/snackCustom.dart';
+import 'package:midesk/core/sip_observe.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/respository/setting_repository.dart';
@@ -23,6 +25,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../../../bloc/chat_bloc/chat_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import '../../../../../libs/dart_sip/src/mifone_helper.dart';
 import '../../../../login/drawT.dart';
 import '../chartScreen/chart_screen.dart';
 
@@ -33,7 +36,7 @@ class SettingScreen extends StatefulWidget {
   State<SettingScreen> createState() => _SettingScreenState();
 }
 
-class _SettingScreenState extends State<SettingScreen> {
+class _SettingScreenState extends State<SettingScreen> with SipListener {
   String version = '';
   String? valueSip = '';
   String? userExtension = '';
@@ -45,7 +48,18 @@ class _SettingScreenState extends State<SettingScreen> {
   late int languageIndex;
 
   @override
+  void onRegistrationStateChanged(RegistrationStateEnum state) {
+    // TODO: implement onRegistrationStateChanged
+    super.onRegistrationStateChanged(state);
+    setState(() {
+      checkRegister = state == RegistrationStateEnum.REGISTERED;
+    });
+  }
+
+  @override
   void initState() {
+    SipCubit.addSipObserve(this);
+    checkRegister = SipCubit.instance.helper.registered;
     getLocale().then((value) {
       if (value.languageCode == 'vi') {
         languageIndex = 1;
@@ -63,8 +77,6 @@ class _SettingScreenState extends State<SettingScreen> {
     cubit = context.read<SettingCubit>();
     cubit2 = context.read<NotificationCubit>();
     _initPackageInfo();
-    // Dien handle sau
-    // checkStatus();
   }
 
   Future<void> _updateConnectionStatus(ConnectivityResult result) async {
@@ -281,71 +293,9 @@ class _SettingScreenState extends State<SettingScreen> {
         ]));
   }
 
-  // Dien handle sau
-  // checkStatus() async {
-  //   valueSip = PreferenceUtils.getString('key-sip');
-  //   print('connect sip success:  ${valueSip.toString()}');
-  //   print("STATUS::  ${MifoneService.instance.getStateRegistered().toString()}");
-  //   if (valueSip != null) {
-  //     String parseData = DecryptionUtil.DecryptAES(valueSip!);
-  //     Map<String, dynamic> decodedData = jsonDecode(parseData);
-  //     userExtension = decodedData['u'] ?? 'Unknown';
-  //     if (!(MifoneService.instance
-  //             .getStateRegistered()
-  //             .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-  //         MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.NONE") ||
-  //         MifoneService.instance
-  //             .getStateRegistered()
-  //             .contains("RegistrationStateEnum.UNREGISTERED"))) {
-  //       if (mounted) {
-  //         setState(() {
-  //           checkRegister = true;
-  //         });
-  //       }
-  //     }
-  //   } else {
-  //     checkRegister = false;
-  //     valueSip = null;
-  //   }
-  // }
-
-  // Dien handle sau
-  // void handleEvent() {
-  //   if (!checkRegister) {
-  //     MifoneService.instance.unregister();
-  //
-  //     setState(() {
-  //       checkRegister = false;
-  //     });
-  //   } else {
-  //     String? tokenPushing = PreferenceUtils.getString('key-tokenDevice');
-  //     if (valueSip == null) {
-  //       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-  //           behavior: SnackBarBehavior.floating,
-  //           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
-  //           backgroundColor: kredAccent,
-  //           content: Text("${translation(context).userDoesCredentials}")));
-  //       // Fluttertoast.showToast(
-  //       //   msg: "${translation(context).userDoesCredentials}",
-  //       //   toastLength: Toast.LENGTH_SHORT,
-  //       //   gravity: ToastGravity.BOTTOM,
-  //       //   timeInSecForIosWeb: 3,
-  //       //   backgroundColor: const Color.fromARGB(255, 109, 109, 109),
-  //       //   textColor: Colors.white,
-  //       //   fontSize: 16.0,
-  //       // );
-  //       setState(() {
-  //         checkRegister = false;
-  //       });
-  //     } else {
-  //       getSIP(valueSip!, "");
-  //       const duration = Duration(seconds: 1);
-  //       _timer = Timer.periodic(duration, (timer) {
-  //         checkStatus();
-  //       });
-  //     }
-  //   }
-  // }
+  void handleEvent() {
+    SipCubit.instance.helper.unregister(checkRegister);
+  }
 
   Future<String> getDeviceToken() async {
     //request user permission for push notification
@@ -356,36 +306,6 @@ class _SettingScreenState extends State<SettingScreen> {
   }
 
   String? data;
-
-// Dien handle sau
-  // getSIP(String value, String tokenFirebase) async {
-  //   String platformDevice = await getPlatform();
-  //   String parseData = DecryptionUtil.DecryptAES(value);
-  //   Map<String, dynamic> decodedData = jsonDecode(parseData);
-  //   String sipProxy = decodedData['pr'];
-  //   String port = '${decodedData['wss']}';
-  //   String ext = decodedData['u'];
-  //   setState(() {
-  //     data = ext;
-  //   });
-  //   String password = decodedData['p'];
-  //   String domain = decodedData['d'];
-  //   String platform = platformDevice;
-  //   String appId = 'mitek.midesk.omi.build';
-  //   String token = "null";
-  //   String? deviceName = await _getDeviceName();
-  //   MifoneService.instance.configSettings(
-  //       sipProxy: sipProxy,
-  //       port: port,
-  //       ext: ext,
-  //       password: password,
-  //       domain: domain,
-  //       deviceName: deviceName!,
-  //       isPush: false,
-  //       platform: platform,
-  //       appId: appId,
-  //       token: token);
-  // }
 
   Future<String?> _getDeviceName() async {
     var deviceInfo = DeviceInfoPlugin();
@@ -791,8 +711,7 @@ class _SettingScreenState extends State<SettingScreen> {
                     value: checkRegister,
                     onChanged: (value) {
                       checkRegister = value;
-                      // Dien handle sau
-                      // handleEvent();
+                      handleEvent();
                     },
                     inactiveTrackColor: checkRegister ? Colors.green : Colors.grey,
                     activeTrackColor: checkRegister ? Colors.green : Colors.grey,

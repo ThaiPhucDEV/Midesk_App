@@ -5,9 +5,9 @@ import 'package:lottie/lottie.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/bloc/sip/cubit.dart';
 import 'package:midesk/components/snackCustom.dart';
+import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_ticket_detail.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
-import 'package:midesk/service/call_service.dart';
 
 import '../ticket/item_ticket/item_ticket.dart';
 import 'item_customer/item_sms.dart';
@@ -687,7 +687,6 @@ class _ScreenProfileState extends State<ScreenProfile> {
                           ]);
                     });
               } else {
-                // Dien handle sau
                 customSnackBar(context, number, phoneOriginal);
               }
             },
@@ -1620,7 +1619,6 @@ class _ScreenProfileState extends State<ScreenProfile> {
     );
   }
 
-  // Dien handle sau
   customSnackBar(BuildContext context, String phone, String phoneOriginal) {
     if (!SipCubit.instance.helper.registered) {
       showAdaptiveActionSheet(
@@ -1684,7 +1682,6 @@ class _ScreenProfileState extends State<ScreenProfile> {
     }
   }
 
-  // Dien handle sau
   _handleCall(String phone) async {
     if (!SipCubit.instance.helper.registered) {
       Fluttertoast.showToast(
@@ -1697,10 +1694,11 @@ class _ScreenProfileState extends State<ScreenProfile> {
         fontSize: 16.0,
       );
     } else if (SipCubit.instance.helper.registered) {
-      CallService.makeCall(
-        phone: phone,
-        helper: SipCubit.instance.helper,
-        voiceOnly: true,
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => CallingPage(isCallOut: true, extension: phone, displayName: phone),
+        ),
       );
       // 0768673001 // 0938790617
       // Navigator.push(

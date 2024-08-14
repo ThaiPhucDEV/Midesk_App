@@ -46,19 +46,7 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
     removeKeys();
     IsarService().deleteAllIsar();
     locator<DioHttpProvider>().setBaseUrl("");
-    // Dien handle sau
-    // if (!(MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-    //     MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.NONE") ||
-    //     MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.UNREGISTERED"))) {
-    //   prefs.remove('token');
-    //   prefs.remove("profile");
-    //   prefs.remove("key-sip");
-    //   await MifoneService.instance.unregister();
-    // } else {
-    //   prefs.remove('token');
-    //   prefs.remove("profile");
-    //   prefs.remove("key-sip");
-    // }
+
     emit(state.copyWith(page: AuthenticationPage.login));
   }
 
@@ -75,6 +63,8 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
       prefs.remove('titleTicketPin');
       prefs.remove('idTicketPin');
       prefs.remove('ticketId');
+      prefs.remove('token');
+      prefs.remove("profile");
       prefs.remove('showPin');
       prefs.remove('deleteTicket');
       prefs.remove('key-sip');

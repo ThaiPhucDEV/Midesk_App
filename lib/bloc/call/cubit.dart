@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:midesk/bloc/sip/cubit.dart';
 import 'package:midesk/libs/dart_sip/src/constants.dart';
 import 'package:midesk/libs/dart_sip/src/mifone_helper.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
@@ -13,14 +14,12 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
     required this.isFromPusher,
     required this.isCallOut,
     required this.remoteTarget,
-    required this.helper,
     this.currCall,
   }) : super(AppCallState()) {
-    helper.addMiFoneHelperListener(this);
+    SipCubit.instance.helper.addMiFoneHelperListener(this);
   }
 
   Call? currCall;
-  MiFoneHelper helper;
   String remoteTarget;
   bool isCallOut;
   bool isFromPusher;
@@ -36,17 +35,17 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
       CallService.makeCall(
         phone: remoteTarget,
         voiceOnly: true,
-        helper: helper,
+        helper: SipCubit.instance.helper,
       );
     }
     if (isFromPusher) {
-      CallService.registerSip(helper: helper);
+      CallService.registerSip(helper: SipCubit.instance.helper);
     }
   }
 
   @override
   Future<void> close() {
-    helper.removeMiFoneHelperListener(this);
+    SipCubit.instance.helper.removeMiFoneHelperListener(this);
     return super.close();
   }
 
@@ -89,14 +88,13 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
     if (currCall != null) {
       currCall!.hangup();
     } else {
-      helper.terminateSessions({});
+      SipCubit.instance.helper.terminateSessions({});
     }
   }
 
   void acceptCall() {
     CallService.handleAcceptCall(
       call: currCall!,
-      helper: helper,
       isEnableSpeaker: isEnableSpeaker,
     );
   }
@@ -151,7 +149,7 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
       //   }
       //   helper.unregister(true);
       // }
-      helper.removeMiFoneHelperListener(this);
+      SipCubit.instance.helper.removeMiFoneHelperListener(this);
       emit(AppCallingState(AppCallingStateEnum.end));
     } else if (state.state == CallStateEnum.ACCEPTED) {
       emit(TimerSate("Connecting..."));

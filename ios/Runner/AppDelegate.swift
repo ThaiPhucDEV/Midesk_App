@@ -85,6 +85,8 @@ import flutter_callkeep
         data.extra = ["userId": userId, "platform": "ios"]
         data.appName = "Done"
         UserDefaults.standard.set(true, forKey: "isIncomingFlag")
-        SwiftCallKeepPlugin.sharedInstance?.displayIncomingCall(data, fromPushKit: true)
+        SwiftCallKeepPlugin.sharedInstance?.displayIncomingCall(data, fromPushKit: true){
+            
+        }
     }
 }

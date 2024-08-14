@@ -2,6 +2,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:html_editor_enhanced/html_editor.dart';
+import 'package:midesk/bloc/sip/cubit.dart';
+import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
 import 'package:path/path.dart' as p;
 
@@ -635,7 +637,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         GestureDetector(
                           onTap: checkDelete
                               ? () async {
-                                  if (isConnected()) {
+                                  if (SipCubit.instance.helper.registered) {
                                     if (state.ticket.requesterInfo.phone.isEmpty) {
                                       // ignore: use_build_context_synchronously
                                       showDialog(
@@ -1007,14 +1009,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       width: 6.0,
       height: 6.0,
       decoration: BoxDecoration(color: Colors.redAccent, borderRadius: BorderRadius.circular(10)));
-
-  // Dien handle sau
-  bool isConnected() {
-    return false;
-    // return !(MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-    //     MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.NONE") ||
-    //     MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.UNREGISTERED"));
-  }
 
 //lock refresh
 //   void handelRefresh(TicketDetailState state) {
@@ -1996,99 +1990,93 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         .replaceAll("[HO_TEN_LH]", ' ${state.ticket.requesterInfo.fullname.toUpperCase()}');
   }
 
-  // Dien handle sau
   customSnackBar(BuildContext context, String phone) {
-    // if (MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-    //     MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.NONE") ||
-    //     MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.UNREGISTERED")) {
-    //   showAdaptiveActionSheet(
-    //     context: context,
-    //     title: Text(
-    //       'Would you like to call the ($phone)',
-    //       textAlign: TextAlign.center,
-    //       style: const TextStyle(fontSize: 16.0, color: Colors.black),
-    //     ),
-    //     androidBorderRadius: 30,
-    //     actions: <BottomSheetAction>[
-    //       BottomSheetAction(
-    //           title: const Text(
-    //             'Call by phone',
-    //             style: TextStyle(color: Colors.blue, fontSize: 18),
-    //           ),
-    //           onPressed: (context) async {
-    //             final url = 'tel:$phone';
-    //             if (await canLaunch(url)) {
-    //               await launch(url);
-    //             } else {
-    //               throw 'Không thể gọi số điện thoại $url';
-    //             }
-    //           }),
-    //     ],
-    //     cancelAction: CancelAction(title: const Text('Cancel')),
-    //   );
-    // } else {
-    //   showAdaptiveActionSheet(
-    //     context: context,
-    //     title: Text(
-    //       translation(context).alertCall(phone),
-    //       textAlign: TextAlign.center,
-    //       style: const TextStyle(fontSize: 16.0, color: Colors.black),
-    //     ),
-    //     androidBorderRadius: 30,
-    //     actions: <BottomSheetAction>[
-    //       BottomSheetAction(
-    //           title: Text(
-    //             translation(context).callByPhone,
-    //             style: const TextStyle(color: Colors.blue, fontSize: 18),
-    //           ),
-    //           onPressed: (context) async {
-    //             final url = 'tel:$phone';
-    //             if (await canLaunch(url)) {
-    //               await launch(url);
-    //             } else {
-    //               throw 'Không thể gọi số điện thoại $url';
-    //             }
-    //           }),
-    //       BottomSheetAction(
-    //           title: Text(
-    //             translation(context).callByMidesk,
-    //             style: const TextStyle(color: Colors.blue, fontSize: 18),
-    //           ),
-    //           onPressed: (context) {
-    //             Navigator.of(context).pop();
-    //             _handleCall(phone);
-    //           }),
-    //     ],
-    //     cancelAction: CancelAction(
-    //         title: Text(
-    //       translation(context).cancel,
-    //     )),
-    //   );
-    // }
+    if (!SipCubit.instance.helper.registered) {
+      showAdaptiveActionSheet(
+        context: context,
+        title: Text(
+          'Would you like to call the ($phone)',
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 16.0, color: Colors.black),
+        ),
+        androidBorderRadius: 30,
+        actions: <BottomSheetAction>[
+          BottomSheetAction(
+              title: const Text(
+                'Call by phone',
+                style: TextStyle(color: Colors.blue, fontSize: 18),
+              ),
+              onPressed: (context) async {
+                final url = 'tel:$phone';
+                if (await canLaunch(url)) {
+                  await launch(url);
+                } else {
+                  throw 'Không thể gọi số điện thoại $url';
+                }
+              }),
+        ],
+        cancelAction: CancelAction(title: const Text('Cancel')),
+      );
+    } else {
+      showAdaptiveActionSheet(
+        context: context,
+        title: Text(
+          translation(context).alertCall(phone),
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 16.0, color: Colors.black),
+        ),
+        androidBorderRadius: 30,
+        actions: <BottomSheetAction>[
+          BottomSheetAction(
+              title: Text(
+                translation(context).callByPhone,
+                style: const TextStyle(color: Colors.blue, fontSize: 18),
+              ),
+              onPressed: (context) async {
+                final url = 'tel:$phone';
+                if (await canLaunch(url)) {
+                  await launch(url);
+                } else {
+                  throw 'Không thể gọi số điện thoại $url';
+                }
+              }),
+          BottomSheetAction(
+              title: Text(
+                translation(context).callByMidesk,
+                style: const TextStyle(color: Colors.blue, fontSize: 18),
+              ),
+              onPressed: (context) {
+                Navigator.of(context).pop();
+                _handleCall(phone);
+              }),
+        ],
+        cancelAction: CancelAction(
+            title: Text(
+          translation(context).cancel,
+        )),
+      );
+    }
   }
 
-  // Dien handle sau
   _handleCall(String phone) {
-    // if (MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-    //     MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.NONE") ||
-    //     MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.UNREGISTERED")) {
-    //   Fluttertoast.showToast(
-    //     msg: "User is not logged in connection!",
-    //     toastLength: Toast.LENGTH_SHORT,
-    //     gravity: ToastGravity.BOTTOM,
-    //     timeInSecForIosWeb: 1,
-    //     backgroundColor: const Color.fromARGB(255, 109, 109, 109),
-    //     textColor: Colors.white,
-    //     fontSize: 16.0,
-    //   );
-    // } else if (MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.REGISTERED")) {
-    //   MifoneService.instance.makeCall(phone: phone); // 0768673001 // 0938790617
-    //   // Navigator.push(
-    //   //     context,
-    //   //     CupertinoPageRoute(
-    //   //       builder: (context) => CallScreenWidget(phone),
-    //   //     ));
-    // }
+    if (!SipCubit.instance.helper.registered) {
+      Fluttertoast.showToast(
+        msg: "User is not logged in connection!",
+        toastLength: Toast.LENGTH_SHORT,
+        gravity: ToastGravity.BOTTOM,
+        timeInSecForIosWeb: 1,
+        backgroundColor: const Color.fromARGB(255, 109, 109, 109),
+        textColor: Colors.white,
+        fontSize: 16.0,
+      );
+    } else {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+            builder: (context) =>
+                CallingPage(isCallOut: true, extension: phone, displayName: phone)),
+      );
+    }
   }
 
   void handleSubmited(TicketDetailState state) async {

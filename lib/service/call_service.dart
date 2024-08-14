@@ -1,6 +1,7 @@
 // ignore_for_file: use_build_context_synchronously, empty_catches
 
 import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:midesk/bloc/sip/cubit.dart';
 import 'package:midesk/libs/dart_sip/mifone_sdk.dart';
 import 'package:midesk/model/call/sip_info.dart';
 import 'package:midesk/utils/aes_cruypto.dart';
@@ -22,7 +23,6 @@ class CallService {
 
   static Future<void> handleAcceptCall({
     required Call call,
-    required MiFoneHelper helper,
     bool isEnableSpeaker = false,
   }) async {
     final mediaConstraints = <String, dynamic>{'audio': true};
@@ -31,7 +31,7 @@ class CallService {
     for (var e in listAU) {
       e.enableSpeakerphone(isEnableSpeaker);
     }
-    call.answer(helper.buildCallOptions(true), mediaStream: localStream);
+    call.answer(SipCubit.instance.helper.buildCallOptions(true), mediaStream: localStream);
   }
 
   static Future<void> registerSip({required MiFoneHelper helper}) async {

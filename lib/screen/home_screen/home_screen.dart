@@ -253,7 +253,6 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
         MaterialPageRoute(
           builder: (context) => CallingPage(
             isCallOut: false,
-            helper: SipCubit.instance.helper,
             isFromPusher: true,
             extension: "Incoming call",
             displayName: 'Incoming call',
@@ -445,7 +444,6 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
                         isCallOut: false,
                         currCall: state.call,
                         extension: state.call.remote_identity!,
-                        helper: SipCubit.instance.helper,
                         displayName: state.call.remote_identity!,
                       ),
                     ),
