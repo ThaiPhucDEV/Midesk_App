@@ -280,9 +280,9 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
         ]));
   }
 
-  void handleEvent() async {
+  void handleEvent() {
     if (!checkRegister) {
-      SipCubit.instance.helper.unregister(checkRegister);
+      SipCubit.instance.helper.unregister();
     } else {
       CallService.registerSip();
     }
@@ -636,7 +636,9 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                 Switch(
                     value: checkRegister,
                     onChanged: (value) {
-                      checkRegister = value;
+                      setState(() {
+                        checkRegister = value;
+                      });
                       handleEvent();
                     },
                     inactiveTrackColor: checkRegister ? Colors.green : Colors.grey,

@@ -2,11 +2,10 @@ import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter_callkeep/flutter_callkeep.dart';
 import 'package:midesk/utils/preference_utils.dart';
+import 'package:mitek_callkeep/mitek_callkeep.dart';
 
-class Common{
-
+class Common {
   Future<void> getDevicePushTokenVoIP() async {
     String deviceTokenVOIP = await CallKeep.instance.getDevicePushTokenVoIP();
     PreferenceUtils.setString("key-tokenVOIP", deviceTokenVOIP);

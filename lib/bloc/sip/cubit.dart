@@ -2,9 +2,8 @@ import 'package:bloc/bloc.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:midesk/core/sip_observe.dart';
 import 'package:midesk/libs/dart_sip/src/mifone_helper.dart';
-import 'package:midesk/model/call/sip_info.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
-import 'package:midesk/utils/aes_cruypto.dart';
+import 'package:midesk/service/call_service.dart';
 
 import '../../screen/home_screen/bottomNav/ticket/screen/screen_details_ticket.dart';
 import '../../service/service_location.dart';
@@ -40,6 +39,7 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
 
   void initCubit() {
     helper.addMiFoneHelperListener(this);
+    CallService.registerSip();
   }
 
   Debouncer timer = Debouncer();
