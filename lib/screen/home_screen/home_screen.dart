@@ -24,6 +24,7 @@ import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/contact/Contact_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/Ticket_screen.dart';
+import 'package:midesk/service/call_service.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/utils/action/debounce.dart';
@@ -227,12 +228,12 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
           SipCubit.instance.unregister();
         }
       } else if (state == AppLifecycleState.resumed) {
-        if (!SipCubit.instance.helper.registered) SipCubit.instance.registerSip();
+        if (!SipCubit.instance.helper.registered) CallService.registerSip();
       }
     } else {
       if (state == AppLifecycleState.resumed) {
         if (!SipCubit.instance.helper.registered) {
-          SipCubit.instance.registerSip();
+          CallService.registerSip();
         }
       } else if (state == AppLifecycleState.inactive) {
         if (SipCubit.instance.helper.registered || SipCubit.instance.helper.connecting) {

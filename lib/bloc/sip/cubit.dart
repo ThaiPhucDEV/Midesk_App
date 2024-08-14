@@ -2,9 +2,8 @@ import 'package:bloc/bloc.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:midesk/core/sip_observe.dart';
 import 'package:midesk/libs/dart_sip/src/mifone_helper.dart';
-import 'package:midesk/model/call/sip_info.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
-import 'package:midesk/utils/aes_cruypto.dart';
+import 'package:midesk/service/call_service.dart';
 
 import '../../screen/home_screen/bottomNav/ticket/screen/screen_details_ticket.dart';
 import '../../service/service_location.dart';
@@ -40,32 +39,7 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
 
   void initCubit() {
     helper.addMiFoneHelperListener(this);
-    registerSip();
-  }
-
-  Future<void> registerSip() async {
-    SipInfo sipInfo = DecryptionUtil.getSipInfo();
-    print("Register with: $sipInfo");
-
-    String sipProxy = sipInfo.proxy;
-    String port = sipInfo.port;
-    selfExtension = sipInfo.extension;
-    String password = sipInfo.password;
-    String domain = sipInfo.domain;
-    UaSettings settings = UaSettings();
-    settings.webSocketUrl = "wss://$sipProxy:$port/wss";
-    final Map<String, String> wsExtraHeaders = {'Origin': 'https://$sipProxy', 'Host': '$sipProxy:$port'};
-
-    settings.domain = domain;
-    settings.webSocketSettings.extraHeaders = wsExtraHeaders;
-    settings.webSocketSettings.allowBadCertificate = true;
-    settings.uri = "sip:$selfExtension@$domain";
-    settings.authorizationUser = selfExtension;
-    settings.password = password;
-    settings.displayName = selfExtension;
-    settings.userAgent = 'MiDesk App';
-    settings.dtmfMode = DtmfMode.RFC2833;
-    helper.start(settings);
+    CallService.registerSip();
   }
 
   Debouncer timer = Debouncer();
