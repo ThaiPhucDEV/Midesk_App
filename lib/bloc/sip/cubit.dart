@@ -69,6 +69,7 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
   @override
   void callStateChanged(Call call, CallState state) {
     print("Sip Cubit: callStateChanged: ${state.state}");
+    observingCallState(state.state);
     if (state.state == CallStateEnum.CALL_INITIATION && !CallingPage.isOpening) {
       emit(SipIncomingCallState(call));
     }
@@ -104,6 +105,12 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
   void observingRegistrationState(RegistrationStateEnum state) {
     for (var e in observes) {
       e.onRegistrationStateChanged(state);
+    }
+  }
+
+  void observingCallState(CallStateEnum state) {
+    for (var e in observes) {
+      e.onCallStateChange(state);
     }
   }
 }
