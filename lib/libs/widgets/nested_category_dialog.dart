@@ -59,8 +59,7 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
             Row(mainAxisAlignment: MainAxisAlignment.end, children: [
               const SizedBox(),
               Text(translation(context).suggest,
-                  style: TextStyleCustom.dynamicLightTextStyle(
-                      fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w400))
+                  style: TextStyleCustom.dynamicLightTextStyle(fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w400))
             ]),
           Expanded(
               child: menuItems.isNotEmpty
@@ -86,9 +85,7 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                                 if (widget.state is TicketNewState || widget.state is CloseChatState) {
                                   listCategorySelected.add(item.name);
                                   bloc.onTapCategoryCubit(item.name, item.id.toString());
-                                  bloc
-                                      .changeCategory(data: item.name, idcate: item.id.toString())
-                                      .whenComplete(() => Navigator.of(context).pop());
+                                  bloc.changeCategory(data: item.name, idcate: item.id.toString()).whenComplete(() => Navigator.of(context).pop());
                                   bloc.onTapCategoryCubit(item.name, item.id.toString());
                                 } else {
                                   bloc.isSend(valueNew: true);
@@ -103,19 +100,18 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                                 decoration: BoxDecoration(borderRadius: BorderRadius.circular(6), color: Colors.white),
                                 margin: const EdgeInsets.symmetric(vertical: 4.0),
                                 child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                                    child: Text(item.name),
+                                  Expanded(
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                                      child: Text(item.name),
+                                    ),
                                   ),
-                                  IconButton(
-                                      onPressed: () {},
-                                      icon: next_arrow ? const SizedBox() : const Icon(Icons.arrow_right, size: 25.0))
+                                  IconButton(onPressed: () {}, icon: next_arrow ? const SizedBox() : const Icon(Icons.arrow_right, size: 25.0))
                                 ])));
                       })
                   : Center(
                       child: Text(translation(context).emptyData,
-                          style: TextStyleCustom.dynamicLightTextStyle(
-                              fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300))))
+                          style: TextStyleCustom.dynamicLightTextStyle(fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300))))
         ]));
   }
 
@@ -191,13 +187,11 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                   padding: EdgeInsets.only(top: 10.0),
                   child: Text(
                     translation(context).textSearchFailNameContact,
-                    style: TextStyleCustom.dynamicLightTextStyle(
-                        fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
+                    style: TextStyleCustom.dynamicLightTextStyle(fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
                   ),
                 ),
               Expanded(
-                child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 15.0, vertical: 8.0), child: buildMenu(currentMenuItems)),
+                child: Padding(padding: const EdgeInsets.symmetric(horizontal: 15.0, vertical: 8.0), child: buildMenu(currentMenuItems)),
               ),
             ],
           ),

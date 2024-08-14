@@ -374,26 +374,26 @@ class _MessageViewState extends State<MessageView> {
     }
   }
 
-  Widget buildContentMessage(BaseMessenger chatMessage, bool isSendByUser, int id, String datetime, int index) {
-    if (chatMessage.image.isNotEmpty && chatMessage.link == '' && chatMessage.image.first != '') {
+  Widget buildContentMessage(BaseMessenger baseMessenger, bool isSendByUser, int id, String datetime, int index) {
+    if (baseMessenger.image.isNotEmpty && baseMessenger.link == '' && baseMessenger.image.first != '') {
       print("BUILD MESSAGE IMGGGG------------");
       return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
         Row(children: [
-          for (var item in chatMessage.image)
-            if (!chatMessage.image.toString().contains('null'))
+          for (var item in baseMessenger.image)
+            if (!baseMessenger.image.toString().contains('null'))
               (isImage(fileName: item.split('/').last))
                   ? ImageMessage(
                       image: item,
                       dateTime: datetime,
-                      name: chatMessage.name,
+                      name: baseMessenger.name,
                       sender: isSendByUser,
                     )
                   : DocsMessage(
                       linkFile: item,
                       // fileName: "Tai-lieu-pm.file",
-                      fileName: chatMessage.photo,
-                      message: chatMessage,
-                      isSender: _isSenderMe(chatMessage.reply),
+                      fileName: baseMessenger.photo,
+                      message: baseMessenger,
+                      isSender: _isSenderMe(baseMessenger.reply),
                     )
 
           // fc.iconFile(item.split('.').last, item)
@@ -403,7 +403,13 @@ class _MessageViewState extends State<MessageView> {
           mainAxisSize: MainAxisSize.min,
           children: [
             TextMessage(
-                message: chatMessage, idKey: widget.idKey, datetime: datetime, id: id, isSender: isSendByUser, name: widget.chat.name, image: !true),
+                message: baseMessenger,
+                idKey: widget.idKey,
+                datetime: datetime,
+                id: id,
+                isSender: isSendByUser,
+                name: widget.chat.name,
+                image: !true),
             if (kDebugMode) Text(widget.index.toString()),
           ],
         )
@@ -412,7 +418,7 @@ class _MessageViewState extends State<MessageView> {
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          TextMessage(message: chatMessage, idKey: widget.idKey, datetime: datetime, id: id, isSender: isSendByUser, name: widget.chat.name),
+          TextMessage(message: baseMessenger, idKey: widget.idKey, datetime: datetime, id: id, isSender: isSendByUser, name: widget.chat.name),
           if (kDebugMode) Text(widget.index.toString())
         ],
       );
@@ -595,7 +601,7 @@ class _DocsMessageState extends State<DocsMessage> {
         break;
       case 'ppt':
       case 'pptx':
-        assetString = 'assets/icon/excel.svg';
+        assetString = 'assets/icon/ppt.svg';
         break;
       case 'xlsx':
       case 'xls':

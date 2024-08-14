@@ -1,8 +1,10 @@
-import 'package:bloc/bloc.dart';
+import 'dart:io';
+
 import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:midesk/libs/dart_sip/src/constants.dart';
 import 'package:midesk/libs/dart_sip/src/mifone_helper.dart';
-import 'package:midesk/model/call/sip_info.dart';
-import 'package:midesk/utils/aes_cruypto.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
+import 'package:midesk/service/call_service.dart';
 
 import 'state.dart';
 
@@ -12,48 +14,34 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
     required this.isCallOut,
     required this.remoteTarget,
     required this.helper,
+    this.currCall,
   }) : super(AppCallState()) {
     helper.addMiFoneHelperListener(this);
   }
 
+  Call? currCall;
   MiFoneHelper helper;
   String remoteTarget;
   bool isCallOut;
   bool isFromPusher;
+  int countTime = 0;
   bool isHold = false;
   bool isMute = false;
   bool isEnableSpeaker = false;
-  int countStream = 0;
   late MediaStream _localStream;
+  Timer? _timer;
 
   Future<void> init() async {
     if (isCallOut) {
-      makeCall(phone: remoteTarget, voiceOnly: true);
+      CallService.makeCall(
+        phone: remoteTarget,
+        voiceOnly: true,
+        helper: helper,
+      );
     }
     if (isFromPusher) {
-      registerSip();
+      CallService.registerSip(helper: helper);
     }
-  }
-
-  Future<void> makeCall({required String phone, bool voiceOnly = false}) async {
-    countStream = 0;
-    final mediaConstraints = <String, dynamic>{'audio': true};
-    _localStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
-    final listAU = _localStream.getAudioTracks();
-    for (var e in listAU) {
-      e.enableSpeakerphone(false);
-    }
-    helper.call(phone, voiceonly: voiceOnly, mediaStream: _localStream);
-  }
-
-  Future<void> handleAcceptCall({required Call call}) async {
-    final mediaConstraints = <String, dynamic>{'audio': true};
-    _localStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
-    final listAU = _localStream.getAudioTracks();
-    for (var e in listAU) {
-      e.enableSpeakerphone(isEnableSpeaker);
-    }
-    call.answer(helper.buildCallOptions(true), mediaStream: _localStream);
   }
 
   @override
@@ -66,48 +54,118 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
     emit(BuildWaveState());
   }
 
-  void toggleHold() {}
+  void toggleHold() {
+    isHold = !isHold;
+    if (isHold) {
+      currCall!.hold();
+    } else {
+      currCall!.unhold();
+    }
+    emit(BuildOptionCallState());
+  }
 
-  void toggleMute() {}
+  void toggleMute() {
+    isMute = !isMute;
+    if (isMute) {
+      currCall!.mute();
+    } else {
+      currCall!.unmute();
+    }
+    emit(BuildOptionCallState());
+  }
 
-  void declineCall() {}
+  void declineCall() async {
+    print("declineCall ::");
+    await disableFlagIncoming();
+    if (currCall != null) {
+      currCall!.hangup({"cause": Causes.BUSY, "status_code": 486});
+    }
+  }
 
-  void cancelCall() {}
+  void cancelCall() async {
+    print("cancelCall ::");
+    await disableFlagIncoming();
 
-  void acceptCall() {}
+    if (currCall != null) {
+      currCall!.hangup();
+    } else {
+      helper.terminateSessions({});
+    }
+  }
 
-  void toggleSpeaker() {}
+  void acceptCall() {
+    CallService.handleAcceptCall(
+      call: currCall!,
+      helper: helper,
+      isEnableSpeaker: isEnableSpeaker,
+    );
+  }
 
-  Future<void> registerSip() async {
-    SipInfo sipInfo = DecryptionUtil.getSipInfo();
-    String sipProxy = sipInfo.proxy;
-    String port = sipInfo.port;
-    String ext = sipInfo.extension;
-    String password = sipInfo.password;
-    String domain = sipInfo.domain;
-    UaSettings settings = UaSettings();
-    settings.webSocketUrl = "wss://$sipProxy:$port/wss";
-    final Map<String, String> wsExtraHeaders = {
-      'Origin': 'https://$sipProxy',
-      'Host': '$sipProxy:$port'
-    };
-    settings.domain = domain;
-    settings.webSocketSettings.extraHeaders = wsExtraHeaders;
-    settings.webSocketSettings.allowBadCertificate = true;
-    settings.uri = "sip:$ext@$domain";
-    settings.authorizationUser = ext;
-    settings.password = password;
-    settings.displayName = ext;
-    settings.userAgent = 'MiDesk App';
-    settings.dtmfMode = DtmfMode.RFC2833;
-    helper.start(settings);
+  void toggleSpeaker() async {
+    isEnableSpeaker = !isEnableSpeaker;
+    _localStream = await navigator.mediaDevices.getUserMedia({"audio": true});
+    final list = _localStream.getAudioTracks();
+    for (var e in list) {
+      e.enableSpeakerphone(isEnableSpeaker);
+    }
+    emit(BuildOptionCallState());
   }
 
   @override
-  void callStateChanged(Call call, CallState state) {
+  void callStateChanged(Call call, CallState state) async {
     print("Call Cubit: callStateChanged: ${state.state}");
-    if ([CallStateEnum.FAILED, CallStateEnum.ENDED].contains(state.state)) {
+    currCall = call;
+    if (state.state == CallStateEnum.PROGRESS) {
+      // if (isAnswerCall) {
+      //   handleAcceptCall(call: currCall!);
+      // }
+      // if (isDeclineCall) {
+      //   currCall!.hangup({"cause": Causes.BUSY, "status_code": 486});
+      // }
+    } else if (state.state == CallStateEnum.ENDED || state.state == CallStateEnum.FAILED) {
+      if (_timer != null) _timer!.cancel();
+      await disableFlagIncoming();
+      // if (isIncomingFlag || isIncomingFromFCM) {
+      //   await CallKeep.instance.endAllCalls();
+      //   if (isIncomingFlag && !isAnswerCall && !isDeclineCall) {
+      //     final callKeepBaseConfig = CallKeepBaseConfig(
+      //       appName: 'MiDesk',
+      //       androidConfig: CallKeepAndroidConfig(
+      //         logo: 'mipmap/launcher_icon',
+      //         accentColor: "#FF006766",
+      //         notificationIcon: 'mipmap/launcher_icon',
+      //       ),
+      //       iosConfig: CallKeepIosConfig(
+      //           iconName: 'Icon', maximumCallGroups: 1, handleType: CallKitHandleType.generic),
+      //     );
+      //     var uuid = const Uuid().v4();
+      //     final config = CallKeepIncomingConfig.fromBaseConfig(
+      //       config: callKeepBaseConfig,
+      //       uuid: uuid,
+      //       contentTitle: PreferenceUtils.getString(PrefKeyUtils.prevDisplayName) ?? 'Unknow',
+      //       hasVideo: false,
+      //       handle: PrefUtils.instance.getString(PrefKeyUtils.prevCallNum) ?? 'Unknow',
+      //       callerName: PrefUtils.instance.getString(PrefKeyUtils.prevDisplayName) ?? 'Unknow',
+      //     );
+      //     await CallKeep.instance.showMissCallNotification(config);
+      //   }
+      //   helper.unregister(true);
+      // }
+      helper.removeMiFoneHelperListener(this);
       emit(AppCallingState(AppCallingStateEnum.end));
+    } else if (state.state == CallStateEnum.ACCEPTED) {
+      emit(TimerSate("Connecting..."));
+      emit(AppCallingState(AppCallingStateEnum.answer));
+      startTimer();
+    } else if (state.state == CallStateEnum.STREAM) {
+      Future.delayed(const Duration(milliseconds: 500), () async {
+        final mediaConstraints = <String, dynamic>{'audio': true};
+        _localStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
+        final listAU = _localStream.getAudioTracks();
+        for (var e in listAU) {
+          e.enableSpeakerphone(isEnableSpeaker);
+        }
+      });
     }
   }
 
@@ -129,5 +187,25 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
   @override
   void transportStateChanged(TransportState state) {
     // TODO: implement transportStateChanged
+  }
+
+  Future<void> disableFlagIncoming() async {
+    if (Platform.isAndroid) {
+      await PreferenceUtils.setBool(PrefKey.isIncomingFromFCM, false);
+      // await AppMethodChannel.instance.invokeMethod(MethodKey.disableFlagAnswer);
+    } else {
+      // await AppMethodChannel.instance.invokeMethod(MethodKey.disableFlagIncoming);
+    }
+  }
+
+  void startTimer() {
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      countTime++;
+      int m = countTime ~/ 60;
+      int s = countTime % 60;
+      String durationString = '${(m < 10) ? '0$m' : m}:${(s < 10) ? '0$s' : s}';
+      if (!_timer!.isActive) return;
+      emit(TimerSate(durationString));
+    });
   }
 }

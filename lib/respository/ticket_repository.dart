@@ -1,5 +1,7 @@
 // ignore_for_file: unused_catch_clause
 
+import 'dart:developer';
+
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
@@ -61,8 +63,8 @@ class TicketRepository {
     return kq;
   }
 
-  Future<dynamic> getTicketFilter(
-      TicketsFilter? filter, String? startDate, String? endDate, String? priority, List<String>? status, String? requesterId, String? assignAgents, String? departmentId) async {
+  Future<dynamic> getTicketFilter(TicketsFilter? filter, String? startDate, String? endDate, String? priority, List<String>? status,
+      String? requesterId, String? assignAgents, String? departmentId) async {
     Map<String, dynamic> params = {};
     params['page'] = 1;
     params['limit'] = 10;
@@ -340,6 +342,7 @@ class TicketRepository {
     try {
       var rs = await api.getTicketDetailCloseChat(id);
       var data = rs['data'];
+      log('res my data ticket  $data');
       if (data == [] || data.isEmpty) {
         return Ticketdetail.empty();
       } else {
@@ -592,7 +595,8 @@ class TicketRepository {
     return rs;
   }
 
-  Future<Datas1> fetchTicketContacts({int? id, required int page, required FilterTimeTicketContact filter, required FilterTicketStatus filterTicketStatus}) async {
+  Future<Datas1> fetchTicketContacts(
+      {int? id, required int page, required FilterTimeTicketContact filter, required FilterTicketStatus filterTicketStatus}) async {
     try {
       var response = await api.filterTicketsContactApi(id: id ?? 0, page: page, filterTimeFilter: filter, filterTicketStatus: filterTicketStatus);
       return Datas1.fromJson(response['data']);

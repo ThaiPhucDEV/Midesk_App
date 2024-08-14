@@ -8,6 +8,9 @@ import 'state.dart';
 
 class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
   SipCubit() : super(SipState());
+
+  static late SipCubit instance;
+
   static bool isCallOut = false;
   MiFoneHelper helper = MiFoneHelper();
 
@@ -17,7 +20,11 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
     return super.close();
   }
 
-  void init() {
+  static void initial() {
+    instance = SipCubit();
+  }
+
+  void initCubit() {
     helper.addMiFoneHelperListener(this);
     registerSip();
   }
@@ -36,6 +43,7 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
       'Origin': 'https://$sipProxy',
       'Host': '$sipProxy:$port'
     };
+
     settings.domain = domain;
     settings.webSocketSettings.extraHeaders = wsExtraHeaders;
     settings.webSocketSettings.allowBadCertificate = true;
@@ -78,6 +86,7 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
   }
 
   void unregister() {
-    helper.unregister();
+    print("unregister call::");
+    helper.unregister(true);
   }
 }

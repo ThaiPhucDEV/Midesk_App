@@ -1,7 +1,9 @@
-import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:html_unescape/html_unescape.dart';
-import 'package:midesk/service/service_location.dart';
+import 'dart:developer';
 
+import 'package:html_unescape/html_unescape.dart';
+
+import '../model/user/user_locator.dart';
+import '../screen/home_screen/bottomNav/ticket/export/export_main.dart';
 import '../screen/navigation/Argument/agrument.dart';
 import 'local_notification_service.dart';
 
@@ -16,11 +18,16 @@ class FireBaseService {
         var dataId = message.data["code"];
         // var datatitle = message.data["title"];
         if (route != null) {
-          locator<NavigationService>()
-              .navigatorKey
-              .currentState
-              ?.pushNamed('/$route', arguments: ArgDetailTicket(index: 2, id: int.parse(dataId)));
+          locator<NavigationService>().navigatorKey.currentState?.pushNamed(
+                '/$route',
+                arguments: ArgDetailTicket(
+                  index: 2,
+                  id: int.parse(dataId),
+                ),
+              );
         }
+        log('run when kill 2');
+        handleFetchNotify();
       }
     });
 
@@ -37,6 +44,7 @@ class FireBaseService {
             title: message.notification?.title ?? "",
             body: _parseHtmlString(message.notification!.body ?? ""),
             payload: message.data['payload']);
+        handleFetchNotify();
       }
     });
     //start when tap on notify
@@ -54,14 +62,25 @@ class FireBaseService {
       //       .currentState
       //       ?.pushNamed('/$route', arguments: ArgDetailTicket(id: int.parse(dataId)));
       // }
+      //handle call update notify for badge
+      handleFetchNotify();
       print('Background Tapped Notification  ${message}');
     });
   }
 
-  void listenToNotification() =>
-      LocalNotificationService().onNotificationClick.stream.listen(onNoticationListener);
+  //handle call update notify for badge
+  void handleFetchNotify() {
+    Future.delayed(const Duration(milliseconds: 500), () {
+      var context = locator<NavigationService>().navigatorKey.currentContext!;
+      var getId = locator<UserLocator>().getId();
+      BlocProvider.of<NotificationCubit>(context).fetchNotifications(id: getId);
+    });
+  }
 
-  void onNoticationListener(String? payload) {
+  void listenToNotification() =>
+      LocalNotificationService().onNotificationClick.stream.listen(onNotifyListener);
+
+  void onNotifyListener(String? payload) {
     if (payload != null && payload.isNotEmpty) {
       print('String Payload:::: $payload');
     }

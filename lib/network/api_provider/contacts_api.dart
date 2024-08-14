@@ -173,15 +173,21 @@ class ContactAPI {
     try {
       var rs = await _apiDioHttpProvider //{{url}}api/v2/marketting/SMS-Template
           .dioGetRequest('v2/marketting/SMS-Template');
-      print('getBranchSMS' + rs.toString());
+      log('getBranchSMS $rs');
       return rs;
     } on AppException catch (e) {
-      print(e.toString());
+      log("getBranchSMS error $e");
       return Future.error(e);
     }
   }
 
-  Future sendZNS({required String idContact, required String name, required String phone, required List<String> fields, required String oaId, required String templateId}) async {
+  Future sendZNS(
+      {required String idContact,
+      required String name,
+      required String phone,
+      required List<String> fields,
+      required String oaId,
+      required String templateId}) async {
     //{{url}}api/v2/marketting/Send-SMS
     try {
       print("field $fields");
@@ -197,7 +203,14 @@ class ContactAPI {
   Future sendSMS(BranchSMS branch, TypeSend typeSend, String number, String name, String content, String idContact) async {
     //{{url}}api/v2/marketting/Send-SMS
     try {
-      Map<String, dynamic> params = {"brandname": branch.branchName, "type_send": typeSend.name, "id": idContact, "fullname": name, "recipient": number, "message": content};
+      Map<String, dynamic> params = {
+        "brandname": branch.branchName,
+        "type_send": typeSend.name,
+        "id": idContact,
+        "fullname": name,
+        "recipient": number,
+        "message": content
+      };
       var rs = await _apiDioHttpProvider.dioPostRequest('v2/marketting/Send-SMS', params: params);
       print('sendSMS$rs');
     } catch (e) {

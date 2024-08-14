@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lottie/lottie.dart';
+import 'package:midesk/components/snackCustom.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
 import 'package:midesk/components/text_customize.dart';
@@ -72,6 +73,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
 
   @override
   Widget build(BuildContext context) {
+    String contentAlert = translation(context).markSuccess;
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -84,24 +86,30 @@ class _NotifiScreenState extends State<NotifiScreen> {
       ),
       body: BlocConsumer<NotificationCubit, NotificationState>(listener: (context, state) {
         if (state.state == StateNotifiCation.successMarkAsRead) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              padding: const EdgeInsets.all(6.0),
-              backgroundColor: kThemeApp.withOpacity(0.9),
-              behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10.0),
-              ),
-              content: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox(
-                      height: 30.0,
-                      width: 30.0,
-                      child: Lottie.asset('assets/lottie/checked.json', animate: true, height: 35.0, width: 35.0)),
-                  const SizedBox(width: 5.0),
-                  Text(translation(context).markSuccess, textAlign: TextAlign.center),
-                ],
-              )));
+          MySnackBar.showSnackBar(
+            context,
+            title: contentAlert,
+            color: kThemeApp,
+            icon: SizedBox(height: 25.0, width: 25.0, child: Lottie.asset('assets/lottie/checked.json', animate: true, height: 25.0, width: 25.0)),
+          );
+          // ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          //     padding: const EdgeInsets.all(6.0),
+          //     backgroundColor: kThemeApp.withOpacity(0.9),
+          //     behavior: SnackBarBehavior.floating,
+          //     shape: RoundedRectangleBorder(
+          //       borderRadius: BorderRadius.circular(10.0),
+          //     ),
+          //     content: Row(
+          //       mainAxisSize: MainAxisSize.min,
+          //       children: [
+          //         SizedBox(
+          //             height: 30.0,
+          //             width: 30.0,
+          //             child: Lottie.asset('assets/lottie/checked.json', animate: true, height: 35.0, width: 35.0)),
+          //         const SizedBox(width: 5.0),
+          //         Text(translation(context).markSuccess, textAlign: TextAlign.center),
+          //       ],
+          //     )));
         }
         if (state.state == StateNotifiCation.handleByStatusCode || state.state == StateNotifiCation.noInternet) {
           showDialog(
@@ -198,8 +206,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
                                 if (state.canLoadmore) {
                                   return const Padding(
                                       padding: EdgeInsets.symmetric(vertical: 8.0),
-                                      child:
-                                          Align(alignment: Alignment.center, child: CircularProgressIndicator(color: kThemeApp)));
+                                      child: Align(alignment: Alignment.center, child: CircularProgressIndicator(color: kThemeApp)));
                                 } else {
                                   return Container(
                                       padding: const EdgeInsets.all(10.0),
@@ -223,8 +230,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
                                       cubit.maskReadCubit(id: data, idNoti: id.id);
 
                                       // ignore: use_build_context_synchronously
-                                      Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                                              arguments: ArgDetailTicket(id: id.ticketId))
+                                      Navigator.pushNamed(context, RoutePaths.screen_ticketDetail, arguments: ArgDetailTicket(id: id.ticketId))
                                           .then((value) {
                                         cubit.fetchNotifications(id: data);
                                         print('id notifi $data');

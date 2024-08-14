@@ -1,24 +1,14 @@
 // ignore_for_file: camel_case_typ
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lottie/lottie.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
-import 'package:midesk/components/text_customize.dart';
+import 'package:midesk/bloc/sip/cubit.dart';
+import 'package:midesk/components/snackCustom.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_ticket_detail.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
-import 'package:midesk/screen/navigation/Argument/agrument.dart';
-import 'package:midesk/utils/accessories/size/size.dart';
-import 'package:midesk/utils/accessories/style/HexColor.dart';
-import 'package:midesk/utils/date_common.dart';
-import 'package:midesk/utils/funtion_common.dart';
+import 'package:midesk/service/call_service.dart';
 
-import '../../../../lang/l10n/language_constant.dart';
-import '../../../../libs/auths/authorize.dart';
-import '../../../../model/user/user_locator.dart';
-import '../../../../service/service_location.dart';
-import '../../../../utils/app_string.dart';
-import '../../../navigation/router.dart';
-import '../ticket/component/shimmer.dart';
 import '../ticket/item_ticket/item_ticket.dart';
 import 'item_customer/item_sms.dart';
 import 'item_customer/item_zns.dart';
@@ -53,6 +43,7 @@ class ScreenProfile extends StatefulWidget {
 class _ScreenProfileState extends State<ScreenProfile> {
   ButtonCallback? buttonCallback;
   late ContactsCubit cubit;
+  late SipCubit sipCubit;
 
   final companyController = TextEditingController();
   final phoneController = TextEditingController();
@@ -87,6 +78,12 @@ class _ScreenProfileState extends State<ScreenProfile> {
     // TODO: implement initState
     super.initState();
     authPermission.init(locator.get<UserLocator>().getUserMap());
+    try {
+      sipCubit = context.read<SipCubit>();
+      print("Co sip cubit");
+    } catch (e) {
+      print("Ko sip cubit");
+    }
     cubit = context.read<ContactsCubit>();
     cubit.getApiDropdown();
     cubit.getRelationships();
@@ -127,24 +124,34 @@ class _ScreenProfileState extends State<ScreenProfile> {
     return BlocConsumer<ContactsCubit, ContactsState>(listener: (context, state) {
       print('current STATE :: ${state.status}');
       if (state.status == StateContact.handleStatusCode) {
+        print('eerror state.message ${state.message}');
         FunctionCommon().dialogHandleByStatusCode(state.message, state.message, () {
           Navigator.pop(context);
         });
       }
       if (state.status == StateContact.actionSuccess) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            padding: const EdgeInsets.all(4.0),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-            content: Row(
+        MySnackBar.showSnackBar(context,
+            title: FunctionCommon.getAlert(state.message),
+            icon: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Lottie.asset('assets/lottie/checked.json',
-                    animate: true, height: 45.0, width: 45.0),
-                Text(FunctionCommon.getAlert(state.message))
+                    animate: true, height: 25.0, width: 25.0),
               ],
             ),
-            behavior: SnackBarBehavior.floating,
-            backgroundColor: kThemeApp));
+            color: kThemeApp);
+        // ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        //     padding: const EdgeInsets.all(4.0),
+        //     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+        //     content: Row(
+        //       mainAxisSize: MainAxisSize.min,
+        //       children: [
+        //         Lottie.asset('assets/lottie/checked.json', animate: true, height: 30.0, width: 45.0),
+        //         Text(FunctionCommon.getAlert(state.message))
+        //       ],
+        //     ),
+        //     behavior: SnackBarBehavior.floating,
+        //     backgroundColor: kThemeApp));
       }
       if (state.status == StateContact.actionFailure) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -161,6 +168,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
             backgroundColor: Colors.red));
       }
     }, builder: (context, state) {
+      //init data
+      initDataTextField(state);
       if (state.status == StateContact.loading) {
         return LoadingShimmer.loadingShimmer(
             type: TypeLoading.profileContact, typeScr: widget.type);
@@ -170,17 +179,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
           child: Text('${FunctionCommon.getAlert((state.message))},Try again!'),
         );
       }
-      companyController.text = state.contact.getCustomer.map((e) => (e.fullname)).join(", ");
-      positionController.text = state.contact.position;
-      phoneController.text = state.contact.phone.join(", ");
-      emailController.text = state.contact.email.map((e) => (e)).join(", ");
-      facebookController.text = state.contact.facebookName;
-      zaloController.text = state.contact.zaloName;
-      addressController.text = state.contact.address;
-      relationshipController.text = state.contact.relationTitle;
-      groupController.text = state.contact.groupTitle;
-      tagController.text = state.contact.getAllTag.map((e) => (e.name)).join(", ");
-      ownerController.text = state.contact.getAssginAgent.map((e) => (e.fullname)).toString();
+
       return Scaffold(
           appBar: widget.type == TypeScreen.fromChat
               ? AppBar(
@@ -229,6 +228,20 @@ class _ScreenProfileState extends State<ScreenProfile> {
               : null,
           body: _buildBody(context, state));
     });
+  }
+
+  void initDataTextField(ContactsState state) {
+    companyController.text = state.contact.getCustomer.map((e) => (e.fullname)).join(", ");
+    positionController.text = state.contact.position;
+    phoneController.text = state.contact.phone.join(", ");
+    emailController.text = state.contact.email.map((e) => (e)).join(", ");
+    facebookController.text = state.contact.facebookName;
+    zaloController.text = state.contact.zaloName;
+    addressController.text = state.contact.address;
+    relationshipController.text = state.contact.relationTitle;
+    groupController.text = state.contact.groupTitle;
+    tagController.text = state.contact.getAllTag.map((e) => (e.name)).join(", ");
+    ownerController.text = state.contact.getAssginAgent.map((e) => (e.fullname)).toString();
   }
 
   itemTags(String title, dynamic color, ContactsState state, String titleItem, {int? id}) {
@@ -682,7 +695,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                     });
               } else {
                 // Dien handle sau
-                // customSnackBar(context, number, phoneOriginal);
+                customSnackBar(context, number, phoneOriginal);
               }
             },
             child: (state.isEdit == false)
@@ -835,7 +848,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          // crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (isCenter && state.isEdit) SizedBox(width: 60),
             // SizedBox(width: isCenter ? 60 : 0),
@@ -1615,100 +1628,96 @@ class _ScreenProfileState extends State<ScreenProfile> {
   }
 
   // Dien handle sau
-  // customSnackBar(BuildContext context, String phone, String phoneOriginal) {
-  //   if (MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-  //       MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.NONE") ||
-  //       MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.UNREGISTERED")) {
-  //     showAdaptiveActionSheet(
-  //       context: context,
-  //       title: Text(
-  //         translation(context).alertCall(phone),
-  //         textAlign: TextAlign.center,
-  //         style: const TextStyle(fontSize: 16.0, color: Colors.black),
-  //       ),
-  //       androidBorderRadius: 30,
-  //       actions: <BottomSheetAction>[
-  //         BottomSheetAction(
-  //             title: Text(translation(context).callByPhone, style: const TextStyle(color: Colors.blue, fontSize: 18)),
-  //             onPressed: (context) async {
-  //               final url = 'tel:$phone';
-  //               if (await canLaunch(url)) {
-  //                 await launch(url);
-  //               } else {
-  //                 throw 'Không thể gọi số điện thoại $url';
-  //               }
-  //             }),
-  //       ],
-  //       cancelAction: CancelAction(title: Text(translation(context).cancel)),
-  //     );
-  //   } else {
-  //     showAdaptiveActionSheet(
-  //       context: context,
-  //       title: Text(
-  //         translation(context).alertCall(phone),
-  //         textAlign: TextAlign.center,
-  //         style: const TextStyle(fontSize: 16.0, color: Colors.black),
-  //       ),
-  //       androidBorderRadius: 30,
-  //       actions: <BottomSheetAction>[
-  //         BottomSheetAction(
-  //             title: Text(
-  //               translation(context).callByPhone,
-  //               style: const TextStyle(color: Colors.blue, fontSize: 18),
-  //             ),
-  //             onPressed: (context) async {
-  //               final url = 'tel:$phone';
-  //               if (await canLaunch(url)) {
-  //                 await launch(url);
-  //               } else {
-  //                 throw 'Không thể gọi số điện thoại $url';
-  //               }
-  //             }),
-  //         BottomSheetAction(
-  //             title: Text(
-  //               translation(context).callByMidesk,
-  //               style: const TextStyle(color: Colors.blue, fontSize: 18),
-  //             ),
-  //             onPressed: (context) {
-  //               Navigator.of(context).pop();
-  //               _handleCall(phoneOriginal);
-  //             }),
-  //       ],
-  //       cancelAction: CancelAction(title: Text(translation(context).cancel)),
-  //     );
-  //   }
-  // }
+  customSnackBar(BuildContext context, String phone, String phoneOriginal) {
+    if (!sipCubit.helper.registered) {
+      showAdaptiveActionSheet(
+        context: context,
+        title: Text(
+          translation(context).alertCall(phone),
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 16.0, color: Colors.black),
+        ),
+        androidBorderRadius: 30,
+        actions: <BottomSheetAction>[
+          BottomSheetAction(
+              title: Text(translation(context).callByPhone,
+                  style: const TextStyle(color: Colors.blue, fontSize: 18)),
+              onPressed: (context) async {
+                final url = 'tel:$phone';
+                if (await canLaunch(url)) {
+                  await launch(url);
+                } else {
+                  throw 'Không thể gọi số điện thoại $url';
+                }
+              }),
+        ],
+        cancelAction: CancelAction(title: Text(translation(context).cancel)),
+      );
+    } else {
+      showAdaptiveActionSheet(
+        context: context,
+        title: Text(
+          translation(context).alertCall(phone),
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 16.0, color: Colors.black),
+        ),
+        androidBorderRadius: 30,
+        actions: <BottomSheetAction>[
+          BottomSheetAction(
+              title: Text(
+                translation(context).callByPhone,
+                style: const TextStyle(color: Colors.blue, fontSize: 18),
+              ),
+              onPressed: (context) async {
+                final url = 'tel:$phone';
+                if (await canLaunch(url)) {
+                  await launch(url);
+                } else {
+                  throw 'Không thể gọi số điện thoại $url';
+                }
+              }),
+          BottomSheetAction(
+              title: Text(
+                translation(context).callByMidesk,
+                style: const TextStyle(color: Colors.blue, fontSize: 18),
+              ),
+              onPressed: (context) {
+                Navigator.of(context).pop();
+                _handleCall(phoneOriginal);
+              }),
+        ],
+        cancelAction: CancelAction(title: Text(translation(context).cancel)),
+      );
+    }
+  }
 
   // Dien handle sau
-  // _handleCall(String phone) async {
-  //   if (MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-  //       MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.NONE") ||
-  //       MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.UNREGISTERED")) {
-  //     Fluttertoast.showToast(
-  //       msg: "User is not logged in connection!",
-  //       toastLength: Toast.LENGTH_SHORT,
-  //       gravity: ToastGravity.BOTTOM,
-  //       timeInSecForIosWeb: 1,
-  //       backgroundColor: const Color.fromARGB(255, 109, 109, 109),
-  //       textColor: Colors.white,
-  //       fontSize: 16.0,
-  //     );
-  //   } else if (MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.REGISTERED")) {
-  //     Future<bool> isSuccess = MifoneService.instance.makeCall(phone: phone);
-  //     if (await isSuccess) {
-  //       print('suceess call');
-  //     } else {
-  //       print('faill call');
-  //     }
-  //     // 0768673001 // 0938790617
-  //     // Navigator.push(
-  //     //     context,
-  //     //     MaterialPageRoute(
-  //     //       builder: (context) => CallScreenWidget(phone),
-  //     //     ));
-  //     //makeCallOut(ext: phone);
-  //   }
-  // }
+  _handleCall(String phone) async {
+    if (!sipCubit.helper.registered) {
+      Fluttertoast.showToast(
+        msg: "User is not logged in connection!",
+        toastLength: Toast.LENGTH_SHORT,
+        gravity: ToastGravity.BOTTOM,
+        timeInSecForIosWeb: 1,
+        backgroundColor: const Color.fromARGB(255, 109, 109, 109),
+        textColor: Colors.white,
+        fontSize: 16.0,
+      );
+    } else if (sipCubit.helper.registered) {
+      CallService.makeCall(
+        phone: phone,
+        helper: sipCubit.helper,
+        voiceOnly: true,
+      );
+      // 0768673001 // 0938790617
+      // Navigator.push(
+      //     context,
+      //     MaterialPageRoute(
+      //       builder: (context) => CallScreenWidget(phone),
+      //     ));
+      //makeCallOut(ext: phone);
+    }
+  }
 
   bool isValidPhoneNumber(String phoneNumber) {
     return RegExp(r'^\d{10,11}$').hasMatch(phoneNumber);

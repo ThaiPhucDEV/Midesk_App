@@ -11,6 +11,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:http/http.dart' show get;
 import 'package:image_picker/image_picker.dart';
+import 'package:midesk/components/snackCustom.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
@@ -53,8 +54,6 @@ class ChatTextInput extends StatefulWidget {
 }
 
 class _InputMessage extends State<ChatTextInput> {
-  static late List<XFile> _image = [];
-  late final List<File> _files = [];
   final ImagePicker imagePicker = ImagePicker();
   var uri = '';
   bool showEmoji = false;
@@ -262,7 +261,7 @@ class _InputMessage extends State<ChatTextInput> {
                           prefixIcon: InkWell(
                               child: Image.asset('assets/images/attachment_4.png', width: 25.0, height: 25.0, color: kGreyTextColor),
                               onTap: () {
-                                showModal(state);
+                                showModal();
                               }),
 
                           // ignore: prefer_const_constructors
@@ -449,69 +448,83 @@ class _InputMessage extends State<ChatTextInput> {
     ),
   );
 
-  void showModal(ChatsPageState state) {
+  void showModal() {
     showModalBottomSheet(
       context: context,
       builder: (context) {
         return BlocProvider.value(
           value: cubit,
           // create: (context) => SubjectBloc(),
-          child: Container(
-            padding: const EdgeInsets.all(12.0),
-            height: 250,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text(
-                'Select option',
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(
-                height: 10.0,
-              ),
-              itemBottomSheet(
-                  onData: () {
-                    getImagePicker(state).whenComplete(() {
-                      Navigator.pop(context);
-                      if (widget.typeChat == 'comment') {
-                        cubit.handleReplyComment(content: '');
-                        cubit.state.imageList.clear();
-                      } else if (widget.chats.typeChat == 'liveChat') {
-                        cubit.handleSendFileLiveChat();
-                        cubit.state.imageList.clear();
-                      } else {
-                        cubit.sendMessage(widget.chats, '', widget.typeChat);
-                      }
-                    });
-                  },
-                  title: 'Select Image',
-                  url: 'assets/images/gallery_4.png'),
-              // itemBottomsheet(
-              //     onData: () {
-              //       Navigator.pop(context);
-              //       return ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('comming soon')));
-              //       // getImageFromCamera();
-              //     },
-              //     title: 'Take a photo',
-              //     url: 'assets/images/camera_4.png'),
-              itemBottomSheet(
-                  onData: () {
-                    if (isTypeFB()) {
-                      Navigator.of(context).pop();
-                      return;
-                    }
-                    getFile().whenComplete(() {
-                      if (widget.chats.typeChat == 'liveChat') {
-                        cubit.handleSendFileLiveChat();
-                        cubit.state.imageList.clear();
-                      } else {
-                        //send file in zalo
-                        cubit.sendMessage(widget.chats, '', widget.typeChat);
-                      }
-                      Navigator.pop(context);
-                    });
-                  },
-                  title: 'Select File',
-                  url: 'assets/images/attachment_4.png'),
-            ]),
+          child: BlocBuilder<ChatPageCubit, ChatsPageState>(
+            builder: (context, state) {
+              return Container(
+                padding: const EdgeInsets.all(12.0),
+                height: 250,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text(
+                    'Select option',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(
+                    height: 10.0,
+                  ),
+                  itemBottomSheet(
+                      onData: () {
+                        getImagePicker().then((data) {
+                          if (!data) {
+                            Navigator.pop(context);
+                          } else {
+                            Navigator.pop(context);
+                            if (widget.typeChat == 'comment') {
+                              cubit.handleReplyComment(content: '');
+                              cubit.state.imageList.clear();
+                            } else if (widget.chats.typeChat == 'liveChat') {
+                              cubit.handleSendFileLiveChat();
+                              cubit.state.imageList.clear();
+                            } else {
+                              //send file in zalo_fb
+                              cubit.sendMessage(widget.chats, '', widget.typeChat);
+                            }
+                          }
+                        });
+                      },
+                      title: 'Select Image',
+                      url: 'assets/images/gallery_4.png'),
+                  // itemBottomsheet(
+                  //     onData: () {
+                  //       Navigator.pop(context);
+                  //       return ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('comming soon')));
+                  //       // getImageFromCamera();
+                  //     },
+                  //     title: 'Take a photo',
+                  //     url: 'assets/images/camera_4.png'),
+                  itemBottomSheet(
+                      onData: () {
+                        if (isTypeFB()) {
+                          MySnackBar.showSnackBar(context, title: translation(context).alertNoSupportFileFB, color: kredAccent);
+                          Navigator.of(context).pop();
+                          return;
+                        }
+                        getFile().then((data) {
+                          if (!data) {
+                            Navigator.pop(context);
+                          } else {
+                            if (widget.chats.typeChat == 'liveChat') {
+                              cubit.handleSendFileLiveChat();
+                              cubit.state.imageList.clear();
+                            } else {
+                              //send file in zalo_fb
+                              cubit.sendMessage(widget.chats, '', widget.typeChat);
+                            }
+                            Navigator.pop(context);
+                          }
+                        });
+                      },
+                      title: 'Select File',
+                      url: 'assets/images/attachment_4.png'),
+                ]),
+              );
+            },
           ),
         );
       },
@@ -529,7 +542,7 @@ class _InputMessage extends State<ChatTextInput> {
   bool isTypeLiveChat() =>
       widget.chats.channel == 'facebook' && widget.chats.type == 'inbox' || widget.chats.channel == 'facebook' && widget.chats.type == 'comment';
 
-  Future getFile() async {
+  Future<bool> getFile() async {
     FilePickerResult? rs = await FilePicker.platform.pickFiles(
         // allowMultiple: true,
         type: FileType.custom,
@@ -541,7 +554,9 @@ class _InputMessage extends State<ChatTextInput> {
     if (rs != null) {
       List<File> files = rs.paths.map((path) => File(path!)).toList();
       cubit.loadingFile(files);
+      return true;
     }
+    return false;
   }
 
   Future getImageFromCamera() async {
@@ -711,7 +726,7 @@ class _InputMessage extends State<ChatTextInput> {
     }
   }
 
-  Future<void> getImagePicker(ChatsPageState state) async {
+  Future<bool> getImagePicker() async {
     List<File> dataImage1 = [];
     var images = await ImagePicker.platform.getImage(
       source: ImageSource.gallery,
@@ -720,18 +735,22 @@ class _InputMessage extends State<ChatTextInput> {
       imageQuality: 1,
       // source: ImageSource.gallery
     );
-    final bytes = (await images!.readAsBytes()).lengthInBytes;
-    final kb = bytes / 1024;
-    final mb = kb / 1024;
-    if (mb > 1) {
-      print('cant send , $mb >1.0MB');
-      cubit.loadingFileFail();
-    } else {
-      dataImage1.add(File(images.path));
-      print('MB => $mb can send ');
+    if (images != null) {
+      final bytes = (await images.readAsBytes()).lengthInBytes;
+      final kb = bytes / 1024;
+      final mb = kb / 1024;
+      if (mb > 1) {
+        print('cant send , $mb >1.0MB');
+        cubit.loadingFileFail();
+      } else {
+        dataImage1.add(File(images.path));
+        print('MB => $mb can send ');
+      }
+      // dataImage1.add(File(images.path));
+      cubit.loadingFile(dataImage1);
+      return true;
     }
-    // dataImage1.add(File(images.path));
-    cubit.loadingFile(dataImage1);
+    return false;
 
     // ignore: use_build_context_synchronously
   }

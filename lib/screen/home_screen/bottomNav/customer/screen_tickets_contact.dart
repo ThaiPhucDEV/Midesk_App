@@ -40,8 +40,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
   @override
   void initState() {
     cubit = context.read<TicketsCubit>();
-    cubit.loadTicketsContact(
-        id: widget.id, filter: FilterTimeTicketContact.home, filterTicketStatus: FilterTicketStatus.statusDefault);
+    cubit.loadTicketsContact(id: widget.id, filter: FilterTimeTicketContact.home, filterTicketStatus: FilterTicketStatus.statusDefault);
     cubit.onUpdateIdContact(widget.contact.id);
     super.initState();
     scrollController.addListener(_scrollListener);
@@ -80,8 +79,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
             return Center(
                 child: Text(
               state.message,
-              style:
-                  TextStyleCustom.dynamicLightTextStyle(fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
+              style: TextStyleCustom.dynamicLightTextStyle(fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
             ));
           }
           if (state.status == StateStatus.success) {
@@ -99,8 +97,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
   buildBody(TicketsState state) {
     return RefreshIndicator(
         onRefresh: () async {
-          cubit.loadTicketsContact(
-              id: widget.id, filter: FilterTimeTicketContact.home, filterTicketStatus: FilterTicketStatus.statusDefault);
+          cubit.loadTicketsContact(id: widget.id, filter: FilterTimeTicketContact.home, filterTicketStatus: FilterTicketStatus.statusDefault);
         },
         child: Container(
             color: kWhiteColor,
@@ -121,8 +118,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                             return Container(
                                 padding: const EdgeInsets.all(10.0),
                                 alignment: Alignment.center,
-                                child: Text(translation(context).noTicketToLoad,
-                                    style: const TextStyle(fontSize: 14.0, color: Colors.black54)));
+                                child: Text(translation(context).noTicketToLoad, style: const TextStyle(fontSize: 14.0, color: Colors.black54)));
                           }
                         }
                         var item = state.contacts.data[index];

@@ -1,12 +1,14 @@
 import 'package:midesk/network/constants_base.dart';
+
 import '../network/rest_api.dart';
 import '../service/service_location.dart';
 
 class FirebaseTokenRepository {
   final apiDioHttpProvider = locator<DioHttpProvider>();
 
-  Future insertToken(String token, String platform, String deviceId, String deviceName, int? userId, String? extension) async {
-    Map<String, dynamic>? params = {
+  Future insertToken(String token, String platform, String deviceId, String deviceName, int? userId,
+      String? extension) async {
+    Map<String, dynamic> body = {
       "deviceId": deviceId,
       "userId": userId,
       "deviceName": deviceName,
@@ -14,8 +16,9 @@ class FirebaseTokenRepository {
       "extension": extension,
       "platform": platform
     };
-    print('dioPost Method insertToken $params');
-    final response = await apiDioHttpProvider.dioPostRequest(ConstantBase.addTokenFirebase, params: params);
+    print('dioPost Method insertToken $body');
+    final response =
+        await apiDioHttpProvider.dioPostRequest(ConstantBase.addTokenFirebase, body: body);
     print('response insert Token $response');
     return response;
   }
@@ -25,7 +28,8 @@ class FirebaseTokenRepository {
       "deviceId": deviceId,
       "userId": userId,
     };
-    final response = await apiDioHttpProvider.dioDeleteRequest(ConstantBase.deleteTokenFirebase, params: params);
+    final response =
+        await apiDioHttpProvider.dioDeleteRequest(ConstantBase.deleteTokenFirebase, params: params);
     return response;
   }
 

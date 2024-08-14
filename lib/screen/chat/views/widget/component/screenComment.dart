@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
@@ -13,8 +12,8 @@ import 'package:midesk/screen/chat/views/chat/chat_page.dart';
 import '../../../../../service/socket/socket_service_chat.dart';
 
 class ScreenComment extends StatefulWidget {
-  ScreenComment({super.key, required this.scrollController});
-  ScrollController scrollController;
+  const ScreenComment({super.key, required this.scrollController});
+  final ScrollController scrollController;
   @override
   State<ScreenComment> createState() => _ScreenCommentState();
 }
@@ -108,6 +107,7 @@ class _ScreenCommentState extends State<ScreenComment> {
         // _cubit.fetchChats(index: 1, isBackChat: true);
         _cubit.fetchChats(index: 1);
       }
+      ChatCubit.isContextDetail = false;
     });
   }
 }

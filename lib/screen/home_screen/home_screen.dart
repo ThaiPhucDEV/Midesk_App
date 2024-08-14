@@ -56,12 +56,10 @@ class HomeScreen extends StatefulWidget {
 
 class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserver {
   ScrollController scrollController = ScrollController();
-  ScrollController homecontroller = ScrollController();
   var auth = Authorize();
   late TicketNewCubit cubit;
   late TicketsCubit cubitTickets;
   late TicketDetailCubit cubitDetail;
-  SipCubit sipCubit = SipCubit();
   String deviceTokenVOIP = "";
   int count = 1;
   final RouteObserver<PageRoute> routeObserver = RouteObserver<PageRoute>();
@@ -82,13 +80,20 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
 
   @override
   void initState() {
-    scrollController = ScrollController();
     init();
+    scrollController = ScrollController();
+    WidgetsBinding.instance.addObserver(this);
     cubitTickets = BlocProvider.of<TicketsCubit>(context);
     super.initState();
     initNetWork();
     //init data contact for isar
     context.read<TicketNewCubit>().fetchRequester();
+    fetchNotify();
+  }
+
+  void fetchNotify() {
+    var getId = locator<UserLocator>().getId();
+    context.read<NotificationCubit>().fetchNotifications(id: getId);
   }
 
   static List<TicketOffline> parseJsonToList(String jsonString) {
@@ -214,20 +219,20 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
     print("[CHECK LifeCycleState:  $state]");
     if (Platform.isAndroid) {
       if (state == AppLifecycleState.hidden) {
-        if (sipCubit.helper.registered || sipCubit.helper.connecting) {
-          sipCubit.unregister();
+        if (SipCubit.instance.helper.registered || SipCubit.instance.helper.connecting) {
+          SipCubit.instance.unregister();
         }
       } else if (state == AppLifecycleState.resumed) {
-        if (!sipCubit.helper.registered) sipCubit.registerSip();
+        if (!SipCubit.instance.helper.registered) SipCubit.instance.registerSip();
       }
     } else {
       if (state == AppLifecycleState.resumed) {
-        if (!sipCubit.helper.registered) {
-          sipCubit.registerSip();
+        if (!SipCubit.instance.helper.registered) {
+          SipCubit.instance.registerSip();
         }
       } else if (state == AppLifecycleState.inactive) {
-        if (sipCubit.helper.registered || sipCubit.helper.connecting) {
-          sipCubit.unregister();
+        if (SipCubit.instance.helper.registered || SipCubit.instance.helper.connecting) {
+          SipCubit.instance.unregister();
         }
       } else if (state == AppLifecycleState.hidden) {
         // await MethodUtil.instance.invokeMethod(MethodKey.closeApp);
@@ -240,6 +245,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
   }
 
   init() async {
+    SipCubit.initial();
     bool isIncomingFromPusher = await checkIncomingFlag();
     if (isIncomingFromPusher) {
       Navigator.push(
@@ -247,7 +253,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
         MaterialPageRoute(
           builder: (context) => CallingPage(
             isCallOut: false,
-            helper: sipCubit.helper,
+            helper: SipCubit.instance.helper,
             isFromPusher: true,
             extension: "Incoming call",
             displayName: 'Incoming call',
@@ -255,7 +261,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
         ),
       );
     } else {
-      sipCubit.init();
+      SipCubit.instance.initCubit();
     }
     initChat();
     String deviceToken = await getDeviceToken();
@@ -428,7 +434,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
             ),
           ),
           body: BlocProvider(
-            create: (context) => sipCubit,
+            create: (context) => SipCubit.instance,
             child: BlocListener<SipCubit, SipState>(
               listener: (context, state) {
                 if (state is SipIncomingCallState) {
@@ -437,8 +443,9 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
                     MaterialPageRoute(
                       builder: (context) => CallingPage(
                         isCallOut: false,
+                        currCall: state.call,
                         extension: state.call.remote_identity!,
-                        helper: sipCubit.helper,
+                        helper: SipCubit.instance.helper,
                         displayName: state.call.remote_identity!,
                       ),
                     ),
@@ -456,8 +463,13 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
   Future getDeviceToken() async {
     FirebaseMessaging.instance.requestPermission();
     FirebaseMessaging firebaseMessage = FirebaseMessaging.instance;
-    String? deviceToken = await firebaseMessage.getToken();
-    return (deviceToken == null) ? "" : deviceToken;
+    late String deviceToken;
+    if (Platform.isAndroid) {
+      deviceToken = await firebaseMessage.getToken() ?? '';
+    } else {
+      deviceToken = await firebaseMessage.getAPNSToken() ?? '';
+    }
+    return deviceToken;
   }
 
   _buildBody() {

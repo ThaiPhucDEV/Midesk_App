@@ -415,16 +415,23 @@ class ChatRepository {
   }
 
   sendFileLiveChat(File file, String visitorJid) async {
-    String url = "https://socket-uat-mobile-app.midesk.vn/live-chat/send";
-    final user = UserLocator().getUser();
-    final id = user.data_user.agent_id;
-    final groupId = user.data_user.groupId;
-    final name = user.data_user.fullname;
-    late MultipartFile fileData;
-    if (file != null) {
-      fileData = await MultipartFile.fromFile(file.path, filename: file.path.split('/').last);
+    try {
+      String url = "https://socket-uat-mobile-app.midesk.vn/live-chat/send";
+      final user = UserLocator().getUser();
+      final id = user.data_user.agent_id;
+      final groupId = user.data_user.groupId;
+      final name = user.data_user.fullname;
+      late MultipartFile fileData;
+      if (file != null) {
+        fileData = await MultipartFile.fromFile(file.path, filename: file.path.split('/').last);
+      }
+      FormData params = FormData.fromMap({"file": fileData, "visitor_jid": visitorJid, "groupid": "$groupId", "from": "$id", "name": name});
+      var data = await apiDioHttpProvider.dioPostRequest(url, body: params);
+
+      return data;
+    } on AppException catch (e, stacktrace) {
+      log('dadada $e ,, stt $stacktrace ');
+      return Future.error(e);
     }
-    FormData params = FormData.fromMap({"file": fileData, "visitor_jid": visitorJid, "groupid": "$groupId", "from": "$id", "name": name});
-    return await apiDioHttpProvider.dioPostRequest(url, body: params);
   }
 }

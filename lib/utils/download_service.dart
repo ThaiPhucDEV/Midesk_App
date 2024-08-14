@@ -7,9 +7,10 @@ class DownLoadService {
   static Future downloadFile(String url, String name) async {
     final appStorage = await getApplicationDocumentsDirectory();
     final file = File('${appStorage.path}/$name');
+
     final now = DateTime.now();
-    final thirtyDaysAgo = now;
-    // final thirtyDaysAgo = now.subtract(Duration(days: 7));
+    final thirtyDaysAgo = now.subtract(const Duration(days: 30));
+    // final thirtyDaysAgo = now;
     final List<FileSystemEntity> fileEntities = appStorage.listSync();
     try {
       //check datetime modified > 30 days will delete

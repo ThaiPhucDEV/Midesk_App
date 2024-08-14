@@ -3,10 +3,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
-import 'dart:developer';
-import 'dart:developer';
-import 'dart:developer';
-import 'dart:developer';
 import 'dart:io';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:dio/dio.dart';
@@ -255,31 +251,31 @@ class _ItemCommentState extends State<ItemComment> {
             Padding(
                 padding: const EdgeInsets.only(left: 5, bottom: 10),
                 child: Text(
-                  content1 != null ? "${parseTextSymbols(content1!)}" : '',
+                  content1 != null ? "${parseTextSymbols(content1)}" : '',
                   style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                 )),
             Padding(
                 padding: const EdgeInsets.only(left: 5, bottom: 10),
                 child: Text(
-                  content2 != null ? "${translation(context).from}: ${parseTextSymbols(content2!)}" : '',
+                  content2 != null ? "${translation(context).from}: ${parseTextSymbols(content2)}" : '',
                   style: const TextStyle(fontSize: 13),
                 )),
             Padding(
                 padding: const EdgeInsets.only(left: 5, bottom: 10),
                 child: Text(
-                  content3 != null ? "${translation(context).to}: ${parseTextSymbols(content3!)}" : '',
+                  content3 != null ? "${translation(context).to}: ${parseTextSymbols(content3)}" : '',
                   style: const TextStyle(fontSize: 13),
                 )),
             Padding(
                 padding: const EdgeInsets.only(left: 5, bottom: 10),
                 child: Text(
-                  content4 != null ? "${translation(context).timeCall}: ${parseTextSymbols(content4!)}" : '',
+                  content4 != null ? "${translation(context).timeCall}: ${parseTextSymbols(content4)}" : '',
                   style: const TextStyle(fontSize: 13),
                 )),
             Padding(
                 padding: const EdgeInsets.only(left: 5, bottom: 10),
                 child: Text(
-                  content1 != null ? "${translation(context).status}: ${parseTextSymbols(content6!)}" : '',
+                  content1 != null ? "${translation(context).status}: ${parseTextSymbols(content6)}" : '',
                   style: const TextStyle(fontSize: 13),
                 )),
             const SizedBox(
@@ -508,7 +504,7 @@ class _ItemCommentState extends State<ItemComment> {
                           tag: i.link,
                           child: SingleChildScrollView(
                               child: Container(
-                                  padding: EdgeInsets.only(right: 5),
+                                  padding: const EdgeInsets.only(right: 5),
                                   child: Column(mainAxisSize: MainAxisSize.min, children: [
                                     i.link == ''
                                         ? Container(

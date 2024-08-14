@@ -56,7 +56,7 @@ class _buildMergeState extends State<buildMerge> {
   String selectedRequester = '';
   int closeDialog = 0;
   List<String> itemsRequester = [AppString.textRequester, "ID Ticket"];
-  final _debouncer = Debouncers(milliseconds: 1000);
+  final _debouncer = Debouncers();
   DataContacts? selectedData;
   @override
   Widget build(BuildContext context) {
@@ -92,18 +92,14 @@ class _buildMergeState extends State<buildMerge> {
                                   Flexible(
                                       flex: 2,
                                       child: Text("${translation(context).mergeTicket} ${state.ticket.ticketId}",
-                                          textAlign: TextAlign.center,
-                                          style: TextStyle(fontWeight: FontWeight.w500, fontSize: textMedium))),
+                                          textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w500, fontSize: textMedium))),
                                   state.merges.length > 1
                                       ? Expanded(
                                           child: Align(
                                               alignment: Alignment.centerRight,
                                               child: TextButton(
                                                   child: Text(translation(context).merge,
-                                                      style: const TextStyle(
-                                                          fontSize: 16.0,
-                                                          decoration: TextDecoration.underline,
-                                                          color: kBlueColor),
+                                                      style: const TextStyle(fontSize: 16.0, decoration: TextDecoration.underline, color: kBlueColor),
                                                       textAlign: TextAlign.center),
                                                   onPressed: () {
                                                     if (state.selected.id == 0) {
@@ -138,8 +134,7 @@ class _buildMergeState extends State<buildMerge> {
                                       Container(
                                           margin: const EdgeInsets.symmetric(vertical: 5.0),
                                           decoration: BoxDecoration(
-                                              border: Border.all(color: Colors.grey, width: 1.0),
-                                              borderRadius: BorderRadius.circular(8.0)),
+                                              border: Border.all(color: Colors.grey, width: 1.0), borderRadius: BorderRadius.circular(8.0)),
                                           child: DropdownButtonHideUnderline(
                                               child: DropdownButton2(
                                                   dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
@@ -149,9 +144,7 @@ class _buildMergeState extends State<buildMerge> {
                                                           style: TextStyle(fontSize: 12.0, color: Theme.of(context).hintColor))),
                                                   items: itemsRequester
                                                       .map((itemm) => DropdownMenuItem<String>(
-                                                          value: itemm,
-                                                          child: SizedBox(
-                                                              child: Text(itemm, style: const TextStyle(fontSize: 13.0)))))
+                                                          value: itemm, child: SizedBox(child: Text(itemm, style: const TextStyle(fontSize: 13.0)))))
                                                       .toList(),
                                                   value: selectedRequester,
                                                   onChanged: (value) {
@@ -164,9 +157,7 @@ class _buildMergeState extends State<buildMerge> {
                                                   buttonHeight: 25.0,
                                                   itemHeight: 35.0))),
                                       //dropdown search
-                                      !selectedRequester.contains('ID')
-                                          ? buildSearchName(context, state)
-                                          : buildSearchID(context, state)
+                                      !selectedRequester.contains('ID') ? buildSearchName(context, state) : buildSearchID(context, state)
                                     ])),
                                 const Padding(
                                   padding: EdgeInsets.symmetric(horizontal: 15.0),
@@ -190,8 +181,7 @@ class _buildMergeState extends State<buildMerge> {
                                             });
                                           },
                                         ),
-                                        Text(translation(context).getAllContentOfTicket,
-                                            style: const TextStyle(fontWeight: FontWeight.w500)),
+                                        Text(translation(context).getAllContentOfTicket, style: const TextStyle(fontWeight: FontWeight.w500)),
                                       ],
                                     )),
                                 SizedBox(
@@ -211,74 +201,69 @@ class _buildMergeState extends State<buildMerge> {
                                           });
                                         },
                                       ),
-                                      Text(translation(context).getAllEventOfTicket,
-                                          style: const TextStyle(fontWeight: FontWeight.w500)),
+                                      Text(translation(context).getAllEventOfTicket, style: const TextStyle(fontWeight: FontWeight.w500)),
                                     ],
                                   ),
                                 ),
                                 state.merges.isNotEmpty
-                                    ? Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                            // InputChip(
-                                            // onDeleted: () {},
-                                            // onPressed: () {},
-                                            // label:
-                                            if (state.alertSelectMerge == false)
-                                              Padding(
-                                                  padding: const EdgeInsets.symmetric(vertical: 8.0),
-                                                  child: RichText(
-                                                      text: TextSpan(
-                                                          text: '* ',
-                                                          style: const TextStyle(fontWeight: FontWeight.bold, color: kredAccent),
-                                                          children: <TextSpan>[
-                                                        TextSpan(
-                                                            text: translation(context).alertSelectMainTicket,
-                                                            style: TextStyle(
-                                                                fontWeight: FontWeight.bold,
-                                                                color: state.alertSelectMerge == true ? kBlackColor : kRedColor))
-                                                      ]))),
-                                            SizedBox(
-                                              height: state.merges.length > 4 ? 90 : 40,
-                                              child: Row(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                mainAxisSize: MainAxisSize.min,
-                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                children: [
-                                                  const SizedBox(width: 10.0),
-                                                  Expanded(
-                                                      child: SingleChildScrollView(
-                                                    child: Container(
-                                                        alignment: Alignment.centerLeft,
-                                                        child: Wrap(children: [
-                                                          for (var i in state.merges)
-                                                            Padding(
-                                                                padding: const EdgeInsets.only(right: 8.0),
-                                                                child: InputChip(
-                                                                        padding: EdgeInsets.zero,
-                                                                        selectedColor: kThemeApp,
-                                                                        label: Text('${i.ticketId}',
-                                                                            style: const TextStyle(fontSize: 12.0)),
-                                                                        onPressed: () {
-                                                                          _cubit.changeItemMainTicket(i);
-                                                                          _cubit.alertSelectMerge(true);
-                                                                        },
-                                                                        selected: state.selected == i)
-                                                                    .animate(effects: [FadeEffect(duration: 300.ms)]))
-                                                        ])),
-                                                  )),
-                                                  IconButton(
-                                                    icon: const Icon(FontAwesomeIcons.trash, color: Colors.black54, size: 18.0),
-                                                    onPressed: () {
-                                                      _cubit.resetMerge();
-                                                    },
-                                                  )
-                                                ],
-                                              ),
-                                            ),
-                                            const SizedBox(height: 10.0)
-                                          ])
+                                    ? Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                                        // InputChip(
+                                        // onDeleted: () {},
+                                        // onPressed: () {},
+                                        // label:
+                                        if (state.alertSelectMerge == false)
+                                          Padding(
+                                              padding: const EdgeInsets.symmetric(vertical: 8.0),
+                                              child: RichText(
+                                                  text: TextSpan(
+                                                      text: '* ',
+                                                      style: const TextStyle(fontWeight: FontWeight.bold, color: kredAccent),
+                                                      children: <TextSpan>[
+                                                    TextSpan(
+                                                        text: translation(context).alertSelectMainTicket,
+                                                        style: TextStyle(
+                                                            fontWeight: FontWeight.bold,
+                                                            color: state.alertSelectMerge == true ? kBlackColor : kRedColor))
+                                                  ]))),
+                                        SizedBox(
+                                          height: state.merges.length > 4 ? 90 : 40,
+                                          child: Row(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            mainAxisSize: MainAxisSize.min,
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              const SizedBox(width: 10.0),
+                                              Expanded(
+                                                  child: SingleChildScrollView(
+                                                child: Container(
+                                                    alignment: Alignment.centerLeft,
+                                                    child: Wrap(children: [
+                                                      for (var i in state.merges)
+                                                        Padding(
+                                                            padding: const EdgeInsets.only(right: 8.0),
+                                                            child: InputChip(
+                                                                    padding: EdgeInsets.zero,
+                                                                    selectedColor: kThemeApp,
+                                                                    label: Text('${i.ticketId}', style: const TextStyle(fontSize: 12.0)),
+                                                                    onPressed: () {
+                                                                      _cubit.changeItemMainTicket(i);
+                                                                      _cubit.alertSelectMerge(true);
+                                                                    },
+                                                                    selected: state.selected == i)
+                                                                .animate(effects: [FadeEffect(duration: 300.ms)]))
+                                                    ])),
+                                              )),
+                                              IconButton(
+                                                icon: const Icon(FontAwesomeIcons.trash, color: Colors.black54, size: 18.0),
+                                                onPressed: () {
+                                                  _cubit.resetMerge();
+                                                },
+                                              )
+                                            ],
+                                          ),
+                                        ),
+                                        const SizedBox(height: 10.0)
+                                      ])
                                     : Padding(
                                         padding: const EdgeInsets.symmetric(vertical: 8.0),
                                         child: Text(translation(context).alertSelectMainTicketInList,
@@ -291,8 +276,7 @@ class _buildMergeState extends State<buildMerge> {
                                   child: Padding(
                                     padding: const EdgeInsets.only(bottom: 16.0),
                                     child: state.tickets.data.isEmpty
-                                        ? EmptyData(
-                                            height: 60.0, width: 60.0, changeTitle: translation(context).alertSearchIdOrRequester)
+                                        ? EmptyData(height: 60.0, width: 60.0, changeTitle: translation(context).alertSearchIdOrRequester)
                                         : ListView.builder(
                                             padding: EdgeInsets.zero,
                                             itemBuilder: (context, index) {
@@ -322,12 +306,10 @@ class _buildMergeState extends State<buildMerge> {
                         right: 10.0,
                         child: Material(
                           child: Container(
-                              decoration: BoxDecoration(
-                                  color: Colors.grey.shade300, borderRadius: const BorderRadius.all(Radius.circular(12.0))),
+                              decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: const BorderRadius.all(Radius.circular(12.0))),
                               height: 250,
                               width: size.width * 0.5,
-                              child:
-                                  Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
                                 Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                                   Expanded(
                                       child: Align(
@@ -350,15 +332,13 @@ class _buildMergeState extends State<buildMerge> {
                                       InkWell(
                                           child: Container(
                                               padding: const EdgeInsets.symmetric(vertical: 8),
-                                              decoration:
-                                                  const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(12))),
+                                              decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(12))),
                                               child: Row(
                                                   mainAxisAlignment: MainAxisAlignment.start,
                                                   crossAxisAlignment: CrossAxisAlignment.center,
                                                   children: [
                                                     Container(
-                                                        decoration: BoxDecoration(
-                                                            color: Colors.white, borderRadius: BorderRadius.circular(15.0)),
+                                                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(15.0)),
                                                         margin: const EdgeInsets.only(right: 8),
                                                         height: 30,
                                                         width: 30,
@@ -369,8 +349,7 @@ class _buildMergeState extends State<buildMerge> {
                                                         children: [
                                                           SizedBox(
                                                               width: size.width * 0.31,
-                                                              child: Text(i.fullname,
-                                                                  style: const TextStyle(color: Colors.black, fontSize: 12))),
+                                                              child: Text(i.fullname, style: const TextStyle(color: Colors.black, fontSize: 12))),
                                                           SizedBox(
                                                               width: size.width * 0.31,
                                                               child: Text(i.email != "" ? i.email : "No email",
@@ -380,8 +359,7 @@ class _buildMergeState extends State<buildMerge> {
                                           onTap: () {
                                             setState(() => selectedData = i);
                                             searchNameController.text = selectedData?.fullname ?? "";
-                                            searchNameController.selection =
-                                                TextSelection.collapsed(offset: searchNameController.text.length);
+                                            searchNameController.selection = TextSelection.collapsed(offset: searchNameController.text.length);
                                             _cubit.searchMergeTicket(requester: i.id.toString());
                                             _cubit.openSearchRequester(!state.isOpenSearch);
                                             // Navigator.of(context).pop();
@@ -414,10 +392,8 @@ class _buildMergeState extends State<buildMerge> {
           _cubit.searchMergeTicket(id: searchIdController.text);
         },
         decoration: InputDecoration(
-            focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.grey, width: 1.0)),
-            enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.grey, width: 1.0)),
+            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.grey, width: 1.0)),
+            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.grey, width: 1.0)),
             isDense: true,
             contentPadding: const EdgeInsets.only(left: 8.0),
             hintText: "${translation(context).search} ID Ticket",
@@ -465,10 +441,8 @@ class _buildMergeState extends State<buildMerge> {
           cursorHeight: 15.0,
           decoration: InputDecoration(
             contentPadding: const EdgeInsets.only(left: 8.0),
-            focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.grey, width: 1.0)),
-            enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.grey, width: 1.0)),
+            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.grey, width: 1.0)),
+            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.grey, width: 1.0)),
             suffixIcon: IconButton(
                 padding: EdgeInsets.zero,
                 icon: searchNameController.text.isEmpty ? const Icon(Icons.search) : const Icon(Icons.clear, color: kredAccent),
@@ -494,7 +468,7 @@ class _buildMergeState extends State<buildMerge> {
         _cubit.openSearchRequester(true);
         _cubit.searchContactsCubit(data: searchNameController.text);
       }
-    });
+    }, milliseconds: 1000);
   }
 
   void onTextChangeIdMerge(String data) {
@@ -504,7 +478,7 @@ class _buildMergeState extends State<buildMerge> {
       } else {
         _cubit.searchMergeTicket(id: searchIdController.text);
       }
-    });
+    }, milliseconds: 1000);
   }
 
   Timer? _debounce;

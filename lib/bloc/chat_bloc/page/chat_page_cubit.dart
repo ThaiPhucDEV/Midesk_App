@@ -20,8 +20,6 @@ import '../../../respository/ticket_repository.dart';
 import '../../../screen/home_screen/bottomNav/ticket/export/export_new_ticket.dart';
 import '../../../screen/home_screen/home_screen.dart';
 import 'package:http/http.dart' show get;
-
-import '../../../service/service_location.dart';
 part 'chat_page_state.dart';
 
 class ChatPageCubit extends Cubit<ChatsPageState> {
@@ -31,6 +29,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
 
   ChatPageCubit(this._socket, this._chatPageRepository, this.ticketRepo) : super(ChatsPageState()) {
     //initSocket
+    Debouncers debounce = Debouncers();
     _socket.connect();
     _socket.listenHandleMess((p0) {
       var data = p0['data']['type'];
@@ -49,7 +48,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       }
     });
     _socket.listenMessage((newMessages) {
-      log('NEW listenMessage $newMessages');
+      log('NEW listenMess3age $newMessages');
       if (_isDisposed) {
         return;
       }
@@ -67,26 +66,28 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         log('data listen $newMessages');
         String currentIdKey = state.idKey;
         log('idNewMess = $idNewMess = currentIdKey $currentIdKey');
-        if (idNewMess == currentIdKey || currentIdKey == '') {
+        if (idNewMess == currentIdKey) {
           mountedSocket = true;
           List<dynamic> msg = [];
           msg.insertAll(0, newMessages);
-          emit(state.copyWith(chatMessage: [...msg, ...state.chatMessage], status: Status.success, isSended: false));
-          ChatPageCubit.imagesSending = [];
-          switch (newMessages.first.reply) {
-            case 1:
-              {
-                log('log reply1 ${newMessages.first.reply}');
-                emit(state.copyWith(status: Status.success, sendByMe: 1, isSended: false, mess: '0'));
-                break;
-              }
-            case 0:
-              {
-                log('log reply2  ${newMessages.first.reply}');
-                emit(state.copyWith(status: Status.success, sendByMe: 0, isSended: false, mess: '1'));
-                break;
-              }
-          }
+          debounce.run(() {
+            emit(state.copyWith(chatMessage: [...msg, ...state.chatMessage], status: Status.success, isSended: false));
+            ChatPageCubit.imagesSending = [];
+            switch (newMessages.first.reply) {
+              case 1:
+                {
+                  log('log reply1 ${newMessages.first.reply}');
+                  emit(state.copyWith(status: Status.success, sendByMe: 1, isSended: false, mess: '0'));
+                  break;
+                }
+              case 0:
+                {
+                  log('log reply2  ${newMessages.first.reply}');
+                  emit(state.copyWith(status: Status.success, sendByMe: 0, isSended: false, mess: '1'));
+                  break;
+                }
+            }
+          }, milliseconds: state.chatMessage.first.channel == 'facebook' && state.chatMessage.first.type == 'inbox' ? 2000 : 0);
 
           // if (newMessages.last.reply == 1) {
           //   print('data reply1 ${newMessages.last.reply}');
@@ -144,11 +145,15 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   //send reply comment on FB
   handleReplyComment({String content = ''}) async {
     try {
-      var item = state.data.commentInfo;
-      final result = await _chatPageRepository.handleReplyComment(item.idPage, item.keyComment, item.keySendComment, content,
-          file: content != '' ? null : state.imageList.first);
-      log('response reply comment $result');
-      return result;
+      if (state.imageList.isNotEmpty || content != '') {
+        emit(state.copyWith(isSended: true));
+        imagesSending = state.imageList.toList();
+        var item = state.data.commentInfo;
+        final result = await _chatPageRepository.handleReplyComment(item.idPage, item.keyComment, item.keySendComment, content,
+            file: content != '' ? null : state.imageList.first);
+        log('response reply comment $result');
+        return result;
+      }
     } on AppException catch (e) {
       if ("${e.message}".contains('Not found Token Page')) {
         emit(state.copyWith(status: Status.noInternet, mess: 'ExpiredTokenPage'));
@@ -160,11 +165,17 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   //send File in LiveChat
   handleSendFileLiveChat() async {
     try {
+      emit(state.copyWith(isSended: true));
+      imagesSending = state.imageList.toList();
+
       final result = await _chatPageRepository.sendFileLiveChat(state.imageList.first, state.chatMessage.first.idKey.toString());
       log('response handleSendFileLiveChat $result');
       return result;
     } on AppException catch (e) {
-      emit(state.copyWith(status: Status.failure, mess: 'ExpiredTokenPage'));
+      if (e is BadRequestException) {
+        emit(state.copyWith(mess: 'You can not send this file', timeUpdate: "${DateTime.now().millisecond}"));
+        emit(state.copyWith(mess: '', timeUpdate: "${DateTime.now().millisecond}"));
+      }
     }
   }
 
@@ -225,6 +236,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
 
   void changeIdKey(String id) {
     emit(state.copyWith(idKey: id, status: Status.success));
+    log('idKeyy ${state.idKey}');
   }
 
   Future<void> fetchTags() async {
@@ -285,12 +297,11 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     print('templates ${state.templates}');
   }
 
-  void sendMessage(ChatMessage chat, String message, String typeChat) async {
+  Future sendMessage(ChatMessage chat, String message, String typeChat) async {
     // if (state.isSended == false) {
     emit(state.copyWith(isSended: true));
-    _socket.sendMessage(chat, message, state.imageList, typeChat);
-
     imagesSending = state.imageList.toList();
+    _socket.sendMessage(chat, message, state.imageList, typeChat);
     if (message != state.content) {
       emit(state.copyWith(content: '', mess: 'clear content'));
     }
@@ -333,6 +344,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       await fetchData(id: chats.channel == 'chat' ? chats.id_channel : chats.id_key, dataChat: [], typeChat: typeChat, channel: chats.channel);
     }
     await IsarService().changeSeenChatMessage("${chats.id}");
+    emit(state.copyWith(chatSolved: chats.flag == 1 ? true : false));
   }
 
   Future<bool> checkTimeChat(String idChat) async {

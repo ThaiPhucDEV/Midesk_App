@@ -42,8 +42,10 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       if ((responseAuth.data["status"] as bool)) {
         String url = responseAuth.data!['data']['url'];
         String socketUrl = responseAuth.data!['data']['socket_url'];
+
         PreferenceUtils.setStringDomain(url, socketUrl);
         PreferenceUtils.setString('keyDomain', key);
+
         print("URL Signing: $url");
         isCustomDomain = true;
         return true;

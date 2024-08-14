@@ -799,11 +799,11 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
 //change state from text to html
-  changeEdittingAnswer(String data, String dataType) {
+  changeTextFieldAnswer(String data, String dataType) {
     if (dataType.contains('public_reply_template')) {
       emit(state.copyWith(ticketStatus: StatusDetail.success, isAnswerText: false));
     } else {
-      emit(state.copyWith(ticketStatus: StatusDetail.success, isAnswerText: true));
+      emit(state.copyWith(ticketStatus: StatusDetail.success, isAnswerText: true, changeReply: true));
     }
     print('isAnswerText ${state.isAnswerText}');
     for (var i in state.macros) {

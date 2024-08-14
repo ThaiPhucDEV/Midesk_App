@@ -14,6 +14,7 @@ class CallingPage extends StatefulWidget {
       required this.isCallOut,
       required this.extension,
       required this.helper,
+      this.currCall,
       this.isFromPusher = false,
       required this.displayName})
       : super(key: key);
@@ -21,6 +22,7 @@ class CallingPage extends StatefulWidget {
   final String displayName;
   final bool isFromPusher;
   final bool isCallOut;
+  Call? currCall;
   final String extension;
   static bool isOpening = false;
 
@@ -70,15 +72,16 @@ class CallingPageState extends State<CallingPage>
       helper: widget.helper,
       remoteTarget: widget.extension,
       isCallOut: widget.isCallOut,
+      currCall: widget.currCall,
     );
     CallingPage.isOpening = true;
   }
 
   @override
   void dispose() async {
+    super.dispose();
     CallingPage.isOpening = false;
     await callCubit.close();
-    super.dispose();
   }
 
   @override

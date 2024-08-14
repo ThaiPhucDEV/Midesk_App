@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
@@ -57,7 +59,8 @@ class _ScreenSolvedState extends State<ScreenSolved> {
                           child: Align(
                               alignment: Alignment.center,
                               child: (state.canLoadmore == true)
-                                  ? Container(margin: const EdgeInsets.symmetric(vertical: 15.0), child: const CircularProgressIndicator(color: kThemeApp))
+                                  ? Container(
+                                      margin: const EdgeInsets.symmetric(vertical: 15.0), child: const CircularProgressIndicator(color: kThemeApp))
                                   : const Text('',
                                       // translation(context).noChatToLoad,
                                       style: TextStyle(fontSize: 14.0, color: Colors.black54))));
@@ -90,6 +93,7 @@ class _ScreenSolvedState extends State<ScreenSolved> {
                     idKey: state.chats[index].id_key.toString())))).then((value) {
       // _cubit.fetchChats(index: 3, isBackChat: true);
       if (!ChatCubit.enableFilterChat) {
+        log('call api for solved');
         _cubit.fetchChats(index: 3);
       }
     });

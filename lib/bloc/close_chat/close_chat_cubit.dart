@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:bloc/bloc.dart';
 import 'package:isar/isar.dart';
 import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
@@ -34,7 +36,8 @@ class CloseChatCubit extends Cubit<CloseChatState> {
 
 //update name requester
   changNameRequester(String newName, {int? id}) {
-    emit(state.copyWith(stateStatus: StatusClose.success, ticket: state.ticket.copyWith(requesterInfo: state.ticket.requesterInfo.copyWith(fullname: newName))));
+    emit(state.copyWith(
+        stateStatus: StatusClose.success, ticket: state.ticket.copyWith(requesterInfo: state.ticket.requesterInfo.copyWith(fullname: newName))));
   }
 
 //update priority
@@ -44,7 +47,10 @@ class CloseChatCubit extends Cubit<CloseChatState> {
 
 //change data of assignee
   changeAssign({required String data, int? id}) {
-    emit(state.copyWith(stateStatus: StatusClose.success, ticket: state.ticket.copyWith(getTicketAssign: state.ticket.getTicketAssign.copyWith(fullname: data)), idAgent: id));
+    emit(state.copyWith(
+        stateStatus: StatusClose.success,
+        ticket: state.ticket.copyWith(getTicketAssign: state.ticket.getTicketAssign.copyWith(fullname: data)),
+        idAgent: id));
   }
 
 //get list category
@@ -72,13 +78,15 @@ class CloseChatCubit extends Cubit<CloseChatState> {
 
 //notify for isar database to update ticket
   Future notifyCloseChat(String idChats) async {
+    print('idChats $idChats');
+    print("step 2");
     IsarService().openDB().then((value) async {
       var data = await value.chatMessages.where().filter().id_keyContains(idChats).findFirst();
       if (data != null) {
         data.flag = 1;
         value.writeTxnSync(() {
           value.chatMessages.putSync(data);
-          print('data update flag : ${data.flag}');
+          log('data update flag : ${data}');
         });
       }
     });
@@ -103,7 +111,7 @@ class CloseChatCubit extends Cubit<CloseChatState> {
     var sum = init + init2 + init3;
     // var dataIdCate = state.onTapCategoryId.toList();
     // dataIdCate.join(',');
-
+    print("step 1");
     emit(state.copyWith(stateStatus: StatusClose.loading));
     await ticketRepo
         .createCloseChat(
@@ -120,7 +128,6 @@ class CloseChatCubit extends Cubit<CloseChatState> {
         .then((value) async {
       // Ticketdetail data =
       //     await ticketRepo.fetchTicketDetail(idTicket.toString());
-
       emit(state.copyWith(stateStatus: StatusClose.closeSuccess));
     }).onError((String error, stackTrace) {
       print('BUG CLOSE CHAT $error');
