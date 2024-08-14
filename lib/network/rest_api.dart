@@ -6,7 +6,6 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:midesk/model/user/User.dart';
-import 'package:midesk/service/service_location.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -120,7 +119,8 @@ class DioHttpProvider {
     return responseJson;
   }
 
-  Future<dynamic> dioGetRequest(String? constantBase, {Map<String, dynamic>? params, Function(dynamic)? onError}) async {
+  Future<dynamic> dioGetRequest(String? constantBase,
+      {Map<String, dynamic>? params, Function(dynamic)? onError}) async {
     print("dioGetRequest $url + $constantBase + param: $params");
     var responseJson;
     try {
@@ -132,8 +132,10 @@ class DioHttpProvider {
       print('STATUS CODE SUCCESS:: url :$constantBase ==> code:: ${res.statusCode}');
     } on DioException catch (e) {
       print('Exception Request:: $e BUG :: $e');
-      print('STATUS CODE FAIL:: $url url:: $constantBase + params:: $params"  response::$responseJson');
-      if (e.type == DioExceptionType.receiveTimeout || e.type == DioExceptionType.connectionTimeout) {
+      print(
+          'STATUS CODE FAIL:: $url url:: $constantBase + params:: $params"  response::$responseJson');
+      if (e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.connectionTimeout) {
         print('Exception connecttimout or timeout');
         throw TimeOutException(message: "No internet!!! connectimeout or timeout");
       }
@@ -165,8 +167,10 @@ class DioHttpProvider {
       responseJson = _returnResponse(res);
       print('POST RESPONSE:: $responseJson');
     } on DioException catch (e) {
-      print('STATUS CODE Post FAIL:: $url url:: $constantBase + params:: $params"  response::$responseJson \n BUG:: $e');
-      if (e.type == DioExceptionType.receiveTimeout || e.type == DioExceptionType.connectionTimeout) {
+      print(
+          'STATUS CODE Post FAIL:: $url url:: $constantBase + params:: $params"  response::$responseJson \n BUG:: $e');
+      if (e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.connectionTimeout) {
         print('Exception connection or timeout');
         throw TimeOutException(message: "No internet!!! connectimeout or timeout");
       }
@@ -174,7 +178,7 @@ class DioHttpProvider {
       print('status code ${e.response!.statusCode}');
       throw FetchDataException(message: e.message);
     }
-    print('Exception Post request:: $responseJson');
+    print('data reponse POST request$responseJson');
     return responseJson;
   }
 
@@ -182,7 +186,8 @@ class DioHttpProvider {
     print("dioPostRequest $url");
     var responseJson;
     try {
-      Response res = await dio!.post(constantBase!, data: body, options: Options(headers: {"Content-Type": "multipart/form-data"}));
+      Response res = await dio!.post(constantBase!,
+          data: body, options: Options(headers: {"Content-Type": "multipart/form-data"}));
       print("POST RESPONSE ${res.statusCode}");
 
       responseJson = _returnResponse(res);
@@ -196,7 +201,8 @@ class DioHttpProvider {
     return responseJson;
   }
 
-  Future<dynamic> dioDeleteRequest(String constantBase, {body, Map<String, dynamic>? params}) async {
+  Future<dynamic> dioDeleteRequest(String constantBase,
+      {body, Map<String, dynamic>? params}) async {
     var responseJson;
     print("dioDeleteRequest $url + $constantBase + $params");
     try {
@@ -251,7 +257,8 @@ class DioHttpProvider {
         case 422:
           throw SyntaxRequestException(errorCode: 422, message: response.data.toString());
         case 429:
-          throw ManyRequestException(errorCode: 429, message: 'Log ManyRequestException ${response.data}');
+          throw ManyRequestException(
+              errorCode: 429, message: 'Log ManyRequestException ${response.data}');
         case 409:
           throw ExistsException(errorCode: 409, message: "data fail " + response.data.toString());
 
@@ -261,13 +268,15 @@ class DioHttpProvider {
 
         default:
           print("status code: ${response.statusCode}");
-          throw FetchDataException(message: 'Error occured while Communication with Server #FetchDataException');
+          throw FetchDataException(
+              message: 'Error occured while Communication with Server #FetchDataException');
       }
     }
   }
 
   void performLogout() {
-    final myInterceptor = InterceptorsWrapper(onRequest: (RequestOptions options, RequestInterceptorHandler handler) {
+    final myInterceptor =
+        InterceptorsWrapper(onRequest: (RequestOptions options, RequestInterceptorHandler handler) {
       return handler.next(options);
     });
     dio!.interceptors.add(myInterceptor);
@@ -279,7 +288,10 @@ class DioHttpProvider {
       method: requestOptions.method,
       headers: requestOptions.headers,
     );
-    return dio!.request<dynamic>(requestOptions.path, data: requestOptions.data, queryParameters: requestOptions.queryParameters, options: options);
+    return dio!.request<dynamic>(requestOptions.path,
+        data: requestOptions.data,
+        queryParameters: requestOptions.queryParameters,
+        options: options);
   }
 
   Future<bool> refreshToken() async {
@@ -321,7 +333,9 @@ class DioHttpProvider {
         } catch (e) {
           data["message"] = "Internal Error Catch";
         }
-      } else if (e.type == DioErrorType.connectionTimeout || e.type == DioErrorType.receiveTimeout || e.type == DioErrorType.sendTimeout) {
+      } else if (e.type == DioErrorType.connectionTimeout ||
+          e.type == DioErrorType.receiveTimeout ||
+          e.type == DioErrorType.sendTimeout) {
         data["message"] = "Request timeout";
         data["statusCode"] = 408;
       } else if (e.error is SocketException) {

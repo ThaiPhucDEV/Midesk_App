@@ -1,26 +1,21 @@
-import 'dart:convert';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:midesk/utils/accessories/size/size.dart';
-import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/main.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/service/status_network/network_service.dart';
-import 'package:midesk/utils/funtion_common.dart';
+import 'package:midesk/utils/accessories/size/size.dart';
+import 'package:midesk/utils/accessories/style/HexColor.dart';
+
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
-import '../../../../components/text_customize.dart';
 import '../../../../libs/auths/authorize.dart';
-import '../../../../model/user/User.dart';
 import '../../../../model/user/user_locator.dart';
 import '../../../../service/service_location.dart';
 import '../../../../utils/app_string.dart';
-import '../../../../utils/preference_utils.dart';
 import 'screen_activity.dart';
 import 'screen_profile.dart';
 import 'screen_tickets_contact.dart';
@@ -28,7 +23,12 @@ import 'screen_tickets_contact.dart';
 // ignore: must_be_immutable
 class ScreenInformation extends StatefulWidget {
   ScreenInformation(
-      {Key? key, required this.id, this.idKey = '', this.contactType = 'contact', this.type = TypeScreen.fromTicket, required this.tContact})
+      {Key? key,
+      required this.id,
+      this.idKey = '',
+      this.contactType = 'contact',
+      this.type = TypeScreen.fromTicket,
+      required this.tContact})
       : super(key: key);
   int id;
   String contactType = 'contact';
@@ -202,8 +202,11 @@ class _ScreenInformationState extends State<ScreenInformation> {
                 Expanded(
                     flex: 7,
                     child: Center(
-                        child:
-                            Text(state.contact.fullname, style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold, color: Colors.white)))),
+                        child: Text(state.contact.fullname,
+                            style: const TextStyle(
+                                fontSize: 16.0,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white)))),
                 if (DefaultTabController.of(context).index == 1)
                   IconButton(
                     icon: const Icon(Icons.filter_alt, color: kWhiteColor),
@@ -215,7 +218,8 @@ class _ScreenInformationState extends State<ScreenInformation> {
                 if (widget.contactType == 'contact')
                   if (DefaultTabController.of(context).index == 0)
                     if (MyApp.network == NetworkStatus.connect)
-                      (authorize.IsEdit('contact') == false && authorize.IsDelete('contact') == false)
+                      (authorize.IsEdit('contact') == false &&
+                              authorize.IsDelete('contact') == false)
                           ? PopupMenuButton(
                               enabled: false,
                               icon: const Text(''),
@@ -224,7 +228,8 @@ class _ScreenInformationState extends State<ScreenInformation> {
                               })
                           : PopupMenuButton<int>(
                               padding: EdgeInsets.zero,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+                              shape:
+                                  RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
                               itemBuilder: (context) => [
                                 if (authorize.IsEdit('contact'))
                                   PopupMenuItem(
@@ -232,10 +237,16 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                       value: 1,
                                       child: Row(
                                         children: [
-                                          Text(state.isEdit ? translation(context).unEdit : translation(context).edit,
-                                              style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500)),
+                                          Text(
+                                              state.isEdit
+                                                  ? translation(context).unEdit
+                                                  : translation(context).edit,
+                                              style: const TextStyle(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500)),
                                           const SizedBox(width: 4),
-                                          const Icon(FontAwesomeIcons.penToSquare, color: Colors.black, size: 14)
+                                          const Icon(FontAwesomeIcons.penToSquare,
+                                              color: Colors.black, size: 14)
                                         ],
                                       )),
                                 if (authorize.IsDelete('contact'))
@@ -244,9 +255,13 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                       value: 2,
                                       child: Row(
                                         children: [
-                                          Text(translation(context).delete, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500)),
+                                          Text(translation(context).delete,
+                                              style: const TextStyle(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500)),
                                           const SizedBox(width: 4),
-                                          const Icon(FontAwesomeIcons.trash, color: Colors.black87, size: 14)
+                                          const Icon(FontAwesomeIcons.trash,
+                                              color: Colors.black87, size: 14)
                                         ],
                                       ))
                               ],
@@ -263,22 +278,30 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                             //     const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
                                             content: Padding(
                                               padding: const EdgeInsets.only(top: 8.0),
-                                              child: Text(translation(context).alertDeleteContentContact, style: const TextStyle(fontSize: 14.0)),
+                                              child: Text(
+                                                  translation(context).alertDeleteContentContact,
+                                                  style: const TextStyle(fontSize: 14.0)),
                                             ),
                                             title: Row(children: [
                                               const Padding(
                                                 padding: EdgeInsets.only(right: 4.0),
-                                                child: Icon(FontAwesomeIcons.trash, color: Colors.red, size: 16.0),
+                                                child: Icon(FontAwesomeIcons.trash,
+                                                    color: Colors.red, size: 16.0),
                                               ),
-                                              Text(translation(context).alertDeleteTitleContact, style: const TextStyle(fontSize: 16.0))
+                                              Text(translation(context).alertDeleteTitleContact,
+                                                  style: const TextStyle(fontSize: 16.0))
                                             ]),
                                             actions: [
                                               TextButton(
-                                                  onPressed: () => _cubit.deleteContact(widget.id).then((value) {
-                                                        Navigator.of(context).popUntil((route) => route.isFirst);
+                                                  onPressed: () =>
+                                                      _cubit.deleteContact(widget.id).then((value) {
+                                                        Navigator.of(context)
+                                                            .popUntil((route) => route.isFirst);
                                                       }),
                                                   child: Text(translation(context).delete)),
-                                              TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(translation(context).cancel))
+                                              TextButton(
+                                                  onPressed: () => Navigator.of(context).pop(),
+                                                  child: Text(translation(context).cancel))
                                             ]);
                                       });
                                 }
@@ -322,7 +345,8 @@ class _ScreenInformationState extends State<ScreenInformation> {
                   },
                   child: Text(
                     AppString.textCancel,
-                    style: TextStyle(color: kBlueColor, fontWeight: FontWeight.bold, fontSize: textSmall),
+                    style: TextStyle(
+                        color: kBlueColor, fontWeight: FontWeight.bold, fontSize: textSmall),
                   ),
                 ),
               ),
@@ -335,7 +359,8 @@ class _ScreenInformationState extends State<ScreenInformation> {
                   },
                   child: Text(
                     'OK',
-                    style: TextStyle(color: kBlueColor, fontWeight: FontWeight.bold, fontSize: textSmall),
+                    style: TextStyle(
+                        color: kBlueColor, fontWeight: FontWeight.bold, fontSize: textSmall),
                   ),
                 ),
               )
@@ -378,12 +403,15 @@ class _ScreenInformationState extends State<ScreenInformation> {
               return Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16.0),
                   child: Dialog(
-                      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
+                      shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(20))),
                       insetPadding: const EdgeInsets.only(top: 10, bottom: 10, left: 10, right: 10),
                       child: Container(
                           // height: EdgeInsets.only().doubl,
                           // width: MediaQuery.of(context).size.width * 0.85,
-                          decoration: BoxDecoration(color: Colors.grey[100], borderRadius: BorderRadius.all(Radius.circular(15))),
+                          decoration: BoxDecoration(
+                              color: Colors.grey[100],
+                              borderRadius: BorderRadius.all(Radius.circular(15))),
                           child: Column(mainAxisSize: MainAxisSize.min, children: [
                             Padding(
                               padding: const EdgeInsets.only(bottom: 10, top: 20),
@@ -408,7 +436,8 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                             dropdownDecoration: BoxDecoration(
                                               borderRadius: BorderRadius.circular(14),
                                             ),
-                                            items: FilterTimeTicketContact.values.map((FilterTimeTicketContact item) {
+                                            items: FilterTimeTicketContact.values
+                                                .map((FilterTimeTicketContact item) {
                                               return DropdownMenuItem<FilterTimeTicketContact>(
                                                 value: item,
                                                 child: Padding(
@@ -416,7 +445,8 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                                   child: Text(
                                                     getTitleItemFilter(item.nameTimeTicketContact),
                                                     maxLines: 3,
-                                                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+                                                    style: const TextStyle(
+                                                        fontSize: 13, fontWeight: FontWeight.w500),
                                                   ),
                                                 ),
                                               );
@@ -424,7 +454,8 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                             value: state.filterTimeTicketContact,
                                             onChanged: (value) {
                                               _ticketsCubit.changeFilter(
-                                                  filterTicketStatus: state.filterTicketStatus, filterTimeTicketContact: value);
+                                                  filterTicketStatus: state.filterTicketStatus,
+                                                  filterTimeTicketContact: value);
                                             },
                                             itemHeight: 35.0)))),
                             Padding(
@@ -437,39 +468,56 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                                 color: Colors.white,
                                                 borderRadius: BorderRadius.circular(14),
                                                 border: Border.all(color: Colors.black26)),
-                                            dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(14)),
+                                            dropdownDecoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(14)),
                                             items: FilterTicketStatus.values
-                                                .map((FilterTicketStatus itemm) => DropdownMenuItem<FilterTicketStatus>(
+                                                .map((FilterTicketStatus itemm) => DropdownMenuItem<
+                                                        FilterTicketStatus>(
                                                     value: itemm,
                                                     child: SizedBox(
                                                         // width:
                                                         //     MediaQuery.of(context).size.width * 0.3,
                                                         child: Padding(
-                                                            padding: const EdgeInsets.only(left: 10.0),
-                                                            child: Text(getTitleItemFilterStatus(itemm.nameStatusTicketContact),
-                                                                maxLines: 1, style: const TextStyle(fontSize: 13.0, fontWeight: FontWeight.w500))))))
+                                                            padding:
+                                                                const EdgeInsets.only(left: 10.0),
+                                                            child: Text(
+                                                                getTitleItemFilterStatus(
+                                                                    itemm.nameStatusTicketContact),
+                                                                maxLines: 1,
+                                                                style: const TextStyle(
+                                                                    fontSize: 13.0,
+                                                                    fontWeight:
+                                                                        FontWeight.w500))))))
                                                 .toList(),
                                             value: state.filterTicketStatus,
                                             onChanged: (value) {
                                               if (value != null) {
                                                 _ticketsCubit.changeFilter(
-                                                    filterTicketStatus: value, filterTimeTicketContact: state.filterTimeTicketContact);
+                                                    filterTicketStatus: value,
+                                                    filterTimeTicketContact:
+                                                        state.filterTimeTicketContact);
                                               }
                                             },
                                             itemHeight: 35.0)))),
                             Padding(
-                                padding: const EdgeInsets.only(right: 18.0, top: 12.0, bottom: 12.0),
+                                padding:
+                                    const EdgeInsets.only(right: 18.0, top: 12.0, bottom: 12.0),
                                 child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                                   ElevatedButton(
                                       onPressed: () => Navigator.pop(context),
                                       style: ElevatedButton.styleFrom(
-                                          shape: const StadiumBorder(), disabledBackgroundColor: Colors.grey, backgroundColor: Colors.grey
+                                          shape: const StadiumBorder(),
+                                          disabledBackgroundColor: Colors.grey,
+                                          backgroundColor: Colors.grey
                                           // side: BorderSide(color: Colors.black, width: 0.6),
                                           ),
                                       child: Padding(
                                           padding: const EdgeInsets.symmetric(horizontal: 10),
                                           child: Text(translation(context).cancel,
-                                              style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: textSmall)))),
+                                              style: TextStyle(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: textSmall)))),
                                   const SizedBox(width: 12.0),
                                   ElevatedButton(
                                       onPressed: () {
@@ -479,11 +527,16 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                             filterTimeTicket: state.filterTimeTicketContact);
                                         Navigator.pop(context);
                                       },
-                                      style: ElevatedButton.styleFrom(shape: const StadiumBorder(), backgroundColor: Colors.green[400]),
+                                      style: ElevatedButton.styleFrom(
+                                          shape: const StadiumBorder(),
+                                          backgroundColor: Colors.green[400]),
                                       child: Padding(
                                           padding: const EdgeInsets.symmetric(horizontal: 10.0),
                                           child: Text(translation(context).submit,
-                                              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w500, fontSize: textSmall))))
+                                              style: TextStyle(
+                                                  color: Colors.white,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: textSmall))))
                                 ]))
                           ]))));
             }
@@ -492,7 +545,10 @@ class _ScreenInformationState extends State<ScreenInformation> {
   }
 
   void handleSubmitFilter(BuildContext context, TicketsState state) {
-    _ticketsCubit.onChangeFilter(filterTicketStatus: state.filterTicketStatus, id: state.idcontact, filterTimeTicket: state.filterTimeTicketContact);
+    _ticketsCubit.onChangeFilter(
+        filterTicketStatus: state.filterTicketStatus,
+        id: state.idcontact,
+        filterTimeTicket: state.filterTimeTicketContact);
     Navigator.pop(context);
   }
 }

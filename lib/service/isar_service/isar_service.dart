@@ -1,4 +1,5 @@
 import 'dart:developer';
+
 import 'package:flutter/foundation.dart';
 import 'package:isar/isar.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
@@ -7,6 +8,7 @@ import 'package:midesk/model/home/ticket/new_ticket/department.dart';
 import 'package:midesk/model/home/ticket/ticket/tickets.dart';
 import 'package:midesk/model/user/user_locator.dart';
 import 'package:path_provider/path_provider.dart';
+
 import '../../model/chat/MessageDetail.dart';
 import '../../model/home/ticket/ticket/tags.dart';
 import '../../model/home/ticket/ticket/ticket_model.dart';
@@ -91,7 +93,8 @@ class IsarService<T> {
           id: newData.ticketId,
           channel: data.first.channel,
           createby: newData.content.createby.name,
-          priority: newData.content.priority.id == 'null' ? 0 : int.parse(newData.content.priority.id),
+          priority:
+              newData.content.priority.id == 'null' ? 0 : int.parse(newData.content.priority.id),
         );
         value.writeTxn(() async {
           log('UPDATE TICKET2 $ticket');
@@ -222,7 +225,13 @@ class IsarService<T> {
               .findAll();
           break;
         case 3:
-          tickets = await value.tickets.where().filter().statusEqualTo('Pending').isDeletedEqualTo(0).sortByDatecreateDesc().findAll();
+          tickets = await value.tickets
+              .where()
+              .filter()
+              .statusEqualTo('Pending')
+              .isDeletedEqualTo(0)
+              .sortByDatecreateDesc()
+              .findAll();
           break;
         case 4:
           // tickets = selectChannel ?? false
@@ -234,23 +243,49 @@ class IsarService<T> {
           //         .sortByDatecreateDesc()
           //         .findAll()
           //     :
-          tickets = await value.tickets.where().filter().statusContains('Solved').isDeletedEqualTo(0).sortByDatecreateDesc().findAll();
+          tickets = await value.tickets
+              .where()
+              .filter()
+              .statusContains('Solved')
+              .isDeletedEqualTo(0)
+              .sortByDatecreateDesc()
+              .findAll();
           break;
         case 5:
           List<Tickets> result = [];
           for (var i in idTicketFl!) {
-            result = await value.tickets.where().filter().idEqualTo(i).isDeletedEqualTo(0).sortByDatecreateDesc().findAll();
+            result = await value.tickets
+                .where()
+                .filter()
+                .idEqualTo(i)
+                .isDeletedEqualTo(0)
+                .sortByDatecreateDesc()
+                .findAll();
             tickets.addAll(result);
           }
           break;
         case 6:
-          tickets = await value.tickets.where().filter().createbyEqualTo('$idUser').and().isDeletedEqualTo(0).sortByDatecreateDesc().findAll();
+          tickets = await value.tickets
+              .where()
+              .filter()
+              .createbyEqualTo('$idUser')
+              .and()
+              .isDeletedEqualTo(0)
+              .sortByDatecreateDesc()
+              .findAll();
           break;
         case 7:
-          tickets = await value.tickets.where().filter().statusContains('Closed').isDeletedEqualTo(0).sortByDateupdateDesc().findAll();
+          tickets = await value.tickets
+              .where()
+              .filter()
+              .statusContains('Closed')
+              .isDeletedEqualTo(0)
+              .sortByDateupdateDesc()
+              .findAll();
           break;
         case 8:
-          tickets = await value.tickets.filter().isDeletedEqualTo(1).sortByIsDeleteDateDesc().findAll();
+          tickets =
+              await value.tickets.filter().isDeletedEqualTo(1).sortByIsDeleteDateDesc().findAll();
 
           break;
         // case 9:
@@ -408,7 +443,7 @@ class IsarService<T> {
   //Requesters
   Future saveAllContacts({required Contacts data}) async {
     await openDB().then((value) async {
-      value.writeTxnSync(() => value.contacts.putSync(data));
+      value.writeTxn(() => value.contacts.put(data));
       // IsarService().checkTime();
       print('saveAllContacts ==>$data');
     });
@@ -622,8 +657,14 @@ class IsarService<T> {
 
   Future<List<BaseMessenger>> getDetailChat(String id, List<ChatMessage> dataChat) async {
     return await openDB().then((isar) async {
-      List<BaseMessenger> data =
-          await isar.baseMessengers.filter().idKeyEqualTo(id).or().keyIdContains(id).sortByDatecreateDesc().limit(10).findAll();
+      List<BaseMessenger> data = await isar.baseMessengers
+          .filter()
+          .idKeyEqualTo(id)
+          .or()
+          .keyIdContains(id)
+          .sortByDatecreateDesc()
+          .limit(10)
+          .findAll();
       if (dataChat.isNotEmpty) {
         for (var item in dataChat) {
           data.removeWhere((e) => e.datecreate == item.datecreate);
@@ -635,8 +676,14 @@ class IsarService<T> {
 
   Future<List<BaseMessenger>> getDetailChatAddNew(String id) async {
     return await openDB().then((isar) async {
-      List<BaseMessenger> data =
-          await isar.baseMessengers.filter().idKeyEqualTo(id).or().keyIdContains(id).sortByDatecreateDesc().limit(10).findAll();
+      List<BaseMessenger> data = await isar.baseMessengers
+          .filter()
+          .idKeyEqualTo(id)
+          .or()
+          .keyIdContains(id)
+          .sortByDatecreateDesc()
+          .limit(10)
+          .findAll();
       return data;
     });
   }
@@ -677,7 +724,14 @@ class IsarService<T> {
     isar.writeTxn(() async {
       int timeInput = DateTime.now().subtract(const Duration(days: 30)).millisecondsSinceEpoch;
       int newTime = (timeInput / 1000).floor(); //convert short time
-      return dataChat.where().filter().flagEqualTo(1).and().groupidEqualTo(2).datecreateLessThan(newTime).deleteAll();
+      return dataChat
+          .where()
+          .filter()
+          .flagEqualTo(1)
+          .and()
+          .groupidEqualTo(2)
+          .datecreateLessThan(newTime)
+          .deleteAll();
     });
     // return dataChat.where().sortByDatecreateDesc().findAll();
   }
@@ -700,7 +754,13 @@ class IsarService<T> {
   Future<List<ChatMessage>> getAllChatFromComment(String condition) async {
     return await openDB().then((isar) {
       var data = isar.chatMessages;
-      var result = data.where().filter().flagEqualTo(0).typeContains('comment').sortByDatecreateDesc().findAll();
+      var result = data
+          .where()
+          .filter()
+          .flagEqualTo(0)
+          .typeContains('comment')
+          .sortByDatecreateDesc()
+          .findAll();
       result.then((value) {
         log('data getAllChatFromComment ===> $value');
       });
@@ -730,7 +790,13 @@ class IsarService<T> {
   Future<List<ChatMessage>> getAllChatChannel() async {
     return await openDB().then((isar) {
       var data = isar.chatMessages;
-      return data.filter().channelContains("chat").and().flagEqualTo(0).sortByDatecreateDesc().findAll();
+      return data
+          .filter()
+          .channelContains("chat")
+          .and()
+          .flagEqualTo(0)
+          .sortByDatecreateDesc()
+          .findAll();
     });
   }
 
@@ -740,7 +806,14 @@ class IsarService<T> {
       // int timeInput = DateTime.now().subtract(const Duration(days: 30)).millisecondsSinceEpoch;
       // int newTime = (timeInput / 1000).floor();
       // isar.chatMessages.where().filter().flagEqualTo(1).and().groupidEqualTo(2).datecreateLessThan(newTime).deleteAll();
-      return isar.chatMessages.where().filter().flagEqualTo(1).and().groupidEqualTo(idGroup).sortByDatecreateDesc().findAll();
+      return isar.chatMessages
+          .where()
+          .filter()
+          .flagEqualTo(1)
+          .and()
+          .groupidEqualTo(idGroup)
+          .sortByDatecreateDesc()
+          .findAll();
     });
   }
 
