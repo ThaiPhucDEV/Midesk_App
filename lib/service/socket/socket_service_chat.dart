@@ -29,9 +29,9 @@ class SocketChat {
   // SocketChat._internal();
 
   // if case update link socket by api ->  comment
-  //late String url = AppEnvironment().getSocketURL();
+  late String url = AppEnvironment().getSocketURL();
   // if case update link socket by api ->  uncomment
-  String url = '';
+  // String url = '';
   late io.Socket _socket;
   String? userName;
   static String idTicketCall = '';

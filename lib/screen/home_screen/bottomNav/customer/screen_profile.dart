@@ -1,8 +1,6 @@
 // ignore_for_file: camel_case_typ
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:lottie/lottie.dart';
 import 'package:midesk/components/snackCustom.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
@@ -10,26 +8,13 @@ import 'package:midesk/utils/accessories/size/size.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
-import 'package:midesk/components/text_customize.dart';
-import 'package:midesk/libs/src_action_sheets/bottom_sheet_action.dart';
-import 'package:midesk/libs/src_action_sheets/cancel_action.dart';
-import 'package:midesk/respository/contacts_repository.dart';
+import 'package:midesk/bloc/sip/cubit.dart';
+import 'package:midesk/components/snackCustom.dart';
+import 'package:midesk/screen/chat/call/callscreen.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_ticket_detail.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
-import 'package:midesk/screen/navigation/Argument/agrument.dart';
-import 'package:midesk/service/mifone_service.dart';
-import 'package:midesk/utils/date_common.dart';
-import 'package:midesk/utils/funtion_common.dart';
-import 'package:url_launcher/url_launcher.dart';
-import '../../../../lang/l10n/language_constant.dart';
-import '../../../../libs/auths/authorize.dart';
-import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
-import '../../../../model/user/user_locator.dart';
-import '../../../../service/service_location.dart';
-import '../../../../utils/app_string.dart';
-import '../../../navigation/router.dart';
-import '../ticket/component/shimmer.dart';
+
 import '../ticket/item_ticket/item_ticket.dart';
-import '../ticket/screen/screen_details_ticket.dart';
 import 'item_customer/item_sms.dart';
 import 'item_customer/item_zns.dart';
 
@@ -700,7 +685,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                               ]);
                         });
                   } else {
-                    dialogCall(context, number, phoneOriginal);
+                    customSnackBar(context, number, phoneOriginal);
                   }
                 },
                 child: (state.isEdit == false)
@@ -1535,10 +1520,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
     );
   }
 
-  dialogCall(BuildContext context, String phone, String phoneOriginal) {
-    if (MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-        MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.NONE") ||
-        MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.UNREGISTERED")) {
+  customSnackBar(BuildContext context, String phone, String phoneOriginal) {
+    if (!SipCubit.instance.helper.registered) {
       showAdaptiveActionSheet(
         context: context,
         title: Text(
@@ -1600,9 +1583,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
   }
 
   _handleCall(String phone) async {
-    if (MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-        MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.NONE") ||
-        MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.UNREGISTERED")) {
+    if (!SipCubit.instance.helper.registered) {
       Fluttertoast.showToast(
         msg: "User is not logged in connection!",
         toastLength: Toast.LENGTH_SHORT,
@@ -1612,13 +1593,13 @@ class _ScreenProfileState extends State<ScreenProfile> {
         textColor: Colors.white,
         fontSize: 16.0,
       );
-    } else if (MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.REGISTERED")) {
-      Future<bool> isSuccess = MifoneService.instance.makeCall(phone: phone);
-      if (await isSuccess) {
-        print('suceess call');
-      } else {
-        print('faill call');
-      }
+    } else if (SipCubit.instance.helper.registered) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => CallingPage(isCallOut: true, extension: phone, displayName: phone),
+        ),
+      );
       // 0768673001 // 0938790617
       // Navigator.push(
       //     context,
@@ -1634,21 +1615,21 @@ class _ScreenProfileState extends State<ScreenProfile> {
   }
 }
 
-BottomSheetAction buildActionBottom(String phone, String title, bool isHiden) {
-  if (MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-      MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.NONE") ||
-      MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.UNREGISTERED")) {}
-  return BottomSheetAction(
-      title: Text(
-        title,
-        style: const TextStyle(color: Colors.blue, fontSize: 18),
-      ),
-      onPressed: (context) async {
-        final url = 'tel:$phone';
-        if (await canLaunch(url)) {
-          await launch(url);
-        } else {
-          throw 'Không thể gọi số điện thoại $url';
-        }
-      });
-}
+// BottomSheetAction buildActionBottom(String phone, String title, bool isHiden) {
+//   if (MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
+//       MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.NONE") ||
+//       MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.UNREGISTERED")) {}
+//   return BottomSheetAction(
+//       title: Text(
+//         title,
+//         style: const TextStyle(color: Colors.blue, fontSize: 18),
+//       ),
+//       onPressed: (context) async {
+//         final url = 'tel:$phone';
+//         if (await canLaunch(url)) {
+//           await launch(url);
+//         } else {
+//           throw 'Không thể gọi số điện thoại $url';
+//         }
+//       });
+// }

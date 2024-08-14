@@ -1,844 +1,531 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:midesk/bloc/call/cubit.dart';
+import 'package:midesk/bloc/call/state.dart';
+import 'package:midesk/constants.dart';
 import 'package:midesk/libs/dart_sip/src/mifone_helper.dart';
-import 'package:midesk/screen/chat/call/widgets/animation_pulse.dart';
-import 'package:midesk/screen/chat/call/widgets/calling_dots.dart';
-import 'package:midesk/service/call_service.dart';
-import 'package:midesk/service/mifone_service.dart';
-import 'package:midesk/utils/preference_utils.dart';
 
-import 'widgets/action_button.dart';
-
-// main ==> call_screen
-// init call with incoming
-// if accept call ==> make call with call already
-
-class CallScreenWidget extends StatefulWidget {
-  final MiFoneHelper? _helper;
-  final Call? _call;
-  String typeCall;
-
-  CallScreenWidget(this._helper, this._call, this.typeCall, {Key? key})
+class CallingPage extends StatefulWidget {
+  CallingPage(
+      {Key? key,
+      required this.isCallOut,
+      required this.extension,
+      this.currCall,
+      this.isFromPusher = false,
+      required this.displayName})
       : super(key: key);
+  final String displayName;
+  final bool isFromPusher;
+  final bool isCallOut;
+  Call? currCall;
+  final String extension;
+  static bool isOpening = false;
 
   @override
-  State<CallScreenWidget> createState() => _MyCallScreenWidget();
+  State<CallingPage> createState() => CallingPageState();
 }
 
-class _MyCallScreenWidget extends State<CallScreenWidget>
-    implements MiFoneHelperListener {
-  RTCVideoRenderer? _localRenderer = RTCVideoRenderer();
-  RTCVideoRenderer? _remoteRenderer = RTCVideoRenderer();
-  double? _localVideoHeight;
-  double? _localVideoWidth;
-  EdgeInsetsGeometry? _localVideoMargin;
-  MediaStream? _localStream;
-  MediaStream? _remoteStream;
+class AnimationComponent {
+  AnimationController controller;
+  late Animation colorAnimation;
+  late Animation sizeAnimation;
+  late Animation<double> opacity;
+  double maxSizeAni;
 
-  bool _showNumPad = false;
-  String _timeLabel = '00:00';
+  AnimationComponent({required this.controller, required this.maxSizeAni}) {
+    colorAnimation = ColorTween(begin: kPrimaryColor, end: Colors.white).animate(controller);
+    sizeAnimation = Tween<double>(begin: 0, end: maxSizeAni).animate(controller);
+    opacity = Tween<double>(begin: 1, end: 0).animate(controller);
+  }
+}
 
-  String _currentState = "calling";
+class CallingPageState extends State<CallingPage>
+    with TickerProviderStateMixin, WidgetsBindingObserver {
+  late CallCubit callCubit;
+  List<AnimationComponent> components = [];
 
-  bool _audioMuted = false;
-  bool _videoMuted = false;
-  bool _speakerOn = false;
-  bool _hold = false;
-  bool _mirror = true;
-  bool checkKeyboard = false;
-  String? _holdOriginator;
-  CallStateEnum _state = CallStateEnum.NONE;
-
-  bool isIncomingCall = false;
-
-  late String _transferTarget;
-  Timer _timer = Timer(const Duration(milliseconds: 1), () {});
-
-  MiFoneHelper? get helper => widget._helper;
-
-  bool get voiceOnly =>
-      (_localStream == null || _localStream!.getVideoTracks().isEmpty) &&
-      (_remoteStream == null || _remoteStream!.getVideoTracks().isEmpty);
-
-  String? get remoteIdentity => call!.remote_identity;
-
-  String get direction => call!.direction;
-
-  Call? get call => widget._call;
-
-  bool isInCall = false;
-  bool isCallActive = true;
+  int indexComp = 0;
+  static late Timer timer;
+  late double maxSizeAni;
 
   @override
-  initState() {
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // TODO: implement didChangeAppLifecycleState
+    if (state == AppLifecycleState.detached) {
+      callCubit.cancelCall();
+    }
+  }
+
+  @override
+  void initState() {
+    // TODO: implement initState
     super.initState();
-    _initRenderers();
-    helper!.addMiFoneHelperListener(this);
-    _currentState = widget.typeCall;
+    CallingPage.isOpening = true;
+    WidgetsBinding.instance.addObserver(this);
+    callCubit = CallCubit(
+      isFromPusher: widget.isFromPusher,
+      remoteTarget: widget.extension,
+      isCallOut: widget.isCallOut,
+      currCall: widget.currCall,
+    );
+    CallingPage.isOpening = true;
   }
 
   @override
-  deactivate() {
-    super.deactivate();
-    helper!.removeMiFoneHelperListener(this);
-    _disposeRenderers();
-  }
-
-  void _startTimer() {
-    _timer = Timer.periodic(const Duration(seconds: 1), (Timer timer) {
-      Duration duration = Duration(seconds: timer.tick);
-      if (mounted) {
-        setState(() {
-          _timeLabel = [duration.inMinutes, duration.inSeconds]
-              .map((seg) => seg.remainder(60).toString().padLeft(2, '0'))
-              .join(':');
-        });
-      } else {
-        _timer.cancel();
-      }
-    });
-  }
-
-  void _initRenderers() async {
-    if (_localRenderer != null) {
-      await _localRenderer!.initialize();
-    }
-    if (_remoteRenderer != null) {
-      await _remoteRenderer!.initialize();
-    }
-  }
-
-  void _disposeRenderers() {
-    if (_localRenderer != null) {
-      _localRenderer!.dispose();
-      _localRenderer = null;
-    }
-    if (_remoteRenderer != null) {
-      _remoteRenderer!.dispose();
-      _remoteRenderer = null;
-    }
-  }
-
-  @override
-  void callStateChanged(Call call, CallState callState) {
-    print("CHECK CALL STATE:   ${direction.toString()}");
-    print("CHECK CALL STATE:   ${callState.state.toString()}");
-    if (callState.state == CallStateEnum.HOLD ||
-        callState.state == CallStateEnum.UNHOLD) {
-      _hold = callState.state == CallStateEnum.HOLD;
-      _holdOriginator = callState.originator;
-      setState(() {});
-      return;
-    }
-
-    if (callState.state == CallStateEnum.MUTED) {
-      if (callState.audio!) _audioMuted = true;
-      if (callState.video!) _videoMuted = true;
-      setState(() {});
-      return;
-    }
-
-    if (callState.state == CallStateEnum.UNMUTED) {
-      if (callState.audio!) _audioMuted = false;
-      if (callState.video!) _videoMuted = false;
-      setState(() {});
-      return;
-    }
-
-    if (callState.state != CallStateEnum.STREAM) {
-      _state = callState.state;
-    }
-
-    switch (callState.state) {
-      case CallStateEnum.STREAM:
-        _handelStreams(callState);
-        break;
-      case CallStateEnum.ENDED:
-      case CallStateEnum.FAILED:
-        _backToDialPad();
-        break;
-      case CallStateEnum.UNMUTED:
-      case CallStateEnum.MUTED:
-      case CallStateEnum.CONNECTING:
-      case CallStateEnum.PROGRESS:
-      case CallStateEnum.ACCEPTED:
-        if (direction == 'OUTGOING') {
-          print('CHECK Đợi');
-        }
-      case CallStateEnum.CONFIRMED:
-        setState(() {
-          _currentState = 'start_timer';
-        });
-        _startTimer();
-        break;
-      case CallStateEnum.HOLD:
-      case CallStateEnum.UNHOLD:
-      case CallStateEnum.NONE:
-      case CallStateEnum.CALL_INITIATION:
-      case CallStateEnum.REFER:
-        break;
-    }
-  }
-
-  @override
-  void transportStateChanged(TransportState state) {}
-
-  @override
-  void registrationStateChanged(RegistrationState state) {}
-
-  void _cleanUp() {
-    if (_localStream == null) return;
-    _localStream?.getTracks().forEach((track) {
-      track.stop();
-    });
-    _localStream!.dispose();
-    _localStream = null;
-  }
-
-  void _backToDialPad() {
-    try {
-      if (_timer.isActive) {
-        _timer.cancel();
-      }
-
-      Timer(const Duration(seconds: 1), () {
-        Navigator.of(context).pop();
-      });
-      _cleanUp();
-    } catch (e) {
-      print("Erorr: ${e.toString()}");
-    }
-  }
-
-  void _handelStreams(CallState event) async {
-    MediaStream? stream = event.stream;
-    if (event.originator == 'local') {
-      if (_localRenderer != null) {
-        _localRenderer!.srcObject = stream;
-      }
-      if (!kIsWeb && !WebRTC.platformIsDesktop) {
-        event.stream?.getAudioTracks().first.enableSpeakerphone(false);
-      }
-      _localStream = stream;
-    }
-    if (event.originator == 'remote') {
-      if (_remoteRenderer != null) {
-        _remoteRenderer!.srcObject = stream;
-      }
-      _remoteStream = stream;
-    }
-
-    setState(() {
-      _resizeLocalVideo();
-    });
-  }
-
-  void _resizeLocalVideo() {
-    _localVideoMargin = _remoteStream != null
-        ? const EdgeInsets.only(top: 15, right: 15)
-        : const EdgeInsets.all(0);
-    _localVideoWidth = _remoteStream != null
-        ? MediaQuery.of(context).size.width / 4
-        : MediaQuery.of(context).size.width;
-    _localVideoHeight = _remoteStream != null
-        ? MediaQuery.of(context).size.height / 4
-        : MediaQuery.of(context).size.height;
-  }
-
-  void _handleHangup() {
-    try {
-      call!.hangup({'status_code': 603});
-      MifoneService.instance.setIncomingFlag(false);
-      CallService().endAllCalls();
-      if (_timer.isActive) {
-        _timer.cancel();
-      }
-    } catch (e) {
-      print("Eror: ${e.toString()}");
-    }
-  }
-
-  void _handleAccept() async {
-    bool remoteHasVideo = call!.remote_has_video;
-    final mediaConstraints = <String, dynamic>{
-      'audio': true,
-      'video': remoteHasVideo
-    };
-    MediaStream mediaStream;
-
-    if (kIsWeb && remoteHasVideo) {
-      mediaStream =
-          await navigator.mediaDevices.getDisplayMedia(mediaConstraints);
-      mediaConstraints['video'] = false;
-      MediaStream userStream =
-          await navigator.mediaDevices.getUserMedia(mediaConstraints);
-      mediaStream.addTrack(userStream.getAudioTracks()[0], addToNative: true);
-    } else {
-      mediaConstraints['video'] = remoteHasVideo;
-      mediaStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
-    }
-
-    call!.answer(helper!.buildCallOptions(!remoteHasVideo),
-        mediaStream: mediaStream);
-  }
-
-  void _switchCamera() {
-    if (_localStream != null) {
-      Helper.switchCamera(_localStream!.getVideoTracks()[0]);
-      setState(() {
-        _mirror = !_mirror;
-      });
-    }
-  }
-
-  void _muteAudio() {
-    if (_audioMuted) {
-      call!.unmute(true, false);
-    } else {
-      call!.mute(true, false);
-    }
-  }
-
-  void _muteVideo() {
-    if (_videoMuted) {
-      call!.unmute(false, true);
-    } else {
-      call!.mute(false, true);
-    }
-  }
-
-  void _handleHold() {
-    if (_hold) {
-      call!.unhold();
-    } else {
-      call!.hold();
-    }
-  }
-
-  void _handleTransfer() {
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Enter target to transfer.'),
-          content: TextField(
-            onChanged: (String text) {
-              setState(() {
-                _transferTarget = text;
-              });
-            },
-            decoration: const InputDecoration(
-              hintText: 'URI or Username',
-            ),
-            textAlign: TextAlign.center,
-          ),
-          actions: <Widget>[
-            TextButton(
-              child: const Text('Cancel'),
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-            ),
-            TextButton(
-              child: const Text('Ok'),
-              onPressed: () {
-                call!.refer(_transferTarget);
-                Navigator.of(context).pop();
-              },
-            )
-          ],
-        );
-      },
-    );
-  }
-
-  void _handleDtmf(String tone) {
-    print('Dtmf tone => $tone');
-    call!.sendDTMF(tone);
-  }
-
-  void _handleKeyPad() {
-    // setState(() {
-    //   _showNumPad = !_showNumPad;
-    // });
-
-    setState(() {
-      checkKeyboard = true;
-      _showSimpleDialog();
-    });
-  }
-
-  void _toggleSpeaker() {
-    if (_localStream != null) {
-      _speakerOn = !_speakerOn;
-      if (!kIsWeb) {
-        _localStream!.getAudioTracks()[0].enableSpeakerphone(_speakerOn);
-      }
-    }
-  }
-
-  // List<Widget> _buildNumPad() {
-  //   final labels = [
-  //     [
-  //       {'1': ''},
-  //       {'2': 'abc'},
-  //       {'3': 'def'}
-  //     ],
-  //     [
-  //       {'4': 'ghi'},
-  //       {'5': 'jkl'},
-  //       {'6': 'mno'}
-  //     ],
-  //     [
-  //       {'7': 'pqrs'},
-  //       {'8': 'tuv'},
-  //       {'9': 'wxyz'}
-  //     ],
-  //     [
-  //       {'*': ''},
-  //       {'0': '+'},
-  //       {'#': ''}
-  //     ],
-  //   ];
-
-  //   return labels
-  //       .map((row) => Padding(
-  //           padding: const EdgeInsets.all(3),
-  //           child: Row(
-  //               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-  //               children: row
-  //                   .map((label) => ActionButton(
-  //                         title: label.keys.first,
-  //                         subTitle: label.values.first,
-  //                         onPressed: () => _handleDtmf(label.keys.first),
-  //                         number: true,
-  //                       ))
-  //                   .toList())))
-  //       .toList();
-  // }
-
-  List<Widget> _buildNumPad() {
-    TextEditingController _numberController = TextEditingController();
-    var lables = [
-      [
-        {'1': ''},
-        {'2': 'abc'},
-        {'3': 'def'}
-      ],
-      [
-        {'4': 'ghi'},
-        {'5': 'jkl'},
-        {'6': 'mno'}
-      ],
-      [
-        {'7': 'pqrs'},
-        {'8': 'tuv'},
-        {'9': 'wxyz'}
-      ],
-      [
-        {'*': ''},
-        {'0': '+'},
-        {'#': ''}
-      ],
-    ];
-
-    return [
-      Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: TextField(
-          controller: _numberController,
-          textAlign: TextAlign.center,
-          readOnly: true,
-          style: const TextStyle(fontSize: 20, color: Colors.white),
-        ),
-      ),
-      ...lables
-          .map(
-            (row) => Padding(
-              padding: const EdgeInsets.all(10),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: row
-                    .map(
-                      (label) => ActionButton(
-                        title: label.keys.first,
-                        subTitle: label.values.first,
-                        onPressed: () => {
-                          print("[ACTION NUMPAD]  ${label.keys.first}"),
-                          _numberController.text += label.keys.first,
-                          _handleDtmf(label.keys.first)
-                        },
-                        number: true,
-                      ),
-                    )
-                    .toList(),
-              ),
-            ),
-          )
-          .toList(),
-    ];
-  }
-
-  Future<void> _showSimpleDialog() async {
-    await showDialog<void>(
-        context: context,
-        builder: (BuildContext context) {
-          return SimpleDialog(
-            backgroundColor: Colors.transparent,
-            children: _buildNumPad(),
-          );
-        });
-  }
-
-  Widget _buildActionButtons() {
-    final hangupBtn = CircleIconButton(
-      icon: Icons.call_end,
-      color: Colors.red,
-      onPressed: () {
-        _handleHangup();
-      },
-    );
-
-    final hangBtnConfirm = Ink(
-      decoration: const ShapeDecoration(
-        color: Colors.red,
-        shape: CircleBorder(),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(12.0),
-        child: IconButton(
-          icon: const Icon(
-            Icons.call_end,
-            color: Colors.white,
-            size: 25,
-          ),
-          onPressed: () {
-            _handleHangup();
-          },
-        ),
-      ),
-    );
-
-    final hangupBtnInactive = CircleIconButton(
-      icon: Icons.call_end,
-      color: Colors.red,
-      onPressed: () {},
-    );
-
-    final basicActions = <Widget>[];
-    final advanceActions = <Widget>[];
-
-    switch (_state) {
-      case CallStateEnum.NONE:
-      case CallStateEnum.CONNECTING:
-        if (direction == 'INCOMING') {
-          basicActions.add(
-            CircleIconButton(
-              icon: Icons.call,
-              color: Colors.green,
-              onPressed: () {
-                _handleAccept();
-              },
-            ),
-          );
-          basicActions.add(const SizedBox(
-            width: 20,
-          ));
-          basicActions.add(hangupBtn);
-        } else {
-          basicActions.add(hangupBtn);
-        }
-        break;
-      case CallStateEnum.ACCEPTED:
-      case CallStateEnum.CONFIRMED:
-        {
-          isInCall = false;
-          basicActions.add(hangBtnConfirm);
-        }
-        break;
-      case CallStateEnum.FAILED:
-      case CallStateEnum.ENDED:
-        basicActions.add(hangupBtnInactive);
-        break;
-      case CallStateEnum.PROGRESS:
-        basicActions.add(hangupBtn);
-        break;
-      default:
-        print('Other state => $_state');
-        break;
-    }
-
-    final actionWidgets = <Widget>[];
-
-    if (_showNumPad) {
-      actionWidgets.addAll(_buildNumPad());
-    } else {
-      if (advanceActions.isNotEmpty) {
-        actionWidgets.add(
-          Padding(
-            padding: const EdgeInsets.all(3),
-            child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: advanceActions),
-          ),
-        );
-      }
-    }
-
-    actionWidgets.add(
-      Padding(
-        padding: const EdgeInsets.all(3),
-        child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: basicActions),
-      ),
-    );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: actionWidgets,
-    );
-  }
-
-  Widget _buildOptionContent() {
-    final stackWidgetsOption = <Widget>[];
-
-    stackWidgetsOption.addAll([
-      Container(
-        padding: const EdgeInsets.only(top: 40),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                InkWell(
-                  onTap: _muteAudio,
-                  highlightColor: Colors.grey,
-                  borderRadius: BorderRadius.circular(50),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Align(
-                        alignment: Alignment.bottomCenter,
-                        child: Container(
-                          width: 60,
-                          height: 60,
-                          decoration: BoxDecoration(
-                              color:
-                                  _audioMuted ? Colors.white : Colors.blue[300],
-                              borderRadius: BorderRadius.circular(100)),
-                          child: Icon(
-                              _audioMuted ? Icons.mic_off_outlined : Icons.mic,
-                              color: _audioMuted ? Colors.black : Colors.white,
-                              size: 30),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 10),
-                const Text(
-                  'Mute',
-                  style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w500,
-                      fontSize: 14),
-                ),
-              ],
-            ),
-            Column(
-              children: [
-                InkWell(
-                  onTap: _handleKeyPad,
-                  highlightColor: Colors.grey,
-                  borderRadius: BorderRadius.circular(50),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Align(
-                        alignment: Alignment.bottomCenter,
-                        child: Container(
-                          width: 60,
-                          height: 60,
-                          decoration: BoxDecoration(
-                              color: Colors.blue[300],
-                              borderRadius: BorderRadius.circular(100)),
-                          child: const Icon(
-                            Icons.keyboard_alt_outlined,
-                            color: Colors.white,
-                            size: 30,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 10),
-                const Text(
-                  'Numpad',
-                  style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w500,
-                      fontSize: 14),
-                ),
-              ],
-            ),
-            Column(
-              children: [
-                InkWell(
-                  onTap: _toggleSpeaker,
-                  highlightColor: Colors.grey,
-                  borderRadius: BorderRadius.circular(50),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Align(
-                        alignment: Alignment.bottomCenter,
-                        child: Container(
-                          width: 60,
-                          height: 60,
-                          decoration: BoxDecoration(
-                              color:
-                                  _speakerOn ? Colors.white : Colors.blue[300],
-                              borderRadius: BorderRadius.circular(100)),
-                          child: Icon(
-                              _speakerOn ? Icons.volume_up : Icons.volume_down,
-                              color: _speakerOn ? Colors.black : Colors.white,
-                              size: 30),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 10),
-                const Text(
-                  'Speaker',
-                  style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w500,
-                      fontSize: 14),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    ]);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: stackWidgetsOption,
-    );
-  }
-
-  Widget _buildContent() {
-    final stackWidgets = <Widget>[];
-
-    stackWidgets.addAll(
-      [
-        Positioned(
-          top: voiceOnly ? 48 : 6,
-          left: 0,
-          right: 0,
-          child: Center(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                const SizedBox(
-                  height: 80,
-                ),
-                PulseAvatar(),
-                Padding(
-                  padding: const EdgeInsets.only(top: 30, bottom: 15),
-                  child: Text(
-                    '$remoteIdentity', // gọi đến hoặc nghe máy thì hiện số, call out thì ra calling
-                    style: const TextStyle(
-                        fontSize: 22,
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700),
-                  ),
-                ),
-                Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (_currentState == 'OUTGOING') ...[const CallingDots()],
-                    if (_currentState == 'INCOMING') ...[
-                      Text(
-                        "Incoming Call",
-                        style: TextStyle(
-                            fontSize: 18,
-                            color: Colors.grey.shade50,
-                            fontWeight: FontWeight.w500),
-                      ),
-                    ],
-                    if (_currentState == 'start_timer') ...[
-                      Text(
-                        _timeLabel,
-                        style: TextStyle(
-                            fontSize: 18,
-                            color: Colors.grey.shade50,
-                            fontWeight: FontWeight.w500),
-                      ),
-                    ],
-                  ],
-                ),
-                if (_currentState == 'INCOMING') ...[Container()],
-                if (_currentState == 'calling') ...[
-                  _buildOptionContent(),
-                ],
-                if (_currentState == 'start_timer') ...[
-                  _buildOptionContent(),
-                ],
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-
-    return Stack(
-      children: stackWidgets,
-    );
+  void dispose() async {
+    super.dispose();
+    CallingPage.isOpening = false;
+    await callCubit.close();
   }
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () async {
-        return false;
-      },
-      child: Scaffold(
-        backgroundColor: Colors.blue[300],
-        body: Padding(
-            padding: const EdgeInsets.only(top: 20), child: _buildContent()),
-        floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-        floatingActionButton: Container(
-          width: 320,
-          padding: const EdgeInsets.only(bottom: 10.0),
-          child: _buildActionButtons(),
+    maxSizeAni = (300);
+    if (!widget.isFromPusher) {
+      components = [
+        AnimationComponent(
+            controller: AnimationController(
+                vsync: this, duration: const Duration(seconds: 1, milliseconds: 800)),
+            maxSizeAni: maxSizeAni),
+        AnimationComponent(
+            controller: AnimationController(
+                vsync: this, duration: const Duration(seconds: 1, milliseconds: 800)),
+            maxSizeAni: maxSizeAni),
+        AnimationComponent(
+            controller: AnimationController(
+                vsync: this, duration: const Duration(seconds: 1, milliseconds: 800)),
+            maxSizeAni: maxSizeAni)
+      ];
+      components[0].controller.addListener(() {
+        callCubit.buildWave();
+      });
+      components[0].controller.repeat(period: const Duration(milliseconds: 1800));
+      timer = Timer.periodic(const Duration(milliseconds: 600), (timer) {
+        ++indexComp;
+        if (indexComp == 3) {
+          CallingPageState.timer.cancel();
+          return;
+        }
+        components[indexComp].controller.repeat(period: const Duration(milliseconds: 1800));
+      });
+    }
+    double screenHeight = MediaQuery.of(context).size.height;
+    double screenWidth = MediaQuery.of(context).size.width;
+    return BlocProvider(
+      create: (context) => callCubit..init(),
+      child: BlocListener<CallCubit, AppCallState>(
+        listenWhen: (prev, curr) {
+          return curr is AppCallingState;
+        },
+        listener: (context, state) {
+          if (state is AppCallingState) {
+            if (state.callingState == AppCallingStateEnum.end ||
+                state.callingState == AppCallingStateEnum.answer) {
+              try {
+                for (var e in components) {
+                  e.controller.clearListeners();
+                  e.controller.dispose();
+                }
+              } catch (e) {}
+              if (state.callingState == AppCallingStateEnum.end) {
+                Navigator.pop(context);
+              }
+            }
+          }
+        },
+        child: Scaffold(
+          backgroundColor: kPrimaryColor,
+          body: Stack(
+            children: [
+              Container(
+                width: screenWidth,
+                height: screenHeight,
+                decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                  begin: Alignment.topRight,
+                  end: Alignment.bottomLeft,
+                  colors: [kThemeColor, kMainColor],
+                )),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: Stack(
+                  alignment: Alignment.topCenter,
+                  children: [
+                    BlocBuilder<CallCubit, AppCallState>(
+                      builder: (context, state) {
+                        if (state is BuildWaveState) {
+                          return Container(
+                            margin: const EdgeInsets.only(top: (78)),
+                            child: SizedBox(
+                              width: maxSizeAni,
+                              height: maxSizeAni,
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  FadeTransition(
+                                    opacity: components[0].opacity,
+                                    child: Container(
+                                      height: components[0].sizeAnimation.value,
+                                      width: components[0].sizeAnimation.value,
+                                      decoration: BoxDecoration(
+                                          color: components[0].colorAnimation.value,
+                                          shape: BoxShape.circle),
+                                    ),
+                                  ),
+                                  FadeTransition(
+                                    opacity: components[1].opacity,
+                                    child: Container(
+                                      height: components[1].sizeAnimation.value,
+                                      width: components[1].sizeAnimation.value,
+                                      decoration: BoxDecoration(
+                                          color: components[1].colorAnimation.value,
+                                          shape: BoxShape.circle),
+                                    ),
+                                  ),
+                                  FadeTransition(
+                                    opacity: components[2].opacity,
+                                    child: Container(
+                                      height: components[2].sizeAnimation.value,
+                                      width: components[2].sizeAnimation.value,
+                                      decoration: BoxDecoration(
+                                          color: components[2].colorAnimation.value,
+                                          shape: BoxShape.circle),
+                                    ),
+                                  ),
+                                  Container(
+                                    width: (150),
+                                    height: (150),
+                                    decoration: const BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.all(Radius.circular(300)),
+                                    ),
+                                    child: const Icon(
+                                      Icons.person,
+                                      size: (80),
+                                      color: Color.fromARGB(255, 196, 196, 196),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        } else if (state is AppCallingState) {
+                          if (state.callingState == AppCallingStateEnum.answer) {
+                            for (var e in components) {
+                              e.controller.clearListeners();
+                            }
+                          }
+                          return Container(
+                            margin: const EdgeInsets.only(top: (78)),
+                            child: SizedBox(
+                              width: maxSizeAni,
+                              height: maxSizeAni,
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  Container(
+                                    width: (150),
+                                    height: (150),
+                                    decoration: const BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.all(Radius.circular(100))),
+                                    child: const Icon(
+                                      Icons.person,
+                                      size: (80),
+                                      color: Color.fromARGB(255, 196, 196, 196),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        } else {
+                          return Container(
+                            margin: const EdgeInsets.only(top: (78)),
+                            child: SizedBox(
+                              width: maxSizeAni,
+                              height: maxSizeAni,
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  Container(
+                                    width: (150),
+                                    height: (150),
+                                    decoration: const BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.all(Radius.circular(100))),
+                                    child: const Icon(
+                                      Icons.person,
+                                      size: (80),
+                                      color: Color.fromARGB(255, 196, 196, 196),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }
+                      },
+                    ),
+                    Column(
+                      mainAxisSize: MainAxisSize.max,
+                      children: [
+                        const SizedBox(height: 348),
+                        Text(
+                          widget.displayName,
+                          style: const TextStyle(
+                              color: Colors.white, fontSize: (24), fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 12),
+                        BlocBuilder<CallCubit, AppCallState>(
+                          buildWhen: (prev, curr) {
+                            return curr is TimerSate;
+                          },
+                          builder: (context, state) {
+                            if (state is TimerSate) {
+                              return buildDuration(context, state.durationString);
+                            }
+                            return buildDuration(
+                              context,
+                              (widget.isCallOut) ? "Calling" : "Incoming call",
+                            );
+                          },
+                        ),
+                        BlocBuilder<CallCubit, AppCallState>(
+                          buildWhen: (prev, curr) {
+                            return curr is AppCallingState;
+                          },
+                          builder: (context, state) {
+                            if (state is AppCallingState) {
+                              return Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(horizontal: (30), vertical: 24),
+                                  child: buildOptionAction(context, state.callingState));
+                            } else {
+                              return Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(horizontal: (30), vertical: 24),
+                                  child: buildOptionAction(
+                                    context,
+                                    (widget.isCallOut)
+                                        ? AppCallingStateEnum.callOut
+                                        : AppCallingStateEnum.incoming,
+                                  ));
+                            }
+                          },
+                        ),
+                        const Spacer(),
+                        BlocBuilder<CallCubit, AppCallState>(
+                          buildWhen: (prev, curr) {
+                            return curr is AppCallingState || curr is DisableHangupButton;
+                          },
+                          builder: (context, state) {
+                            if (state is AppCallingState) {
+                              return buildAnswerDecline(context, state.callingState);
+                            } else {
+                              return buildAnswerDecline(
+                                  context,
+                                  widget.isCallOut
+                                      ? AppCallingStateEnum.callOut
+                                      : AppCallingStateEnum.incoming);
+                            }
+                          },
+                        ),
+                        const SizedBox(height: 36),
+                      ],
+                    )
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  @override
-  void onNewMessage(MiFoneMessageRequest msg) {
-    // NO OP
+  Widget buildDuration(BuildContext context, String stringDuration) {
+    return Text(
+      stringDuration,
+      style: const TextStyle(color: Colors.white, fontSize: (20)),
+    );
   }
 
-  @override
-  void onNewNotify(Notify ntf) {
-    // NO OP
+  Widget buildOptionAction(BuildContext context, AppCallingStateEnum stateCalling) {
+    bool isAnswerCall = stateCalling == AppCallingStateEnum.answer ||
+        stateCalling == AppCallingStateEnum.disableButton;
+    return (isAnswerCall || widget.isCallOut)
+        ? BlocBuilder<CallCubit, AppCallState>(
+            buildWhen: (prev, curr) {
+              return curr is BuildOptionCallState;
+            },
+            builder: (context, state) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      GestureDetector(
+                        onTap: () {},
+                        child: buildButtonAction(
+                          context,
+                          Icons.dialpad,
+                          "Dialer",
+                          false,
+                        ),
+                      ),
+                      const Spacer(),
+                      GestureDetector(
+                          onTap: () {
+                            callCubit.toggleHold();
+                          },
+                          child: buildButtonAction(
+                            context,
+                            Icons.pause,
+                            "Hold",
+                            callCubit.isHold,
+                          )),
+                      const Spacer(),
+                      GestureDetector(
+                        onTap: () {
+                          callCubit.toggleMute();
+                        },
+                        child: buildButtonAction(
+                          context,
+                          Icons.keyboard_voice_outlined,
+                          "Mute",
+                          callCubit.isMute,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      GestureDetector(
+                        onTap: () {},
+                        child: buildButtonAction(context, Icons.phone_forwarded, "Transfer", false),
+                      ),
+                      const Spacer(),
+                      GestureDetector(
+                        onTap: () {
+                          callCubit.toggleSpeaker();
+                        },
+                        child: buildButtonAction(
+                            context, Icons.volume_up, "Speaker", callCubit.isEnableSpeaker),
+                      ),
+                      const Spacer(),
+                      GestureDetector(
+                        onTap: () {},
+                        child: buildButtonAction(
+                          context,
+                          Icons.add_call,
+                          "Add call",
+                          false,
+                        ),
+                      ),
+                    ],
+                  )
+                ],
+              );
+            },
+          )
+        : Container();
+  }
+
+  Widget buildButtonAction(
+      BuildContext context, IconData iconData, String actionName, bool isTapped) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Container(
+          width: (65),
+          height: (65),
+          margin: const EdgeInsets.only(bottom: 4),
+          decoration: BoxDecoration(
+              color: (isTapped) ? Colors.white : Colors.white24,
+              borderRadius: const BorderRadius.all(Radius.circular(50))),
+          child: Icon(
+            iconData,
+            color: isTapped ? Colors.black : Colors.white,
+          ),
+        ),
+        Text(
+          actionName,
+          style: const TextStyle(color: Colors.white, fontSize: (12)),
+        )
+      ],
+    );
+  }
+
+  Widget buildAnswerDecline(BuildContext context, AppCallingStateEnum stateCalling) {
+    double size = 65;
+    if (stateCalling == AppCallingStateEnum.disableButton) {
+      Fluttertoast.showToast(
+          msg: "Handling...",
+          toastLength: Toast.LENGTH_LONG,
+          gravity: ToastGravity.BOTTOM,
+          timeInSecForIosWeb: 1,
+          backgroundColor: Colors.black,
+          textColor: Colors.white,
+          fontSize: 20.0);
+    }
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        GestureDetector(
+          onTap: () {
+            if (stateCalling == AppCallingStateEnum.disableButton) return;
+            if (stateCalling == AppCallingStateEnum.incoming) {
+              callCubit.declineCall();
+            } else {
+              callCubit.cancelCall();
+            }
+          },
+          child: Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+                color: (stateCalling == AppCallingStateEnum.disableButton)
+                    ? Colors.red[200]
+                    : Colors.red[700],
+                borderRadius: const BorderRadius.all(Radius.circular(100))),
+            child: const Icon(
+              Icons.call_end,
+              color: Colors.white,
+              size: (30),
+            ),
+          ),
+        ),
+        if (stateCalling == AppCallingStateEnum.incoming)
+          GestureDetector(
+            onTap: () {
+              callCubit.acceptCall();
+            },
+            child: Container(
+              margin: const EdgeInsets.only(left: (50)),
+              width: size,
+              height: size,
+              decoration: const BoxDecoration(
+                  color: Colors.green, borderRadius: BorderRadius.all(Radius.circular(100))),
+              child: const Icon(
+                Icons.phone,
+                color: Colors.white,
+                size: 30,
+              ),
+            ),
+          )
+      ],
+    );
   }
 }

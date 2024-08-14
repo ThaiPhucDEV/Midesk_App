@@ -1,55 +1,33 @@
 // ignore_for_file: prefer_interpolation_to_compose_strings, avoid_print, sort_child_properties_last, unnecessary_string_interpolations, use_build_context_synchronously, avoid_unnecessary_containers
 
-import 'dart:async';
-import 'dart:convert';
-import 'dart:developer';
-import 'dart:io';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
-import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:lottie/lottie.dart';
-import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
-import 'package:midesk/bloc/setting_bloc/cubit/setting_state.dart';
-import 'package:midesk/components/snackCustom.dart';
-import 'package:midesk/components/text_customize.dart';
-import 'package:midesk/libs/widgets/widget_emptydata.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_ticket_detail.dart';
-import 'package:midesk/utils/accessories/size/scale_size.dart';
-import 'package:midesk/utils/accessories/size/size.dart';
-import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
+import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
 import 'package:midesk/bloc/setting_bloc/cubit/setting_cubit.dart';
-import 'package:midesk/lang/l10n/language_constant.dart';
+import 'package:midesk/bloc/setting_bloc/cubit/setting_state.dart';
+import 'package:midesk/bloc/sip/cubit.dart';
+import 'package:midesk/components/snackCustom.dart';
+import 'package:midesk/core/sip_observe.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/respository/setting_repository.dart';
 import 'package:midesk/screen/home_screen/bottomNav/setting/screen/ChangePassword.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/avatar_widget.dart';
-import 'package:midesk/screen/navigation/Argument/agrument.dart';
-import 'package:midesk/screen/navigation/router.dart';
-import 'package:midesk/service/mifone_service.dart';
-import 'package:midesk/utils/aes_cruypto.dart';
-import 'package:midesk/utils/app_string.dart';
-import 'package:midesk/utils/preference_utils.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_ticket_detail.dart';
+import 'package:midesk/utils/accessories/size/scale_size.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+
 import '../../../../../bloc/chat_bloc/chat_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
-import '../../../../../main.dart';
-import '../../../../../model/user/user_locator.dart';
-import '../../../../../service/status_network/network_service.dart';
-import '../../../../../service/service_location.dart';
-import '../../../../../utils/funtion_common.dart';
+import '../../../../../libs/dart_sip/src/mifone_helper.dart';
 import '../../../../login/drawT.dart';
 import '../chartScreen/chart_screen.dart';
-import 'observeH.dart';
 
 class SettingScreen extends StatefulWidget {
   const SettingScreen({Key? key}) : super(key: key);
@@ -58,7 +36,7 @@ class SettingScreen extends StatefulWidget {
   State<SettingScreen> createState() => _SettingScreenState();
 }
 
-class _SettingScreenState extends State<SettingScreen> {
+class _SettingScreenState extends State<SettingScreen> with SipListener {
   String version = '';
   String? valueSip = '';
   String? userExtension = '';
@@ -70,7 +48,18 @@ class _SettingScreenState extends State<SettingScreen> {
   late int languageIndex;
 
   @override
+  void onRegistrationStateChanged(RegistrationStateEnum state) {
+    // TODO: implement onRegistrationStateChanged
+    super.onRegistrationStateChanged(state);
+    setState(() {
+      checkRegister = state == RegistrationStateEnum.REGISTERED;
+    });
+  }
+
+  @override
   void initState() {
+    SipCubit.addSipObserve(this);
+    checkRegister = SipCubit.instance.helper.registered;
     getLocale().then((value) {
       if (value.languageCode == 'vi') {
         languageIndex = 1;
@@ -88,8 +77,6 @@ class _SettingScreenState extends State<SettingScreen> {
     cubit = context.read<SettingCubit>();
     cubit2 = context.read<NotificationCubit>();
     _initPackageInfo();
-    checkStatus();
-    print('HOME SCREEN STATE:  ${MifoneService.instance.getStateRegistered()}');
   }
 
   Future<void> _updateConnectionStatus(ConnectivityResult result) async {
@@ -292,64 +279,8 @@ class _SettingScreenState extends State<SettingScreen> {
         ]));
   }
 
-  checkStatus() async {
-    valueSip = PreferenceUtils.getString('key-sip');
-    print('connect sip success:  ${valueSip.toString()}');
-    print("STATUS::  ${MifoneService.instance.getStateRegistered().toString()}");
-    if (valueSip != null) {
-      String parseData = DecryptionUtil.DecryptAES(valueSip!);
-      Map<String, dynamic> decodedData = jsonDecode(parseData);
-      userExtension = decodedData['u'] ?? 'Unknown';
-      if (!(MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-          MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.NONE") ||
-          MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.UNREGISTERED"))) {
-        if (mounted) {
-          setState(() {
-            checkRegister = true;
-          });
-        }
-      }
-    } else {
-      checkRegister = false;
-      valueSip = null;
-    }
-  }
-
   void handleEvent() {
-    if (!checkRegister) {
-      MifoneService.instance.unregister();
-
-      setState(() {
-        checkRegister = false;
-      });
-    } else {
-      String? tokenPushing = PreferenceUtils.getString('key-tokenDevice');
-      if (valueSip == null) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
-            backgroundColor: kredAccent,
-            content: Text("${translation(context).userDoesCredentials}")));
-        // Fluttertoast.showToast(
-        //   msg: "${translation(context).userDoesCredentials}",
-        //   toastLength: Toast.LENGTH_SHORT,
-        //   gravity: ToastGravity.BOTTOM,
-        //   timeInSecForIosWeb: 3,
-        //   backgroundColor: const Color.fromARGB(255, 109, 109, 109),
-        //   textColor: Colors.white,
-        //   fontSize: 16.0,
-        // );
-        setState(() {
-          checkRegister = false;
-        });
-      } else {
-        getSIP(valueSip!, "");
-        const duration = Duration(seconds: 1);
-        _timer = Timer.periodic(duration, (timer) {
-          checkStatus();
-        });
-      }
-    }
+    SipCubit.instance.helper.unregister(checkRegister);
   }
 
   Future<String> getDeviceToken() async {
@@ -361,35 +292,6 @@ class _SettingScreenState extends State<SettingScreen> {
   }
 
   String? data;
-
-  getSIP(String value, String tokenFirebase) async {
-    String platformDevice = await getPlatform();
-    String parseData = DecryptionUtil.DecryptAES(value);
-    Map<String, dynamic> decodedData = jsonDecode(parseData);
-    String sipProxy = decodedData['pr'];
-    String port = '${decodedData['wss']}';
-    String ext = decodedData['u'];
-    setState(() {
-      data = ext;
-    });
-    String password = decodedData['p'];
-    String domain = decodedData['d'];
-    String platform = platformDevice;
-    String appId = 'mitek.midesk.omi.build';
-    String token = "null";
-    String? deviceName = await _getDeviceName();
-    MifoneService.instance.configSettings(
-        sipProxy: sipProxy,
-        port: port,
-        ext: ext,
-        password: password,
-        domain: domain,
-        deviceName: deviceName!,
-        isPush: false,
-        platform: platform,
-        appId: appId,
-        token: token);
-  }
 
   Future<String?> _getDeviceName() async {
     var deviceInfo = DeviceInfoPlugin();
@@ -706,7 +608,7 @@ class _SettingScreenState extends State<SettingScreen> {
                               // checkRegister
                               //     ? '${userData.extension}'
                               //     : "Unkown",
-                              userExtension!.isEmpty ? translation(context).unknow : "$userExtension",
+                              SipCubit.instance.selfExtension == null ? translation(context).unknow : "${SipCubit.instance.selfExtension}",
                               style: const TextStyle(fontSize: 15)),
                         ),
                       ])),

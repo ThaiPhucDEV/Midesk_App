@@ -1,6 +1,6 @@
 import 'dart:async' show Future;
+
 import 'package:midesk/network/rest_api.dart';
-import 'package:midesk/service/socket/socket_service_viewticket.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../service/service_location.dart';
@@ -23,11 +23,13 @@ class PreferenceUtils {
   //sets
   static Future<bool> setBool(String key, bool value) async => await _preps!.setBool(key, value);
 
-  static Future<bool> setDouble(String key, double value) async => await _preps!.setDouble(key, value);
+  static Future<bool> setDouble(String key, double value) async =>
+      await _preps!.setDouble(key, value);
 
   static Future<bool> setInt(String key, int value) async => await _preps!.setInt(key, value);
 
-  static Future<bool> setString(String key, String value) async => await _preps!.setString(key, value);
+  static Future<bool> setString(String key, String value) async =>
+      await _preps!.setString(key, value);
 
   static setStringDomain(String value, String chat) async {
     if (value != "https://api-dev2021.midesk.vn/api/") {
@@ -48,7 +50,8 @@ class PreferenceUtils {
     }
   }
 
-  static Future<bool> setStringList(String key, List<String> value) async => await _preps!.setStringList(key, value);
+  static Future<bool> setStringList(String key, List<String> value) async =>
+      await _preps!.setStringList(key, value);
 
   //gets
   static bool? getBool(String key) => _preps?.getBool(key);
@@ -65,4 +68,23 @@ class PreferenceUtils {
   static Future<bool?> remove(String key) async => await _preps?.remove(key);
 
   static Future<bool?> clear() async => await _preps?.clear();
+}
+
+class PrefKey {
+  static String extension = "extension";
+  static String extensionAddCall = "extensionAddCall";
+  static String profile = "profile";
+  static String prevDisplayName = "prevDisplayName";
+  static String prevCallNum = "prevCallNum";
+  static String isIncomingFromFCM = "isIncomingFromFCM";
+  static String email = "email";
+  static String password = "password";
+  static String secret = "secret";
+  static String isRemember = "isRemember";
+  static String isAllowNotification = "isAllowNotification";
+  static String fcmToken = "fcmToken";
+  static String isAllowContact = "isAllowContact";
+  static String isEndCallFromFCM = "acceptUuidCall";
+  static String isAnswerCall = "isAnswerCall";
+  static String isAllowMicrophone = "isAllowMicrophone";
 }

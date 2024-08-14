@@ -1,14 +1,11 @@
 import 'dart:developer';
 
-import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:midesk/screen/chat/infomation/user/user_data.dart';
-import 'package:midesk/service/service_location.dart';
-import '../bloc/notification_cubit/notification_cubit.dart';
+import 'package:html_unescape/html_unescape.dart';
+
 import '../model/user/user_locator.dart';
 import '../screen/home_screen/bottomNav/ticket/export/export_main.dart';
 import '../screen/navigation/Argument/agrument.dart';
 import 'local_notification_service.dart';
-import 'package:html_unescape/html_unescape.dart';
 
 class FireBaseService {
   FireBaseService();
@@ -80,7 +77,8 @@ class FireBaseService {
     });
   }
 
-  void listenToNotification() => LocalNotificationService().onNotificationClick.stream.listen(onNotifyListener);
+  void listenToNotification() =>
+      LocalNotificationService().onNotificationClick.stream.listen(onNotifyListener);
 
   void onNotifyListener(String? payload) {
     if (payload != null && payload.isNotEmpty) {

@@ -1,11 +1,14 @@
-import 'package:midesk/utils/accessories/size/scale_size.dart';
-import '../export/export_ticket_detail.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:html_editor_enhanced/html_editor.dart';
+import 'package:midesk/bloc/sip/cubit.dart';
+import 'package:midesk/screen/chat/call/callscreen.dart';
+import 'package:midesk/utils/accessories/size/scale_size.dart';
 import 'package:path/path.dart' as p;
 import 'package:html_editor_enhanced/html_editor.dart';
 
+import '../export/export_ticket_detail.dart';
 import '../item_ticket/item_imagemore.dart';
 
 class DetailTicketScreen extends StatefulWidget {
@@ -562,7 +565,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     GestureDetector(
                       onTap: checkDelete
                           ? () async {
-                              if (isConnected()) {
+                              if (SipCubit.instance.helper.registered) {
                                 if (state.ticket.requesterInfo.phone.isEmpty) {
                                   // ignore: use_build_context_synchronously
                                   showDialog(
@@ -867,12 +870,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
   Widget iconChanged() =>
       Container(width: 6.0, height: 6.0, decoration: BoxDecoration(color: Colors.redAccent, borderRadius: BorderRadius.circular(10)));
-
-  bool isConnected() {
-    return !(MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-        MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.NONE") ||
-        MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.UNREGISTERED"));
-  }
 
 //lock refresh
 //   void handelRefresh(TicketDetailState state) {
@@ -1729,9 +1726,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   }
 
   customSnackBar(BuildContext context, String phone) {
-    if (MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-        MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.NONE") ||
-        MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.UNREGISTERED")) {
+    if (!SipCubit.instance.helper.registered) {
       showAdaptiveActionSheet(
         context: context,
         title: Text(
@@ -1799,9 +1794,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   }
 
   _handleCall(String phone) {
-    if (MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-        MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.NONE") ||
-        MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.UNREGISTERED")) {
+    if (!SipCubit.instance.helper.registered) {
       Fluttertoast.showToast(
         msg: "User is not logged in connection!",
         toastLength: Toast.LENGTH_SHORT,
@@ -1811,13 +1804,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         textColor: Colors.white,
         fontSize: 16.0,
       );
-    } else if (MifoneService.instance.getStateRegistered().contains("RegistrationStateEnum.REGISTERED")) {
-      MifoneService.instance.makeCall(phone: phone); // 0768673001 // 0938790617
-      // Navigator.push(
-      //     context,
-      //     CupertinoPageRoute(
-      //       builder: (context) => CallScreenWidget(phone),
-      //     ));
+    } else {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => CallingPage(isCallOut: true, extension: phone, displayName: phone)),
+      );
     }
   }
 
