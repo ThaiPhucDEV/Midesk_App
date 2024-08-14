@@ -39,7 +39,7 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
       );
     }
     if (isFromPusher) {
-      CallService.registerSip(helper: SipCubit.instance.helper);
+      CallService.registerSip();
     }
   }
 

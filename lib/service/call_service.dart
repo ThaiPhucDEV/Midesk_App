@@ -34,7 +34,7 @@ class CallService {
     call.answer(SipCubit.instance.helper.buildCallOptions(true), mediaStream: localStream);
   }
 
-  static Future<void> registerSip({required MiFoneHelper helper}) async {
+  static Future<void> registerSip() async {
     SipInfo sipInfo = DecryptionUtil.getSipInfo();
     String sipProxy = sipInfo.proxy;
     String port = sipInfo.port;
@@ -56,6 +56,6 @@ class CallService {
     settings.displayName = ext;
     settings.userAgent = 'MiDesk App';
     settings.dtmfMode = DtmfMode.RFC2833;
-    helper.start(settings);
+    SipCubit.instance.helper.start(settings);
   }
 }
