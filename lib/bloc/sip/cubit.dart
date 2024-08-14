@@ -40,32 +40,6 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
 
   void initCubit() {
     helper.addMiFoneHelperListener(this);
-    registerSip();
-  }
-
-  Future<void> registerSip() async {
-    SipInfo sipInfo = DecryptionUtil.getSipInfo();
-    print("Register with: $sipInfo");
-
-    String sipProxy = sipInfo.proxy;
-    String port = sipInfo.port;
-    selfExtension = sipInfo.extension;
-    String password = sipInfo.password;
-    String domain = sipInfo.domain;
-    UaSettings settings = UaSettings();
-    settings.webSocketUrl = "wss://$sipProxy:$port/wss";
-    final Map<String, String> wsExtraHeaders = {'Origin': 'https://$sipProxy', 'Host': '$sipProxy:$port'};
-
-    settings.domain = domain;
-    settings.webSocketSettings.extraHeaders = wsExtraHeaders;
-    settings.webSocketSettings.allowBadCertificate = true;
-    settings.uri = "sip:$selfExtension@$domain";
-    settings.authorizationUser = selfExtension;
-    settings.password = password;
-    settings.displayName = selfExtension;
-    settings.userAgent = 'MiDesk App';
-    settings.dtmfMode = DtmfMode.RFC2833;
-    helper.start(settings);
   }
 
   Debouncer timer = Debouncer();
@@ -76,18 +50,17 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
     if (state.state == CallStateEnum.CALL_INITIATION && !CallingPage.isOpening) {
       emit(SipIncomingCallState(call));
     }
-
     // TODO: implement callStateChanged
     print('CHECK CALL STATE:  ${call.remote_identity.toString()}');
     if (state.state == CallStateEnum.ENDED) {
       var dataId = SocketChat().getTicketCall;
-      timer.run(() {
-        print('data id ended call $dataId');
-        Navigator.pushReplacement(locator<NavigationService>().navigatorKey.currentContext!,
-            CupertinoPageRoute(builder: (context) => DetailTicketScreen(id: int.parse(dataId))));
-      }, milisecon: 1500);
+      if (dataId.isNotEmpty) {
+        timer.run(() {
+          Navigator.pushReplacement(locator<NavigationService>().navigatorKey.currentContext!,
+              CupertinoPageRoute(builder: (context) => DetailTicketScreen(id: int.parse(dataId))));
+        }, milisecon: 1500);
+      }
     } else {
-      print('state.state.toString() ${state.state.toString()}');
       // if (state.state.toString() == 'CallStateEnum.CALL_INITIATION') {
       //   Navigator.push(locator<NavigationService>().navigatorKey.currentContext!,
       //       CupertinoPageRoute(builder: (context) => CallScreenWidget(helper, call, call.direction)));

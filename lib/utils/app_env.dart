@@ -30,7 +30,7 @@ class AppEnvironment {
     if (kReleaseMode) {
       return url_chat_base;
     } else {
-      return url_chat_base;
+      return url_chat_base_prd;
     }
   }
 

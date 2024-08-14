@@ -20,6 +20,7 @@ import 'package:midesk/respository/setting_repository.dart';
 import 'package:midesk/screen/home_screen/bottomNav/setting/screen/ChangePassword.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/avatar_widget.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_ticket_detail.dart';
+import 'package:midesk/service/call_service.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -279,8 +280,12 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
         ]));
   }
 
-  void handleEvent() {
-    SipCubit.instance.helper.unregister(checkRegister);
+  void handleEvent() async {
+    if (!checkRegister) {
+      SipCubit.instance.helper.unregister(checkRegister);
+    } else {
+      CallService.registerSip();
+    }
   }
 
   Future<String> getDeviceToken() async {
@@ -324,7 +329,7 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
   }
 
   // Initial Selected Value
-  String dropdownvalue = 'CS';
+  String dropdownValue = 'CS';
 
   // List of items in our dropdown menu
   var items = ['CS', 'Sales'];
