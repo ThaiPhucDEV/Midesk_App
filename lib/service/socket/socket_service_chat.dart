@@ -53,7 +53,8 @@ class SocketChat {
     url = value;
     PreferenceUtils.setString('socketChat', value ?? "");
     var ss = PreferenceUtils.getString('socketChat');
-    print('setbaseurl socket $ss');
+    log('setbaseurl socket $ss');
+    log('setbaseurl url $url');
   }
 
   bool _isImage(String path) {
@@ -87,9 +88,9 @@ class SocketChat {
     String fullName = dataUser.data_user.fullname;
     log('extension ${dataUser.data_user.extension}');
     String ext = dataUser.data_user.extension;
-    log('dat09 $ext');
+    log('data ext $ext');
     int extension = (ext) == "" || (ext) == 'Empty Extension' ? 0 : int.parse(dataUser.data_user.extension);
-    log('dat092 $extension');
+    log('data extension $extension');
     String room = dataUser.data_user.groupId.toString();
     String level = dataUser.data_user.level;
     log('productKey $productKey');
@@ -98,7 +99,7 @@ class SocketChat {
       _socket.on('connect', (data) {
         _socket.emit('room', {
           'room': "room_$room",
-          'product': productKey,
+          // 'product': productKey,
           'fullname': fullName,
           'level': level,
           'accountid': dataUser.data_user.agent_id,
@@ -110,10 +111,10 @@ class SocketChat {
           'userConnect',
           {"${dataUser.data_user.agent_id}"},
         );
-        log('====socketChat chat connected===');
+        log('====socketChat chat connected=== $productKey $url');
       });
-    } catch (e) {
-      log('CANNOT CONNECT WITH SOCKET $e');
+    } catch (e, st) {
+      log('CANNOT CONNECT WITH SOCKET $e ,, $st');
     }
   }
 

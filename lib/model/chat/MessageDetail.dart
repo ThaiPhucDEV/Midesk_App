@@ -304,7 +304,7 @@ class LiveChat extends BaseMessenger {
     }
     var data = LiveChat(
         id: parsedInt,
-        name: json['name'] ?? "",
+        name: json['name'] ?? "no name",
         idKey: json['chat_id'] ?? "",
         reply: (json['reply'] is int) ? json['reply'] : int.parse(json['reply']) ?? 0,
         message: json['body'] ?? json["message"] ?? "",

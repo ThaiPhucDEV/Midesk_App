@@ -39,6 +39,8 @@ import '../../network/api_provider/ticket_api.dart';
 import '../../network/app_exception.dart';
 import '../../service/isar_service/isar_service.dart';
 import '../../service/service_location.dart';
+import '../../service/socket/socket_service_chat.dart';
+import '../../service/socket/socket_service_chat.dart';
 import '../../service/status_network/network_service.dart';
 import '../../utils/preference_utils.dart';
 import '../chat/chat_screen.dart';
@@ -61,6 +63,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
   late TicketNewCubit cubit;
   late TicketsCubit cubitTickets;
   late TicketDetailCubit cubitDetail;
+  var socket = SocketChat();
   String deviceTokenVOIP = "";
   int count = 1;
   final RouteObserver<PageRoute> routeObserver = RouteObserver<PageRoute>();
@@ -84,6 +87,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
     init();
     scrollController = ScrollController();
     WidgetsBinding.instance.addObserver(this);
+    socket.connect();
     cubitTickets = BlocProvider.of<TicketsCubit>(context);
     super.initState();
     initNetWork();
@@ -272,8 +276,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
     String? deviceName = await Common().getDeviceName();
     var dataUser = locator.get<UserLocator>().getUser().data_user;
     await FirebaseTokenRepository()
-        .insertToken(deviceToken, platformDevice, deviceId!, deviceName!, dataUser.agent_id,
-            dataUser.extension)
+        .insertToken(deviceToken, platformDevice, deviceId!, deviceName!, dataUser.agent_id, dataUser.extension)
         .then((value) => {
               print("[PUSH TOKEN TO SERVER]  ${value.toString()}"),
               PreferenceUtils.setBool("key-PushNotification", true),
@@ -319,9 +322,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
         child: Scaffold(
           bottomNavigationBar: ShowHideBottomBar(
             scrollController: scrollController,
-            height: Platform.isIOS
-                ? (SizeExtension.safeBlockVertical! * 8)
-                : (SizeExtension.safeBlockVertical! * 6.8),
+            height: Platform.isIOS ? (SizeExtension.safeBlockVertical! * 8) : (SizeExtension.safeBlockVertical! * 6.8),
             child: BottomNavigationBar(
               selectedFontSize: (SizeExtension.safeBlockHorizontal! * 2.5),
               unselectedFontSize: SizeExtension.safeBlockHorizontal! * 2.5,
@@ -334,69 +335,54 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
                     activeIcon: Padding(
                         padding: const EdgeInsets.only(bottom: 5.0),
                         child: Image.asset('assets/images/ticket.png',
-                            color: kBlueColor,
-                            width: SizeExtension.safeBlockVertical! * 8,
-                            height: SizeExtension.safeBlockHorizontal! * 6)),
+                            color: kBlueColor, width: SizeExtension.safeBlockVertical! * 8, height: SizeExtension.safeBlockHorizontal! * 6)),
                     label: AppLocalizations.of(context)!.ticket,
                     icon: Padding(
                         padding: const EdgeInsets.only(bottom: 5),
                         child: Image.asset('assets/images/ticket.png',
-                            width: SizeExtension.safeBlockVertical! * 8,
-                            height: SizeExtension.safeBlockHorizontal! * 6))),
+                            width: SizeExtension.safeBlockVertical! * 8, height: SizeExtension.safeBlockHorizontal! * 6))),
                 if (auth.IsView('social'))
                   BottomNavigationBarItem(
                       activeIcon: Padding(
                           padding: const EdgeInsets.only(bottom: 5),
                           child: Image.asset('assets/images/chatt.png',
-                              color: kBlueColor,
-                              width: SizeExtension.safeBlockVertical! * 8,
-                              height: SizeExtension.safeBlockHorizontal! * 6)),
+                              color: kBlueColor, width: SizeExtension.safeBlockVertical! * 8, height: SizeExtension.safeBlockHorizontal! * 6)),
                       //label: AppString.textMessage,
                       label: AppLocalizations.of(context)!.message,
                       icon: Padding(
                           padding: const EdgeInsets.only(bottom: 5),
                           child: Image.asset('assets/images/chatt.png',
-                              width: SizeExtension.safeBlockVertical! * 8,
-                              height: SizeExtension.safeBlockHorizontal! * 6))),
+                              width: SizeExtension.safeBlockVertical! * 8, height: SizeExtension.safeBlockHorizontal! * 6))),
                 BottomNavigationBarItem(
                     activeIcon: Padding(
                         padding: const EdgeInsets.only(bottom: 5),
                         child: Image.asset('assets/images/people.png',
-                            color: kBlueColor,
-                            width: SizeExtension.safeBlockVertical! * 8,
-                            height: SizeExtension.safeBlockHorizontal! * 6)),
+                            color: kBlueColor, width: SizeExtension.safeBlockVertical! * 8, height: SizeExtension.safeBlockHorizontal! * 6)),
                     label: translation(context).contact,
                     // label: translation(context).contact,
                     icon: Padding(
                         padding: const EdgeInsets.only(bottom: 5),
                         child: Image.asset('assets/images/people.png',
-                            width: SizeExtension.safeBlockVertical! * 8,
-                            height: SizeExtension.safeBlockHorizontal! * 6))),
+                            width: SizeExtension.safeBlockVertical! * 8, height: SizeExtension.safeBlockHorizontal! * 6))),
                 if (auth.IsView('social'))
                   BottomNavigationBarItem(
                       activeIcon: Padding(
                           padding: const EdgeInsets.only(bottom: 5),
                           child: Image.asset('assets/images/bell_ring.png',
-                              color: kBlueColor,
-                              width: SizeExtension.safeBlockVertical! * 8,
-                              height: SizeExtension.safeBlockHorizontal! * 6)),
+                              color: kBlueColor, width: SizeExtension.safeBlockVertical! * 8, height: SizeExtension.safeBlockHorizontal! * 6)),
                       label: translation(context).notification,
                       // label: translation(context).notification,
                       icon: BlocConsumer<TicketsCubit, TicketsState>(listener: (context, state) {
                         timer.run(() {
-                          context
-                              .read<NotificationCubit>()
-                              .fetchNotifications(id: locator.get<UserLocator>().getId());
+                          context.read<NotificationCubit>().fetchNotifications(id: locator.get<UserLocator>().getId());
                         }, milisecon: 3000);
                       }, builder: (context, state) {
-                        return BlocBuilder<NotificationCubit, NotificationState>(
-                            builder: (context, state) {
+                        return BlocBuilder<NotificationCubit, NotificationState>(builder: (context, state) {
                           return state.countUnread == 0
                               ? Padding(
                                   padding: const EdgeInsets.only(bottom: 5),
                                   child: Image.asset('assets/images/bell_ring.png',
-                                      width: SizeExtension.safeBlockVertical! * 8,
-                                      height: SizeExtension.safeBlockHorizontal! * 6))
+                                      width: SizeExtension.safeBlockVertical! * 8, height: SizeExtension.safeBlockHorizontal! * 6))
                               : Padding(
                                   padding: const EdgeInsets.only(bottom: 5),
                                   child: Badge(
@@ -405,24 +391,20 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
                                       backgroundColor: kredAccent,
                                       label: Text('${state.countUnread}'),
                                       child: Image.asset('assets/images/bell_ring.png',
-                                          width: SizeExtension.safeBlockVertical! * 8,
-                                          height: SizeExtension.safeBlockHorizontal! * 6)));
+                                          width: SizeExtension.safeBlockVertical! * 8, height: SizeExtension.safeBlockHorizontal! * 6)));
                         });
                       })),
                 BottomNavigationBarItem(
                     activeIcon: Padding(
                         padding: const EdgeInsets.only(bottom: 5),
                         child: Image.asset('assets/images/settings.png',
-                            color: kBlueColor,
-                            width: SizeExtension.safeBlockVertical! * 8,
-                            height: SizeExtension.safeBlockHorizontal! * 6)),
+                            color: kBlueColor, width: SizeExtension.safeBlockVertical! * 8, height: SizeExtension.safeBlockHorizontal! * 6)),
                     label: translation(context).settings,
                     // label: translation(context).setting,
                     icon: Padding(
                         padding: const EdgeInsets.only(bottom: 5),
                         child: Image.asset('assets/images/settings.png',
-                            width: SizeExtension.safeBlockVertical! * 8,
-                            height: SizeExtension.safeBlockHorizontal! * 6))),
+                            width: SizeExtension.safeBlockVertical! * 8, height: SizeExtension.safeBlockHorizontal! * 6))),
               ],
               currentIndex: bottomSelectedIndex,
               onTap: (index) {
