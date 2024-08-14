@@ -16,6 +16,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:midesk/components/snackCustom.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/utils/accessories/size/size.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
@@ -493,40 +494,45 @@ class _ItemCommentState extends State<ItemComment> {
                                     builder: (context) =>
                                         ImageMore(name: i.fileOriginal.toString().split('-').last, src: i.fileOriginal.toString(), offline: true)));
                           } else {
-                            await openFile(context,
-                                name: i.fileName,
-                                fileOriginal: i.fileOriginal.toString().split('-').last ?? "",
-                                url: i.link.toString(),
-                                fileName: i.fileName);
+                            try {
+                              await openFile(context,
+                                  name: i.fileName,
+                                  fileOriginal: i.fileOriginal.toString().split('-').last ?? "",
+                                  url: i.link.toString(),
+                                  fileName: i.fileName);
+                            } catch (e) {
+                              if (mounted) {
+                                MySnackBar.showSnackBar(context, title: 'Can not open this file,please try again!', color: kredAccent);
+                              }
+                            }
                           }
                         },
                         child: Hero(
-                          tag: i.link,
-                          child: SingleChildScrollView(
-                              child: Container(
-                                  padding: const EdgeInsets.only(right: 5),
-                                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                    i.link == ''
-                                        ? Container(
-                                            height: 80.0,
-                                            width: 80.0,
-                                            decoration: BoxDecoration(
-                                                borderRadius: BorderRadius.circular(12.0),
-                                                image: DecorationImage(fit: BoxFit.cover, image: FileImage(File(i.fileOriginal)))),
-                                          )
-                                        : FunctionCommon().iconFile(i.fileExtension, i.link ?? ""),
-                                    Container(
-                                        width: 80,
-                                        padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                        child: Text(
-                                            i.link == ''
-                                                ? "${i.fileOriginal}".split('/').toString().split('-').last ?? ""
-                                                : "${i.fileOriginal}".split('-').last ?? "",
-                                            maxLines: 2,
-                                            style: TextStyle(fontSize: textMiniSmall),
-                                            overflow: TextOverflow.ellipsis))
-                                  ]))),
-                        ))
+                            tag: i.link,
+                            child: SingleChildScrollView(
+                                child: Container(
+                                    padding: const EdgeInsets.only(right: 5),
+                                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                      i.link == ''
+                                          ? Container(
+                                              height: 80.0,
+                                              width: 80.0,
+                                              decoration: BoxDecoration(
+                                                  borderRadius: BorderRadius.circular(12.0),
+                                                  image: DecorationImage(fit: BoxFit.cover, image: FileImage(File(i.fileOriginal)))),
+                                            )
+                                          : FunctionCommon().iconFile(i.fileExtension, i.link ?? ""),
+                                      Container(
+                                          width: 80,
+                                          padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                          child: Text(
+                                              i.link == ''
+                                                  ? "${i.fileOriginal}".split('/').toString().split('-').last ?? ""
+                                                  : "${i.fileOriginal}".split('-').last ?? "",
+                                              maxLines: 2,
+                                              style: TextStyle(fontSize: textMiniSmall),
+                                              overflow: TextOverflow.ellipsis))
+                                    ])))))
                 ]))
             ])));
   }
@@ -534,6 +540,7 @@ class _ItemCommentState extends State<ItemComment> {
 
 Future openFile(BuildContext context, {required String name, required String fileOriginal, required String url, String? fileName}) async {
   File data = await DownLoadService.downloadFile(url, fileName!);
+
   if (name.contains('png') || name.contains('jpg')) {
     // Navigator.push(context, MaterialPageRoute(builder: (context) => ImageMore(src: url, name: fileOriginal)));
     if (context.mounted) {

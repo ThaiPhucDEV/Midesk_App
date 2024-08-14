@@ -1,10 +1,15 @@
 import 'package:bloc/bloc.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:midesk/core/sip_observe.dart';
 import 'package:midesk/libs/dart_sip/src/mifone_helper.dart';
 import 'package:midesk/model/call/sip_info.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/utils/aes_cruypto.dart';
 
+import '../../screen/home_screen/bottomNav/ticket/screen/screen_details_ticket.dart';
+import '../../service/service_location.dart';
+import '../../service/socket/socket_service_chat.dart';
+import '../../utils/action/debounce.dart';
 import 'state.dart';
 
 class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
@@ -49,10 +54,7 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
     String domain = sipInfo.domain;
     UaSettings settings = UaSettings();
     settings.webSocketUrl = "wss://$sipProxy:$port/wss";
-    final Map<String, String> wsExtraHeaders = {
-      'Origin': 'https://$sipProxy',
-      'Host': '$sipProxy:$port'
-    };
+    final Map<String, String> wsExtraHeaders = {'Origin': 'https://$sipProxy', 'Host': '$sipProxy:$port'};
 
     settings.domain = domain;
     settings.webSocketSettings.extraHeaders = wsExtraHeaders;
@@ -66,12 +68,30 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
     helper.start(settings);
   }
 
+  Debouncer timer = Debouncer();
   @override
   void callStateChanged(Call call, CallState state) {
     print("Sip Cubit: callStateChanged: ${state.state}");
     observingCallState(state.state);
     if (state.state == CallStateEnum.CALL_INITIATION && !CallingPage.isOpening) {
       emit(SipIncomingCallState(call));
+    }
+
+    // TODO: implement callStateChanged
+    print('CHECK CALL STATE:  ${call.remote_identity.toString()}');
+    if (state.state == CallStateEnum.ENDED) {
+      var dataId = SocketChat().getTicketCall;
+      timer.run(() {
+        print('data id ended call $dataId');
+        Navigator.pushReplacement(locator<NavigationService>().navigatorKey.currentContext!,
+            CupertinoPageRoute(builder: (context) => DetailTicketScreen(id: int.parse(dataId))));
+      }, milisecon: 1500);
+    } else {
+      print('state.state.toString() ${state.state.toString()}');
+      // if (state.state.toString() == 'CallStateEnum.CALL_INITIATION') {
+      //   Navigator.push(locator<NavigationService>().navigatorKey.currentContext!,
+      //       CupertinoPageRoute(builder: (context) => CallScreenWidget(helper, call, call.direction)));
+      // }
     }
   }
 
