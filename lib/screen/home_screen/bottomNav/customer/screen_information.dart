@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
-import 'package:midesk/bloc/sip/cubit.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/main.dart';
 import 'package:midesk/respository/contacts_repository.dart';
@@ -46,7 +45,6 @@ class ScreenInformation extends StatefulWidget {
 class _ScreenInformationState extends State<ScreenInformation> {
   late ContactsCubit _cubit;
   late TicketsCubit _ticketsCubit;
-  late SipCubit sipCubit;
 
   final Authorize authorize = Authorize();
   final _dbTab1 = [AppString.textProfile, AppString.textTicket, AppString.textActivity];
@@ -63,7 +61,6 @@ class _ScreenInformationState extends State<ScreenInformation> {
   final _dbTab2 = [AppString.textProfile, AppString.textTicket, AppString.textActivity];
   @override
   void initState() {
-    sipCubit = context.read<SipCubit>();
     _cubit = context.read<ContactsCubit>();
     _ticketsCubit = context.read<TicketsCubit>();
     _cubit.fetchDetailContacts(id: widget.id, idKey: widget.idKey, type: widget.tContact);

@@ -43,7 +43,6 @@ class ScreenProfile extends StatefulWidget {
 class _ScreenProfileState extends State<ScreenProfile> {
   ButtonCallback? buttonCallback;
   late ContactsCubit cubit;
-  late SipCubit sipCubit;
 
   final companyController = TextEditingController();
   final phoneController = TextEditingController();
@@ -78,12 +77,6 @@ class _ScreenProfileState extends State<ScreenProfile> {
     // TODO: implement initState
     super.initState();
     authPermission.init(locator.get<UserLocator>().getUserMap());
-    try {
-      sipCubit = context.read<SipCubit>();
-      print("Co sip cubit");
-    } catch (e) {
-      print("Ko sip cubit");
-    }
     cubit = context.read<ContactsCubit>();
     cubit.getApiDropdown();
     cubit.getRelationships();
@@ -1629,7 +1622,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
 
   // Dien handle sau
   customSnackBar(BuildContext context, String phone, String phoneOriginal) {
-    if (!sipCubit.helper.registered) {
+    if (!SipCubit.instance.helper.registered) {
       showAdaptiveActionSheet(
         context: context,
         title: Text(
@@ -1693,7 +1686,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
 
   // Dien handle sau
   _handleCall(String phone) async {
-    if (!sipCubit.helper.registered) {
+    if (!SipCubit.instance.helper.registered) {
       Fluttertoast.showToast(
         msg: "User is not logged in connection!",
         toastLength: Toast.LENGTH_SHORT,
@@ -1703,10 +1696,10 @@ class _ScreenProfileState extends State<ScreenProfile> {
         textColor: Colors.white,
         fontSize: 16.0,
       );
-    } else if (sipCubit.helper.registered) {
+    } else if (SipCubit.instance.helper.registered) {
       CallService.makeCall(
         phone: phone,
-        helper: sipCubit.helper,
+        helper: SipCubit.instance.helper,
         voiceOnly: true,
       );
       // 0768673001 // 0938790617
