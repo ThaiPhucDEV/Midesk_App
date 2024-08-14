@@ -1477,11 +1477,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                     controller.insertHtml(replaceData);
                                                   }
                                                 },
-                                                child: SizedBox(
-                                                    width: 120.0,
+                                                child: ConstrainedBox(
+                                                    constraints: const BoxConstraints(maxWidth: 120),
                                                     child: Padding(
                                                         padding: const EdgeInsets.only(left: 8.0),
-                                                        child: Text(i.action.value, maxLines: 2, overflow: TextOverflow.ellipsis))))
+                                                        child: Text(i.action.value,
+                                                            maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12)))))
                                         ],
                                         onChanged: (data) {
                                           if (checkDelete) {

@@ -39,6 +39,7 @@ import '../../model/user/user_locator.dart';
 import '../../network/api_provider/ticket_api.dart';
 import '../../network/app_exception.dart';
 import '../../service/isar_service/isar_service.dart';
+import '../../service/socket/socket_service_chat.dart';
 import '../../service/status_network/network_service.dart';
 import '../../service/service_location.dart';
 import '../../utils/preference_utils.dart';
@@ -63,6 +64,7 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
   late TicketNewCubit cubit;
   late TicketsCubit cubitTickets;
   late TicketDetailCubit cubitDetail;
+  var socket = SocketChat();
   String deviceTokenVOIP = "";
   int count = 1;
   final RouteObserver<PageRoute> routeObserver = RouteObserver<PageRoute>();
@@ -87,7 +89,8 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
   @override
   void initState() {
     scrollController = ScrollController();
-    init();
+    initFirebase();
+    socket.connect();
     cubitTickets = BlocProvider.of<TicketsCubit>(context);
     // BlocProvider.of<AuthenticationBloc>(context)
     //               .add(AuthenticationLoggedOut());
@@ -234,7 +237,7 @@ class HomeScreenState extends State<HomeScreen> implements MiFoneHelperListener,
     }
   }
 
-  init() async {
+  initFirebase() async {
     initChat();
     String deviceToken = await getDeviceToken();
     print("=====>> TOKEN PUSH NOTIFICATION  [$deviceToken]");
