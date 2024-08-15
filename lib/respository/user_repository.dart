@@ -35,7 +35,7 @@ class UserRepository {
     prefs.remove('token');
   }
 
-  Future<String> login(String username, String password) async {
+  Future login(String username, String password) async {
     String mainUrl = "";
     String mainUrlSocket = "";
     String inPut = PreferenceUtils.getString('customDomain') ?? "";
@@ -75,7 +75,7 @@ class UserRepository {
       return jsonInput['data']['access_token'];
     } catch (e, stacktrace) {
       log("error login: $e, $stacktrace");
-      return '';
+      return;
     }
   }
 }

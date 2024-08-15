@@ -56,8 +56,7 @@ class ListenRejectCallSip implements MiFoneHelperListener {
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
   AppMethodChannel.init();
-  await SingletonService().setupLocator();
-  await PreferenceUtils.init();
+  await PreferenceUtils.init(isFromPusher: true);
   FirebaseMessaging messaging = FirebaseMessaging.instance;
   Map<String, dynamic> data = message.data;
   Map<String, dynamic> dataMessageRaw = message.toMap();
@@ -95,7 +94,6 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   }
   if (type == "incoming") {
     String callNum = data['call-num'];
-    print("Vo incoming: $callNum");
     String displayName = callNum;
     await PreferenceUtils.setString(PrefKey.prevCallNum, callNum);
     await PreferenceUtils.setString(PrefKey.prevDisplayName, displayName);
@@ -103,9 +101,9 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     final callKeepBaseConfig = CallKeepBaseConfig(
       appName: 'MiDesk',
       androidConfig: CallKeepAndroidConfig(
-        logo: 'mipmap/launcher_icon',
+        logo: 'mipmap/ic_launcher',
         accentColor: "#FF006766",
-        notificationIcon: 'mipmap/launcher_icon',
+        notificationIcon: 'mipmap/ic_launcher',
       ),
       iosConfig: CallKeepIosConfig(
           iconName: 'Icon', maximumCallGroups: 1, handleType: CallKitHandleType.generic),
@@ -120,9 +118,11 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
       callerName: displayName,
       extra: {"data1": "ddwwd", "data2": 'dwqddddd'},
     );
-    await CallKeep.instance.displayIncomingCall(config);
+    String resultDisplay = await CallKeep.instance.displayIncomingCall(config);
+    print("Vo incoming: $resultDisplay");
     await PreferenceUtils.setBool(PrefKey.isIncomingFromFCM, true);
     CallKeep.instance.onEvent.listen((event) async {
+      print("CallKeep.instance.onEvent: ${event?.type}");
       if (event == null) return;
       switch (event.type) {
         case CallKeepEventType.callAccept:

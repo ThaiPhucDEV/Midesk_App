@@ -6,15 +6,8 @@ import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/model/user/user_locator.dart';
 import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
-import 'package:midesk/service/status_network/network_service.dart';
 import 'package:midesk/service/store/share_preference_manager.dart';
 import 'package:midesk/utils/preference_utils.dart';
-
-import '../bloc/contact_bloc/cubit/contact_cubit.dart';
-import '../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
-import '../respository/contacts_repository.dart';
-import '../respository/seemore_repository.dart';
-import '../respository/ticket_repository.dart';
 
 GetIt locator = GetIt.instance;
 
@@ -24,7 +17,8 @@ class SingletonService {
     locator.registerLazySingleton(() => SocketChat());
     locator.registerSingleton<DioHttpProvider>(DioHttpProvider());
     locator.registerSingleton<UserLocator>(UserLocator());
-    locator.registerSingletonAsync<SharedPreferencesManager>(() => SharedPreferencesManager.getInstance());
+    locator.registerSingletonAsync<SharedPreferencesManager>(
+        () => SharedPreferencesManager.getInstance());
     await locator.allReady();
     //add route .key,pushname,class
   }
@@ -38,7 +32,8 @@ class NavigationService {
   }
 
   void backToLogin() {
-    BlocProvider.of<AuthenticationBloc>(navigatorKey.currentState!.context).add(AuthenticationLoggedOut());
+    BlocProvider.of<AuthenticationBloc>(navigatorKey.currentState!.context)
+        .add(AuthenticationLoggedOut());
     PreferenceUtils.remove("profile");
   }
 

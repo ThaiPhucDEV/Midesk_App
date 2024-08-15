@@ -4,8 +4,13 @@ import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:midesk/bloc/sip/cubit.dart';
 import 'package:midesk/libs/dart_sip/src/constants.dart';
 import 'package:midesk/libs/dart_sip/src/mifone_helper.dart';
+import 'package:midesk/model/call/sip_info.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 import 'package:midesk/service/call_service.dart';
+import 'package:midesk/utils/aes_cruypto.dart';
+import 'package:midesk/utils/app_method_channel.dart';
+import 'package:mitek_callkeep/mitek_callkeep.dart';
+import 'package:socket_io_client/socket_io_client.dart' as IO;
 
 import 'state.dart';
 
@@ -27,8 +32,13 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
   bool isHold = false;
   bool isMute = false;
   bool isEnableSpeaker = false;
+  bool isAnswerCall = false;
+  bool isDeclineCall = false;
+  bool isEndCallFromSocket = false;
   late MediaStream _localStream;
   Timer? _timer;
+  late Timer timerTimeOut;
+  bool isTimeOut = false;
 
   Future<void> init() async {
     if (isCallOut) {
@@ -39,7 +49,73 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
       );
     }
     if (isFromPusher) {
-      CallService.registerSip();
+      if (Platform.isIOS) {
+        String url = 'https://call-app.mitek.vn/';
+        IO.Socket socket = IO.io(
+            url, IO.OptionBuilder().setTransports(['websocket']).disableAutoConnect().build());
+        socket.connect();
+        socket.onConnect((_) {
+          SipInfo sipInfo = DecryptionUtil.getSipInfo();
+          String token = PreferenceUtils.getString(PrefKey.fcmToken) ?? '';
+          // String info = md5.convert(utf8.encode(profile.extension + token)).toString();
+          socket.on('addedRoom', (data) {});
+          socket.on('endCall', (data) async {
+            isEndCallFromSocket = true;
+            await AppMethodChannel.instance.invokeMethod(MethodKey.missedCall);
+            if (currCall != null) {
+              currCall!.hangup({"cause": Causes.BUSY, "status_code": 486});
+            } else {
+              await CallKeep.instance.endAllCalls();
+            }
+          });
+          socket.emit('initRoom', {'exten': sipInfo.extension, 'fcmToken': token});
+        });
+        CallKeep.instance.onEvent.listen((event) async {
+          if (event == null) return;
+          switch (event.type) {
+            case CallKeepEventType.callAccept:
+              if (currCall != null) {
+                CallService.handleAcceptCall(call: currCall!);
+              } else {
+                isAnswerCall = true;
+              }
+              break;
+            case CallKeepEventType.callDecline:
+              if (isEndCallFromSocket) {
+                await AppMethodChannel.instance.invokeMethod(MethodKey.missedCall);
+                await disableFlagIncoming();
+                SipCubit.instance.helper.unregister();
+                return;
+              }
+              if (currCall != null) {
+                currCall!.hangup({"cause": Causes.BUSY, "status_code": 486});
+              } else {
+                isDeclineCall = true;
+              }
+              break;
+            case CallKeepEventType.callEnded:
+              break;
+            case CallKeepEventType.callTimedOut:
+              break;
+            default:
+              break;
+          }
+        });
+      }
+      Duration timeOut;
+      if (Platform.isAndroid) {
+        timeOut = const Duration(seconds: 5);
+      } else {
+        timeOut = const Duration(seconds: 15);
+      }
+      timerTimeOut = Timer.periodic(timeOut, (timer) async {
+        isTimeOut = true;
+        if (currCall == null) {
+          SipCubit.instance.helper.unregister(true);
+        }
+
+        timerTimeOut.cancel();
+      });
     }
   }
 
@@ -86,6 +162,7 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
     await disableFlagIncoming();
 
     if (currCall != null) {
+      print("hangup ::");
       currCall!.hangup();
     } else {
       SipCubit.instance.helper.terminateSessions({});
@@ -114,16 +191,22 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
     print("Call Cubit: callStateChanged: ${state.state}");
     currCall = call;
     if (state.state == CallStateEnum.PROGRESS) {
-      // if (isAnswerCall) {
-      //   handleAcceptCall(call: currCall!);
-      // }
-      // if (isDeclineCall) {
-      //   currCall!.hangup({"cause": Causes.BUSY, "status_code": 486});
-      // }
+      if (isFromPusher) {
+        if (Platform.isAndroid) {
+          CallService.handleAcceptCall(call: currCall!, isEnableSpeaker: isEnableSpeaker);
+        } else {
+          if (isAnswerCall) {
+            CallService.handleAcceptCall(call: currCall!, isEnableSpeaker: isEnableSpeaker);
+          }
+          if (isDeclineCall) {
+            currCall!.hangup({"cause": Causes.BUSY, "status_code": 486});
+          }
+        }
+      }
     } else if (state.state == CallStateEnum.ENDED || state.state == CallStateEnum.FAILED) {
       if (_timer != null) _timer!.cancel();
       await disableFlagIncoming();
-      // if (isIncomingFlag || isIncomingFromFCM) {
+      // if (isFromPusher && Platform.isIOS) {
       //   await CallKeep.instance.endAllCalls();
       //   if (isIncomingFlag && !isAnswerCall && !isDeclineCall) {
       //     final callKeepBaseConfig = CallKeepBaseConfig(
@@ -149,8 +232,8 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
       //   }
       //   helper.unregister(true);
       // }
-      SipCubit.instance.helper.removeMiFoneHelperListener(this);
       emit(AppCallingState(AppCallingStateEnum.end));
+      SipCubit.instance.helper.removeMiFoneHelperListener(this);
     } else if (state.state == CallStateEnum.ACCEPTED) {
       emit(TimerSate("Connecting..."));
       emit(AppCallingState(AppCallingStateEnum.answer));
@@ -190,9 +273,8 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
   Future<void> disableFlagIncoming() async {
     if (Platform.isAndroid) {
       await PreferenceUtils.setBool(PrefKey.isIncomingFromFCM, false);
-      // await AppMethodChannel.instance.invokeMethod(MethodKey.disableFlagAnswer);
     } else {
-      // await AppMethodChannel.instance.invokeMethod(MethodKey.disableFlagIncoming);
+      await AppMethodChannel.instance.invokeMethod(MethodKey.disableFlagIncoming);
     }
   }
 

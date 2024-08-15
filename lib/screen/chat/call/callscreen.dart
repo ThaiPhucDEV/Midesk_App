@@ -109,7 +109,9 @@ class CallingPageState extends State<CallingPage>
           CallingPageState.timer.cancel();
           return;
         }
-        components[indexComp].controller.repeat(period: const Duration(milliseconds: 1800));
+        try {
+          components[indexComp].controller.repeat(period: const Duration(milliseconds: 1800));
+        } catch (e) {}
       });
     }
     double screenHeight = MediaQuery.of(context).size.height;
@@ -507,7 +509,7 @@ class CallingPageState extends State<CallingPage>
             ),
           ),
         ),
-        if (stateCalling == AppCallingStateEnum.incoming)
+        if (stateCalling == AppCallingStateEnum.incoming && !widget.isFromPusher)
           GestureDetector(
             onTap: () {
               callCubit.acceptCall();
