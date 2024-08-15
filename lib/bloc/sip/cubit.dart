@@ -50,18 +50,17 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
     if (state.state == CallStateEnum.CALL_INITIATION && !CallingPage.isOpening) {
       emit(SipIncomingCallState(call));
     }
-
     // TODO: implement callStateChanged
     print('CHECK CALL STATE:  ${call.remote_identity.toString()}');
     if (state.state == CallStateEnum.ENDED) {
       var dataId = SocketChat().getTicketCall;
-      timer.run(() {
-        print('data id ended call $dataId');
-        Navigator.pushReplacement(locator<NavigationService>().navigatorKey.currentContext!,
-            CupertinoPageRoute(builder: (context) => DetailTicketScreen(id: int.parse(dataId))));
-      }, milisecon: 1500);
+      if (dataId.isNotEmpty) {
+        timer.run(() {
+          Navigator.pushReplacement(locator<NavigationService>().navigatorKey.currentContext!,
+              CupertinoPageRoute(builder: (context) => DetailTicketScreen(id: int.parse(dataId))));
+        }, milisecon: 1500);
+      }
     } else {
-      print('state.state.toString() ${state.state.toString()}');
       // if (state.state.toString() == 'CallStateEnum.CALL_INITIATION') {
       //   Navigator.push(locator<NavigationService>().navigatorKey.currentContext!,
       //       CupertinoPageRoute(builder: (context) => CallScreenWidget(helper, call, call.direction)));

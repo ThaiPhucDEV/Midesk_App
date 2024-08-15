@@ -442,7 +442,14 @@ class _ScreenProfileState extends State<ScreenProfile> {
                                             style: const TextStyle(color: Colors.blue, fontSize: 18),
                                           ),
                                           onPressed: (context) {
-                                            Navigator.of(context).pop();
+                                            Navigator.push(
+                                              context,
+                                              MaterialPageRoute(
+                                                builder: (context) =>
+                                                    CallingPage(isCallOut: true, extension: "553613079250380768467", displayName: 'phone'),
+                                              ),
+                                            );
+                                            // Navigator.of(context).pop();
                                           }),
                                     ],
                                     cancelAction: CancelAction(title: Text(translation(context).cancel)));

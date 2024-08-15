@@ -329,7 +329,7 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
   }
 
   // Initial Selected Value
-  String dropdownvalue = 'CS';
+  String dropdownValue = 'CS';
 
   // List of items in our dropdown menu
   var items = ['CS', 'Sales'];
