@@ -2,6 +2,7 @@ import 'package:bloc/bloc.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:midesk/core/sip_observe.dart';
 import 'package:midesk/libs/dart_sip/src/mifone_helper.dart';
+import 'package:midesk/model/call/sip_info.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/service/call_service.dart';
 
@@ -20,6 +21,7 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
 
   static List<SipListener> observes = [];
 
+  static SipInfo? sipInfo;
   String? selfExtension;
   MiFoneHelper helper = MiFoneHelper();
 
@@ -29,6 +31,7 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
 
   @override
   Future<void> close() {
+    print("Sip cubit closed");
     helper.removeMiFoneHelperListener(this);
     return super.close();
   }
@@ -50,8 +53,6 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
     if (state.state == CallStateEnum.CALL_INITIATION && !CallingPage.isOpening) {
       emit(SipIncomingCallState(call));
     }
-    // TODO: implement callStateChanged
-    print('CHECK CALL STATE:  ${call.remote_identity.toString()}');
     if (state.state == CallStateEnum.ENDED) {
       var dataId = SocketChat().getTicketCall;
       if (dataId.isNotEmpty) {
@@ -60,11 +61,6 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
               CupertinoPageRoute(builder: (context) => DetailTicketScreen(id: int.parse(dataId))));
         }, milisecon: 1500);
       }
-    } else {
-      // if (state.state.toString() == 'CallStateEnum.CALL_INITIATION') {
-      //   Navigator.push(locator<NavigationService>().navigatorKey.currentContext!,
-      //       CupertinoPageRoute(builder: (context) => CallScreenWidget(helper, call, call.direction)));
-      // }
     }
   }
 

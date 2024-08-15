@@ -10,10 +10,10 @@ class PreferenceUtils {
   static SharedPreferences? _preps;
 
   // call this method from iniState() function of mainApp().
-  static Future<void> init() async {
+  static Future<void> init({bool isFromPusher = false}) async {
     _preps = await SharedPreferences.getInstance();
     domain = getString('customDomain') ?? "";
-    locator<DioHttpProvider>().setBaseUrl(domain);
+    if (!isFromPusher) locator<DioHttpProvider>().setBaseUrl(domain);
     print("Your $domain ");
   }
 
@@ -82,7 +82,7 @@ class PrefKey {
   static String secret = "secret";
   static String isRemember = "isRemember";
   static String isAllowNotification = "isAllowNotification";
-  static String fcmToken = "fcmToken";
+  static String fcmToken = "key-tokenFirebase";
   static String isAllowContact = "isAllowContact";
   static String isEndCallFromFCM = "acceptUuidCall";
   static String isAnswerCall = "isAnswerCall";
