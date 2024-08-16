@@ -118,11 +118,9 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
       callerName: displayName,
       extra: {"data1": "ddwwd", "data2": 'dwqddddd'},
     );
-    String resultDisplay = await CallKeep.instance.displayIncomingCall(config);
-    print("Vo incoming: $resultDisplay");
+    CallKeep.instance.displayIncomingCall(config);
     await PreferenceUtils.setBool(PrefKey.isIncomingFromFCM, true);
     CallKeep.instance.onEvent.listen((event) async {
-      print("CallKeep.instance.onEvent: ${event?.type}");
       if (event == null) return;
       switch (event.type) {
         case CallKeepEventType.callAccept:
