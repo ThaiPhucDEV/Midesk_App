@@ -33,6 +33,29 @@ import mitek_callkeep
                 let isIncomingFlag = preferences.bool(forKey: "isIncomingFlag") ?? false
                 result(isIncomingFlag)
             }
+            if(call.method == "disable_flag_incoming"){
+                let preferences = UserDefaults.standard
+                preferences.set(false,forKey: "isIncomingFlag")
+                print("Xuong native")
+                result(true)
+            }
+            if(call.method == "missed_call"){
+                print("Missed call called")
+                let content = UNMutableNotificationContent()
+                content.title = "Cuộc gọi nhỡ"
+                content.subtitle = UserDefaults.standard.string(forKey: "flutter.prevDisplayName") ?? "Unknow"
+                content.sound = UNNotificationSound.default
+                
+                // show this notification five seconds from now
+                let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 3, repeats: false)
+                
+                // choose a random identifier
+                let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: trigger)
+                
+                // add our notification request
+                UNUserNotificationCenter.current().add(request)
+                result(true)
+            }
         })
         
         if #available(iOS 10.0, *) {

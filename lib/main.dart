@@ -52,10 +52,11 @@ class ListenRejectCallSip implements MiFoneHelperListener {
   }
 }
 
+@pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
   AppMethodChannel.init();
-  await PreferenceUtils.init();
+  await PreferenceUtils.init(isFromPusher: true);
   FirebaseMessaging messaging = FirebaseMessaging.instance;
   Map<String, dynamic> data = message.data;
   Map<String, dynamic> dataMessageRaw = message.toMap();
@@ -91,80 +92,82 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     await CallKeep.instance.showMissCallNotification(config);
     return;
   }
-  String callNum = data['call-num'];
-  String displayName = callNum;
-  await PreferenceUtils.setString(PrefKey.prevCallNum, callNum);
-  await PreferenceUtils.setString(PrefKey.prevDisplayName, displayName);
+  if (type == "incoming") {
+    String callNum = data['call-num'];
+    String displayName = callNum;
+    await PreferenceUtils.setString(PrefKey.prevCallNum, callNum);
+    await PreferenceUtils.setString(PrefKey.prevDisplayName, displayName);
 
-  final callKeepBaseConfig = CallKeepBaseConfig(
-    appName: 'MiDesk',
-    androidConfig: CallKeepAndroidConfig(
-      logo: 'mipmap/launcher_icon',
-      accentColor: "#FF006766",
-      notificationIcon: 'mipmap/launcher_icon',
-    ),
-    iosConfig: CallKeepIosConfig(
-        iconName: 'Icon', maximumCallGroups: 1, handleType: CallKitHandleType.generic),
-  );
-  var uuid = const Uuid().v4();
-  final config = CallKeepIncomingConfig.fromBaseConfig(
-    config: callKeepBaseConfig,
-    uuid: uuid,
-    contentTitle: displayName,
-    hasVideo: false,
-    handle: callNum,
-    callerName: displayName,
-    extra: {"data1": "ddwwd", "data2": 'dwqddddd'},
-  );
-  await CallKeep.instance.displayIncomingCall(config);
-  await PreferenceUtils.setBool(PrefKey.isIncomingFromFCM, true);
-  CallKeep.instance.onEvent.listen((event) async {
-    if (event == null) return;
-    switch (event.type) {
-      case CallKeepEventType.callAccept:
-        await PreferenceUtils.setBool(PrefKey.isAnswerCall, true);
-        break;
-      case CallKeepEventType.callDecline:
-        if (PreferenceUtils.getBool(PrefKey.isEndCallFromFCM) ?? false) {
-          await PreferenceUtils.setBool(PrefKey.isEndCallFromFCM, false);
+    final callKeepBaseConfig = CallKeepBaseConfig(
+      appName: 'MiDesk',
+      androidConfig: CallKeepAndroidConfig(
+        logo: 'mipmap/ic_launcher',
+        accentColor: "#FF006766",
+        notificationIcon: 'mipmap/ic_launcher',
+      ),
+      iosConfig: CallKeepIosConfig(
+          iconName: 'Icon', maximumCallGroups: 1, handleType: CallKitHandleType.generic),
+    );
+    var uuid = const Uuid().v4();
+    final config = CallKeepIncomingConfig.fromBaseConfig(
+      config: callKeepBaseConfig,
+      uuid: uuid,
+      contentTitle: displayName,
+      hasVideo: false,
+      handle: callNum,
+      callerName: displayName,
+      extra: {"data1": "ddwwd", "data2": 'dwqddddd'},
+    );
+    CallKeep.instance.displayIncomingCall(config);
+    await PreferenceUtils.setBool(PrefKey.isIncomingFromFCM, true);
+    CallKeep.instance.onEvent.listen((event) async {
+      if (event == null) return;
+      switch (event.type) {
+        case CallKeepEventType.callAccept:
+          await PreferenceUtils.setBool(PrefKey.isAnswerCall, true);
+          break;
+        case CallKeepEventType.callDecline:
+          if (PreferenceUtils.getBool(PrefKey.isEndCallFromFCM) ?? false) {
+            await PreferenceUtils.setBool(PrefKey.isEndCallFromFCM, false);
+            await PreferenceUtils.setBool(PrefKey.isIncomingFromFCM, false);
+            return;
+          }
           await PreferenceUtils.setBool(PrefKey.isIncomingFromFCM, false);
-          return;
-        }
-        await PreferenceUtils.setBool(PrefKey.isIncomingFromFCM, false);
-        print("DECLINED =========================================");
-        MiFoneHelper helper = MiFoneHelper();
-        helper.addMiFoneHelperListener(ListenRejectCallSip(helper));
-        SipInfo sipInfo = DecryptionUtil.getSipInfo();
-        String sipProxy = sipInfo.proxy;
-        String port = sipInfo.port;
-        String ext = sipInfo.extension;
-        String password = sipInfo.password;
-        String domain = sipInfo.domain;
-        UaSettings settings = UaSettings();
-        settings.webSocketUrl = "wss://$sipProxy:$port/wss";
-        final Map<String, String> wsExtraHeaders = {
-          'Origin': 'https://$sipProxy',
-          'Host': '$sipProxy:$port'
-        };
-        settings.domain = domain;
-        settings.webSocketSettings.extraHeaders = wsExtraHeaders;
-        settings.webSocketSettings.allowBadCertificate = true;
-        settings.uri = "sip:$ext@$domain";
-        settings.authorizationUser = ext;
-        settings.password = password;
-        settings.displayName = ext;
-        settings.userAgent = 'MiDesk App';
-        settings.dtmfMode = DtmfMode.RFC2833;
-        helper.start(settings);
-        break;
-      case CallKeepEventType.callTimedOut:
-      case CallKeepEventType.callEnded:
-        await PreferenceUtils.setBool(PrefKey.isIncomingFromFCM, false);
-        break;
-      default:
-        break;
-    }
-  });
+          print("DECLINED =========================================");
+          MiFoneHelper helper = MiFoneHelper();
+          helper.addMiFoneHelperListener(ListenRejectCallSip(helper));
+          SipInfo sipInfo = DecryptionUtil.getSipInfo();
+          String sipProxy = sipInfo.proxy;
+          String port = sipInfo.port;
+          String ext = sipInfo.extension;
+          String password = sipInfo.password;
+          String domain = sipInfo.domain;
+          UaSettings settings = UaSettings();
+          settings.webSocketUrl = "wss://$sipProxy:$port/wss";
+          final Map<String, String> wsExtraHeaders = {
+            'Origin': 'https://$sipProxy',
+            'Host': '$sipProxy:$port'
+          };
+          settings.domain = domain;
+          settings.webSocketSettings.extraHeaders = wsExtraHeaders;
+          settings.webSocketSettings.allowBadCertificate = true;
+          settings.uri = "sip:$ext@$domain";
+          settings.authorizationUser = ext;
+          settings.password = password;
+          settings.displayName = ext;
+          settings.userAgent = 'MiDesk App';
+          settings.dtmfMode = DtmfMode.RFC2833;
+          helper.start(settings);
+          break;
+        case CallKeepEventType.callTimedOut:
+        case CallKeepEventType.callEnded:
+          await PreferenceUtils.setBool(PrefKey.isIncomingFromFCM, false);
+          break;
+        default:
+          break;
+      }
+    });
+  }
 }
 
 String locateCurrent = '';

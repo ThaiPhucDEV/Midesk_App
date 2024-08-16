@@ -61,8 +61,7 @@
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="true"
-        android:fullBackupContent="false"
-        >
+        android:fullBackupContent="false">
         <activity
             android:name=".MainActivity"
             android:exported="true"
