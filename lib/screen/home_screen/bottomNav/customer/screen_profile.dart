@@ -1,9 +1,12 @@
 // ignore_for_file: camel_case_typ
+import 'dart:developer';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:midesk/components/snackCustom.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
+import 'package:midesk/utils/accessories/size/scale_size.dart';
 import 'package:midesk/utils/accessories/size/size.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
@@ -14,6 +17,8 @@ import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_ticket_detail.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 
+import '../../../../model/home/contacts/ZaloID.dart';
+import '../../../../model/home/contacts/contact.dart';
 import '../ticket/item_ticket/item_ticket.dart';
 import 'item_customer/item_sms.dart';
 import 'item_customer/item_zns.dart';
@@ -49,6 +54,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
   ButtonCallback? buttonCallback;
   late ContactsCubit cubit;
 
+  final nameController = TextEditingController();
   final companyController = TextEditingController();
   final phoneController = TextEditingController();
   final emailController = TextEditingController();
@@ -87,6 +93,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
     cubit.getRelationships();
     cubit.getOwners();
     cubit.getTags();
+    cubit.getListZaloID();
     cubit.getGroup();
     cubit.getActivityContact(widget.id);
     cubit.fetchDetailContacts(id: widget.id, idKey: widget.idKey, type: widget.tContact);
@@ -224,6 +231,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
   void initDataTextField(ContactsState state) {
     companyController.text = state.contact.getCustomer.map((e) => (e.fullname)).join(", ");
     positionController.text = state.contact.position;
+    nameController.text = state.contact.fullname;
     phoneController.text = state.contact.phone.join(", ");
     emailController.text = state.contact.email.map((e) => (e)).join(", ");
     facebookController.text = state.contact.facebookName;
@@ -321,10 +329,25 @@ class _ScreenProfileState extends State<ScreenProfile> {
                       child: !(widget.image.contains('https'))
                           ? const CircleAvatar(radius: 40.0, backgroundImage: AssetImage("assets/images/userunknow.png"))
                           : CircleAvatar(radius: 40.0, backgroundImage: CachedNetworkImageProvider(widget.image))),
-                  Text(state.contact.fullname,
-                      // state.contact.fullname.replaceAll(state.contact.fullname, '*' * state.contact.fullname.length),
-                      style: TextStyle(fontSize: textLarge, fontWeight: FontWeight.w500),
-                      textAlign: TextAlign.center),
+                  Padding(
+                      padding: const EdgeInsets.all(4.0),
+                      child: Row(children: [
+                        SizedBox(width: 20),
+                        Expanded(
+                          child: Text(state.contact.fullname,
+                              // state.contact.fullname.replaceAll(state.contact.fullname, '*' * state.contact.fullname.length),
+                              style: TextStyle(fontSize: textLarge, fontWeight: FontWeight.w500),
+                              textAlign: TextAlign.center),
+                        ),
+                        if (state.isEdit)
+                          dialogEdit(context, title: translation(context).namest, controller: nameController, submit: () {
+                            cubit.updatePhoneEmail(name: nameController.text, id: state.contact.id);
+                          },
+                              icon: Padding(
+                                padding: const EdgeInsets.only(right: 12.0),
+                                child: const Icon(Icons.edit, size: 18, color: k9E9E9E),
+                              ))
+                      ])),
                   Column(crossAxisAlignment: CrossAxisAlignment.start, children: [...itemEmailCenter]),
                   const SizedBox(height: 5),
                   InkWell(
@@ -344,13 +367,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                         ? Container(
                             decoration: BoxDecoration(color: kDarkTurquoiseColor, borderRadius: BorderRadius.circular(5)),
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
-                              child: Image.asset(
-                                'assets/images/ticketplus.png',
-                                height: 30,
-                              ),
-                            ),
-                          )
+                                padding: const EdgeInsets.symmetric(horizontal: 12), child: Image.asset('assets/images/ticketplus.png', height: 30)))
                         : const SizedBox(),
                   ),
                   const SizedBox(height: 15),
@@ -413,50 +430,6 @@ class _ScreenProfileState extends State<ScreenProfile> {
                         cubit.insertEmail(id: widget.id);
                       }, icon: iconAdd()),
                       state),
-                  Container(
-                      padding: const EdgeInsets.all(10.0),
-                      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        const SizedBox(width: 100, child: Text('Zalo ZCC:', style: TextStyle(fontWeight: FontWeight.bold))),
-                        Expanded(child: Container(alignment: Alignment.centerLeft, child: Text('3905531048227821508'))),
-                        if (!state.isEdit)
-                          GestureDetector(
-                              onTap: () {
-                                showAdaptiveActionSheet(
-                                    context: context,
-                                    title: Text(
-                                      '3905531048227821508',
-                                      textAlign: TextAlign.center,
-                                      style: const TextStyle(fontSize: 16.0, color: Colors.black),
-                                    ),
-                                    androidBorderRadius: 30,
-                                    actions: <BottomSheetAction>[
-                                      // BottomSheetAction(
-                                      //     title: Text(
-                                      //       translation(context).callByPhone,
-                                      //       style: const TextStyle(color: Colors.blue, fontSize: 18),
-                                      //     ),
-                                      //     onPressed: (context) async {}),
-                                      BottomSheetAction(
-                                          title: Text(
-                                            "Gọi từ Zalo ZCC",
-                                            style: const TextStyle(color: Colors.blue, fontSize: 18),
-                                          ),
-                                          onPressed: (context) {
-                                            Navigator.push(
-                                              context,
-                                              MaterialPageRoute(
-                                                builder: (context) =>
-                                                    CallingPage(isCallOut: true, extension: "553613079250380768467", displayName: 'phone'),
-                                              ),
-                                            );
-                                            // Navigator.of(context).pop();
-                                          }),
-                                    ],
-                                    cancelAction: CancelAction(title: Text(translation(context).cancel)));
-                              },
-                              child: Image.asset('assets/images/zalo_icon.png', width: 24.0, height: 24.0))
-                      ])),
-
                   _buildItem(
                       '${AppString.textFacebook}:',
                       SelectableText(state.contact.facebookName),
@@ -472,7 +445,27 @@ class _ScreenProfileState extends State<ScreenProfile> {
 
                   _buildItem(
                       '${AppString.textZalo}:',
-                      SelectableText(state.contact.zaloName),
+                      Row(
+                        children: [
+                          Container(
+                              margin: const EdgeInsets.only(right: 10),
+                              constraints: BoxConstraints(minWidth: SizeExtension.maxWidth * 0.45, maxWidth: SizeExtension.maxWidth * 0.45),
+                              child: SelectableText(state.contact.zaloName)),
+                          if (!state.isEdit && state.contact.zaloName != '')
+                            InkWell(
+                              borderRadius: BorderRadius.circular(8),
+                              onTap: () {
+                                handleDialogCallZcc(context, state.listZalo, state.contact);
+                              },
+                              child: Container(
+                                padding: EdgeInsets.all(2),
+                                decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(width: 0.5, color: Colors.grey)),
+                                child: const Row(
+                                    mainAxisSize: MainAxisSize.min, children: [Icon(Icons.call, color: Colors.green, size: 14), Text("Zalo")]),
+                              ),
+                            )
+                        ],
+                      ),
                       dialogEdit(context, title: AppString.textZalo, controller: zaloController, submit: () {
                         cubit.updatePositionAddress(zalo: zaloController.text);
                       },
@@ -583,21 +576,46 @@ class _ScreenProfileState extends State<ScreenProfile> {
     );
   }
 
+  Future<dynamic> handleDialogCallZcc(BuildContext context, List<ZaloId> items, Contact contact) {
+    return showAdaptiveActionSheet(
+        context: context,
+        title: Text(translation(context).selectZaloToCall,
+            textAlign: TextAlign.center, style: TextStyle(fontSize: 18.0, color: Colors.black, fontWeight: FontWeight.w500)),
+        androidBorderRadius: 30,
+        actions: <BottomSheetAction>[
+          for (var item in items)
+            BottomSheetAction(
+                title: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  ClipOval(child: Image.network(item.avatar ?? "", width: 30, height: 30)),
+                  const SizedBox(width: 8),
+                  Text("${item.page}", style: TextStyle(color: Colors.blue, fontSize: 18))
+                ]),
+                onPressed: (context) {
+                  log('aaa;');
+                  if (mounted) {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) =>
+                                CallingPage(isCallOut: true, extension: "${item.prefix}${contact.zaloName}", displayName: "${item.zaloOa}")));
+                  }
+                  // Navigator.of(context).pop();
+                  //
+                }),
+        ],
+        cancelAction: CancelAction(title: Text(translation(context).cancel)));
+  }
+
   handleEditDelete(ContactsState state, {required Function event}) {
-    return Row(
-      children: [
-        GestureDetector(
-            onTap: () async {
-              await event();
-            },
-            child: const Icon(Icons.highlight_remove, color: Colors.grey, size: 20)),
-        const SizedBox(width: 12.0),
-        const Padding(
-          padding: EdgeInsets.only(left: 4.0),
-          child: Icon(Icons.edit, color: Colors.grey, size: 15),
-        )
-      ],
-    );
+    return Row(children: [
+      GestureDetector(
+          onTap: () async {
+            await event();
+          },
+          child: const Icon(Icons.highlight_remove, color: Colors.grey, size: 20)),
+      const SizedBox(width: 10.0),
+      const Padding(padding: EdgeInsets.only(left: 4.0), child: Icon(Icons.edit, color: Colors.grey, size: 18))
+    ]);
   }
 
   Icon iconAdd() => const Icon(Icons.add_circle_outline, color: Colors.grey, size: 20);
@@ -648,70 +666,76 @@ class _ScreenProfileState extends State<ScreenProfile> {
           Expanded(
               // child: SelectableText(
               // child: SelectableText(authPermission.IsView('hide_phone') ? showPhone : number,
-              child: SelectableText(number, style: const TextStyle(fontSize: 13, overflow: TextOverflow.ellipsis))),
-          if ((state.isEdit == false))
-            // GestureDetector(
-            //   onTap: () {
-            //     showModalBottomSheet(
-            //         shape: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(width: 0.2)),
-            //         context: context,
-            //         builder: (context) => Container(
-            //               child: Column(
-            //                 children: [
-            //                   Padding(
-            //                     padding: const EdgeInsets.symmetric(vertical: 12.0),
-            //                     child: Text(
-            //                       'List phone and Zalo ID',
-            //                       style: TextStyle(fontSize: 18),
-            //                     ),
-            //                   )
-            //                 ],
-            //               ),
-            //             ));
-            //   },
-            //   child: Padding(
-            //     padding: const EdgeInsets.only(right: 10.0),
-            //     child: Image.asset('assets/images/zalo_icon.png', width: 26, height: 26),
-            //   ),
-            // ),
-            GestureDetector(
-                onTap: () {
-                  if (!isValidPhoneNumber(phoneOriginal)) {
-                    showDialog(
-                        context: context,
-                        builder: (BuildContext context) {
-                          return AlertDialog(
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-                              title: Text(translation(context).error),
-                              content: Text(translation(context).incorrectNumber),
-                              actions: [
-                                TextButton(
-                                    onPressed: () => Navigator.of(context).pop(),
-                                    style: ButtonStyle(backgroundColor: MaterialStateProperty.all(Colors.green)),
-                                    child: Text(translation(context).submit, style: const TextStyle(color: kWhiteColor)))
-                              ]);
-                        });
-                  } else {
-                    customSnackBar(context, number, phoneOriginal);
-                  }
-                },
-                child: (state.isEdit == false)
-                    ? Container(
-                        padding: const EdgeInsets.all(6.0),
-                        decoration: const BoxDecoration(color: Colors.green, borderRadius: BorderRadius.all(Radius.circular(20.0))),
-                        child: const Icon(Icons.call, color: Colors.white, size: 13))
-                    : const SizedBox()),
-          if ((state.isEdit == false))
-            GestureDetector(
-                onTap: () {
-                  cubit.updatePhoneNumber(phoneOriginal);
-                  showDialog(
-                      context: context,
-                      builder: (context) {
-                        return BlocProvider.value(value: cubit, child: dialogAdvancedMessage());
-                      });
-                },
-                child: Container(padding: EdgeInsets.only(left: 10), child: const Icon(Icons.maps_ugc, color: kThemeApp, size: 26))),
+              child: Row(
+            children: [
+              ConstrainedBox(
+                  constraints: BoxConstraints(minWidth: SizeExtension.maxWidth * 0.4),
+                  child: SelectableText(number, style: const TextStyle(fontSize: 13, overflow: TextOverflow.ellipsis))),
+              if ((state.isEdit == false))
+                // GestureDetector(
+                //   onTap: () {
+                //     showModalBottomSheet(
+                //         shape: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(width: 0.2)),
+                //         context: context,
+                //         builder: (context) => Container(
+                //               child: Column(
+                //                 children: [
+                //                   Padding(
+                //                     padding: const EdgeInsets.symmetric(vertical: 12.0),
+                //                     child: Text(
+                //                       'List phone and Zalo ID',
+                //                       style: TextStyle(fontSize: 18),
+                //                     ),
+                //                   )
+                //                 ],
+                //               ),
+                //             ));
+                //   },
+                //   child: Padding(
+                //     padding: const EdgeInsets.only(right: 10.0),
+                //     child: Image.asset('assets/images/zalo_icon.png', width: 26, height: 26),
+                //   ),
+                // ),
+                GestureDetector(
+                    onTap: () {
+                      if (!isValidPhoneNumber(phoneOriginal)) {
+                        showDialog(
+                            context: context,
+                            builder: (BuildContext context) {
+                              return AlertDialog(
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+                                  title: Text(translation(context).error),
+                                  content: Text(translation(context).incorrectNumber),
+                                  actions: [
+                                    TextButton(
+                                        onPressed: () => Navigator.of(context).pop(),
+                                        style: ButtonStyle(backgroundColor: MaterialStateProperty.all(Colors.green)),
+                                        child: Text(translation(context).submit, style: const TextStyle(color: kWhiteColor)))
+                                  ]);
+                            });
+                      } else {
+                        customSnackBar(context, number, phoneOriginal);
+                      }
+                    },
+                    child: (state.isEdit == false)
+                        ? Container(
+                            padding: const EdgeInsets.all(6.0),
+                            decoration: const BoxDecoration(color: Colors.green, borderRadius: BorderRadius.all(Radius.circular(20.0))),
+                            child: const Icon(Icons.call, color: Colors.white, size: 13))
+                        : const SizedBox()),
+              if ((state.isEdit == false))
+                GestureDetector(
+                    onTap: () {
+                      cubit.updatePhoneNumber(phoneOriginal);
+                      showDialog(
+                          context: context,
+                          builder: (context) {
+                            return BlocProvider.value(value: cubit, child: dialogAdvancedMessage());
+                          });
+                    },
+                    child: Container(padding: EdgeInsets.only(left: 10), child: const Icon(Icons.maps_ugc, color: kThemeApp, size: 26))),
+            ],
+          )),
           (state.isEdit == true && authPermission.IsEdit('contact'))
               ? Row(
                   children: [
@@ -832,7 +856,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
             Expanded(
                 child: Container(
                     alignment: isCenter ? Alignment.center : Alignment.centerLeft,
-                    padding: const EdgeInsets.only(bottom: 8.0, left: 0),
+                    padding: const EdgeInsets.only(bottom: 8.0),
                     child: SelectableText(
                         // authPermission.IsView('hide_contact') ? showEmail : content,
                         content,
@@ -1243,7 +1267,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                                 style: TextStyle(color: kBlueColor, fontWeight: FontWeight.bold, fontSize: textSmall))))
                   ]);
             }),
-        child: icon ?? const Icon(Icons.edit, size: 15, color: k9E9E9E));
+        child: icon ?? const Icon(Icons.edit, size: 18, color: k9E9E9E));
   }
 
   dialogChip(BuildContext context, ContactsState state, {required title, required bool isTag}) {

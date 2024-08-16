@@ -35,7 +35,7 @@ class UserRepository {
     prefs.remove('token');
   }
 
-  Future<String> login(String username, String password) async {
+  Future login(String username, String password) async {
     String mainUrl = "";
     String mainUrlSocket = "";
     String inPut = PreferenceUtils.getString('customDomain') ?? "";
@@ -63,8 +63,7 @@ class UserRepository {
 
     //call api get data user
     try {
-      Response response =
-          await _dio.post(loginUrl, data: {"email": username, "password": password});
+      Response response = await _dio.post(loginUrl, data: {"email": username, "password": password});
       Map<String, dynamic> jsonInput = jsonDecode('$response');
       String user = jsonEncode(User.fromJson(jsonInput['data']));
       await PreferenceUtils.remove("profile");
@@ -75,7 +74,7 @@ class UserRepository {
       return jsonInput['data']['access_token'];
     } catch (e, stacktrace) {
       log("error login: $e, $stacktrace");
-      return '';
+      return;
     }
   }
 }

@@ -1,4 +1,5 @@
 {
+    "selectZaloToCall":"Select zalo to call",
     "alertTransferChat":"Do you want to transfer chat to",
     "alertNoSupportFileFB":"Facebook does not support this file type!",
     "notifyCanOpenFile":"Can't open file, please try again",

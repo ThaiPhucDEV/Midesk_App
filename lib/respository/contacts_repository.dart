@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
+import 'package:midesk/model/home/contacts/ZaloID.dart';
 import 'package:midesk/network/api_provider/contacts_api.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/network/rest_api.dart';
@@ -169,11 +170,10 @@ class ContactsRepo {
     await api.updateContact();
   }
 
-  Future updatePhoneEmail(
-      String? phone, String? email, int id, int? indexEmail, int? indexPhone, int? idTag, int? idAssign) async {
+  Future updatePhoneEmail(String? phone, String? email, int id, int? indexEmail, int? indexPhone, int? idTag, int? idAssign, String? name) async {
     print('id of Tag $idTag');
     try {
-      return await api.updatePhoneEmail(phone, email, id, indexEmail, indexPhone, idTag, idAssign);
+      return await api.updatePhoneEmail(phone, email, id, indexEmail, indexPhone, idTag, idAssign, name);
     } on TimeOutException {
       return Future.error(AppString.textInternetFail);
     } on BadRequestException {
@@ -285,11 +285,9 @@ class ContactsRepo {
     }
   }
 
-  Future createCompany(
-      {required textName, required String textPhone, String? textEmail, String? textAddress, required int id}) async {
+  Future createCompany({required textName, required String textPhone, String? textEmail, String? textAddress, required int id}) async {
     try {
-      var data = await api.createCompany(
-          textName: textName, text2: textPhone, textEmail: textEmail ?? "", textAddress: textAddress ?? "", id: id);
+      var data = await api.createCompany(textName: textName, text2: textPhone, textEmail: textEmail ?? "", textAddress: textAddress ?? "", id: id);
       return data;
     } on TimeOutException {
       return Future.error(AppString.textInternetFail);
@@ -328,8 +326,7 @@ class ContactsRepo {
     // }
   }
 
-  Future removeAddPosGroupRelaRepo(
-      int id, int? deleteAdd, int? deletePos, int? deleteGroup, int? deleteRela, int? facebook, int? zalo) async {
+  Future removeAddPosGroupRelaRepo(int id, int? deleteAdd, int? deletePos, int? deleteGroup, int? deleteRela, int? facebook, int? zalo) async {
     try {
       await api.removeAddPosGroupRela(id, deleteAdd, deletePos, deleteGroup, deleteRela, facebook, zalo);
     } on TimeOutException {
@@ -424,5 +421,15 @@ class ContactsRepo {
     // } on SyntaxRequestException {
     //   return Future.error('Character length error! Characters must be more than 6');
     // }
+  }
+
+  Future<List<ZaloId>> getListZaloID() async {
+    try {
+      var data = await api.getListZaloAPI();
+      var result = (data['data'] as List).map((e) => ZaloId.fromJson(e)).toList();
+      return result;
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
   }
 }
