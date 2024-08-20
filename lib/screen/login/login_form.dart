@@ -446,8 +446,8 @@ class LoginFormState extends State<LoginForm> {
                                   itemPadding: EdgeInsets.zero,
                                   offset: const Offset(0.0, -10),
                                   decoration: InputDecoration(
-                                    labelText: translation(context).version,
-                                    contentPadding: const EdgeInsets.symmetric(vertical: 4, horizontal: 1),
+                                    labelText: translation(context).version, errorText: 'sai ròi',
+                                    contentPadding: const EdgeInsets.symmetric(vertical: 4),
                                     isDense: true,
                                     // border: OutlineInputBorder(
                                     //   borderSide: const BorderSide(color: Colors.red, width: 2.0),
@@ -481,11 +481,6 @@ class LoginFormState extends State<LoginForm> {
                                     });
                                     print('data select version:: $valueVersion');
                                   }))),
-                      if (valueVersion!.isEmpty)
-                        const Padding(
-                          padding: EdgeInsets.only(left: 12.0, top: 6),
-                          child: Text("*Vui lòng chọn phiên bản", style: TextStyle(fontSize: 12, color: Colors.redAccent)),
-                        ),
 
                       // Visibility(
                       //   visible: isCustomDomain,

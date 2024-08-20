@@ -453,8 +453,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
 
 //update Requester
   onUpdateRequester({String? requester, String? phone, int? idRequest, String? email, int? parentId}) {
-    emit(state.copyWith(
-        request: requester, parentId: parentId, state: StateStatus.success, phone: phone, email: email, idRequester: idRequest));
+    emit(state.copyWith(request: requester, parentId: parentId, state: StateStatus.success, phone: phone, email: email, idRequester: idRequest));
   }
 
 //update Category
@@ -527,8 +526,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
             if (item.phone == contact.phone) {
               emit(state.copyWith(contacts: data, state: StateStatus.success, request: item.fullname, phone: item.phone));
             } else {
-              emit(state.copyWith(
-                  contacts: data, state: StateStatus.createRequesterFailed, message: 'Cant find ${contact.fullname}'));
+              emit(state.copyWith(contacts: data, state: StateStatus.createRequesterFailed, message: 'Cant find ${contact.fullname}'));
             }
           }
         } else {

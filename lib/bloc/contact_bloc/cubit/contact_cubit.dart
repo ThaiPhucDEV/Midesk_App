@@ -21,17 +21,7 @@ import '../../../utils/app_string.dart';
 part 'contact_state.dart';
 
 class ContactsCubit extends Cubit<ContactsState> {
-  ContactsCubit(this.contactsRepo) : super(ContactsState(fieldOA: FieldsOA(key: [], title: ''))) {
-    SocketChat socketChat = SocketChat();
-    socketChat.connect();
-    socketChat.openTicket((p0) {
-      /////handle update when call
-      print("open ticket PROFILE $p0");
-      // int id = 7638;
-      int id = p0['id'];
-      print('ticket id called PROFILE:: $id');
-    });
-  }
+  ContactsCubit(this.contactsRepo) : super(ContactsState(fieldOA: FieldsOA(key: [], title: '')));
   late ContactsRepo contactsRepo;
   bool firstRefresh = false;
 

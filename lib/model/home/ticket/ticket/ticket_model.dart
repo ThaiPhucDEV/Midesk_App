@@ -444,14 +444,13 @@ class GetTicketsDetail {
 
 @embedded
 class Attaments {
-  @ignore
-  final dynamic fileSize;
-
   @override
   String toString() {
     return 'Attaments{fileSize: $fileSize, fileExtension: $fileExtension, fileName: $fileName, fileOriginal: $fileOriginal, link: $link}';
   }
 
+  @ignore
+  final dynamic fileSize;
   final String fileExtension;
   final String fileName;
   final String fileOriginal;
