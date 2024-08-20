@@ -29,9 +29,9 @@ class SocketChat {
   // SocketChat._internal();
 
   // if case update link socket by api ->  comment
-  late String url = AppEnvironment().getSocketURL();
+  // late String url = AppEnvironment().getSocketURL();
   // if case update link socket by api ->  uncomment
-  // String url = '';
+  String urls = '';
   late io.Socket _socket;
   String? userName;
   static String idTicketCall = '';
@@ -50,11 +50,11 @@ class SocketChat {
   //   _socket = openSocket('$url');
   // }
   void setBaseUrl(String value) {
-    url = value;
+    this.urls = value;
     PreferenceUtils.setString('socketChat', value ?? "");
     var ss = PreferenceUtils.getString('socketChat');
     log('setbaseurl socket $ss');
-    log('setbaseurl url $url');
+    log('setbaseurl url $urls');
   }
 
   bool _isImage(String path) {
@@ -81,7 +81,8 @@ class SocketChat {
 
   void connect() async {
     // socketChat != '' ? openSocket(socketChat) : openSocket(url); //setup key //old
-    await openSocket(url); //setup key //new , use product key to know 3 env
+    String newUrl = PreferenceUtils.getString('socketChat') ?? "";
+    await openSocket(newUrl); //setup key //new , use product key to know 3 env
     String productKey = '';
     productKey = getKeyProduct();
     var dataUser = User.fromJson(locator.get<UserLocator>().getUserMap());
@@ -111,7 +112,7 @@ class SocketChat {
           'userConnect',
           {"${dataUser.data_user.agent_id}"},
         );
-        log('====socketChat chat connected=== $productKey $url');
+        log('====socketChat chat connected=== $productKey $newUrl');
       });
     } catch (e, st) {
       log('CANNOT CONNECT WITH SOCKET $e ,, $st');
@@ -389,7 +390,7 @@ class SocketChat {
         log("base64 $img");
         log("==== IS IMG ===== ${_isImage(filePath.path)}");
         paramsImageZalo.add({'type': _isImage(filePath.path) ? 'image' : 'file', 'filename': fileName, 'urlImage': img});
-        log('fileName $fileName');
+        log('sendm $fileName');
       }
       String keyProduct = getKeyProduct();
       // Tạo một buffer từ base64
@@ -414,7 +415,7 @@ class SocketChat {
           ? _socket.emit('SEND_MESSAGE_LIVE_CHAT', formData)
           : _socket.emit('SEND_MESSAGE_SOCIAL', formData);
       // _socket.emit('SEND_MESSAGE_LIVE_CHAT', formData); //SEND_MESSAGE_LIVE_CHAT//SEND_MESSAGE_SOCIAL
-      log('url socket chat $url');
+      log('url socket chat $urls');
     } catch (e) {
       log("=============== sendMessage Error =================== + $e");
     }

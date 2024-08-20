@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:midesk/components/snackCustom.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/item_loading.dart';
@@ -109,53 +110,22 @@ class _ScreenActivityState extends State<ScreenActivity> {
     Activity dataIndex = state.activities.data[index];
     return InkWell(
         onTap: (dataIndex.ticketId != 0)
-            ? () {
-                Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                    arguments: ArgDetailTicket(id: state.activities.data[index].ticketId ?? 0));
-              }
-            : () {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                    margin: const EdgeInsets.all(50.0),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-                    backgroundColor: kredAccent,
-                    content: Center(child: Text(translation(context).textSearchFailNameContact)),
-                    behavior: SnackBarBehavior.floating));
-              },
+            ? () => Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
+                arguments: ArgDetailTicket(id: state.activities.data[index].ticketId ?? 0))
+            : () => MySnackBar.showSnackBar(context, title: translation(context).textSearchFailNameContact, color: kredAccent),
         child: Container(
             padding: const EdgeInsets.only(left: 15.0),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Column(
-                children: [
-                  // for (var i in icons)
-                  //   SvgPicture.asset(
-                  //     i,
-                  //     height: 20,
-                  //     width: 20,
-                  //   ),
-                  Padding(
-                      padding: const EdgeInsets.only(bottom: 5.0, top: 20.0),
-                      child: dataIndex.channel != 'zalo'
-                          ? SvgPicture.asset(
-                              _buildIcon(dataIndex.channel ?? ""),
-                              width: 22.0,
-                              height: 22.0,
-                            )
-                          : Image.asset(
-                              _buildIcon(dataIndex.channel ?? ""),
-                              height: 20.0,
-                              width: 20.0,
-                            )),
-                  RotatedBox(
-                    quarterTurns: 1,
-                    child: Container(
-                        width: 40.0,
-                        child: const Divider(
-                          color: Colors.grey,
-                          thickness: 1,
-                        )),
-                  )
-                ],
-              ),
+              Column(children: [
+                Padding(
+                    padding: const EdgeInsets.only(bottom: 5.0, top: 20.0),
+                    child: SvgPicture.asset(
+                      _buildIcon(dataIndex.channel ?? ""),
+                      width: dataIndex.channel != 'zalo' ? 22.0 : 20.0,
+                      height: dataIndex.channel != 'zalo' ? 22.0 : 20.0,
+                    )),
+                RotatedBox(quarterTurns: 1, child: Container(width: 40.0, child: const Divider(color: Colors.grey, thickness: 1)))
+              ]),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.only(left: 8.0),

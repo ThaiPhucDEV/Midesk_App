@@ -288,8 +288,7 @@ class ChatRepository {
   Future getChatsPinedRepo(String id) async {
     try {
       //{{url}}api/v3/chat/pin-list/2240984329355646190_2724886159161384491
-      final response = await apiDioHttpProvider
-          .dioGetRequest('v3/chat/pin-list/$id'); //{{url}}api/v3/chat?page=1&limit=10&order_by=datecreate:desc,id:asc&GetAll=1&isSeen=1
+      final response = await apiDioHttpProvider.dioGetRequest('v3/chat/pin-list/$id');
       print('getChatsPinedRepo $response');
       return response;
     } on AppException catch (e) {

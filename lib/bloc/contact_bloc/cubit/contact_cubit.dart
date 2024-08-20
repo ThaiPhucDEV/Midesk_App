@@ -67,18 +67,18 @@ class ContactsCubit extends Cubit<ContactsState> {
 
   //get list of Zalo ID
   getListZaloID() async {
-    try {
-      emit(state.copyWith(status: StateContact.loading));
-      await contactsRepo.getListZaloID().then((value) {
-        List<ZaloId> dd = value;
-        // List<ZaloId> dd = [...value, ...value];
-        emit(state.copyWith(status: StateContact.success, listZalo: dd));
-      }).onError((String error, stackTrace) {
-        emit(state.copyWith(status: StateContact.actionFailure, message: 'Failed'));
-      });
-    } on AppException catch (e) {
-      tryCatchError(e);
-    }
+    // try {
+    emit(state.copyWith(status: StateContact.loading));
+    await contactsRepo.getListZaloID().then((value) {
+      List<ZaloId> dd = value;
+      // List<ZaloId> dd = [...value, ...value];
+      emit(state.copyWith(status: StateContact.success, listZalo: dd));
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(status: StateContact.actionFailure, message: 'Failed'));
+    });
+    // } on AppException catch (e) {
+    //   tryCatchError(e);
+    // }
   }
 
 /*

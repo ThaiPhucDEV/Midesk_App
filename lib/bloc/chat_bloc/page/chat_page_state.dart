@@ -13,9 +13,12 @@ class EBaseMessenger {
 
   EBaseMessenger({required this.index, required this.messenger});
   static EBaseMessenger convertPinToEBase(PinMess data) {
+    DateTime dateTime = DateTime.parse(data.createdAt);
+    String formattedDate = DateFormat('dd/MM HH:mm a').format(dateTime);
+
     return EBaseMessenger(
         index: data.messageIndex,
-        messenger: BaseMessenger(message: data.content.message, name: data.createdName, userId: data.id
+        messenger: BaseMessenger(message: data.content.message, name: data.createdName, userId: data.id, type: formattedDate
             // , datecreate: int.parse(data.createdAt),
             ));
   }

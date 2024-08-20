@@ -35,11 +35,11 @@ class UserRepository {
     prefs.remove('token');
   }
 
-  Future login(String username, String password) async {
+  Future login(String username, String password, String? key) async {
     String mainUrl = "";
-    String mainUrlSocket = "";
+    String urlUat = "";
+    String urlDomain = PreferenceUtils.getString('socketChat') ?? "";
     String inPut = PreferenceUtils.getString('customDomain') ?? "";
-    String socketUrl = PreferenceUtils.getString('socketChat') ?? "";
     if (inPut != "") {
       mainUrl = inPut;
     } else {
@@ -47,31 +47,31 @@ class UserRepository {
     }
 
     // if case update link socket by api -> uncomment
-    // if (socketUrl != '') {
-    //   mainUrlSocket = socketUrl;
-    //   locator<SocketChat>().setBaseUrl(mainUrlSocket);
-    // } else {
-    //   mainUrlSocket = AppEnvironment().getSocketURL();
-    // }
+    if (urlDomain != '') {
+      locator<SocketChat>().setBaseUrl(urlDomain);
+    } else {
+      urlUat = AppEnvironment().getSocketURL();
+      // if case update link socket by api -> uncomment
+      locator<SocketChat>().setBaseUrl(urlUat);
+    }
     //set url custom domain
     var loginUrl = '${mainUrl}v3/auth/login';
     locator<DioHttpProvider>().setBaseUrl(mainUrl);
-    // if case update link socket by api -> uncomment
-    // locator<SocketChat>().setBaseUrl(mainUrlSocket);
     PreferenceUtils.setString("customDomain", mainUrl);
     print('loginUrl $loginUrl $username $password');
-
     //call api get data user
     try {
-      Response response = await _dio.post(loginUrl, data: {"email": username, "password": password});
-      Map<String, dynamic> jsonInput = jsonDecode('$response');
-      String user = jsonEncode(User.fromJson(jsonInput['data']));
-      await PreferenceUtils.remove("profile");
-      await PreferenceUtils.setString("profile", user);
-      var dataUser = User.fromJson(jsonInput['data']);
-      // print('------USER-------');
-      log("dataUser $dataUser");
-      return jsonInput['data']['access_token'];
+      if (key != '') {
+        Response response = await _dio.post(loginUrl, data: {"email": username, "password": password});
+        Map<String, dynamic> jsonInput = jsonDecode('$response');
+        String user = jsonEncode(User.fromJson(jsonInput['data']));
+        await PreferenceUtils.remove("profile");
+        await PreferenceUtils.setString("profile", user);
+        var dataUser = User.fromJson(jsonInput['data']);
+        // print('------USER-------');
+        log("dataUser $dataUser");
+        return jsonInput['data']['access_token'];
+      }
     } catch (e, stacktrace) {
       log("error login: $e, $stacktrace");
       return;

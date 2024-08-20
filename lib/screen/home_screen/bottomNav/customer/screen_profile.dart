@@ -289,7 +289,9 @@ class _ScreenProfileState extends State<ScreenProfile> {
     //map data to widget
     var itemPhone = state.contact.phone.map((e) {
       int index = state.contact.phone.indexOf(e);
-      return Padding(padding: EdgeInsets.only(bottom: 0), child: _buildItemPhone(context, number: e, state: state, index: index));
+      return Padding(
+          padding: EdgeInsets.only(bottom: state.contact.phone.length > 1 ? 10.0 : 0),
+          child: _buildItemPhone(context, number: e, state: state, index: index));
     }).toList();
     var itemEmailCenter = state.contact.email.map((e) {
       int index = state.contact.email.indexOf(e);
@@ -329,24 +331,19 @@ class _ScreenProfileState extends State<ScreenProfile> {
                       child: !(widget.image.contains('https'))
                           ? const CircleAvatar(radius: 40.0, backgroundImage: AssetImage("assets/images/userunknow.png"))
                           : CircleAvatar(radius: 40.0, backgroundImage: CachedNetworkImageProvider(widget.image))),
-                  Padding(
-                      padding: const EdgeInsets.all(4.0),
+                  Container(
+                      margin: const EdgeInsets.all(8.0),
                       child: Row(children: [
-                        SizedBox(width: 20),
+                        if (state.isEdit) SizedBox(width: 30),
                         Expanded(
-                          child: Text(state.contact.fullname,
-                              // state.contact.fullname.replaceAll(state.contact.fullname, '*' * state.contact.fullname.length),
-                              style: TextStyle(fontSize: textLarge, fontWeight: FontWeight.w500),
-                              textAlign: TextAlign.center),
-                        ),
+                            child: Text(state.contact.fullname,
+                                // state.contact.fullname.replaceAll(state.contact.fullname, '*' * state.contact.fullname.length),
+                                style: TextStyle(fontSize: textLarge, fontWeight: FontWeight.w500),
+                                textAlign: TextAlign.center)),
                         if (state.isEdit)
                           dialogEdit(context, title: translation(context).namest, controller: nameController, submit: () {
                             cubit.updatePhoneEmail(name: nameController.text, id: state.contact.id);
-                          },
-                              icon: Padding(
-                                padding: const EdgeInsets.only(right: 12.0),
-                                child: const Icon(Icons.edit, size: 18, color: k9E9E9E),
-                              ))
+                          }, icon: const Padding(padding: EdgeInsets.only(right: 12.0), child: Icon(Icons.edit, size: 18, color: k9E9E9E)))
                       ])),
                   Column(crossAxisAlignment: CrossAxisAlignment.start, children: [...itemEmailCenter]),
                   const SizedBox(height: 5),
@@ -442,7 +439,6 @@ class _ScreenProfileState extends State<ScreenProfile> {
                                   await cubit.removeAddPosGroupRela(id: state.contact.id, facebook: 1);
                                 })),
                       state),
-
                   _buildItem(
                       '${AppString.textZalo}:',
                       Row(
@@ -650,14 +646,13 @@ class _ScreenProfileState extends State<ScreenProfile> {
   };
   _buildItemPhone(BuildContext context, {required String number, required ContactsState state, required int index}) {
     //condition hide information
-    String phoneOriginal = '$number';
+    String phoneOriginal = number;
     ContactHide data = authPermission.hideInformation('config_hide'); //['config_hide']['contact']['phone']['start'] as int;
     if (data.phone != const DataReplace.empty()) {
       number = number.replaceRange(data.phone.start, data.phone.replace, '*' * data.phone.replace);
     }
 
     return Container(
-      margin: EdgeInsets.only(bottom: 8),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         // mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -878,7 +873,10 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 const SizedBox(width: 8.0),
                 // if (title !== 'Email')
                 InkWell(
-                    child: const Icon(Icons.highlight_remove_rounded, color: Colors.grey, size: 20),
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                        constraints: BoxConstraints(maxWidth: 30, minWidth: 25),
+                        child: const Icon(Icons.highlight_remove_rounded, color: Colors.grey, size: 20)),
                     onTap: () {
                       if (title == "Email") {
                         cubit.deleteEmail(index);
@@ -1050,20 +1048,20 @@ class _ScreenProfileState extends State<ScreenProfile> {
     );
   }
 
-  buildItemPhone(String title, Widget? widget, Widget iconAdd, ContactsState state) {
+  buildItemPhone(String title, Widget? widget, Widget icon, ContactsState state) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(10.0, 10.0, 10.0, 0),
+      padding: const EdgeInsets.fromLTRB(10.0, 6.0, 10.0, 6),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         SizedBox(
-          width: 100,
-          // flex: 3,
-          child: Text(title.toString(), style: const TextStyle(fontWeight: FontWeight.bold)),
-        ),
+            width: 100,
+            child: Padding(
+                padding: EdgeInsets.only(top: state.isEdit ? 0 : 4.0),
+                child: Text(title.toString(), style: const TextStyle(fontWeight: FontWeight.bold)))),
         Expanded(
             flex: state.isEdit != true ? 5 : 5,
             child: Container(
                 alignment: Alignment.centerLeft, child: Padding(padding: const EdgeInsets.only(left: 0.0), child: widget ?? const Text('-')))),
-        if (state.isEdit == true) iconAdd
+        if (state.isEdit == true) icon
       ]),
     );
   }
@@ -1075,7 +1073,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
     required controller,
     required Function submit,
   }) {
-    return GestureDetector(
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
       onTap: () => showDialog(
           context: context,
           builder: (BuildContext context) {
@@ -1167,7 +1166,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
   }
 
   dialogEditItems(BuildContext context, {required String title, required String content, required Function submit, int? index, Icon? icon}) {
-    return GestureDetector(
+    return InkWell(
+        borderRadius: BorderRadius.circular(12),
         onTap: () => showDialog(
             context: context,
             barrierDismissible: false,
@@ -1267,7 +1267,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                                 style: TextStyle(color: kBlueColor, fontWeight: FontWeight.bold, fontSize: textSmall))))
                   ]);
             }),
-        child: icon ?? const Icon(Icons.edit, size: 18, color: k9E9E9E));
+        child: Container(constraints: BoxConstraints(maxWidth: 30, minWidth: 25), child: icon ?? const Icon(Icons.edit, size: 18, color: k9E9E9E)));
   }
 
   dialogChip(BuildContext context, ContactsState state, {required title, required bool isTag}) {

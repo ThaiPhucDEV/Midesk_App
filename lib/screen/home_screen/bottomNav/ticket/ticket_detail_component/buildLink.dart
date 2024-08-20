@@ -310,28 +310,24 @@ class _buildLinkState extends State<buildLink> {
                               top: 105.0,
                               right: 0,
                               child: Container(
-                                  decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: const BorderRadius.all(Radius.circular(12.0))),
+                                  decoration: BoxDecoration(color: Colors.grey.shade200, borderRadius: const BorderRadius.all(Radius.circular(12.0))),
                                   height: 250,
                                   width: size.width * 0.5,
                                   child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        const SizedBox(width: 30.0),
-                                        Flexible(
-                                          child: Text(translation(context).listResult,
-                                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5)),
-                                        ),
-                                        IconButton(
+                                    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                                      const SizedBox(width: 30.0),
+                                      Flexible(
+                                        child: Text(translation(context).listResult,
+                                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5)),
+                                      ),
+                                      IconButton(
                                           padding: EdgeInsets.zero,
                                           icon: const Icon(Icons.close),
                                           onPressed: () {
                                             _cubit.openSearchRequester(false);
                                           },
-                                          color: kredAccent,
-                                        ),
-                                      ],
-                                    ),
+                                          color: kredAccent)
+                                    ]),
                                     Expanded(
                                         child: ListView(padding: const EdgeInsets.symmetric(horizontal: 10.0), children: [
                                       if (state.contacts.data.isNotEmpty)

@@ -381,7 +381,7 @@ class _MessageViewState extends State<MessageView> {
         Row(children: [
           for (var item in baseMessenger.image)
             if (!baseMessenger.image.toString().contains('null'))
-              (isImage(fileName: item.split('/').last))
+              (isImage(fileName: item.split('/').last) || item.contains("zalo-api.zadn.vn/api/emoticon"))
                   ? ImageMessage(
                       image: item,
                       dateTime: datetime,
@@ -726,6 +726,8 @@ class _NetworkImageHandlerViewerState extends State<NetworkImageHandlerViewer> {
     }
   }
 
+  bool isEmojiZalo() => widget.imageURL.contains('zalo-api.zadn.vn/api/emoticon');
+
   @override
   Widget build(BuildContext context) {
     bool isPicture = isImage(fileName: widget.imageURL) ? true : false;
@@ -758,15 +760,16 @@ class _NetworkImageHandlerViewerState extends State<NetworkImageHandlerViewer> {
             //     padding: const EdgeInsets.only(bottom: 5.0, right: 5.0),
             //     child: Text((widget.name), style: TextStyle(fontSize: 13.0, fontWeight: FontWeight.w400, color: widget.sender ? Colors.green : Colors.red[400]))),
             Container(
-              height: 250.0,
-              width: 180.0,
+              height: isEmojiZalo() ? 140.0 : 250.0,
+              width: isEmojiZalo() ? 140.0 : 180.0,
               padding: EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), color: kThemeApp.withOpacity(0.3)),
+              decoration:
+                  BoxDecoration(borderRadius: BorderRadius.circular(18), color: isEmojiZalo() ? Colors.transparent : kThemeApp.withOpacity(0.2)),
               child: Column(
                 children: [
                   Row(children: [
                     Expanded(
-                        child: Text((widget.name),
+                        child: Text(widget.name,
                             maxLines: 1,
                             style: TextStyle(fontSize: 13.0, fontWeight: FontWeight.w400, color: widget.sender ? Colors.green : Colors.red[400])))
                   ]),
@@ -776,8 +779,6 @@ class _NetworkImageHandlerViewerState extends State<NetworkImageHandlerViewer> {
                         borderRadius: BorderRadius.circular(18),
                         child: SizedBox(
                             child: CachedNetworkImage(
-                                width: 250,
-                                height: 160,
                                 errorWidget: (context, url, error) {
                                   canOpenImage = false;
                                   return Center(
