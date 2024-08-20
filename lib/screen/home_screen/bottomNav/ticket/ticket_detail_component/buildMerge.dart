@@ -306,7 +306,7 @@ class _buildMergeState extends State<buildMerge> {
                         right: 10.0,
                         child: Material(
                           child: Container(
-                              decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: const BorderRadius.all(Radius.circular(12.0))),
+                              decoration: BoxDecoration(color: Colors.grey.shade200, borderRadius: const BorderRadius.all(Radius.circular(12.0))),
                               height: 250,
                               width: size.width * 0.5,
                               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -316,7 +316,7 @@ class _buildMergeState extends State<buildMerge> {
                                           alignment: Alignment.centerRight,
                                           child: Text(translation(context).listResult,
                                               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5)))),
-                                  const SizedBox(width: 10.0),
+                                  // const SizedBox(width: 10.0),
                                   IconButton(
                                       padding: EdgeInsets.zero,
                                       icon: const Icon(Icons.close),

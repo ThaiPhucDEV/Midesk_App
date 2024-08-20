@@ -659,7 +659,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                         // ),
                         if (state.ticketMerges.isNotEmpty) const SizedBox(width: 10)
                       ])),
-                    if (state.ticketMerges.isNotEmpty)
+                    if (state.ticketMerges.isNotEmpty && TicketsCubit.valueFilterSelected != TicketsFilter.deleted)
                       InkResponse(
                           splashColor: Colors.transparent,
                           highlightColor: Colors.transparent,
@@ -880,7 +880,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                           isSelectedData: isSelectedData ?? false,
                                           longPress: () {
                                             _cubit.isHideTime(false);
-                                            if (MyApp.network == NetworkStatus.connect) {
+                                            if (MyApp.network == NetworkStatus.connect && TicketsCubit.valueFilterSelected != TicketsFilter.deleted) {
                                               if (isSelectItem == false) {
                                                 setState(() => isAlert = false);
                                               }
@@ -1174,71 +1174,9 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                         RoundedRectangleBorder(borderRadius: BorderRadius.circular(6.0), side: const BorderSide(color: k9E9E9E)))),
                 onPressed: () {
                   Navigator.pop(context);
-                  showDialog(
-                      context: context,
-                      builder: (BuildContext context) {
-                        return Center(
-                          child: Dialog(
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.0)),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                                  child: Column(
-                                    children: [
-                                      Row(children: [
-                                        const Icon(FontAwesomeIcons.trash, color: Colors.red, size: 14.0),
-                                        const SizedBox(width: 5.0),
-                                        Text(
-                                          translation(context).alertDeleteTicket,
-                                          style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                                        )
-                                      ]),
-                                      Padding(
-                                        padding: const EdgeInsets.only(top: 10.0, left: 12.0),
-                                        child: Text(translation(context).alertTitleDeleteTheSelectedTickets),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Row(mainAxisSize: MainAxisSize.min, children: [
-                                  TextButton(
-                                      // style: ButtonStyle(backgroundColor: MaterialStateProperty.resolveWith((states) {
-                                      //   return Colors.green;
-                                      // })),
-                                      child: const Text("OK", style: TextStyle(color: Colors.black)),
-                                      onPressed: () async {
-                                        _cubit.removeMultipleTicket();
-                                        _cubit.addItemMergesAndClear(isClearMerges: true);
-                                        selectedItem = {};
-                                        isSelectItem = false;
-                                        Navigator.of(context).pop();
-                                      }),
-                                  TextButton(
-                                      // style: ButtonStyle(backgroundColor: MaterialStateProperty.resolveWith((states) {
-                                      //   if (states.contains(MaterialState.pressed)) {
-                                      //     return Colors.green;
-                                      //   }
-                                      //   return Colors.grey[200];
-                                      // })),
-                                      child: Text(translation(context).cancel, style: const TextStyle(color: Colors.black)),
-                                      onPressed: () {
-                                        //     datas.remove();
-                                        // setState(() {});
-                                        // });
-                                        Navigator.pop(context);
-                                      }),
-                                  SizedBox(width: 5.0)
-                                ])
-                              ],
-                            ),
-                          ),
-                        );
-                      });
+                  dialogHandleDeleteTicket(context);
                 },
-                child: Text('${translation(context).delete}'), //${translation(context).ticket}
+                child: Text(translation(context).delete), //${translation(context).ticket}
               ),
               TextButton(
                 style: ButtonStyle(
@@ -1415,6 +1353,60 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
         );
       },
     );
+  }
+
+  void dialogHandleDeleteTicket(BuildContext context) {
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Center(
+              child: Dialog(
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.0)),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
+                    Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                        child: Column(children: [
+                          Row(children: [
+                            const Icon(FontAwesomeIcons.trash, color: Colors.red, size: 14.0),
+                            const SizedBox(width: 5.0),
+                            Text(translation(context).alertDeleteTicket,
+                                style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 16, fontWeight: FontWeight.w600))
+                          ]),
+                          Padding(
+                              padding: const EdgeInsets.only(top: 10.0, left: 12.0),
+                              child: Text(translation(context).alertTitleDeleteTheSelectedTickets))
+                        ])),
+                    Row(mainAxisSize: MainAxisSize.min, children: [
+                      TextButton(
+                          // style: ButtonStyle(backgroundColor: MaterialStateProperty.resolveWith((states) {
+                          //   return Colors.green;
+                          // })),
+                          child: const Text("OK", style: TextStyle(color: Colors.black)),
+                          onPressed: () async {
+                            _cubit.removeMultipleTicket();
+                            _cubit.addItemMergesAndClear(isClearMerges: true);
+                            selectedItem = {};
+                            isSelectItem = false;
+                            Navigator.of(context).pop();
+                          }),
+                      TextButton(
+                          // style: ButtonStyle(backgroundColor: MaterialStateProperty.resolveWith((states) {
+                          //   if (states.contains(MaterialState.pressed)) {
+                          //     return Colors.green;
+                          //   }
+                          //   return Colors.grey[200];
+                          // })),
+                          child: Text(translation(context).cancel, style: const TextStyle(color: Colors.black)),
+                          onPressed: () {
+                            //     datas.remove();
+                            // setState(() {});
+                            // });
+                            Navigator.pop(context);
+                          }),
+                      const SizedBox(width: 5.0)
+                    ])
+                  ])));
+        });
   }
 
   Center handleRefreshToken(TicketsState state) {

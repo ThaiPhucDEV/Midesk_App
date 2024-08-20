@@ -8,7 +8,7 @@ enum RemoveRestore { restore, removed, normal }
 
 class UserLocator {
   getUserMap() {
-    return jsonDecode(PreferenceUtils.getString("profile")!);
+    return jsonDecode(PreferenceUtils.getString("profile") ?? "");
   }
 
   RemoveRestore actionRemoveRestore = RemoveRestore.normal;
@@ -24,26 +24,26 @@ class UserLocator {
   }
 
   int getId() {
-    var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
-    var data = User.fromJson(userMap!);
+    var userMap = jsonDecode(PreferenceUtils.getString("profile") ?? "");
+    var data = User.fromJson(userMap);
     log("getId User  $data");
     return data.data_user.agent_id;
   }
 
   User getUser() {
-    var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
+    var userMap = jsonDecode(PreferenceUtils.getString("profile") ?? "");
     return User.fromJson(userMap);
   }
 
   List<Department> getDepartment() {
-    var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
+    var userMap = jsonDecode(PreferenceUtils.getString("profile") ?? "");
     var data = User.fromJson(userMap);
     return data.departments;
   }
 
   int getGroupId() {
-    var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
-    var data = User.fromJson(userMap!);
+    var userMap = jsonDecode(PreferenceUtils.getString("profile") ?? "");
+    var data = User.fromJson(userMap);
     return data.data_user.groupId;
   }
 }

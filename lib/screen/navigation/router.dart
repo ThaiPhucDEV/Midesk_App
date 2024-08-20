@@ -30,6 +30,7 @@ class AppRoute {
   final seemoreRepo = SeemoreRepository();
   final contactRepo = ContactsRepo();
   final socketChat = SocketChat();
+  final chatRepository = ChatRepository();
 
   static final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
   Route<dynamic>? generateRoute(RouteSettings settings) {
@@ -42,7 +43,7 @@ class AppRoute {
           builder: (context) {
             ArgChatDetail arg = settings.arguments as ArgChatDetail;
             return BlocProvider(
-              create: (context) => ChatPageCubit(SocketChat(), ChatRepository(), ticketRepo),
+              create: (context) => ChatPageCubit(socketChat, chatRepository, ticketRepo),
               child: ChatPage(
                   flag: arg.flag,
                   newChats: arg.newChats,
@@ -159,7 +160,7 @@ class AppRoute {
           settings: settings,
           builder: (context) {
             return BlocProvider(
-              create: (context) => ChatPageCubit(SocketChat(), ChatRepository(), TicketRepository()),
+              create: (context) => ChatPageCubit(socketChat, chatRepository, ticketRepo),
               child: ChatPage(
                 flag: agrument.flag,
                 chats: agrument.chat,

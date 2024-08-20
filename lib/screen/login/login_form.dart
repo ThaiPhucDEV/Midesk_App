@@ -2,6 +2,7 @@ import 'dart:developer';
 
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lottie/lottie.dart';
@@ -73,7 +74,12 @@ class LoginFormState extends State<LoginForm> {
 
   VersionKey? valueSelected;
   String? valueVersion;
-  List<VersionKey> keyDatas = [VersionKey('Midesk Portal'), VersionKey('Midesk Omni'), VersionKey('Midesk Omni v3')];
+  List<VersionKey> keyDatas = [
+    VersionKey('Midesk Portal'),
+    VersionKey('Midesk Omni'),
+    VersionKey('Midesk Omni v3'),
+    if (kDebugMode) VersionKey('Midesk Uat'),
+  ];
   @override
   void initState() {
     super.initState();
@@ -112,6 +118,11 @@ class LoginFormState extends State<LoginForm> {
       case "midesk-omni-v3":
         setState(() {
           valueSelected = keyDatas[2];
+        });
+
+      case "midesk-uat":
+        setState(() {
+          valueSelected = keyDatas[3];
         });
     }
   }
@@ -435,8 +446,8 @@ class LoginFormState extends State<LoginForm> {
                                   itemPadding: EdgeInsets.zero,
                                   offset: const Offset(0.0, -10),
                                   decoration: InputDecoration(
-                                    labelText: "${translation(context).version}",
-                                    contentPadding: const EdgeInsets.symmetric(vertical: 4, horizontal: 1),
+                                    labelText: translation(context).version, errorText: 'sai ròi',
+                                    contentPadding: const EdgeInsets.symmetric(vertical: 4),
                                     isDense: true,
                                     // border: OutlineInputBorder(
                                     //   borderSide: const BorderSide(color: Colors.red, width: 2.0),
@@ -444,36 +455,31 @@ class LoginFormState extends State<LoginForm> {
                                     // ),
                                   ),
                                   dropdownPadding: EdgeInsets.only(left: 10),
-                                  dropdownDecoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(10),
-                                    color: kF4F4F4,
-                                  ),
+                                  dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: kF4F4F4),
                                   // dropdownPadding: EdgeInsets.only(left: 10),
-                                  hint: Text(
-                                    "${translation(context).choose} ${translation(context).version.toLowerCase()}",
-                                    style: TextStyle(color: Colors.grey.shade500),
-                                  ),
+                                  hint: Text("${translation(context).choose} ${translation(context).version.toLowerCase()}",
+                                      style: TextStyle(color: Colors.grey.shade500)),
                                   value: valueSelected,
-                                  icon: const Padding(
-                                    padding: EdgeInsets.only(right: 0.0),
-                                    child: Icon(Icons.keyboard_arrow_down, color: kBlackColor),
-                                  ),
+                                  icon:
+                                      const Padding(padding: EdgeInsets.only(right: 0.0), child: Icon(Icons.keyboard_arrow_down, color: kBlackColor)),
                                   items: keyDatas.map((VersionKey data) {
-                                    return DropdownMenuItem(
-                                      value: data,
-                                      child: Row(children: [Text(data.name)]),
-                                    );
+                                    return DropdownMenuItem(value: data, child: Row(children: [Text(data.name)]));
                                   }).toList(),
                                   onChanged: (VersionKey? newValue) {
                                     switch (newValue!.name) {
                                       case "Midesk Portal":
                                         valueVersion = 'midesk-portal';
+                                      case "Midesk Uat":
+                                        valueVersion = 'midesk-uat';
                                       case "Midesk Omni":
                                         valueVersion = 'midesk-omni';
                                       case "Midesk Omni v3":
                                         valueVersion = 'midesk-omni-v3';
                                     }
-                                    print('data cyy $valueVersion');
+                                    setState(() {
+                                      valueVersion;
+                                    });
+                                    print('data select version:: $valueVersion');
                                   }))),
 
                       // Visibility(
