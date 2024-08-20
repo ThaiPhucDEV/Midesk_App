@@ -61,17 +61,17 @@ class UserRepository {
     print('loginUrl $loginUrl $username $password');
     //call api get data user
     try {
-      if (key != '') {
-        Response response = await _dio.post(loginUrl, data: {"email": username, "password": password});
-        Map<String, dynamic> jsonInput = jsonDecode('$response');
-        String user = jsonEncode(User.fromJson(jsonInput['data']));
-        await PreferenceUtils.remove("profile");
-        await PreferenceUtils.setString("profile", user);
-        var dataUser = User.fromJson(jsonInput['data']);
-        // print('------USER-------');
-        log("dataUser $dataUser");
-        return jsonInput['data']['access_token'];
-      }
+      // if (key != '') {
+      Response response = await _dio.post(loginUrl, data: {"email": username, "password": password});
+      Map<String, dynamic> jsonInput = jsonDecode('$response');
+      String user = jsonEncode(User.fromJson(jsonInput['data']));
+      await PreferenceUtils.remove("profile");
+      await PreferenceUtils.setString("profile", user);
+      var dataUser = User.fromJson(jsonInput['data']);
+      // print('------USER-------');
+      log("dataUser $dataUser");
+      return jsonInput['data']['access_token'];
+      // }
     } catch (e, stacktrace) {
       log("error login: $e, $stacktrace");
       return;

@@ -69,7 +69,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         String currentIdKey = state.idKey;
         log('idNewMess = $idNewMess = currentIdKey $currentIdKey');
         if (idNewMess == currentIdKey) {
-          mountedSocket = true;
+          // mountedSocket = true;
           List<dynamic> msg = [];
           msg.insertAll(0, newMessages);
           debounce.run(() {

@@ -402,7 +402,6 @@ class _InputMessage extends State<ChatTextInput> {
                                     Navigator.of(context).pop();
                                     //   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
                                     //       content: Text('Cant load file ,because file more than 1MB')));
-
                                     cubit.eventAddTagFail();
                                   }
                                 },

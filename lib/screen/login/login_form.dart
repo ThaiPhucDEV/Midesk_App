@@ -74,6 +74,7 @@ class LoginFormState extends State<LoginForm> {
 
   VersionKey? valueSelected;
   String? valueVersion;
+  bool firstClickLogin = false;
   List<VersionKey> keyDatas = [
     VersionKey('Midesk Portal'),
     VersionKey('Midesk Omni'),
@@ -271,6 +272,9 @@ class LoginFormState extends State<LoginForm> {
         );
         //   userRepository.isLogin = true;
       }
+      setState(() {
+        firstClickLogin = true;
+      });
     });
   }
 
@@ -446,7 +450,8 @@ class LoginFormState extends State<LoginForm> {
                                   itemPadding: EdgeInsets.zero,
                                   offset: const Offset(0.0, -10),
                                   decoration: InputDecoration(
-                                    labelText: translation(context).version, errorText: 'sai ròi',
+                                    labelText: translation(context).version,
+                                    // errorText: valueVersion == '' && firstClickLogin == true ? "" : null,
                                     contentPadding: const EdgeInsets.symmetric(vertical: 4),
                                     isDense: true,
                                     // border: OutlineInputBorder(

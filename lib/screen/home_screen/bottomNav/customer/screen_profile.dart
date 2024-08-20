@@ -451,7 +451,12 @@ class _ScreenProfileState extends State<ScreenProfile> {
                             InkWell(
                               borderRadius: BorderRadius.circular(8),
                               onTap: () {
-                                handleDialogCallZcc(context, state.listZalo, state.contact);
+                                var listId = state.contact.zaloId.isNotEmpty;
+                                if (listId) {
+                                  handleDialogCallZcc(context, state.listZalo, state.contact);
+                                } else {
+                                  MySnackBar.showSnackBar(context, title: 'Nhắn tin cho ZaloOA để sử dụng tính năng này', color: kredAccent);
+                                }
                               },
                               child: Container(
                                 padding: EdgeInsets.all(2),
@@ -573,27 +578,28 @@ class _ScreenProfileState extends State<ScreenProfile> {
   }
 
   Future<dynamic> handleDialogCallZcc(BuildContext context, List<ZaloId> items, Contact contact) {
+    List<String> listId = contact.zaloId.split(',');
+    log('list idd $listId');
     return showAdaptiveActionSheet(
         context: context,
         title: Text(translation(context).selectZaloToCall,
-            textAlign: TextAlign.center, style: TextStyle(fontSize: 18.0, color: Colors.black, fontWeight: FontWeight.w500)),
+            textAlign: TextAlign.center, style: const TextStyle(fontSize: 18.0, color: Colors.black, fontWeight: FontWeight.w500)),
         androidBorderRadius: 30,
         actions: <BottomSheetAction>[
-          for (var item in items)
+          for (var item in listId)
             BottomSheetAction(
-                title: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  ClipOval(child: Image.network(item.avatar ?? "", width: 30, height: 30)),
-                  const SizedBox(width: 8),
-                  Text("${item.page}", style: TextStyle(color: Colors.blue, fontSize: 18))
+                title: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+                  ClipOval(child: Image.asset("assets/images/zalo_icon.png", width: 30, height: 30)),
+                  SizedBox(width: SizeExtension.maxWidth * 0.7, child: Text(item, style: TextStyle(color: Colors.blue, fontSize: 18)))
                 ]),
                 onPressed: (context) {
-                  log('aaa;');
                   if (mounted) {
                     Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) =>
-                                CallingPage(isCallOut: true, extension: "${item.prefix}${contact.zaloName}", displayName: "${item.zaloOa}")));
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) =>
+                                    CallingPage(isCallOut: true, extension: "${items.first.prefix}${contact.zaloId}", displayName: contact.zaloName)))
+                        .whenComplete(() => Navigator.of(context).pop());
                   }
                   // Navigator.of(context).pop();
                   //
