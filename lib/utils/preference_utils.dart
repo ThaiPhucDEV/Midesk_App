@@ -23,13 +23,11 @@ class PreferenceUtils {
   //sets
   static Future<bool> setBool(String key, bool value) async => await _preps!.setBool(key, value);
 
-  static Future<bool> setDouble(String key, double value) async =>
-      await _preps!.setDouble(key, value);
+  static Future<bool> setDouble(String key, double value) async => await _preps!.setDouble(key, value);
 
   static Future<bool> setInt(String key, int value) async => await _preps!.setInt(key, value);
 
-  static Future<bool> setString(String key, String value) async =>
-      await _preps!.setString(key, value);
+  static Future<bool> setString(String key, String value) async => await _preps!.setString(key, value);
 
   static setStringDomain(String value, String chat) async {
     if (value != "https://api-dev2021.midesk.vn/api/") {
@@ -37,7 +35,7 @@ class PreferenceUtils {
       domainSocketChat = chat;
 
       locator<DioHttpProvider>().setBaseUrl(domain);
-      locator<SocketChat>().setBaseUrl(domainSocketChat);
+      // locator<SocketChat>().setBaseUrl(domainSocketChat);
       // SocketChat().setBaseUrl(chat);
 
       await _preps!.setString('customDomain', domain);
@@ -50,8 +48,7 @@ class PreferenceUtils {
     }
   }
 
-  static Future<bool> setStringList(String key, List<String> value) async =>
-      await _preps!.setStringList(key, value);
+  static Future<bool> setStringList(String key, List<String> value) async => await _preps!.setStringList(key, value);
 
   //gets
   static bool? getBool(String key) => _preps?.getBool(key);

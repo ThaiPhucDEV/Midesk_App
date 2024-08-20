@@ -29,7 +29,7 @@ class ItemPinMessage extends StatelessWidget {
                       const SizedBox(height: 5.0),
                       HtmlWidget(data.message),
                       const SizedBox(height: 8.0),
-                      Text(DateCommon.convertTimeStampToDMHM(1716532639), style: const TextStyle(fontSize: 8, color: Colors.grey))
+                      Text(data.type, style: const TextStyle(fontSize: 8, color: Colors.grey))
                     ]),
                   ),
                 ],

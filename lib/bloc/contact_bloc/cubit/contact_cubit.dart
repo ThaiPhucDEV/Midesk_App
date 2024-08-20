@@ -10,6 +10,7 @@ import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 import 'package:midesk/utils/action/debounce.dart';
 import '../../../model/chat/MessageDetail.dart';
+import '../../../model/home/contacts/ZaloID.dart';
 import '../../../model/home/contacts/contact.dart';
 import '../../../model/home/ticket/ticket/tags.dart';
 import '../../../network/app_exception.dart';
@@ -20,17 +21,7 @@ import '../../../utils/app_string.dart';
 part 'contact_state.dart';
 
 class ContactsCubit extends Cubit<ContactsState> {
-  ContactsCubit(this.contactsRepo) : super(ContactsState(fieldOA: FieldsOA(key: [], title: ''))) {
-    SocketChat socketChat = SocketChat();
-    socketChat.connect();
-    socketChat.openTicket((p0) {
-      /////handle update when call
-      print("open ticket PROFILE $p0");
-      // int id = 7638;
-      int id = p0['id'];
-      print('ticket id called PROFILE:: $id');
-    });
-  }
+  ContactsCubit(this.contactsRepo) : super(ContactsState(fieldOA: FieldsOA(key: [], title: '')));
   late ContactsRepo contactsRepo;
   bool firstRefresh = false;
 
@@ -62,6 +53,22 @@ class ContactsCubit extends Cubit<ContactsState> {
     } on AppException catch (e) {
       tryCatchError(e);
     }
+  }
+
+  //get list of Zalo ID
+  getListZaloID() async {
+    // try {
+    emit(state.copyWith(status: StateContact.loading));
+    await contactsRepo.getListZaloID().then((value) {
+      List<ZaloId> dd = value;
+      // List<ZaloId> dd = [...value, ...value];
+      emit(state.copyWith(status: StateContact.success, listZalo: dd));
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(status: StateContact.actionFailure, message: 'Failed'));
+    });
+    // } on AppException catch (e) {
+    //   tryCatchError(e);
+    // }
   }
 
 /*
@@ -298,8 +305,9 @@ class ContactsCubit extends Cubit<ContactsState> {
   }
 
 //update phone,email
-  Future updatePhoneEmail({String? phone, String? email, required int id, int? indexEmail, int? indexPhone, int? idTag, int? idAssign}) async {
-    await contactsRepo.updatePhoneEmail(state.phone, state.email, id, indexEmail, indexPhone, idTag, idAssign).then((value) async {
+  Future updatePhoneEmail(
+      {String? phone, String? email, required int id, int? indexEmail, int? indexPhone, int? idTag, int? idAssign, String? name}) async {
+    await contactsRepo.updatePhoneEmail(state.phone, state.email, id, indexEmail, indexPhone, idTag, idAssign, name).then((value) async {
       await contactsRepo.fetchDetailContact(id).then((data) {
         emit(state.copyWith(contact: data, status: StateContact.actionSuccess, message: AppString.textSuccessfully));
       });

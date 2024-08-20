@@ -1,4 +1,5 @@
 {
+    "selectZaloToCall":"Chọn zalo để gọi",
     "alertTransferChat":"Bạn có muốn chuyển chat cho",
     "alertNoSupportFileFB":"Facebook chưa hỗ trợ loại file này!",
     "notifyCanOpenFile":"Không mở được tệp, hãy thử lại sau",

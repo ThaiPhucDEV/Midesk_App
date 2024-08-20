@@ -138,6 +138,7 @@ class ContactAPI {
     int? indexPhone,
     int? idTag,
     int? idAssign,
+    String? name,
   ) async {
     try {
       Map<String, dynamic> body = {
@@ -146,7 +147,10 @@ class ContactAPI {
         "tag": {"new": idTag},
         "assign_agent": {"new": idAssign}
       };
-      var rs = await _apiDioHttpProvider.dioPutRequest('v2/contact/special-update/$id', params: body);
+      Map<String, dynamic> body2 = {"fullname": "$name"};
+      String url1 = "v2/contact/special-update";
+      String url2 = name != null ? "v2/contact" : url1;
+      var rs = await _apiDioHttpProvider.dioPutRequest('$url2/$id', params: name != null ? body2 : body);
       print('this is data from updatePhoneEmail ' + rs.toString());
       return rs;
     } on AppException catch (e) {
@@ -355,6 +359,16 @@ class ContactAPI {
       return rs;
     } catch (e) {
       print("getActivityAPI RESPONSE $e");
+      return Future.error(e);
+    }
+  }
+
+  getListZaloAPI() async {
+    try {
+      var rs = await _apiDioHttpProvider.dioGetRequest('v2/zalo/getZaloCallConfig');
+      return rs;
+    } catch (e) {
+      print("getListZaloAPI RESPONSE $e");
       return Future.error(e);
     }
   }

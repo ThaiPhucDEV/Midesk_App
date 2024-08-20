@@ -21,8 +21,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
 
   bool isCustomDomain = false;
 
-  LoginBloc({required this.userRepository, required this.ticketRepository})
-      : super(LoginInitial()) {
+  LoginBloc({required this.userRepository, required this.ticketRepository}) : super(LoginInitial()) {
     on<LoginButtonPressed>(loginButton);
     on<ToggleCustomDomainEvent>((event, emit) async {
       print('DEBUG TOGGLE: from event: ${event.isCustomDomain}');
@@ -32,19 +31,18 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     });
   }
   //get domain from server
-  Future<bool> authenticateCustomDomain(String key) async {
-    print('key: $key');
-    Map<String, String> mapData = {"key": key};
+  Future<bool> authenticateCustomDomain(String keyResponse) async {
+    print('key: $keyResponse');
+    Map<String, String> mapData = {"key": keyResponse};
     try {
       var responseAuth =
-          (await dio.Dio(dio.BaseOptions(baseUrl: "https://webapp-api-dev.micxm.vn/"))
-              .post("user/middleware/auth?code=Prd2023%23", data: mapData));
-      if ((responseAuth.data["status"] as bool)) {
+          (await dio.Dio(dio.BaseOptions(baseUrl: "https://webapp-api-dev.micxm.vn/")).post("user/middleware/auth?code=Prd2023%23", data: mapData));
+      if (responseAuth.data["status"] as bool) {
         String url = responseAuth.data!['data']['url'];
         String socketUrl = responseAuth.data!['data']['socket_url'];
 
         PreferenceUtils.setStringDomain(url, socketUrl);
-        PreferenceUtils.setString('keyDomain', key);
+        PreferenceUtils.setString('keyDomain', keyResponse);
 
         print("URL Signing: $url");
         isCustomDomain = true;
@@ -64,14 +62,14 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     try {
       String? key = event.key;
       if (key != null && MyApp.network == NetworkStatus.connect && key != '') {
-        bool isAuthenticateSuccess = await authenticateCustomDomain(key);
+        bool isAuthenticateSuccess = await authenticateCustomDomain(key ?? "");
         if (!isAuthenticateSuccess) {
           emit(AuthenticateKeyCustomState(false));
           return;
         }
       }
       //call api login
-      await userRepository.login(event.username, event.password).then((value) async {
+      await userRepository.login(event.username, event.password, key).then((value) async {
         PreferenceUtils.setString("token", value);
         LabelSerivce().deleteFile();
         CategorySerivce().deleteFile();

@@ -48,16 +48,12 @@ class _ListEventTicketState extends State<ListEventTicket> {
       body: BlocConsumer<TicketDetailCubit, TicketDetailState>(
         listener: (context, state) {
           if (state.ticketStatus == StatusDetail.deleteSuccess) {
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                content: Text(translation(context).deletedSuccess),
-                behavior: SnackBarBehavior.floating,
-                backgroundColor: kThemeApp));
+            ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(translation(context).deletedSuccess), behavior: SnackBarBehavior.floating, backgroundColor: kThemeApp));
           }
           if (state.ticketStatus == StatusDetail.deleteFail) {
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                content: Text(translation(context).deletedFail),
-                behavior: SnackBarBehavior.floating,
-                backgroundColor: kThemeApp));
+            ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(translation(context).deletedFail), behavior: SnackBarBehavior.floating, backgroundColor: kThemeApp));
           }
         },
         builder: (context, state) {
@@ -73,8 +69,7 @@ class _ListEventTicketState extends State<ListEventTicket> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                            Text(translation(context).listEvent,
-                                style: const TextStyle(fontSize: 18.0, fontWeight: FontWeight.w600)),
+                            Text(translation(context).listEvent, style: const TextStyle(fontSize: 18.0, fontWeight: FontWeight.w600)),
                             const SizedBox(height: 4.0),
                             DefaultTextStyle(
                                 style: const TextStyle(fontSize: 11, color: Colors.black),
@@ -124,8 +119,7 @@ class _ListEventTicketState extends State<ListEventTicket> {
                           ? const CircularProgressIndicator(color: kThemeApp)
                           : Expanded(
                               child: ListView(shrinkWrap: true, children: [
-                                if (state.events.eventTicket.isEmpty)
-                                  Padding(padding: const EdgeInsets.only(top: 100.0), child: EmptyData()),
+                                if (state.events.eventTicket.isEmpty) Padding(padding: const EdgeInsets.only(top: 100.0), child: EmptyData()),
                                 for (var element in state.events.eventTicket)
                                   Padding(
                                     padding: const EdgeInsets.only(top: 12.0),
@@ -199,9 +193,7 @@ class _ListEventTicketState extends State<ListEventTicket> {
                   textAlign: TextAlign.center,
                   text: TextSpan(children: <TextSpan>[
                     TextSpan(text: "${translation(context).alertCloseEvent}", style: const TextStyle(color: Colors.black)),
-                    TextSpan(
-                        text: "${item.eventTitle}?",
-                        style: const TextStyle(color: Colors.black, fontSize: 16.0, fontWeight: FontWeight.w500)),
+                    TextSpan(text: "${item.eventTitle}?", style: const TextStyle(color: Colors.black, fontSize: 16.0, fontWeight: FontWeight.w500)),
                     // const TextSpan(text: " không?", style: TextStyle(color: Colors.black)),
                   ])),
               const SizedBox(height: 20),
@@ -252,10 +244,8 @@ class _TagEventState extends State<TagEvent> {
     String number = widget.value == '' ? '0' : widget.value;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
-      decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8.0),
-          border: Border.all(width: 0.5),
-          color: widget.isSelected ? Colors.grey[350] : null),
+      decoration:
+          BoxDecoration(borderRadius: BorderRadius.circular(8.0), border: Border.all(width: 0.5), color: widget.isSelected ? Colors.grey[350] : null),
       child: Text("${widget.title}($number)"),
     );
   }
@@ -375,8 +365,8 @@ class _BuildEventTicketState extends State<BuildEventTicket> {
                             isExpanded: true,
                             buttonPadding: const EdgeInsets.only(left: 8),
                             dropdownMaxHeight: 150,
-                            buttonDecoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.0, color: Colors.black87)),
+                            buttonDecoration:
+                                BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.0, color: Colors.black87)),
                             dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
                             scrollbarAlwaysShow: true,
                             hint: Text(selectPL ?? translation(context).choose),
@@ -420,11 +410,9 @@ class _BuildEventTicketState extends State<BuildEventTicket> {
                                     readOnly: true,
                                     onTap: () async {
                                       DateFormat dateFormat = DateFormat('yyyy-MM-dd');
+                                      var dateNow = DateTime.now();
                                       timePicker = await showDatePicker(
-                                          context: context,
-                                          initialDate: DateTime.now(),
-                                          firstDate: DateTime.now(),
-                                          lastDate: DateTime(2030));
+                                          context: context, initialDate: DateTime.now(), firstDate: DateTime.now(), lastDate: DateTime(2030));
 
                                       if (timePicker != null && timePicker != selectedDate) {
                                         setState(() {
@@ -437,21 +425,15 @@ class _BuildEventTicketState extends State<BuildEventTicket> {
                                             context: context,
                                             initialTime: TimeOfDay.now(),
                                             builder: (BuildContext context, Widget? child) {
-                                              return MediaQuery(
-                                                  data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-                                                  child: child!);
+                                              return MediaQuery(data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true), child: child!);
                                             });
                                         if (picked != null) {
                                           setState(() {
                                             timeOfday = picked;
-                                            // controllerTime.text = selectedDate.toLocal().toString() +
-                                            //     timeOfday!.hour.toString() +
-                                            //     timeOfday!.minute.toString();
                                             TimeOfDay timeOfDay = TimeOfDay(hour: timeOfday!.hour, minute: timeOfday!.minute);
                                             DateTime dateTime = DateTime(0, 0, 0, timeOfDay.hour, timeOfDay.minute);
                                             String formattedTime = DateFormat.Hms().format(dateTime);
-                                            controllerTime.text =
-                                                "${dateFormat.format(selectedDate)} $formattedTime"; //$formattedTime";
+                                            controllerTime.text = "${dateFormat.format(selectedDate)} $formattedTime"; //$formattedTime";
                                             log("time: ${controllerTime.text.toString()}");
                                           });
                                         }
@@ -479,8 +461,7 @@ class _BuildEventTicketState extends State<BuildEventTicket> {
                                       buttonPadding: const EdgeInsets.only(left: 8),
                                       dropdownMaxHeight: 150,
                                       buttonDecoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(12),
-                                          border: Border.all(width: 0.0, color: Colors.black87)),
+                                          borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.0, color: Colors.black87)),
                                       dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
                                       scrollbarAlwaysShow: true,
                                       hint: Text(translation(context).remindType),

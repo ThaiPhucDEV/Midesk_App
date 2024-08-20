@@ -77,7 +77,7 @@ class NotificationCubit extends Cubit<NotificationState> {
 
 //init socket
   initSocket() async {
-    socketChat.connect();
+    // socketChat.connect();
   }
 
 //loadmore notification
