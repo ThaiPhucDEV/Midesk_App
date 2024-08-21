@@ -63,6 +63,7 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
           socket.on('addedRoom', (data) {});
           socket.on('endCall', (data) async {
             // await AppMethodChannel.instance.invokeMethod(MethodKey.missedCall);
+            print("SOCKET ENDCALLLLLLL-------->>");
             isAnsweredCall = data['isAnswered'] == true;
             isEndCallFromSocket = true;
             if (!isReactivePopup && !isAnsweredCall) {
@@ -117,7 +118,11 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
       timerTimeOut = Timer.periodic(timeOut, (timer) async {
         isTimeOut = true;
         if (currCall == null) {
-          SipCubit.instance.helper.unregister(true);
+          if (isAnswerCall) {
+            emit(AppCallingState(AppCallingStateEnum.end));
+          } else {
+            SipCubit.instance.helper.unregister(true);
+          }
         }
 
         timerTimeOut.cancel();
@@ -215,10 +220,15 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
       if (isFromPusher) {
         await CallKeep.instance.endAllCalls();
         print("Da call end all call");
-        SipCubit.instance.helper.unregister(true);
+        if (state.state == CallStateEnum.FAILED) {
+          SipCubit.instance.helper.unregister(true);
+        } else if (state.state == CallStateEnum.ENDED) {
+          emit(AppCallingState(AppCallingStateEnum.end));
+        }
+      } else {
+        emit(AppCallingState(AppCallingStateEnum.end));
+        SipCubit.instance.helper.removeMiFoneHelperListener(this);
       }
-      emit(AppCallingState(AppCallingStateEnum.end));
-      SipCubit.instance.helper.removeMiFoneHelperListener(this);
     } else if (state.state == CallStateEnum.ACCEPTED) {
       emit(TimerSate("Connecting..."));
       emit(AppCallingState(AppCallingStateEnum.answer));
@@ -246,8 +256,11 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
   }
 
   @override
-  void registrationStateChanged(RegistrationState state) {
+  void registrationStateChanged(RegistrationState state) async {
     // TODO: implement registrationStateChanged
+    if (state.state == RegistrationStateEnum.UNREGISTERED) {
+      await AppMethodChannel.instance.invokeMethod(MethodKey.closeApp);
+    }
   }
 
   @override

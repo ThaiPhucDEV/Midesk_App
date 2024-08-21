@@ -41,7 +41,6 @@ import mitek_callkeep
             if(call.method == "getTokenVoip"){
                 result(UserDefaults.standard.string(forKey: "tokenVoip"))
             }
-            result(UserDefaults.standard.string(forKey: "tokenVoip"))
             if(call.method == "missed_call"){
                 print("Missed call called")
                 let content = UNMutableNotificationContent()
