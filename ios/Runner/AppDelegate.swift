@@ -36,9 +36,12 @@ import mitek_callkeep
             if(call.method == "disable_flag_incoming"){
                 let preferences = UserDefaults.standard
                 preferences.set(false,forKey: "isIncomingFlag")
-                print("Xuong native")
                 result(true)
             }
+            if(call.method == "getTokenVoip"){
+                result(UserDefaults.standard.string(forKey: "tokenVoip"))
+            }
+            result(UserDefaults.standard.string(forKey: "tokenVoip"))
             if(call.method == "missed_call"){
                 print("Missed call called")
                 let content = UNMutableNotificationContent()
@@ -55,6 +58,10 @@ import mitek_callkeep
                 // add our notification request
                 UNUserNotificationCenter.current().add(request)
                 result(true)
+            }
+            if(call.method == "close_app"){
+                UIApplication.shared.perform(#selector(NSXPCConnection.suspend))
+                exit(0)
             }
         })
         
@@ -75,7 +82,8 @@ import mitek_callkeep
     func pushRegistry(_ registry: PKPushRegistry, didUpdate credentials: PKPushCredentials, for type: PKPushType) {
         print(credentials.token)
         let deviceToken = credentials.token.map { String(format: "%02x", $0) }.joined()
-        print(deviceToken)
+        print("Token voip: \(deviceToken)")
+        UserDefaults.standard.set(deviceToken,forKey: "tokenVoip")
         //Save deviceToken to your server
         SwiftCallKeepPlugin.sharedInstance?.setDevicePushTokenVoIP(deviceToken)
     }

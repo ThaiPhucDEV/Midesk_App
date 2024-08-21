@@ -1,13 +1,11 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_settings_ui/flutter_settings_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:lottie/lottie.dart';
-import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
+import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/utils/common.dart';
 import 'package:midesk/utils/preference_utils.dart';
 
@@ -87,14 +85,14 @@ class _SettingsScreenDetailState extends State<SettingsScreenDetail> {
           });
       print('DELETE');
     } else {
-      await FirebaseTokenRepository()
-          .insertToken(deviceToken!, platformDevice, deviceId!, deviceName!, data.data_user.agent_id, data.data_user.extension)
-          .then((value) => {
-                print("[PUSH TOKEN TO SERVER]  ${value.toString()}"),
-                setState(() {
-                  notificationsEnabled = true;
-                })
-              });
+      // await FirebaseTokenRepository()
+      //     .insertToken(deviceToken!, platformDevice, deviceId!, deviceName!, data.data_user.agent_id, data.data_user.extension)
+      //     .then((value) => {
+      //           print("[PUSH TOKEN TO SERVER]  ${value.toString()}"),
+      //           setState(() {
+      //             notificationsEnabled = true;
+      //           })
+      //         });
       print('INSERT');
     }
     PreferenceUtils.setBool("key-PushNotification", notificationsEnabled);
@@ -113,7 +111,8 @@ class _SettingsScreenDetailState extends State<SettingsScreenDetail> {
           ),
           title: Text(translation(context).advanced_setting,
               // translation(context).setting,
-              style: TextStyleCustom.dynamicLightTextStyle(textColor: kWhiteColor, fontSize: 20.0, fontWeight: FontWeight.w500)),
+              style: TextStyleCustom.dynamicLightTextStyle(
+                  textColor: kWhiteColor, fontSize: 20.0, fontWeight: FontWeight.w500)),
           centerTitle: true,
         ),
         body: buildSettingsList());
@@ -121,63 +120,73 @@ class _SettingsScreenDetailState extends State<SettingsScreenDetail> {
 
   Widget buildSettingsList() {
     return SettingsList(sections: [
-      SettingsSection(title: translation(context).settings, titlePadding: const EdgeInsets.only(top: 10, left: 10), tiles: [
-        SettingsTile(
-            title: translation(context).language,
-            subtitle: language,
-            leading: const Icon(FontAwesomeIcons.language),
-            onPressed: (context) {
-              // Navigator.push(
-              //   context,
-              //   CupertinoPageRoute(
-              //     builder: (context) => const LanguagesScreen(),
-              //   ),
-              // );
-              showDialog(
-                builder: (context) {
-                  return Dialog(
-                      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20.0))),
-                      child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        Container(
-                            decoration: const BoxDecoration(
-                                color: kAppBar,
-                                borderRadius: BorderRadius.only(topLeft: Radius.circular(20.0), topRight: Radius.circular(20.0))),
-                            alignment: Alignment.center,
-                            height: 50.0,
-                            child: Text(translation(context).selectLanguage,
-                                style: const TextStyle(fontSize: 18.0, color: kWhiteColor, fontWeight: FontWeight.bold))),
-                        Container(
-                            decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(20.0))),
-                            child: Column(mainAxisSize: MainAxisSize.min, children: [
-                              buildFlagItem(
-                                  context: context,
-                                  onTap: () {
-                                    changeLanguages(0, "en");
-                                    Navigator.pop(context);
-                                  },
-                                  country: '🇬🇧   English',
-                                  trailing: 0),
-                              Container(height: 1.0, color: Colors.grey[350]),
-                              buildFlagItem(
-                                  context: context,
-                                  onTap: () {
-                                    changeLanguages(1, "vi");
-                                    Navigator.pop(context);
-                                  },
-                                  country: '🇻🇳   Việt Nam',
-                                  trailing: 1)
-                            ]))
-                      ]));
-                },
-                context: context,
-              );
-            })
-        // SettingsTile(
-        //   title: 'Environment',
-        //   subtitle: kReleaseMode ? "Production" : 'UAT',
-        //   leading: const Icon(Icons.cloud_queue),
-        // ),
-      ])
+      SettingsSection(
+          title: translation(context).settings,
+          titlePadding: const EdgeInsets.only(top: 10, left: 10),
+          tiles: [
+            SettingsTile(
+                title: translation(context).language,
+                subtitle: language,
+                leading: const Icon(FontAwesomeIcons.language),
+                onPressed: (context) {
+                  // Navigator.push(
+                  //   context,
+                  //   CupertinoPageRoute(
+                  //     builder: (context) => const LanguagesScreen(),
+                  //   ),
+                  // );
+                  showDialog(
+                    builder: (context) {
+                      return Dialog(
+                          shape: const RoundedRectangleBorder(
+                              borderRadius: BorderRadius.all(Radius.circular(20.0))),
+                          child: Column(mainAxisSize: MainAxisSize.min, children: [
+                            Container(
+                                decoration: const BoxDecoration(
+                                    color: kAppBar,
+                                    borderRadius: BorderRadius.only(
+                                        topLeft: Radius.circular(20.0),
+                                        topRight: Radius.circular(20.0))),
+                                alignment: Alignment.center,
+                                height: 50.0,
+                                child: Text(translation(context).selectLanguage,
+                                    style: const TextStyle(
+                                        fontSize: 18.0,
+                                        color: kWhiteColor,
+                                        fontWeight: FontWeight.bold))),
+                            Container(
+                                decoration: const BoxDecoration(
+                                    borderRadius: BorderRadius.all(Radius.circular(20.0))),
+                                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                  buildFlagItem(
+                                      context: context,
+                                      onTap: () {
+                                        changeLanguages(0, "en");
+                                        Navigator.pop(context);
+                                      },
+                                      country: '🇬🇧   English',
+                                      trailing: 0),
+                                  Container(height: 1.0, color: Colors.grey[350]),
+                                  buildFlagItem(
+                                      context: context,
+                                      onTap: () {
+                                        changeLanguages(1, "vi");
+                                        Navigator.pop(context);
+                                      },
+                                      country: '🇻🇳   Việt Nam',
+                                      trailing: 1)
+                                ]))
+                          ]));
+                    },
+                    context: context,
+                  );
+                })
+            // SettingsTile(
+            //   title: 'Environment',
+            //   subtitle: kReleaseMode ? "Production" : 'UAT',
+            //   leading: const Icon(Icons.cloud_queue),
+            // ),
+          ])
       // SettingsSection(
       //   title: 'Security',
       //   tiles: [
@@ -252,13 +261,20 @@ class _SettingsScreenDetailState extends State<SettingsScreenDetail> {
     ]);
   }
 
-  Widget buildFlagItem({required BuildContext context, required Function onTap, required String country, required int trailing}) {
+  Widget buildFlagItem(
+      {required BuildContext context,
+      required Function onTap,
+      required String country,
+      required int trailing}) {
     return InkWell(
-        onTap: () => onTap(), child: ListTile(trailing: trailingWidget(trailing), title: Row(children: [Text(country)])));
+        onTap: () => onTap(),
+        child: ListTile(trailing: trailingWidget(trailing), title: Row(children: [Text(country)])));
   }
 
   Widget trailingWidget(int index) {
-    return (languageIndex == index) ? const Icon(Icons.check, color: Colors.blue) : const Icon(null);
+    return (languageIndex == index)
+        ? const Icon(Icons.check, color: Colors.blue)
+        : const Icon(null);
   }
 
   void changeLanguages(int index, String selectedCountry) {
@@ -296,6 +312,8 @@ class _SettingsScreenDetailState extends State<SettingsScreenDetail> {
                 ),
                 Flexible(child: Text(data, style: const TextStyle(fontSize: 12.0)))
               ])
-            : Container(alignment: Alignment.center, child: Text(data, style: const TextStyle(fontSize: 12.0)))));
+            : Container(
+                alignment: Alignment.center,
+                child: Text(data, style: const TextStyle(fontSize: 12.0)))));
   }
 }

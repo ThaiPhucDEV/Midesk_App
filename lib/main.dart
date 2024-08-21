@@ -19,12 +19,25 @@ import 'screen/chat/chat_screen.dart';
 
 class ListenRejectCallSip implements MiFoneHelperListener {
   MiFoneHelper helper;
-  ListenRejectCallSip(this.helper);
+  late Timer _timer;
+  Call? _call;
+  ListenRejectCallSip(this.helper) {
+    _timer = Timer.periodic(
+      const Duration(seconds: 5),
+      (timer) {
+        if (_call == null) {
+          helper.unregister(true);
+        }
+        _timer.cancel();
+      },
+    );
+  }
 
   @override
   void callStateChanged(Call call, CallState state) {
     print("CallState reject call: ${state.state}");
     if (state.state == CallStateEnum.PROGRESS) {
+      _call = call;
       call.hangup({"cause": Causes.BUSY, "status_code": 486});
     } else if (state.state == CallStateEnum.FAILED) {
       helper.unregister(true);
@@ -76,7 +89,8 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
         accentColor: "#FF006766",
         notificationIcon: 'mipmap/launcher_icon',
       ),
-      iosConfig: CallKeepIosConfig(iconName: 'Icon', maximumCallGroups: 1, handleType: CallKitHandleType.generic),
+      iosConfig: CallKeepIosConfig(
+          iconName: 'Icon', maximumCallGroups: 1, handleType: CallKitHandleType.generic),
     );
     var uuid = const Uuid().v4();
     final config = CallKeepIncomingConfig.fromBaseConfig(
@@ -104,7 +118,8 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
         accentColor: "#FF006766",
         notificationIcon: 'mipmap/ic_launcher',
       ),
-      iosConfig: CallKeepIosConfig(iconName: 'Icon', maximumCallGroups: 1, handleType: CallKitHandleType.generic),
+      iosConfig: CallKeepIosConfig(
+          iconName: 'Icon', maximumCallGroups: 1, handleType: CallKitHandleType.generic),
     );
     var uuid = const Uuid().v4();
     final config = CallKeepIncomingConfig.fromBaseConfig(
@@ -116,7 +131,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
       callerName: displayName,
       extra: {"data1": "ddwwd", "data2": 'dwqddddd'},
     );
-    CallKeep.instance.displayIncomingCall(config);
+    await CallKeep.instance.displayIncomingCall(config);
     await PreferenceUtils.setBool(PrefKey.isIncomingFromFCM, true);
     CallKeep.instance.onEvent.listen((event) async {
       if (event == null) return;
@@ -134,7 +149,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
           print("DECLINED =========================================");
           MiFoneHelper helper = MiFoneHelper();
           helper.addMiFoneHelperListener(ListenRejectCallSip(helper));
-          SipInfo sipInfo = DecryptionUtil.getSipInfo();
+          SipInfo sipInfo = DecryptionUtil.getSipInfo()!;
           String sipProxy = sipInfo.proxy;
           String port = sipInfo.port;
           String ext = sipInfo.extension;
@@ -142,7 +157,10 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
           String domain = sipInfo.domain;
           UaSettings settings = UaSettings();
           settings.webSocketUrl = "wss://$sipProxy:$port/wss";
-          final Map<String, String> wsExtraHeaders = {'Origin': 'https://$sipProxy', 'Host': '$sipProxy:$port'};
+          final Map<String, String> wsExtraHeaders = {
+            'Origin': 'https://$sipProxy',
+            'Host': '$sipProxy:$port'
+          };
           settings.domain = domain;
           settings.webSocketSettings.extraHeaders = wsExtraHeaders;
           settings.webSocketSettings.allowBadCertificate = true;
@@ -188,11 +206,13 @@ Future main() async {
         RepositoryProvider(create: (context) => ChatRepository()),
       ],
       child: MultiBlocProvider(providers: [
-        BlocProvider<TicketsCubit>(create: (context) => TicketsCubit(TicketRepository(), SocketChat()), child: MyApp()),
+        BlocProvider<TicketsCubit>(
+            create: (context) => TicketsCubit(TicketRepository(), SocketChat()), child: MyApp()),
         BlocProvider<AuthenticationBloc>(create: (context) {
           // return AuthenticationBloc(
           // userRepository: context.read<UserRepository>());
-          return AuthenticationBloc(userRepository: context.read<UserRepository>())..add(AuthenticationInited());
+          return AuthenticationBloc(userRepository: context.read<UserRepository>())
+            ..add(AuthenticationInited());
         })
       ], child: MyApp())));
 }
@@ -310,12 +330,16 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         content: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            NetworkStatus.connect == MyApp.network ? const Icon(Icons.wifi) : const Icon(Icons.wifi_off),
+            NetworkStatus.connect == MyApp.network
+                ? const Icon(Icons.wifi)
+                : const Icon(Icons.wifi_off),
             const SizedBox(width: 8.0),
             SizedBox(
               width: 300,
               child: Text(
-                NetworkStatus.connect == MyApp.network ? FunctionCommon.getAlert(hasConnect) : FunctionCommon.getAlert(noConnect),
+                NetworkStatus.connect == MyApp.network
+                    ? FunctionCommon.getAlert(hasConnect)
+                    : FunctionCommon.getAlert(noConnect),
                 maxLines: 2,
               ),
             )
@@ -330,24 +354,39 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     return MultiBlocProvider(
         providers: [
           BlocProvider<TicketsCubit>(
-              create: (context) => TicketsCubit(ticketRepo, socketChat), child: TicketScreen(scrollController: scrollController)),
-          BlocProvider<ShowHideBottomCubit>(create: (context) => ShowHideBottomCubit(), child: TicketScreen(scrollController: scrollController)),
+              create: (context) => TicketsCubit(ticketRepo, socketChat),
+              child: TicketScreen(scrollController: scrollController)),
+          BlocProvider<ShowHideBottomCubit>(
+              create: (context) => ShowHideBottomCubit(),
+              child: TicketScreen(scrollController: scrollController)),
           BlocProvider<TicketDetailCubit>(
-              create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketChat), child: TicketScreen(scrollController: scrollController)),
-          BlocProvider<ChatCubit>(create: (context) => ChatCubit(SocketChat()), child: ChatsScreen()),
-          BlocProvider<ChatPageCubit>(create: (context) => ChatPageCubit(SocketChat(), ChatRepository(), ticketRepo)),
-          BlocProvider<ContactsCubit>(create: (context) => ContactsCubit(customersRepo), child: ContactScreen()),
-          BlocProvider<SettingCubit>(create: (context) => SettingCubit(SettingRepo()), child: ContactScreen()),
+              create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketChat),
+              child: TicketScreen(scrollController: scrollController)),
+          BlocProvider<ChatCubit>(
+              create: (context) => ChatCubit(SocketChat()), child: ChatsScreen()),
+          BlocProvider<ChatPageCubit>(
+              create: (context) => ChatPageCubit(SocketChat(), ChatRepository(), ticketRepo)),
+          BlocProvider<ContactsCubit>(
+              create: (context) => ContactsCubit(customersRepo), child: ContactScreen()),
+          BlocProvider<SettingCubit>(
+              create: (context) => SettingCubit(SettingRepo()), child: ContactScreen()),
           // BlocProvider<NotificationCubit>(create: (context) => NotificationCubit(notifiRepo, socketChat)),
-          BlocProvider<NotificationCubit>(create: (context) => NotificationCubit(notifiRepo, socketChat), child: HomeScreen()),
+          BlocProvider<NotificationCubit>(
+              create: (context) => NotificationCubit(notifiRepo, socketChat), child: HomeScreen()),
           BlocProvider<TicketNewCubit>(
               create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat),
               child: ScreenNewTicket(newContact: const Contact.empty())),
-          BlocProvider<ChatCubit>(create: (context) => ChatCubit(SocketChat()), child: TicketScreen()),
-          BlocProvider<CloseChatCubit>(create: (context) => CloseChatCubit(TicketRepository(), socketChat), child: ScreenCloseChat()),
-          BlocProvider<ContactNewCubit>(create: (context) => ContactNewCubit(customersRepo), child: const ScreenNewContact()),
+          BlocProvider<ChatCubit>(
+              create: (context) => ChatCubit(SocketChat()), child: TicketScreen()),
+          BlocProvider<CloseChatCubit>(
+              create: (context) => CloseChatCubit(TicketRepository(), socketChat),
+              child: ScreenCloseChat()),
+          BlocProvider<ContactNewCubit>(
+              create: (context) => ContactNewCubit(customersRepo), child: const ScreenNewContact()),
           BlocProvider<ChartCubit>(create: (context) => ChartCubit(SettingRepo())),
-          BlocProvider<TicketNewCubit>(create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat), child: const HomeScreen()),
+          BlocProvider<TicketNewCubit>(
+              create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat),
+              child: const HomeScreen()),
         ],
         child: ScreenUtilInit(
           designSize: const Size(360, 690),

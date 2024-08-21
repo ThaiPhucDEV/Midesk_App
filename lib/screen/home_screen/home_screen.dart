@@ -220,6 +220,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
   @override
   Future<void> didChangeAppLifecycleState(AppLifecycleState state) async {
     print("[CHECK LifeCycleState:  $state]");
+    if (CallingPage.isOpening) return;
     if (Platform.isAndroid) {
       if (state == AppLifecycleState.hidden) {
         if (SipCubit.instance.helper.registered || SipCubit.instance.helper.connecting) {
@@ -238,7 +239,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
           SipCubit.instance.unregister();
         }
       } else if (state == AppLifecycleState.hidden) {
-        // await MethodUtil.instance.invokeMethod(MethodKey.closeApp);
+        await AppMethodChannel.instance.invokeMethod(MethodKey.closeApp);
       }
     }
     if (state == AppLifecycleState.detached) {
@@ -265,16 +266,22 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
       );
     } else {}
     initChat();
-    String deviceToken = await getDeviceToken();
-    print("=====>> TOKEN PUSH NOTIFICATION  [$deviceToken]");
-    PreferenceUtils.setString("key-tokenFirebase", deviceToken);
+    FirebaseMessaging firebaseMessage = FirebaseMessaging.instance;
+    String tokenFirebase = await firebaseMessage.getToken() ?? '';
+    print("=====>> TOKEN PUSH NOTIFICATION  [$tokenFirebase]");
+    PreferenceUtils.setString("key-tokenFirebase", tokenFirebase);
     String platformDevice = await Common().getPlatform();
     String? deviceId = await Common().getId();
     String? deviceName = await Common().getDeviceName();
     var dataUser = locator.get<UserLocator>().getUser().data_user;
+    String? tokenPushApns;
+    if (Platform.isIOS) {
+      tokenPushApns = await AppMethodChannel.instance.invokeMethod(MethodKey.getTokenVoip);
+    }
     await FirebaseTokenRepository()
-        .insertToken(deviceToken, platformDevice, deviceId!, deviceName!, dataUser.agent_id,
-            dataUser.extension)
+        .insertToken(tokenFirebase, platformDevice, deviceId!, deviceName!, dataUser.agent_id,
+            dataUser.extension,
+            apnsToken: tokenPushApns)
         .then((value) => {
               print("[PUSH TOKEN TO SERVER]  ${value.toString()}"),
               PreferenceUtils.setBool("key-PushNotification", true),
@@ -458,18 +465,6 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
         ),
       );
     });
-  }
-
-  Future getDeviceToken() async {
-    FirebaseMessaging.instance.requestPermission();
-    FirebaseMessaging firebaseMessage = FirebaseMessaging.instance;
-    late String deviceToken;
-    if (Platform.isAndroid) {
-      deviceToken = await firebaseMessage.getToken() ?? '';
-    } else {
-      deviceToken = await firebaseMessage.getAPNSToken() ?? '';
-    }
-    return deviceToken;
   }
 
   _buildBody() {
