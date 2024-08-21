@@ -35,6 +35,8 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
   bool isAnswerCall = false;
   bool isDeclineCall = false;
   bool isEndCallFromSocket = false;
+  bool isReactivePopup = false;
+  bool isAnsweredCall = false;
   late MediaStream _localStream;
   Timer? _timer;
   late Timer timerTimeOut;
@@ -55,13 +57,17 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
             url, IO.OptionBuilder().setTransports(['websocket']).disableAutoConnect().build());
         socket.connect();
         socket.onConnect((_) {
-          SipInfo sipInfo = DecryptionUtil.getSipInfo();
+          SipInfo sipInfo = DecryptionUtil.getSipInfo()!;
           String token = PreferenceUtils.getString(PrefKey.fcmToken) ?? '';
           // String info = md5.convert(utf8.encode(profile.extension + token)).toString();
           socket.on('addedRoom', (data) {});
           socket.on('endCall', (data) async {
+            // await AppMethodChannel.instance.invokeMethod(MethodKey.missedCall);
+            isAnsweredCall = data['isAnswered'] == true;
             isEndCallFromSocket = true;
-            await AppMethodChannel.instance.invokeMethod(MethodKey.missedCall);
+            if (!isReactivePopup && !isAnsweredCall) {
+              await AppMethodChannel.instance.invokeMethod(MethodKey.missedCall);
+            }
             if (currCall != null) {
               currCall!.hangup({"cause": Causes.BUSY, "status_code": 486});
             } else {
@@ -206,32 +212,11 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
     } else if (state.state == CallStateEnum.ENDED || state.state == CallStateEnum.FAILED) {
       if (_timer != null) _timer!.cancel();
       await disableFlagIncoming();
-      // if (isFromPusher && Platform.isIOS) {
-      //   await CallKeep.instance.endAllCalls();
-      //   if (isIncomingFlag && !isAnswerCall && !isDeclineCall) {
-      //     final callKeepBaseConfig = CallKeepBaseConfig(
-      //       appName: 'MiDesk',
-      //       androidConfig: CallKeepAndroidConfig(
-      //         logo: 'mipmap/launcher_icon',
-      //         accentColor: "#FF006766",
-      //         notificationIcon: 'mipmap/launcher_icon',
-      //       ),
-      //       iosConfig: CallKeepIosConfig(
-      //           iconName: 'Icon', maximumCallGroups: 1, handleType: CallKitHandleType.generic),
-      //     );
-      //     var uuid = const Uuid().v4();
-      //     final config = CallKeepIncomingConfig.fromBaseConfig(
-      //       config: callKeepBaseConfig,
-      //       uuid: uuid,
-      //       contentTitle: PreferenceUtils.getString(PrefKeyUtils.prevDisplayName) ?? 'Unknow',
-      //       hasVideo: false,
-      //       handle: PrefUtils.instance.getString(PrefKeyUtils.prevCallNum) ?? 'Unknow',
-      //       callerName: PrefUtils.instance.getString(PrefKeyUtils.prevDisplayName) ?? 'Unknow',
-      //     );
-      //     await CallKeep.instance.showMissCallNotification(config);
-      //   }
-      //   helper.unregister(true);
-      // }
+      if (isFromPusher) {
+        await CallKeep.instance.endAllCalls();
+        print("Da call end all call");
+        SipCubit.instance.helper.unregister(true);
+      }
       emit(AppCallingState(AppCallingStateEnum.end));
       SipCubit.instance.helper.removeMiFoneHelperListener(this);
     } else if (state.state == CallStateEnum.ACCEPTED) {

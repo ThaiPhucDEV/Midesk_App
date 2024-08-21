@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:midesk/network/constants_base.dart';
 
 import '../network/rest_api.dart';
@@ -7,14 +8,16 @@ class FirebaseTokenRepository {
   final apiDioHttpProvider = locator<DioHttpProvider>();
 
   Future insertToken(String token, String platform, String deviceId, String deviceName, int? userId,
-      String? extension) async {
+      String? extension,
+      {String? apnsToken}) async {
     Map<String, dynamic> body = {
       "deviceId": deviceId,
       "userId": userId,
       "deviceName": deviceName,
-      "token": token,
+      "token": token, // token firebase
+      "apnsToken": apnsToken, // token apns
       "extension": extension,
-      "platform": platform
+      "platform": platform + (kDebugMode ? ".dev" : ""),
     };
     print('dioPost Method insertToken $body');
     final response =
@@ -24,12 +27,13 @@ class FirebaseTokenRepository {
   }
 
   Future deleteToken(String deviceId, int? userId) async {
-    Map<String, dynamic>? params = {
+    Map<String, dynamic>? body = {
       "deviceId": deviceId,
       "userId": userId,
     };
     final response =
-        await apiDioHttpProvider.dioDeleteRequest(ConstantBase.deleteTokenFirebase, params: params);
+        await apiDioHttpProvider.dioDeleteRequest(ConstantBase.deleteTokenFirebase, body: body);
+    print("response delete token $response");
     return response;
   }
 

@@ -47,8 +47,9 @@ class DecryptionUtil {
     return utf8.decode(decrypted);
   }
 
-  static SipInfo getSipInfo() {
-    String sipEncrypted = PreferenceUtils.getString("key-sip") ?? "";
+  static SipInfo? getSipInfo() {
+    String? sipEncrypted = PreferenceUtils.getString("key-sip");
+    if (sipEncrypted == null) return null;
     String parseData = DecryptionUtil.DecryptAES(sipEncrypted);
     Map<String, dynamic> decodedData = jsonDecode(parseData);
     String proxy = decodedData['pr'];
