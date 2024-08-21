@@ -86,6 +86,7 @@ class LoginFormState extends State<LoginForm> {
     super.initState();
     _initPackageInfo();
     String keyDomain = PreferenceUtils.getString('keyDomain') ?? "";
+    print('aaaa');
     valueVersion = keyDomain;
     customDomainController.text = keyDomain;
     if (customDomainController.text != '') {
@@ -103,6 +104,15 @@ class LoginFormState extends State<LoginForm> {
         languageIndex = 0;
         dropdownvalue = "English";
       }
+    });
+  }
+
+  actionClearKey() {
+    PreferenceUtils.remove('keyDomain');
+    setState(() {
+      valueVersion = PreferenceUtils.getString('keyDomain') ?? "";
+      valueSelected = null;
+      log('datta $valueVersion');
     });
   }
 
@@ -444,48 +454,61 @@ class LoginFormState extends State<LoginForm> {
                       // ),
                       Container(
                           margin: const EdgeInsets.only(top: 20.0, right: 10, left: 10),
-                          child: DropdownButtonHideUnderline(
-                              child: DropdownButtonFormField2<VersionKey>(
-                                  buttonPadding: EdgeInsets.zero,
-                                  itemPadding: EdgeInsets.zero,
-                                  offset: const Offset(0.0, -10),
-                                  decoration: InputDecoration(
-                                    labelText: translation(context).version,
-                                    // errorText: valueVersion == '' && firstClickLogin == true ? "" : null,
-                                    contentPadding: const EdgeInsets.symmetric(vertical: 4),
-                                    isDense: true,
-                                    // border: OutlineInputBorder(
-                                    //   borderSide: const BorderSide(color: Colors.red, width: 2.0),
-                                    //   borderRadius: BorderRadius.circular(10.0),
-                                    // ),
-                                  ),
-                                  dropdownPadding: EdgeInsets.only(left: 10),
-                                  dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: kF4F4F4),
-                                  // dropdownPadding: EdgeInsets.only(left: 10),
-                                  hint: Text("${translation(context).choose} ${translation(context).version.toLowerCase()}",
-                                      style: TextStyle(color: Colors.grey.shade500)),
-                                  value: valueSelected,
-                                  icon:
-                                      const Padding(padding: EdgeInsets.only(right: 0.0), child: Icon(Icons.keyboard_arrow_down, color: kBlackColor)),
-                                  items: keyDatas.map((VersionKey data) {
-                                    return DropdownMenuItem(value: data, child: Row(children: [Text(data.name)]));
-                                  }).toList(),
-                                  onChanged: (VersionKey? newValue) {
-                                    switch (newValue!.name) {
-                                      case "Midesk Portal":
-                                        valueVersion = 'midesk-portal';
-                                      case "Midesk Uat":
-                                        valueVersion = 'midesk-uat';
-                                      case "Midesk Omni":
-                                        valueVersion = 'midesk-omni';
-                                      case "Midesk Omni v3":
-                                        valueVersion = 'midesk-omni-v3';
-                                    }
-                                    setState(() {
-                                      valueVersion;
-                                    });
-                                    print('data select version:: $valueVersion');
-                                  }))),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: DropdownButtonHideUnderline(
+                                    child: DropdownButtonFormField2<VersionKey>(
+                                        buttonPadding: EdgeInsets.zero,
+                                        itemPadding: EdgeInsets.zero,
+                                        offset: const Offset(0.0, -10),
+                                        decoration: InputDecoration(
+                                          labelText: translation(context).version,
+                                          // errorText: valueVersion == '' && firstClickLogin == true ? "" : null,
+                                          contentPadding: const EdgeInsets.symmetric(vertical: 4),
+                                          isDense: true,
+                                          // border: OutlineInputBorder(
+                                          //   borderSide: const BorderSide(color: Colors.red, width: 2.0),
+                                          //   borderRadius: BorderRadius.circular(10.0),
+                                          // ),
+                                        ),
+                                        dropdownPadding: EdgeInsets.only(left: 10),
+                                        dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: kF4F4F4),
+                                        // dropdownPadding: EdgeInsets.only(left: 10),
+                                        hint: Text("${translation(context).choose} ${translation(context).version.toLowerCase()}",
+                                            style: TextStyle(color: Colors.grey.shade500)),
+                                        value: valueSelected,
+                                        icon: const Padding(
+                                            padding: EdgeInsets.only(right: 0.0), child: Icon(Icons.keyboard_arrow_down, color: kBlackColor)),
+                                        items: keyDatas.map((VersionKey data) {
+                                          return DropdownMenuItem(value: data, child: Row(children: [Text(data.name)]));
+                                        }).toList(),
+                                        onChanged: (VersionKey? newValue) {
+                                          switch (newValue!.name) {
+                                            case "Midesk Portal":
+                                              valueVersion = 'midesk-portal';
+                                            case "Midesk Uat":
+                                              valueVersion = 'midesk-uat';
+                                            case "Midesk Omni":
+                                              valueVersion = 'midesk-omni';
+                                            case "Midesk Omni v3":
+                                              valueVersion = 'midesk-omni-v3';
+                                          }
+                                          setState(() {
+                                            valueVersion;
+                                          });
+                                          print('data select version:: $valueVersion');
+                                        })),
+                              ),
+                              if (kDebugMode)
+                                IconButton(
+                                  icon: Icon(Icons.highlight_remove_sharp, color: kredAccent),
+                                  onPressed: () {
+                                    actionClearKey();
+                                  },
+                                ),
+                            ],
+                          )),
 
                       // Visibility(
                       //   visible: isCustomDomain,
@@ -626,18 +649,16 @@ class LoginFormState extends State<LoginForm> {
                               Text(translation(context).remember)
                             ],
                           ),
-                          TextButton(
-                              onPressed: () {
-                                Navigator.push(context, MaterialPageRoute(
-                                  builder: (context) {
-                                    return ScreenSendOTP();
-                                  },
-                                ));
-                              },
-                              child: Text(
-                                "Forget password",
-                                style: TextStyle(color: Colors.blue),
-                              ))
+                          if (kDebugMode)
+                            TextButton(
+                                onPressed: () {
+                                  Navigator.push(context, MaterialPageRoute(
+                                    builder: (context) {
+                                      return ScreenSendOTP();
+                                    },
+                                  ));
+                                },
+                                child: const Text("Forget password", style: TextStyle(color: Colors.blue)))
                         ],
                       ),
 

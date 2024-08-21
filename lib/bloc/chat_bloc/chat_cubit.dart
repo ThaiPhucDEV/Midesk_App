@@ -43,7 +43,7 @@ class ChatCubit extends Cubit<ChatState> {
           if (isContextDetail) {
             emit(state.copyWith(chats: messages, countNewChat: 1, status: StateStatus.loaded));
           } else {
-            await IsarService().getAllChatType('inbox').then((chats) async {
+            IsarService().getAllChatType('inbox').then((chats) {
               // if (mountedSocket == false) {
               List<ChatMessage> listMessage = [];
               var element = ChatMessage();

@@ -67,6 +67,8 @@ class FunctionCommon {
         return "Pending";
       case 'Solved' || "solved":
         return "Solved";
+      case 'Closed' || "closed":
+        return "Closed";
       default:
         return "-";
     }

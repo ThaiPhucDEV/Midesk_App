@@ -128,7 +128,7 @@ class ChatPageChild extends State<ChatPage> {
   @override
   void dispose() {
     super.dispose();
-    // _cubit.dispose();
+    _cubit.dispose();
     // mountedSocket = false;
   }
 

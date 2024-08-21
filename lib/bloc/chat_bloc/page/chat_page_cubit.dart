@@ -136,7 +136,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
 
   bool _isDisposed = false;
   void dispose() {
-    _socket.dispose();
+    // _socket.dispose();
     _isDisposed = true;
   }
 
