@@ -17,7 +17,7 @@ class FirebaseTokenRepository {
       "token": token, // token firebase
       "apnsToken": apnsToken, // token apns
       "extension": extension,
-      "platform": platform + (kDebugMode ? ".dev" : ""),
+      "platform": platform + (!kDebugMode ? ".dev" : ""),
     };
     print('dioPost Method insertToken $body');
     final response =
