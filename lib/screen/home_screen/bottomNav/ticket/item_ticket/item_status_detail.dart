@@ -36,8 +36,10 @@ class _ItemStatusDetailState extends State<ItemStatusDetail> {
       return item(value: 'Open', color: kOpenStatus);
     } else if (input == 'Pending' || input == 'pending') {
       return item(value: 'Pending', color: kPendingStatus);
-    } else if (input == 'Closed' || input == 'closed' || input == 'solved' || input == "Solved") {
+    } else if (input == 'solved' || input == "Solved") {
       return item(value: 'Solved', color: kSolvedStatus);
+    } else if (input == 'Closed' || input == 'closed') {
+      return item(value: 'Closed', color: kSolvedStatus);
     } else {
       return item(value: input, color: kSolvedStatus);
     }

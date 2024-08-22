@@ -307,7 +307,7 @@ class TicketAPI {
           'search_or': (isLoadMore) ? valueSearchOrLoadMore : 'status<like>closed',
           'groupid': 'desc&field=tag,createby'
         };
-        url = 'v2/closed/ticket';
+        url = 'v2/getall/ticket';
 
         if (!isFilterAdvance) {
           params.addAll(params2);

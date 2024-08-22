@@ -1,5 +1,6 @@
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lottie/lottie.dart';
@@ -69,18 +70,19 @@ class LoginFormState extends State<LoginForm> {
 
   VersionKey? valueSelected;
   String? valueVersion;
+  bool firstClickLogin = false;
   List<VersionKey> keyDatas = [
     VersionKey('Midesk Portal'),
     VersionKey('Midesk Omni'),
     VersionKey('Midesk Omni v3'),
-    VersionKey('Midesk Uat'),
-    // if (kDebugMode) VersionKey('Midesk Uat'),
+    if (kDebugMode) VersionKey('Midesk Uat'),
   ];
   @override
   void initState() {
     super.initState();
     _initPackageInfo();
     String keyDomain = PreferenceUtils.getString('keyDomain') ?? "";
+
     valueVersion = keyDomain;
     customDomainController.text = keyDomain;
     if (customDomainController.text != '') {
@@ -98,6 +100,14 @@ class LoginFormState extends State<LoginForm> {
         languageIndex = 0;
         dropdownvalue = "English";
       }
+    });
+  }
+
+  actionClearKey() {
+    PreferenceUtils.remove('keyDomain');
+    setState(() {
+      valueVersion = PreferenceUtils.getString('keyDomain') ?? "";
+      valueSelected = null;
     });
   }
 
@@ -124,8 +134,7 @@ class LoginFormState extends State<LoginForm> {
   }
 
   void scrollBottom() {
-    scrollController.animateTo(50.0,
-        curve: Curves.easeOut, duration: const Duration(milliseconds: 100));
+    scrollController.animateTo(50.0, curve: Curves.easeOut, duration: const Duration(milliseconds: 100));
   }
 
   Future<void> _initPackageInfo() async {
@@ -158,8 +167,7 @@ class LoginFormState extends State<LoginForm> {
     }
   }
 
-  ScaffoldFeatureController<SnackBar, SnackBarClosedReason> snackBarWidget(
-      {required String data, Color color = Colors.redAccent}) {
+  ScaffoldFeatureController<SnackBar, SnackBarClosedReason> snackBarWidget({required String data, Color color = Colors.redAccent}) {
     return ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         backgroundColor: color,
         // padding: EdgeInsets.all(4.0),
@@ -168,13 +176,10 @@ class LoginFormState extends State<LoginForm> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
         content: color == kThemeApp
             ? Row(children: [
-                LottieBuilder.asset('assets/lottie/checked.json',
-                    animate: true, width: 30.0, height: 30.0),
+                LottieBuilder.asset('assets/lottie/checked.json', animate: true, width: 30.0, height: 30.0),
                 Flexible(child: Text(data, style: const TextStyle(fontSize: 12.0)))
               ])
-            : Container(
-                alignment: Alignment.centerLeft,
-                child: Text(data, style: const TextStyle(fontSize: 12.0)))));
+            : Container(alignment: Alignment.centerLeft, child: Text(data, style: const TextStyle(fontSize: 12.0)))));
   }
 
   initDomain() async {
@@ -272,23 +277,22 @@ class LoginFormState extends State<LoginForm> {
         );
         //   userRepository.isLogin = true;
       }
+      setState(() {
+        firstClickLogin = true;
+      });
     });
   }
 
   @override
   Widget build(BuildContext context) {
     return BlocListener<LoginBloc, LoginState>(listenWhen: (prev, curr) {
-      return curr is LoginFailure ||
-          curr is LoginNoInternet ||
-          curr is LoginSuccess ||
-          curr is AuthenticateKeyCustomState;
+      return curr is LoginFailure || curr is LoginNoInternet || curr is LoginSuccess || curr is AuthenticateKeyCustomState;
     }, listener: (context, state) {
       print('DEBUG TOGGLE: from listener: ${state.runtimeType}');
       if (state is LoginFailure) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content:
-                Text("${translation(context).login} ${translation(context).fail}".toUpperCase()),
+            content: Text("${translation(context).login} ${translation(context).fail}".toUpperCase()),
             backgroundColor: Colors.red,
           ),
         );
@@ -303,13 +307,11 @@ class LoginFormState extends State<LoginForm> {
       }
       if (state is LoginSuccess) {
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
-        BlocProvider.of<AuthenticationBloc>(context)
-            .add(AuthenticationTokenSaved(token: state.token));
+        BlocProvider.of<AuthenticationBloc>(context).add(AuthenticationTokenSaved(token: state.token));
       }
       if (state is AuthenticateKeyCustomState) {
         if (!state.isSuccess) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text(translation(context).notFoundDomain), backgroundColor: Colors.red));
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(translation(context).notFoundDomain), backgroundColor: Colors.red));
         }
       }
     }, child: BlocBuilder<LoginBloc, LoginState>(builder: (context, state) {
@@ -447,51 +449,61 @@ class LoginFormState extends State<LoginForm> {
                       // ),
                       Container(
                           margin: const EdgeInsets.only(top: 20.0, right: 10, left: 10),
-                          child: DropdownButtonHideUnderline(
-                              child: DropdownButtonFormField2<VersionKey>(
-                                  buttonPadding: EdgeInsets.zero,
-                                  itemPadding: EdgeInsets.zero,
-                                  offset: const Offset(0.0, -10),
-                                  decoration: InputDecoration(
-                                    labelText: translation(context).version, errorText: 'sai ròi',
-                                    contentPadding: const EdgeInsets.symmetric(vertical: 4),
-                                    isDense: true,
-                                    // border: OutlineInputBorder(
-                                    //   borderSide: const BorderSide(color: Colors.red, width: 2.0),
-                                    //   borderRadius: BorderRadius.circular(10.0),
-                                    // ),
-                                  ),
-                                  dropdownPadding: EdgeInsets.only(left: 10),
-                                  dropdownDecoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(10), color: kF4F4F4),
-                                  // dropdownPadding: EdgeInsets.only(left: 10),
-                                  hint: Text(
-                                      "${translation(context).choose} ${translation(context).version.toLowerCase()}",
-                                      style: TextStyle(color: Colors.grey.shade500)),
-                                  value: valueSelected,
-                                  icon: const Padding(
-                                      padding: EdgeInsets.only(right: 0.0),
-                                      child: Icon(Icons.keyboard_arrow_down, color: kBlackColor)),
-                                  items: keyDatas.map((VersionKey data) {
-                                    return DropdownMenuItem(
-                                        value: data, child: Row(children: [Text(data.name)]));
-                                  }).toList(),
-                                  onChanged: (VersionKey? newValue) {
-                                    switch (newValue!.name) {
-                                      case "Midesk Portal":
-                                        valueVersion = 'midesk-portal';
-                                      case "Midesk Uat":
-                                        valueVersion = 'midesk-uat';
-                                      case "Midesk Omni":
-                                        valueVersion = 'midesk-omni';
-                                      case "Midesk Omni v3":
-                                        valueVersion = 'midesk-omni-v3';
-                                    }
-                                    setState(() {
-                                      valueVersion;
-                                    });
-                                    print('data select version:: $valueVersion');
-                                  }))),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: DropdownButtonHideUnderline(
+                                    child: DropdownButtonFormField2<VersionKey>(
+                                        buttonPadding: EdgeInsets.zero,
+                                        itemPadding: EdgeInsets.zero,
+                                        offset: const Offset(0.0, -10),
+                                        decoration: InputDecoration(
+                                          labelText: translation(context).version,
+                                          // errorText: valueVersion == '' && firstClickLogin == true ? "" : null,
+                                          contentPadding: const EdgeInsets.symmetric(vertical: 4),
+                                          isDense: true,
+                                          // border: OutlineInputBorder(
+                                          //   borderSide: const BorderSide(color: Colors.red, width: 2.0),
+                                          //   borderRadius: BorderRadius.circular(10.0),
+                                          // ),
+                                        ),
+                                        dropdownPadding: EdgeInsets.only(left: 10),
+                                        dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: kF4F4F4),
+                                        // dropdownPadding: EdgeInsets.only(left: 10),
+                                        hint: Text("${translation(context).choose} ${translation(context).version.toLowerCase()}",
+                                            style: TextStyle(color: Colors.grey.shade500)),
+                                        value: valueSelected,
+                                        icon: const Padding(
+                                            padding: EdgeInsets.only(right: 0.0), child: Icon(Icons.keyboard_arrow_down, color: kBlackColor)),
+                                        items: keyDatas.map((VersionKey data) {
+                                          return DropdownMenuItem(value: data, child: Row(children: [Text(data.name)]));
+                                        }).toList(),
+                                        onChanged: (VersionKey? newValue) {
+                                          switch (newValue!.name) {
+                                            case "Midesk Portal":
+                                              valueVersion = 'midesk-portal';
+                                            case "Midesk Uat":
+                                              valueVersion = 'midesk-uat';
+                                            case "Midesk Omni":
+                                              valueVersion = 'midesk-omni';
+                                            case "Midesk Omni v3":
+                                              valueVersion = 'midesk-omni-v3';
+                                          }
+                                          setState(() {
+                                            valueVersion;
+                                          });
+                                          print('data select version:: $valueVersion');
+                                        })),
+                              ),
+                              if (kDebugMode)
+                                IconButton(
+                                  icon: Icon(Icons.highlight_remove_sharp, color: kredAccent),
+                                  onPressed: () {
+                                    actionClearKey();
+                                  },
+                                ),
+                            ],
+                          )),
 
                       // Visibility(
                       //   visible: isCustomDomain,
@@ -602,28 +614,16 @@ class LoginFormState extends State<LoginForm> {
                                             Center(
                                                 child: Column(
                                                     mainAxisAlignment: MainAxisAlignment.center,
-                                                    children: [
-                                                  SizedBox(
-                                                      height: 25.0,
-                                                      width: 25.0,
-                                                      child: CupertinoActivityIndicator())
-                                                ]))
+                                                    children: [SizedBox(height: 25.0, width: 25.0, child: CupertinoActivityIndicator())]))
                                           ])
                                     : ElevatedButton(
                                         style: ButtonStyle(
-                                            backgroundColor: MaterialStateProperty.all<Color>(
-                                                const Color.fromARGB(255, 11, 147, 115)),
-                                            shape:
-                                                MaterialStateProperty.all<RoundedRectangleBorder>(
-                                                    RoundedRectangleBorder(
-                                                        borderRadius: BorderRadius.circular(16.0),
-                                                        side: BorderSide(color: kThemeApp)))),
+                                            backgroundColor: MaterialStateProperty.all<Color>(const Color.fromARGB(255, 11, 147, 115)),
+                                            shape: MaterialStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(
+                                                borderRadius: BorderRadius.circular(16.0), side: BorderSide(color: kThemeApp)))),
                                         onPressed: _onLoginButtonPressed,
                                         child: Text(translation(context).login.toUpperCase(),
-                                            style: const TextStyle(
-                                                fontSize: 12.0,
-                                                fontWeight: FontWeight.bold,
-                                                color: Colors.white)))),
+                                            style: const TextStyle(fontSize: 12.0, fontWeight: FontWeight.bold, color: Colors.white)))),
                           ],
                         ),
                       ),
@@ -644,18 +644,16 @@ class LoginFormState extends State<LoginForm> {
                               Text(translation(context).remember)
                             ],
                           ),
-                          TextButton(
-                              onPressed: () {
-                                Navigator.push(context, MaterialPageRoute(
-                                  builder: (context) {
-                                    return ScreenSendOTP();
-                                  },
-                                ));
-                              },
-                              child: Text(
-                                "Forget password",
-                                style: TextStyle(color: Colors.blue),
-                              ))
+                          if (kDebugMode)
+                            TextButton(
+                                onPressed: () {
+                                  Navigator.push(context, MaterialPageRoute(
+                                    builder: (context) {
+                                      return ScreenSendOTP();
+                                    },
+                                  ));
+                                },
+                                child: const Text("Forget password", style: TextStyle(color: Colors.blue)))
                         ],
                       ),
 
@@ -723,12 +721,8 @@ class LoginFormState extends State<LoginForm> {
                 RichText(
                     overflow: TextOverflow.clip,
                     text: TextSpan(children: <TextSpan>[
-                      TextSpan(
-                          text: translation(context).version,
-                          style: TextStyle(color: kBlackColor.withOpacity(0.5), fontSize: 12.0)),
-                      TextSpan(
-                          text: version,
-                          style: TextStyle(color: kBlackColor.withOpacity(0.5), fontSize: 12.0))
+                      TextSpan(text: translation(context).version, style: TextStyle(color: kBlackColor.withOpacity(0.5), fontSize: 12.0)),
+                      TextSpan(text: version, style: TextStyle(color: kBlackColor.withOpacity(0.5), fontSize: 12.0))
                     ])),
               ],
             ))),

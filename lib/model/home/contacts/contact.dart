@@ -8,6 +8,37 @@ import '../ticket/ticket/tags.dart';
 
 part 'contact.g.dart';
 
+class ZaloConfig {
+  late String page, avatar, zalo_oa, prefix, zaloId;
+  ZaloConfig({this.page = '', this.avatar = '', this.zalo_oa = '', this.zaloId = '', this.prefix = ''});
+  factory ZaloConfig.fromJson(Map<String, dynamic> json) {
+    return ZaloConfig(
+      prefix: json['prefix'] ?? "",
+      zaloId: json['abc'] ?? "",
+      page: json['page'] ?? "",
+      avatar: json['avatar'] ?? "",
+      zalo_oa: json['zalo_oa'] ?? "",
+    );
+  }
+  // const ZaloConfig.empty({this.zaloId = '',this.page = '', this.avatar = '', this.zalo_oa = '', this.prefix = ''});
+
+  ZaloConfig copyWith({
+    String? page,
+    String? avatar,
+    String? zalo_oa,
+    String? prefix,
+    String? zaloId,
+  }) {
+    return ZaloConfig(
+      page: page ?? this.page,
+      avatar: avatar ?? this.avatar,
+      zalo_oa: zalo_oa ?? this.zalo_oa,
+      prefix: prefix ?? this.prefix,
+      zaloId: zaloId ?? this.zaloId,
+    );
+  }
+}
+
 class Contact {
   final int id;
   final String firstname;
@@ -20,6 +51,7 @@ class Contact {
   final String birthday;
   final String facebookName;
   final String zaloName;
+  final String zaloId;
   final String position;
   final String relationTitle;
   final String relationColor;
@@ -29,6 +61,7 @@ class Contact {
   final List<GetCustomer> getCustomer;
   final List<TagsContact> getAllTag;
   final int dateCreate;
+  final List<ZaloConfig> zaloConfig;
   final String createByUpdate;
   static List<String> mapp = ['data1', 'data2', 'data3'];
 //ham rong
@@ -37,6 +70,8 @@ class Contact {
       this.id = 0,
       this.dateCreate = 0,
       this.contactId = '',
+      this.zaloConfig = const [],
+      this.zaloId = '',
       this.createByUpdate = '',
       this.lastname = '',
       this.fullname = '',
@@ -58,9 +93,11 @@ class Contact {
   Contact(
       {this.firstname = '',
       this.id = 0,
+      this.zaloConfig = const [],
       this.dateCreate = 0,
       this.createByUpdate = '',
       this.contactId = '',
+      this.zaloId = '',
       this.lastname = '',
       this.fullname = '',
       this.phone = const [],
@@ -85,6 +122,7 @@ class Contact {
     var data = Contact(
         firstname: json['firstname'] ?? "",
         contactId: json['contact_id'] ?? "",
+        zaloConfig: (json['zalo_config'] as List).map((e) => ZaloConfig.fromJson(e)).toList(),
         lastname: json['lastname'] ?? "",
         id: json['id'] ?? 0,
         createByUpdate: json['creby_update'] ?? '',
@@ -96,18 +134,15 @@ class Contact {
         birthday: json['birthday'] ?? "",
         facebookName: json['facebook_name'] ?? "",
         zaloName: json['zalo_name'] ?? "",
+        zaloId: json['zalo_id'] ?? "",
         position: json['position'] ?? "",
         relationTitle: json['relation_title'] ?? "",
         relationColor: json['relation_color'] ?? "",
         groupTitle: json['group_title'] ?? "",
         groupColor: json['group_color'] ?? "",
-        getAssginAgent: (json['get_assgin_agent'] != null)
-            ? (json['get_assgin_agent'] as List).map((e) => GetAssginAgent.fromJson(e)).toList()
-            : [],
-        getCustomer:
-            (json['get_customer'] != null) ? (json['get_customer'] as List).map((e) => GetCustomer.fromJson(e)).toList() : [],
-        getAllTag:
-            (json['get_all_tag'] != null) ? (json['get_all_tag'] as List).map((e) => TagsContact.fromJson(e)).toList() : []);
+        getAssginAgent: (json['get_assgin_agent'] != null) ? (json['get_assgin_agent'] as List).map((e) => GetAssginAgent.fromJson(e)).toList() : [],
+        getCustomer: (json['get_customer'] != null) ? (json['get_customer'] as List).map((e) => GetCustomer.fromJson(e)).toList() : [],
+        getAllTag: (json['get_all_tag'] != null) ? (json['get_all_tag'] as List).map((e) => TagsContact.fromJson(e)).toList() : []);
     return data;
   }
 
@@ -128,6 +163,7 @@ class Contact {
     String? birthday,
     String? facebookName,
     String? zaloName,
+    String? zaloId,
     String? position,
     String? relationTitle,
     String? relationColor,
@@ -150,6 +186,7 @@ class Contact {
       address: address ?? this.address,
       birthday: birthday ?? this.birthday,
       facebookName: facebookName ?? this.facebookName,
+      zaloId: zaloId ?? this.zaloId,
       zaloName: zaloName ?? this.zaloName,
       position: position ?? this.position,
       relationTitle: relationTitle ?? this.relationTitle,

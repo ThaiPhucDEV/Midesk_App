@@ -154,7 +154,7 @@ class ChatPageChild extends State<ChatPage> {
               Navigator.pop(context);
             });
           }
-          if (state.mess == 'Reconnect OA' || state.mess == 'DisconnectZalo') {
+          if (state.status == Status.reconnectOA) {
             // ScaffoldMessenger.of(ctt).showSnackBar(SnackBar(backgroundColor: Colors.redAccent, content: Text("${state.mess}")));
             MySnackBar.showSnackBar(context, title: TranslateError.changeLanguageError(state.mess), color: kredAccent);
           }
@@ -796,7 +796,8 @@ class ChatPageChild extends State<ChatPage> {
           },
         ),
         title: BlocBuilder<ChatPageCubit, ChatsPageState>(builder: (context, state) {
-          return GestureDetector(
+          return InkWell(
+              borderRadius: BorderRadius.circular(12),
               onTap: () {
                 ArgInforContact data = ArgInforContact(id: state.data.idChatContact, tContact: TypeContact.fromChat, idKey: widget.idKey);
                 Navigator.pushNamed(context, RoutePaths.screen_inforContact, arguments: data).whenComplete(() {

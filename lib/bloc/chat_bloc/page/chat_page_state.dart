@@ -1,6 +1,6 @@
 part of 'chat_page_cubit.dart';
 
-enum Status { init, loading, loadingBlur, success, loadmore, failure, noInternet, handleByStatusCode, loadFileFail }
+enum Status { init, loading, loadingBlur, success, loadmore, failure, noInternet, handleByStatusCode, loadFileFail, reconnectOA }
 
 class EBaseMessenger {
   int index;

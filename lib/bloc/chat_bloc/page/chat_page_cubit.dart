@@ -36,17 +36,17 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     _socket.listenHandleMess((p0) {
       var data = p0['data']['type'];
       if ("$data".contains('message')) {
-        emit(state.copyWith(mess: 'Reconnect OA', status: Status.success, isSended: false));
+        emit(state.copyWith(mess: 'Reconnect OA', status: Status.reconnectOA, isSended: false));
+        emit(state.copyWith(status: Status.success, isSended: false));
         log('===:: EVENT HANDLE MESSAGE SOCKET $p0');
-        emit(state.copyWith(mess: '', status: Status.success, isSended: false));
       }
     });
     _socket.listenHandleMessNotToken((p0) {
       var data = "${p0['message']}".contains('Not found');
       if (data) {
-        emit(state.copyWith(mess: 'DisconnectZalo', status: Status.success, isSended: false));
+        emit(state.copyWith(mess: 'DisconnectZalo', status: Status.reconnectOA, isSended: false));
+        emit(state.copyWith(status: Status.success, isSended: false));
         log('===:: EVENT HANDLE MESSAGE SOCKET $p0');
-        emit(state.copyWith(mess: '', status: Status.success, isSended: false));
       }
     });
     _socket.listenMessage((newMessages) {
@@ -55,59 +55,59 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         return;
       }
       String? idNewMess;
-      if (state.status == Status.success) {
-        // if (newMessages.first.channel == 'facebook') {
-        idNewMess = (newMessages.first is LiveChat)
-            ? newMessages.first.channel == 'chat'
-                ? newMessages.first.idKey
-                : newMessages.first.keyId
-            : newMessages.first.keyId;
-        // } else {
-        //   idNewMess = newMessages.first.keyId;
-        // }
-        log('data listen $newMessages');
-        String currentIdKey = state.idKey;
-        log('idNewMess = $idNewMess = currentIdKey $currentIdKey');
-        if (idNewMess == currentIdKey) {
-          mountedSocket = true;
-          List<dynamic> msg = [];
-          msg.insertAll(0, newMessages);
-          debounce.run(() {
-            emit(state.copyWith(chatMessage: [...msg, ...state.chatMessage], status: Status.success, isSended: false));
-            ChatPageCubit.imagesSending = [];
-            switch (newMessages.first.reply) {
-              case 1:
-                {
-                  log('log reply1 ${newMessages.first.reply}');
-                  emit(state.copyWith(status: Status.success, sendByMe: 1, isSended: false, mess: '0'));
-                  break;
-                }
-              case 0:
-                {
-                  log('log reply2  ${newMessages.first.reply}');
-                  emit(state.copyWith(status: Status.success, sendByMe: 0, isSended: false, mess: '1'));
-                  break;
-                }
-            }
-          }, milliseconds: state.chatMessage.first.channel == 'facebook' && state.chatMessage.first.type == 'inbox' ? 2000 : 0);
+      // if (state.status == Status.success) {
+      // if (newMessages.first.channel == 'facebook') {
+      idNewMess = (newMessages.first is LiveChat)
+          ? newMessages.first.channel == 'chat'
+              ? newMessages.first.idKey
+              : newMessages.first.keyId
+          : newMessages.first.keyId;
+      // } else {
+      //   idNewMess = newMessages.first.keyId;
+      // }
+      log('data listen $newMessages');
+      String currentIdKey = state.idKey;
+      log('idNewMess = $idNewMess = currentIdKey $currentIdKey');
+      if (idNewMess == currentIdKey) {
+        mountedSocket = true;
+        List<dynamic> msg = [];
+        msg.insertAll(0, newMessages);
+        debounce.run(() {
+          emit(state.copyWith(chatMessage: [...msg, ...state.chatMessage], status: Status.success, isSended: false));
+          ChatPageCubit.imagesSending = [];
+          switch (newMessages.first.reply) {
+            case 1:
+              {
+                log('log reply1 ${newMessages.first.reply}');
+                emit(state.copyWith(status: Status.success, sendByMe: 1, isSended: false, mess: '0'));
+                break;
+              }
+            case 0:
+              {
+                log('log reply2  ${newMessages.first.reply}');
+                emit(state.copyWith(status: Status.success, sendByMe: 0, isSended: false, mess: '1'));
+                break;
+              }
+          }
+        }, milliseconds: state.chatMessage.first.channel == 'facebook' && state.chatMessage.first.type == 'inbox' ? 2000 : 0);
 
-          // if (newMessages.last.reply == 1) {
-          //   print('data reply1 ${newMessages.last.reply}');
-          //   emit(state.copyWith(status: Status.success, sendByMe: 1, isSended: false, mess: ''));
-          //
-          // } else {
-          //   print('data reply2  ${newMessages.last.reply}');
-          //   emit(state.copyWith(status: Status.success, sendByMe: 0, isSended: false, mess: '1'));
-          // }
-
-          // emit(state.copyWith(isSended: false));
-        }
-        // if (reply == 0) {
-        //   emit(state.copyWith(status: Status.success, newMess: true));
+        // if (newMessages.last.reply == 1) {
+        //   print('data reply1 ${newMessages.last.reply}');
+        //   emit(state.copyWith(status: Status.success, sendByMe: 1, isSended: false, mess: ''));
+        //
         // } else {
-        //   emit(state.copyWith(status: Status.success, newMess: false));
+        //   print('data reply2  ${newMessages.last.reply}');
+        //   emit(state.copyWith(status: Status.success, sendByMe: 0, isSended: false, mess: '1'));
         // }
+
+        // emit(state.copyWith(isSended: false));
       }
+      // if (reply == 0) {
+      //   emit(state.copyWith(status: Status.success, newMess: true));
+      // } else {
+      //   emit(state.copyWith(status: Status.success, newMess: false));
+      // }
+      // }
     });
     _socket.handleTyping(
       (dataListen) {
@@ -136,7 +136,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
 
   bool _isDisposed = false;
   void dispose() {
-    _socket.dispose();
+    // _socket.dispose();
     _isDisposed = true;
   }
 

@@ -93,7 +93,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
     cubit.getRelationships();
     cubit.getOwners();
     cubit.getTags();
-    cubit.getListZaloID();
+    // cubit.getListZaloID();
     cubit.getGroup();
     cubit.getActivityContact(widget.id);
     cubit.fetchDetailContacts(id: widget.id, idKey: widget.idKey, type: widget.tContact);
@@ -281,6 +281,68 @@ class _ScreenProfileState extends State<ScreenProfile> {
     );
   }
 
+  Widget buildZaloID(ContactsState state) {
+    // SelectableText(state.contact.zaloId)
+    if (state.contact.zaloId.contains(',')) {
+      List<String> list = state.contact.zaloId.split(',');
+      return Column(
+        children: [
+          for (var item in list)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8.0),
+              child: Row(
+                children: [
+                  SelectableText(item),
+                  SizedBox(width: 4),
+                  if (!state.isEdit && state.contact.zaloId != '')
+                    InkWell(
+                      borderRadius: BorderRadius.circular(8),
+                      onTap: () {
+                        var listId = state.contact.zaloId.isNotEmpty;
+                        if (listId) {
+                          handleDialogCallZcc(context, state.contact, item);
+                        } else {
+                          MySnackBar.showSnackBar(context, title: 'Nhắn tin cho Quản trị viên để sử dụng tính năng này', color: kredAccent);
+                        }
+                      },
+                      child: Container(
+                        padding: EdgeInsets.all(2),
+                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(width: 0.5, color: Colors.grey)),
+                        child: const Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.call, color: Colors.green, size: 14), Text("Zalo")]),
+                      ),
+                    )
+                ],
+              ),
+            )
+        ],
+      );
+    } else {
+      return Row(
+        children: [
+          SelectableText(state.contact.zaloId),
+          SizedBox(width: 4),
+          if (!state.isEdit && state.contact.zaloId != '')
+            InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: () {
+                var listId = state.contact.zaloId.isNotEmpty;
+                if (listId) {
+                  handleDialogCallZcc(context, state.contact, state.contact.zaloId);
+                } else {
+                  MySnackBar.showSnackBar(context, title: 'Nhắn tin cho Quản trị viên để sử dụng tính năng này', color: kredAccent);
+                }
+              },
+              child: Container(
+                padding: EdgeInsets.all(2),
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(width: 0.5, color: Colors.grey)),
+                child: const Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.call, color: Colors.green, size: 14), Text("Zalo")]),
+              ),
+            )
+        ],
+      );
+    }
+  }
+
   _buildBody(BuildContext context, ContactsState state) {
     var dataCompany = state.contact.getCustomer.map((e) {
       int index = state.contact.getCustomer.indexOf(e);
@@ -447,19 +509,6 @@ class _ScreenProfileState extends State<ScreenProfile> {
                               margin: const EdgeInsets.only(right: 10),
                               constraints: BoxConstraints(minWidth: SizeExtension.maxWidth * 0.45, maxWidth: SizeExtension.maxWidth * 0.45),
                               child: SelectableText(state.contact.zaloName)),
-                          if (!state.isEdit && state.contact.zaloName != '')
-                            InkWell(
-                              borderRadius: BorderRadius.circular(8),
-                              onTap: () {
-                                handleDialogCallZcc(context, state.listZalo, state.contact);
-                              },
-                              child: Container(
-                                padding: EdgeInsets.all(2),
-                                decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(width: 0.5, color: Colors.grey)),
-                                child: const Row(
-                                    mainAxisSize: MainAxisSize.min, children: [Icon(Icons.call, color: Colors.green, size: 14), Text("Zalo")]),
-                              ),
-                            )
                         ],
                       ),
                       dialogEdit(context, title: AppString.textZalo, controller: zaloController, submit: () {
@@ -474,6 +523,18 @@ class _ScreenProfileState extends State<ScreenProfile> {
                   _buildItem(
                       "${translation(context).position}:",
                       SelectableText(state.contact.position),
+                      dialogEdit(context, title: translation(context).position, controller: positionController, submit: () {
+                        cubit.updatePositionAddress(position: positionController.text, idKey: widget.idKey);
+                      },
+                          icon: positionController.text.isEmpty
+                              ? iconAdd()
+                              : handleEditDelete(state, event: () async {
+                                  await cubit.removeAddPosGroupRela(id: state.contact.id, deletePos: 1);
+                                })),
+                      state),
+                  _buildItem(
+                      "Zalo ID:",
+                      buildZaloID(state),
                       dialogEdit(context, title: translation(context).position, controller: positionController, submit: () {
                         cubit.updatePositionAddress(position: positionController.text, idKey: widget.idKey);
                       },
@@ -572,28 +633,29 @@ class _ScreenProfileState extends State<ScreenProfile> {
     );
   }
 
-  Future<dynamic> handleDialogCallZcc(BuildContext context, List<ZaloId> items, Contact contact) {
+  Future<dynamic> handleDialogCallZcc(BuildContext context, Contact contact, String zaloId) {
+    List<String> listId = contact.zaloId.split(',');
+
+    log('list idd $listId');
     return showAdaptiveActionSheet(
         context: context,
         title: Text(translation(context).selectZaloToCall,
-            textAlign: TextAlign.center, style: TextStyle(fontSize: 18.0, color: Colors.black, fontWeight: FontWeight.w500)),
+            textAlign: TextAlign.center, style: const TextStyle(fontSize: 18.0, color: Colors.black, fontWeight: FontWeight.w500)),
         androidBorderRadius: 30,
         actions: <BottomSheetAction>[
-          for (var item in items)
+          for (var item in contact.zaloConfig)
             BottomSheetAction(
-                title: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  ClipOval(child: Image.network(item.avatar ?? "", width: 30, height: 30)),
-                  const SizedBox(width: 8),
-                  Text("${item.page}", style: TextStyle(color: Colors.blue, fontSize: 18))
+                title: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+                  ClipOval(child: Image.network(item.avatar, width: 30, height: 30)),
+                  SizedBox(width: SizeExtension.maxWidth * 0.7, child: Text(item.page, style: TextStyle(color: Colors.blue, fontSize: 18)))
                 ]),
                 onPressed: (context) {
-                  log('aaa;');
                   if (mounted) {
                     Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) =>
-                                CallingPage(isCallOut: true, extension: "${item.prefix}${contact.zaloName}", displayName: "${item.zaloOa}")));
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) => CallingPage(isCallOut: true, extension: "${item.prefix}$zaloId", displayName: zaloId)))
+                        .whenComplete(() => Navigator.of(context).pop());
                   }
                   // Navigator.of(context).pop();
                   //

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:html_editor_enhanced/html_editor.dart';
 import 'package:midesk/bloc/sip/cubit.dart';
+import 'package:midesk/components/snackCustom.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
 import 'package:path/path.dart' as p;
@@ -786,15 +787,19 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 InkWell(
                     onTap: checkDelete
                         ? () {
-                            if (enableEdit()) {
-                              action.showDialogStatusPriority(
-                                  context,
-                                  translation(context).status,
-                                  ActionPriorityChange(
-                                    ticket: state.ticket,
-                                    status: status,
-                                    color: colorStatus,
-                                  ));
+                            if (state.originalTicket.status != 'Closed') {
+                              if (enableEdit()) {
+                                List<String> newSt = handleStatus(state);
+
+                                action.showDialogStatusPriority(
+                                    context,
+                                    translation(context).status,
+                                    ActionPriorityChange(
+                                      ticket: state.ticket,
+                                      status: newSt,
+                                      color: colorStatus,
+                                    ));
+                              }
                             }
                           }
                         : null,
@@ -856,6 +861,21 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               ]),
               const SizedBox(height: 10)
             ]));
+  }
+
+  // append status Closed when ticket is closed
+  List<String> handleStatus(TicketDetailState state) {
+    List<String> newSt = status;
+    if (state.originalTicket.status == 'Solved') {
+      status.removeWhere((element) => element == 'Solved');
+      newSt = status;
+      // status.add('Closed');
+      if (!newSt.contains('Closed')) {
+        newSt.add('Closed');
+      }
+      setState(() => status);
+    }
+    return newSt;
   }
 
   void clearDataSwipe() {
@@ -1813,6 +1833,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   }
 
   void handleSubmited(TicketDetailState state) async {
+    if (state.originalTicket.status == "Closed") {
+      MySnackBar.showSnackBar(context, title: 'This ticket has been closed!', color: kredAccent);
+      return;
+    }
     String content = '';
     if (state.isAnswerText == true) {
       content = txtWriteReplyController.text;

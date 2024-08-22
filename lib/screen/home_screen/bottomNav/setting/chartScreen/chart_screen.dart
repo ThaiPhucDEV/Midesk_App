@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:intl/intl.dart';
+import 'package:midesk/screen/home_screen/bottomNav/setting/chartScreen/sample-view.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/chart/chart_cubit.dart';
 import 'package:midesk/libs/item_loading.dart';
@@ -13,6 +14,7 @@ import '../../../../../lang/l10n/language_constant.dart';
 import '../../../../../model/home/contacts/contacts.dart';
 import '../../../../../model/home/setting/pieChart.dart';
 import '../../../../../utils/customeRangePicker.dart';
+import 'chart_with.dart';
 import 'itembarchart.dart';
 
 class ItemNumber {
@@ -141,9 +143,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                             child: DropdownButtonHideUnderline(
                                 child: DropdownButton2(
                                     buttonDecoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(14),
-                                        border: Border.all(color: Colors.black26)),
+                                        color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.black26)),
                                     scrollbarAlwaysShow: true,
                                     dropdownMaxHeight: 200,
                                     // buttonWidth: SizeExtension.maxWidth * 0.3,
@@ -302,8 +302,8 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
   Widget build(BuildContext context) {
     String formattedDate = DateFormat('d/M/yyyy').format(now);
     Future pickDate() async {
-      DateTimeRange? newDateTimeRange = await showDateRangePicker(
-          context: context, initialDateRange: dateTimeRange, firstDate: DateTime(1900), lastDate: DateTime(2100));
+      DateTimeRange? newDateTimeRange =
+          await showDateRangePicker(context: context, initialDateRange: dateTimeRange, firstDate: DateTime(1900), lastDate: DateTime(2100));
       if (newDateTimeRange == null) return;
       setState(() {
         dateTimeRange = newDateTimeRange;
@@ -311,17 +311,14 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
         setState(() {
           var dayStart = dateTimeRange.start;
           var dayEnd = dateTimeRange.end;
-          dropdownTimesBackup =
-              "${dayStart.day}/${dayStart.month}/${dayStart.year} - ${dayEnd.day}/${dayEnd.month}/${dayEnd.year}";
+          dropdownTimesBackup = "${dayStart.day}/${dayStart.month}/${dayStart.year} - ${dayEnd.day}/${dayEnd.month}/${dayEnd.year}";
         });
       });
     }
 
     return Scaffold(body: BlocBuilder<ChartCubit, ChartState>(
       builder: (context, state) {
-        if (state.statusChart == StateChart.loaded ||
-            state.statusChart == StateChart.reportLoaded ||
-            state.statusChart == StateChart.failure) {
+        if (state.statusChart == StateChart.loaded || state.statusChart == StateChart.reportLoaded || state.statusChart == StateChart.failure) {
           return Stack(
             children: [
               Column(
@@ -344,9 +341,8 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                               Container(
                                   height: 40,
                                   margin: const EdgeInsets.only(top: 0, right: 10.0),
-                                  decoration: BoxDecoration(
-                                      border: Border.all(color: Colors.grey, width: 1.0),
-                                      borderRadius: BorderRadius.circular(14.0)),
+                                  decoration:
+                                      BoxDecoration(border: Border.all(color: Colors.grey, width: 1.0), borderRadius: BorderRadius.circular(14.0)),
                                   child: DropdownButtonHideUnderline(
                                     child: DropdownButton2(
                                         icon: dropdownTimes != null || selectedDate != null
@@ -372,8 +368,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                                         // padding: const EdgeInsets.only(left: 10.0),
                                         // borderRadius: BorderRadius.circular(12.0),    buttonDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12.0)),
                                         value: dropdownTimes,
-                                        hint: Text(dropdownTimesBackup ?? "$formattedDate - $formattedDate",
-                                            style: const TextStyle(fontSize: 14)),
+                                        hint: Text(dropdownTimesBackup ?? "$formattedDate - $formattedDate", style: const TextStyle(fontSize: 14)),
                                         items: date
                                             .map((e) => DropdownMenuItem(
                                                 onTap: () {
@@ -422,10 +417,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                           ),
                         ),
                         const SizedBox(height: 10),
-                        Wrap(
-                            spacing: 20.0,
-                            runSpacing: 5.0,
-                            children: [for (var i in state.itemNumbers) buttonTicket(i.number, i.img, i.subtitle)]),
+                        Wrap(spacing: 20.0, runSpacing: 5.0, children: [for (var i in state.itemNumbers) buttonTicket(i.number, i.img, i.subtitle)]),
                         const SizedBox(height: 20)
                       ])),
 
@@ -433,6 +425,10 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                       child: SingleChildScrollView(
                           child: Column(children: [
                     const SizedBox(height: 20),
+                    // LegendDefault(
+                    //   listData: state.chartStatus,
+                    //   listColor: [],
+                    // ),
                     PieChartItem(
                         title: "${translation(context).chartSLA}:",
                         dataPieChart: state.chartSla,

@@ -276,7 +276,6 @@ class SocketChat {
         onData([]);
       } else {
         List<ChatMessage> messages = json.map((e) => ChatMessage.fromRawJson(e)).toList();
-
         for (var item in messages) {
           for (var element in ChatCubit.chatsOriginal) {
             if (item.id_key == element.id_key) {
