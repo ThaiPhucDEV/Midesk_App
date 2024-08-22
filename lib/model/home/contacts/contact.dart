@@ -122,7 +122,7 @@ class Contact {
     var data = Contact(
         firstname: json['firstname'] ?? "",
         contactId: json['contact_id'] ?? "",
-        zaloConfig: (json['zalo_config'] as List).map((e) => ZaloConfig.fromJson(e)).toList(),
+        zaloConfig: json['zalo_config'] != null ? (json['zalo_config'] as List).map((e) => ZaloConfig.fromJson(e)).toList() : [],
         lastname: json['lastname'] ?? "",
         id: json['id'] ?? 0,
         createByUpdate: json['creby_update'] ?? '',

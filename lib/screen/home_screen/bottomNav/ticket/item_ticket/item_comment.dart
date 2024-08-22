@@ -543,6 +543,7 @@ Future openFile(BuildContext context, {required String name, required String fil
 
   if (name.contains('png') || name.contains('jpg')) {
     // Navigator.push(context, MaterialPageRoute(builder: (context) => ImageMore(src: url, name: fileOriginal)));
+
     if (context.mounted) {
       Navigator.push(context, CupertinoPageRoute(
         builder: (context) {
@@ -556,10 +557,14 @@ Future openFile(BuildContext context, {required String name, required String fil
       ));
     }
   } else {
-    log('data file $data');
-    if (data == null) return;
-    log('Path:${data.path}');
-    OpenFile.open(data.path);
+    try {
+      log('data file $data');
+      if (data == null) return;
+      log('Path:${data.path}');
+      OpenFile.open(data.path);
+    } catch (e, st) {
+      log('bug when openFIle $e,,,, st $st');
+    }
   }
 }
 
