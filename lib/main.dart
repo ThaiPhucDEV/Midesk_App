@@ -85,9 +85,9 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     final callKeepBaseConfig = CallKeepBaseConfig(
       appName: 'MiDesk',
       androidConfig: CallKeepAndroidConfig(
-        logo: 'mipmap/launcher_icon',
+        logo: 'mipmap/ic_launcher',
         accentColor: "#FF006766",
-        notificationIcon: 'mipmap/launcher_icon',
+        notificationIcon: 'mipmap/ic_launcher',
       ),
       iosConfig: CallKeepIosConfig(
           iconName: 'Icon', maximumCallGroups: 1, handleType: CallKitHandleType.generic),
@@ -119,7 +119,10 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
         notificationIcon: 'mipmap/ic_launcher',
       ),
       iosConfig: CallKeepIosConfig(
-          iconName: 'Icon', maximumCallGroups: 1, handleType: CallKitHandleType.generic),
+        iconName: 'Icon',
+        maximumCallGroups: 1,
+        handleType: CallKitHandleType.generic,
+      ),
     );
     var uuid = const Uuid().v4();
     final config = CallKeepIncomingConfig.fromBaseConfig(
