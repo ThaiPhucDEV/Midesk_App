@@ -52,15 +52,18 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
     }
     if (isFromPusher) {
       if (Platform.isIOS) {
-        String url = 'https://call-app.mitek.vn/';
+        String url = 'https://call-app-dev.mitek.vn';
         IO.Socket socket = IO.io(
             url, IO.OptionBuilder().setTransports(['websocket']).disableAutoConnect().build());
         socket.connect();
         socket.onConnect((_) {
+          print("DA KET NOI SOCKET-------->>");
           SipInfo sipInfo = DecryptionUtil.getSipInfo()!;
           String token = PreferenceUtils.getString(PrefKey.fcmToken) ?? '';
           // String info = md5.convert(utf8.encode(profile.extension + token)).toString();
-          socket.on('addedRoom', (data) {});
+          socket.on('addedRoom', (data) {
+            print("DA addedRoom SOCKET-------->>");
+          });
           socket.on('endCall', (data) async {
             // await AppMethodChannel.instance.invokeMethod(MethodKey.missedCall);
             print("SOCKET ENDCALLLLLLL-------->>");
@@ -76,6 +79,7 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
             }
           });
           socket.emit('initRoom', {'exten': sipInfo.extension, 'fcmToken': token});
+          print("DA initRoom SOCKET-------->>");
         });
         CallKeep.instance.onEvent.listen((event) async {
           if (event == null) return;
@@ -89,7 +93,6 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
               break;
             case CallKeepEventType.callDecline:
               if (isEndCallFromSocket) {
-                await AppMethodChannel.instance.invokeMethod(MethodKey.missedCall);
                 await disableFlagIncoming();
                 SipCubit.instance.helper.unregister();
                 return;
@@ -221,6 +224,9 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
         await CallKeep.instance.endAllCalls();
         print("Da call end all call");
         if (state.state == CallStateEnum.FAILED) {
+          // if (!isDeclineCall && !isEndCallFromSocket) {
+          //   await AppMethodChannel.instance.invokeMethod(MethodKey.missedCall);
+          // }
           SipCubit.instance.helper.unregister(true);
         } else if (state.state == CallStateEnum.ENDED) {
           emit(AppCallingState(AppCallingStateEnum.end));
