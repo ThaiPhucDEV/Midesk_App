@@ -1,3 +1,6 @@
+import 'dart:developer';
+import 'dart:ffi';
+
 import 'package:bloc/bloc.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:intl/intl.dart';
@@ -7,6 +10,7 @@ import '../../model/home/contacts/contacts.dart';
 import '../../model/home/setting/pieChart.dart';
 import '../../model/home/setting/report.dart';
 import '../../screen/home_screen/bottomNav/setting/chartScreen/chart_screen.dart';
+import '../../screen/home_screen/bottomNav/setting/chartScreen/sample-view.dart';
 import 'chart_state.dart';
 
 class ChartCubit extends Cubit<ChartState> {
@@ -41,8 +45,7 @@ class ChartCubit extends Cubit<ChartState> {
     if (data != null) {
       emit(state.copyWith(selectedDepartment: data, message: 'data', statusChart: StateChart.loaded));
     } else {
-      emit(state.copyWith(
-          selectedDepartment: state.selectedDepartment = null, message: 'null data', statusChart: StateChart.loaded));
+      emit(state.copyWith(selectedDepartment: state.selectedDepartment = null, message: 'null data', statusChart: StateChart.loaded));
     }
   }
 
@@ -188,22 +191,32 @@ class ChartCubit extends Cubit<ChartState> {
       List<ItemNumber> dataTicket = [
         ItemNumber(img: '', number: '${indexHeader.unsolved}', subtitle: "Phiếu chưa xử lí"),
         ItemNumber(img: 'assets/icon/ticket_new.svg', number: '${indexHeader.newHeader}', subtitle: 'Phiếu mở mới'),
-        ItemNumber(
-            img: 'assets/icon/ticket_over_time.svg', number: '${indexHeader.failSlaButNotSolved}', subtitle: "Phiếu quá hạn"),
-        ItemNumber(
-            img: 'assets/icon/ticket_not_assign.svg', number: '${indexHeader.notAssign}', subtitle: "Phiếu chưa phân công"),
+        ItemNumber(img: 'assets/icon/ticket_over_time.svg', number: '${indexHeader.failSlaButNotSolved}', subtitle: "Phiếu quá hạn"),
+        ItemNumber(img: 'assets/icon/ticket_not_assign.svg', number: '${indexHeader.notAssign}', subtitle: "Phiếu chưa phân công"),
         ItemNumber(img: 'assets/icon/ticket_pending.svg', number: '${indexHeader.pending}', subtitle: "Phiếu đang chờ"),
         ItemNumber(img: 'assets/images/bell_ring.png', number: '${indexHeader.solved}', subtitle: "Phiếu đã xử lí"),
       ];
+      // emit(state.copyWith(
+      //     chartSla: convertData(dbSLA),
+      //     chartChannel: convertData(dbChannel),
+      //     chartStatus: convertData(dbStatus),
+      //     statusChart: StateChart.loaded,
+      //     itemNumbers: dataTicket));
       emit(state.copyWith(
-          chartSla: dbSLA,
-          chartChannel: dbChannel,
-          chartStatus: dbStatus,
-          statusChart: StateChart.loaded,
-          itemNumbers: dataTicket));
+          chartSla: dbSLA, chartChannel: (dbChannel), chartStatus: (dbStatus), statusChart: StateChart.loaded, itemNumbers: dataTicket));
+      log('data cc ${state.chartStatus}');
     } catch (e) {
       emit(state.copyWith(statusChart: StateChart.failure));
     }
+  }
+
+  List<ChartSampleData> convertData(List<DataPieChart> value) {
+    List<ChartSampleData> datas = [];
+    for (var item in value) {
+      var data = ChartSampleData(x: item.title, y: int.parse(item.value));
+      datas.add(data);
+    }
+    return datas;
   }
 
 //on update filter
@@ -229,8 +242,6 @@ class ChartCubit extends Cubit<ChartState> {
     String data = result.replaceAll('-', "<=>").replaceAll(' ', '');
     emit(state.copyWith(statusChart: StateChart.loaded, dataFiler: data));
     await getDataChart(
-        rangeDate: data,
-        idTeam: state.selectedDepartment?['team_id'].toString() ?? "",
-        idAgent: state.selectedAgents?.id.toString() ?? "");
+        rangeDate: data, idTeam: state.selectedDepartment?['team_id'].toString() ?? "", idAgent: state.selectedAgents?.id.toString() ?? "");
   }
 }

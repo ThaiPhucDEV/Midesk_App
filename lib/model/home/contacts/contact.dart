@@ -8,6 +8,37 @@ import '../ticket/ticket/tags.dart';
 
 part 'contact.g.dart';
 
+class ZaloConfig {
+  late String page, avatar, zalo_oa, prefix, zaloId;
+  ZaloConfig({this.page = '', this.avatar = '', this.zalo_oa = '', this.zaloId = '', this.prefix = ''});
+  factory ZaloConfig.fromJson(Map<String, dynamic> json) {
+    return ZaloConfig(
+      prefix: json['prefix'] ?? "",
+      zaloId: json['abc'] ?? "",
+      page: json['page'] ?? "",
+      avatar: json['avatar'] ?? "",
+      zalo_oa: json['zalo_oa'] ?? "",
+    );
+  }
+  // const ZaloConfig.empty({this.zaloId = '',this.page = '', this.avatar = '', this.zalo_oa = '', this.prefix = ''});
+
+  ZaloConfig copyWith({
+    String? page,
+    String? avatar,
+    String? zalo_oa,
+    String? prefix,
+    String? zaloId,
+  }) {
+    return ZaloConfig(
+      page: page ?? this.page,
+      avatar: avatar ?? this.avatar,
+      zalo_oa: zalo_oa ?? this.zalo_oa,
+      prefix: prefix ?? this.prefix,
+      zaloId: zaloId ?? this.zaloId,
+    );
+  }
+}
+
 class Contact {
   final int id;
   final String firstname;
@@ -30,6 +61,7 @@ class Contact {
   final List<GetCustomer> getCustomer;
   final List<TagsContact> getAllTag;
   final int dateCreate;
+  final List<ZaloConfig> zaloConfig;
   final String createByUpdate;
   static List<String> mapp = ['data1', 'data2', 'data3'];
 //ham rong
@@ -38,6 +70,7 @@ class Contact {
       this.id = 0,
       this.dateCreate = 0,
       this.contactId = '',
+      this.zaloConfig = const [],
       this.zaloId = '',
       this.createByUpdate = '',
       this.lastname = '',
@@ -60,6 +93,7 @@ class Contact {
   Contact(
       {this.firstname = '',
       this.id = 0,
+      this.zaloConfig = const [],
       this.dateCreate = 0,
       this.createByUpdate = '',
       this.contactId = '',
@@ -88,6 +122,7 @@ class Contact {
     var data = Contact(
         firstname: json['firstname'] ?? "",
         contactId: json['contact_id'] ?? "",
+        zaloConfig: (json['zalo_config'] as List).map((e) => ZaloConfig.fromJson(e)).toList(),
         lastname: json['lastname'] ?? "",
         id: json['id'] ?? 0,
         createByUpdate: json['creby_update'] ?? '',

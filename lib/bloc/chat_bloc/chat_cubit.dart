@@ -44,50 +44,50 @@ class ChatCubit extends Cubit<ChatState> {
             emit(state.copyWith(chats: messages, countNewChat: 1, status: StateStatus.loaded));
           } else {
             IsarService().getAllChatType('inbox').then((chats) {
-              // if (mountedSocket == false) {
-              List<ChatMessage> listMessage = [];
-              var element = ChatMessage();
-              // outPuts.addAll(messages);
-              // String keyLocal = ChatMessage.encode(outPuts);
-              // PreferenceUtils.setString("newChat", keyLocal);
-              for (var item in state.chats) {
-                if (messages.last.id_key == item.id_key) {
-                  listMessage = messages;
-                  element = item;
-                  // chats.remove(item);
-                  // result = 1 + item.countNew;
-                  // item.countNew = result ?? 0;
-                  // await IsarService().saveAllChatMessage(data: item);
+              if (mountedSocket == false) {
+                List<ChatMessage> listMessage = [];
+                var element = ChatMessage();
+                // outPuts.addAll(messages);
+                // String keyLocal = ChatMessage.encode(outPuts);
+                // PreferenceUtils.setString("newChat", keyLocal);
+                for (var item in state.chats) {
+                  if (messages.last.id_key == item.id_key) {
+                    listMessage = messages;
+                    element = item;
+                    // chats.remove(item);
+                    // result = 1 + item.countNew;
+                    // item.countNew = result ?? 0;
+                    // await IsarService().saveAllChatMessage(data: item);
+                  }
+                }
+                if (listMessage.isNotEmpty) {
+                  List<ChatMessage> payloads = state.chats.toList();
+                  List<ChatMessage> response = [];
+                  payloads.remove(element);
+                  response = payloads;
+                  var data = listMessage.last.copyWith(
+                      message: listMessage.last.message,
+                      name: element.name,
+                      avatar: element.avatar,
+                      reply: listMessage.last.reply,
+                      assign_name: element.assign_name,
+                      id_key: element.id_key,
+                      id_channel: element.id_channel,
+                      seen: false,
+                      tags: element.tags,
+                      countNew: 1);
+                  response.insert(0, data);
+                  IsarService().checkDataExists(data, 'chat cubit pageIndex 0');
+                  emit(state.copyWith(chats: response, countNewChat: 1, status: StateStatus.loaded));
+                  clearBackup();
+                }
+                // emit(state.copyWith(chats: state.chats, countNewChat: 1, status: StateStatus.loaded));
+                if (listMessage.isEmpty) {
+                  //handle data when 1st connected
+                  print('call api if no exists:::::');
+                  fetchChats(index: 0, isBackChat: true);
                 }
               }
-              if (listMessage.isNotEmpty) {
-                List<ChatMessage> payloads = state.chats.toList();
-                List<ChatMessage> response = [];
-                payloads.remove(element);
-                response = payloads;
-                var data = listMessage.last.copyWith(
-                    message: listMessage.last.message,
-                    name: element.name,
-                    avatar: element.avatar,
-                    reply: listMessage.last.reply,
-                    assign_name: element.assign_name,
-                    id_key: element.id_key,
-                    id_channel: element.id_channel,
-                    seen: false,
-                    tags: element.tags,
-                    countNew: 1);
-                response.insert(0, data);
-                IsarService().checkDataExists(data, 'chat cubit pageIndex 0');
-                emit(state.copyWith(chats: response, countNewChat: 1, status: StateStatus.loaded));
-                clearBackup();
-              }
-              // emit(state.copyWith(chats: state.chats, countNewChat: 1, status: StateStatus.loaded));
-              if (listMessage.isEmpty) {
-                //handle data when 1st connected
-                print('call api if no exists:::::');
-                fetchChats(index: 0, isBackChat: true);
-              }
-              // }
             });
           }
         case 1:

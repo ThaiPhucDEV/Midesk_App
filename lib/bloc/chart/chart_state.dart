@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:midesk/screen/home_screen/bottomNav/setting/chartScreen/sample-view.dart';
 
 import '../../model/home/contacts/contacts.dart';
 import '../../model/home/setting/pieChart.dart';
@@ -39,7 +40,7 @@ class ChartState extends Equatable {
       Map<String, dynamic>? selectedDepartment,
       StateChart? statusChart,
       DataReport? report,
-      List<DataPieChart>? chartSla,
+      List<DataPieChart>? chartSla, //ChartSampleData
       List<DataPieChart>? chartStatus,
       List<ItemNumber>? itemNumbers,
       List<DataPieChart>? chartChannel,

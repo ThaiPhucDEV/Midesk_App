@@ -131,6 +131,7 @@ dependencies:
   internet_connection_checker: ^1.0.0+1
   fl_chart: ^0.62.0
   qr_code_scanner: ^1.0.1
+  syncfusion_flutter_charts: ^25.2.7
 
   # isar: ^3.0.0
   # isar_flutter_libs: ^3.1.0+1

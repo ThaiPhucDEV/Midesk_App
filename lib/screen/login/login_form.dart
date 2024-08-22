@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
@@ -13,18 +11,16 @@ import 'package:midesk/bloc/login_bloc/login_event.dart';
 import 'package:midesk/bloc/login_bloc/login_state.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/respository/user_repository.dart';
-import 'package:midesk/screen/login/camera_qrcode.dart';
 import 'package:midesk/screen/login/screen_verification.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../utils/accessories/style/HexColor.dart';
 import '../../network/rest_api.dart';
 import '../../service/service_location.dart';
 import '../../theme/image.dart';
+import '../../utils/accessories/style/HexColor.dart';
 import '../../utils/app_env.dart';
-import '../../utils/app_string.dart';
 
 class LoginForm extends StatefulWidget {
   final UserRepository userRepository;
@@ -86,7 +82,7 @@ class LoginFormState extends State<LoginForm> {
     super.initState();
     _initPackageInfo();
     String keyDomain = PreferenceUtils.getString('keyDomain') ?? "";
-    print('aaaa');
+
     valueVersion = keyDomain;
     customDomainController.text = keyDomain;
     if (customDomainController.text != '') {
@@ -112,7 +108,6 @@ class LoginFormState extends State<LoginForm> {
     setState(() {
       valueVersion = PreferenceUtils.getString('keyDomain') ?? "";
       valueSelected = null;
-      log('datta $valueVersion');
     });
   }
 

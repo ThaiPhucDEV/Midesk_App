@@ -358,6 +358,7 @@ class ZaloMessenger extends BaseMessenger {
       db = const [];
     } else {
       if (json['link'] != null) {
+        //|| json['link'] != '' || json['link'] != ['']
         (json['link'] as List).map((e) => db.add("$e")).toList();
       } else {
         db = (json['images'] as List).map((e) => e.toString()).toList();

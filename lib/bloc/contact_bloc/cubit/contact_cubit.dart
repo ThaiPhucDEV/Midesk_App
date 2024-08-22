@@ -311,7 +311,7 @@ class ContactsCubit extends Cubit<ContactsState> {
       await contactsRepo.fetchDetailContact(id).then((data) {
         emit(state.copyWith(contact: data, status: StateContact.actionSuccess, message: AppString.textSuccessfully));
       });
-      emit(state.copyWith(email: "", phone: "", status: StateContact.success));
+      emit(state.copyWith(email: "", phone: "", status: StateContact.success, isEdit: false));
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateContact.actionFailure, message: error, email: "", phone: ""));
     });

@@ -35,7 +35,8 @@ class CallService {
   }
 
   static Future<void> registerSip() async {
-    SipInfo sipInfo = DecryptionUtil.getSipInfo();
+    SipInfo? sipInfo = DecryptionUtil.getSipInfo();
+    if (sipInfo == null) return;
     String sipProxy = sipInfo.proxy;
     String port = sipInfo.port;
     String ext = sipInfo.extension;

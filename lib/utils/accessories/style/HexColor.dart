@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 extension ColorExtension on String {
-  HexToColor() {
+  Color HexToColor() {
     var hexString = this;
     final buffer = StringBuffer();
     if (hexString.length == 6 || hexString.length == 7) buffer.write('ff');
@@ -234,35 +234,17 @@ const kGoldColor = Color(0xFFffd700);
 
 const kPlatColor = Color(0xFFe5e4e2);
 
-const kGradientPurple = LinearGradient(
-    begin: Alignment.bottomLeft,
-    end: Alignment.topRight,
-    colors: [Color(0xFFCC2B5E), Color(0xFF753A88)]);
+const kGradientPurple = LinearGradient(begin: Alignment.bottomLeft, end: Alignment.topRight, colors: [Color(0xFFCC2B5E), Color(0xFF753A88)]);
 
-const kGradientPink = LinearGradient(
-    begin: Alignment.bottomLeft,
-    end: Alignment.topRight,
-    colors: [Color(0xFFEE515D), Color(0xFFEF98A5)]);
+const kGradientPink = LinearGradient(begin: Alignment.bottomLeft, end: Alignment.topRight, colors: [Color(0xFFEE515D), Color(0xFFEF98A5)]);
 
-const kGradientYellow = LinearGradient(
-    begin: Alignment.bottomLeft,
-    end: Alignment.topRight,
-    colors: [Color(0xFFF9DB6A), Color(0xFFF3A65D)]);
+const kGradientYellow = LinearGradient(begin: Alignment.bottomLeft, end: Alignment.topRight, colors: [Color(0xFFF9DB6A), Color(0xFFF3A65D)]);
 
-const kGradientGrey = LinearGradient(
-    begin: Alignment.bottomLeft,
-    end: Alignment.topRight,
-    colors: [Color(0xFFEBEBEB), Color(0xFFEBEBEB)]);
+const kGradientGrey = LinearGradient(begin: Alignment.bottomLeft, end: Alignment.topRight, colors: [Color(0xFFEBEBEB), Color(0xFFEBEBEB)]);
 
-const kGradientBlue = LinearGradient(
-    begin: Alignment.bottomLeft,
-    end: Alignment.topRight,
-    colors: [Color(0xFF1C70F0), Color(0xFF57A9F7)]);
+const kGradientBlue = LinearGradient(begin: Alignment.bottomLeft, end: Alignment.topRight, colors: [Color(0xFF1C70F0), Color(0xFF57A9F7)]);
 
-const kGradientDeepBlue = LinearGradient(
-    begin: Alignment.bottomLeft,
-    end: Alignment.topRight,
-    colors: [Color(0xFF2B32B2), Color(0xFF1488CC)]);
+const kGradientDeepBlue = LinearGradient(begin: Alignment.bottomLeft, end: Alignment.topRight, colors: [Color(0xFF2B32B2), Color(0xFF1488CC)]);
 
 const kShimmerDarkColor = LinearGradient(
   colors: [
