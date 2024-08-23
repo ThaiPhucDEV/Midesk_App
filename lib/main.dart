@@ -1,3 +1,4 @@
+import 'package:midesk/constants.dart';
 import 'package:midesk/libs/dart_sip/src/constants.dart';
 import 'package:midesk/model/call/sip_info.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
@@ -23,7 +24,7 @@ class ListenRejectCallSip implements MiFoneHelperListener {
   Call? _call;
   ListenRejectCallSip(this.helper) {
     _timer = Timer.periodic(
-      const Duration(seconds: 5),
+      const Duration(seconds: androidTimeOutAwaitCall),
       (timer) {
         if (_call == null) {
           helper.unregister(true);
