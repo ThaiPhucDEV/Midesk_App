@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:midesk/components/snackCustom.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/model/home/contacts/contact.dart';
@@ -73,52 +74,37 @@ class ActionChild {
   }
 
   _buildItemParentChild(BuildContext context, TicketDetailState state) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(
-        translation(context).parentChildRelatitionShip,
-        style: TextStyle(
-          color: Colors.black,
-          decoration: TextDecoration.none,
-          fontWeight: FontWeight.bold,
-          fontSize: textLarge,
-        ),
-      ),
-      const Divider(
-        color: Colors.black,
-        thickness: 1.0,
-      ),
+    return Center(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(translation(context).parentChildRelatitionShip,
+          style: TextStyle(color: Colors.black, decoration: TextDecoration.none, fontWeight: FontWeight.bold, fontSize: textLarge)),
+      const Divider(color: Colors.black, thickness: 1.0),
       if (!state.ticket.isChild)
         Padding(
             padding: const EdgeInsets.only(bottom: 8.0, top: 5.0),
             child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              Text(
-                '',
-                style: TextStyle(
-                  color: Colors.black,
-                  fontSize: textMedium,
-                  fontWeight: FontWeight.w500,
-                  decoration: TextDecoration.none,
-                ),
-              ),
+              Text('', style: TextStyle(color: Colors.black, fontSize: textMedium, fontWeight: FontWeight.w500, decoration: TextDecoration.none)),
               Card(
                   color: kBlueColor.withOpacity(0.6),
                   child: Padding(
                     padding: const EdgeInsets.all(4.0),
                     child: InkWell(
-                        // style: ButtonStyle(
-                        //     padding: MaterialStateProperty.all<EdgeInsets>(const EdgeInsets.symmetric(horizontal: 5.0)),
-                        //     shape: MaterialStateProperty.all<RoundedRectangleBorder>(RoundedRectangleBorder(
-                        //         borderRadius: BorderRadius.circular(6.0), side: const BorderSide(color: k9E9E9E)))),
-                        onTap: () {
-                          var data2 = ArgNewTicket().convertToContact(state.ticket.requesterInfo.fullname, state.ticket.requester,
-                              state.ticket.requesterInfo.phone, state.ticket.id);
-                          ArgNewTicket data = ArgNewTicket(newScreen: NewScreen.parentChild, newContact: data2);
-                          Navigator.pushNamed<String>(context, RoutePaths.screen_createTicket, arguments: data).whenComplete(() {
-                            // Navigator.pop(context);
-                            BlocProvider.of<TicketDetailCubit>(context).fetchParentChild(state.ticket.id);
-                            BlocProvider.of<TicketDetailCubit>(context).fetchTicket(id: state.ticket.id.toString());
-                          });
-                        },
+                        onTap: (isCheckStatus(state, 'Solved') || isCheckStatus(state, 'Closed'))
+                            ? () => [
+                                  Navigator.pop(context),
+                                  MySnackBar.showSnackBar(context,
+                                      title: translation(context).alertChangeStatusChild(state.originalTicket.ticketId), color: kredAccent)
+                                ]
+                            : () {
+                                var data2 = ArgNewTicket().convertToContact(
+                                    state.ticket.requesterInfo.fullname, state.ticket.requester, state.ticket.requesterInfo.phone, state.ticket.id);
+                                ArgNewTicket data = ArgNewTicket(newScreen: NewScreen.parentChild, newContact: data2);
+                                Navigator.pushNamed<String>(context, RoutePaths.screen_createTicket, arguments: data).whenComplete(() {
+                                  // Navigator.pop(context);
+                                  BlocProvider.of<TicketDetailCubit>(context).fetchParentChild(state.ticket.id);
+                                  BlocProvider.of<TicketDetailCubit>(context).fetchTicket(id: state.ticket.id.toString());
+                                });
+                              },
                         child: Row(children: [
                           const Icon(Icons.add, color: kWhiteColor, size: 18.0),
                           Text(translation(context).createChildTickets,
@@ -128,16 +114,13 @@ class ActionChild {
             ])),
       Text(
         !state.ticket.isChild ? "${translation(context).childTickets}:" : "${translation(context).parentTickets}:",
-        style: const TextStyle(
-          color: Colors.black,
-          fontSize: 13.0,
-          fontWeight: FontWeight.w500,
-          decoration: TextDecoration.none,
-        ),
+        style: const TextStyle(color: Colors.black, fontSize: 13.0, fontWeight: FontWeight.w500, decoration: TextDecoration.none),
       ),
       const SizedBox(height: 8.0)
-    ]);
+    ]));
   }
+
+  bool isCheckStatus(TicketDetailState state, String status) => state.originalTicket.status == status;
 
   _buildConTicket(String status, String id, String minutes, String title, String action, String nameAssignee, Color color) {
     return Padding(
@@ -158,14 +141,12 @@ class ActionChild {
                     Padding(
                         padding: const EdgeInsets.only(left: 8.0),
                         child: DefaultTextStyle(
-                            style: const TextStyle(),
-                            child: Text(id, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black)))),
+                            style: const TextStyle(), child: Text(id, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black)))),
                     Padding(
                         padding: const EdgeInsets.only(left: 12.0),
                         child: DefaultTextStyle(
                             style: const TextStyle(),
-                            child: Text(minutes,
-                                style: const TextStyle(fontStyle: FontStyle.italic, fontSize: 12.0, color: kAppBar))))
+                            child: Text(minutes, style: const TextStyle(fontStyle: FontStyle.italic, fontSize: 12.0, color: kAppBar))))
                   ]),
                   Padding(
                       padding: const EdgeInsets.symmetric(vertical: 10.0),
@@ -178,11 +159,9 @@ class ActionChild {
                   Row(children: [
                     Padding(
                         padding: const EdgeInsets.only(right: 10.0),
-                        child: DefaultTextStyle(
-                            style: const TextStyle(), child: Text(action, style: const TextStyle(color: kAppBar)))),
+                        child: DefaultTextStyle(style: const TextStyle(), child: Text(action, style: const TextStyle(color: kAppBar)))),
                     DefaultTextStyle(
-                        style: const TextStyle(),
-                        child: Text(nameAssignee, style: const TextStyle(fontWeight: FontWeight.w500, color: k242424)))
+                        style: const TextStyle(), child: Text(nameAssignee, style: const TextStyle(fontWeight: FontWeight.w500, color: k242424)))
                   ])
                 ]))));
   }

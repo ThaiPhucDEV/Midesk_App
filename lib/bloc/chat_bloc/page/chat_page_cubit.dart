@@ -36,9 +36,11 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     _socket.listenHandleMess((p0) {
       var data = p0['data']['type'];
       if ("$data".contains('message')) {
-        emit(state.copyWith(mess: 'Reconnect OA', status: Status.reconnectOA, isSended: false));
-        emit(state.copyWith(status: Status.success, isSended: false));
-        log('===:: EVENT HANDLE MESSAGE SOCKET $p0');
+        if (!_isDisposed) {
+          emit(state.copyWith(mess: 'Reconnect OA', status: Status.reconnectOA, isSended: false));
+          emit(state.copyWith(status: Status.success, isSended: false));
+          log('===:: EVENT HANDLE MESSAGE SOCKET $p0');
+        }
       }
     });
     _socket.listenHandleMessNotToken((p0) {

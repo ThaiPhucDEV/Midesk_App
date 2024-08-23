@@ -550,11 +550,7 @@ class TicketAPI {
         'file[]': files
         // 'file[]': dataImage,
       });
-      var result = await _apiDioHttpProvider
-          // .dioPutRequest('ticket/$idTicket', body: {
-          // .dioPostRequestWithV2('${ConstantBase.updateTicketAPI}$idTicket',
-          //     body: formData);
-          .dioPostRequest('${ConstantBase.updateTicketAPI}$idTicket', body: formData);
+      var result = await _apiDioHttpProvider.dioPostRequest('${ConstantBase.updateTicketAPI}$idTicket', body: formData);
       print('KET QUA $result');
       return result;
     } on AppException catch (e) {
@@ -563,28 +559,12 @@ class TicketAPI {
     }
   }
 
-//{{url}}api/v3/ticket/5770
-  // Future removeTicketApi({required int id}) async {
-  //   try {
-  //     var result =
-  //         await _apiDioHttpProvider.dioDeleteRequest('ticket/$id');
-
-  //     print('Result from server ' + result.toString());
-  //     return result;
-  //   } on AppException catch (e) {
-  //     return Future.error(e);
-  //   }
-  //   // params: {'status': status},
-  // }
-
   Future filterTicketAPI(TicketsFilter filter, int limit) async {
     var params = {
       'page': 1,
       'limit': limit,
       'order_by': 'id:DESC',
     };
-    // var res = await _apiDioHttpProvider.dioPostRequestWithV2(ConstantBase.filterTicketAPI,
-    //     params: params);
     var res = await _apiDioHttpProvider.dioPostRequest(ConstantBase.filterTicketAPI, params: params);
     print('ketqua');
     print(res.toString());

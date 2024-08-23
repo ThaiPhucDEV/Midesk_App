@@ -358,6 +358,15 @@
             }
         }
     },
+    "alertChangeStatusChild": "Please reopen ticket {data} before creating the parent,child",
+    "@alertChangeStatusChild": {
+        "description": "A message with a single parameter",
+        "placeholders": {
+            "data": {
+                "type": "String"
+            }
+        }
+    },
     "alertChangeInformation":"Change information has not been saved, do you really want to exit?",
     "createRequesterSuccess":"Requester creation was successful!",
     "createRequesterFailed":"Requester creation failed!",
