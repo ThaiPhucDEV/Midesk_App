@@ -1906,6 +1906,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               print('STATE IN listent CURRENT: ${current.ticketStatus} ${current.mess}  ');
               return (current.ticketStatus == StatusDetail.removeSuccess ||
                   current.ticketStatus == StatusDetail.reStoreSuccess ||
+                  current.ticketStatus == StatusDetail.cannotSolvedTicketParent ||
                   current.ticketStatus == StatusDetail.removeFromServer);
             },
             listener: (context, state) {
@@ -1922,6 +1923,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     ),
                     behavior: SnackBarBehavior.floating,
                     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12.0)))));
+              }
+              if (state.ticketStatus == StatusDetail.cannotSolvedTicketParent) {
+                MySnackBar.showSnackBar(context, title: translation(context).alertCloseAllTicketChild, color: kredAccent);
               }
               if (state.ticketStatus == StatusDetail.reStoreSuccess) {
                 Navigator.of(context).popUntil((route) => route.isFirst);

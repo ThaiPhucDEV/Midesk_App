@@ -45,7 +45,8 @@ enum StatusDetail {
   loadingMacros,
   loadedMacro,
   reconnect,
-  openTicketCalled
+  openTicketCalled,
+  cannotSolvedTicketParent
 }
 
 class TicketDetailState extends Equatable {
