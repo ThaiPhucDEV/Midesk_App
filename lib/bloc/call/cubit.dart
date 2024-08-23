@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:assets_audio_player/assets_audio_player.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:midesk/bloc/sip/cubit.dart';
+import 'package:midesk/constants.dart';
 import 'package:midesk/libs/dart_sip/src/constants.dart';
 import 'package:midesk/libs/dart_sip/src/mifone_helper.dart';
 import 'package:midesk/model/call/sip_info.dart';
@@ -116,9 +117,9 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
       }
       Duration timeOut;
       if (Platform.isAndroid) {
-        timeOut = const Duration(seconds: 5);
+        timeOut = const Duration(seconds: androidTimeOutAwaitCall);
       } else {
-        timeOut = const Duration(seconds: 15);
+        timeOut = const Duration(seconds: iOSTimeOutAwaitCall);
       }
       timerTimeOut = Timer.periodic(timeOut, (timer) async {
         isTimeOut = true;
