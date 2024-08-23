@@ -485,6 +485,28 @@ class _ItemCommentState extends State<ItemComment> {
                     child: Wrap(children: [
                   for (var i in widget.file ?? [])
                     InkWell(
+                        // onTap: () async {
+                        //   if (i.link == '') {
+                        //     print("[TEST] openFile offline");
+                        //     Navigator.push(
+                        //         context,
+                        //         MaterialPageRoute(
+                        //             builder: (context) =>
+                        //                 ImageMore(name: i.fileOriginal.toString().split('-').last, src: i.fileOriginal.toString(), offline: true)));
+                        //   } else {
+                        //     try {
+                        //       await openFile(context,
+                        //           name: i.fileName,
+                        //           fileOriginal: i.fileOriginal.toString().split('-').last ?? "",
+                        //           url: i.link.toString(),
+                        //           fileName: i.fileName);
+                        //     } catch (e) {
+                        //       if (mounted) {
+                        //         MySnackBar.showSnackBar(context, title: 'Can not open this file,please try again!', color: kredAccent);
+                        //       }
+                        //     }
+                        //   }
+                        // },
                         onTap: () async {
                           if (i.link == '') {
                             print("[TEST] openFile offline");
@@ -494,13 +516,12 @@ class _ItemCommentState extends State<ItemComment> {
                                     builder: (context) =>
                                         ImageMore(name: i.fileOriginal.toString().split('-').last, src: i.fileOriginal.toString(), offline: true)));
                           } else {
-                            try {
-                              await openFile(context,
-                                  name: i.fileName,
-                                  fileOriginal: i.fileOriginal.toString().split('-').last ?? "",
-                                  url: i.link.toString(),
-                                  fileName: i.fileName);
-                            } catch (e) {
+                            var data = await openFile(context,
+                                name: i.fileName,
+                                fileOriginal: i.fileOriginal.toString().split('-').last ?? "",
+                                url: i.link.toString(),
+                                fileName: i.fileName);
+                            if (!data) {
                               if (mounted) {
                                 MySnackBar.showSnackBar(context, title: 'Can not open this file,please try again!', color: kredAccent);
                               }
@@ -511,7 +532,7 @@ class _ItemCommentState extends State<ItemComment> {
                             tag: i.link,
                             child: SingleChildScrollView(
                                 child: Container(
-                                    padding: const EdgeInsets.only(right: 5),
+                                    padding: EdgeInsets.only(right: 5),
                                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                                       i.link == ''
                                           ? Container(
@@ -538,33 +559,35 @@ class _ItemCommentState extends State<ItemComment> {
   }
 }
 
-Future openFile(BuildContext context, {required String name, required String fileOriginal, required String url, String? fileName}) async {
+Future<bool> openFile(BuildContext context, {required String name, required String fileOriginal, required String url, String? fileName}) async {
   File data = await DownLoadService.downloadFile(url, fileName!);
+  try {
+    if (name.contains('png') || name.contains('jpg')) {
+      // Navigator.push(context, MaterialPageRoute(builder: (context) => ImageMore(src: url, name: fileOriginal)));
 
-  if (name.contains('png') || name.contains('jpg')) {
-    // Navigator.push(context, MaterialPageRoute(builder: (context) => ImageMore(src: url, name: fileOriginal)));
-
-    if (context.mounted) {
-      Navigator.push(context, CupertinoPageRoute(
-        builder: (context) {
-          return ImageMore(
-            tag: url,
-            src: data.path,
-            name: fileOriginal,
-            offline: true,
-          );
-        },
-      ));
-    }
-  } else {
-    try {
+      if (context.mounted) {
+        Navigator.push(context, CupertinoPageRoute(
+          builder: (context) {
+            return ImageMore(
+              tag: url,
+              src: data.path,
+              name: fileOriginal,
+              offline: true,
+            );
+          },
+        ));
+      }
+    } else {
       log('data file $data');
-      if (data == null) return;
-      log('Path:${data.path}');
-      OpenFile.open(data.path);
-    } catch (e, st) {
-      log('bug when openFIle $e,,,, st $st');
+      if (data != null) {
+        log('Path:${data.path}');
+        OpenFile.open(data.path);
+      }
     }
+    return true;
+  } catch (e, st) {
+    log('bug when openFIle $e,,,, st $st');
+    return false;
   }
 }
 

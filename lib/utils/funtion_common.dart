@@ -119,7 +119,7 @@ class FunctionCommon {
   static String getAlert(String data) {
     var navigator = translation(locator<NavigationService>().navigatorKey.currentContext!);
     switch (data) {
-      case "Successfully" || "Successfully!":
+      case "Successfully" || "Successfully!" || "Create Successfully!":
         return navigator.success;
       case "Create Failed":
         return navigator.fail;
@@ -139,7 +139,7 @@ class FunctionCommon {
         return navigator.alertContainCharacter;
       case "Page not found":
         return navigator.errorMergeChild;
-      case "Data already exists!":
+      case "Data already exists!" || "This Phone already exists, Please try again! ":
         return navigator.existsData;
       case 'has internet':
         return navigator.hasNetwork;

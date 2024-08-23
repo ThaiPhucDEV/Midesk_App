@@ -359,6 +359,15 @@
             }
         }
     },
+    "alertChangeStatusChild": "Vui lòng mở lại phiếu {data} trước khi tạo phiếu cha,con",
+        "@alertChangeStatusChild": {
+            "description": "A message with a single parameter",
+            "placeholders": {
+                "data": {
+                    "type": "String"
+                }
+            }
+        },
     "alertChangeInformation":"Thông tin thay đổi chưa được lưu, bạn có thật sự muốn thoát không?",
     "createRequesterSuccess":"Tạo người yêu cầu thành công!",
     "createRequesterFailed":"Tạo người yêu cầu thất bại!",

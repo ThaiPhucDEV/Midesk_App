@@ -865,7 +865,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
   // append status Closed when ticket is closed
   List<String> handleStatus(TicketDetailState state) {
-    List<String> newSt = status;
+    List<String> newSt = ["New", "Open", "Pending", "Solved"];
     if (state.originalTicket.status == 'Solved') {
       status.removeWhere((element) => element == 'Solved');
       newSt = status;
@@ -873,7 +873,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       if (!newSt.contains('Closed')) {
         newSt.add('Closed');
       }
-      setState(() => status);
+      setState(() => [status, newSt]);
     }
     return newSt;
   }

@@ -294,7 +294,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 children: [
                   SelectableText(item),
                   SizedBox(width: 4),
-                  if (!state.isEdit && state.contact.zaloId != '')
+                  if (isShowIconZCC(state))
                     InkWell(
                       borderRadius: BorderRadius.circular(8),
                       onTap: () {
@@ -321,7 +321,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
         children: [
           SelectableText(state.contact.zaloId),
           SizedBox(width: 4),
-          if (!state.isEdit && state.contact.zaloId != '')
+          if (isShowIconZCC(state))
             InkWell(
               borderRadius: BorderRadius.circular(8),
               onTap: () {
@@ -342,6 +342,10 @@ class _ScreenProfileState extends State<ScreenProfile> {
       );
     }
   }
+
+  //hide display zaloZcc icon
+  bool isShowIconZCC(ContactsState state) =>
+      !state.isEdit && state.contact.zaloId != '' && state.contact.zaloConfig.isNotEmpty && authPermission.IsView('zalo_call');
 
   _buildBody(BuildContext context, ContactsState state) {
     var dataCompany = state.contact.getCustomer.map((e) {
@@ -647,7 +651,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
             BottomSheetAction(
                 title: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
                   ClipOval(child: Image.network(item.avatar, width: 30, height: 30)),
-                  SizedBox(width: SizeExtension.maxWidth * 0.7, child: Text(item.page, style: TextStyle(color: Colors.blue, fontSize: 18)))
+                  SizedBox(width: SizeExtension.maxWidth * 0.7, child: Text(item.page, style: const TextStyle(color: Colors.blue, fontSize: 18)))
                 ]),
                 onPressed: (context) {
                   if (mounted) {
