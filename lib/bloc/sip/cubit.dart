@@ -45,6 +45,13 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
     CallService.registerSip();
   }
 
+  bool isFromMinimizeState = false;
+
+  void unregister({bool isFromMinimizeState = false}) {
+    this.isFromMinimizeState = isFromMinimizeState;
+    helper.unregister();
+  }
+
   Debouncer timer = Debouncer();
   @override
   void callStateChanged(Call call, CallState state) {
@@ -75,20 +82,18 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
   }
 
   @override
-  void registrationStateChanged(RegistrationState state) {
+  void registrationStateChanged(RegistrationState state) async {
     // TODO: implement registrationStateChanged
     print("Sip Cubit: registrationStateChanged: ${state.state}");
     observingRegistrationState(state.state ?? RegistrationStateEnum.NONE);
+    if (state.state == RegistrationStateEnum.UNREGISTERED && isFromMinimizeState) {
+      CallService.closeApp();
+    }
   }
 
   @override
   void transportStateChanged(TransportState state) {
     // TODO: implement transportStateChanged
-  }
-
-  void unregister() {
-    print("unregister call::");
-    helper.unregister(true);
   }
 
   void observingRegistrationState(RegistrationStateEnum state) {

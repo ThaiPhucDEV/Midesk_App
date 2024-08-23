@@ -1,10 +1,14 @@
 // ignore_for_file: use_build_context_synchronously, empty_catches
 
+import 'dart:io';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:midesk/bloc/sip/cubit.dart';
 import 'package:midesk/libs/dart_sip/mifone_sdk.dart';
 import 'package:midesk/model/call/sip_info.dart';
 import 'package:midesk/utils/aes_cruypto.dart';
+import 'package:midesk/utils/app_method_channel.dart';
 
 class CallService {
   static Future<void> makeCall({
@@ -58,5 +62,14 @@ class CallService {
     settings.userAgent = 'MiDesk App';
     settings.dtmfMode = DtmfMode.RFC2833;
     SipCubit.instance.helper.start(settings);
+  }
+
+  static Future<void> closeApp() async {
+    if (Platform.isAndroid) {
+      await SystemNavigator.pop(animated: true);
+      exit(0);
+    } else {
+      await AppMethodChannel.instance.invokeMethod(MethodKey.closeApp);
+    }
   }
 }
