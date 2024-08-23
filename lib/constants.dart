@@ -12,6 +12,9 @@ const kErrorColor = Color(0xFFF03738);
 const kDefaultPadding = 20.0;
 const kDefaultPaddingScale = 5.0;
 
+const androidTimeOutAwaitCall = 3;
+const iOSTimeOutAwaitCall = 17;
+
 const appName = 'Midesk Chat';
 const serverUrlTicket = 'https://callcenter-ami-dev2022-p5007.midesk.vn/';
 const serverUrlChat = 'https://socket-dev-2022.midesk.vn/';
