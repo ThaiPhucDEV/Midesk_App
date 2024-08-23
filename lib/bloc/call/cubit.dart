@@ -238,7 +238,7 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
     } else if (state.state == CallStateEnum.ENDED || state.state == CallStateEnum.FAILED) {
       if (_timer != null) _timer!.cancel();
       await disableFlagIncoming();
-      if (assetsAudioPlayer.isPlaying.value) assetsAudioPlayer.stop();
+      assetsAudioPlayer.stop();
       if (isFromPusher) {
         await CallKeep.instance.endAllCalls();
         if (state.state == CallStateEnum.FAILED && !isEndCallFromSocket) {
@@ -252,7 +252,7 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
     } else if (state.state == CallStateEnum.ACCEPTED) {
       emit(TimerSate("Connecting..."));
       emit(AppCallingState(AppCallingStateEnum.answer));
-      if (assetsAudioPlayer.isPlaying.value) assetsAudioPlayer.stop();
+      assetsAudioPlayer.stop();
       startTimer();
     } else if (state.state == CallStateEnum.STREAM) {
       Future.delayed(const Duration(milliseconds: 500), () async {
