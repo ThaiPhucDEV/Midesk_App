@@ -27,103 +27,108 @@ const BaseMessengerSchema = CollectionSchema(
       name: r'channel',
       type: IsarType.string,
     ),
-    r'createdBy': PropertySchema(
+    r'commentId': PropertySchema(
       id: 2,
+      name: r'commentId',
+      type: IsarType.string,
+    ),
+    r'createdBy': PropertySchema(
+      id: 3,
       name: r'createdBy',
       type: IsarType.string,
     ),
     r'datecreate': PropertySchema(
-      id: 3,
+      id: 4,
       name: r'datecreate',
       type: IsarType.long,
     ),
     r'groupid': PropertySchema(
-      id: 4,
+      id: 5,
       name: r'groupid',
       type: IsarType.long,
     ),
     r'hashCode': PropertySchema(
-      id: 5,
+      id: 6,
       name: r'hashCode',
       type: IsarType.long,
     ),
     r'idKey': PropertySchema(
-      id: 6,
+      id: 7,
       name: r'idKey',
       type: IsarType.string,
     ),
     r'image': PropertySchema(
-      id: 7,
+      id: 8,
       name: r'image',
       type: IsarType.stringList,
     ),
     r'isHidden': PropertySchema(
-      id: 8,
+      id: 9,
       name: r'isHidden',
       type: IsarType.long,
     ),
     r'isLike': PropertySchema(
-      id: 9,
+      id: 10,
       name: r'isLike',
       type: IsarType.long,
     ),
     r'item': PropertySchema(
-      id: 10,
+      id: 11,
       name: r'item',
       type: IsarType.string,
     ),
     r'keyId': PropertySchema(
-      id: 11,
+      id: 12,
       name: r'keyId',
       type: IsarType.string,
     ),
     r'link': PropertySchema(
-      id: 12,
+      id: 13,
       name: r'link',
       type: IsarType.string,
     ),
     r'message': PropertySchema(
-      id: 13,
+      id: 14,
       name: r'message',
       type: IsarType.string,
     ),
     r'name': PropertySchema(
-      id: 14,
+      id: 15,
       name: r'name',
       type: IsarType.string,
     ),
     r'pageId': PropertySchema(
-      id: 15,
+      id: 16,
       name: r'pageId',
       type: IsarType.string,
     ),
     r'photo': PropertySchema(
-      id: 16,
+      id: 17,
       name: r'photo',
       type: IsarType.string,
     ),
     r'reply': PropertySchema(
-      id: 17,
+      id: 18,
       name: r'reply',
       type: IsarType.long,
     ),
     r'replyby': PropertySchema(
-      id: 18,
+      id: 19,
       name: r'replyby',
       type: IsarType.long,
     ),
     r'sender': PropertySchema(
-      id: 19,
+      id: 20,
       name: r'sender',
       type: IsarType.string,
     ),
     r'type': PropertySchema(
-      id: 20,
+      id: 21,
       name: r'type',
       type: IsarType.string,
     ),
     r'userId': PropertySchema(
-      id: 21,
+      id: 22,
       name: r'userId',
       type: IsarType.long,
     )
@@ -150,6 +155,7 @@ int _baseMessengerEstimateSize(
   var bytesCount = offsets.last;
   bytesCount += 3 + object.avatar.length * 3;
   bytesCount += 3 + object.channel.length * 3;
+  bytesCount += 3 + object.commentId.length * 3;
   bytesCount += 3 + object.createdBy.length * 3;
   bytesCount += 3 + object.idKey.length * 3;
   bytesCount += 3 + object.image.length * 3;
@@ -179,26 +185,27 @@ void _baseMessengerSerialize(
 ) {
   writer.writeString(offsets[0], object.avatar);
   writer.writeString(offsets[1], object.channel);
-  writer.writeString(offsets[2], object.createdBy);
-  writer.writeLong(offsets[3], object.datecreate);
-  writer.writeLong(offsets[4], object.groupid);
-  writer.writeLong(offsets[5], object.hashCode);
-  writer.writeString(offsets[6], object.idKey);
-  writer.writeStringList(offsets[7], object.image);
-  writer.writeLong(offsets[8], object.isHidden);
-  writer.writeLong(offsets[9], object.isLike);
-  writer.writeString(offsets[10], object.item);
-  writer.writeString(offsets[11], object.keyId);
-  writer.writeString(offsets[12], object.link);
-  writer.writeString(offsets[13], object.message);
-  writer.writeString(offsets[14], object.name);
-  writer.writeString(offsets[15], object.pageId);
-  writer.writeString(offsets[16], object.photo);
-  writer.writeLong(offsets[17], object.reply);
-  writer.writeLong(offsets[18], object.replyby);
-  writer.writeString(offsets[19], object.sender);
-  writer.writeString(offsets[20], object.type);
-  writer.writeLong(offsets[21], object.userId);
+  writer.writeString(offsets[2], object.commentId);
+  writer.writeString(offsets[3], object.createdBy);
+  writer.writeLong(offsets[4], object.datecreate);
+  writer.writeLong(offsets[5], object.groupid);
+  writer.writeLong(offsets[6], object.hashCode);
+  writer.writeString(offsets[7], object.idKey);
+  writer.writeStringList(offsets[8], object.image);
+  writer.writeLong(offsets[9], object.isHidden);
+  writer.writeLong(offsets[10], object.isLike);
+  writer.writeString(offsets[11], object.item);
+  writer.writeString(offsets[12], object.keyId);
+  writer.writeString(offsets[13], object.link);
+  writer.writeString(offsets[14], object.message);
+  writer.writeString(offsets[15], object.name);
+  writer.writeString(offsets[16], object.pageId);
+  writer.writeString(offsets[17], object.photo);
+  writer.writeLong(offsets[18], object.reply);
+  writer.writeLong(offsets[19], object.replyby);
+  writer.writeString(offsets[20], object.sender);
+  writer.writeString(offsets[21], object.type);
+  writer.writeLong(offsets[22], object.userId);
 }
 
 BaseMessenger _baseMessengerDeserialize(
@@ -210,26 +217,27 @@ BaseMessenger _baseMessengerDeserialize(
   final object = BaseMessenger(
     avatar: reader.readStringOrNull(offsets[0]) ?? '',
     channel: reader.readStringOrNull(offsets[1]) ?? '',
-    createdBy: reader.readStringOrNull(offsets[2]) ?? '',
-    datecreate: reader.readLongOrNull(offsets[3]) ?? 0,
-    groupid: reader.readLongOrNull(offsets[4]) ?? 0,
+    commentId: reader.readStringOrNull(offsets[2]) ?? '',
+    createdBy: reader.readStringOrNull(offsets[3]) ?? '',
+    datecreate: reader.readLongOrNull(offsets[4]) ?? 0,
+    groupid: reader.readLongOrNull(offsets[5]) ?? 0,
     id: id,
-    idKey: reader.readStringOrNull(offsets[6]) ?? '',
-    image: reader.readStringList(offsets[7]) ?? const [],
-    isHidden: reader.readLongOrNull(offsets[8]) ?? 0,
-    isLike: reader.readLongOrNull(offsets[9]) ?? 0,
-    item: reader.readStringOrNull(offsets[10]) ?? '',
-    keyId: reader.readStringOrNull(offsets[11]) ?? '',
-    link: reader.readStringOrNull(offsets[12]) ?? '',
-    message: reader.readStringOrNull(offsets[13]) ?? '',
-    name: reader.readStringOrNull(offsets[14]) ?? '',
-    pageId: reader.readStringOrNull(offsets[15]) ?? '',
-    photo: reader.readStringOrNull(offsets[16]) ?? '',
-    reply: reader.readLongOrNull(offsets[17]) ?? 0,
-    replyby: reader.readLongOrNull(offsets[18]) ?? 0,
-    sender: reader.readStringOrNull(offsets[19]) ?? '',
-    type: reader.readStringOrNull(offsets[20]) ?? '',
-    userId: reader.readLongOrNull(offsets[21]) ?? 0,
+    idKey: reader.readStringOrNull(offsets[7]) ?? '',
+    image: reader.readStringList(offsets[8]) ?? const [],
+    isHidden: reader.readLongOrNull(offsets[9]) ?? 0,
+    isLike: reader.readLongOrNull(offsets[10]) ?? 0,
+    item: reader.readStringOrNull(offsets[11]) ?? '',
+    keyId: reader.readStringOrNull(offsets[12]) ?? '',
+    link: reader.readStringOrNull(offsets[13]) ?? '',
+    message: reader.readStringOrNull(offsets[14]) ?? '',
+    name: reader.readStringOrNull(offsets[15]) ?? '',
+    pageId: reader.readStringOrNull(offsets[16]) ?? '',
+    photo: reader.readStringOrNull(offsets[17]) ?? '',
+    reply: reader.readLongOrNull(offsets[18]) ?? 0,
+    replyby: reader.readLongOrNull(offsets[19]) ?? 0,
+    sender: reader.readStringOrNull(offsets[20]) ?? '',
+    type: reader.readStringOrNull(offsets[21]) ?? '',
+    userId: reader.readLongOrNull(offsets[22]) ?? 0,
   );
   return object;
 }
@@ -248,21 +256,21 @@ P _baseMessengerDeserializeProp<P>(
     case 2:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 3:
-      return (reader.readLongOrNull(offset) ?? 0) as P;
+      return (reader.readStringOrNull(offset) ?? '') as P;
     case 4:
       return (reader.readLongOrNull(offset) ?? 0) as P;
     case 5:
-      return (reader.readLong(offset)) as P;
-    case 6:
-      return (reader.readStringOrNull(offset) ?? '') as P;
-    case 7:
-      return (reader.readStringList(offset) ?? const []) as P;
-    case 8:
       return (reader.readLongOrNull(offset) ?? 0) as P;
+    case 6:
+      return (reader.readLong(offset)) as P;
+    case 7:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 8:
+      return (reader.readStringList(offset) ?? const []) as P;
     case 9:
       return (reader.readLongOrNull(offset) ?? 0) as P;
     case 10:
-      return (reader.readStringOrNull(offset) ?? '') as P;
+      return (reader.readLongOrNull(offset) ?? 0) as P;
     case 11:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 12:
@@ -276,14 +284,16 @@ P _baseMessengerDeserializeProp<P>(
     case 16:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 17:
-      return (reader.readLongOrNull(offset) ?? 0) as P;
+      return (reader.readStringOrNull(offset) ?? '') as P;
     case 18:
       return (reader.readLongOrNull(offset) ?? 0) as P;
     case 19:
-      return (reader.readStringOrNull(offset) ?? '') as P;
+      return (reader.readLongOrNull(offset) ?? 0) as P;
     case 20:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 21:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 22:
       return (reader.readLongOrNull(offset) ?? 0) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -653,6 +663,142 @@ extension BaseMessengerQueryFilter
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.greaterThan(
         property: r'channel',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      commentIdEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'commentId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      commentIdGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'commentId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      commentIdLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'commentId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      commentIdBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'commentId',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      commentIdStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'commentId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      commentIdEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'commentId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      commentIdContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'commentId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      commentIdMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'commentId',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      commentIdIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'commentId',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterFilterCondition>
+      commentIdIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'commentId',
         value: '',
       ));
     });
@@ -2910,6 +3056,19 @@ extension BaseMessengerQuerySortBy
     });
   }
 
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterSortBy> sortByCommentId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'commentId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterSortBy>
+      sortByCommentIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'commentId', Sort.desc);
+    });
+  }
+
   QueryBuilder<BaseMessenger, BaseMessenger, QAfterSortBy> sortByCreatedBy() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'createdBy', Sort.asc);
@@ -3166,6 +3325,19 @@ extension BaseMessengerQuerySortThenBy
   QueryBuilder<BaseMessenger, BaseMessenger, QAfterSortBy> thenByChannelDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'channel', Sort.desc);
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterSortBy> thenByCommentId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'commentId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<BaseMessenger, BaseMessenger, QAfterSortBy>
+      thenByCommentIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'commentId', Sort.desc);
     });
   }
 
@@ -3430,6 +3602,13 @@ extension BaseMessengerQueryWhereDistinct
     });
   }
 
+  QueryBuilder<BaseMessenger, BaseMessenger, QDistinct> distinctByCommentId(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'commentId', caseSensitive: caseSensitive);
+    });
+  }
+
   QueryBuilder<BaseMessenger, BaseMessenger, QDistinct> distinctByCreatedBy(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
@@ -3579,6 +3758,12 @@ extension BaseMessengerQueryProperty
   QueryBuilder<BaseMessenger, String, QQueryOperations> channelProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'channel');
+    });
+  }
+
+  QueryBuilder<BaseMessenger, String, QQueryOperations> commentIdProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'commentId');
     });
   }
 
@@ -3737,18 +3922,23 @@ const DataSchema = CollectionSchema(
       name: r'idChat',
       type: IsarType.long,
     ),
-    r'idKey': PropertySchema(
+    r'idChatContact': PropertySchema(
       id: 4,
+      name: r'idChatContact',
+      type: IsarType.long,
+    ),
+    r'idKey': PropertySchema(
+      id: 5,
       name: r'idKey',
       type: IsarType.string,
     ),
     r'to': PropertySchema(
-      id: 5,
+      id: 6,
       name: r'to',
       type: IsarType.long,
     ),
     r'total': PropertySchema(
-      id: 6,
+      id: 7,
       name: r'total',
       type: IsarType.long,
     )
@@ -3769,7 +3959,8 @@ const DataSchema = CollectionSchema(
     r'GetAssginAgent': GetAssginAgentSchema,
     r'ChatData': ChatDataSchema,
     r'ChatDataChild': ChatDataChildSchema,
-    r'CommentInfo': CommentInfoSchema
+    r'CommentInfo': CommentInfoSchema,
+    r'PostFaceBook': PostFaceBookSchema
   },
   getId: _dataGetId,
   getLinks: _dataGetLinks,
@@ -3821,9 +4012,10 @@ void _dataSerialize(
     object.commentInfo,
   );
   writer.writeLong(offsets[3], object.idChat);
-  writer.writeString(offsets[4], object.idKey);
-  writer.writeLong(offsets[5], object.to);
-  writer.writeLong(offsets[6], object.total);
+  writer.writeLong(offsets[4], object.idChatContact);
+  writer.writeString(offsets[5], object.idKey);
+  writer.writeLong(offsets[6], object.to);
+  writer.writeLong(offsets[7], object.total);
 }
 
 Data _dataDeserialize(
@@ -3852,9 +4044,10 @@ Data _dataDeserialize(
         ) ??
         const CommentInfo.empty(),
     idChat: reader.readLongOrNull(offsets[3]) ?? -1,
-    idKey: reader.readStringOrNull(offsets[4]) ?? '-1',
-    to: reader.readLongOrNull(offsets[5]) ?? -1,
-    total: reader.readLongOrNull(offsets[6]) ?? -1,
+    idChatContact: reader.readLongOrNull(offsets[4]) ?? -1,
+    idKey: reader.readStringOrNull(offsets[5]) ?? '-1',
+    to: reader.readLongOrNull(offsets[6]) ?? -1,
+    total: reader.readLongOrNull(offsets[7]) ?? -1,
   );
   return object;
 }
@@ -3890,10 +4083,12 @@ P _dataDeserializeProp<P>(
     case 3:
       return (reader.readLongOrNull(offset) ?? -1) as P;
     case 4:
-      return (reader.readStringOrNull(offset) ?? '-1') as P;
-    case 5:
       return (reader.readLongOrNull(offset) ?? -1) as P;
+    case 5:
+      return (reader.readStringOrNull(offset) ?? '-1') as P;
     case 6:
+      return (reader.readLongOrNull(offset) ?? -1) as P;
+    case 7:
       return (reader.readLongOrNull(offset) ?? -1) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -4030,6 +4225,59 @@ extension DataQueryFilter on QueryBuilder<Data, Data, QFilterCondition> {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.between(
         property: r'idChat',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<Data, Data, QAfterFilterCondition> idChatContactEqualTo(
+      int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'idChatContact',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Data, Data, QAfterFilterCondition> idChatContactGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'idChatContact',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Data, Data, QAfterFilterCondition> idChatContactLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'idChatContact',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Data, Data, QAfterFilterCondition> idChatContactBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'idChatContact',
         lower: lower,
         includeLower: includeLower,
         upper: upper,
@@ -4361,6 +4609,18 @@ extension DataQuerySortBy on QueryBuilder<Data, Data, QSortBy> {
     });
   }
 
+  QueryBuilder<Data, Data, QAfterSortBy> sortByIdChatContact() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'idChatContact', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Data, Data, QAfterSortBy> sortByIdChatContactDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'idChatContact', Sort.desc);
+    });
+  }
+
   QueryBuilder<Data, Data, QAfterSortBy> sortByIdKey() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'idKey', Sort.asc);
@@ -4408,6 +4668,18 @@ extension DataQuerySortThenBy on QueryBuilder<Data, Data, QSortThenBy> {
   QueryBuilder<Data, Data, QAfterSortBy> thenByIdChatDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'idChat', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Data, Data, QAfterSortBy> thenByIdChatContact() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'idChatContact', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Data, Data, QAfterSortBy> thenByIdChatContactDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'idChatContact', Sort.desc);
     });
   }
 
@@ -4467,6 +4739,12 @@ extension DataQueryWhereDistinct on QueryBuilder<Data, Data, QDistinct> {
     });
   }
 
+  QueryBuilder<Data, Data, QDistinct> distinctByIdChatContact() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'idChatContact');
+    });
+  }
+
   QueryBuilder<Data, Data, QDistinct> distinctByIdKey(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
@@ -4518,6 +4796,12 @@ extension DataQueryProperty on QueryBuilder<Data, Data, QQueryProperty> {
     });
   }
 
+  QueryBuilder<Data, int, QQueryOperations> idChatContactProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'idChatContact');
+    });
+  }
+
   QueryBuilder<Data, String, QQueryOperations> idKeyProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'idKey');
@@ -4562,6 +4846,12 @@ const CommentInfoSchema = Schema(
       id: 2,
       name: r'keySendComment',
       type: IsarType.string,
+    ),
+    r'postFb': PropertySchema(
+      id: 3,
+      name: r'postFb',
+      type: IsarType.object,
+      target: r'PostFaceBook',
     )
   },
   estimateSize: _commentInfoEstimateSize,
@@ -4594,6 +4884,9 @@ int _commentInfoEstimateSize(
       bytesCount += 3 + value.length * 3;
     }
   }
+  bytesCount += 3 +
+      PostFaceBookSchema.estimateSize(
+          object.postFb, allOffsets[PostFaceBook]!, allOffsets);
   return bytesCount;
 }
 
@@ -4606,6 +4899,12 @@ void _commentInfoSerialize(
   writer.writeString(offsets[0], object.idPage);
   writer.writeString(offsets[1], object.keyComment);
   writer.writeString(offsets[2], object.keySendComment);
+  writer.writeObject<PostFaceBook>(
+    offsets[3],
+    allOffsets,
+    PostFaceBookSchema.serialize,
+    object.postFb,
+  );
 }
 
 CommentInfo _commentInfoDeserialize(
@@ -4618,6 +4917,12 @@ CommentInfo _commentInfoDeserialize(
     idPage: reader.readStringOrNull(offsets[0]),
     keyComment: reader.readStringOrNull(offsets[1]),
     keySendComment: reader.readStringOrNull(offsets[2]),
+    postFb: reader.readObjectOrNull<PostFaceBook>(
+          offsets[3],
+          PostFaceBookSchema.deserialize,
+          allOffsets,
+        ) ??
+        const PostFaceBook.empty(),
   );
   return object;
 }
@@ -4635,6 +4940,13 @@ P _commentInfoDeserializeProp<P>(
       return (reader.readStringOrNull(offset)) as P;
     case 2:
       return (reader.readStringOrNull(offset)) as P;
+    case 3:
+      return (reader.readObjectOrNull<PostFaceBook>(
+            offset,
+            PostFaceBookSchema.deserialize,
+            allOffsets,
+          ) ??
+          const PostFaceBook.empty()) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
@@ -5103,7 +5415,410 @@ extension CommentInfoQueryFilter
 }
 
 extension CommentInfoQueryObject
-    on QueryBuilder<CommentInfo, CommentInfo, QFilterCondition> {}
+    on QueryBuilder<CommentInfo, CommentInfo, QFilterCondition> {
+  QueryBuilder<CommentInfo, CommentInfo, QAfterFilterCondition> postFb(
+      FilterQuery<PostFaceBook> q) {
+    return QueryBuilder.apply(this, (query) {
+      return query.object(q, r'postFb');
+    });
+  }
+}
+
+// coverage:ignore-file
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+
+const PostFaceBookSchema = Schema(
+  name: r'PostFaceBook',
+  id: -145795946818133214,
+  properties: {
+    r'message': PropertySchema(
+      id: 0,
+      name: r'message',
+      type: IsarType.string,
+    ),
+    r'photo': PropertySchema(
+      id: 1,
+      name: r'photo',
+      type: IsarType.string,
+    )
+  },
+  estimateSize: _postFaceBookEstimateSize,
+  serialize: _postFaceBookSerialize,
+  deserialize: _postFaceBookDeserialize,
+  deserializeProp: _postFaceBookDeserializeProp,
+);
+
+int _postFaceBookEstimateSize(
+  PostFaceBook object,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  var bytesCount = offsets.last;
+  {
+    final value = object.message;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.photo;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  return bytesCount;
+}
+
+void _postFaceBookSerialize(
+  PostFaceBook object,
+  IsarWriter writer,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  writer.writeString(offsets[0], object.message);
+  writer.writeString(offsets[1], object.photo);
+}
+
+PostFaceBook _postFaceBookDeserialize(
+  Id id,
+  IsarReader reader,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  final object = PostFaceBook(
+    message: reader.readStringOrNull(offsets[0]),
+    photo: reader.readStringOrNull(offsets[1]),
+  );
+  return object;
+}
+
+P _postFaceBookDeserializeProp<P>(
+  IsarReader reader,
+  int propertyId,
+  int offset,
+  Map<Type, List<int>> allOffsets,
+) {
+  switch (propertyId) {
+    case 0:
+      return (reader.readStringOrNull(offset)) as P;
+    case 1:
+      return (reader.readStringOrNull(offset)) as P;
+    default:
+      throw IsarError('Unknown property with id $propertyId');
+  }
+}
+
+extension PostFaceBookQueryFilter
+    on QueryBuilder<PostFaceBook, PostFaceBook, QFilterCondition> {
+  QueryBuilder<PostFaceBook, PostFaceBook, QAfterFilterCondition>
+      messageIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'message',
+      ));
+    });
+  }
+
+  QueryBuilder<PostFaceBook, PostFaceBook, QAfterFilterCondition>
+      messageIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'message',
+      ));
+    });
+  }
+
+  QueryBuilder<PostFaceBook, PostFaceBook, QAfterFilterCondition>
+      messageEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'message',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<PostFaceBook, PostFaceBook, QAfterFilterCondition>
+      messageGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'message',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<PostFaceBook, PostFaceBook, QAfterFilterCondition>
+      messageLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'message',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<PostFaceBook, PostFaceBook, QAfterFilterCondition>
+      messageBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'message',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<PostFaceBook, PostFaceBook, QAfterFilterCondition>
+      messageStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'message',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<PostFaceBook, PostFaceBook, QAfterFilterCondition>
+      messageEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'message',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<PostFaceBook, PostFaceBook, QAfterFilterCondition>
+      messageContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'message',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<PostFaceBook, PostFaceBook, QAfterFilterCondition>
+      messageMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'message',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<PostFaceBook, PostFaceBook, QAfterFilterCondition>
+      messageIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'message',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<PostFaceBook, PostFaceBook, QAfterFilterCondition>
+      messageIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'message',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<PostFaceBook, PostFaceBook, QAfterFilterCondition>
+      photoIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'photo',
+      ));
+    });
+  }
+
+  QueryBuilder<PostFaceBook, PostFaceBook, QAfterFilterCondition>
+      photoIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'photo',
+      ));
+    });
+  }
+
+  QueryBuilder<PostFaceBook, PostFaceBook, QAfterFilterCondition> photoEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'photo',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<PostFaceBook, PostFaceBook, QAfterFilterCondition>
+      photoGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'photo',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<PostFaceBook, PostFaceBook, QAfterFilterCondition> photoLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'photo',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<PostFaceBook, PostFaceBook, QAfterFilterCondition> photoBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'photo',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<PostFaceBook, PostFaceBook, QAfterFilterCondition>
+      photoStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'photo',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<PostFaceBook, PostFaceBook, QAfterFilterCondition> photoEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'photo',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<PostFaceBook, PostFaceBook, QAfterFilterCondition> photoContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'photo',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<PostFaceBook, PostFaceBook, QAfterFilterCondition> photoMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'photo',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<PostFaceBook, PostFaceBook, QAfterFilterCondition>
+      photoIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'photo',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<PostFaceBook, PostFaceBook, QAfterFilterCondition>
+      photoIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'photo',
+        value: '',
+      ));
+    });
+  }
+}
+
+extension PostFaceBookQueryObject
+    on QueryBuilder<PostFaceBook, PostFaceBook, QFilterCondition> {}
 
 // coverage:ignore-file
 // ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
