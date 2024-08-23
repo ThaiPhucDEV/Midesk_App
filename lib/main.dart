@@ -198,6 +198,15 @@ Future main() async {
   await dotenv.load(fileName: ".env");
   // Bloc.observer = MyBlocObserver();
   await Firebase.initializeApp();
+  await FirebaseMessaging.instance.requestPermission(
+    alert: true,
+    announcement: false,
+    badge: true,
+    carPlay: false,
+    criticalAlert: false,
+    provisional: false,
+    sound: true,
+  );
   IsarService().openDB();
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
   runApp(MultiRepositoryProvider(
