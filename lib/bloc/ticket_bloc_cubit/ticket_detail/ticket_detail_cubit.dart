@@ -710,7 +710,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     } else if (e is UnauthorisedException) {
       emit(state.copyWith(ticketStatus: StatusDetail.timeOutRequest, mess: 'UnauthorisedException'));
     } else if (e is BadRequestException) {
-      emit(state.copyWith(ticketStatus: StatusDetail.timeOutRequest, mess: 'BadRequestException'));
+      if (e.message.toString().contains('Please closed child ticket')) {
+        log('e2e $e');
+        emit(state.copyWith(ticketStatus: StatusDetail.timeOutRequest, mess: 'BadRequestException'));
+      }
     }
   }
 
