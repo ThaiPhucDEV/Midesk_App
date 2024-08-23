@@ -94,7 +94,8 @@ class ChatPageChild extends State<ChatPage> {
     // _cubit.fetchTicketClose(id: widget.chats.id.toString());
 
     //chat solved -> hide feature forwarding chat another agent
-    chatSolved = widget.flag == 0;
+    // flag =0 > un sovled , = 1 -> solved
+    chatSolved = widget.flag == 1;
   }
 
   void scrollListener() {
@@ -904,7 +905,7 @@ class ChatPageChild extends State<ChatPage> {
                                     value: 1,
                                     child:
                                         Text(translation(context).contactProfile, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14))),
-                                if (!state.chatSolved)
+                                if (!chatSolved!)
                                   PopupMenuItem(
                                       value: 2,
                                       child: Text(translation(context).closeChat, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14))),
@@ -920,7 +921,7 @@ class ChatPageChild extends State<ChatPage> {
                                 // : const PopupMenuItem(child: CircularProgressIndicator()
                                 // )
                                 ,
-                                if (chatSolved!)
+                                if (!chatSolved!)
                                   PopupMenuItem(
                                       padding: EdgeInsets.only(left: 14),
                                       value: 5,

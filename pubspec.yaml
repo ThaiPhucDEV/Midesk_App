@@ -115,11 +115,13 @@ dependencies:
   just_audio: ^0.9.34
   ffmpeg_kit_flutter: ^4.5.1
   isar: ^3.1.0+1
+  permission_handler: ^11.3.1
   isar_flutter_libs: ^3.1.0+1
   isar_generator: ^3.1.0+1
   html_unescape: ^2.0.0
   html_editor_enhanced: ^2.5.1
   animated_text_kit: ^4.2.2
+  assets_audio_player: ^3.1.1
   flutter_settings_ui: ^2.0.1
   lottie: ^2.6.0
   adaptive_scrollbar: ^2.1.2
@@ -163,10 +165,9 @@ flutter:
 
   # To add assets to your application, add an assets section, like this:
   assets:
-    - assets/music/
+    - assets/audios/
     - assets/icon/
     - assets/images/
-    - assets/lang/
     - assets/lottie/
     - assets/
     - .env
