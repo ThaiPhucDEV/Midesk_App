@@ -240,7 +240,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       "room": 'room_${locator.get<UserLocator>().getGroupId()}',
       "type": "remove",
     });
-    socketChat.dispose();
+    // socketChat.dispose();
   }
 
 //get list event

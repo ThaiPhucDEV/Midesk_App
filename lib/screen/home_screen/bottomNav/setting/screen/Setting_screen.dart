@@ -250,6 +250,7 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                   physics: const NeverScrollableScrollPhysics(),
                   children: [
                     _buildBody(context), ChartScreenMain()
+                    //ChartScreenMain()
                     // LegendDefault(
                     //   listData: [ChartSampleData(x: 'bac', y: 0.5)],
                     //   listColor: ['0xFF0000'],

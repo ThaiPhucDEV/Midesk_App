@@ -425,22 +425,33 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                       child: SingleChildScrollView(
                           child: Column(children: [
                     const SizedBox(height: 20),
-                    // LegendDefault(
-                    //   listData: state.chartStatus,
-                    //   listColor: [],
-                    // ),
-                    PieChartItem(
-                        title: "${translation(context).chartSLA}:",
-                        dataPieChart: state.chartSla,
-                        isHidden: state.chartSla.every((element) => element.value.contains('0.0'))),
-                    PieChartItem(
-                        title: "${translation(context).chartStatus}:",
-                        dataPieChart: state.chartStatus,
-                        isHidden: state.chartStatus.every((element) => element.value.contains('0.0'))),
-                    PieChartItem(
-                        title: "${translation(context).chartChannel}:",
-                        dataPieChart: state.chartChannel,
-                        isHidden: state.chartChannel.every((element) => element.value.contains('0.0'))),
+                    LegendDefault(
+                      listData: state.chartSla,
+                      listColor: state.colorSla,
+                      title: "${translation(context).chartSLA}:",
+                    ),
+                    LegendDefault(
+                      listData: state.chartStatus,
+                      listColor: state.colorStatus,
+                      title: "${translation(context).chartStatus}:",
+                    ),
+                    LegendDefault(
+                      listData: state.chartChannel,
+                      listColor: state.colorChannel,
+                      title: "${translation(context).chartChannel}:",
+                    ),
+                    // PieChartItem(
+                    //     title: "${translation(context).chartSLA}:",
+                    //     dataPieChart: state.chartSla,
+                    //     isHidden: state.chartSla.every((element) => element.value.contains('0.0'))),
+                    // PieChartItem(
+                    //     title: "${translation(context).chartStatus}:",
+                    //     dataPieChart: state.chartStatus,
+                    //     isHidden: state.chartStatus.every((element) => element.value.contains('0.0'))),
+                    // PieChartItem(
+                    //     title: "${translation(context).chartChannel}:",
+                    //     dataPieChart: state.chartChannel,
+                    //     isHidden: state.chartChannel.every((element) => element.value.contains('0.0'))),
                   ]))),
                 ],
               ),

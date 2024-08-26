@@ -82,7 +82,7 @@ android {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId "mitek.midesk.omi.build"
         minSdkVersion 24
-        targetSdkVersion 33
+        targetSdkVersion 34
         compileSdkVersion 34
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
@@ -108,7 +108,7 @@ android {
             def version = flutterVersionName
             def versionCode = flutterVersionCode
 
-            outputFileName = "midesk-android-${variant.buildType.name}-${version}(15).apk"
+            outputFileName = "midesk-android-${variant.buildType.name}-${version}(${versionCode}).apk"
         }
     }
         /* if (variant.buildType.name == "release") {

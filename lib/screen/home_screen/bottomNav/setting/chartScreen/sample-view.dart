@@ -8,7 +8,10 @@ import 'package:midesk/screen/home_screen/bottomNav/setting/chartScreen/sample-m
 /// Base class of the sample's stateful widget class
 abstract class SampleView extends StatefulWidget {
   /// base class constructor of sample's stateful widget class
-  const SampleView({Key? key}) : super(key: key);
+  SampleView({Key? key, this.listData = const [], this.title = '', this.listColor = const []}) : super(key: key);
+  List<String> listColor = [];
+  List<ChartSampleData> listData = [];
+  String title;
 }
 
 /// Base class of the sample's state class
@@ -42,7 +45,7 @@ abstract class SampleViewState<T extends SampleView> extends State<T> {
 /// Base class of the localization sample's stateful widget class
 class LocalizationSampleView extends SampleView {
   /// base class constructor of sample's stateful widget class
-  const LocalizationSampleView({Key? key}) : super(key: key);
+  LocalizationSampleView({Key? key}) : super(key: key);
 
   @override
   State<StatefulWidget> createState() => LocalizationSampleViewState();
@@ -169,7 +172,7 @@ class LocalizationSampleViewState<T extends LocalizationSampleView> extends Samp
 /// Base class of the directionality sample's stateful widget class
 class DirectionalitySampleView extends LocalizationSampleView {
   /// base class constructor of sample's stateful widget class
-  const DirectionalitySampleView({Key? key}) : super(key: key);
+  DirectionalitySampleView({Key? key}) : super(key: key);
 }
 
 /// Base class of the directionality sample's state class
@@ -252,6 +255,11 @@ class ChartSampleData {
       this.low,
       this.high,
       this.volume});
+
+  @override
+  String toString() {
+    return 'ChartSampleData{x: $x, y: $y, xValue: $xValue, yValue: $yValue}';
+  }
 
   /// Holds x value of the datapoint
   final dynamic x;

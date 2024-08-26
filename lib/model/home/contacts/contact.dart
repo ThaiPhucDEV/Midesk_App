@@ -37,6 +37,11 @@ class ZaloConfig {
       zaloId: zaloId ?? this.zaloId,
     );
   }
+
+  @override
+  String toString() {
+    return 'ZaloConfig{page: $page, avatar: $avatar, zalo_oa: $zalo_oa, prefix: $prefix, zaloId: $zaloId}';
+  }
 }
 
 class Contact {

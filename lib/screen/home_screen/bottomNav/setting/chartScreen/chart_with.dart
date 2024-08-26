@@ -1,29 +1,23 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/screen/home_screen/bottomNav/setting/chartScreen/sample-view.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 
 /// Chart import
 import 'package:syncfusion_flutter_charts/charts.dart';
 
-import '../../../../../bloc/chart/chart_cubit.dart';
-
 /// Local imports
 
 /// Renders the doughnut chart with legend
 class LegendDefault extends SampleView {
   /// Creates the doughnut chart with legend
-  LegendDefault({super.key, this.listColor = const [], this.listData = const []});
-  List<String> listColor = [];
-  List<ChartSampleData> listData = [];
-  List<String> get colors => listColor;
-  List<ChartSampleData> get datas => listData;
+  LegendDefault({super.key, super.listColor, super.listData, super.title});
+
   @override
-  _LegendDefaultState createState() => _LegendDefaultState();
+  LegendDefaultState createState() => LegendDefaultState();
 }
 
-class _LegendDefaultState extends SampleViewState {
-  _LegendDefaultState();
+class LegendDefaultState extends SampleViewState {
+  LegendDefaultState();
   bool _shouldAlwaysShowScrollbar = false;
   late String _selectedMode;
   List<String>? _modeList;
@@ -31,7 +25,7 @@ class _LegendDefaultState extends SampleViewState {
   late String _selectedPosition;
   List<String>? _positionList;
   late LegendPosition _position;
-  late ChartCubit cubit;
+  // late ChartCubit cubit;
   @override
   void initState() {
     _selectedMode = 'wrap';
@@ -41,8 +35,8 @@ class _LegendDefaultState extends SampleViewState {
     _positionList = <String>['auto', 'bottom', 'left', 'right', 'top'].toList();
     _overflowMode = LegendItemOverflowMode.wrap;
     super.initState();
-    cubit = context.read<ChartCubit>();
-    cubit.getDataChart();
+    // cubit = context.read<ChartCubit>();
+    // cubit.getDataChart();
   }
 
   @override
@@ -51,17 +45,18 @@ class _LegendDefaultState extends SampleViewState {
   }
 
   List<Color> convertColor() {
-    List<Color> outPuts = [];
-    for (var item in LegendDefault().listColor) {
-      outPuts.add(item.HexToColor());
+    List<String> outPuts = widget.listColor;
+    List<Color> outPuts2 = [];
+    for (var item in outPuts) {
+      outPuts2.add(item.HexToColor());
     }
-    return outPuts;
+    return outPuts2;
   }
 
   ///Get the default circular series with legend
   SfCircularChart _buildLegendDefaultChart() {
     return SfCircularChart(
-      title: ChartTitle(text: isCardView ? '' : 'Electricity sectors'),
+      title: ChartTitle(text: isCardView ? '${widget.title}' : 'Electricity sectors'),
       // legend: Legend(position: _position, isVisible: true, overflowMode: _overflowMode, shouldAlwaysShowScrollbar: _shouldAlwaysShowScrollbar),
       series: _getLegendDefaultSeries(), palette: convertColor(),
       tooltipBehavior: TooltipBehavior(enable: true),
@@ -72,17 +67,11 @@ class _LegendDefaultState extends SampleViewState {
   List<DoughnutSeries<ChartSampleData, String>> _getLegendDefaultSeries() {
     return <DoughnutSeries<ChartSampleData, String>>[
       DoughnutSeries<ChartSampleData, String>(
-          dataSource:
-              // [
-              //
-              //   ChartSampleData(x: 'Large Hydro', y: 12.7),
-              //   ChartSampleData(x: 'Diesel', y: 0.2),
-              // ],
-              LegendDefault().datas,
-          xValueMapper: (ChartSampleData data, _) => data.x as String,
+          dataSource: [for (var item in widget.listData) ChartSampleData(x: item.x, y: item.y)],
+          xValueMapper: (ChartSampleData data, _) => "${data.x}",
           yValueMapper: (ChartSampleData data, _) => data.y,
-          startAngle: 90,
-          endAngle: 90,
+          startAngle: 0,
+          endAngle: 0,
           dataLabelSettings: const DataLabelSettings(isVisible: true, labelPosition: ChartDataLabelPosition.outside)),
     ];
   }

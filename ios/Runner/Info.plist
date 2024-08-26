@@ -52,7 +52,8 @@
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Midesk will not use, store or communicate your location. The authorization allows us to detect Wifi connection changes</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Post videos to profile</string>
+	<string>Chúng tôi sử dụng quyền truy cập micro để audio call với thiết bị khác
+</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Add tranfered files to your library</string>
 	<key>NSPhotoLibraryUsageDescription</key>

@@ -202,19 +202,31 @@ class ChartCubit extends Cubit<ChartState> {
       //     chartStatus: convertData(dbStatus),
       //     statusChart: StateChart.loaded,
       //     itemNumbers: dataTicket));
+      List<String> colorSLA = dbSLA.map((e) => e.color).toList();
+      List<String> colorChannel = dbChannel.map((e) => e.color).toList();
+      List<String> colorStatus = dbStatus.map((e) => e.color).toList();
       emit(state.copyWith(
-          chartSla: dbSLA, chartChannel: (dbChannel), chartStatus: (dbStatus), statusChart: StateChart.loaded, itemNumbers: dataTicket));
-      log('data cc ${state.chartStatus}');
+          chartSla: convertData(dbSLA),
+          colorSla: colorSLA,
+          colorChannel: colorChannel,
+          colorStatus: colorStatus,
+          chartChannel: convertData(dbChannel),
+          chartStatus: convertData(dbStatus),
+          statusChart: StateChart.loaded,
+          itemNumbers: dataTicket));
     } catch (e) {
       emit(state.copyWith(statusChart: StateChart.failure));
     }
   }
 
   List<ChartSampleData> convertData(List<DataPieChart> value) {
+    log('inputt ## $value');
     List<ChartSampleData> datas = [];
-    for (var item in value) {
-      var data = ChartSampleData(x: item.title, y: int.parse(item.value));
-      datas.add(data);
+    if (value.isNotEmpty) {
+      for (var item in value) {
+        log("item.value ${item.value}");
+        datas.add(ChartSampleData(x: item.title, y: item.value == "0.0" ? 0.0 : double.parse(item.value)));
+      }
     }
     return datas;
   }
