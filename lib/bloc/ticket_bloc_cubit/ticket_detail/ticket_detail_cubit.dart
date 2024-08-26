@@ -344,7 +344,6 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   //get list parent-child of ticket
   Future fetchParentChild(int id) async {
     var data = await ticketRepo.fetchParentChild(id);
-    print('response fetchParentChild $data');
     emit(state.copyWith(tickestParent: data, ticketStatus: StatusDetail.success));
   }
 
@@ -626,7 +625,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
 // Get ticket show one
   Future fetchTicket({required String id, bool refresh = false}) async {
-    emit(state.copyWith(ticketStatus: StatusDetail.loading));
+    // emit(state.copyWith(ticketStatus: StatusDetail.loading));
     if (refresh == true) {
       emit(state.copyWith(ticketStatus: StatusDetail.loading));
     }
@@ -645,52 +644,53 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       //     .onError((String error, stackTrace) {
       //   emit(state.copyWith(ticketStatus: StatusDetail.failure, mess: error));
       // });
-    }
-    IsarService().getTicketDetail(int.parse(id)).then((valueIsar) async {
-      //have data
-      if (valueIsar != const mod.Ticketdetail.empty()) {
-        // if (valueIsar.ticketId.contains('*')) {
-        //   mod.GetTicketsCreator ss = valueIsar.getTicketsDetail.first.getTicketCreator.copyWith(fullname: 'hando');
-        //   List<mod.GetTicketsDetail> ds = [mod.GetTicketsDetail(getTicketCreator: ss, audio: 'null', content: 'valueIsar.t')];
-        //   emit(state.copyWith(
-        //       ticketStatus: StatusDetail.success,
-        //       ticket: valueIsar.copyWith(getTicketsDetail: [ds.first.copyWith(getTicketsCreator: ss)]),
-        //       ticketCopy: valueIsar));
-        // }
-        emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: valueIsar, originalTicket: valueIsar));
-        //if has disconnect will dont show alert disconnected->dont call this function,will trycatch error(showDialogError)
-        Future.delayed(const Duration(milliseconds: 500), () {
-          ticketRepo.fetchTicketDetail(id).then((value) async {
-            log('log detail $value');
-            await IsarService().saveTicketDetail(value);
-            emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: value, originalTicket: value));
+    } else {
+      IsarService().getTicketDetail(int.parse(id)).then((valueIsar) async {
+        //have data
+        if (valueIsar != const mod.Ticketdetail.empty()) {
+          // if (valueIsar.ticketId.contains('*')) {
+          //   mod.GetTicketsCreator ss = valueIsar.getTicketsDetail.first.getTicketCreator.copyWith(fullname: 'hando');
+          //   List<mod.GetTicketsDetail> ds = [mod.GetTicketsDetail(getTicketCreator: ss, audio: 'null', content: 'valueIsar.t')];
+          //   emit(state.copyWith(
+          //       ticketStatus: StatusDetail.success,
+          //       ticket: valueIsar.copyWith(getTicketsDetail: [ds.first.copyWith(getTicketsCreator: ss)]),
+          //       ticketCopy: valueIsar));
+          // }
+          emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: valueIsar, originalTicket: valueIsar));
+          //if has disconnect will dont show alert disconnected->dont call this function,will trycatch error(showDialogError)
+          Future.delayed(const Duration(milliseconds: 500), () {
+            ticketRepo.fetchTicketDetail(id).then((value) async {
+              log('log detail $value');
+              await IsarService().saveTicketDetail(value);
+              emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: value, originalTicket: value));
+            });
           });
-        });
-        if (MyApp.network == NetworkStatus.connect) {
-          await getTicketContact(state.ticket.requester);
-        }
-      } else {
-        try {
-          emit(state.copyWith(ticketStatus: StatusDetail.loading));
-          await ticketRepo.fetchTicketDetail(id).then((value) async {
-            log('log detail $value');
-            await IsarService().saveTicketDetail(value);
-            emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: value, originalTicket: value));
+          if (MyApp.network == NetworkStatus.connect) {
             await getTicketContact(state.ticket.requester);
-          });
-        } on AppException catch (e) {
-          tryCatchError(e);
-          if (MyApp.network != NetworkStatus.connect) {
-            emit(state.copyWith(ticketStatus: StatusDetail.noInternet, mess: "noInternet"));
           }
+        } else {
+          try {
+            emit(state.copyWith(ticketStatus: StatusDetail.loading));
+            await ticketRepo.fetchTicketDetail(id).then((value) async {
+              log('log detail $value');
+              await IsarService().saveTicketDetail(value);
+              emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: value, originalTicket: value));
+              await getTicketContact(state.ticket.requester);
+            });
+          } on AppException catch (e) {
+            tryCatchError(e);
+            if (MyApp.network != NetworkStatus.connect) {
+              emit(state.copyWith(ticketStatus: StatusDetail.noInternet, mess: "noInternet"));
+            }
+          }
+          //     .onError((String error, stackTrace) {
+          //   emit(state.copyWith(ticketStatus: StatusDetail.failure, mess: error));
+          // });
         }
-        //     .onError((String error, stackTrace) {
-        //   emit(state.copyWith(ticketStatus: StatusDetail.failure, mess: error));
-        // });
-      }
-      // await getTicketContact(state.ticket.requester, state.ticket.id);
-    });
-    initDropdown();
+        // await getTicketContact(state.ticket.requester, state.ticket.id);
+      });
+      initDropdown();
+    }
   }
 
 //try catch error , show error by status code
@@ -719,7 +719,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   //reset data of macros
-  void resetMacros() {
+  resetMacros() {
     emit(state.copyWith(ticket: state.originalTicket, ticketStatus: StatusDetail.success, selectedCategories: []));
   }
 

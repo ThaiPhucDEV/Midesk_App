@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:html_editor_enhanced/html_editor.dart';
 import 'package:midesk/bloc/sip/cubit.dart';
 import 'package:midesk/components/snackCustom.dart';
+import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
 import 'package:path/path.dart' as p;
@@ -335,17 +336,17 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                           var item = state.ticket.getTicketsDetail[index];
                                           return Container(
                                               padding: const EdgeInsets.only(top: 10.0, left: 10.0, right: 10.0),
-                                              child: Column(children: [
-                                                ItemComment(
-                                                    date: item.dateCreate,
-                                                    private: item.private,
-                                                    name: item.getTicketCreator.fullname.toString(),
-                                                    title: item.content.toString(),
-                                                    image: item.getTicketCreator != null ? item.getTicketCreator.path.toString() : "",
-                                                    file: item.attaments,
-                                                    audio: item.audio,
-                                                    tag_content: item.tag_content),
-                                              ]));
+                                              child: ItemComment(
+                                                  date: item.dateCreate,
+                                                  private: item.private,
+                                                  name: item.getTicketCreator.fullname.toString(),
+                                                  title: item.content.toString(),
+                                                  image: item.getTicketCreator != const GetTicketsCreator.empty()
+                                                      ? item.getTicketCreator.path.toString()
+                                                      : "",
+                                                  file: item.attaments,
+                                                  audio: item.audio,
+                                                  tag_content: item.tag_content));
                                         },
                                         itemCount: state.ticket.getTicketsDetail.length,
                                       ))),
@@ -1926,6 +1927,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               }
               if (state.ticketStatus == StatusDetail.cannotSolvedTicketParent) {
                 MySnackBar.showSnackBar(context, title: translation(context).alertCloseAllTicketChild, color: kredAccent);
+                _cubit.resetMacros();
+                _cubit.resetChangeState();
               }
               if (state.ticketStatus == StatusDetail.reStoreSuccess) {
                 Navigator.of(context).popUntil((route) => route.isFirst);
@@ -2022,7 +2025,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     ),
                     title: FunctionCommon.getAlert(state.mess));
               }
-
               checkDelete = state.ticket.isDeleted == 0;
               if (state.checkItemMergeFirst == false) {
                 initFirstItemMerge(state);

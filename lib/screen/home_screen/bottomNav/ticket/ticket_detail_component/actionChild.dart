@@ -102,7 +102,7 @@ class ActionChild {
                                 Navigator.pushNamed<String>(context, RoutePaths.screen_createTicket, arguments: data).whenComplete(() {
                                   // Navigator.pop(context);
                                   BlocProvider.of<TicketDetailCubit>(context).fetchParentChild(state.ticket.id);
-                                  BlocProvider.of<TicketDetailCubit>(context).fetchTicket(id: state.ticket.id.toString());
+                                  BlocProvider.of<TicketDetailCubit>(context).fetchTicket(id: "${state.ticket.id}");
                                 });
                               },
                         child: Row(children: [

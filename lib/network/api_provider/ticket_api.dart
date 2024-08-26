@@ -913,7 +913,6 @@ class TicketAPI {
         dataImage.add(file);
       }
     }
-    print('PRIVATEE $private');
     var map = {
       'title': title,
       'content': content,
@@ -930,6 +929,8 @@ class TicketAPI {
       'contact[email]': '',
       'file[]': dataImage,
     }; // 'parentId': newScreen == NewScreen.parentChild ? parentId : 0
+
+    log('params post request :: $map');
     if (newScreen == NewScreen.parentChild) {
       map['parentId'] = parentId;
     }

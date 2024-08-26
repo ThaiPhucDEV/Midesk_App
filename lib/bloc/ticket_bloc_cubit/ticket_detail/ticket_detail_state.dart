@@ -384,7 +384,7 @@ class TicketDetailState extends Equatable {
 
   @override
   String toString() {
-    return 'TicketDetailState(ticket: $ticket  + $ticketStatus  )';
+    return 'TicketDetailState(ticketstatus: $ticketStatus ticket:: $ticket)';
   }
 
   @override

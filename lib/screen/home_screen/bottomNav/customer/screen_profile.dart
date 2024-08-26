@@ -791,7 +791,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                       showDialog(
                           context: context,
                           builder: (context) {
-                            return BlocProvider.value(value: cubit, child: dialogAdvancedMessage());
+                            return BlocProvider.value(value: cubit, child: dialogContent(context));
                           });
                     },
                     child: Container(padding: EdgeInsets.only(left: 10), child: const Icon(Icons.maps_ugc, color: kThemeApp, size: 26))),
@@ -824,78 +824,105 @@ class _ScreenProfileState extends State<ScreenProfile> {
     );
   }
 
-  Dialog dialogAdvancedMessage() {
+  Widget dialogContent(BuildContext context) {
     return Dialog(
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
-        child: BlocBuilder<ContactsCubit, ContactsState>(builder: (context, state) {
-          return Column(mainAxisSize: MainAxisSize.min, children: [
-            const SizedBox(height: 10.0),
-            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              const Text(''),
-              Padding(
-                  padding: const EdgeInsets.only(right: 8.0),
-                  child: GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.highlight_remove_sharp, color: Colors.red)))
-            ]),
-            Text(translation(context).pleaseSelectAnOption, style: const TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 10.0),
-            TextButton(
-                style: ButtonStyle(
-                    shape: MaterialStateProperty.all<RoundedRectangleBorder>(
-                        RoundedRectangleBorder(borderRadius: BorderRadius.circular(6.0), side: const BorderSide(color: k9E9E9E)))),
-                child: const Text('SMS', style: TextStyle(color: kThemeApp)),
-                onPressed: () {
-                  Navigator.pop(context);
+      backgroundColor: Colors.transparent,
+      child: Stack(
+        children: <Widget>[
+          Container(
+            margin: const EdgeInsets.only(top: 13.0, right: 12.0, left: 12.0),
+            padding: EdgeInsets.only(top: 10),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.rectangle,
+              borderRadius: BorderRadius.circular(16.0),
+            ),
+            child: BlocBuilder<ContactsCubit, ContactsState>(builder: (context, state) {
+              return SizedBox(
+                width: double.infinity,
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  const SizedBox(height: 10.0),
+                  Text(translation(context).pleaseSelectAnOption, style: const TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 10.0),
+                  TextButton(
+                      style: ButtonStyle(
+                          shape: MaterialStateProperty.all<RoundedRectangleBorder>(
+                              RoundedRectangleBorder(borderRadius: BorderRadius.circular(6.0), side: const BorderSide(color: k9E9E9E)))),
+                      child: const Text('SMS', style: TextStyle(color: kThemeApp)),
+                      onPressed: () {
+                        Navigator.pop(context);
 
-                  showModalBottomSheet(
-                      shape: const RoundedRectangleBorder(
-                          borderRadius: BorderRadius.only(topLeft: Radius.circular(20.0), topRight: Radius.circular(20.0))),
-                      isDismissible: false,
-                      isScrollControlled: true,
-                      context: context,
-                      builder: (context) {
-                        return Padding(
-                          padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-                          child: BlocProvider.value(value: cubit, child: ItemSMS()),
-                        );
-                      });
-                }),
-            TextButton(
-                style: ButtonStyle(
-                    shape: MaterialStateProperty.all<RoundedRectangleBorder>(
-                        RoundedRectangleBorder(borderRadius: BorderRadius.circular(6.0), side: const BorderSide(color: k9E9E9E)))),
-                onPressed: state.fieldOA.key.isEmpty
-                    ? () {}
-                    : () {
-                        Navigator.of(context).pop();
                         showModalBottomSheet(
-                                shape: const RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.only(topLeft: Radius.circular(20.0), topRight: Radius.circular(20.0))),
-                                isDismissible: false,
-                                isScrollControlled: true,
-                                builder: (context) {
-                                  return Padding(
-                                      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-                                      child: BlocProvider.value(
-                                          // create: (context) =>
-                                          //     ContactsCubit(ContactsRepo()),
-                                          value: cubit,
-                                          child: const ItemZNS()));
-                                },
-                                context: context)
-                            .then((value) {
-                          cubit.clearFields();
-                        });
-                      },
-                child: state.fieldOA.key.isEmpty
-                    ? Row(mainAxisSize: MainAxisSize.min, children: [
-                        Text('${translation(context).loading} ZNS'),
-                        const SizedBox(width: 5.0),
-                        const SizedBox(height: 18.0, width: 18.0, child: CircularProgressIndicator(color: kThemeApp))
-                      ])
-                    : const Text('ZNS', style: TextStyle(color: Colors.blue))),
-            const SizedBox(height: 20.0)
-          ]);
-        }));
+                            shape: const RoundedRectangleBorder(
+                                borderRadius: BorderRadius.only(topLeft: Radius.circular(20.0), topRight: Radius.circular(20.0))),
+                            isDismissible: false,
+                            isScrollControlled: true,
+                            context: context,
+                            builder: (context) {
+                              return Padding(
+                                padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+                                child: BlocProvider.value(value: cubit, child: ItemSMS()),
+                              );
+                            });
+                      }),
+                  TextButton(
+                      style: ButtonStyle(
+                          shape: MaterialStateProperty.all<RoundedRectangleBorder>(
+                              RoundedRectangleBorder(borderRadius: BorderRadius.circular(6.0), side: const BorderSide(color: k9E9E9E)))),
+                      onPressed: state.fieldOA.key.isEmpty
+                          ? () {}
+                          : () {
+                              Navigator.of(context).pop();
+                              showModalBottomSheet(
+                                      shape: const RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.only(topLeft: Radius.circular(20.0), topRight: Radius.circular(20.0))),
+                                      isDismissible: false,
+                                      isScrollControlled: true,
+                                      builder: (context) {
+                                        return Padding(
+                                            padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+                                            child: BlocProvider.value(
+                                                // create: (context) =>
+                                                //     ContactsCubit(ContactsRepo()),
+                                                value: cubit,
+                                                child: const ItemZNS()));
+                                      },
+                                      context: context)
+                                  .then((value) {
+                                cubit.clearFields();
+                              });
+                            },
+                      child: state.fieldOA.key.isEmpty
+                          ? Row(mainAxisSize: MainAxisSize.min, children: [
+                              Text('${translation(context).loading} ZNS'),
+                              const SizedBox(width: 5.0),
+                              const SizedBox(height: 18.0, width: 18.0, child: CircularProgressIndicator(color: kThemeApp))
+                            ])
+                          : const Text('ZNS', style: TextStyle(color: Colors.blue))),
+                  const SizedBox(height: 20.0)
+                ]),
+              );
+            }),
+          ),
+          Positioned(
+            right: 0.0,
+            child: GestureDetector(
+              onTap: () {
+                Navigator.of(context).pop();
+              },
+              child: Align(
+                alignment: Alignment.topRight,
+                child: CircleAvatar(
+                  radius: 14.0,
+                  backgroundColor: Colors.deepOrange,
+                  child: Icon(Icons.close, color: Colors.white),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   // Map<String, dynamic> fakeDataEmail = {'config_hide':{'contact':}};
