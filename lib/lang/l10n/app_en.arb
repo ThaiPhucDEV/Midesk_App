@@ -1,5 +1,7 @@
 {
     "close":"Close",
+    "invalidSipState": "Invalid voip state. Please turn on/configure voip",
+    "accNotCfgVoip":"Your account has not configured voip. Please configure on the system and try again",
     "alertCloseAllTicketChild":"Please close all child tickets",
     "selectZaloToCall":"Select zalo to call",
     "alertTransferChat":"Do you want to transfer chat to",

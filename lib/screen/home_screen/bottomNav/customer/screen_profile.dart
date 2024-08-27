@@ -753,7 +753,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
           .whenComplete(() => Navigator.of(context).pop());
     } else {
       Navigator.pop(context);
-      MySnackBar.showSnackBar(context, title: "Invalid voip state", color: Colors.red);
+      MySnackBar.showSnackBar(context,
+          title: translation(context).invalidSipState, color: Colors.red);
     }
   }
 

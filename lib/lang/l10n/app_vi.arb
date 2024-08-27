@@ -1,5 +1,7 @@
 {
     "close":"Đóng",
+    "invalidSipState": "Trạng thái voip không hợp lệ. Vui lòng bật/cấu hình voip",
+    "accNotCfgVoip":"Tài khoản của bạn chưa cấu hình voip. Vui lòng cấu hình trên hệ thống và thử lại",
     "alertCloseAllTicketChild":"Vui lòng đóng tất cả phiếu con",
     "selectZaloToCall":"Chọn zalo để gọi",
     "alertTransferChat":"Bạn có muốn chuyển chat cho",
