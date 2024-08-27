@@ -16,8 +16,6 @@ class CallService {
     bool voiceOnly = false,
     required MiFoneHelper helper,
   }) async {
-    SipInfo? sipInfo = DecryptionUtil.getSipInfo();
-    if (sipInfo == null) ;
     final mediaConstraints = <String, dynamic>{'audio': true};
     MediaStream localStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
     final listAU = localStream.getAudioTracks();
@@ -40,9 +38,12 @@ class CallService {
     call.answer(SipCubit.instance.helper.buildCallOptions(true), mediaStream: localStream);
   }
 
-  static Future<void> registerSip() async {
+  static Future<void> registerSip({Function? onSipNone}) async {
     SipInfo? sipInfo = DecryptionUtil.getSipInfo();
-    if (sipInfo == null) return;
+    if (sipInfo == null) {
+      if (onSipNone != null) onSipNone();
+      return;
+    }
     String sipProxy = sipInfo.proxy;
     String port = sipInfo.port;
     String ext = sipInfo.extension;
@@ -50,7 +51,10 @@ class CallService {
     String domain = sipInfo.domain;
     UaSettings settings = UaSettings();
     settings.webSocketUrl = "wss://$sipProxy:$port/wss";
-    final Map<String, String> wsExtraHeaders = {'Origin': 'https://$sipProxy', 'Host': '$sipProxy:$port'};
+    final Map<String, String> wsExtraHeaders = {
+      'Origin': 'https://$sipProxy',
+      'Host': '$sipProxy:$port'
+    };
     settings.domain = domain;
     settings.webSocketSettings.extraHeaders = wsExtraHeaders;
     settings.webSocketSettings.allowBadCertificate = true;
