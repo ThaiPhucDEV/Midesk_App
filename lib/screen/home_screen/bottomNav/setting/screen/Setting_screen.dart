@@ -320,7 +320,7 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
             checkRegister = false;
           });
           MySnackBar.showSnackBar(context,
-              color: Colors.red, title: "Your account not configure voip");
+              color: Colors.red, title: translation(context).accNotCfgVoip);
         },
       );
     }
