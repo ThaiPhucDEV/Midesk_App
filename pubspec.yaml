@@ -18,7 +18,7 @@ publish_to: "none" # Remove this line if you wish to publish to p  ub.dev
 version: 1.1.2+213
 
 environment:
-  # sdk: '>=3.0.0-417.2.beta <4.0.0' //tăng ver dart
+  # sdk: 4'>=3.0.0-417.2.beta <4.0.0' //tăng ver dart
   sdk: ">=3.0.0-417.2.beta <4.0.0"
 
 # Dependencies specify other packages that your package needs in order to work.
