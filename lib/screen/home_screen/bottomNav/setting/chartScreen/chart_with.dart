@@ -1,29 +1,25 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
+import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/screen/home_screen/bottomNav/setting/chartScreen/sample-view.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 
 /// Chart import
 import 'package:syncfusion_flutter_charts/charts.dart';
 
-import '../../../../../bloc/chart/chart_cubit.dart';
-
 /// Local imports
 
 /// Renders the doughnut chart with legend
 class LegendDefault extends SampleView {
   /// Creates the doughnut chart with legend
-  LegendDefault({super.key, this.listColor = const [], this.listData = const []});
-  List<String> listColor = [];
-  List<ChartSampleData> listData = [];
-  List<String> get colors => listColor;
-  List<ChartSampleData> get datas => listData;
+  LegendDefault({super.key, super.listColor, super.listData, super.title});
+
   @override
-  _LegendDefaultState createState() => _LegendDefaultState();
+  LegendDefaultState createState() => LegendDefaultState();
 }
 
-class _LegendDefaultState extends SampleViewState {
-  _LegendDefaultState();
+class LegendDefaultState extends SampleViewState {
+  LegendDefaultState();
   bool _shouldAlwaysShowScrollbar = false;
   late String _selectedMode;
   List<String>? _modeList;
@@ -31,7 +27,7 @@ class _LegendDefaultState extends SampleViewState {
   late String _selectedPosition;
   List<String>? _positionList;
   late LegendPosition _position;
-  late ChartCubit cubit;
+  // late ChartCubit cubit;
   @override
   void initState() {
     _selectedMode = 'wrap';
@@ -41,8 +37,8 @@ class _LegendDefaultState extends SampleViewState {
     _positionList = <String>['auto', 'bottom', 'left', 'right', 'top'].toList();
     _overflowMode = LegendItemOverflowMode.wrap;
     super.initState();
-    cubit = context.read<ChartCubit>();
-    cubit.getDataChart();
+    // cubit = context.read<ChartCubit>();
+    // cubit.getDataChart();
   }
 
   @override
@@ -51,20 +47,42 @@ class _LegendDefaultState extends SampleViewState {
   }
 
   List<Color> convertColor() {
-    List<Color> outPuts = [];
-    for (var item in LegendDefault().listColor) {
-      outPuts.add(item.HexToColor());
+    List<String> listColor = widget.listColor;
+    List<Color> outPut = [];
+    for (var item in listColor) {
+      outPut.add(item.HexToColor());
     }
-    return outPuts;
+    return outPut;
   }
 
   ///Get the default circular series with legend
-  SfCircularChart _buildLegendDefaultChart() {
-    return SfCircularChart(
-      title: ChartTitle(text: isCardView ? '' : 'Electricity sectors'),
-      // legend: Legend(position: _position, isVisible: true, overflowMode: _overflowMode, shouldAlwaysShowScrollbar: _shouldAlwaysShowScrollbar),
-      series: _getLegendDefaultSeries(), palette: convertColor(),
-      tooltipBehavior: TooltipBehavior(enable: true),
+  _buildLegendDefaultChart() {
+    if (widget.listData.every((e) => e.y == 0.0) == true) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 8.0),
+          child: Text(widget.title, style: TextStyle(color: Colors.black.withOpacity(0.7), fontWeight: FontWeight.w500, fontSize: 15)),
+        ),
+        Padding(padding: const EdgeInsets.only(bottom: 20, top: 12.0), child: EmptyData())
+      ]);
+    }
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: widget.title.contains('${translation(context).chartChannel}:') ? 380.0 : double.infinity,
+      ),
+      child: SfCircularChart(
+        // backgroundColor: Colors.white,
+        title: ChartTitle(text: isCardView ? widget.title : 'Chart', alignment: ChartAlignment.near, textStyle: TextStyle(fontSize: 14)),
+        legend: Legend(
+          position: _position,
+          isVisible: true,
+          overflowMode: _overflowMode,
+          shouldAlwaysShowScrollbar: _shouldAlwaysShowScrollbar,
+        ),
+        series: _getLegendDefaultSeries(),
+        palette: convertColor(),
+        tooltipBehavior: TooltipBehavior(enable: true, color: Colors.black54),
+      ),
     );
   }
 
@@ -72,171 +90,14 @@ class _LegendDefaultState extends SampleViewState {
   List<DoughnutSeries<ChartSampleData, String>> _getLegendDefaultSeries() {
     return <DoughnutSeries<ChartSampleData, String>>[
       DoughnutSeries<ChartSampleData, String>(
-          dataSource:
-              // [
-              //
-              //   ChartSampleData(x: 'Large Hydro', y: 12.7),
-              //   ChartSampleData(x: 'Diesel', y: 0.2),
-              // ],
-              LegendDefault().datas,
-          xValueMapper: (ChartSampleData data, _) => data.x as String,
+          dataSource: [for (var item in widget.listData) ChartSampleData(x: item.x, y: item.y)],
+          xValueMapper: (ChartSampleData data, _) => "${data.x}",
           yValueMapper: (ChartSampleData data, _) => data.y,
-          startAngle: 90,
-          endAngle: 90,
+          startAngle: 0,
+          endAngle: 0,
+          radius: '70%',
+          innerRadius: '55%',
           dataLabelSettings: const DataLabelSettings(isVisible: true, labelPosition: ChartDataLabelPosition.outside)),
     ];
-  }
-
-  @override
-  Widget buildSettings(BuildContext context) {
-    return StatefulBuilder(builder: (BuildContext context, StateSetter stateSetter) {
-      return ListView(shrinkWrap: true, children: <Widget>[
-        Row(
-          children: <Widget>[
-            Expanded(
-                flex: 14,
-                child: Column(children: <Widget>[
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: <Widget>[
-                      Flexible(
-                        child: Text('Position',
-                            softWrap: false,
-                            style: TextStyle(
-                              fontSize: 16,
-                              color: model.textColor,
-                            )),
-                      ),
-                      Flexible(
-                        child: SizedBox(
-                            width: 80,
-                            child: DropdownButton<String>(
-                                dropdownColor: model.drawerBackgroundColor,
-                                focusColor: Colors.transparent,
-                                isExpanded: true,
-                                underline: Container(color: const Color(0xFFBDBDBD), height: 1),
-                                value: _selectedPosition,
-                                items: _positionList!.map((String value) {
-                                  return DropdownMenuItem<String>(
-                                      value: (value != null) ? value : 'auto', child: Text(value, style: TextStyle(color: model.textColor)));
-                                }).toList(),
-                                onChanged: (dynamic value) {
-                                  _onPositionTypeChange(value.toString());
-                                  stateSetter(() {});
-                                })),
-                      )
-                    ],
-                  ),
-                  const SizedBox(
-                    height: 4,
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: <Widget>[
-                      Flexible(
-                        child: Text(model.isWebFullView ? 'Overflow \nmode' : 'Overflow mode',
-                            softWrap: false,
-                            style: TextStyle(
-                              fontSize: 16,
-                              color: model.textColor,
-                            )),
-                      ),
-                      Flexible(
-                        child: SizedBox(
-                          width: 80,
-                          child: DropdownButton<String>(
-                              dropdownColor: model.drawerBackgroundColor,
-                              focusColor: Colors.transparent,
-                              underline: Container(color: const Color(0xFFBDBDBD), height: 1),
-                              value: _selectedMode,
-                              items: _modeList!.map((String value) {
-                                return DropdownMenuItem<String>(
-                                    value: (value != null) ? value : 'wrap', child: Text(value, style: TextStyle(color: model.textColor)));
-                              }).toList(),
-                              onChanged: (dynamic value) {
-                                _onModeTypeChange(value);
-                                stateSetter(() {});
-                              }),
-                        ),
-                      )
-                    ],
-                  ),
-                  const SizedBox(
-                    height: 6,
-                  ),
-                  Visibility(
-                    visible: _overflowMode == LegendItemOverflowMode.scroll,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: <Widget>[
-                        Flexible(
-                          child: Text('Show scrollbar \nalways',
-                              softWrap: false,
-                              style: TextStyle(
-                                fontSize: 16,
-                                color: model.textColor,
-                              )),
-                        ),
-                        Flexible(
-                          child: Container(
-                              width: 90,
-                              alignment: Alignment.centerLeft,
-                              child: Checkbox(
-                                  activeColor: model.primaryColor,
-                                  value: _shouldAlwaysShowScrollbar,
-                                  onChanged: (bool? value) {
-                                    setState(() {
-                                      _shouldAlwaysShowScrollbar = value!;
-                                      stateSetter(() {});
-                                    });
-                                  })),
-                        )
-                      ],
-                    ),
-                  )
-                ])),
-            Expanded(flex: model.isMobile ? 7 : 1, child: Container()),
-          ],
-        ),
-      ]);
-    });
-  }
-
-  ///Change the legend position
-  void _onPositionTypeChange(String item) {
-    setState(() {
-      _selectedPosition = item;
-      if (_selectedPosition == 'auto') {
-        _position = LegendPosition.auto;
-      }
-      if (_selectedPosition == 'bottom') {
-        _position = LegendPosition.bottom;
-      }
-      if (_selectedPosition == 'right') {
-        _position = LegendPosition.right;
-      }
-      if (_selectedPosition == 'left') {
-        _position = LegendPosition.left;
-      }
-      if (_selectedPosition == 'top') {
-        _position = LegendPosition.top;
-      }
-    });
-  }
-
-  ///Change the legend overflow mode
-  void _onModeTypeChange(String item) {
-    setState(() {
-      _selectedMode = item;
-      if (_selectedMode == 'wrap') {
-        _overflowMode = LegendItemOverflowMode.wrap;
-      }
-      if (_selectedMode == 'scroll') {
-        _overflowMode = LegendItemOverflowMode.scroll;
-      }
-      if (_selectedMode == 'none') {
-        _overflowMode = LegendItemOverflowMode.none;
-      }
-    });
   }
 }

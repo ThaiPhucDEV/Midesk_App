@@ -423,9 +423,7 @@ class _ItemCommentState extends State<ItemComment> {
                         ]))
                   ],
                 ),
-                if (widget.title.toString().contains('<p>') ||
-                    widget.title.toString().contains('Nội dung chat') ||
-                    widget.title.toString().contains('<h'))
+                if (showWebView('<p>') || showWebView('Nội dung chat') || showWebView('<h'))
                   IconButton(
                       onPressed: () {
                         _handleURLButtonPress(widget.title);
@@ -437,11 +435,10 @@ class _ItemCommentState extends State<ItemComment> {
                   child: Builder(builder: (context) {
                     return Platform.isIOS && !widget.audio.contains("null")
                         ? buildContextIOS(widget.audio, widget.tag_content)
-                        : widget.title
-                                    .toString()
-                                    .contains('<p>') || /*
+                        : showWebView('<p>') || /*
                                 widget.title.toString().contains('Nội dung chat') ||*/
-                                widget.title.toString().contains('<h')
+                                showWebView('<h') ||
+                                showWebView('Nội dung chat')
                             ? SizedBox(
                                 height: 300.0.h,
                                 child: WebView(
@@ -470,7 +467,7 @@ class _ItemCommentState extends State<ItemComment> {
                                 //         )))
                                 )
                             // : Text(widget.title + '\naaa');
-                            : HtmlWidget(widget.title.toString().replaceAll('\n', '<br>'), onTapUrl: (p0) {
+                            : HtmlWidget("${widget.title}".replaceAll('\n', '<br>'), onTapUrl: (p0) {
                                 Navigator.push(context, CupertinoPageRoute(builder: (context) => ScreenWebView(url: p0, title: p0)));
                                 return true;
                               });
@@ -557,6 +554,8 @@ class _ItemCommentState extends State<ItemComment> {
                 ]))
             ])));
   }
+
+  bool showWebView(String data) => widget.title.toString().contains('$data');
 }
 
 Future<bool> openFile(BuildContext context, {required String name, required String fileOriginal, required String url, String? fileName}) async {

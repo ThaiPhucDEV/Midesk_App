@@ -265,6 +265,7 @@ class _BuildEventTicketState extends State<BuildEventTicket> {
   TimeOfDay? timeOfday;
   String? selectPL;
   String? selectNN;
+  bool isFirstTapSubmit = true;
   final controllerTime = TextEditingController();
   final controllerSubject = TextEditingController();
   final controllerNote = TextEditingController();
@@ -299,6 +300,7 @@ class _BuildEventTicketState extends State<BuildEventTicket> {
     }
   }
 
+  final _formkey = GlobalKey<FormState>();
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<TicketDetailCubit, TicketDetailState>(
@@ -328,233 +330,283 @@ class _BuildEventTicketState extends State<BuildEventTicket> {
         return Stack(
           children: [
             StatefulBuilder(
-              builder: (context, setState) => ListView(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                builder: (context, setState) => Column(
                       children: [
-                        const Icon(Icons.settings_suggest_sharp, color: Colors.grey),
-                        Text(isUpdate ? getTitle("\tTạo sự kiện") : getTitle("\tCập nhật sự kiện"),
-                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-                      ],
-                    ),
-                  ),
-                  const Divider(color: Colors.black, thickness: 0.5),
-                  buildRowTextField(title: translation(context).subject, controller: controllerSubject),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8.0),
-                    child: Row(
-                      children: [
-                        Expanded(
-                            child: Row(
-                          children: [
-                            Text(
-                              translation(context).type,
-                              style: const TextStyle(fontWeight: FontWeight.w600),
-                            ),
-                            const Text("*", style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600)),
-                          ],
-                        )),
-                        Expanded(
-                          flex: 3,
-                          child: DropdownButton2<String>(
-                            underline: const SizedBox(),
-                            dropdownWidth: 150,
-                            isExpanded: true,
-                            buttonPadding: const EdgeInsets.only(left: 8),
-                            dropdownMaxHeight: 150,
-                            buttonDecoration:
-                                BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.0, color: Colors.black87)),
-                            dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
-                            scrollbarAlwaysShow: true,
-                            hint: Text(selectPL ?? translation(context).choose),
-                            items: state.eventForms.map((value) {
-                              return DropdownMenuItem<String>(value: "${value['id']}", child: Text(value['etype_name']));
-                            }).toList(),
-                            onChanged: (value) {
-                              setState(() {
-                                selectPL = value;
-                              });
-                              log('onChanged dropdown $selectPL');
-                            },
-                            value: selectPL,
-                          ),
-                        )
-                      ],
-                    ),
-                  ),
-                  buildRowTextField(title: translation(context).note, controller: controllerNote),
-                  buildRowTextField(title: translation(context).location, controller: controllerLocation),
-                  Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8.0),
-                      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Expanded(
+                        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                          Expanded(child: SizedBox()),
+                          Expanded(
+                            flex: 2,
                             child: Padding(
-                                padding: const EdgeInsets.only(top: 16.0),
-                                child: Row(children: [
-                                  Text(
-                                    translation(context).time,
-                                    style: const TextStyle(fontWeight: FontWeight.w600),
-                                  ),
-                                  const Text("*", style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600))
-                                ]))),
-                        Expanded(
-                            flex: 3,
-                            child: Column(
-                                // crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min,
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  TextFormField(
-                                    controller: controllerTime,
-                                    readOnly: true,
-                                    onTap: () async {
-                                      DateFormat dateFormat = DateFormat('yyyy-MM-dd');
-                                      var dateNow = DateTime.now();
-                                      timePicker = await showDatePicker(
-                                          context: context, initialDate: DateTime.now(), firstDate: DateTime.now(), lastDate: DateTime(2030));
-
-                                      if (timePicker != null && timePicker != selectedDate) {
-                                        setState(() {
-                                          selectedDate = timePicker!;
-                                          // controllerTime.text = "${"${selectedDate.toLocal()}".split(' ')[0]}${timeOfday!.hour} ${timeOfday!.minute}";
-                                        });
-                                      }
-                                      if (context.mounted) {
-                                        TimeOfDay? picked = await showTimePicker(
-                                            context: context,
-                                            initialTime: TimeOfDay.now(),
-                                            builder: (BuildContext context, Widget? child) {
-                                              return MediaQuery(data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true), child: child!);
-                                            });
-                                        if (picked != null) {
-                                          setState(() {
-                                            timeOfday = picked;
-                                            TimeOfDay timeOfDay = TimeOfDay(hour: timeOfday!.hour, minute: timeOfday!.minute);
-                                            DateTime dateTime = DateTime(0, 0, 0, timeOfDay.hour, timeOfDay.minute);
-                                            String formattedTime = DateFormat.Hms().format(dateTime);
-                                            controllerTime.text = "${dateFormat.format(selectedDate)} $formattedTime"; //$formattedTime";
-                                            log("time: ${controllerTime.text.toString()}");
-                                          });
-                                        }
-                                      }
-                                    },
-                                    decoration: InputDecoration(
-                                      contentPadding: const EdgeInsets.only(left: 8.0),
-                                      enabledBorder: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(12),
-                                          // width: 0.0 produces a thin "hairline" border
-                                          borderSide: const BorderSide(color: Colors.grey)),
-                                      focusedBorder: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(12),
-                                          // width: 0.0 produces a thin "hairline" border
-                                          borderSide: const BorderSide(color: Colors.grey)),
-                                      hintText: translation(context).selectDateAndTime,
-                                      hintStyle: const TextStyle(color: kCFCFCF),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 18.0),
-                                  DropdownButton2<String>(
-                                      underline: const SizedBox(),
-                                      dropdownWidth: 150,
-                                      isExpanded: true,
-                                      buttonPadding: const EdgeInsets.only(left: 8),
-                                      dropdownMaxHeight: 150,
-                                      buttonDecoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.0, color: Colors.black87)),
-                                      dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
-                                      scrollbarAlwaysShow: true,
-                                      hint: Text(translation(context).remindType),
-                                      items: <String>["Một lần"].map((String value) {
-                                        return DropdownMenuItem<String>(
-                                          value: value,
-                                          child: Text(transDropTime(value)),
-                                        );
-                                      }).toList(),
-                                      onChanged: (value) {
-                                        print('onChanged $value');
-                                        setState(() {
-                                          selectNN = value;
-                                        });
+                                  const Icon(Icons.settings_suggest_sharp, color: Colors.grey),
+                                  Text(isUpdate ? getTitle("\tTạo sự kiện") : getTitle("\tCập nhật sự kiện"),
+                                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                                ],
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                              child: Align(
+                                  alignment: Alignment.centerRight,
+                                  child: InkWell(
+                                      borderRadius: BorderRadius.circular(12),
+                                      onTap: () {
+                                        cubit.onOffModeCreateEvent(false);
+                                        cubit.changeSelectEvent();
                                       },
-                                      value: selectNN)
-                                ]))
-                      ])),
-                  const SizedBox(height: 20.0),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 50),
-                    child: OutlinedButton(
-                      style: ButtonStyle(
-                          backgroundColor: const MaterialStatePropertyAll(kThemeApp),
-                          shape: MaterialStateProperty.all(RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20.0),
-                          ))),
-                      child: Text(
-                        textButton,
-                        // translation(context).submit.toUpperCase(),
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
-                      ),
-                      onPressed: () async {
-                        if (textButton == translation(context).submit) {
-                          print("add");
-                          NewEvent newEvent = NewEvent(
-                              ticketId: state.ticket.id,
-                              eventLocation: controllerLocation.text,
-                              eventTitle: controllerSubject.text,
-                              eventType: selectPL,
-                              note: controllerNote.text,
-                              remindTime: controllerTime.text,
-                              remindType: 'date');
-                          cubit.createEvent(newEvent);
-                        } else {
-                          NewEvent newEvent = NewEvent(
-                              ticketId: state.ticket.id,
-                              eventLocation: controllerLocation.text,
-                              eventTitle: controllerSubject.text,
-                              eventType: selectPL,
-                              note: controllerNote.text,
-                              remindTime: controllerTime.text,
-                              remindType: 'date',
-                              eventId: state.selectedEvent.id);
-                          cubit.createEvent(newEvent, update: true);
-                          print("update"); // cubit.updateEvent(newEvent);
-                        }
-                        cubit.fetchEventForm();
-                        cubit.changeSelectEvent();
-                        await cubit.onOffModeCreateEvent(false);
-                        await Future.delayed(const Duration(milliseconds: 600), () {
-                          cubit.fetchListEvent("${state.ticket.id}");
-                        });
-                      },
-                    ),
-                  )
-                ],
-              ),
-            ),
-            Positioned(
-                top: -2,
-                right: -2,
-                child: InkResponse(
-                  radius: 22.0,
-                  onTap: () {
-                    // Navigator.pop(context);
-                    cubit.onOffModeCreateEvent(false);
-                    cubit.changeSelectEvent();
-                  },
-                  child: const Icon(
-                    Icons.highlight_remove,
-                    color: Colors.red,
-                  ),
-                )
-                // IconButton(
-                //     onPressed: () {
-                //       Navigator.pop(context);
-                //     },
-                //     icon: const Icon(
-                //       Icons.highlight_remove,
-                //       color: Colors.red,
-                //     )),
-                )
+                                      child:
+                                          const Padding(padding: EdgeInsets.all(8.0), child: Icon(Icons.highlight_remove_sharp, color: Colors.red)))))
+                        ]),
+                        const Divider(color: Colors.black, thickness: 0.5),
+                        Expanded(
+                          child: Form(
+                            key: _formkey,
+                            child: ListView(children: [
+                              buildRowTextField(title: translation(context).subject, controller: controllerSubject),
+                              Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                                  child: Row(children: [
+                                    Expanded(
+                                        child: Row(children: [
+                                      Text(translation(context).type, style: const TextStyle(fontWeight: FontWeight.w600)),
+                                      const Text("*", style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600))
+                                    ])),
+                                    Expanded(
+                                        flex: 3,
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            DropdownButton2<String>(
+                                                underline: const SizedBox(),
+                                                dropdownWidth: 150,
+                                                isExpanded: true,
+                                                buttonPadding: const EdgeInsets.only(left: 8),
+                                                dropdownMaxHeight: 150,
+                                                buttonDecoration: BoxDecoration(
+                                                    borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.0, color: Colors.black87)),
+                                                dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
+                                                scrollbarAlwaysShow: true,
+                                                hint: Text(selectPL ?? translation(context).choose),
+                                                items: state.eventForms.map((value) {
+                                                  return DropdownMenuItem<String>(value: "${value['id']}", child: Text(value['etype_name']));
+                                                }).toList(),
+                                                onChanged: (value) {
+                                                  setState(() {
+                                                    selectPL = value;
+                                                  });
+                                                  log('onChanged dropdown $selectPL $isFirstTapSubmit');
+                                                },
+                                                value: selectPL),
+                                            if (selectPL == null && isFirstTapSubmit == false)
+                                              Padding(
+                                                padding: const EdgeInsets.only(top: 8.0, left: 8.0),
+                                                child: Text("*${translation(context).alertEmpty}",
+                                                    style: const TextStyle(color: Colors.red, fontSize: 12)),
+                                              )
+                                          ],
+                                        ))
+                                  ])),
+                              buildRowTextField(title: translation(context).note, controller: controllerNote),
+                              buildRowTextField(title: translation(context).location, controller: controllerLocation),
+                              Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                                  child: Row(children: [
+                                    Expanded(
+                                        child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start, // mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                          Row(
+                                            children: [
+                                              Expanded(
+                                                  child: Padding(
+                                                      padding: const EdgeInsets.only(top: 16.0),
+                                                      child: Row(children: [
+                                                        Text(translation(context).time, style: const TextStyle(fontWeight: FontWeight.w600)),
+                                                        const Text("*", style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600))
+                                                      ]))),
+                                              Expanded(
+                                                flex: 3,
+                                                child: Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
+                                                    TextFormField(
+                                                      controller: controllerTime,
+                                                      readOnly: true,
+                                                      onTap: () async {
+                                                        log("controllerTime ${controllerTime.text}");
+                                                        DateFormat dateFormat = DateFormat('yyyy-MM-dd');
+                                                        timePicker = await showDatePicker(
+                                                            context: context,
+                                                            initialDate: DateTime.now(),
+                                                            firstDate: DateTime.now(),
+                                                            lastDate: DateTime(2030));
+
+                                                        if (timePicker != null && timePicker != selectedDate) {
+                                                          setState(() {
+                                                            selectedDate = timePicker!;
+                                                            // controllerTime.text = "${"${selectedDate.toLocal()}".split(' ')[0]}${timeOfday!.hour} ${timeOfday!.minute}";
+                                                          });
+                                                        }
+                                                        if (context.mounted) {
+                                                          TimeOfDay? picked = await showTimePicker(
+                                                              context: context,
+                                                              initialTime: TimeOfDay.now(),
+                                                              builder: (BuildContext context, Widget? child) {
+                                                                return MediaQuery(
+                                                                    data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+                                                                    child: child!);
+                                                              });
+                                                          if (picked != null) {
+                                                            setState(() {
+                                                              timeOfday = picked;
+                                                              TimeOfDay timeOfDay = TimeOfDay(hour: timeOfday!.hour, minute: timeOfday!.minute);
+                                                              DateTime dateTime = DateTime(0, 0, 0, timeOfDay.hour, timeOfDay.minute + 1);
+                                                              String formattedTime = DateFormat.Hms().format(dateTime);
+                                                              controllerTime.text =
+                                                                  "${dateFormat.format(selectedDate)} $formattedTime"; //$formattedTime";
+                                                              log("time: ${controllerTime.text}");
+                                                            });
+                                                          }
+                                                        }
+                                                      },
+                                                      decoration: InputDecoration(
+                                                        contentPadding: const EdgeInsets.only(left: 8.0),
+                                                        enabledBorder: OutlineInputBorder(
+                                                            borderRadius: BorderRadius.circular(12),
+                                                            // width: 0.0 produces a thin "hairline" border
+                                                            borderSide: const BorderSide(color: Colors.grey)),
+                                                        focusedBorder: OutlineInputBorder(
+                                                            borderRadius: BorderRadius.circular(12),
+                                                            // width: 0.0 produces a thin "hairline" border
+                                                            borderSide: const BorderSide(color: Colors.grey)),
+                                                        hintText: translation(context).selectDateAndTime,
+                                                        hintStyle: const TextStyle(color: kCFCFCF),
+                                                      ),
+                                                    ),
+                                                    if (controllerTime.text == '' && isFirstTapSubmit == false)
+                                                      Padding(
+                                                        padding: const EdgeInsets.only(top: 8.0, left: 8.0),
+                                                        child: Text("*${translation(context).alertEmpty}",
+                                                            style: const TextStyle(color: Colors.red, fontSize: 12)),
+                                                      ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ]))
+                                  ])),
+                              const SizedBox(height: 18.0),
+                              Row(
+                                children: [
+                                  Expanded(child: SizedBox(height: 18.0)),
+                                  Expanded(
+                                    flex: 3,
+                                    child: DropdownButton2<String>(
+                                        underline: const SizedBox(),
+                                        dropdownWidth: 150,
+                                        isExpanded: true,
+                                        buttonPadding: const EdgeInsets.only(left: 8),
+                                        dropdownMaxHeight: 150,
+                                        buttonDecoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.0, color: Colors.black87)),
+                                        dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
+                                        scrollbarAlwaysShow: true,
+                                        hint: Text(translation(context).remindType),
+                                        items: <String>["Một lần"].map((String value) {
+                                          return DropdownMenuItem<String>(
+                                            value: value,
+                                            child: Text(transDropTime(value)),
+                                          );
+                                        }).toList(),
+                                        onChanged: (value) {
+                                          print('onChanged $value');
+                                          setState(() {
+                                            selectNN = value;
+                                          });
+                                        },
+                                        value: selectNN),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 20.0),
+                              Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 50),
+                                  child: SizedBox(
+                                    height: 40.0,
+                                    child: OutlinedButton(
+                                        style: ButtonStyle(
+                                            backgroundColor: const MaterialStatePropertyAll(kThemeApp),
+                                            shape: MaterialStateProperty.all(RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.circular(20.0),
+                                            ))),
+                                        child: Text(
+                                          textButton,
+                                          // translation(context).submit.toUpperCase(),
+                                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                                        ),
+                                        onPressed: () async {
+                                          setState(() => isFirstTapSubmit = false);
+                                          if (_formkey.currentState!.validate()) {
+                                            // Navigator.pop(context);
+                                            // Navigator.pop(context);
+
+                                            if (textButton == translation(context).submit) {
+                                              NewEvent newEvent = NewEvent(
+                                                  ticketId: state.ticket.id,
+                                                  eventLocation: controllerLocation.text,
+                                                  eventTitle: controllerSubject.text,
+                                                  eventType: selectPL,
+                                                  note: controllerNote.text,
+                                                  remindTime: controllerTime.text,
+                                                  remindType: 'date');
+                                              cubit.createEvent(newEvent);
+                                            } else {
+                                              NewEvent newEvent = NewEvent(
+                                                  ticketId: state.ticket.id,
+                                                  eventLocation: controllerLocation.text,
+                                                  eventTitle: controllerSubject.text,
+                                                  eventType: selectPL,
+                                                  note: controllerNote.text,
+                                                  remindTime: controllerTime.text,
+                                                  remindType: 'date',
+                                                  eventId: state.selectedEvent.id);
+                                              cubit.createEvent(newEvent, update: true);
+                                              print("update"); // cubit.updateEvent(newEvent);
+                                            }
+                                            cubit.fetchEventForm();
+                                            cubit.changeSelectEvent();
+
+                                            await cubit.onOffModeCreateEvent(false);
+                                            await Future.delayed(const Duration(milliseconds: 600), () {
+                                              cubit.fetchListEvent("${state.ticket.id}");
+                                            });
+                                          }
+                                        }),
+                                  ))
+                            ]),
+                          ),
+                        ),
+                      ],
+                    )),
+            // Positioned(
+            //     top: -2,
+            //     right: -2,
+            //     child:
+            //     // IconButton(
+            //     //     onPressed: () {
+            //     //       Navigator.pop(context);
+            //     //     },
+            //     //     icon: const Icon(
+            //     //       Icons.highlight_remove,
+            //     //       color: Colors.red,
+            //     //     )),
+            //     )
           ],
         );
       },
@@ -562,23 +614,17 @@ class _BuildEventTicketState extends State<BuildEventTicket> {
   }
 
   Widget buildRowTextField({required String title, required TextEditingController controller}) {
+    var styleBorder = OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Colors.grey));
+
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 8.0),
       child: Row(
         children: [
           Expanded(
-              child: Row(
-            children: [
-              Text(
-                title,
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-              const Text(
-                "*",
-                style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600),
-              ),
-            ],
-          )),
+              child: Row(children: [
+            Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+            const Text("*", style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600))
+          ])),
           Expanded(
             flex: 3,
             child: TextFormField(
@@ -586,21 +632,24 @@ class _BuildEventTicketState extends State<BuildEventTicket> {
               minLines: 1,
               keyboardType: TextInputType.multiline,
               controller: controller,
+              validator: (value) {
+                if (title != translation(context).location) {
+                  if (value!.isEmpty) {
+                    return "*${translation(context).alertEmpty}";
+                  }
+                }
+                return null;
+              },
               onFieldSubmitted: (value) => print('$value'),
               onChanged: (value) => print('$value'),
               decoration: InputDecoration(
-                contentPadding: const EdgeInsets.all(8.0),
-                enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    // width: 0.0 produces a thin "hairline" border
-                    borderSide: const BorderSide(color: Colors.grey)),
-                focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    // width: 0.0 produces a thin "hairline" border
-                    borderSide: const BorderSide(color: Colors.grey)),
-                hintText: title,
-                hintStyle: const TextStyle(color: kCFCFCF),
-              ),
+                  contentPadding: const EdgeInsets.all(8.0),
+                  enabledBorder: styleBorder,
+                  focusedBorder: styleBorder,
+                  hintText: title,
+                  hintStyle: const TextStyle(color: kCFCFCF),
+                  focusedErrorBorder: styleBorder,
+                  errorBorder: styleBorder),
             ),
             // child: TextFormField(
             //   controller: controller,

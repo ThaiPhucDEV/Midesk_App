@@ -1,4 +1,5 @@
 {
+    "close":"Close",
     "alertCloseAllTicketChild":"Please close all child tickets",
     "selectZaloToCall":"Select zalo to call",
     "alertTransferChat":"Do you want to transfer chat to",

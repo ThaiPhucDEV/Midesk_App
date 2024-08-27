@@ -117,9 +117,13 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         if (idKey == dataListen['id'].toString()) {
           String data = dataListen['action'];
           if (data.contains('typing')) {
-            emit(state.copyWith(chatData: state.chatData, typing: true, fullname: dataListen['fullname']));
+            if (!_isDisposed) {
+              emit(state.copyWith(chatData: state.chatData, typing: true, fullname: dataListen['fullname']));
+            }
           } else if (data.contains('stop')) {
-            emit(state.copyWith(chatData: state.chatData, typing: false));
+            if (!_isDisposed) {
+              emit(state.copyWith(chatData: state.chatData, typing: false));
+            }
           }
         }
       },

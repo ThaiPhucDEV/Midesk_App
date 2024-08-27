@@ -16,9 +16,13 @@ class ChartState extends Equatable {
   List<dynamic> dataDepartments;
   Map<String, dynamic>? selectedDepartment;
   DataReport report;
-  List<DataPieChart> chartSla = [];
-  List<DataPieChart> chartStatus = [];
-  List<DataPieChart> chartChannel = [];
+  List<ChartSampleData> chartSla = [];
+  List<ChartSampleData> chartStatus = [];
+  List<ChartSampleData> chartChannel = [];
+  List<String> colorChannel = [];
+  List<String> colorSla = [];
+  List<String> colorStatus = [];
+
   List<ItemNumber> itemNumbers = [];
   String dataFiler = '';
 
@@ -30,6 +34,9 @@ class ChartState extends Equatable {
       this.selectedAgents,
       this.dataContact = const [],
       this.chartSla = const [],
+      this.colorChannel = const [],
+      this.colorSla = const [],
+      this.colorStatus = const [],
       this.itemNumbers = const [],
       this.chartStatus = const [],
       this.chartChannel = const [],
@@ -40,16 +47,22 @@ class ChartState extends Equatable {
       Map<String, dynamic>? selectedDepartment,
       StateChart? statusChart,
       DataReport? report,
-      List<DataPieChart>? chartSla, //ChartSampleData
-      List<DataPieChart>? chartStatus,
+      List<ChartSampleData>? chartSla, //ChartSampleData
+      List<ChartSampleData>? chartStatus,
       List<ItemNumber>? itemNumbers,
-      List<DataPieChart>? chartChannel,
+      List<String>? colorChannel,
+      List<String>? colorSla,
+      List<String>? colorStatus,
+      List<ChartSampleData>? chartChannel,
       String? message,
       String? dataFiler,
       List<DataContacts>? dataContact,
       List<dynamic>? dataDepartments}) {
     return ChartState(
+        colorStatus: colorStatus ?? this.colorStatus,
         selectedAgents: selectedAgents ?? this.selectedAgents,
+        colorSla: colorSla ?? this.colorSla,
+        colorChannel: colorChannel ?? this.colorChannel,
         statusChart: statusChart ?? this.statusChart,
         report: report ?? this.report,
         chartSla: chartSla ?? this.chartSla,
@@ -66,6 +79,9 @@ class ChartState extends Equatable {
   @override
   // TODO: implement props
   List<Object?> get props => [
+        colorChannel,
+        colorStatus,
+        colorSla,
         dataContact,
         chartChannel,
         itemNumbers,

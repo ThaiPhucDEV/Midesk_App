@@ -495,13 +495,13 @@ class LoginFormState extends State<LoginForm> {
                                           print('data select version:: $valueVersion');
                                         })),
                               ),
-                              if (kDebugMode)
-                                IconButton(
-                                  icon: Icon(Icons.highlight_remove_sharp, color: kredAccent),
-                                  onPressed: () {
-                                    actionClearKey();
-                                  },
-                                ),
+                              // if (kDebugMode)
+                              //   IconButton(
+                              //     icon: Icon(Icons.highlight_remove_sharp, color: kredAccent),
+                              //     onPressed: () {
+                              //       actionClearKey();
+                              //     },
+                              //   ),
                             ],
                           )),
 
@@ -644,16 +644,16 @@ class LoginFormState extends State<LoginForm> {
                               Text(translation(context).remember)
                             ],
                           ),
-                          if (kDebugMode)
-                            TextButton(
-                                onPressed: () {
-                                  Navigator.push(context, MaterialPageRoute(
-                                    builder: (context) {
-                                      return ScreenSendOTP();
-                                    },
-                                  ));
-                                },
-                                child: const Text("Forget password", style: TextStyle(color: Colors.blue)))
+                          // if (kDebugMode)
+                          //   TextButton(
+                          //       onPressed: () {
+                          //         Navigator.push(context, MaterialPageRoute(
+                          //           builder: (context) {
+                          //             return ScreenSendOTP();
+                          //           },
+                          //         ));
+                          //       },
+                          //       child: const Text("Forget password", style: TextStyle(color: Colors.blue)))
                         ],
                       ),
 

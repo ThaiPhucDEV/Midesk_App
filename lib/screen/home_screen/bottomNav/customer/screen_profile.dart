@@ -320,7 +320,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
       return Row(
         children: [
           SelectableText(state.contact.zaloId),
-          SizedBox(width: 4),
+          const SizedBox(width: 4),
           if (isShowIconZCC(state))
             InkWell(
               borderRadius: BorderRadius.circular(8),
@@ -481,7 +481,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                       ),
                       dialogEditItems(context, title: translation(context).phone, content: phoneController.text = '', submit: () {
                         cubit.insertPhone(id: widget.id);
-                      }, icon: iconAdd()),
+                      }, icon: Padding(padding: const EdgeInsets.only(left: 4), child: iconAdd())),
                       state),
                   _buildItemCompanyEmail(
                       '${AppString.textEmail}:',
@@ -491,7 +491,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                       ),
                       dialogEditItems(context, title: AppString.textEmail, content: "", submit: () {
                         cubit.insertEmail(id: widget.id);
-                      }, icon: iconAdd()),
+                      }, icon: Padding(padding: EdgeInsets.only(left: 4), child: iconAdd())),
                       state),
                   _buildItem(
                       '${AppString.textFacebook}:',
@@ -539,14 +539,9 @@ class _ScreenProfileState extends State<ScreenProfile> {
                   _buildItem(
                       "Zalo ID:",
                       buildZaloID(state),
-                      dialogEdit(context, title: translation(context).position, controller: positionController, submit: () {
-                        cubit.updatePositionAddress(position: positionController.text, idKey: widget.idKey);
-                      },
-                          icon: positionController.text.isEmpty
-                              ? iconAdd()
-                              : handleEditDelete(state, event: () async {
-                                  await cubit.removeAddPosGroupRela(id: state.contact.id, deletePos: 1);
-                                })),
+                      dialogEdit(context, title: translation(context).position, controller: zaloController, submit: () {
+                        cubit.updatePositionAddress(position: zaloController.text, idKey: widget.idKey);
+                      }, icon: const SizedBox()),
                       state),
                   _buildItem(
                       "${translation(context).address}:",
@@ -680,7 +675,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
     ]);
   }
 
-  Icon iconAdd() => const Icon(Icons.add_circle_outline, color: Colors.grey, size: 20);
+  iconAdd() => const Icon(Icons.add_circle_outline, color: Colors.grey, size: 20);
 
   _buildItemGroup(dynamic title, var color, ContactsState state) {
     return IntrinsicWidth(
@@ -791,7 +786,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                       showDialog(
                           context: context,
                           builder: (context) {
-                            return BlocProvider.value(value: cubit, child: dialogAdvancedMessage());
+                            return BlocProvider.value(value: cubit, child: dialogContent(context));
                           });
                     },
                     child: Container(padding: EdgeInsets.only(left: 10), child: const Icon(Icons.maps_ugc, color: kThemeApp, size: 26))),
@@ -824,78 +819,105 @@ class _ScreenProfileState extends State<ScreenProfile> {
     );
   }
 
-  Dialog dialogAdvancedMessage() {
+  Widget dialogContent(BuildContext context) {
     return Dialog(
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
-        child: BlocBuilder<ContactsCubit, ContactsState>(builder: (context, state) {
-          return Column(mainAxisSize: MainAxisSize.min, children: [
-            const SizedBox(height: 10.0),
-            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              const Text(''),
-              Padding(
-                  padding: const EdgeInsets.only(right: 8.0),
-                  child: GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.highlight_remove_sharp, color: Colors.red)))
-            ]),
-            Text(translation(context).pleaseSelectAnOption, style: const TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 10.0),
-            TextButton(
-                style: ButtonStyle(
-                    shape: MaterialStateProperty.all<RoundedRectangleBorder>(
-                        RoundedRectangleBorder(borderRadius: BorderRadius.circular(6.0), side: const BorderSide(color: k9E9E9E)))),
-                child: const Text('SMS', style: TextStyle(color: kThemeApp)),
-                onPressed: () {
-                  Navigator.pop(context);
+      backgroundColor: Colors.transparent,
+      child: Stack(
+        children: <Widget>[
+          Container(
+            margin: const EdgeInsets.only(top: 13.0, right: 12.0, left: 12.0),
+            padding: EdgeInsets.only(top: 10),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.rectangle,
+              borderRadius: BorderRadius.circular(16.0),
+            ),
+            child: BlocBuilder<ContactsCubit, ContactsState>(builder: (context, state) {
+              return SizedBox(
+                width: double.infinity,
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  const SizedBox(height: 10.0),
+                  Text(translation(context).pleaseSelectAnOption, style: const TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 10.0),
+                  TextButton(
+                      style: ButtonStyle(
+                          shape: MaterialStateProperty.all<RoundedRectangleBorder>(
+                              RoundedRectangleBorder(borderRadius: BorderRadius.circular(6.0), side: const BorderSide(color: k9E9E9E)))),
+                      child: const Text('SMS', style: TextStyle(color: kThemeApp)),
+                      onPressed: () {
+                        Navigator.pop(context);
 
-                  showModalBottomSheet(
-                      shape: const RoundedRectangleBorder(
-                          borderRadius: BorderRadius.only(topLeft: Radius.circular(20.0), topRight: Radius.circular(20.0))),
-                      isDismissible: false,
-                      isScrollControlled: true,
-                      context: context,
-                      builder: (context) {
-                        return Padding(
-                          padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-                          child: BlocProvider.value(value: cubit, child: ItemSMS()),
-                        );
-                      });
-                }),
-            TextButton(
-                style: ButtonStyle(
-                    shape: MaterialStateProperty.all<RoundedRectangleBorder>(
-                        RoundedRectangleBorder(borderRadius: BorderRadius.circular(6.0), side: const BorderSide(color: k9E9E9E)))),
-                onPressed: state.fieldOA.key.isEmpty
-                    ? () {}
-                    : () {
-                        Navigator.of(context).pop();
                         showModalBottomSheet(
-                                shape: const RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.only(topLeft: Radius.circular(20.0), topRight: Radius.circular(20.0))),
-                                isDismissible: false,
-                                isScrollControlled: true,
-                                builder: (context) {
-                                  return Padding(
-                                      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-                                      child: BlocProvider.value(
-                                          // create: (context) =>
-                                          //     ContactsCubit(ContactsRepo()),
-                                          value: cubit,
-                                          child: const ItemZNS()));
-                                },
-                                context: context)
-                            .then((value) {
-                          cubit.clearFields();
-                        });
-                      },
-                child: state.fieldOA.key.isEmpty
-                    ? Row(mainAxisSize: MainAxisSize.min, children: [
-                        Text('${translation(context).loading} ZNS'),
-                        const SizedBox(width: 5.0),
-                        const SizedBox(height: 18.0, width: 18.0, child: CircularProgressIndicator(color: kThemeApp))
-                      ])
-                    : const Text('ZNS', style: TextStyle(color: Colors.blue))),
-            const SizedBox(height: 20.0)
-          ]);
-        }));
+                            shape: const RoundedRectangleBorder(
+                                borderRadius: BorderRadius.only(topLeft: Radius.circular(20.0), topRight: Radius.circular(20.0))),
+                            isDismissible: false,
+                            isScrollControlled: true,
+                            context: context,
+                            builder: (context) {
+                              return Padding(
+                                padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+                                child: BlocProvider.value(value: cubit, child: ItemSMS()),
+                              );
+                            });
+                      }),
+                  TextButton(
+                      style: ButtonStyle(
+                          shape: MaterialStateProperty.all<RoundedRectangleBorder>(
+                              RoundedRectangleBorder(borderRadius: BorderRadius.circular(6.0), side: const BorderSide(color: k9E9E9E)))),
+                      onPressed: state.fieldOA.key.isEmpty
+                          ? () {}
+                          : () {
+                              Navigator.of(context).pop();
+                              showModalBottomSheet(
+                                      shape: const RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.only(topLeft: Radius.circular(20.0), topRight: Radius.circular(20.0))),
+                                      isDismissible: false,
+                                      isScrollControlled: true,
+                                      builder: (context) {
+                                        return Padding(
+                                            padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+                                            child: BlocProvider.value(
+                                                // create: (context) =>
+                                                //     ContactsCubit(ContactsRepo()),
+                                                value: cubit,
+                                                child: const ItemZNS()));
+                                      },
+                                      context: context)
+                                  .then((value) {
+                                cubit.clearFields();
+                              });
+                            },
+                      child: state.fieldOA.key.isEmpty
+                          ? Row(mainAxisSize: MainAxisSize.min, children: [
+                              Text('${translation(context).loading} ZNS'),
+                              const SizedBox(width: 5.0),
+                              const SizedBox(height: 18.0, width: 18.0, child: CircularProgressIndicator(color: kThemeApp))
+                            ])
+                          : const Text('ZNS', style: TextStyle(color: Colors.blue))),
+                  const SizedBox(height: 20.0)
+                ]),
+              );
+            }),
+          ),
+          Positioned(
+            right: 0.0,
+            child: GestureDetector(
+              onTap: () {
+                Navigator.of(context).pop();
+              },
+              child: Align(
+                alignment: Alignment.topRight,
+                child: CircleAvatar(
+                  radius: 14.0,
+                  backgroundColor: Colors.deepOrange,
+                  child: Icon(Icons.close, color: Colors.white),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   // Map<String, dynamic> fakeDataEmail = {'config_hide':{'contact':}};
@@ -1106,7 +1128,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
           ),
         ),
         Expanded(
-            flex: state.isEdit != true ? 5 : 5,
+            flex: 5,
             child: Container(
                 alignment: Alignment.centerLeft, child: Padding(padding: const EdgeInsets.only(left: 0.0), child: widget ?? const Text('-')))),
         if (state.isEdit == true) widget2
@@ -1231,7 +1253,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
     return title;
   }
 
-  dialogEditItems(BuildContext context, {required String title, required String content, required Function submit, int? index, Icon? icon}) {
+  dialogEditItems(BuildContext context, {required String title, required String content, required Function submit, int? index, Widget? icon}) {
     return InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: () => showDialog(

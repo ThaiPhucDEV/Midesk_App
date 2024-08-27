@@ -40,18 +40,7 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
   late ChartCubit cubitChart;
   int touchedIndex = -1;
   List<String> date = ['Hôm nay', 'Hôm qua', 'Tháng trước', 'Tuỳ chỉnh'];
-  List<String> department = ['Kế toán', 'Nhan su', 'Thu ngan'];
-  List<String> agents = ['Nguyễn thu thảo', 'Thi nga', 'Tan trung'];
 
-  List<DataPieChart> dbChannel = [
-    DataPieChart(title: 'API', value: '50', color: '#ca87de'),
-    DataPieChart(title: 'Zalo', value: '12', color: '#32a86f'),
-    DataPieChart(title: 'Voice', value: '8', color: '#F2887F'),
-    DataPieChart(title: 'Event', value: '8', color: '#CC3FF2'),
-    DataPieChart(title: 'SMS', value: '16', color: '#A1887F'),
-    DataPieChart(title: 'Email', value: '22', color: '#9CCC65'),
-    DataPieChart(title: 'Webform', value: '28', color: '#CC0853'),
-  ];
   String? dropdownTimes;
   String? dropdownTimesBackup;
   String? dropdownDepartments;
@@ -323,8 +312,6 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
             children: [
               Column(
                 children: [
-                  // BarChartSample4(),
-                  // if (state.statusChart == StateChart.loaded)
                   Container(
                       decoration: BoxDecoration(
                         color: kF4F4F4,
@@ -420,28 +407,38 @@ class _ChartScreenMainState extends State<ChartScreenMain> {
                         Wrap(spacing: 20.0, runSpacing: 5.0, children: [for (var i in state.itemNumbers) buttonTicket(i.number, i.img, i.subtitle)]),
                         const SizedBox(height: 20)
                       ])),
-
                   Expanded(
-                      child: SingleChildScrollView(
-                          child: Column(children: [
-                    const SizedBox(height: 20),
-                    // LegendDefault(
-                    //   listData: state.chartStatus,
-                    //   listColor: [],
-                    // ),
-                    PieChartItem(
-                        title: "${translation(context).chartSLA}:",
-                        dataPieChart: state.chartSla,
-                        isHidden: state.chartSla.every((element) => element.value.contains('0.0'))),
-                    PieChartItem(
-                        title: "${translation(context).chartStatus}:",
-                        dataPieChart: state.chartStatus,
-                        isHidden: state.chartStatus.every((element) => element.value.contains('0.0'))),
-                    PieChartItem(
-                        title: "${translation(context).chartChannel}:",
-                        dataPieChart: state.chartChannel,
-                        isHidden: state.chartChannel.every((element) => element.value.contains('0.0'))),
-                  ]))),
+                      child: ListView(children: [
+                    // const SizedBox(height: 20),
+                    LegendDefault(
+                      listData: state.chartSla,
+                      listColor: state.colorSla,
+                      title: "${translation(context).chartSLA}:",
+                    ),
+
+                    LegendDefault(
+                      listData: state.chartStatus,
+                      listColor: state.colorStatus,
+                      title: "${translation(context).chartStatus}:",
+                    ),
+                    LegendDefault(
+                      listData: state.chartChannel,
+                      listColor: state.colorChannel,
+                      title: "${translation(context).chartChannel}:",
+                    ),
+                    // PieChartItem(
+                    //     title: "${translation(context).chartSLA}:",
+                    //     dataPieChart: state.chartSla,
+                    //     isHidden: state.chartSla.every((element) => element.value.contains('0.0'))),
+                    // PieChartItem(
+                    //     title: "${translation(context).chartStatus}:",
+                    //     dataPieChart: state.chartStatus,
+                    //     isHidden: state.chartStatus.every((element) => element.value.contains('0.0'))),
+                    // PieChartItem(
+                    //     title: "${translation(context).chartChannel}:",
+                    //     dataPieChart: state.chartChannel,
+                    //     isHidden: state.chartChannel.every((element) => element.value.contains('0.0'))),
+                  ])),
                 ],
               ),
               if (state.statusChart == StateChart.reportLoaded) LoadingWidget(title: translation(context).loading),

@@ -506,6 +506,7 @@ class ContactsCubit extends Cubit<ContactsState> {
       await IsarService().getContactById(idKey).then((value) async {
         if (value.id == ChatContact().id) {
           await contactsRepo.fetchDetailContact(id).then((value) {
+            log('zalo_config::${value.zaloConfig}');
             emit(state.copyWith(status: StateContact.success, contact: value));
           });
         } else {
