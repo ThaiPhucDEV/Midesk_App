@@ -28,6 +28,8 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../../../../../bloc/chat_bloc/chat_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../../libs/dart_sip/src/mifone_helper.dart';
+import '../../../../../model/call/sip_info.dart';
+import '../../../../../utils/aes_cruypto.dart';
 import '../../../../login/drawT.dart';
 import '../chartScreen/chart_screen.dart';
 import '../chartScreen/chart_with.dart';
@@ -367,6 +369,7 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
     } else {
       name = userData.level;
     }
+    var extensionNumber = getInfoExtentsion() ?? translation(context).unknow;
 
     var _pageSize = MediaQuery.of(context).size.height;
     String firstName = userData.firstname;
@@ -619,16 +622,8 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                         Text(translation(context).extensionst, style: const TextStyle(fontWeight: FontWeight.w500)),
                         SizedBox(width: 40),
                         Container(
-                          // decoration: BoxDecoration(
-                          //     color: checkRegister ? kThemeApp : Colors.grey.withOpacity(0.6),
-                          //     borderRadius: BorderRadius.circular(10.0)),
                           padding: const EdgeInsets.symmetric(vertical: 2.0),
-                          child: Text(
-                              // checkRegister
-                              //     ? '${userData.extension}'
-                              //     : "Unkown",
-                              SipCubit.instance.selfExtension == null ? translation(context).unknow : "${SipCubit.instance.selfExtension}",
-                              style: const TextStyle(fontSize: 15)),
+                          child: Text(extensionNumber, style: const TextStyle(fontSize: 15)),
                         ),
                       ])),
                       const SizedBox(height: 5.0),
@@ -842,6 +837,14 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
           const SizedBox(width: 5.0),
           Text(data, style: const TextStyle(color: Color.fromARGB(255, 93, 153, 95), fontWeight: FontWeight.w500))
         ]));
+  }
+
+  String? getInfoExtentsion() {
+    SipInfo? sipInfo = DecryptionUtil.getSipInfo();
+    if (sipInfo != null) {
+      return sipInfo.extension;
+    }
+    return null;
   }
 }
 

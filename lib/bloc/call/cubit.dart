@@ -55,8 +55,7 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
     if (isFromPusher) {
       if (Platform.isIOS) {
         String url = 'https://call-app-dev.mitek.vn';
-        IO.Socket socket = IO.io(
-            url, IO.OptionBuilder().setTransports(['websocket']).disableAutoConnect().build());
+        IO.Socket socket = IO.io(url, IO.OptionBuilder().setTransports(['websocket']).disableAutoConnect().build());
         socket.connect();
         socket.onConnect((_) {
           print("DA KET NOI SOCKET-------->>");

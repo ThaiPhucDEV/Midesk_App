@@ -320,7 +320,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
       return Row(
         children: [
           SelectableText(state.contact.zaloId),
-          SizedBox(width: 4),
+          const SizedBox(width: 4),
           if (isShowIconZCC(state))
             InkWell(
               borderRadius: BorderRadius.circular(8),
@@ -481,7 +481,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                       ),
                       dialogEditItems(context, title: translation(context).phone, content: phoneController.text = '', submit: () {
                         cubit.insertPhone(id: widget.id);
-                      }, icon: iconAdd()),
+                      }, icon: Padding(padding: const EdgeInsets.only(left: 4), child: iconAdd())),
                       state),
                   _buildItemCompanyEmail(
                       '${AppString.textEmail}:',
@@ -491,7 +491,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                       ),
                       dialogEditItems(context, title: AppString.textEmail, content: "", submit: () {
                         cubit.insertEmail(id: widget.id);
-                      }, icon: iconAdd()),
+                      }, icon: Padding(padding: EdgeInsets.only(left: 4), child: iconAdd())),
                       state),
                   _buildItem(
                       '${AppString.textFacebook}:',
@@ -539,14 +539,9 @@ class _ScreenProfileState extends State<ScreenProfile> {
                   _buildItem(
                       "Zalo ID:",
                       buildZaloID(state),
-                      dialogEdit(context, title: translation(context).position, controller: positionController, submit: () {
-                        cubit.updatePositionAddress(position: positionController.text, idKey: widget.idKey);
-                      },
-                          icon: positionController.text.isEmpty
-                              ? iconAdd()
-                              : handleEditDelete(state, event: () async {
-                                  await cubit.removeAddPosGroupRela(id: state.contact.id, deletePos: 1);
-                                })),
+                      dialogEdit(context, title: translation(context).position, controller: zaloController, submit: () {
+                        cubit.updatePositionAddress(position: zaloController.text, idKey: widget.idKey);
+                      }, icon: const SizedBox()),
                       state),
                   _buildItem(
                       "${translation(context).address}:",
@@ -680,7 +675,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
     ]);
   }
 
-  Icon iconAdd() => const Icon(Icons.add_circle_outline, color: Colors.grey, size: 20);
+  iconAdd() => const Icon(Icons.add_circle_outline, color: Colors.grey, size: 20);
 
   _buildItemGroup(dynamic title, var color, ContactsState state) {
     return IntrinsicWidth(
@@ -1133,7 +1128,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
           ),
         ),
         Expanded(
-            flex: state.isEdit != true ? 5 : 5,
+            flex: 5,
             child: Container(
                 alignment: Alignment.centerLeft, child: Padding(padding: const EdgeInsets.only(left: 0.0), child: widget ?? const Text('-')))),
         if (state.isEdit == true) widget2
@@ -1258,7 +1253,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
     return title;
   }
 
-  dialogEditItems(BuildContext context, {required String title, required String content, required Function submit, int? index, Icon? icon}) {
+  dialogEditItems(BuildContext context, {required String title, required String content, required Function submit, int? index, Widget? icon}) {
     return InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: () => showDialog(
