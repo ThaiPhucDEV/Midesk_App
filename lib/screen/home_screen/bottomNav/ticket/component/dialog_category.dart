@@ -103,7 +103,7 @@ class showCategories extends StatelessWidget {
                               for (var item in list)
                                 InkWell(
                                   onTap: () async {
-                                    _cubit.isSend(valueNew: true);
+                                    _cubit.isSend();
                                     if (item['childs'] == null || item['childs'].isEmpty) {
                                       _cubit.changeIdCategory(item['id']);
                                       _cubit.selectCategory(item['name']);
@@ -117,7 +117,7 @@ class showCategories extends StatelessWidget {
                                             return showCategories(ticketId: ticketId, parentId: va['id'], list: va);
                                           },
                                         );
-                                        return _cubit.isSend(valueNew: true);
+                                        return _cubit.isSend();
                                       });
                                       _cubit.selectCategory(item['name']);
                                       // _cubit.plusLevel();
@@ -151,7 +151,7 @@ class showCategories extends StatelessWidget {
                                     } else {
                                       Navigator.of(context).pop();
                                       var list2 = await _cubit.getCategorysCubit(idParent: item['id']).whenComplete(() {
-                                        return _cubit.isSend(valueNew: true);
+                                        return _cubit.isSend();
                                       });
                                       _cubit.selectCategory(item['name']);
                                       // _cubit.plusLevel();

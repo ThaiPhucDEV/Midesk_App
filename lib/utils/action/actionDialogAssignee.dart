@@ -453,7 +453,7 @@ class DialogAssignee {
                                       final name = locator.get<UserLocator>().getUser().data_user;
                                       cubitDetails.changeIdRequester(idRequest: id);
                                       cubitDetails.changeRequest(name: name.fullname, ticket: state.ticket);
-                                      cubitDetails.isSend(valueNew: true);
+                                      cubitDetails.isSend();
                                       //  _cubit.changeIdRequester(idRequest: id);
                                       Navigator.pop(context);
                                     },
@@ -617,7 +617,6 @@ class DialogAssignee {
                                 final user = locator.get<UserLocator>().getUser().data_user;
                                 cubitDetails.changeName(ticket: state.ticket, name: user.fullname);
                                 cubitDetails.changeIdAgent(idAgent: user.agent_id);
-                                cubitDetails.isSend(valueNew: true);
                                 //     .then((value) {
                                 //   cubitDetails.updateAssignAgent(
                                 //       id: int.parse(idTicket), idAgent: id);

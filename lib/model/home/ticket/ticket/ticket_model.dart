@@ -550,6 +550,11 @@ class GetTicketAssign {
       fullname: fullname ?? this.fullname,
     );
   }
+
+  @override
+  String toString() {
+    return 'GetTicketAssign{id: $id, fullname: $fullname}';
+  }
 }
 
 @embedded

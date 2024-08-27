@@ -10,11 +10,7 @@ class Priority {
 
   factory Priority.fromJson(Map<String, dynamic> json) {
     return Priority(
-        id: json['id'] ?? -1,
-        name: json['name'] ?? "",
-        nameEn: json['name_en'] ?? "",
-        color: json['color'] ?? "",
-        sort: json['sort'] ?? -1);
+        id: json['id'] ?? -1, name: json['name'] ?? "", nameEn: json['name_en'] ?? "", color: json['color'] ?? "", sort: json['sort'] ?? -1);
   }
 }
 
@@ -56,8 +52,7 @@ class Macros {
       category: json['category'] is List ? const Category.empty() : Category.fromJson(json['category']),
       answer: json['answer'] ?? "",
       assignee: json['agent'] is! List ? Assignee.fromJson(json['agent']) : Assignee.empty(),
-      action:
-          (json['action'] is List || json['action'] == null) ? const ActionMacro.empty() : ActionMacro.fromJson(json['action']),
+      action: (json['action'] is List || json['action'] == null) ? const ActionMacro.empty() : ActionMacro.fromJson(json['action']),
     );
   }
 
@@ -93,8 +88,8 @@ class Category {
   final String id;
   final List<String> titleCate;
 
-  Category({this.id = '-1', this.titleCate = const []});
-  const Category.empty({this.id = '-1', this.titleCate = const []});
+  Category({this.id = '', this.titleCate = const []});
+  const Category.empty({this.id = '', this.titleCate = const []});
 
   factory Category.fromJson(Map<String, dynamic> json) {
     return Category(id: json['id'] ?? "", titleCate: List<String>.from(json['name'] ?? []));
@@ -106,17 +101,15 @@ class Category {
 
 class Agent {
   final int id;
+  final String nameAgent;
+
+  const Agent.empty({this.id = -1, this.nameAgent = ''});
+  Agent({this.id = -1, this.nameAgent = ''});
 
   @override
   String toString() {
     return 'Agent{id: $id, nameAgent: $nameAgent}';
   }
-
-  final String nameAgent;
-
-  const Agent.empty({this.id = -1, this.nameAgent = ''});
-
-  Agent({this.id = -1, this.nameAgent = ''});
 
   factory Agent.fromJson(Map<String, dynamic> json) {
     return Agent(id: json['id'] ?? -1, nameAgent: json['fullname'] ?? "");

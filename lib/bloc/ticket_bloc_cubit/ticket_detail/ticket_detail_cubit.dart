@@ -719,8 +719,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   //reset data of macros
-  resetMacros() {
-    emit(state.copyWith(ticket: state.originalTicket, ticketStatus: StatusDetail.success, selectedCategories: []));
+  resetMacros({bool reset = false}) {
+    emit(state.copyWith(
+      ticket: reset ? state.originalTicket : null, ticketStatus: StatusDetail.success, // selectedCategories: []
+    ));
   }
 
 //handle logic restore ticket
@@ -744,7 +746,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
 // show,hidden , count change of ticket
-  isSend({bool reset = false, bool valueNew = false, bool isRequester = false, bool isSend = false}) {
+  isSend({bool reset = false, bool isRequester = false, bool isSend = false}) {
     if (isSend) {
       emit(state.copyWith(isSend: true, ticketStatus: StatusDetail.success, changeReply: true));
     }
@@ -756,9 +758,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     }
   }
 
+  resetSend() => emit(state.copyWith(isSend: false));
 // reset notify dot textfield reply
   void isResetSendReply() {
-    emit(state.copyWith(isSend: false, ticketStatus: StatusDetail.success, mess: 'reset change reply', changeReply: false));
+    emit(state.copyWith(isSend: true, ticketStatus: StatusDetail.success, mess: 'reset change reply', changeReply: false));
     countChanges();
   }
 
@@ -1095,8 +1098,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
 // clear data html
   clearHtml() {
-    emit(state.copyWith(
-        isSend: false, isAnswerText: true, isSelectMacro: false, dataMic: state.dataMic.copyWith(action: ActionMacro(type: 'public_reply'))));
+    emit(state.copyWith(isAnswerText: true, isSelectMacro: false, dataMic: state.dataMic.copyWith(action: ActionMacro(type: 'public_reply'))));
   }
 
 //action notify success  merge
@@ -1184,30 +1186,32 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
 //handle when onSelected Macros
-  changeDataMacro(Macros data) async {
+  changeDataMacro(Macros macro) async {
     resetMacros();
-    // emit(state.copyWith(state: StateStatus.success, categorys: readData));
-    // return readData;
-    // for (var i in state.macros) {
-    if (state.macros.contains(data)) {
-      var dataCate = data.category.titleCate.reversed.toList();
+    if (state.macros.contains(macro)) {
+      var dataCate = macro.category.titleCate.reversed.toList();
       print('CATEGORY $dataCate');
       late int idCate;
-      (data.category == const Category.empty()) ? idCate = state.ticket.category : idCate = int.parse(data.category.id);
+      String statusTicket = state.ticket.status;
+      macro.category == const Category.empty() ? idCate = state.ticket.category : idCate = int.parse(macro.category.id);
       emit(state.copyWith(
           classify: ClassifyComment.internal,
           ticket: state.ticket.copyWith(
-              priority: data.priority.id == -1 ? state.ticket.priority : data.priority.id,
-              title: data.title == "" ? state.ticket.title : data.title,
-              status: data.status == "" ? state.ticket.status : data.status,
+              priority: macro.priority.id == -1 ? state.ticket.priority : macro.priority.id,
+              title: macro.title == "" ? state.ticket.title : macro.title,
+              status: macro.status == ""
+                  ? state.dataStatus.isNotEmpty
+                      ? state.dataStatus
+                      : statusTicket
+                  : macro.status,
               category: idCate,
-              getTicketAssign: data.assignee.agent.nameAgent != ""
-                  ? mod.GetTicketAssign(fullname: data.assignee.agent.nameAgent, id: data.assignee.agent.id)
+              getTicketAssign: macro.assignee.agent.nameAgent != ""
+                  ? mod.GetTicketAssign(fullname: macro.assignee.agent.nameAgent, id: macro.assignee.agent.id)
                   : mod.GetTicketAssign(fullname: state.ticket.getTicketAssign.fullname, id: state.ticket.getTicketAssign.id)),
           selectedCategories: dataCate,
-          dataMic: data,
+          dataMic: macro,
           // department: data.assignee.agent.nameAgent,
-          idAgent: data.assignee.agent.id == -1 ? state.ticket.assignAgent : data.assignee.agent.id,
+          idAgent: macro.assignee.agent.id == -1 ? state.ticket.assignAgent : macro.assignee.agent.id,
           idCategory: idCate,
           ticketStatus: StatusDetail.success));
 
@@ -1247,7 +1251,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
           changeAssign: changeAss));
       emit(state.copyWith(isSelectMacro: true));
       isSend();
-      log('change changeDataMacro $data');
+      log('change changeDataMacro $macro');
     }
     // }
   }

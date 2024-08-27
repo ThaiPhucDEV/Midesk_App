@@ -240,7 +240,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                   minLines: 1,
                                                   validator: (value) {
                                                     if (value == null || value.isEmpty) {
-                                                      _cubit.isSend(valueNew: false);
+                                                      _cubit.isSend();
                                                       return 'Please enter title';
                                                     }
                                                     return null;
@@ -853,7 +853,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         if (data.contains(true)) {
                           _cubit.fetchTicket(id: widget.id.toString());
                           _cubit.isSend(reset: true);
-                          clearDataSwipe();
+                          clearDataSwipe(state);
                         }
                         print('state tag ${state.changeTag}');
                       });
@@ -878,14 +878,17 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     return newSt;
   }
 
-  void clearDataSwipe() {
+  void clearDataSwipe(TicketDetailState state) {
     setState(() {
       isSelected = null;
     });
-    _cubit.clearHtml();
     _cubit.resetMacros();
-    _cubit.resetChangeState();
-    txtWriteReplyController.text = "";
+    _cubit.clearHtml();
+    // _cubit.resetChangeState();
+    _cubit.isResetSendReply();
+    if (state.dataMic.action.type == 'public_reply_template') {
+      txtWriteReplyController.text = "";
+    }
   }
 
   Widget iconChanged() =>
@@ -1061,7 +1064,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     child: GestureDetector(
                         onTap: () {
                           // if (state.originalTicket.title != state.ticket.title) {
-                          //   // _cubit.isSend(valueNew: false);
+                          //   // _cubit.isSend( );
                           //   _cubit.changeTitle(state.originalTicket.title);
                           //   Navigator.pop(context);
                           //
@@ -1511,7 +1514,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         }),
                                   ),
                                   if (state.isSelectMacro)
-                                    IconButton(icon: const Icon(Icons.highlight_remove_rounded, size: 18.0), onPressed: () => clearDataSwipe())
+                                    IconButton(icon: const Icon(Icons.highlight_remove_rounded, size: 18.0), onPressed: () => clearDataSwipe(state))
                                 ])
                             ]),
                             Container(
@@ -1666,7 +1669,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                 _cubit.removeImage(index);
                                                 setState(() {});
                                                 if (state.images.isEmpty) {
-                                                  _cubit.isSend(valueNew: false);
+                                                  _cubit.isSend();
                                                 }
                                               },
                                               child: const Icon(Icons.remove_circle, color: Colors.red)))
@@ -1715,7 +1718,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                           _cubit.removeFiles(index);
                                           setState(() {});
                                           if (state.files.isEmpty) {
-                                            _cubit.isSend(valueNew: false);
+                                            _cubit.isSend();
                                           }
                                         },
                                         child: const Icon(size: 18.0, Icons.remove_circle, color: Colors.red)))
@@ -1819,12 +1822,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           .whenComplete(() => Navigator.of(context).pop());
     } else {
       Navigator.pop(context);
-      MySnackBar.showSnackBar(context,
-          title: translation(context).invalidSipState, color: Colors.red);
+      MySnackBar.showSnackBar(context, title: translation(context).invalidSipState, color: Colors.red);
     }
   }
 
-  void handleSubmited(TicketDetailState state) async {
+  Future handleSubmited(TicketDetailState state) async {
     if (state.originalTicket.status == "Closed") {
       MySnackBar.showSnackBar(context, title: 'This ticket has been closed!', color: kredAccent);
       return;
@@ -1838,6 +1840,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       content = getContent;
     }
     _cubit.clearHtml();
+    _cubit.resetSend();
     _cubit.updateTicketAll(
         category: state.idCategory,
         content: content,

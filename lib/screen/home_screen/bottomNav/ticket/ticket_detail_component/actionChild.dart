@@ -96,9 +96,10 @@ class ActionChild {
                                       title: translation(context).alertChangeStatusChild(state.originalTicket.ticketId), color: kredAccent)
                                 ]
                             : () {
-                                var data2 = ArgNewTicket().convertToContact(
+                                var convertObj = ArgNewTicket().convertToContact(
                                     state.ticket.requesterInfo.fullname, state.ticket.requester, state.ticket.requesterInfo.phone, state.ticket.id);
-                                ArgNewTicket data = ArgNewTicket(newScreen: NewScreen.parentChild, newContact: data2);
+
+                                ArgNewTicket data = ArgNewTicket(newScreen: NewScreen.parentChild, newContact: convertObj);
                                 Navigator.pushNamed<String>(context, RoutePaths.screen_createTicket, arguments: data).whenComplete(() {
                                   // Navigator.pop(context);
                                   BlocProvider.of<TicketDetailCubit>(context).fetchParentChild(state.ticket.id);

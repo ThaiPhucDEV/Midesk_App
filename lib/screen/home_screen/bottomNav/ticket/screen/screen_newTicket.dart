@@ -375,7 +375,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                     child: Chip(
                                                         padding: EdgeInsets.zero,
                                                         backgroundColor: Colors.grey[50],
-                                                        label: Container(
+                                                        label: SizedBox(
                                                             width: 135,
                                                             child: Text(
                                                               state.request,
@@ -595,7 +595,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     if (requestAPI == false) {
       try {
         requestAPI = true;
-        List<NestedCategoryItem> nestedMenuItems = state.categorys;
+        List<NestedCategoryItem> nestedMenuItems = state.categories;
 
         // ignore: use_build_context_synchronously
         showDialog(
@@ -761,23 +761,18 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
 
   itemRow(BuildContext context, {required title, required widget, required color, bool isTag = false, required TicketNewState state}) {
     return Container(
-      padding: const EdgeInsets.only(bottom: 20.0),
-      // width: MediaQuery.of(context).size.width - 100,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Container(padding: const EdgeInsets.only(bottom: 0.0), width: MediaQuery.of(context).size.width * 0.2, child: title),
+        padding: const EdgeInsets.only(bottom: 20.0),
+        // width: MediaQuery.of(context).size.width - 100,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+          SizedBox(width: MediaQuery.of(context).size.width * 0.22, child: title),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-            decoration: BoxDecoration(
-              color: isTag == false ? buildColor(context, color) : state.colorTag.HexToColor(),
-              borderRadius: BorderRadius.circular(15),
-            ),
-            child: widget,
-          )
-        ],
-      ),
-    );
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+              decoration: BoxDecoration(
+                color: isTag == false ? buildColor(context, color) : state.colorTag.HexToColor(),
+                borderRadius: BorderRadius.circular(15),
+              ),
+              child: widget)
+        ]));
   }
 
   Column itemColumn(BuildContext context, {required title}) {
@@ -859,7 +854,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                   parentId: widget.newContact.dateCreate,
                   content: content,
                   private: state.private,
-                  idAssign: state.idAgent,
+                  idAssign: state.idAgentDepartment,
                   idCategory: state.idCategory,
                   idLabel: state.idLabel,
                   idPriority: state.idPriority,
@@ -888,7 +883,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                   newScreen: widget.newScreen,
                   content: content,
                   private: state.private,
-                  idAssign: state.idAgent,
+                  idAssign: state.idAgentDepartment,
                   idCategory: state.idCategory,
                   idLabel: state.idLabel,
                   idPriority: state.idPriority,
@@ -899,7 +894,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                   idRequester: locator.get<UserLocator>().getId().toString(),
                   private: state.private,
                   content: content,
-                  idAssign: state.idAgent,
+                  idAssign: state.idAgentDepartment,
                   idCategory: state.idCategory,
                   idLabel: state.idLabel,
                   idPriority: state.idPriority,
