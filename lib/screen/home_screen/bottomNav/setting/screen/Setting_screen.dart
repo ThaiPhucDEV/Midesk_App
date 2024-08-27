@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
-import 'package:midesk/bloc/chart/chart_cubit.dart';
 import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
 import 'package:midesk/bloc/setting_bloc/cubit/setting_cubit.dart';
 import 'package:midesk/bloc/setting_bloc/cubit/setting_state.dart';
@@ -32,8 +31,6 @@ import '../../../../../model/call/sip_info.dart';
 import '../../../../../utils/aes_cruypto.dart';
 import '../../../../login/drawT.dart';
 import '../chartScreen/chart_screen.dart';
-import '../chartScreen/chart_with.dart';
-import '../chartScreen/sample-view.dart';
 
 class SettingScreen extends StatefulWidget {
   const SettingScreen({Key? key}) : super(key: key);
@@ -147,7 +144,9 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                 ),
                 Flexible(child: Text(data, style: const TextStyle(fontSize: 12.0)))
               ])
-            : Container(alignment: Alignment.centerLeft, child: Text(data, style: const TextStyle(fontSize: 12.0)))));
+            : Container(
+                alignment: Alignment.centerLeft,
+                child: Text(data, style: const TextStyle(fontSize: 12.0)))));
   }
 
   void changeLanguages(int index, String selectedCountry) {
@@ -235,16 +234,23 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
           appBar: AppBar(
               elevation: 0,
               centerTitle: true,
-              title: Text(translation(context).settings, style: const TextStyle(color: kWhiteColor, fontWeight: FontWeight.w500))),
+              title: Text(translation(context).settings,
+                  style: const TextStyle(color: kWhiteColor, fontWeight: FontWeight.w500))),
           body: Column(
             children: [
               Material(
                   color: Colors.grey[200],
                   child: TabBar(indicatorColor: kThemeApp, labelColor: Colors.black, tabs: [
                     Container(
-                        alignment: Alignment.center, height: 40, child: Text(translation(context).account, style: const TextStyle(fontSize: 13.0))),
+                        alignment: Alignment.center,
+                        height: 40,
+                        child: Text(translation(context).account,
+                            style: const TextStyle(fontSize: 13.0))),
                     Container(
-                        alignment: Alignment.center, height: 40, child: Text(translation(context).report, style: const TextStyle(fontSize: 13.0)))
+                        alignment: Alignment.center,
+                        height: 40,
+                        child: Text(translation(context).report,
+                            style: const TextStyle(fontSize: 13.0)))
                     // Tab(text: translation(context).account),
                   ])),
               Expanded(
@@ -290,17 +296,33 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
     return Padding(
         padding: const EdgeInsets.symmetric(vertical: 10.0),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SizedBox(width: SizeExtension.screenWidth! * 0.25, child: Text(title, style: const TextStyle(fontWeight: FontWeight.w500))),
+          SizedBox(
+              width: SizeExtension.screenWidth! * 0.25,
+              child: Text(title, style: const TextStyle(fontWeight: FontWeight.w500))),
           const SizedBox(width: 15.0),
           SizedBox(child: widget, width: 190)
         ]));
   }
 
-  void handleEvent() {
-    if (!checkRegister) {
+  void handleEvent(bool value) {
+    if (!value) {
+      setState(() {
+        checkRegister = value;
+      });
       SipCubit.instance.helper.unregister();
     } else {
-      CallService.registerSip();
+      setState(() {
+        checkRegister = value;
+      });
+      CallService.registerSip(
+        onSipNone: () {
+          setState(() {
+            checkRegister = false;
+          });
+          MySnackBar.showSnackBar(context,
+              color: Colors.red, title: "Your account not configure voip");
+        },
+      );
     }
   }
 
@@ -337,11 +359,19 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
   }
 
   Widget trailingWidget(int index) {
-    return (languageIndex == index) ? const Icon(Icons.check, color: Colors.blue) : const Icon(null);
+    return (languageIndex == index)
+        ? const Icon(Icons.check, color: Colors.blue)
+        : const Icon(null);
   }
 
-  Widget buildFlagItem({required BuildContext context, required Function onTap, required String country, required int trailing}) {
-    return InkWell(onTap: () => onTap(), child: ListTile(trailing: trailingWidget(trailing), title: Row(children: [Text(country)])));
+  Widget buildFlagItem(
+      {required BuildContext context,
+      required Function onTap,
+      required String country,
+      required int trailing}) {
+    return InkWell(
+        onTap: () => onTap(),
+        child: ListTile(trailing: trailingWidget(trailing), title: Row(children: [Text(country)])));
   }
 
   // Initial Selected Value
@@ -358,7 +388,10 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
       value;
     }
     if (user.departments.isNotEmpty) {
-      value = user.departments.map((e) => e.name).toList().reduce((value, element) => value + ',' + element);
+      value = user.departments
+          .map((e) => e.name)
+          .toList()
+          .reduce((value, element) => value + ',' + element);
     }
     DataUser userData = user.data_user;
     var checkimg = userData.avatar.isNotEmpty ? true : false;
@@ -382,27 +415,39 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Align(
                   alignment: Alignment.topLeft,
-                  child: Text('MiDesk', style: TextStyle(fontSize: textHeader, color: Colors.black54, fontWeight: FontWeight.bold))),
+                  child: Text('MiDesk',
+                      style: TextStyle(
+                          fontSize: textHeader,
+                          color: Colors.black54,
+                          fontWeight: FontWeight.bold))),
               Container(
                   padding: const EdgeInsets.only(bottom: 0.0),
                   alignment: Alignment.topLeft,
-                  child: Text(translation(context).poweredBy, textAlign: TextAlign.start, style: const TextStyle(color: k9E9E9E))),
+                  child: Text(translation(context).poweredBy,
+                      textAlign: TextAlign.start, style: const TextStyle(color: k9E9E9E))),
               Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                 RichText(
                     overflow: TextOverflow.clip,
                     text: TextSpan(children: <TextSpan>[
-                      TextSpan(text: translation(context).version, style: const TextStyle(color: kBlackColor, fontSize: 14)),
+                      TextSpan(
+                          text: translation(context).version,
+                          style: const TextStyle(color: kBlackColor, fontSize: 14)),
                       TextSpan(text: "$version", style: const TextStyle(color: kBlackColor))
                     ])),
                 Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                   GestureDetector(
                       onTap: () {
-                        _handleURLButtonPress(context, AppString.urlTextPrivacy, AppString.textPrivacy);
+                        _handleURLButtonPress(
+                            context, AppString.urlTextPrivacy, AppString.textPrivacy);
                       },
                       child: Text(
                         translation(context).privacy,
                         overflow: TextOverflow.visible,
-                        style: const TextStyle(fontWeight: FontWeight.normal, color: kBlueColor, fontSize: 12, decoration: TextDecoration.underline),
+                        style: const TextStyle(
+                            fontWeight: FontWeight.normal,
+                            color: kBlueColor,
+                            fontSize: 12,
+                            decoration: TextDecoration.underline),
                       )),
                   const Text(' | '),
                   GestureDetector(
@@ -413,7 +458,10 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                         child: Text(translation(context).terms,
                             overflow: TextOverflow.visible,
                             style: const TextStyle(
-                                fontWeight: FontWeight.normal, color: kBlueColor, fontSize: 12, decoration: TextDecoration.underline)),
+                                fontWeight: FontWeight.normal,
+                                color: kBlueColor,
+                                fontSize: 12,
+                                decoration: TextDecoration.underline)),
                       ))
                 ])
               ])
@@ -437,15 +485,18 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                 children: [
                   informationWidget(
                       title: translation(context).namest,
-                      widget: Text("${userData.firstname} ${userData.lastname}", style: const TextStyle(fontWeight: FontWeight.bold))),
+                      widget: Text("${userData.firstname} ${userData.lastname}",
+                          style: const TextStyle(fontWeight: FontWeight.bold))),
                   Positioned(
                     right: 15.0,
                     top: 8.0,
                     child: InkResponse(
                       radius: 20.0,
-                      child: const Icon(FontAwesomeIcons.penToSquare, size: 18.0, color: Colors.grey),
+                      child:
+                          const Icon(FontAwesomeIcons.penToSquare, size: 18.0, color: Colors.grey),
                       onTap: () async {
-                        cubit.notifyChangeField(firstName: firstName, lastName: lastName, email: email, phone: phone);
+                        cubit.notifyChangeField(
+                            firstName: firstName, lastName: lastName, email: email, phone: phone);
                         var isShowNotify = await showModalBottomSheet(
                           isScrollControlled: true,
                           useRootNavigator: false,
@@ -466,7 +517,9 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                                   listener: (dialogContext, state) {
                                     if (state.status == StatusSetting.updateFailed) {
                                       MySnackBar.showSnackBar(dialogContext,
-                                          title: translation(context).update + ' ' + translation(context).fail.toLowerCase(),
+                                          title: translation(context).update +
+                                              ' ' +
+                                              translation(context).fail.toLowerCase(),
                                           color: Colors.redAccent);
                                     }
                                   },
@@ -487,9 +540,16 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                                                       ),
                                                       Expanded(
                                                           child: Center(
-                                                              child: Text(translation(context).accountSetting,
-                                                                  style: TextStyleCustom.dynamicBoldTextStyle(
-                                                                      fontSize: 18.0, fontWeight: FontWeight.w500, textColor: Colors.white)))),
+                                                              child: Text(
+                                                                  translation(context)
+                                                                      .accountSetting,
+                                                                  style: TextStyleCustom
+                                                                      .dynamicBoldTextStyle(
+                                                                          fontSize: 18.0,
+                                                                          fontWeight:
+                                                                              FontWeight.w500,
+                                                                          textColor:
+                                                                              Colors.white)))),
                                                       IconButton(
                                                           onPressed: () {
                                                             Navigator.pop(context);
@@ -502,15 +562,22 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                                                 height: 50.0),
                                             // SizedBox(height: 20),
                                             Padding(
-                                              padding: const EdgeInsets.symmetric(horizontal: 40.0, vertical: 10),
+                                              padding: const EdgeInsets.symmetric(
+                                                  horizontal: 40.0, vertical: 10),
                                               child: Form(
                                                 key: formKey,
                                                 child: Column(
                                                   children: [
                                                     const SizedBox(height: 20),
-                                                    buildFormFieldEdit(data: firstName, label: translation(context).firstName),
-                                                    buildFormFieldEdit(data: lastName, label: translation(context).lastName),
-                                                    buildFormFieldEdit(data: phone, label: translation(context).phone),
+                                                    buildFormFieldEdit(
+                                                        data: firstName,
+                                                        label: translation(context).firstName),
+                                                    buildFormFieldEdit(
+                                                        data: lastName,
+                                                        label: translation(context).lastName),
+                                                    buildFormFieldEdit(
+                                                        data: phone,
+                                                        label: translation(context).phone),
                                                     buildFormFieldEdit(data: email, label: 'Email'),
                                                     // Row(children: [
                                                     //   Text("${translation(context).rolesst}:",
@@ -558,16 +625,20 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                                               width: 200.0,
                                               child: OutlinedButton(
                                                   style: ButtonStyle(
-                                                      backgroundColor: MaterialStateProperty.all(Colors.green),
+                                                      backgroundColor:
+                                                          MaterialStateProperty.all(Colors.green),
                                                       shape: MaterialStatePropertyAll(
-                                                          RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.0)))),
+                                                          RoundedRectangleBorder(
+                                                              borderRadius:
+                                                                  BorderRadius.circular(15.0)))),
                                                   onPressed: () async {
                                                     if (formKey.currentState!.validate()) {
                                                       if (cubit.isUpdated()) {
                                                         setState(() {
                                                           isLoading = true;
                                                         });
-                                                        var result = await cubit.handleUpdateProfile();
+                                                        var result =
+                                                            await cubit.handleUpdateProfile();
                                                         if (result) {
                                                           Navigator.pop(context, true);
                                                         }
@@ -580,10 +651,14 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                                                   child: Row(
                                                     mainAxisAlignment: MainAxisAlignment.center,
                                                     children: [
-                                                      Text(translation(context).update.toUpperCase(),
-                                                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500)),
+                                                      Text(
+                                                          translation(context).update.toUpperCase(),
+                                                          style: const TextStyle(
+                                                              color: Colors.white,
+                                                              fontWeight: FontWeight.w500)),
                                                       const SizedBox(width: 4),
-                                                      if (isLoading) const CupertinoActivityIndicator()
+                                                      if (isLoading)
+                                                        const CupertinoActivityIndicator()
                                                     ],
                                                   )),
                                             )
@@ -599,7 +674,9 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                         );
                         if (isShowNotify != null && isShowNotify) {
                           MySnackBar.showSnackBar(context,
-                              title: "${translation(context).update} ${translation(context).success.toLowerCase()}", color: kThemeApp);
+                              title:
+                                  "${translation(context).update} ${translation(context).success.toLowerCase()}",
+                              color: kThemeApp);
                         }
                         setState(() {});
                       },
@@ -607,9 +684,12 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                   )
                 ],
               ),
-              informationWidget(title: translation(context).departmentst, widget: Wrap(children: [Text(value)])),
+              informationWidget(
+                  title: translation(context).departmentst, widget: Wrap(children: [Text(value)])),
               informationWidget(title: translation(context).accountTypest, widget: Text(name)),
-              informationWidget(title: translation(context).rolesst, widget: Text('${user.roles.nameRoles.name}')),
+              informationWidget(
+                  title: translation(context).rolesst,
+                  widget: Text('${user.roles.nameRoles.name}')),
               Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                 Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -619,7 +699,8 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                       SizedBox(
                           // width: SizeExtension.screenWidth! * 0.50,
                           child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
-                        Text(translation(context).extensionst, style: const TextStyle(fontWeight: FontWeight.w500)),
+                        Text(translation(context).extensionst,
+                            style: const TextStyle(fontWeight: FontWeight.w500)),
                         SizedBox(width: 40),
                         Container(
                           padding: const EdgeInsets.symmetric(vertical: 2.0),
@@ -629,7 +710,10 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                       const SizedBox(height: 5.0),
                       Row(
                         children: [
-                          Text(checkRegister ? translation(context).onlinest : translation(context).offlinest,
+                          Text(
+                              checkRegister
+                                  ? translation(context).onlinest
+                                  : translation(context).offlinest,
                               style: TextStyle(
                                 fontSize: 12,
                                 color: checkRegister ? kThemeApp : Colors.grey.withOpacity(0.6),
@@ -637,7 +721,8 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                           Container(
                               margin: EdgeInsets.only(left: 5.0),
                               decoration: BoxDecoration(
-                                  color: checkRegister ? kThemeApp : Colors.grey.withOpacity(0.6), borderRadius: BorderRadius.circular(10.0)),
+                                  color: checkRegister ? kThemeApp : Colors.grey.withOpacity(0.6),
+                                  borderRadius: BorderRadius.circular(10.0)),
                               child: Container(width: 10.0, height: 10.0))
                         ],
                       )
@@ -645,10 +730,7 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                 Switch(
                     value: checkRegister,
                     onChanged: (value) {
-                      setState(() {
-                        checkRegister = value;
-                      });
-                      handleEvent();
+                      handleEvent(value);
                     },
                     inactiveTrackColor: checkRegister ? Colors.green : Colors.grey,
                     activeTrackColor: checkRegister ? Colors.green : Colors.grey,
@@ -657,7 +739,8 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
             ]),
             const Divider(thickness: 1.5),
             const SizedBox(height: 10.0),
-            Text(translation(context).settings, style: const TextStyle(fontWeight: FontWeight.w500)),
+            Text(translation(context).settings,
+                style: const TextStyle(fontWeight: FontWeight.w500)),
             Container(
                 margin: const EdgeInsets.symmetric(vertical: 8.0),
                 // padding: const EdgeInsets.all(8.0),
@@ -673,18 +756,25 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                       showDialog(
                         builder: (context) {
                           return Dialog(
-                              shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20.0))),
+                              shape: const RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.all(Radius.circular(20.0))),
                               child: Column(mainAxisSize: MainAxisSize.min, children: [
                                 Container(
                                     decoration: const BoxDecoration(
                                         color: kAppBar,
-                                        borderRadius: BorderRadius.only(topLeft: Radius.circular(20.0), topRight: Radius.circular(20.0))),
+                                        borderRadius: BorderRadius.only(
+                                            topLeft: Radius.circular(20.0),
+                                            topRight: Radius.circular(20.0))),
                                     alignment: Alignment.center,
                                     height: 50.0,
                                     child: Text(translation(context).selectLanguage,
-                                        style: const TextStyle(fontSize: 18.0, color: kWhiteColor, fontWeight: FontWeight.bold))),
+                                        style: const TextStyle(
+                                            fontSize: 18.0,
+                                            color: kWhiteColor,
+                                            fontWeight: FontWeight.bold))),
                                 Container(
-                                    decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(20.0))),
+                                    decoration: const BoxDecoration(
+                                        borderRadius: BorderRadius.all(Radius.circular(20.0))),
                                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                                       buildFlagItem(
                                           context: context,
@@ -713,18 +803,21 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                       //   builder: (_) => const SettingsScreenDetail(),
                       // )),
                     },
-                    child: buildButton(icon: FontAwesomeIcons.globe, data: "\t" + translation(context).language),
+                    child: buildButton(
+                        icon: FontAwesomeIcons.globe, data: "\t" + translation(context).language),
                   ),
                   GestureDetector(
                       // borderRadius:
                       //     const BorderRadius.all(Radius.circular(5.0)),
-                      child: buildButton(icon: FontAwesomeIcons.lock, data: "\t" + translation(context).password),
+                      child: buildButton(
+                          icon: FontAwesomeIcons.lock, data: "\t" + translation(context).password),
                       onTap: () {
                         Navigator.push(
                             context,
                             MaterialPageRoute(
-                                builder: (context) =>
-                                    BlocProvider(create: (context) => SettingCubit(SettingRepo()), child: const ChangePasswordScreen())));
+                                builder: (context) => BlocProvider(
+                                    create: (context) => SettingCubit(SettingRepo()),
+                                    child: const ChangePasswordScreen())));
                       }),
                   // if (kDebugMode)
                   // GestureDetector(
@@ -748,7 +841,8 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
               alignment: Alignment.centerRight,
               child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)), backgroundColor: Colors.red[400]),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+                      backgroundColor: Colors.red[400]),
                   onPressed: () async {
                     await removeToken();
                     ChatCubit.chatsOriginal = [];
@@ -772,18 +866,22 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
         ));
   }
 
-  Widget buildFormFieldEdit({String label = '', String? data, TypeUpdateUser? type = TypeUpdateUser.firstName}) {
+  Widget buildFormFieldEdit(
+      {String label = '', String? data, TypeUpdateUser? type = TypeUpdateUser.firstName}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12.0),
       child: TextFormField(
         initialValue: data,
-        keyboardType: (label) == 'Phone' || label == 'Điện thoại' ? TextInputType.number : TextInputType.multiline,
+        keyboardType: (label) == 'Phone' || label == 'Điện thoại'
+            ? TextInputType.number
+            : TextInputType.multiline,
         decoration: InputDecoration(
           labelText: label,
           contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 17),
           isDense: true,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.blue)),
+          focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.blue)),
         ),
         onChanged: (value) {
           switch (label) {
@@ -835,7 +933,9 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
         child: Row(children: [
           Icon(icon, size: size, color: Colors.black54),
           const SizedBox(width: 5.0),
-          Text(data, style: const TextStyle(color: Color.fromARGB(255, 93, 153, 95), fontWeight: FontWeight.w500))
+          Text(data,
+              style: const TextStyle(
+                  color: Color.fromARGB(255, 93, 153, 95), fontWeight: FontWeight.w500))
         ]));
   }
 
