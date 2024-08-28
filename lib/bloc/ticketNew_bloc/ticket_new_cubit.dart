@@ -101,11 +101,14 @@ class TicketNewCubit extends Cubit<TicketNewState> {
 
 // change title of macros when onTap it
   String changeTitleMacros(String data) {
-    String result = '';
+    late String result;
     for (var i in state.macros) {
       if (i.action.value == data) {
-        return result = i.title;
+        result = i.title;
       }
+    }
+    if (result.isEmpty) {
+      return result = state.titleTicket;
     }
     return result;
   }
@@ -177,7 +180,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
         onTapCategory: [],
         dataMic: Macros.empty(),
         department: '',
-        idAgent: -1,
+        idAgentDepartment: -1,
         idCategory: ''));
   }
 
@@ -188,16 +191,22 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     // for (var i in ) {
     if (state.macros.contains(data)) {
       var dataCate = data.category.titleCate.reversed.toList();
-      print('CATEGORY $dataCate');
+
+      String nameDepartment = data.assignee.agent.nameAgent;
+      int idAgentDepartment = data.assignee.agent.id;
+      String priority = data.priority.nameEn;
+      String idCate = data.category.id;
+      String title = data.action.value;
+
       emit(state.copyWith(
           state: StateStatus.success,
-          title: data.action.value,
-          dbPriority: data.priority.nameEn,
-          onTapCategory: dataCate,
+          title: title.isEmpty ? state.title : title,
+          dbPriority: priority.isEmpty ? state.dbPriority : priority,
+          onTapCategory: dataCate.isEmpty ? state.onTapCategory : dataCate,
           dataMic: data,
-          department: data.assignee.agent.nameAgent,
-          idAgent: data.assignee.agent.id,
-          idCategory: data.category.id));
+          department: nameDepartment.isEmpty ? state.department : nameDepartment,
+          idAgentDepartment: idAgentDepartment == -1 ? state.idAgentDepartment : idAgentDepartment,
+          idCategory: idCate.isEmpty ? state.idCategory : idCate));
     }
     // }
   }
@@ -506,7 +515,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
 
 //update assignee
   onUpdateAssign({required String data, int? id}) {
-    emit(state.copyWith(department: data, state: StateStatus.success, idAgent: id));
+    emit(state.copyWith(department: data, state: StateStatus.success, idAgentDepartment: id));
   }
 
 //update IdRequester
@@ -588,12 +597,12 @@ class TicketNewCubit extends Cubit<TicketNewState> {
         List<NestedCategoryItem> data = value;
         await CategorySerivce().writeFile(data);
         var readData = await CategorySerivce().readFile();
-        emit(state.copyWith(state: StateStatus.success, categorys: readData));
+        emit(state.copyWith(state: StateStatus.success, categories: readData));
         return readData;
       });
     } else {
       var readData = await CategorySerivce().readFile();
-      emit(state.copyWith(state: StateStatus.success, categorys: readData));
+      emit(state.copyWith(state: StateStatus.success, categories: readData));
       return readData;
     }
   }

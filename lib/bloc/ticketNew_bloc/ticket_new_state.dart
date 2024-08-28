@@ -26,7 +26,7 @@ class TicketNewState {
   final StateStatus state;
   final String message;
   final String request;
-  final List<NestedCategoryItem> categorys;
+  final List<NestedCategoryItem> categories;
   final String category;
   final String category1;
   final String phone;
@@ -40,7 +40,7 @@ class TicketNewState {
   final String idCategory;
   final String idLabel;
   final String idTag;
-  final int idAgent;
+  final int idAgentDepartment;
   int? parentId;
   final String email;
   final String colorTag;
@@ -104,12 +104,12 @@ class TicketNewState {
       this.titleTicket = '',
       this.idTag = '',
       this.department = "",
-      this.idAgent = -1,
+      this.idAgentDepartment = -1,
       this.idRequester = -1,
       this.label = "",
       this.category = "",
       this.category1 = "",
-      this.categorys = const [],
+      this.categories = const [],
       this.agents = const [],
       this.message = ''});
 
@@ -138,7 +138,7 @@ class TicketNewState {
       List<Macros>? macros,
       String? tag,
       String? colorTag,
-      int? idAgent,
+      int? idAgentDepartment,
       int? idRequester,
       int? idTicket,
       int? parentId,
@@ -156,7 +156,7 @@ class TicketNewState {
       List<dynamic>? departments2,
       List<AssignAgents>? agents,
       List<Tags>? tags,
-      List<NestedCategoryItem>? categorys}) {
+      List<NestedCategoryItem>? categories}) {
     return TicketNewState(
         parentId: parentId ?? this.parentId,
         ccs: ccs ?? this.ccs,
@@ -181,13 +181,13 @@ class TicketNewState {
         colorTag: colorTag ?? this.colorTag,
         idTag: idTag ?? this.idTag,
         dbPriority: dbPriority ?? this.dbPriority,
-        categorys: categorys ?? this.categorys,
+        categories: categories ?? this.categories,
         category1: category1 ?? this.category1,
         private: private ?? this.private,
         category: category ?? this.category,
         request: request ?? this.request,
         idRequester: idRequester ?? this.idRequester,
-        idAgent: idAgent ?? this.idAgent,
+        idAgentDepartment: idAgentDepartment ?? this.idAgentDepartment,
         idPriority: dbPriorityNumber ?? this.idPriority,
         departments: departments ?? this.departments,
         label: label ?? this.label,
@@ -204,6 +204,6 @@ class TicketNewState {
 
   @override
   String toString() {
-    return 'TicketNewState(state: $state,ccs: $ccs, idTicket $idTicket,message: $message, request: $request, categorys: $categorys, category: $category, phone: $phone, contacts: $contacts, dbPriority: $dbPriority, idPriority: $idPriority, tag: $tag, label: $label, idCategory: $idCategory, idLabel: $idLabel, idTag: $idTag, idAgent: $idAgent, labels: $labels, departments: $departments, agents: $agents, department: $department)';
+    return 'TicketNewState(state: $state,ccs: $ccs, idTicket $idTicket,message: $message, request: $request, categorys: $categories, category: $category, phone: $phone, contacts: $contacts, dbPriority: $dbPriority, idPriority: $idPriority, tag: $tag, label: $label, idCategory: $idCategory, idLabel: $idLabel, idTag: $idTag, idAgent: $idAgentDepartment, labels: $labels, departments: $departments, agents: $agents, department: $department)';
   }
 }

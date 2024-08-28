@@ -1,5 +1,6 @@
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_imagemore.dart';
 
+import '../../../../../bloc/sip/cubit.dart';
 import '../../../../../components/snackCustom.dart';
 import '../export/export_new_ticket.dart';
 import 'package:path/path.dart' as p;
@@ -70,6 +71,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   // var dataAssignee = Ticket.fakeDataAssignee
 
   Future loadingImage() async {
+    SipCubit.instance.isBlockLife = true;
     // ignore: invalid_use_of_visible_for_testing_member
     List<XFile>? dataImage = await ImagePicker.platform.getMultiImage(
       maxHeight: 800,
@@ -82,6 +84,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
       return;
     }
     cubit.loadingImages(dataImage);
+    SipCubit.instance.isBlockLife = false;
   }
 
   getImageFromGallery(BuildContext context) async {
@@ -110,8 +113,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
 
   Future getImageFromCamera(BuildContext context) async {
     try {
+      SipCubit.instance.isBlockLife = true;
       XFile? image = await ImagePicker().pickImage(source: ImageSource.camera);
       cubit.loadingImageCamera(imagePatch: image!);
+      SipCubit.instance.isBlockLife = false;
     } on PlatformException catch (e) {
       print('object error');
     }
@@ -136,6 +141,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   }
 
   getFile(BuildContext context) async {
+    SipCubit.instance.isBlockLife = true;
     FilePickerResult? rs = await FilePicker.platform
         .pickFiles(allowMultiple: true, type: FileType.custom, allowedExtensions: ['docx', 'pdf', 'xlsx', 'xlsm', 'xls', 'pptx', 'ppt', 'doc']);
     var path = rs.toString();
@@ -146,6 +152,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
       List<XFile> files = rs.paths.map((path) => XFile(path!)).toList();
       cubit.loadingFile(files);
     }
+    SipCubit.instance.isBlockLife = false;
   }
 
   @override
@@ -375,7 +382,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                     child: Chip(
                                                         padding: EdgeInsets.zero,
                                                         backgroundColor: Colors.grey[50],
-                                                        label: Container(
+                                                        label: SizedBox(
                                                             width: 135,
                                                             child: Text(
                                                               state.request,
@@ -595,7 +602,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     if (requestAPI == false) {
       try {
         requestAPI = true;
-        List<NestedCategoryItem> nestedMenuItems = state.categorys;
+        List<NestedCategoryItem> nestedMenuItems = state.categories;
 
         // ignore: use_build_context_synchronously
         showDialog(
@@ -761,23 +768,18 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
 
   itemRow(BuildContext context, {required title, required widget, required color, bool isTag = false, required TicketNewState state}) {
     return Container(
-      padding: const EdgeInsets.only(bottom: 20.0),
-      // width: MediaQuery.of(context).size.width - 100,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Container(padding: const EdgeInsets.only(bottom: 0.0), width: MediaQuery.of(context).size.width * 0.2, child: title),
+        padding: const EdgeInsets.only(bottom: 20.0),
+        // width: MediaQuery.of(context).size.width - 100,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+          SizedBox(width: MediaQuery.of(context).size.width * 0.22, child: title),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-            decoration: BoxDecoration(
-              color: isTag == false ? buildColor(context, color) : state.colorTag.HexToColor(),
-              borderRadius: BorderRadius.circular(15),
-            ),
-            child: widget,
-          )
-        ],
-      ),
-    );
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+              decoration: BoxDecoration(
+                color: isTag == false ? buildColor(context, color) : state.colorTag.HexToColor(),
+                borderRadius: BorderRadius.circular(15),
+              ),
+              child: widget)
+        ]));
   }
 
   Column itemColumn(BuildContext context, {required title}) {
@@ -859,7 +861,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                   parentId: widget.newContact.dateCreate,
                   content: content,
                   private: state.private,
-                  idAssign: state.idAgent,
+                  idAssign: state.idAgentDepartment,
                   idCategory: state.idCategory,
                   idLabel: state.idLabel,
                   idPriority: state.idPriority,
@@ -888,7 +890,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                   newScreen: widget.newScreen,
                   content: content,
                   private: state.private,
-                  idAssign: state.idAgent,
+                  idAssign: state.idAgentDepartment,
                   idCategory: state.idCategory,
                   idLabel: state.idLabel,
                   idPriority: state.idPriority,
@@ -899,7 +901,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                   idRequester: locator.get<UserLocator>().getId().toString(),
                   private: state.private,
                   content: content,
-                  idAssign: state.idAgent,
+                  idAssign: state.idAgentDepartment,
                   idCategory: state.idCategory,
                   idLabel: state.idLabel,
                   idPriority: state.idPriority,

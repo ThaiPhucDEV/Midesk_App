@@ -34,8 +34,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     Debouncers debounce = Debouncers();
     _socket.connect();
     _socket.listenHandleMess((p0) {
-      var data = p0['data']['type'];
-      if ("$data".contains('message')) {
+      if (p0['errorMessage'].toString().contains('reconnect OA')) {
         if (!_isDisposed) {
           emit(state.copyWith(mess: 'Reconnect OA', status: Status.reconnectOA, isSended: false));
           emit(state.copyWith(status: Status.success, isSended: false));

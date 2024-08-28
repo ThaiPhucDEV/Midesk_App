@@ -16,6 +16,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:midesk/bloc/sip/cubit.dart';
 import 'package:midesk/components/snackCustom.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/utils/accessories/size/size.dart';
@@ -558,12 +559,13 @@ class _ItemCommentState extends State<ItemComment> {
   bool showWebView(String data) => widget.title.toString().contains('$data');
 }
 
-Future<bool> openFile(BuildContext context, {required String name, required String fileOriginal, required String url, String? fileName}) async {
-  File data = await DownLoadService.downloadFile(url, fileName!);
+Future openFile(BuildContext context, {required String name, required String fileOriginal, required String url, String? fileName}) async {
+  File data = await DownLoadService.downloadFile(url, fileName!).whenComplete(() {
+    SipCubit.instance.isBlockLife = false;
+  });
   try {
     if (name.contains('png') || name.contains('jpg')) {
       // Navigator.push(context, MaterialPageRoute(builder: (context) => ImageMore(src: url, name: fileOriginal)));
-
       if (context.mounted) {
         Navigator.push(context, CupertinoPageRoute(
           builder: (context) {

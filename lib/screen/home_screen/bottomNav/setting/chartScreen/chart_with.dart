@@ -61,9 +61,9 @@ class LegendDefaultState extends SampleViewState {
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Padding(
           padding: const EdgeInsets.only(left: 8.0),
-          child: Text(widget.title, style: TextStyle(color: Colors.black.withOpacity(0.7), fontWeight: FontWeight.w500, fontSize: 15)),
+          child: Text(widget.title, style: TextStyle(color: Colors.black, fontSize: 15)),
         ),
-        Padding(padding: const EdgeInsets.only(bottom: 20, top: 12.0), child: EmptyData())
+        Padding(padding: const EdgeInsets.only(bottom: 20, top: 30.0), child: EmptyData())
       ]);
     }
     return ConstrainedBox(
@@ -72,7 +72,8 @@ class LegendDefaultState extends SampleViewState {
       ),
       child: SfCircularChart(
         // backgroundColor: Colors.white,
-        title: ChartTitle(text: isCardView ? widget.title : 'Chart', alignment: ChartAlignment.near, textStyle: TextStyle(fontSize: 14)),
+        title: ChartTitle(
+            text: isCardView ? widget.title : 'Chart', alignment: ChartAlignment.near, textStyle: TextStyle(color: Colors.black, fontSize: 13)),
         legend: Legend(
           position: _position,
           isVisible: true,

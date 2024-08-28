@@ -96,14 +96,27 @@ class ActionChild {
                                       title: translation(context).alertChangeStatusChild(state.originalTicket.ticketId), color: kredAccent)
                                 ]
                             : () {
-                                var data2 = ArgNewTicket().convertToContact(
-                                    state.ticket.requesterInfo.fullname, state.ticket.requester, state.ticket.requesterInfo.phone, state.ticket.id);
-                                ArgNewTicket data = ArgNewTicket(newScreen: NewScreen.parentChild, newContact: data2);
-                                Navigator.pushNamed<String>(context, RoutePaths.screen_createTicket, arguments: data).whenComplete(() {
-                                  // Navigator.pop(context);
-                                  BlocProvider.of<TicketDetailCubit>(context).fetchParentChild(state.ticket.id);
-                                  BlocProvider.of<TicketDetailCubit>(context).fetchTicket(id: "${state.ticket.id}");
-                                });
+                                var requesterObj = state.ticket.requesterInfo;
+                                bool openScreen = requesterObj.phone.isNotEmpty || requesterObj.email.isNotEmpty;
+
+                                var convertObj = ArgNewTicket().convertToContact(
+                                  requesterObj.fullname,
+                                  state.ticket.requester,
+                                  requesterObj.phone,
+                                  state.ticket.id,
+                                  requesterObj.email,
+                                );
+                                if (openScreen) {
+                                  ArgNewTicket data = ArgNewTicket(newScreen: NewScreen.parentChild, newContact: convertObj);
+                                  Navigator.pushNamed<String>(context, RoutePaths.screen_createTicket, arguments: data).whenComplete(() {
+                                    // Navigator.pop(context);
+                                    BlocProvider.of<TicketDetailCubit>(context).fetchParentChild(state.ticket.id);
+                                    BlocProvider.of<TicketDetailCubit>(context).fetchTicket(id: "${state.ticket.id}");
+                                  });
+                                } else {
+                                  Navigator.pop(context);
+                                  MySnackBar.showSnackBar(context, title: translation(context).alertRequesterNoEmailPhone, color: kredAccent);
+                                }
                               },
                         child: Row(children: [
                           const Icon(Icons.add, color: kWhiteColor, size: 18.0),

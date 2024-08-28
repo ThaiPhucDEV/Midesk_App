@@ -1,4 +1,5 @@
 {
+    "alertRequesterNoEmailPhone":"Người yêu cầu không có email và số điện thoại , hãy thử lại sau",
     "close":"Đóng",
     "invalidSipState": "Trạng thái voip không hợp lệ. Vui lòng bật/cấu hình voip",
     "accNotCfgVoip":"Tài khoản của bạn chưa cấu hình voip. Vui lòng cấu hình trên hệ thống và thử lại",

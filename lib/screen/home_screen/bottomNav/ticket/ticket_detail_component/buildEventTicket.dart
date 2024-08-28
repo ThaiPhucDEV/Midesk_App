@@ -507,30 +507,41 @@ class _BuildEventTicketState extends State<BuildEventTicket> {
                                   Expanded(child: SizedBox(height: 18.0)),
                                   Expanded(
                                     flex: 3,
-                                    child: DropdownButton2<String>(
-                                        underline: const SizedBox(),
-                                        dropdownWidth: 150,
-                                        isExpanded: true,
-                                        buttonPadding: const EdgeInsets.only(left: 8),
-                                        dropdownMaxHeight: 150,
-                                        buttonDecoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.0, color: Colors.black87)),
-                                        dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
-                                        scrollbarAlwaysShow: true,
-                                        hint: Text(translation(context).remindType),
-                                        items: <String>["Một lần"].map((String value) {
-                                          return DropdownMenuItem<String>(
-                                            value: value,
-                                            child: Text(transDropTime(value)),
-                                          );
-                                        }).toList(),
-                                        onChanged: (value) {
-                                          print('onChanged $value');
-                                          setState(() {
-                                            selectNN = value;
-                                          });
-                                        },
-                                        value: selectNN),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        DropdownButton2<String>(
+                                            underline: const SizedBox(),
+                                            dropdownWidth: 150,
+                                            isExpanded: true,
+                                            buttonPadding: const EdgeInsets.only(left: 8),
+                                            dropdownMaxHeight: 150,
+                                            buttonDecoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.0, color: Colors.black87)),
+                                            dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
+                                            scrollbarAlwaysShow: true,
+                                            hint: Text(translation(context).remindType),
+                                            items: <String>["Một lần"].map((String value) {
+                                              return DropdownMenuItem<String>(
+                                                value: value,
+                                                child: Text(transDropTime(value)),
+                                              );
+                                            }).toList(),
+                                            onChanged: (value) {
+                                              print('onChanged $value');
+                                              setState(() {
+                                                selectNN = value;
+                                              });
+                                            },
+                                            value: selectNN),
+                                        if (selectNN == null && isFirstTapSubmit == false)
+                                          Padding(
+                                            padding: const EdgeInsets.only(top: 6.0, left: 8.0),
+                                            child:
+                                                Text("*${translation(context).alertEmpty}", style: const TextStyle(color: Colors.red, fontSize: 12)),
+                                          ),
+                                      ],
+                                    ),
                                   ),
                                 ],
                               ),
@@ -553,6 +564,12 @@ class _BuildEventTicketState extends State<BuildEventTicket> {
                                         onPressed: () async {
                                           setState(() => isFirstTapSubmit = false);
                                           if (_formkey.currentState!.validate()) {
+                                            if (controllerTime.text == '' && isFirstTapSubmit == false) {
+                                              return;
+                                            }
+                                            if (selectNN == null && isFirstTapSubmit == false) {
+                                              return;
+                                            }
                                             // Navigator.pop(context);
                                             // Navigator.pop(context);
 
@@ -615,7 +632,7 @@ class _BuildEventTicketState extends State<BuildEventTicket> {
 
   Widget buildRowTextField({required String title, required TextEditingController controller}) {
     var styleBorder = OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Colors.grey));
-
+    String dotRed = title.contains(translation(context).location) ? '' : '*';
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 8.0),
       child: Row(
@@ -623,7 +640,7 @@ class _BuildEventTicketState extends State<BuildEventTicket> {
           Expanded(
               child: Row(children: [
             Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-            const Text("*", style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600))
+            Text(dotRed, style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600))
           ])),
           Expanded(
             flex: 3,

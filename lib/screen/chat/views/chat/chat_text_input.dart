@@ -21,6 +21,7 @@ import 'package:midesk/utils/download_service.dart';
 import 'package:open_file_plus/open_file_plus.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import '../../../../bloc/sip/cubit.dart';
 import '../../../../utils/accessories/size/scale_size.dart';
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import '../../../../utils/action/debounce.dart';
@@ -469,7 +470,9 @@ class _InputMessage extends State<ChatTextInput> {
                   ),
                   itemBottomSheet(
                       onData: () {
+                        SipCubit.instance.isBlockLife = true;
                         getImagePicker().then((data) {
+                          SipCubit.instance.isBlockLife = false;
                           if (!data) {
                             Navigator.pop(context);
                           } else {
@@ -499,12 +502,14 @@ class _InputMessage extends State<ChatTextInput> {
                   //     url: 'assets/images/camera_4.png'),
                   itemBottomSheet(
                       onData: () {
+                        SipCubit.instance.isBlockLife = true;
                         if (isTypeFB()) {
                           MySnackBar.showSnackBar(context, title: translation(context).alertNoSupportFileFB, color: kredAccent);
                           Navigator.of(context).pop();
                           return;
                         }
                         getFile().then((data) {
+                          SipCubit.instance.isBlockLife = false;
                           if (!data) {
                             Navigator.pop(context);
                           } else {

@@ -3,8 +3,12 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../bloc/sip/cubit.dart';
+import '../screen/home_screen/bottomNav/ticket/export/export_new_ticket.dart';
+
 class DownLoadService {
   static Future downloadFile(String url, String name) async {
+    SipCubit.instance.isBlockLife = true;
     final appStorage = await getApplicationDocumentsDirectory();
     final file = File('${appStorage.path}/$name');
 

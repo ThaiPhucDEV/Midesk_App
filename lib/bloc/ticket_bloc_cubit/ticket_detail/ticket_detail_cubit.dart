@@ -142,6 +142,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         changeAssign: false,
         changeRequester: false,
         changeReply: false,
+        changeFiles: false,
         changeCategory: false));
   }
 
@@ -156,6 +157,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       state.changeRequester,
       state.changeCategory,
       state.changeReply,
+      state.changeFiles
     ];
     for (var item in list) {
       if (item) {
@@ -458,7 +460,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   loadingImages(List<XFile> imagePatch) async {
     var dataImage = state.images.toList();
     dataImage.addAll(imagePatch);
-    emit(state.copyWith(images: dataImage, ticketStatus: StatusDetail.success, isSend: true));
+    emit(state.copyWith(images: dataImage, ticketStatus: StatusDetail.success, isSend: true, changeFiles: true));
   }
 
 //loading file
@@ -466,15 +468,14 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     var dataImage = state.files.toList();
     dataImage.addAll(imagePatch!);
     emit(state.copyWith(isSendFile: true));
-    print(dataImage.toList());
-    emit(state.copyWith(files: dataImage, ticketStatus: StatusDetail.success, isSend: true));
+    emit(state.copyWith(files: dataImage, ticketStatus: StatusDetail.success, isSend: true, changeFiles: true));
   }
 
 //loading image from camera
   loadingImageCamera({required XFile imagePatch}) async {
     var dataImage = state.images.toList();
     dataImage.add(imagePatch);
-    emit(state.copyWith(images: dataImage, ticketStatus: StatusDetail.success));
+    emit(state.copyWith(images: dataImage, ticketStatus: StatusDetail.success, isSend: true, changeFiles: true));
     print(state.images);
   }
 
@@ -719,8 +720,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   //reset data of macros
-  resetMacros() {
-    emit(state.copyWith(ticket: state.originalTicket, ticketStatus: StatusDetail.success, selectedCategories: []));
+  resetMacros({bool reset = false}) {
+    emit(state.copyWith(
+      ticket: reset ? state.originalTicket : null, ticketStatus: StatusDetail.success, // selectedCategories: []
+    ));
   }
 
 //handle logic restore ticket
@@ -744,7 +747,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
 // show,hidden , count change of ticket
-  isSend({bool reset = false, bool valueNew = false, bool isRequester = false, bool isSend = false}) {
+  isSend({bool reset = false, bool isRequester = false, bool isSend = false}) {
     if (isSend) {
       emit(state.copyWith(isSend: true, ticketStatus: StatusDetail.success, changeReply: true));
     }
@@ -756,10 +759,15 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     }
   }
 
+  resetSend() => emit(state.copyWith(isSend: false));
 // reset notify dot textfield reply
-  void isResetSendReply() {
-    emit(state.copyWith(isSend: false, ticketStatus: StatusDetail.success, mess: 'reset change reply', changeReply: false));
+  void resetReply({bool reset = false}) {
+    emit(state.copyWith(ticketStatus: StatusDetail.success, mess: 'reset change reply', changeReply: reset));
     countChanges();
+  }
+
+  clearSelectCategories() {
+    emit(state.copyWith(ticketStatus: StatusDetail.success, selectedCategories: []));
   }
 
 //change visible,open ,close Collapse
@@ -768,19 +776,38 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
 //remove image in list
-  removeImage(int index) {
+  removeImage({int index = 0, bool clear = false}) {
     if (state.images.isNotEmpty) {
-      state.images.removeAt(index);
-      var data = state.images.toList();
-      emit(state.copyWith(ticketStatus: StatusDetail.success, images: data));
+      var images = state.images.toList();
+      images.removeAt(index);
+      emit(state.copyWith(
+        ticketStatus: StatusDetail.success,
+        images: images,
+        isSend: images.isEmpty ? false : true,
+        changeFiles: images.isEmpty ? false : true,
+      ));
+      // countChanges();
+    }
+    if (clear) {
+      emit(state.copyWith(ticketStatus: StatusDetail.success, images: [], changeFiles: false));
     }
   }
 
   ///remove file in list
-  removeFiles(int index) {
+  removeFiles({int index = 0, bool clear = false}) {
     if (state.files.isNotEmpty) {
-      state.files.removeAt(index);
-      emit(state.copyWith(ticketStatus: StatusDetail.success));
+      List<XFile> files = state.files;
+      files.removeAt(index);
+
+      emit(state.copyWith(
+        files: files,
+        ticketStatus: StatusDetail.success,
+        isSend: files.isEmpty ? false : true,
+        changeFiles: files.isEmpty ? false : true,
+      ));
+    }
+    if (clear) {
+      emit(state.copyWith(ticketStatus: StatusDetail.success, files: [], changeFiles: false));
     }
   }
 
@@ -805,9 +832,11 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 //change state from text to html
   changeTextFieldAnswer(String data, String dataType) {
     if (dataType.contains('public_reply_template')) {
-      emit(state.copyWith(ticketStatus: StatusDetail.success, isAnswerText: false));
+      emit(state.copyWith(ticketStatus: StatusDetail.success, isAnswerText: false, changeReply: true));
     } else {
-      emit(state.copyWith(ticketStatus: StatusDetail.success, isAnswerText: true, changeReply: true));
+      if (data.isNotEmpty) {
+        emit(state.copyWith(ticketStatus: StatusDetail.success, isAnswerText: true, changeReply: true));
+      }
     }
     print('isAnswerText ${state.isAnswerText}');
     for (var i in state.macros) {
@@ -1095,8 +1124,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
 // clear data html
   clearHtml() {
-    emit(state.copyWith(
-        isSend: false, isAnswerText: true, isSelectMacro: false, dataMic: state.dataMic.copyWith(action: ActionMacro(type: 'public_reply'))));
+    emit(state.copyWith(isAnswerText: true, isSelectMacro: false, dataMic: state.dataMic.copyWith(action: ActionMacro(type: 'public_reply'))));
   }
 
 //action notify success  merge
@@ -1184,30 +1212,32 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
 //handle when onSelected Macros
-  changeDataMacro(Macros data) async {
+  changeDataMacro(Macros macro) async {
     resetMacros();
-    // emit(state.copyWith(state: StateStatus.success, categorys: readData));
-    // return readData;
-    // for (var i in state.macros) {
-    if (state.macros.contains(data)) {
-      var dataCate = data.category.titleCate.reversed.toList();
+    if (state.macros.contains(macro)) {
+      var dataCate = macro.category.titleCate.reversed.toList();
       print('CATEGORY $dataCate');
       late int idCate;
-      (data.category == const Category.empty()) ? idCate = state.ticket.category : idCate = int.parse(data.category.id);
+      String statusTicket = state.ticket.status;
+      macro.category == const Category.empty() ? idCate = state.ticket.category : idCate = int.parse(macro.category.id);
       emit(state.copyWith(
           classify: ClassifyComment.internal,
           ticket: state.ticket.copyWith(
-              priority: data.priority.id == -1 ? state.ticket.priority : data.priority.id,
-              title: data.title == "" ? state.ticket.title : data.title,
-              status: data.status == "" ? state.ticket.status : data.status,
+              priority: macro.priority.id == -1 ? state.ticket.priority : macro.priority.id,
+              title: macro.title == "" ? state.ticket.title : macro.title,
+              status: macro.status == ""
+                  ? state.dataStatus.isNotEmpty
+                      ? state.dataStatus
+                      : statusTicket
+                  : macro.status,
               category: idCate,
-              getTicketAssign: data.assignee.agent.nameAgent != ""
-                  ? mod.GetTicketAssign(fullname: data.assignee.agent.nameAgent, id: data.assignee.agent.id)
+              getTicketAssign: macro.assignee.agent.nameAgent != ""
+                  ? mod.GetTicketAssign(fullname: macro.assignee.agent.nameAgent, id: macro.assignee.agent.id)
                   : mod.GetTicketAssign(fullname: state.ticket.getTicketAssign.fullname, id: state.ticket.getTicketAssign.id)),
           selectedCategories: dataCate,
-          dataMic: data,
+          dataMic: macro,
           // department: data.assignee.agent.nameAgent,
-          idAgent: data.assignee.agent.id == -1 ? state.ticket.assignAgent : data.assignee.agent.id,
+          idAgent: macro.assignee.agent.id == -1 ? state.ticket.assignAgent : macro.assignee.agent.id,
           idCategory: idCate,
           ticketStatus: StatusDetail.success));
 
@@ -1247,7 +1277,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
           changeAssign: changeAss));
       emit(state.copyWith(isSelectMacro: true));
       isSend();
-      log('change changeDataMacro $data');
+      log('change changeDataMacro $macro');
     }
     // }
   }

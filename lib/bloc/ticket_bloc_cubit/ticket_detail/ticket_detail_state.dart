@@ -130,6 +130,7 @@ class TicketDetailState extends Equatable {
   bool changeLabel;
   bool changeReply;
   bool loadingEvent;
+  bool changeFiles;
   List<dynamic> eventForms;
   int sumEvents;
 
@@ -154,6 +155,7 @@ class TicketDetailState extends Equatable {
       this.macros = const [],
       this.listIdTicket = const [],
       this.isRegistrantionSuccess = true,
+      this.changeFiles = false,
       this.isModeAddEvent = false,
       this.isSelectMacro = false,
       this.isOpenSearch = false,
@@ -228,6 +230,7 @@ class TicketDetailState extends Equatable {
       List<Tickets>? tickestParent,
       mod.TicketLink? ticketLinks,
       bool? isOpenSearch,
+      bool? changeFiles,
       bool? loadingEvent,
       bool? changeStatus,
       bool? changeSubject,
@@ -300,6 +303,7 @@ class TicketDetailState extends Equatable {
       String? category,
       String? label}) {
     return TicketDetailState(
+        changeFiles: changeFiles ?? this.changeFiles,
         isModeAddEvent: isModeAddEvent ?? this.isModeAddEvent,
         currentTime: currentTime ?? this.currentTime,
         idTicketCalled: idTicketCalled ?? this.idTicketCalled,
@@ -391,6 +395,7 @@ class TicketDetailState extends Equatable {
   // TODO: implement props
   List<Object?> get props => [
         isModeAddEvent,
+        changeFiles,
         currentTime,
         changeReply,
         idTicketCalled,
