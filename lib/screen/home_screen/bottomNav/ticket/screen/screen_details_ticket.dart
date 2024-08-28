@@ -667,7 +667,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               : null,
                           // alignment: Alignment.topCenter,
 
-                          child: Container(alignment: Alignment.topCenter, child: const Icon(Icons.edit, color: k9E9E9E, size: 15))),
+                          child: Container(
+                              padding: EdgeInsets.all(4), alignment: Alignment.topCenter, child: const Icon(Icons.edit, color: k9E9E9E, size: 15))),
                     )
                   ]),
                 )
@@ -841,26 +842,48 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         child: Text(translation(context).seemore,
                             style: TextStyle(color: Colors.blue, fontSize: textSeemore, fontWeight: FontWeight.w500))),
                     onTap: () {
-                      ArgSeemore argument = ArgSeemore(
-                          id: widget.id.toString(),
-                          checkPer: auth.IsEdit('timeline'),
-                          label: state.ticket.getTicketLabel.name,
-                          is_isdelete: state.ticket.isDeleted,
-                          tag: state.ticket.tags);
-                      Navigator.pushNamed(context, RoutePaths.screen_ticketSeemore, arguments: argument).then((data) {
-                        data as List;
-                        print("dataa $data");
-                        if (data.contains(true)) {
-                          _cubit.fetchTicket(id: widget.id.toString());
-                          _cubit.isSend(reset: true);
-                          clearDataSwipe(state);
-                        }
-                        print('state tag ${state.changeTag}');
-                      });
+                      if (state.isSend) {
+                        FunctionCommon().dialogChangeData(
+                            navigatorSeemore: true,
+                            onTap: () {
+                              Navigator.pop(context);
+                              handleClearAllState(state);
+                              txtWriteReplyController.clear();
+                              ArgSeemore argument = ArgSeemore(
+                                  id: widget.id.toString(),
+                                  checkPer: auth.IsEdit('timeline'),
+                                  label: state.ticket.getTicketLabel.name,
+                                  is_isdelete: state.ticket.isDeleted,
+                                  tag: state.ticket.tags);
+                              Navigator.pushNamed(context, RoutePaths.screen_ticketSeemore, arguments: argument).then((data) {
+                                data as List;
+                                print("dataa $data");
+                                if (data.contains(true)) {
+                                  _cubit.fetchTicket(id: widget.id.toString());
+                                  _cubit.isSend(reset: true);
+                                  clearMacros(state);
+                                }
+                                print('state tag ${state.changeTag}');
+                              });
+                            });
+                        return;
+                      }
                     })
               ]),
               const SizedBox(height: 10)
             ]));
+  }
+
+  void handleClearAllState(TicketDetailState state) {
+    _cubit.resetMacros(reset: true);
+    _cubit.resetReply(reset: true);
+    _cubit.clearSelectCategories();
+    _cubit.resetSend();
+    _cubit.removeFiles(clear: true);
+    _cubit.removeImage(clear: true);
+    _cubit.resetChangeState();
+    focusNode.unfocus();
+    clearMacros(state);
   }
 
   // append status Closed when ticket is closed
@@ -878,16 +901,16 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     return newSt;
   }
 
-  void clearDataSwipe(TicketDetailState state) {
+  void clearMacros(TicketDetailState state) {
     setState(() {
       isSelected = null;
     });
     _cubit.resetMacros();
     _cubit.clearHtml();
     // _cubit.resetChangeState();
-    _cubit.isResetSendReply();
     if (state.dataMic.action.type == 'public_reply_template') {
       txtWriteReplyController.text = "";
+      _cubit.resetReply(reset: false);
     }
   }
 
@@ -1344,6 +1367,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   }
 
   Future loadingImage() async {
+    SipCubit.instance.isBlockLife = true;
     List<XFile>? dataImage = await ImagePicker.platform.getMultiImage(
       maxHeight: 800,
       maxWidth: 800,
@@ -1355,6 +1379,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       return;
     }
     _cubit.loadingImages(dataImage);
+    SipCubit.instance.isBlockLife = false;
   }
 
   Future loadingFile(int id) async {
@@ -1376,14 +1401,17 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
   Future getImageFromCamera() async {
     try {
-      XFile? image = await ImagePicker().pickImage(source: ImageSource.camera);
-      _cubit.loadingImageCamera(imagePatch: image!);
+      SipCubit.instance.isBlockLife = true;
+      var image = await ImagePicker().pickImage(source: ImageSource.camera);
+      SipCubit.instance.isBlockLife = false;
+      _cubit.loadingImageCamera(imagePatch: image ?? XFile(''));
     } on PlatformException catch (e) {
       print('object error');
     }
   }
 
   Future getFile() async {
+    SipCubit.instance.isBlockLife = true;
     FilePickerResult? rs =
         await FilePicker.platform.pickFiles(allowMultiple: true, type: FileType.custom, allowedExtensions: ['docx', 'pdf', 'xlsx', 'pptx', 'ppt']);
 
@@ -1393,9 +1421,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     print('extension $extension');
     if (rs != null) {
       List<XFile> files = rs.paths.map((path) => XFile(path!)).toList();
-
       _cubit.loadingFile(files);
     }
+    SipCubit.instance.isBlockLife = false;
   }
 
   @override
@@ -1496,6 +1524,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                     controller.clear();
                                                     String replaceData = buildReplaceAll(i.answer, state);
                                                     controller.insertHtml(replaceData);
+
+                                                    if (i.action.value.isEmpty || i.action.type.isEmpty) {
+                                                      _cubit.initDropdown();
+                                                    }
                                                   }
                                                 },
                                                 child: ConstrainedBox(
@@ -1514,7 +1546,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         }),
                                   ),
                                   if (state.isSelectMacro)
-                                    IconButton(icon: const Icon(Icons.highlight_remove_rounded, size: 18.0), onPressed: () => clearDataSwipe(state))
+                                    IconButton(icon: const Icon(Icons.highlight_remove_rounded, size: 18.0), onPressed: () => clearMacros(state))
                                 ])
                             ]),
                             Container(
@@ -1535,7 +1567,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         onChanged: (text) {
                                           print('CHANGEE $text');
                                           if (text.isEmpty) {
-                                            _cubit.isResetSendReply();
+                                            _cubit.resetReply();
                                             _cubit.isSend();
                                             _cubit.changeUpdate(isComment: false);
                                           } else {
@@ -1666,7 +1698,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                           child: GestureDetector(
                                               onTap: () {
                                                 // removeImages(contexts, index, state);
-                                                _cubit.removeImage(index);
+                                                _cubit.removeImage(index: index);
                                                 setState(() {});
                                                 if (state.images.isEmpty) {
                                                   _cubit.isSend();
@@ -1715,7 +1747,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     right: 4.0,
                                     child: GestureDetector(
                                         onTap: () {
-                                          _cubit.removeFiles(index);
+                                          _cubit.removeFiles(index: index);
                                           setState(() {});
                                           if (state.files.isEmpty) {
                                             _cubit.isSend();

@@ -479,7 +479,7 @@ class FacebookMessenger extends BaseMessenger {
         (json['images'] as List).map((e) => db.add(e.toString())).toList();
       }
     }
-    log('images FacebookMessenger ==: $db');
+    log('images FacebookMessenger ==: $db ${json['is_hidden']}');
     var data = FacebookMessenger(
       image: db,
       commentId: json['comment_id'] ?? '',

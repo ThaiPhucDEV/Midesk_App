@@ -88,7 +88,7 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                                   bloc.changeCategory(data: item.name, idcate: item.id.toString()).whenComplete(() => Navigator.of(context).pop());
                                   bloc.onTapCategoryCubit(item.name, item.id.toString());
                                 } else {
-                                  bloc.isSend(valueNew: true);
+                                  bloc.isSend();
                                   bloc.changeIdCategory(item.id);
                                   bloc.selectCategory(item.name, last: true);
                                   bloc.isSend();

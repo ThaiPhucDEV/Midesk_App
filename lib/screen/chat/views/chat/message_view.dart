@@ -22,6 +22,7 @@ import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/utils/date_common.dart';
 import 'package:open_file_plus/open_file_plus.dart';
 import 'package:path_provider/path_provider.dart';
+import '../../../../bloc/sip/cubit.dart';
 import '../../../../model/chat/ChatMessage.dart';
 import '../../../../utils/download_service.dart';
 import '../../../home_screen/bottomNav/ticket/item_ticket/item_imagemore.dart';
@@ -60,14 +61,14 @@ class MessageView extends StatefulWidget {
 class _MessageViewState extends State<MessageView> {
   final f = DateFormat('hh:mm a');
   bool isPin = false;
+  bool isHided = false;
+  bool isLiked = false;
 
   bool checkTypeChat() {
     bool isTypeComment = widget.chat.type == 'comment';
     return isTypeComment;
   }
 
-  bool isHided = false;
-  bool isLiked = false;
   @override
   void initState() {
     // TODO: implement initState
@@ -343,15 +344,6 @@ class _MessageViewState extends State<MessageView> {
 
   //setState Button facebook
   String isTitleHide(String title) {
-    // return title == 'Hide'
-    //   ? !isHided
-    //       ? "Hide"
-    //       : "Unhide"
-    //   : title == 'Like'
-    //       ? isLiked
-    //           ? "Unlike"
-    //           : "Like"
-    //       : title;
     if (title == 'Hide') {
       return (!isHided) ? "Hide" : "Unhide";
     } else if (title == 'Like') {
@@ -638,7 +630,9 @@ class _DocsMessageState extends State<DocsMessage> {
           InkWell(
               onTap: () async {
                 // await openFile(context, name: fileName, url: linkFile, fileName: fileName);
-                final file = await DownLoadService.downloadFile(widget.linkFile, widget.fileName);
+                final file = await DownLoadService.downloadFile(widget.linkFile, widget.fileName).whenComplete(() {
+                  SipCubit.instance.isBlockLife = false;
+                });
                 if (file == null) {
                   if (mounted) {
                     MySnackBar.showSnackBar(context, title: translation(context).notifyCanOpenFile, color: kredAccent);

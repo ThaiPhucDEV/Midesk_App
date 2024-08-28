@@ -142,6 +142,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         changeAssign: false,
         changeRequester: false,
         changeReply: false,
+        changeFiles: false,
         changeCategory: false));
   }
 
@@ -156,6 +157,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       state.changeRequester,
       state.changeCategory,
       state.changeReply,
+      state.changeFiles
     ];
     for (var item in list) {
       if (item) {
@@ -458,7 +460,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   loadingImages(List<XFile> imagePatch) async {
     var dataImage = state.images.toList();
     dataImage.addAll(imagePatch);
-    emit(state.copyWith(images: dataImage, ticketStatus: StatusDetail.success, isSend: true));
+    emit(state.copyWith(images: dataImage, ticketStatus: StatusDetail.success, isSend: true, changeFiles: true));
   }
 
 //loading file
@@ -466,15 +468,14 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     var dataImage = state.files.toList();
     dataImage.addAll(imagePatch!);
     emit(state.copyWith(isSendFile: true));
-    print(dataImage.toList());
-    emit(state.copyWith(files: dataImage, ticketStatus: StatusDetail.success, isSend: true));
+    emit(state.copyWith(files: dataImage, ticketStatus: StatusDetail.success, isSend: true, changeFiles: true));
   }
 
 //loading image from camera
   loadingImageCamera({required XFile imagePatch}) async {
     var dataImage = state.images.toList();
     dataImage.add(imagePatch);
-    emit(state.copyWith(images: dataImage, ticketStatus: StatusDetail.success));
+    emit(state.copyWith(images: dataImage, ticketStatus: StatusDetail.success, isSend: true, changeFiles: true));
     print(state.images);
   }
 
@@ -760,9 +761,13 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   resetSend() => emit(state.copyWith(isSend: false));
 // reset notify dot textfield reply
-  void isResetSendReply() {
-    emit(state.copyWith(isSend: true, ticketStatus: StatusDetail.success, mess: 'reset change reply', changeReply: false));
+  void resetReply({bool reset = false}) {
+    emit(state.copyWith(ticketStatus: StatusDetail.success, mess: 'reset change reply', changeReply: reset));
     countChanges();
+  }
+
+  clearSelectCategories() {
+    emit(state.copyWith(ticketStatus: StatusDetail.success, selectedCategories: []));
   }
 
 //change visible,open ,close Collapse
@@ -771,19 +776,38 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
 //remove image in list
-  removeImage(int index) {
+  removeImage({int index = 0, bool clear = false}) {
     if (state.images.isNotEmpty) {
-      state.images.removeAt(index);
-      var data = state.images.toList();
-      emit(state.copyWith(ticketStatus: StatusDetail.success, images: data));
+      var images = state.images.toList();
+      images.removeAt(index);
+      emit(state.copyWith(
+        ticketStatus: StatusDetail.success,
+        images: images,
+        isSend: images.isEmpty ? false : true,
+        changeFiles: images.isEmpty ? false : true,
+      ));
+      // countChanges();
+    }
+    if (clear) {
+      emit(state.copyWith(ticketStatus: StatusDetail.success, images: [], changeFiles: false));
     }
   }
 
   ///remove file in list
-  removeFiles(int index) {
+  removeFiles({int index = 0, bool clear = false}) {
     if (state.files.isNotEmpty) {
-      state.files.removeAt(index);
-      emit(state.copyWith(ticketStatus: StatusDetail.success));
+      List<XFile> files = state.files;
+      files.removeAt(index);
+
+      emit(state.copyWith(
+        files: files,
+        ticketStatus: StatusDetail.success,
+        isSend: files.isEmpty ? false : true,
+        changeFiles: files.isEmpty ? false : true,
+      ));
+    }
+    if (clear) {
+      emit(state.copyWith(ticketStatus: StatusDetail.success, files: [], changeFiles: false));
     }
   }
 
@@ -808,9 +832,11 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 //change state from text to html
   changeTextFieldAnswer(String data, String dataType) {
     if (dataType.contains('public_reply_template')) {
-      emit(state.copyWith(ticketStatus: StatusDetail.success, isAnswerText: false));
+      emit(state.copyWith(ticketStatus: StatusDetail.success, isAnswerText: false, changeReply: true));
     } else {
-      emit(state.copyWith(ticketStatus: StatusDetail.success, isAnswerText: true, changeReply: true));
+      if (data.isNotEmpty) {
+        emit(state.copyWith(ticketStatus: StatusDetail.success, isAnswerText: true, changeReply: true));
+      }
     }
     print('isAnswerText ${state.isAnswerText}');
     for (var i in state.macros) {

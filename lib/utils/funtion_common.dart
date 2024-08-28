@@ -266,7 +266,7 @@ class FunctionCommon {
         });
   }
 
-  dynamic dialogChangeData() {
+  dynamic dialogChangeData({bool navigatorSeemore = false, Function? onTap}) {
     showDialog(
         context: locator.get<NavigationService>().navigatorKey.currentContext!,
         builder: (context) {
@@ -312,7 +312,11 @@ class FunctionCommon {
                           TextButton(
                               child: Text("OK"),
                               onPressed: () {
-                                Navigator.of(context).popUntil((route) => route.isFirst);
+                                if (navigatorSeemore) {
+                                  onTap!();
+                                } else {
+                                  Navigator.of(context).popUntil((route) => route.isFirst);
+                                }
                               })
                         ]))
                   ])));

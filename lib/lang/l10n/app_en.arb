@@ -1,4 +1,6 @@
 {
+
+    "alertRequesterNoEmailPhone":"The requestor does not have an email and phone number so the ticket cannot be created, try again later",
     "close":"Close",
     "invalidSipState": "Invalid voip state. Please turn on/configure voip",
     "accNotCfgVoip":"Your account has not configured voip. Please configure on the system and try again",
@@ -374,7 +376,7 @@
     "alertChangeInformation":"Change information has not been saved, do you really want to exit?",
     "createRequesterSuccess":"Requester creation was successful!",
     "createRequesterFailed":"Requester creation failed!",
-    "codeContact":"Contact code",
+    "codeContact":"Code",
     "searchByIdTicket":"Search by ID ticket",
     "tapToReload":"Tap to reload!",
     "pinTicket":"Pin to top",

@@ -1,5 +1,6 @@
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_imagemore.dart';
 
+import '../../../../../bloc/sip/cubit.dart';
 import '../../../../../components/snackCustom.dart';
 import '../export/export_new_ticket.dart';
 import 'package:path/path.dart' as p;
@@ -70,6 +71,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   // var dataAssignee = Ticket.fakeDataAssignee
 
   Future loadingImage() async {
+    SipCubit.instance.isBlockLife = true;
     // ignore: invalid_use_of_visible_for_testing_member
     List<XFile>? dataImage = await ImagePicker.platform.getMultiImage(
       maxHeight: 800,
@@ -82,6 +84,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
       return;
     }
     cubit.loadingImages(dataImage);
+    SipCubit.instance.isBlockLife = false;
   }
 
   getImageFromGallery(BuildContext context) async {
@@ -110,8 +113,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
 
   Future getImageFromCamera(BuildContext context) async {
     try {
+      SipCubit.instance.isBlockLife = true;
       XFile? image = await ImagePicker().pickImage(source: ImageSource.camera);
       cubit.loadingImageCamera(imagePatch: image!);
+      SipCubit.instance.isBlockLife = false;
     } on PlatformException catch (e) {
       print('object error');
     }
@@ -136,6 +141,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   }
 
   getFile(BuildContext context) async {
+    SipCubit.instance.isBlockLife = true;
     FilePickerResult? rs = await FilePicker.platform
         .pickFiles(allowMultiple: true, type: FileType.custom, allowedExtensions: ['docx', 'pdf', 'xlsx', 'xlsm', 'xls', 'pptx', 'ppt', 'doc']);
     var path = rs.toString();
@@ -146,6 +152,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
       List<XFile> files = rs.paths.map((path) => XFile(path!)).toList();
       cubit.loadingFile(files);
     }
+    SipCubit.instance.isBlockLife = false;
   }
 
   @override

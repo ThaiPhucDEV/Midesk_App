@@ -66,8 +66,7 @@ class SettingCubit extends Cubit<SettingState> {
     }
   }
 
-  void notifyChangeField(
-      {String? firstName, String? lastName, String? phone, String? email, String roles = '', bool initState = false}) {
+  void notifyChangeField({String? firstName, String? lastName, String? phone, String? email, String roles = '', bool initState = false}) {
     if (initState) {}
     fName = firstName ?? "";
     lName = lastName ?? "";
@@ -77,16 +76,14 @@ class SettingCubit extends Cubit<SettingState> {
     emit(state.copyWith(firstName: firstName, lastName: lastName, phone: phone, email: email, roles: roles));
   }
 
-//check changed
-  bool isUpdated() =>
-      (state.firstName != fName || state.lastName != lName || state.phone != phone || state.email != email) ? true : false;
+//check state
+  bool isUpdated() => (state.firstName != fName || state.lastName != lName || state.phone != phone || state.email != email) ? true : false;
 
   //handle action update profile
   Future<bool> handleUpdateProfile() async {
     try {
       //get api
-      final data = await settingRepo.updateProfileRepo(
-          firstName: state.firstName, lastName: state.lastName, email: state.email, phone: state.phone);
+      final data = await settingRepo.updateProfileRepo(firstName: state.firstName, lastName: state.lastName, email: state.email, phone: state.phone);
       log('handle result $data');
       emit(state.copyWith(status: StatusSetting.successUpdate, message: 'success'));
 
