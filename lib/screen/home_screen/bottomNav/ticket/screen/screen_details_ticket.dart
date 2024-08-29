@@ -860,8 +860,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 print("dataa $data");
                                 if (data.contains(true)) {
                                   _cubit.fetchTicket(id: widget.id.toString());
-                                  _cubit.isSend(reset: true);
-                                  clearMacros(state);
+                                  // _cubit.isSend(reset: true);
+                                  // clearMacros(state);
+                                  handleClearAllState(state);
                                 }
                                 print('state tag ${state.changeTag}');
                               });
@@ -876,7 +877,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
   void handleClearAllState(TicketDetailState state) {
     _cubit.resetMacros(reset: true);
-    _cubit.resetReply(reset: true);
     _cubit.clearSelectCategories();
     _cubit.resetSend();
     _cubit.removeFiles(clear: true);
@@ -884,6 +884,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     _cubit.resetChangeState();
     focusNode.unfocus();
     clearMacros(state);
+    _cubit.resetReply(reset: true);
   }
 
   // append status Closed when ticket is closed
@@ -1728,7 +1729,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     child: Column(children: [
                                   GestureDetector(
                                       onTap: () {
-                                        OpenFile.open(state.files[index].path);
+                                        SipCubit.instance.isBlockLife = true;
+                                        OpenFile.open(state.files[index].path).whenComplete(() {
+                                          SipCubit.instance.isBlockLife = false;
+                                        });
                                       },
                                       child: Column(children: [
                                         isPdf == true

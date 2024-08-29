@@ -514,6 +514,7 @@ class _ItemCommentState extends State<ItemComment> {
                                     builder: (context) =>
                                         ImageMore(name: i.fileOriginal.toString().split('-').last, src: i.fileOriginal.toString(), offline: true)));
                           } else {
+                            SipCubit.instance.isBlockLife = true;
                             var data = await openFile(context,
                                 name: i.fileName,
                                 fileOriginal: i.fileOriginal.toString().split('-').last ?? "",
@@ -561,7 +562,7 @@ class _ItemCommentState extends State<ItemComment> {
 
 Future openFile(BuildContext context, {required String name, required String fileOriginal, required String url, String? fileName}) async {
   File data = await DownLoadService.downloadFile(url, fileName!).whenComplete(() {
-    SipCubit.instance.isBlockLife = false;
+    // SipCubit.instance.isBlockLife = false;
   });
   try {
     if (name.contains('png') || name.contains('jpg')) {
@@ -582,7 +583,9 @@ Future openFile(BuildContext context, {required String name, required String fil
       log('data file $data');
       if (data != null) {
         log('Path:${data.path}');
-        OpenFile.open(data.path);
+        OpenFile.open(data.path).whenComplete(() {
+          SipCubit.instance.isBlockLife = false;
+        });
       }
     }
     return true;
