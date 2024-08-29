@@ -6,7 +6,7 @@ import 'package:midesk/model/call/sip_info.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 
 class DecryptionUtil {
-  static String DecryptAES(String data) {
+  static String? DecryptAES(String data) {
     // String key = '5fd60f8ef37c4f1c90f13d8fe849715f';
     // final parts = data.split('/');
     // print(parts);
@@ -27,30 +27,29 @@ class DecryptionUtil {
     // print('Decoded Text: $decodedText');
 
     // return decodedText;
-    if (data.isEmpty) return '';
-    String key = '5fd60f8ef37c4f1c90f13d8fe849715f';
-    final dataBytes = base64.decode(data);
-    final iv = dataBytes.sublist(0, 16);
-    final encrypted = dataBytes.sublist(16);
+    try {
+      if (data.isEmpty) return '';
+      String key = '5fd60f8ef37c4f1c90f13d8fe849715f';
+      final dataBytes = base64.decode(data);
+      final iv = dataBytes.sublist(0, 16);
+      final encrypted = dataBytes.sublist(16);
 
-    final decrypter = Encrypter(AES(encrypt.Key.fromUtf8(key), mode: AESMode.cbc));
-    final decrypted = decrypter.decryptBytes(
-      Encrypted(encrypted),
-      iv: IV(iv),
-    );
-
-    if (decrypted == null) {
-      // Xử lý lỗi giải mã không thành công
-      return 'KEY_INVALID_:((';
+      final decrypter = Encrypter(AES(encrypt.Key.fromUtf8(key), mode: AESMode.cbc));
+      final decrypted = decrypter.decryptBytes(
+        Encrypted(encrypted),
+        iv: IV(iv),
+      );
+      return utf8.decode(decrypted);
+    } catch (e) {
+      return null;
     }
-    // print('[DEBUG]  ${utf8.decode(decrypted)}');
-    return utf8.decode(decrypted);
   }
 
   static SipInfo? getSipInfo() {
     String? sipEncrypted = PreferenceUtils.getString("key-sip");
     if (sipEncrypted == null) return null;
-    String parseData = DecryptionUtil.DecryptAES(sipEncrypted);
+    String? parseData = DecryptionUtil.DecryptAES(sipEncrypted);
+    if (parseData == null) return null;
     Map<String, dynamic> decodedData = jsonDecode(parseData);
     String proxy = decodedData['pr'];
     String port = decodedData['wss'];
