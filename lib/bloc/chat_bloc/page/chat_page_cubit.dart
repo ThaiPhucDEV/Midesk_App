@@ -75,6 +75,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         msg.insertAll(0, newMessages);
         debounce.run(() {
           emit(state.copyWith(chatMessage: [...msg, ...state.chatMessage], status: Status.success, isSended: false));
+          log('data chat fb :${state.chatMessage}');
           ChatPageCubit.imagesSending = [];
           switch (newMessages.first.reply) {
             case 1:
