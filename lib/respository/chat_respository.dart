@@ -370,13 +370,6 @@ class ChatRepository {
   }
 
   Future handleLikeComment(String idChat, int isLike) async {
-    //{{url}}api/v2/facebook/likeComment
-    if (isLike == 0) {
-      isLike = 1;
-    } else {
-      isLike = 0;
-    }
-
     final params = {
       "comment_id": idChat,
       "is_like": isLike,

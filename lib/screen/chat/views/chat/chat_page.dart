@@ -335,6 +335,8 @@ class ChatPageChild extends State<ChatPage> {
                                                         style: const TextStyle(fontStyle: FontStyle.italic, fontSize: 14.0, color: Colors.black54)));
                                       } else {
                                         BaseMessenger element = state.chatMessage[item];
+
+                                        log('dataT1 ${element.message}  isLike ${element.isLike} isHidden ${element.isHidden}');
                                         return BlocProvider.value(
                                           value: _cubit,
                                           child: MessageView(
@@ -354,7 +356,9 @@ class ChatPageChild extends State<ChatPage> {
                                               idKey: widget.idKey,
                                               id: state.data.idChatContact,
                                               onLike: (p0) {
-                                                var data = p0 ? 0 : 1;
+                                                var data = p0 ? 1 : 0;
+                                                _cubit.state.chatMessage[item].isLike = data;
+                                                log('update element current Like ${element.message} :: Like=>  ${_cubit.state.chatMessage[item].isLike}');
                                                 return _cubit.handleLikeComment(element.idKey, data);
                                               }),
                                         );
