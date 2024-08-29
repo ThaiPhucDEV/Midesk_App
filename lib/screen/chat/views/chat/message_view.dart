@@ -141,7 +141,7 @@ class _MessageViewState extends State<MessageView> {
                 )));
   }
 
-  isSendByMe(BuildContext context, bool isSendByUser) {
+  isSendByMe(BuildContext context, bool isSendByUser, BaseMessenger chat, bool isSendByCustomer, int id, String datetime, int index) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
@@ -156,10 +156,7 @@ class _MessageViewState extends State<MessageView> {
                     context: context,
                     builder: (context) => Center(
                       child: CupertinoAlertDialog(
-                        content: const Text(
-                          'Bạn có muốn ghim tin này không',
-                          style: TextStyle(fontSize: 16),
-                        ),
+                        content: const Text('Bạn có muốn ghim tin này không', style: TextStyle(fontSize: 16)),
                         actions: [
                           TextButton(
                               onPressed: () {
