@@ -29,8 +29,8 @@ class ArgNewTicket {
   String nameRequest;
   NewScreen newScreen = NewScreen.newticket;
 
-  Contact convertToContact(String nameRequest, int idRequest, String phone, int idParent) {
-    Contact data = Contact(fullname: nameRequest, id: idRequest, phone: [phone], dateCreate: idParent);
+  Contact convertToContact(String nameRequest, int idRequest, String phone, int idParent, String email) {
+    Contact data = Contact(fullname: nameRequest, id: idRequest, phone: [phone], dateCreate: idParent, email: [email]);
     return data;
   }
 

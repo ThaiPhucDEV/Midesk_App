@@ -74,7 +74,7 @@ class _buildItemsOptionState extends State<buildItemsOption> {
                           onPressed: () {
                             if (widget.keyForm.currentState!.validate()) {
                               //  _cubit.changeUpdate(isComment: true);
-                              if (state.isSend == true) {
+                              if (state.isSend) {
                                 widget.handleSubmited();
                               }
                             }
@@ -90,9 +90,7 @@ class _buildItemsOptionState extends State<buildItemsOption> {
                             top: 12.0,
                             left: 18.0,
                             child: Container(
-                                decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(10.0)),
-                                height: 8.0,
-                                width: 8.0))
+                                decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(10.0)), height: 8.0, width: 8.0))
                     ])))
           ])),
     );

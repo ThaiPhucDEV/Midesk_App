@@ -16,6 +16,7 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
   SipCubit() : super(SipState());
 
   static late SipCubit instance;
+  bool isBlockLife = false;
 
   static bool isCallOut = false;
 

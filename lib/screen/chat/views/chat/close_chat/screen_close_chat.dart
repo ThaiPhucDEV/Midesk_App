@@ -351,10 +351,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                   state: state,
                   widget: state.ticket.priority == -1
                       ? divider()
-                      : Container(
-                          height: 20.0,
-                          child: ItemPriority(selectedRadioPriority: state.ticket.priority.toString()),
-                        )
+                      : SizedBox(height: 20.0, child: ItemPriority(selectedRadioPriority: state.ticket.priority.toString()))
                   // Container(
                   //     padding: const EdgeInsets.symmetric(
                   //         vertical: 5.0, horizontal: 12.0),
