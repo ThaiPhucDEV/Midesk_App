@@ -157,7 +157,7 @@ class ChatPageChild extends State<ChatPage> {
           }
           if (state.status == Status.reconnectOA) {
             // ScaffoldMessenger.of(ctt).showSnackBar(SnackBar(backgroundColor: Colors.redAccent, content: Text("${state.mess}")));
-            MySnackBar.showSnackBar(context, title: TranslateError.changeLanguageError(state.mess), color: kredAccent);
+            MySnackBar.showSnackBar(context, title: state.mess, color: kredAccent);
           }
           // if (state.status == Status.handleByStatusCode && state.mess == 'ExistMess') {
           //   ScaffoldMessenger.of(ctt).showSnackBar(const SnackBar(content: Text('Tin nhắn này đã được ghim')));

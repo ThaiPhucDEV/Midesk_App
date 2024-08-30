@@ -1138,7 +1138,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                                     ? Text(state.contacts.data[index].email,
                                                                         maxLines: 2, overflow: TextOverflow.ellipsis)
                                                                     : Text(state.contacts.data[index].email
-                                                                        .replaceRange(data.phone.start, data.phone.replace, '*' * data.phone.replace)
+                                                                        .replaceRange(
+                                                                            data.phone.start, data.phone.replace - 2, '*' * data.phone.replace)
                                                                         .toString()),
                                                           ),
                                                         );

@@ -722,7 +722,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
               child: Row(
             children: [
               ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: SizeExtension.maxWidth * 0.4),
+                  constraints: BoxConstraints(maxWidth: SizeExtension.maxWidth * 0.4, minWidth: SizeExtension.maxWidth * 0.4),
                   child: SelectableText(number, style: const TextStyle(fontSize: 13, overflow: TextOverflow.ellipsis))),
               if ((state.isEdit == false))
                 // GestureDetector(
