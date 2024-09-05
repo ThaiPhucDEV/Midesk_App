@@ -29,7 +29,7 @@ class DecryptionUtil {
     // return decodedText;
     try {
       if (data.isEmpty) return '';
-      String key = '5fd60f8ef37c4f1c90f13d8fe849715f';
+      String key = dotenv.get('SECRET_DECRYPT_AES', fallback: '');
       final dataBytes = base64.decode(data);
       final iv = dataBytes.sublist(0, 16);
       final encrypted = dataBytes.sublist(16);
