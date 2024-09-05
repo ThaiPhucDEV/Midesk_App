@@ -18,14 +18,16 @@ class TicketOrderState extends Equatable {
   bool? enableSearchCompany;
   bool? enableSearchChannel;
   // list data of screen
-  List<String> listProduct;
-  List<String> listCompany;
-  List<String> listChannel;
+  List<ObjectOrder> listProduct;
+  List<ObjectOrder> listCompany;
+  List<ObjectOrder> listChannel;
+  List<ObjectOrder> dataOrders;
 
   TicketOrderState({
     this.state = StateOrder.init,
     this.company = '',
     this.listProduct = const [],
+    this.dataOrders = const [],
     this.listCompany = const [],
     this.listChannel = const [],
     this.channel = '',
@@ -41,9 +43,10 @@ class TicketOrderState extends Equatable {
 
   TicketOrderState copyWith({
     StateOrder? state,
-    List<String>? listProduct,
-    List<String>? listChannel,
-    List<String>? listCompany,
+    List<ObjectOrder>? listProduct,
+    List<ObjectOrder>? listChannel,
+    List<ObjectOrder>? listCompany,
+    List<ObjectOrder>? dataOrders,
     String? company,
     String? channel,
     String? promotion,
@@ -59,6 +62,7 @@ class TicketOrderState extends Equatable {
       enableSearchChannel: enableSearchChannel ?? this.enableSearchChannel,
       enableSearchCompany: enableSearchCompany ?? this.enableSearchCompany,
       enableSearchProduct: enableSearchProduct ?? this.enableSearchProduct,
+      dataOrders: dataOrders ?? this.dataOrders,
       listProduct: listProduct ?? this.listProduct,
       listChannel: listChannel ?? this.listChannel,
       listCompany: listCompany ?? this.listCompany,
@@ -77,6 +81,7 @@ class TicketOrderState extends Equatable {
   // TODO: implement props
   List<Object?> get props => [
         state,
+        dataOrders,
         enableSearchProduct,
         enableSearchChannel,
         enableSearchCompany,
