@@ -3,9 +3,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:html_editor_enhanced/html_editor.dart';
 import 'package:midesk/bloc/sip/cubit.dart';
+import 'package:midesk/bloc/ticket_bloc_cubit/ticket_order/ticket_order_cubit.dart';
 import 'package:midesk/components/snackCustom.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_order.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
 import 'package:path/path.dart' as p;
 
@@ -849,25 +851,26 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               Navigator.pop(context);
                               handleClearAllState(state);
                               txtWriteReplyController.clear();
-                              ArgSeemore argument = ArgSeemore(
-                                  id: widget.id.toString(),
-                                  checkPer: auth.IsEdit('timeline'),
-                                  label: state.ticket.getTicketLabel.name,
-                                  is_isdelete: state.ticket.isDeleted,
-                                  tag: state.ticket.tags);
-                              Navigator.pushNamed(context, RoutePaths.screen_ticketSeemore, arguments: argument).then((data) {
-                                data as List;
-                                print("dataa $data");
-                                if (data.contains(true)) {
-                                  _cubit.fetchTicket(id: widget.id.toString());
-                                  // _cubit.isSend(reset: true);
-                                  // clearMacros(state);
-                                  handleClearAllState(state);
-                                }
-                                print('state tag ${state.changeTag}');
-                              });
                             });
                         return;
+                      } else {
+                        ArgSeemore argument = ArgSeemore(
+                            id: widget.id.toString(),
+                            checkPer: auth.IsEdit('timeline'),
+                            label: state.ticket.getTicketLabel.name,
+                            is_isdelete: state.ticket.isDeleted,
+                            tag: state.ticket.tags);
+                        Navigator.pushNamed(context, RoutePaths.screen_ticketSeemore, arguments: argument).then((data) {
+                          data as List;
+                          print("dataa $data");
+                          if (data.contains(true)) {
+                            _cubit.fetchTicket(id: widget.id.toString());
+                            // _cubit.isSend(reset: true);
+                            // clearMacros(state);
+                            handleClearAllState(state);
+                          }
+                          print('state tag ${state.changeTag}');
+                        });
                       }
                     })
               ]),
@@ -1347,6 +1350,29 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               child: Text('${translation(context).event} (${state.sumEvents})',
                                   //create child tickets
                                   style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0)),
+                            )
+                          ])),
+                    if (checkDelete)
+                      PopupMenuItem(
+                          onTap: () async {
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => BlocProvider(
+                                    create: (context) => TicketOrderCubit(),
+                                    child: ScreenOrder(),
+                                  ),
+                                ));
+                          },
+                          value: 5,
+                          child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                            Icon(FontAwesomeIcons.shoppingBag, color: Colors.black87, size: 14.0),
+                            SizedBox(width: 8.0),
+                            SizedBox(
+                              width: 100.0,
+                              child: Text('Order',
+                                  //create child tickets
+                                  style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0)),
                             )
                           ]))
                   ],

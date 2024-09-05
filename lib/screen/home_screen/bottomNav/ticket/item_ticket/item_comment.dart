@@ -439,6 +439,7 @@ class _ItemCommentState extends State<ItemComment> {
                         : showWebView('<p>') || /*
                                 widget.title.toString().contains('Nội dung chat') ||*/
                                 showWebView('<h') ||
+                                showWebView('Tổng số tiền phải thanh toán') ||
                                 showWebView('Nội dung chat')
                             ? SizedBox(
                                 height: 300.0.h,

@@ -840,12 +840,6 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
     );
   }
 
-  bool isValidEmail(String email) {
-    String emailPattern = r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$';
-    RegExp regExp = RegExp(emailPattern);
-    return regExp.hasMatch(email);
-  }
-
   void _handleURLButtonPress(BuildContext context, String url, String title) {
     Navigator.pushNamed(context, RoutePaths.screen_webView, arguments: ArgWebView(url, title));
   }

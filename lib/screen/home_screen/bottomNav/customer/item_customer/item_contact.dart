@@ -28,10 +28,10 @@ class ItemContact extends StatelessWidget {
     String showPhone = '';
     ContactHide data = authPermission.hideInformation('config_hide'); //['config_hide']['contact']['phone']['start'] as int;
     if (data.email != const DataReplace.empty() && email != '') {
-      email = email.replaceRange(data.email.start, data.email.replace, '*' * data.email.replace);
+      email = email.replaceRange(data.email.start, 3, '*' * data.email.replace);
     }
     if (data.phone != const DataReplace.empty() && phone != 'No phone') {
-      phone = phone.replaceRange(data.phone.start, data.phone.replace, '*' * data.phone.replace);
+      phone = phone.replaceRange(data.phone.start, 3, '*' * data.phone.replace);
     }
     return Container(
         padding: const EdgeInsets.symmetric(horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.55),

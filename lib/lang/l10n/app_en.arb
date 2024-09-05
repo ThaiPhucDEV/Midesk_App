@@ -1,5 +1,5 @@
 {
-
+    "alertCantCall":"Can't call",
     "alertRequesterNoEmailPhone":"The requestor does not have an email and phone number so the ticket cannot be created, try again later",
     "close":"Close",
     "invalidSipState": "Invalid voip state. Please turn on/configure voip",
@@ -394,7 +394,7 @@
     "mergeFail":"Merge tickets failed",
     "contactDontExists":"Contact don't exists,please try again!",
     "userDoesCredentials":"User does not have credentials to connect! Please check again!",
-    "parentChildRelatitionShip":"Parent - Child Relationship Ticket",
+    "parentChildRelatitionShip":"Parent - Child Ticket",
     "parentTickets":"List of parent tickets",
     "childTickets":"List of child tickets",
     "createChildTickets":"Create child ticket",

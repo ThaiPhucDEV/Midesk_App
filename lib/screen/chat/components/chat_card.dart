@@ -71,11 +71,11 @@ class ChatCard extends StatelessWidget {
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis //fontFamily: 'Inter-Light',
                                           ),
-                                      if (kDebugMode)
-                                        Text(
-                                          chats.id_key,
-                                          style: TextStyle(color: Colors.blue, fontSize: 10),
-                                        )
+                                      // if (kDebugMode)
+                                      //   // Text(
+                                      //   //   chats.id_key,
+                                      //   style: TextStyle(color: Colors.blue, fontSize: 10),
+                                      // )
                                     ],
                                   )
                                 : Column(
@@ -159,34 +159,38 @@ class ChatCard extends StatelessWidget {
                               }).toList())),
                     )),
                 ]),
-                Row(
-                  children: [
-                    const SizedBox(width: 65.0),
-                    Align(
-                        alignment: Alignment.centerRight,
-                        // ignore: avoid_unnecessary_containers
-                        child: Container(
-                            padding: EdgeInsets.only(top: chats.tags.isNotEmpty ? 5.0 : 0.0),
-                            child: Opacity(
-                                opacity: 0.64,
-                                child: RichText(
-                                    textAlign: TextAlign.right,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    text: TextSpan(style: DefaultTextStyle.of(context).style, children: <TextSpan>[
-                                      if (chats.assign_name != '')
+                if (chats.assign_name != '')
+                  Row(
+                    children: [
+                      const SizedBox(width: 65.0),
+                      Align(
+                          alignment: Alignment.centerRight,
+                          // ignore: avoid_unnecessary_containers
+                          child: Container(
+                              padding: EdgeInsets.only(top: chats.tags.isNotEmpty ? 5.0 : 0.0),
+                              child: Opacity(
+                                  opacity: 0.64,
+                                  child: RichText(
+                                      textAlign: TextAlign.right,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      text: TextSpan(style: DefaultTextStyle.of(context).style, children: <TextSpan>[
+                                        // if (chats.assign_name != '')
                                         TextSpan(text: '${translation(context).assignTo}: ', style: const TextStyle(fontSize: 11.0)),
-                                      chats.seen
-                                          ? TextSpan(
-                                              text: chats.assign_name,
-                                              style: const TextStyle(overflow: TextOverflow.ellipsis, fontWeight: FontWeight.w500, fontSize: 10.0))
-                                          : TextSpan(
-                                              text: chats.assign_name,
-                                              style: const TextStyle(
-                                                  overflow: TextOverflow.ellipsis, color: Colors.black, fontWeight: FontWeight.bold, fontSize: 10.0))
-                                    ])))))
-                  ],
-                )
+                                        chats.seen
+                                            ? TextSpan(
+                                                text: chats.assign_name,
+                                                style: const TextStyle(overflow: TextOverflow.ellipsis, fontWeight: FontWeight.w500, fontSize: 10.0))
+                                            : TextSpan(
+                                                text: chats.assign_name,
+                                                style: const TextStyle(
+                                                    overflow: TextOverflow.ellipsis,
+                                                    color: Colors.black,
+                                                    fontWeight: FontWeight.bold,
+                                                    fontSize: 10.0))
+                                      ])))))
+                    ],
+                  )
               ])),
           Row(children: [
             const Expanded(child: SizedBox()),

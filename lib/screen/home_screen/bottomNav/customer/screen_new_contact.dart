@@ -20,6 +20,7 @@ import 'package:midesk/utils/funtion_common.dart';
 
 import '../../../../utils/accessories/size/size.dart';
 import '../../../../utils/translateError.dart';
+import '../../../../utils/validator/custom_validator.dart';
 
 class ScreenNewContact extends StatefulWidget {
   const ScreenNewContact({Key? key}) : super(key: key);
@@ -68,8 +69,8 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
                   onPressed: () {
                     if (App.MyApp.network == NetworkStatus.connect) {
                       if (_formkey.currentState!.validate()) {
-                        DataContacts2 data = DataContacts2(
-                            fullname: editName.text, phone: editPhone.text, email: editEmail.text, address: editAddress.text);
+                        DataContacts2 data =
+                            DataContacts2(fullname: editName.text, phone: editPhone.text, email: editEmail.text, address: editAddress.text);
                         cubit.createContactCubit(contact: data);
                       }
                     } else {
@@ -165,18 +166,12 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
                 child: Form(
                     key: _formkey,
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Row(children: [
-                        _buildStyleTitle(translation(context).fullname),
-                        const Text('*', style: TextStyle(color: kRedColor))
-                      ]),
+                      Row(children: [_buildStyleTitle(translation(context).fullname), const Text('*', style: TextStyle(color: kRedColor))]),
                       _buildTextFormField(
                         type: TextInputType.name,
                         controller: editName,
                       ),
-                      Row(children: [
-                        _buildStyleTitle(translation(context).phone),
-                        const Text('*', style: TextStyle(color: kRedColor))
-                      ]),
+                      Row(children: [_buildStyleTitle(translation(context).phone), const Text('*', style: TextStyle(color: kRedColor))]),
                       _buildTextFormFieldPhone(controller: editPhone, type: TextInputType.phone),
                       // _buildTextFormField(
                       //     controller: editPhone, type: TextInputType.phone),
@@ -192,18 +187,12 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
               child: Form(
                   key: _formkey,
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Row(children: [
-                      _buildStyleTitle(translation(context).fullname),
-                      const Text('*', style: TextStyle(color: kRedColor))
-                    ]),
+                    Row(children: [_buildStyleTitle(translation(context).fullname), const Text('*', style: TextStyle(color: kRedColor))]),
                     _buildTextFormField(
                       type: TextInputType.name,
                       controller: editName,
                     ),
-                    Row(children: [
-                      _buildStyleTitle(translation(context).phone),
-                      const Text('*', style: TextStyle(color: kRedColor))
-                    ]),
+                    Row(children: [_buildStyleTitle(translation(context).phone), const Text('*', style: TextStyle(color: kRedColor))]),
                     _buildTextFormFieldPhone(controller: editPhone, type: TextInputType.phone),
                     // _buildTextFormField(
                     //     controller: editPhone, type: TextInputType.phone),
@@ -216,11 +205,6 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
   }
 
   _buildStyleTitle(String title) => Text(title, style: const TextStyle(fontWeight: FontWeight.bold, color: k9E9E9E));
-  bool isValidEmail(String email) {
-    String emailPattern = r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$';
-    RegExp regExp = RegExp(emailPattern);
-    return regExp.hasMatch(email);
-  }
 
   _buildTextFormField({required controller, required TextInputType type}) {
     return Padding(
@@ -236,7 +220,7 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
             } else if (value.length < 10 && type == TextInputType.phone) {
               return translation(context).alertlengthPhone;
             }
-            if (type == TextInputType.text && isValidEmail(value) == false && value.isNotEmpty) {
+            if (type == TextInputType.text && MyValidator.isValidEmail(value) == false && value.isNotEmpty) {
               return translation(context).alertEmailFormat;
             }
           },
