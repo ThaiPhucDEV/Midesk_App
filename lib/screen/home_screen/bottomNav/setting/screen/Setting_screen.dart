@@ -29,6 +29,7 @@ import '../../../../../bloc/chat_bloc/chat_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../../libs/dart_sip/src/mifone_helper.dart';
 import '../../../../../model/call/sip_info.dart';
+import '../../../../../service/socket/socket_service_chat.dart';
 import '../../../../../utils/aes_cruypto.dart';
 import '../../../../../utils/preference_utils.dart';
 import '../../../../login/drawT.dart';
@@ -175,8 +176,10 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
       FirebaseTokenRepository()
           .deleteToken(deviceId, data.data_user.agent_id)
           .whenComplete(() => {
+                BlocProvider.of<TicketsCubit>(context).closeSocketChat(),
                 // print("[DELETE TOKEN FIREBASE]  ${value.toString()}"),
                 BlocProvider.of<AuthenticationBloc>(context).add(AuthenticationLoggedOut()),
+
                 print("####==deleteToken==######"),
               })
           .then((value) {
@@ -786,7 +789,7 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
       padding: const EdgeInsets.symmetric(vertical: 12.0),
       child: TextFormField(
         initialValue: data,
-        keyboardType: (label) == 'Phone' || label == 'Điện thoại' ? TextInputType.number : TextInputType.multiline,
+        keyboardType: (label) == 'Phone' || label == 'Điện thoại' ? TextInputType.number : TextInputType.text,
         decoration: InputDecoration(
           labelText: label,
           contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 17),
@@ -835,12 +838,6 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
         },
       ),
     );
-  }
-
-  bool isValidEmail(String email) {
-    String emailPattern = r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$';
-    RegExp regExp = RegExp(emailPattern);
-    return regExp.hasMatch(email);
   }
 
   void _handleURLButtonPress(BuildContext context, String url, String title) {

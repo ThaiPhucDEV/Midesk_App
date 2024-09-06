@@ -14,6 +14,8 @@ import 'package:midesk/utils/preference_utils.dart';
 
 import '../../service/file_local_txt/read_write_category.dart';
 import '../../service/file_local_txt/read_write_tag.dart';
+import '../../service/service_location.dart';
+import '../../service/socket/socket_service_chat.dart';
 
 class LoginBloc extends Bloc<LoginEvent, LoginState> {
   final UserRepository userRepository;

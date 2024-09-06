@@ -54,8 +54,7 @@ class _ItemZNSState extends State<ItemZNS> {
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     InkWell(
-                        child:
-                            const Padding(padding: EdgeInsets.only(right: 8.0), child: Icon(Icons.highlight_remove_rounded, color: Colors.black45)),
+                        child: const Padding(padding: EdgeInsets.only(right: 8.0), child: Icon(Icons.highlight_remove_rounded, color: Colors.red)),
                         onTap: () {
                           // cubit.clearFields();
 
@@ -215,6 +214,7 @@ class _ItemZNSState extends State<ItemZNS> {
                                                       if (value!.isEmpty) {
                                                         return 'Hãy nhập dữ liệu,\nhoặc nhập "-" để bỏ qua';
                                                       }
+                                                      return null;
                                                     },
                                                     onChanged: (data) {
                                                       // print(

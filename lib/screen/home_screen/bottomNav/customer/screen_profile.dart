@@ -14,6 +14,7 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTick
 import 'package:midesk/utils/accessories/size/scale_size.dart';
 
 import '../../../../model/home/contacts/contact.dart';
+import '../../../../utils/validator/custom_validator.dart';
 import '../ticket/item_ticket/item_ticket.dart';
 import 'item_customer/item_sms.dart';
 import 'item_customer/item_zns.dart';
@@ -722,7 +723,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
               child: Row(
             children: [
               ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: SizeExtension.maxWidth * 0.4),
+                  constraints: BoxConstraints(maxWidth: SizeExtension.maxWidth * 0.4, minWidth: SizeExtension.maxWidth * 0.4),
                   child: SelectableText(number, style: const TextStyle(fontSize: 13, overflow: TextOverflow.ellipsis))),
               if ((state.isEdit == false))
                 // GestureDetector(
@@ -921,10 +922,13 @@ class _ScreenProfileState extends State<ScreenProfile> {
   _buildItemListToObject(BuildContext context,
       {required String content, int? idCompany = 0, required String title, required int index, required ContactsState state, bool isCenter = false}) {
     ContactHide data = authPermission.hideInformation('config_hide'); //['config_hide']['contact']['phone']['start'] as int;
-    if (data.email != const DataReplace.empty()) {
-      content = content.replaceRange(data.email.start, 3, '*' * data.email.replace);
-      print('consolog content $content');
+    if (title != translation(context).company) {
+      if (data.email != const DataReplace.empty()) {
+        // int replace = content.length < 12 ? 8 : data.email.replace;
+        content = content.replaceRange(data.email.start, 3, '*' * data.email.replace);
+      }
     }
+    print('log content ${translation(context).company}');
     return Column(
       children: [
         Row(
@@ -984,12 +988,6 @@ class _ScreenProfileState extends State<ScreenProfile> {
         )
       ],
     );
-  }
-
-  bool isValidEmail(String email) {
-    String emailPattern = r'^[\w-\.]+@([\w-]+\.)+[\w-]{3,4}$';
-    RegExp regExp = RegExp(emailPattern);
-    return regExp.hasMatch(email);
   }
 
   Widget createNewCompany(BuildContext context) {
@@ -1069,7 +1067,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
           if (title == "Email" && !value.contains("@") && value.isNotEmpty) {
             return translation(context).alertEmailContain;
           }
-          if (title == "Email" && isValidEmail(value) == false && value.isNotEmpty) {
+          if (title == "Email" && MyValidator.isValidEmail(value) == false && value.isNotEmpty) {
             return translation(context).alertEmailFormat;
           }
         },
@@ -1269,7 +1267,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                       validator: (value) {
                         if (value!.isEmpty || value == '') {
                           return translation(context).alertEmpty;
-                        } else if (title == "Email" && isValidEmail(value) == false && value.isNotEmpty) {
+                        } else if (title == "Email" && MyValidator.isValidEmail(value) == false && value.isNotEmpty) {
                           return translation(context).alertEmailFormat;
                         } else if (title == "Email" && !value.contains("@")) {
                           return translation(context).alertEmailContain;
@@ -1654,7 +1652,11 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 if (await canLaunch(url)) {
                   await launch(url);
                 } else {
-                  throw 'Không thể gọi số điện thoại $url';
+                  // throw 'Không thể gọi số điện thoại $url';
+                  if (mounted) {
+                    Navigator.of(context).pop();
+                    MySnackBar.showSnackBar(context, title: 'Không thể gọi $phone', color: kredAccent);
+                  }
                 }
               }),
         ],
@@ -1680,7 +1682,10 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 if (await canLaunch(url)) {
                   await launch(url);
                 } else {
-                  throw 'Không thể gọi số điện thoại $url';
+                  if (mounted) {
+                    Navigator.of(context).pop();
+                    MySnackBar.showSnackBar(context, title: '${translation(context).alertCantCall} $phone', color: kredAccent);
+                  }
                 }
               }),
           BottomSheetAction(
@@ -1690,6 +1695,10 @@ class _ScreenProfileState extends State<ScreenProfile> {
               ),
               onPressed: (context) {
                 Navigator.of(context).pop();
+                if (phone.contains('*')) {
+                  MySnackBar.showSnackBar(context, title: '${translation(context).alertCantCall} $phone', color: kredAccent);
+                  return;
+                }
                 validateAndCall(phoneOriginal);
               }),
         ],

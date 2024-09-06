@@ -31,8 +31,6 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   TicketsCubit(this.repository, this.socket) : super(TicketsState()) {
     //init socket when call class TicketsCubit
-    initSocket();
-    print('initSocket TicketsCubit');
   }
   int? idSelectedDepartment;
   int? idSelectedAgent;
@@ -140,6 +138,12 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   bool socketEvent = false;
   List dataTotal = [];
+
+  /// dispose socket
+  void closeSocketChat() {
+    socket.disposes();
+  }
+
   //initial socket
   void initSocket() {
     socket.connect();

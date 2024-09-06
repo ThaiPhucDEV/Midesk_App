@@ -1,4 +1,5 @@
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_imagemore.dart';
+import 'package:midesk/utils/validator/custom_validator.dart';
 
 import '../../../../../bloc/sip/cubit.dart';
 import '../../../../../components/snackCustom.dart';
@@ -1138,7 +1139,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                                     ? Text(state.contacts.data[index].email,
                                                                         maxLines: 2, overflow: TextOverflow.ellipsis)
                                                                     : Text(state.contacts.data[index].email
-                                                                        .replaceRange(data.phone.start, data.phone.replace, '*' * data.phone.replace)
+                                                                        .replaceRange(data.phone.start, 3, '*' * data.phone.replace)
                                                                         .toString()),
                                                           ),
                                                         );
@@ -1316,12 +1317,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     return !_numberOnlyRegex.hasMatch(text);
   }
 
-  bool isValidEmail(String email) {
-    String emailPattern = r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$';
-    RegExp regExp = RegExp(emailPattern);
-    return regExp.hasMatch(email);
-  }
-
   Widget textFieldRequester({required TextEditingController controller, TextInputType? type}) {
     return SizedBox(
         child: Card(
@@ -1370,7 +1365,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                 if (!value.contains("@") && value.isNotEmpty) {
                   return translation(context).alertEmailContain;
                 }
-                if (isValidEmail(value) == false && value.isNotEmpty) {
+                if (MyValidator.isValidEmail(value) == false && value.isNotEmpty) {
                   return translation(context).alertEmailFormat;
                 }
               }

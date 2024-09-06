@@ -180,7 +180,6 @@ class TicketsState extends Equatable {
   bool isHideBottom;
   bool isPin = false;
   Tickets isPinTicket;
-
 //--- ticket contact---//
   final FilterTimeTicketContact filterTimeTicketContact;
   TicketsFilter filter;
@@ -192,7 +191,6 @@ class TicketsState extends Equatable {
   //load data first
   bool firstYour = false;
   bool firstUnSTeam = false;
-
   bool firstPenTeam = false;
   bool firstFl = false;
   bool firstCreated = false;

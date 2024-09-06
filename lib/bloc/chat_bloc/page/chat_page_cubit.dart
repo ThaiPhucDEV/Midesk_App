@@ -34,13 +34,17 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     Debouncers debounce = Debouncers();
     _socket.connect();
     _socket.listenHandleMess((p0) {
-      if (p0['errorMessage'].toString().contains('reconnect OA')) {
-        if (!_isDisposed) {
-          emit(state.copyWith(mess: 'Reconnect OA', status: Status.reconnectOA, isSended: false));
-          emit(state.copyWith(status: Status.success, isSended: false));
-          log('===:: EVENT HANDLE MESSAGE SOCKET $p0');
-        }
+      // var inValid = 'Access token is invalid';
+      // var reconnectOA = 'Reconnect OA';
+      var keyErrorJson = "${p0['errorMessage']}";
+
+      // if (keyErrorJson.contains(reconnectOA) || keyErrorJson.contains(inValid)) {
+      if (!_isDisposed) {
+        emit(state.copyWith(mess: keyErrorJson, status: Status.reconnectOA, isSended: false));
+        emit(state.copyWith(status: Status.success, isSended: false));
+        log('===:: EVENT HANDLE MESSAGE SOCKET $p0');
       }
+      // }
     });
     _socket.listenHandleMessNotToken((p0) {
       var data = "${p0['message']}".contains('Not found');

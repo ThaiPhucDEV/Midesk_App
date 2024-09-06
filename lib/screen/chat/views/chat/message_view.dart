@@ -1,20 +1,16 @@
 import 'dart:developer';
 import 'dart:io';
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
-import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'package:midesk/components/snackCustom.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
-import 'package:midesk/screen/chat/views/chat/close_chat/chatbubble.dart';
+import 'package:midesk/screen/chat/views/widget/component/chatbubble.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
@@ -24,11 +20,12 @@ import 'package:midesk/utils/date_common.dart';
 import 'package:open_file_plus/open_file_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import '../../../../bloc/sip/cubit.dart';
-import '../../../../model/chat/ChatMessage.dart';
 import '../../../../utils/download_service.dart';
 import '../../../home_screen/bottomNav/ticket/item_ticket/item_imagemore.dart';
 import '../../../navigation/router.dart';
+import '../widget/component/chatbubbleCustomer.dart';
 
+//ignore: must_be_immutable
 class MessageView extends StatefulWidget {
   String idKey;
   String datetime;
@@ -667,15 +664,16 @@ class _DocsMessageState extends State<DocsMessage> {
           InkWell(
               onTap: () async {
                 // await openFile(context, name: fileName, url: linkFile, fileName: fileName);
-                final file = await DownLoadService.downloadFile(widget.linkFile, widget.fileName).whenComplete(() {
-                  SipCubit.instance.isBlockLife = false;
-                });
+                final file = await DownLoadService.downloadFile(widget.linkFile, widget.fileName);
+
                 if (file == null) {
                   if (mounted) {
                     MySnackBar.showSnackBar(context, title: translation(context).notifyCanOpenFile, color: kredAccent);
                   }
                 } else {
-                  OpenFile.open(file.path);
+                  OpenFile.open(file.path).whenComplete(() {
+                    SipCubit.instance.isBlockLife = false;
+                  });
                 }
               },
               child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [

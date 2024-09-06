@@ -63,7 +63,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
   late TicketNewCubit cubit;
   late TicketsCubit cubitTickets;
   late TicketDetailCubit cubitDetail;
-  var socket = SocketChat();
+  // SocketChat socket;
   String deviceTokenVOIP = "";
   int count = 1;
   final RouteObserver<PageRoute> routeObserver = RouteObserver<PageRoute>();
@@ -86,10 +86,12 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
     init();
     scrollController = ScrollController();
     WidgetsBinding.instance.addObserver(this);
-    // socket.connect();
     cubitTickets = BlocProvider.of<TicketsCubit>(context);
+
+    cubitTickets.initSocket();
+    print('initSocket TicketsCubit');
     super.initState();
-    initNetWork();
+    // initNetWork();
     //init data contact for isar
     context.read<TicketNewCubit>().fetchRequester();
     fetchNotify();
