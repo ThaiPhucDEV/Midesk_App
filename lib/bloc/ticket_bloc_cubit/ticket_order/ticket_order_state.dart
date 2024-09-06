@@ -1,12 +1,14 @@
 part of 'ticket_order_cubit.dart';
 
-enum StateOrder { init, loading, loaded, fail }
+enum StateOrder { init, loading, loaded, fail, exists }
 
 @immutable
 // sealed
 //ignore: must_be_immutable
 class TicketOrderState extends Equatable {
   StateOrder? state;
+  String? message;
+  String? timeUpdate;
   String? company;
   String? channel;
   String? promotion;
@@ -22,10 +24,20 @@ class TicketOrderState extends Equatable {
   List<ObjectOrder> listCompany;
   List<ObjectOrder> listChannel;
   List<ObjectOrder> dataOrders;
+  List<Province> provinces;
+  List<District> districts;
+  Province? provinceSelected;
+  District? districtSelected;
 
   TicketOrderState({
     this.state = StateOrder.init,
+    this.districtSelected = const District.empty(),
+    this.provinceSelected = const Province.empty(),
+    this.timeUpdate = '',
     this.company = '',
+    this.message = '',
+    this.districts = const [],
+    this.provinces = const [],
     this.listProduct = const [],
     this.dataOrders = const [],
     this.listCompany = const [],
@@ -43,10 +55,16 @@ class TicketOrderState extends Equatable {
 
   TicketOrderState copyWith({
     StateOrder? state,
+    List<Province>? provinces,
+    List<District>? districts,
+    District? districtSelected,
+    Province? provinceSelected,
     List<ObjectOrder>? listProduct,
     List<ObjectOrder>? listChannel,
     List<ObjectOrder>? listCompany,
     List<ObjectOrder>? dataOrders,
+    String? timeUpdate,
+    String? message,
     String? company,
     String? channel,
     String? promotion,
@@ -59,6 +77,12 @@ class TicketOrderState extends Equatable {
     bool? enableSearchProduct,
   }) {
     return TicketOrderState(
+      districts: districts ?? this.districts,
+      districtSelected: districtSelected ?? this.districtSelected,
+      provinceSelected: provinceSelected ?? this.provinceSelected,
+      provinces: provinces ?? this.provinces,
+      timeUpdate: timeUpdate ?? this.timeUpdate,
+      message: message ?? this.message,
       enableSearchChannel: enableSearchChannel ?? this.enableSearchChannel,
       enableSearchCompany: enableSearchCompany ?? this.enableSearchCompany,
       enableSearchProduct: enableSearchProduct ?? this.enableSearchProduct,
@@ -80,7 +104,13 @@ class TicketOrderState extends Equatable {
   @override
   // TODO: implement props
   List<Object?> get props => [
+        districts,
+        districtSelected,
+        provinceSelected,
+        provinces,
+        timeUpdate,
         state,
+        message,
         dataOrders,
         enableSearchProduct,
         enableSearchChannel,
