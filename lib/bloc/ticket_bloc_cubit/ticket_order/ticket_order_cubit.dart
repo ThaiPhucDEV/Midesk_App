@@ -20,9 +20,9 @@ class TicketOrderCubit extends Cubit<TicketOrderState> {
     Province(name: 'Quang binh', id: 35, district: []),
   ];
   final List<ObjectOrder> listProduct = [
-    ObjectOrder(name: 'IP 8 promax', price: '100000000', quantity: 0),
-    ObjectOrder(name: 'Samsung j7', price: '20000000', quantity: 0),
-    ObjectOrder(name: 'Read me note 9me note 9', price: '50000000', quantity: 0),
+    ObjectOrder(name: 'IP 8 promax', price: '100000000', quantity: 0, vat: "500.000"),
+    ObjectOrder(name: 'Samsung j7', price: '20000000', quantity: 0, vat: "300.000"),
+    ObjectOrder(name: 'Read me note 9me note 9', price: '50000000', quantity: 0, vat: "600.000"),
   ];
   final List<ObjectOrder> listCompany = [
     ObjectOrder(name: 'Công ty MiVN', price: '100000000', quantity: 0),
@@ -51,6 +51,7 @@ class TicketOrderCubit extends Cubit<TicketOrderState> {
     emit(state.copyWith(
         state: StateOrder.loaded,
         provinces: provinces,
+        districts: provinces.first.district,
         dataOrders: dataOrders,
         provinceSelected: provinces.first,
         districtSelected: provinces.first.district.first,

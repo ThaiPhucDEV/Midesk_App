@@ -7,8 +7,6 @@ import 'package:midesk/model/home/contacts/activities.dart';
 import 'package:midesk/model/home/contacts/contacts.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
-import 'package:midesk/service/socket/socket_service_chat.dart';
-import 'package:midesk/utils/action/debounce.dart';
 import '../../../model/chat/MessageDetail.dart';
 import '../../../model/home/contacts/ZaloID.dart';
 import '../../../model/home/contacts/contact.dart';

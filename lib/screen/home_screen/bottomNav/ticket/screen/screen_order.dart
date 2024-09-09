@@ -14,10 +14,12 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.da
 class ObjectOrder {
   String name;
   String price;
+  String vat;
   int quantity;
-  ObjectOrder({this.name = '', this.price = '', this.quantity = 0});
+  ObjectOrder({this.vat = '100.000', this.name = '', this.price = '', this.quantity = 0});
   factory ObjectOrder.fromJson(Map<String, dynamic> json) {
     return ObjectOrder(
+      vat: json['vat'],
       name: json['name'],
       price: json['price'],
       quantity: json['quantily'],
@@ -46,7 +48,18 @@ class _ScreenOrderState extends State<ScreenOrder> {
   final TextEditingController textEditingController = TextEditingController();
   final controllerNote = TextEditingController();
   final controllerAddress = TextEditingController();
+  //text-field company
+
+  final controllerName = TextEditingController();
+  final controllerPhone = TextEditingController();
+  final controllerEmail = TextEditingController();
+  final controllerAddressCompany = TextEditingController();
+  //text-field promotion
+  var controllerPromotion = TextEditingController();
+  var controllerShipFee = TextEditingController();
+  var controllerDeposit = TextEditingController();
   late final TicketOrderCubit cubit;
+  String vatAmount = '';
   @override
   void initState() {
     // TODO: implement initState
@@ -56,8 +69,16 @@ class _ScreenOrderState extends State<ScreenOrder> {
   }
 
   double sum = 0.0;
+  //sum total final
+  String sumTotal = '0';
   String formatVND = '0';
   bool isCheckBoxVat = false;
+  String handleTotalAmount() {
+    var totalAmount = sumTotal.replaceAll(',', '');
+    var data = double.parse(totalAmount);
+    return buildFormat(data);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -144,29 +165,61 @@ class _ScreenOrderState extends State<ScreenOrder> {
                               child: ListView(padding: EdgeInsets.zero, children: [
                             for (var item in state.dataOrders)
                               buildItemOrder(item, addCart: () {
-                                sum = sum + double.parse(item.price);
+                                sum = (sum + double.parse(item.price));
                                 formatVND = buildFormat(sum);
+                                sumTotal = buildFormat(sum);
+                                _calculateTotalAmount();
                               }, removeCart: () {
-                                sum = sum - double.parse(item.price);
+                                sum = (sum - double.parse(item.price));
+                                sumTotal = buildFormat(sum);
                                 formatVND = buildFormat(sum);
+                                _calculateTotalAmount();
                               })
                           ]))
                         ])),
                     const Divider(),
-                    Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [const Text("Total: ", style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500)), Text("$formatVND ")]),
-                    buildItemPromotion("- Promotion: "),
-                    const Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [Text("VAT: ", style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500)), Text("0")]),
-                    buildItemPromotion("- Shipping fee: "),
-                    buildItemPromotion("- Deposit: "),
+                    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                      const Text("Total: ", style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500)),
+                      Padding(
+                        padding: const EdgeInsets.only(right: 4.0),
+                        child: Text("${handleTotalAmount()}"),
+                      )
+                    ]),
+                    buildItemPromotion(
+                      "- Promotion: ",
+                      onFieldSubmit: (value) {
+                        //convert and replace value input contain character ,
+                        _calculateTotalAmount();
+                      },
+                      controller: controllerPromotion,
+                    ),
+                    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                      Text("VAT: ", style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500)),
+                      Padding(
+                        padding: EdgeInsets.only(right: 4.0),
+                        child: Text(vatAmount),
+                      )
+                    ]),
+                    buildItemPromotion(
+                      "- Shipping fee: ",
+                      controller: controllerShipFee,
+                      onFieldSubmit: (value) {
+                        _calculateTotalAmount();
+                      },
+                    ),
+                    buildItemPromotion(
+                      "- Deposit: ",
+                      controller: controllerDeposit,
+                      onFieldSubmit: (p0) {
+                        _calculateTotalAmount();
+                      },
+                    ),
                     const SizedBox(height: 10),
                     Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text("Total payment: $formatVND", style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
-                        const Text(" VND")
+                        Text("Total payment: ", style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
+                        Text("$formatVND VND", style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
                       ],
                     ),
                   ]),
@@ -202,32 +255,79 @@ class _ScreenOrderState extends State<ScreenOrder> {
     );
   }
 
-  buildItemPromotion(String title) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(6, 6, 0, 6),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(title, style: const TextStyle(fontStyle: FontStyle.italic)),
-          SizedBox(
-              width: 80,
-              child: TextFormField(
-                cursorHeight: 18,
-                textAlign: TextAlign.right,
-                decoration: const InputDecoration(
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(borderSide: BorderSide(color: Colors.grey)),
-                  isDense: true,
-                  hintText: "0",
-                  contentPadding: EdgeInsets.only(top: 8, right: 4),
-                ),
-              ))
-        ],
-      ),
-    );
+  void _calculateTotalAmount() {
+    String discountText = controllerPromotion.text;
+    String deliveryShipFee = controllerShipFee.text;
+    String depositText = controllerDeposit.text;
+
+    // convert to double
+    double discount = discountText.isNotEmpty ? double.tryParse(discountText) ?? 0 : 0;
+    double deliveryFee = deliveryShipFee.isNotEmpty ? double.tryParse(deliveryShipFee) ?? 0 : 0;
+    double deposit = depositText.isNotEmpty ? double.tryParse(depositText) ?? 0 : 0;
+
+    //convert total Amount //convert value to double
+    var totalAmount = sumTotal.replaceAll(',', '');
+    var valueAmount = double.parse(totalAmount);
+    var finalAmount = 0.0;
+
+    ///VAT
+    if (valueAmount > 0.0) {
+      var dataFormatVat = (valueAmount - discount) * 0.1;
+      log('dataFormatVat $dataFormatVat');
+      vatAmount = buildFormat(dataFormatVat);
+    } else {
+      vatAmount = buildFormat(0.0);
+    }
+    // update total amount , satisfy recipe
+    setState(() {
+      if (finalAmount < 0.0) {
+        formatVND = buildFormat(0.0);
+        controllerPromotion.clear();
+        controllerDeposit.clear();
+        controllerShipFee.clear();
+      } else {
+        //vat
+        var vat = vatAmount.replaceAll(',', '');
+        var dataVat = double.parse(vat);
+
+        finalAmount = valueAmount - discount + dataVat + deliveryFee - deposit;
+        formatVND = buildFormat(finalAmount);
+      }
+      log('total Amount $finalAmount');
+    });
   }
 
+  void formatUITextField(double input, controller) {
+    final String formatted = _formatter.format(input);
+    controller.value = controller.value.copyWith(text: formatted, selection: TextSelection.collapsed(offset: formatted.length));
+  }
+
+  //sum = sum + double.parse(item.price);
+  Debouncers debounce = Debouncers();
+  buildItemPromotion(String title, {Function(String)? onFieldSubmit, TextEditingController? controller}) {
+    return Padding(
+        padding: const EdgeInsets.fromLTRB(6, 6, 0, 6),
+        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          Text(title, style: const TextStyle(fontStyle: FontStyle.italic)),
+          SizedBox(
+              width: 140,
+              child: TextFormField(
+                  keyboardType: TextInputType.numberWithOptions(signed: true),
+                  controller: controller,
+                  onFieldSubmitted: onFieldSubmit,
+                  cursorHeight: 16,
+                  textAlign: TextAlign.right,
+                  decoration: const InputDecoration(
+                      filled: true,
+                      fillColor: Colors.white,
+                      border: OutlineInputBorder(borderSide: BorderSide(color: Colors.grey)),
+                      isDense: true,
+                      hintText: "0",
+                      contentPadding: EdgeInsets.symmetric(vertical: 3, horizontal: 4))))
+        ]));
+  }
+
+  final NumberFormat _formatter = NumberFormat('#,###');
   String buildFormat(double data) => NumberFormat("#,##0").format(data);
   buildDialogCreateChannel(BuildContext context) {
     return showDialog(
@@ -277,10 +377,10 @@ class _ScreenOrderState extends State<ScreenOrder> {
                                 child: SingleChildScrollView(
                                     padding: EdgeInsets.zero,
                                     child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                      buildTFieldCompany('Name:'),
-                                      buildTFieldCompany('Phone:'),
-                                      buildTFieldCompany('Email:'),
-                                      buildTFieldCompany('Address:'),
+                                      buildTFieldCompany('Name:', controller: controllerName, onClear: true),
+                                      buildTFieldCompany('Phone:', controller: controllerPhone, onClear: true),
+                                      buildTFieldCompany('Email:', controller: controllerEmail, onClear: true),
+                                      buildTFieldCompany('Address:', controller: controllerAddressCompany, onClear: true),
                                       buildDropProvinceCompany('Province', state),
                                       buildDropDistrictCompany('District', state),
                                       const SizedBox(height: 10),
@@ -303,30 +403,40 @@ class _ScreenOrderState extends State<ScreenOrder> {
 
   Widget buildTFieldCompany(String title, {bool onClear = false, TextEditingController? controller}) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(children: [
-          Expanded(child: Text(title, style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 14, fontWeight: FontWeight.w500))),
-          Expanded(
-            flex: 3,
-            child: TextFormField(
-                controller: controller,
-                onChanged: text,
-                minLines: 1,
-                keyboardType: TextInputType.text,
-                maxLines: 3,
-                decoration: InputDecoration(
-                    suffixIcon: IconButton(
-                      onPressed: () {
-                        if (onClear) controller!.text = '';
-                      },
-                      icon: const Icon(Icons.highlight_remove_sharp),
-                      splashRadius: 20,
-                    ),
-                    isDense: true,
-                    contentPadding: EdgeInsets.symmetric(vertical: 8, horizontal: 6),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)))),
-          ),
-          const SizedBox(width: 6)
-        ]),
+        child: StatefulBuilder(
+          builder: (context, setState) => Row(children: [
+            Expanded(child: Text(title, style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 14, fontWeight: FontWeight.w500))),
+            Expanded(
+              flex: 3,
+              child: TextFormField(
+                  controller: controller,
+                  onChanged: (value) {
+                    setState(() {});
+                  },
+                  minLines: 1,
+                  keyboardType: TextInputType.text,
+                  maxLines: 3,
+                  decoration: InputDecoration(
+                      hintText: 'Enter $title'.replaceAll(':', ''),
+                      hintStyle: TextStyle(fontSize: 13),
+                      suffixIcon: IconButton(
+                        padding: EdgeInsets.zero,
+                        onPressed: () {
+                          if (onClear) {
+                            controller.text = '';
+                            setState(() {});
+                          }
+                        },
+                        icon: Icon(controller!.text.isNotEmpty ? Icons.highlight_remove_sharp : null),
+                        splashRadius: 20,
+                      ),
+                      isDense: true,
+                      contentPadding: EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)))),
+            ),
+            const SizedBox(width: 6)
+          ]),
+        ),
       );
 
   Widget buildDropProvinceCompany(String title, TicketOrderState state) => Padding(
@@ -336,7 +446,7 @@ class _ScreenOrderState extends State<ScreenOrder> {
         Expanded(
             flex: 3,
             child: SizedBox(
-                height: 40,
+                height: 45,
                 child: DropdownButtonHideUnderline(
                     child: DropdownButton2<Province>(
                         // isDense: true,
@@ -353,7 +463,8 @@ class _ScreenOrderState extends State<ScreenOrder> {
                           // setState(() {
                           //   state.provinceSelected = value!;
                           // });
-                        }))))
+                        })))),
+        const SizedBox(width: 6)
       ]));
 
   Widget buildDropDistrictCompany(String title, TicketOrderState state) => Padding(
@@ -363,7 +474,7 @@ class _ScreenOrderState extends State<ScreenOrder> {
         Expanded(
             flex: 3,
             child: SizedBox(
-                height: 40,
+                height: 45,
                 child: DropdownButtonHideUnderline(
                     child: DropdownButton2<District>(
                         buttonDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.5, color: Colors.grey)),
@@ -376,12 +487,13 @@ class _ScreenOrderState extends State<ScreenOrder> {
                         value: state.districtSelected,
                         onChanged: (District? value) {
                           cubit.handleSelectDistrict(value!);
-                        }))))
+                        })))),
+        const SizedBox(width: 6)
       ]));
 
   buildItemOrder(ObjectOrder order, {Function? addCart, Function? removeCart}) {
     int price = int.parse(order.price);
-    String formattedPrice = NumberFormat('#,###').format(price);
+    String formattedPrice = NumberFormat('#,##0').format(price);
 
     return InkWell(
       onTap: () {},
@@ -442,8 +554,8 @@ class _ScreenOrderState extends State<ScreenOrder> {
                       } else {
                         setState(() {
                           order.quantity--;
+                          removeCart!();
                         });
-                        removeCart!();
                       }
                     },
                     icon: const Icon(Icons.remove)),
@@ -500,6 +612,7 @@ class DropDownOrder extends StatefulWidget {
 
 class _DropDownOrderState extends State<DropDownOrder> {
   String hintDrop = '';
+  var controllerProduct = TextEditingController();
   late TicketOrderCubit cubit;
   initialDropdown() {
     switch (widget.title) {
@@ -517,7 +630,6 @@ class _DropDownOrderState extends State<DropDownOrder> {
     }
   }
 
-  var controller = TextEditingController();
   @override
   void initState() {
     // TODO: implement initState
@@ -548,7 +660,7 @@ class _DropDownOrderState extends State<DropDownOrder> {
                   isProduct
                       ? Column(children: [
                           TextFormField(
-                            controller: controller,
+                            controller: controllerProduct,
                             onChanged: (String value) {
                               setState(() {
                                 isSearch = true;
@@ -562,18 +674,20 @@ class _DropDownOrderState extends State<DropDownOrder> {
                                   onPressed: () {},
                                   icon: const Icon(Icons.search),
                                 ),
-                                suffixIcon: IconButton(
-                                  splashRadius: 20,
-                                  onPressed: () {
-                                    // cubit.controlSearchProduct(false);
+                                suffixIcon: controllerProduct.text.isNotEmpty
+                                    ? IconButton(
+                                        splashRadius: 20,
+                                        onPressed: () {
+                                          // cubit.controlSearchProduct(false);
 
-                                    setState(() {
-                                      isSearch = false;
-                                    });
-                                    controller.text = '';
-                                  },
-                                  icon: const Icon(Icons.highlight_remove_sharp),
-                                )),
+                                          setState(() {
+                                            isSearch = false;
+                                          });
+                                          controllerProduct.text = '';
+                                        },
+                                        icon: const Icon(Icons.highlight_remove_sharp),
+                                      )
+                                    : null),
                             onTap: () {
                               setState(() {
                                 isSearch = true;
@@ -604,7 +718,7 @@ class _DropDownOrderState extends State<DropDownOrder> {
                                         itemBuilder: (context, index) => InkWell(
                                             onTap: () {
                                               setState(() {
-                                                controller.text = widget.items[index].name;
+                                                controllerProduct.text = widget.items[index].name;
                                                 isSearch = false;
                                               });
                                               cubit.handleAddItemCart(widget.items[index]);
