@@ -59,7 +59,6 @@ class HomeScreen extends StatefulWidget {
 
 class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserver {
   ScrollController scrollController = ScrollController();
-  var auth = Authorize();
   late TicketNewCubit cubit;
   late TicketsCubit cubitTickets;
   late TicketDetailCubit cubitDetail;
@@ -83,6 +82,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
 
   @override
   void initState() {
+    Authorize().init(locator.get<UserLocator>().getUserMap());
     init();
     scrollController = ScrollController();
     WidgetsBinding.instance.addObserver(this);
@@ -322,7 +322,6 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
 
   @override
   Widget build(BuildContext context) {
-    auth.init(locator.get<UserLocator>().getUserMap());
     SizeExtension().init(context);
     return Builder(builder: (context) {
       return WillPopScope(
@@ -349,7 +348,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
                         padding: const EdgeInsets.only(bottom: 5),
                         child: Image.asset('assets/images/ticket.png',
                             width: SizeExtension.safeBlockVertical! * 8, height: SizeExtension.safeBlockHorizontal! * 6))),
-                if (auth.IsView('social'))
+                if (Authorize().IsView('social'))
                   BottomNavigationBarItem(
                       activeIcon: Padding(
                           padding: const EdgeInsets.only(bottom: 5),
@@ -372,7 +371,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
                         padding: const EdgeInsets.only(bottom: 5),
                         child: Image.asset('assets/images/people.png',
                             width: SizeExtension.safeBlockVertical! * 8, height: SizeExtension.safeBlockHorizontal! * 6))),
-                if (auth.IsView('social'))
+                if (Authorize().IsView('social'))
                   BottomNavigationBarItem(
                       activeIcon: Padding(
                           padding: const EdgeInsets.only(bottom: 5),
@@ -450,8 +449,8 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
   }
 
   _buildBody() {
-    bool isCheckMess = (auth.IsView('social'));
-    bool isCheckContact = (auth.IsView('contact'));
+    bool isCheckMess = (Authorize().IsView('social'));
+    bool isCheckContact = (Authorize().IsView('contact'));
     int index = selectedIndex + 1;
     if (isCheckMess == false) {
       switch (selectedIndex) {

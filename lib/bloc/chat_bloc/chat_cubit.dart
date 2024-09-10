@@ -1,6 +1,5 @@
 import 'dart:developer';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:get/state_manager.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/user/user_locator.dart';
 import 'package:midesk/network/app_exception.dart';
@@ -259,7 +258,6 @@ class ChatCubit extends Cubit<ChatState> {
 
 //handle try catch
   void tryCatchError(AppException e) {
-    bool showError = true;
     log('handle Code tryCatchError $e');
     if (e is TimeOutException) {
       emit(state.copyWith(status: StateStatus.handleByStatusCode, mess: 'TimeOutException', isVisibi: true));

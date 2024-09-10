@@ -1,3 +1,5 @@
+import 'package:midesk/utils/show_hide_info.dart';
+
 import 'export/export_ticket_screen.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart' as sc;
 import 'package:flutter/material.dart';
@@ -13,9 +15,7 @@ class TicketScreen extends StatefulWidget {
 
 class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixin {
   //declare variable used for the screen
-  final authorize = Authorize();
   late TicketsCubit _cubit;
-  var authPermission = Authorize();
   List<String> listTimePicker = ["Today", "1 week", "1 month"];
   String strTitleTicketPrefe = '';
   int deleteTicketPrefe = -1;
@@ -83,8 +83,6 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     _cubit.initialPinTicket();
     var data = locator.get<UserLocator>().getUser();
     var id = data.data_user.agent_id;
-    authPermission.init(locator.get<UserLocator>().getUserMap());
-    authorize.init(locator.get<UserLocator>().getUserMap());
     print("${locator.get<UserLocator>().getUser()}");
     //call this function if connected with internet
     if (isConnected) {
@@ -175,7 +173,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
               )
           ],
         ),
-        floatingActionButton: (authPermission.IsAdd('timeline'))
+        floatingActionButton: (Authorize().IsAdd('timeline'))
             ? FloatingActionButton(
                 backgroundColor: Colors.green,
                 onPressed: () {
@@ -2048,7 +2046,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                   SizedBox(
                                                     width: size.width * 0.6,
                                                     child: Text(
-                                                      _cubit.agents[index].fullname,
+                                                      ShowHideInfo.maskPhoneNumber(_cubit.agents[index].fullname),
                                                       style: const TextStyle(color: Colors.black, fontSize: 12),
                                                     ),
                                                   ),
@@ -2058,7 +2056,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                   SizedBox(
                                                     width: size.width * 0.6,
                                                     child: Text(
-                                                      _cubit.agents[index].email,
+                                                      _cubit.agents[index].email.isNotEmpty ? _cubit.agents[index].email : "No email",
                                                       style: const TextStyle(color: Colors.black, fontSize: 12),
                                                     ),
                                                   ),
@@ -2155,7 +2153,9 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   Text(
-                    value ?? (type == AGENT_REQUESTER ? translation(context).requester : translation(context).assignee),
+                    value != null
+                        ? ShowHideInfo.maskPhoneNumber(value)
+                        : (type == AGENT_REQUESTER ? translation(context).requester : translation(context).assignee),
                     style: TextStyle(color: (value != null) ? Colors.black : Colors.grey, fontSize: 12),
                   ),
                   const Spacer(),

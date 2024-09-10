@@ -41,7 +41,6 @@ class _ScreenInformationState extends State<ScreenInformation> {
   late ContactsCubit _cubit;
   late TicketsCubit _ticketsCubit;
 
-  final Authorize authorize = Authorize();
   final _dbTab1 = [AppString.textProfile, AppString.textTicket, AppString.textActivity];
   String getTitleTab(String data) {
     if (data == AppString.textProfile) {
@@ -60,7 +59,6 @@ class _ScreenInformationState extends State<ScreenInformation> {
     _ticketsCubit = context.read<TicketsCubit>();
     // _cubit.fetchDetailContacts(id: widget.id, idKey: widget.idKey, type: widget.tContact);
     super.initState();
-    authorize.init(locator.get<UserLocator>().getUserMap());
   }
 
   @override
@@ -81,7 +79,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                     Navigator.pop(context);
                   },
                   icon: const Icon(Icons.keyboard_backspace_rounded, color: Colors.white))),
-          bottom: (authorize.IsView('social'))
+          bottom: (Authorize().IsView('social'))
               ? TabBar(
                   onTap: (value) {
                     setState(() {});
@@ -172,11 +170,11 @@ class _ScreenInformationState extends State<ScreenInformation> {
   }
 
   checkPerEdit() {
-    return authorize.IsEdit('timeline');
+    return Authorize().IsEdit('timeline');
   }
 
   checkPerDelete() {
-    return authorize.IsDelete('timeline');
+    return Authorize().IsDelete('timeline');
   }
 
   buildNameContact(String input) {
@@ -210,7 +208,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                 if (widget.contactType == 'contact')
                   if (DefaultTabController.of(context).index == 0)
                     if (MyApp.network == NetworkStatus.connect)
-                      (authorize.IsEdit('contact') == false && authorize.IsDelete('contact') == false)
+                      (Authorize().IsEdit('contact') == false && Authorize().IsDelete('contact') == false)
                           ? PopupMenuButton(
                               enabled: false,
                               icon: const Text(''),
@@ -221,7 +219,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                               padding: EdgeInsets.zero,
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
                               itemBuilder: (context) => [
-                                if (authorize.IsEdit('contact'))
+                                if (Authorize().IsEdit('contact'))
                                   PopupMenuItem(
                                       padding: EdgeInsets.only(left: 8),
                                       value: 1,
@@ -233,7 +231,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                           const Icon(FontAwesomeIcons.penToSquare, color: Colors.black, size: 14)
                                         ],
                                       )),
-                                if (authorize.IsDelete('contact'))
+                                if (Authorize().IsDelete('contact'))
                                   PopupMenuItem(
                                       padding: EdgeInsets.only(left: 8),
                                       value: 2,

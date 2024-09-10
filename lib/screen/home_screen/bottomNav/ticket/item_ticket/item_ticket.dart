@@ -7,6 +7,7 @@ import 'package:midesk/utils/accessories/size/size.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/utils/date_common.dart';
+import 'package:midesk/utils/show_hide_info.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../../utils/funtion_common.dart';
 import '../../../../../utils/preference_utils.dart';
@@ -249,7 +250,7 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
                                               padding: const EdgeInsets.symmetric(vertical: 3.0),
                                               // width: SizeExtension.screenWidth! / 1.5,
                                               child: Text(
-                                                widget.title,
+                                                ShowHideInfo.maskPhoneNumber(widget.title),
                                                 // "${[widget.ticketId]} ${widget.title}",
                                                 maxLines: 2,
                                                 overflow: TextOverflow.ellipsis,
@@ -258,7 +259,9 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
                                       Container(
                                           margin: const EdgeInsets.only(left: 14.0),
                                           decoration: BoxDecoration(
-                                              color: buildColor(), border: Border.all(width: 0.5, color: buildColor()), borderRadius: const BorderRadius.all(Radius.circular(8.0))),
+                                              color: buildColor(),
+                                              border: Border.all(width: 0.5, color: buildColor()),
+                                              borderRadius: const BorderRadius.all(Radius.circular(8.0))),
                                           padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 6.0),
                                           child: Text(
                                               overflow: TextOverflow.ellipsis,
@@ -288,8 +291,9 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
                                         Padding(
                                           padding: const EdgeInsets.only(right: 5.0),
                                           child: Container(
-                                              decoration:
-                                                  BoxDecoration(border: Border.all(color: buildColorPri(), width: 0.5), borderRadius: const BorderRadius.all(Radius.circular(8.0))),
+                                              decoration: BoxDecoration(
+                                                  border: Border.all(color: buildColorPri(), width: 0.5),
+                                                  borderRadius: const BorderRadius.all(Radius.circular(8.0))),
                                               padding: const EdgeInsets.symmetric(vertical: 0.0, horizontal: 1.0),
                                               child: colorPriotiry()),
                                         ),
@@ -321,18 +325,21 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
     return Padding(
         padding: const EdgeInsets.only(left: 5.0),
         child: Container(
-            decoration: BoxDecoration(border: Border.all(width: 0.5), color: kBackGroundItemLink, borderRadius: const BorderRadius.all(Radius.circular(4.0))),
+            decoration:
+                BoxDecoration(border: Border.all(width: 0.5), color: kBackGroundItemLink, borderRadius: const BorderRadius.all(Radius.circular(4.0))),
             child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2.0, vertical: 1.0),
                 child: Row(children: [
                   SvgPicture.asset('assets/icon/share-icon.svg', height: 10.0, width: 10.0),
-                  const Padding(padding: EdgeInsets.only(left: 2.0), child: Text('CHA', style: TextStyle(fontSize: 10.0, fontWeight: FontWeight.bold)))
+                  const Padding(
+                      padding: EdgeInsets.only(left: 2.0), child: Text('CHA', style: TextStyle(fontSize: 10.0, fontWeight: FontWeight.bold)))
                 ]))));
   }
 
   Widget item({required String value, required Color? color}) {
     return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0), child: Text(FunctionCommon.titlePriority(value), style: TextStyle(color: color, fontSize: 8.0)));
+        padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
+        child: Text(FunctionCommon.titlePriority(value), style: TextStyle(color: color, fontSize: 8.0)));
   }
 
   Widget buildCategoryItem() {

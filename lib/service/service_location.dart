@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
+import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/model/user/user_locator.dart';
 import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
@@ -15,10 +16,10 @@ class SingletonService {
   Future<void> setupLocator() async {
     locator.registerLazySingleton(() => NavigationService());
     locator.registerLazySingleton(() => SocketChat());
+    locator.registerSingleton<Authorize>(Authorize());
     locator.registerSingleton<DioHttpProvider>(DioHttpProvider());
     locator.registerSingleton<UserLocator>(UserLocator());
-    locator.registerSingletonAsync<SharedPreferencesManager>(
-        () => SharedPreferencesManager.getInstance());
+    locator.registerSingletonAsync<SharedPreferencesManager>(() => SharedPreferencesManager.getInstance());
     await locator.allReady();
     //add route .key,pushname,class
   }
@@ -32,8 +33,7 @@ class NavigationService {
   }
 
   void backToLogin() {
-    BlocProvider.of<AuthenticationBloc>(navigatorKey.currentState!.context)
-        .add(AuthenticationLoggedOut());
+    BlocProvider.of<AuthenticationBloc>(navigatorKey.currentState!.context).add(AuthenticationLoggedOut());
     PreferenceUtils.remove("profile");
   }
 

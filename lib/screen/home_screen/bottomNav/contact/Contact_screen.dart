@@ -38,11 +38,11 @@ class ContactScreen extends StatefulWidget {
 
 class _ContactScreenState extends State<ContactScreen> {
   late ContactsCubit _cubit;
-  final Authorize authorize = Authorize();
+  // final Authorize authorize = Authorize();
   TextEditingController _controller = TextEditingController();
   @override
   void initState() {
-    authorize.init(locator.get<UserLocator>().getUserMap());
+    // authorize.init(locator.get<UserLocator>().getUserMap());
     _controller = TextEditingController();
     _cubit = BlocProvider.of<ContactsCubit>(context);
     _cubit.fetchContacts(refresh: true);
@@ -118,7 +118,7 @@ class _ContactScreenState extends State<ContactScreen> {
                 });
               })
         ]),
-        floatingActionButton: authorize.IsAdd('contact')
+        floatingActionButton: Authorize().IsAdd('contact')
             ? FloatingActionButton(
                 backgroundColor: Colors.green,
                 onPressed: () {

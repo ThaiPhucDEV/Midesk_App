@@ -82,7 +82,7 @@ class TicketOrderCubit extends Cubit<TicketOrderState> {
       listData.add(data);
       emit(state.copyWith(state: StateOrder.loaded, dataOrders: listData, message: 'new data', timeUpdate: timeUpdate));
     } else {
-      emit(state.copyWith(message: 'exists data', timeUpdate: '${DateTime.now()}'));
+      emit(state.copyWith(message: 'exists data', state: StateOrder.loaded, timeUpdate: '${DateTime.now()}'));
     }
   }
 

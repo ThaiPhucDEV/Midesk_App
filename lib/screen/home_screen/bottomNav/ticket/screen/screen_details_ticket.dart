@@ -9,6 +9,7 @@ import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_order.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
+import 'package:midesk/utils/show_hide_info.dart';
 import 'package:path/path.dart' as p;
 
 import '../export/export_ticket_detail.dart';
@@ -37,7 +38,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   final ValueNotifier<Datas2> selectedLink = ValueNotifier<Datas2>(const Datas2.empty());
 
   List<dynamic>? dataImages;
-  final auth = Authorize();
   FocusNode focusNode = FocusNode();
   bool expandText = false;
   List<XFile>? imageFileList = [];
@@ -64,7 +64,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   final formKey = GlobalKey<FormState>();
   final _formKey2 = GlobalKey<FormState>();
   final HtmlEditorController controller = HtmlEditorController();
-  final authPermission = Authorize();
   bool checkboxContent = true;
   bool checkboxEvent = true;
   String valueCboContent = '';
@@ -73,8 +72,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   @override
   void initState() {
     super.initState();
-    authPermission.init(locator.get<UserLocator>().getUserMap());
-    auth.init(locator.get<UserLocator>().getUserMap());
+
     editRequesterController = TextEditingController();
     _cubit = context.read<TicketDetailCubit>();
     //get detail
@@ -247,7 +245,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                     }
                                                     return null;
                                                   },
-                                                  initialValue: state.ticket.title,
+                                                  initialValue: ShowHideInfo.maskPhoneNumber(state.ticket.title),
                                                   readOnly: true,
                                                   decoration: InputDecoration(
                                                       border: InputBorder.none,
@@ -856,7 +854,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       } else {
                         ArgSeemore argument = ArgSeemore(
                             id: widget.id.toString(),
-                            checkPer: auth.IsEdit('timeline'),
+                            checkPer: Authorize().IsEdit('timeline'),
                             label: state.ticket.getTicketLabel.name,
                             is_isdelete: state.ticket.isDeleted,
                             tag: state.ticket.tags);
@@ -1121,11 +1119,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   }
 
   enableEdit() {
-    return auth.IsEdit('timeline');
+    return Authorize().IsEdit('timeline');
   }
 
   checkPerDelete() {
-    return auth.IsDelete('timeline');
+    return Authorize().IsDelete('timeline');
   }
 
   bool callAPI = false;
@@ -1309,7 +1307,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             SvgPicture.asset('assets/icon/share-icon.svg', height: 14.0, width: 14.0),
                             const SizedBox(width: 8.0),
                             SizedBox(
-                              width: 100.0,
+                              width: 110.0,
                               child: Text(translation(context).parentChildRelatitionShip,
                                   //create child tickets
                                   style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0)),
@@ -1512,7 +1510,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                           child: Icon(FontAwesomeIcons.upRightAndDownLeftFromCenter, size: 15, color: kBlueColor),
                                         ))),
                               ]),
-                              if (authPermission.IsAdd('macro'))
+                              if (Authorize().IsAdd('macro'))
                                 Row(mainAxisSize: MainAxisSize.min, children: [
                                   DropdownButtonHideUnderline(
                                     child: DropdownButton2(

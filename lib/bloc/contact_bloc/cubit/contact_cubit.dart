@@ -1,5 +1,4 @@
 import 'dart:developer';
-
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
@@ -431,7 +430,7 @@ class ContactsCubit extends Cubit<ContactsState> {
   //get profile contact
   Future fetchContacts({int page = 1, bool refresh = false}) async {
     if (refresh) {
-      // emit(state.copyWith(status: StateContact.loading, page: 1));
+      emit(state.copyWith(status: StateContact.loading, page: 1));
       if (firstRefresh == false) {
         emit(state.copyWith(status: StateContact.loading, contacts: [], page: 1));
       }

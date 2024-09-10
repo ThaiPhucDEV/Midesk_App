@@ -7,6 +7,12 @@ class Authorize {
     _roles = values["roles"];
   }
 
+  static final Authorize _singleton = Authorize._internal();
+  factory Authorize() {
+    return _singleton;
+  }
+  Authorize._internal();
+
 //---begin-permissions---///
   // isDashBoardViews(List<dynamic> values) {
   //   if (values.contains("view")) return true;

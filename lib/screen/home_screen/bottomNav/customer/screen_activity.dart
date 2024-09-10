@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
@@ -6,12 +8,12 @@ import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/home/contacts/contact.dart';
-
 import '../../../../bloc/contact_bloc/cubit/contact_cubit.dart';
+import '../../../../libs/auths/authorize.dart';
 import '../../../../libs/widgets/widget_emptydata.dart';
 import '../../../../model/home/contacts/activities.dart';
-import '../../../../theme/image.dart';
 import '../../../../utils/date_common.dart';
+import '../../../../utils/show_hide_info.dart';
 import '../../../navigation/Argument/agrument.dart';
 import '../../../navigation/router.dart';
 
@@ -20,10 +22,10 @@ class ScreenActivity extends StatefulWidget {
   Contact contact;
 
   @override
-  State<ScreenActivity> createState() => _ScreenActivityState();
+  State<ScreenActivity> createState() => ScreenActivityState();
 }
 
-class _ScreenActivityState extends State<ScreenActivity> {
+class ScreenActivityState extends State<ScreenActivity> {
   late ContactsCubit cubit;
 
   _buildIcon(String inputIcon) {
@@ -141,7 +143,7 @@ class _ScreenActivityState extends State<ScreenActivity> {
                       // width: MediaQuery.of(context).size.width * 0.85,
                       padding: const EdgeInsets.symmetric(vertical: 5.0),
                       child: Text(
-                        dataIndex.title.toString(),
+                        ShowHideInfo.maskPhoneNumber(dataIndex.title.toString()),
                         maxLines: 3,
                         style: const TextStyle(fontWeight: FontWeight.w500),
                         overflow: TextOverflow.ellipsis,

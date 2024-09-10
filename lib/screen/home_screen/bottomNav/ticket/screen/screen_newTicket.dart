@@ -1,5 +1,6 @@
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_imagemore.dart';
 import 'package:midesk/utils/validator/custom_validator.dart';
+import 'package:midesk/utils/show_hide_info.dart';
 
 import '../../../../../bloc/sip/cubit.dart';
 import '../../../../../components/snackCustom.dart';
@@ -60,7 +61,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   bool? isHidden;
   String? selectedValue;
   String dbLabel = '';
-  final authPermission = Authorize();
   final _priority = ["Urgent", "High", "Normal", "Low"];
   final _colorPri = [kUrgentPriority, kHighPriority, kNormalPriority, kLowPriority];
   final _key = GlobalKey<FormState>();
@@ -134,7 +134,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     // TODO: implement initState
     super.initState();
     cubit = BlocProvider.of<TicketNewCubit>(context);
-    authPermission.init(locator.get<UserLocator>().getUserMap());
     cubit.initialScreen();
     cubit.getMacros();
     cubit.initDropdownMacros();
@@ -941,7 +940,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
       // required TicketNewState state
       required List<AssignAgents> data}) {
     // cubit.fetchAgentByDepartmentsCubit(id: id);
-    ContactHide contactHide = authPermission.hideInformation('config_hide'); //['config_hide']['contact']['phone']['start'] as int;
+    ContactHide contactHide = Authorize().hideInformation('config_hide'); //['config_hide']['contact']['phone']['start'] as int;
 
     showGeneralDialog(
         context: context,
@@ -1018,7 +1017,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                               subtitle:
                                                   // contactHide.email == const DataReplace.empty()
                                                   //     ?
-                                                  Text(data[index].email ?? "null email", maxLines: 2, overflow: TextOverflow.ellipsis)
+                                                  Text(ShowHideInfo.maskEmail(data[index].email), maxLines: 2, overflow: TextOverflow.ellipsis)
                                               // : Text(
                                               //     data[index]['email'].toString().replaceRange(contactHide.phone.start,
                                               //         contactHide.phone.replace, '*' * contactHide.phone.replace),
@@ -1040,7 +1039,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   _buildStyleTitle(String title) => Text(title, style: const TextStyle(fontWeight: FontWeight.bold, color: k9E9E9E));
 
   _buildActionRequest({required BuildContext context, required String title, required TicketNewState state}) {
-    ContactHide data = authPermission.hideInformation('config_hide');
+    ContactHide data = Authorize().hideInformation('config_hide');
     String number = '';
     if (data.fullname == '') {
       number = '';
@@ -1124,7 +1123,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                               Navigator.pop(context);
                                                             },
                                                             title: Text(
-                                                              state.contacts.data[index].fullname,
+                                                              ShowHideInfo.maskPhoneNumber(state.contacts.data[index].fullname),
                                                               style: const TextStyle(color: kAppBar, fontSize: 16.0),
                                                               maxLines: 2,
                                                               overflow: TextOverflow.ellipsis,
@@ -1138,9 +1137,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                                 : (data.email == const DataReplace.empty())
                                                                     ? Text(state.contacts.data[index].email,
                                                                         maxLines: 2, overflow: TextOverflow.ellipsis)
-                                                                    : Text(state.contacts.data[index].email
-                                                                        .replaceRange(data.phone.start, 3, '*' * data.phone.replace)
-                                                                        .toString()),
+                                                                    : Text(ShowHideInfo.maskEmail(state.contacts.data[index].email)),
                                                           ),
                                                         );
                                                       },
@@ -1773,7 +1770,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               offset: const Offset(0.0, 80.0),
               buttonHeight: 30,
               itemHeight: 30),
-          if (authPermission.IsAdd('macro'))
+          if (Authorize().IsAdd('macro'))
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [

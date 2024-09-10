@@ -1,8 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
-
 import '../../model/chat/paramsChat.dart';
-import '../../screen/chat/chat_screen.dart';
 
 enum StateStatus { init, loading, loaded, failure, searchFailure, noInternet, handleByStatusCode, loadingShadow }
 

@@ -44,14 +44,12 @@ class SeemoreScreen extends StatefulWidget {
 class _SeemoreScreenState extends State<SeemoreScreen> {
   late final TicketDetailCubit cubit;
   var action = actionChangeStatus();
-  final auth = Authorize();
   Debouncer timer = Debouncer();
   ScrollController scrollBar = ScrollController();
 
   @override
   void initState() {
     super.initState();
-    auth.init(locator.get<UserLocator>().getUserMap());
     cubit = BlocProvider.of<TicketDetailCubit>(context);
     cubit.initSeemore(widget.id.toString()); // or cái ở dưới
     // cubit.fetchTicket(id: widget.id.toString()).then((value) =>
@@ -136,11 +134,9 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
         content: SizedBox(
           width: 200,
           height: 200,
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            const CircularProgressIndicator(),
-            const SizedBox(height: 10.0),
-            Text(text, style: const TextStyle(color: Colors.white))
-          ]),
+          child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [const CircularProgressIndicator(), const SizedBox(height: 10.0), Text(text, style: const TextStyle(color: Colors.white))]),
         ),
       )
     ]);
@@ -255,7 +251,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                                         padding: const EdgeInsets.only(right: 5.0),
                                         child: ItemTag(
                                             isDeleted: state.ticket.isDeleted,
-                                            checkPer: auth.IsEdit('timeline'),
+                                            checkPer: Authorize().IsEdit('timeline'),
                                             id: widget.id.toString(),
                                             state: state,
                                             tagg: state.ticket.tags[index],
@@ -400,8 +396,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                               ticket: i.title,
                               type: 's',
                               onTap: () {
-                                Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                                    arguments: ArgDetailTicket(id: i.id));
+                                Navigator.pushNamed(context, RoutePaths.screen_ticketDetail, arguments: ArgDetailTicket(id: i.id));
                               },
                               types: i.types,
                               content: i.getTicketsComment.content,

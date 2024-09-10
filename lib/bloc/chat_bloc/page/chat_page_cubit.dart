@@ -10,7 +10,6 @@ import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 import 'package:midesk/utils/preference_utils.dart';
-import 'package:sdp_transform/sdp_transform.dart';
 import '../../../model/chat/AgentOnline.dart';
 import '../../../model/chat/MessageDetail.dart';
 import '../../../model/chat/TemplateMess.dart';
