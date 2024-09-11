@@ -7,6 +7,7 @@ import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/theme/image.dart';
+import 'package:midesk/utils/show_hide_info.dart';
 import '../../../../../utils/datemonth_language.dart';
 import '../../../utils/funtion_common.dart';
 
@@ -92,7 +93,7 @@ class ChatCard extends StatelessWidget {
                             const SizedBox(height: 4.0),
                             Row(children: [
                               Flexible(
-                                child: Text(chats.message == "" ? translation(context).sendAMessage : chats.message,
+                                child: Text(chats.message.isEmpty ? translation(context).sendAMessage : ShowHideInfo.maskPhoneAndEmail(chats.message),
                                     maxLines: 1,
                                     style: TextStyle(
                                         fontSize: 13, fontWeight: chats.seen ? null : FontWeight.w500, color: chats.seen ? kGreyText : null),

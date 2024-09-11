@@ -170,14 +170,13 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
         child: _buildBody(context));
   }
 
-  splitString(String text) {
-    final splitted = text.split(' ');
-    var kq = splitted.first;
-    if (kq.contains("(")) {
-      return kq = "U";
-    }
-    var c = kq.substring(0, 1);
-    return c;
+  String splitString(String text) {
+    String key = "U";
+    if (text.isEmpty) return key;
+    final splitName = text.split(' ');
+    var kq = splitName.first;
+    if (kq.contains("(")) return kq = key;
+    return kq.substring(0, 1);
   }
 
   _buildBody(BuildContext context) {
@@ -224,7 +223,7 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
                                           child: FunctionCommon().iconChannel(widget.channel, color: Colors.grey)),
                                       Flexible(
                                           flex: 3,
-                                          child: Text(widget.fullnameContact,
+                                          child: Text(ShowHideInfo.maskPhoneAndEmail(widget.fullnameContact),
                                               // [widget.ticketId].toString() + widget.title.toString(),
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,

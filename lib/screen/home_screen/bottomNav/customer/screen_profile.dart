@@ -399,10 +399,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
                       child: Row(children: [
                         if (state.isEdit) SizedBox(width: 30),
                         Expanded(
-                            child: Text(state.contact.fullname,
-                                // state.contact.fullname.replaceAll(state.contact.fullname, '*' * state.contact.fullname.length),
-                                style: TextStyle(fontSize: textLarge, fontWeight: FontWeight.w500),
-                                textAlign: TextAlign.center)),
+                            child: Text(ShowHideInfo.maskPhoneNumber(state.contact.fullname),
+                                style: TextStyle(fontSize: textLarge, fontWeight: FontWeight.w500), textAlign: TextAlign.center)),
                         if (state.isEdit)
                           dialogEdit(context, title: translation(context).namest, controller: nameController, submit: () {
                             cubit.updatePhoneEmail(name: nameController.text, id: state.contact.id);
@@ -646,15 +644,16 @@ class _ScreenProfileState extends State<ScreenProfile> {
                   SizedBox(width: SizeExtension.maxWidth * 0.7, child: Text(item.page, style: const TextStyle(color: Colors.blue, fontSize: 18)))
                 ]),
                 onPressed: (context) {
-                  validateAndCall("${item.prefix}$zaloId");
+                  validateAndCall("${item.prefix}$zaloId", contact.fullname);
                 }),
         ],
         cancelAction: CancelAction(title: Text(translation(context).cancel)));
   }
 
-  void validateAndCall(String phone) {
+  void validateAndCall(String phone, String name) {
     if (SipCubit.instance.helper.registered) {
-      Navigator.push(context, MaterialPageRoute(builder: (context) => CallingPage(isCallOut: true, extension: phone, displayName: phone)))
+      Navigator.push(context,
+              MaterialPageRoute(builder: (context) => CallingPage(isCallOut: true, extension: phone, displayName: name.isNotEmpty ? name : phone)))
           .whenComplete(() => Navigator.of(context).pop());
     } else {
       Navigator.pop(context);
@@ -1689,7 +1688,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                   MySnackBar.showSnackBar(context, title: '${translation(context).alertCantCall} $phone', color: kredAccent);
                   return;
                 }
-                validateAndCall(phoneOriginal);
+                validateAndCall(phoneOriginal, '');
               }),
         ],
         cancelAction: CancelAction(title: Text(translation(context).cancel)),

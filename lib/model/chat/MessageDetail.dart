@@ -387,8 +387,8 @@ class ZaloMessenger extends BaseMessenger {
         name: (json['name'] == null)
             ? json['name'] ?? (json['firstname'] == '' || json['lastname'] == '')
                 ? 'No name'
-                : json['firstname'] ?? "" + '\t' + json['lastname'] ?? 'no name'
-            : json['name'],
+                : json['firstname'] ?? "" + '\t'
+            : json['name'] ?? "",
         id: json['id'] ?? 0,
         idKey: json['id_key'] ?? json['chat_id'] ?? "",
         groupid: json['group_id'] ?? 0,

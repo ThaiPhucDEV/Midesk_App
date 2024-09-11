@@ -97,6 +97,7 @@ class _ScreenOrderState extends State<ScreenOrder> {
   }
 
   String? selectStatus;
+  bool firstClickStatus = false;
   List<String> listStatus = ['Khởi tạo', 'Huỷ bỏ', 'Hoàn thành', 'Thanh toán'];
 
   transStates(String title) {
@@ -140,7 +141,8 @@ class _ScreenOrderState extends State<ScreenOrder> {
                       children: [
                         Padding(
                           padding: const EdgeInsets.only(right: 20),
-                          child: Text("Status", style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
+                          child: Text(translation(context).status,
+                              style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
                         ),
                         DropdownButton2<String>(
                             items: listStatus.map((String value) {
@@ -162,10 +164,18 @@ class _ScreenOrderState extends State<ScreenOrder> {
                                 BoxDecoration(border: Border.all(width: 1.0 / 2, color: Colors.grey), borderRadius: BorderRadius.circular(12)))
                       ],
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 14),
                     DropDownOrder(
                         onTap: (p0) {
-                          MySnackBar.showSnackBar(context, title: 'addnew companys');
+                          if (p0.name.contains('Thêm mới')) {
+                            MySnackBar.showSnackBar(context, title: 'addnew companys');
+                          } else {
+                            if (firstClickStatus) return;
+                            setState(() {
+                              selectStatus = 'Khởi tạo';
+                              firstClickStatus = true;
+                            });
+                          }
                         },
                         items: state.listProduct,
                         title: 'Product'),
@@ -227,17 +237,34 @@ class _ScreenOrderState extends State<ScreenOrder> {
                               // width: double.infinity,
                               child: ListView(padding: EdgeInsets.zero, children: [
                             for (var item in state.dataOrders)
-                              buildItemOrder(item, addCart: () {
-                                sum = (sum + double.parse(item.price));
+                              buildItemOrder(item, addCart: (data) {
+                                var replace = data.replaceAll(',', '');
+                                sum = (sum + double.parse(replace));
                                 formatVND = buildFormat(sum);
                                 sumTotal = buildFormat(sum);
+                                _calculateTotalAmount();
+                              }, onField: (data) {
+                                var priceItem = item.price.replaceAll(',', '');
+                                var onData = data.replaceAll(',', '');
+
+                                if (priceItem == onData) return;
+                                setState(() {
+                                  sum = 0.0;
+                                  sumTotal = "0.0";
+                                  formatVND = "0";
+                                });
+                                for (var element in state.dataOrders) {
+                                  setState(() => element.quantity = 0);
+                                }
+                                log("datadata $data");
                                 _calculateTotalAmount();
                               }, removeCart: () {
-                                sum = (sum - double.parse(item.price));
+                                var replace = item.price.replaceAll(',', '');
+                                sum = (sum - double.parse(replace));
                                 sumTotal = buildFormat(sum);
                                 formatVND = buildFormat(sum);
                                 _calculateTotalAmount();
-                              })
+                              }, valueText: item.price)
                           ]))
                         ])),
                     const Divider(),
@@ -259,6 +286,7 @@ class _ScreenOrderState extends State<ScreenOrder> {
                       _calculateTotalAmount();
                     }),
                     const SizedBox(height: 10),
+                    const Divider(),
                     Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                       Text("Total payment: ", style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
                       Text("$formatVND VND", style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
@@ -304,7 +332,7 @@ class _ScreenOrderState extends State<ScreenOrder> {
     controller.value = controller.value.copyWith(text: formatted, selection: TextSelection.collapsed(offset: formatted.length));
   }
 
-  void _calculateTotalAmount() {
+  void _calculateTotalAmount({bool enterPrice = false}) {
     //convert total Amount //convert value to double
     var totalAmount = sumTotal.replaceAll(',', '');
     var valueAmount = double.parse(totalAmount);
@@ -336,12 +364,11 @@ class _ScreenOrderState extends State<ScreenOrder> {
       } else {
         vatAmount = buildFormat(0.0);
       }
-      var finalAmount = 0.0;
+      var vat = vatAmount.replaceAll(',', '');
+      var dataVat = double.parse(vat);
+      var finalAmount = valueAmount - discount + dataVat + deliveryFee - deposit;
       if (finalAmount >= 0.0) {
         //vat
-        var vat = vatAmount.replaceAll(',', '');
-        var dataVat = double.parse(vat);
-        finalAmount = valueAmount - discount + dataVat + deliveryFee - deposit;
         formatVND = buildFormat(finalAmount);
       } else {
         formatVND = buildFormat(0.0);
@@ -353,6 +380,7 @@ class _ScreenOrderState extends State<ScreenOrder> {
       }
       log('total Amount $finalAmount');
     });
+    if (enterPrice) {}
   }
 
   //sum = sum + double.parse(item.price);
@@ -544,9 +572,10 @@ class _ScreenOrderState extends State<ScreenOrder> {
         const SizedBox(width: 6)
       ]));
 
-  buildItemOrder(ObjectOrder order, {Function? addCart, Function? removeCart}) {
-    int price = int.parse(order.price);
+  buildItemOrder(ObjectOrder order, {Function(String)? addCart, Function(String)? onField, Function? removeCart, String? valueText}) {
+    double price = double.parse(valueText?.replaceAll(',', '') ?? "");
     String formattedPrice = NumberFormat('#,##0').format(price);
+    var controller2 = TextEditingController(text: formattedPrice);
 
     return InkWell(
       onTap: () {},
@@ -595,7 +624,21 @@ class _ScreenOrderState extends State<ScreenOrder> {
           // mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Expanded(child: Text(order.name)),
-            Expanded(child: Text(formattedPrice, textAlign: TextAlign.start)),
+            // Expanded(child: Text(formattedPrice, textAlign: TextAlign.start)),
+            Expanded(
+                child: TextFormField(
+                    controller: controller2,
+                    keyboardType: TextInputType.numberWithOptions(signed: true),
+                    // initialValue: formattedPrice,
+                    onFieldSubmitted: (value) {
+                      onField!(value);
+                      setState(() {
+                        order.price = value;
+                      });
+                    },
+                    decoration: const InputDecoration(
+                        contentPadding: EdgeInsets.symmetric(vertical: 4), isDense: true, border: OutlineInputBorder(borderSide: BorderSide())),
+                    textAlign: TextAlign.end)),
             Expanded(
                 child: Row(
               mainAxisAlignment: MainAxisAlignment.end,
@@ -617,7 +660,7 @@ class _ScreenOrderState extends State<ScreenOrder> {
                     onPressed: () {
                       setState(() {
                         order.quantity++;
-                        addCart!();
+                        addCart!(order.price);
                       });
                     },
                     icon: const Icon(Icons.add))
@@ -761,7 +804,7 @@ class _DropDownOrderState extends State<DropDownOrder> {
                                             children: [Icon(Icons.add_circle_outline, size: 16), SizedBox(width: 4), Text("Thêm mới")]),
                                         onPressed: () {
                                           if (widget.title == 'Product') {
-                                            widget.onTap(ObjectOrder());
+                                            widget.onTap(ObjectOrder(name: 'Thêm mới'));
                                           }
                                         }),
                                     ListView.builder(
@@ -769,11 +812,10 @@ class _DropDownOrderState extends State<DropDownOrder> {
                                         shrinkWrap: true,
                                         itemBuilder: (context, index) => InkWell(
                                             onTap: () {
-                                              // setState(() {
                                               controllerProduct.text = widget.items[index].name;
-                                              // // });
                                               isSearch = false;
                                               cubit.handleAddItemCart(widget.items[index]);
+                                              widget.onTap(ObjectOrder(name: 'setstate'));
                                               // cubit.controlSearchProduct(false);
                                             },
                                             child: Card(

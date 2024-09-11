@@ -733,7 +733,7 @@ class DialogAssignee {
                                                             // data.email == const DataReplace.empty()
                                                             //     ?
                                                             Text(
-                                                          ShowHideInfo.maskEmail(state.agents[index]['email']) ?? "null email",
+                                                          state.agents[index]['email'] ?? "null email",
                                                           maxLines: 2,
                                                           overflow: TextOverflow.ellipsis,
                                                         )

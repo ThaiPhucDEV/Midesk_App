@@ -222,7 +222,7 @@ class _ItemCommentState extends State<ItemComment> {
 
   String parseTextSymbols(String text) {
     String valueParse = const Utf8Decoder().convert(text.codeUnits);
-    return valueParse ?? text.toString();
+    return ShowHideInfo.maskPhoneAndEmail(valueParse) ?? text.toString();
   }
 
   List<String> extractNumbers(String input) {
@@ -456,7 +456,7 @@ class _ItemCommentState extends State<ItemComment> {
                                     initialUrl: '',
                                     onWebViewCreated: (WebViewController webViewController) {
                                       _webViewController2 = webViewController;
-                                      _webViewController2.loadHtmlString(widget.title);
+                                      _webViewController2.loadHtmlString(ShowHideInfo.maskPhoneAndEmail(widget.title));
                                     })
                                 // Zoom(
                                 //     child: Material(
@@ -474,7 +474,7 @@ class _ItemCommentState extends State<ItemComment> {
                                 //         )))
                                 )
                             // : Text(widget.title + '\naaa');
-                            : HtmlWidget("${ShowHideInfo.maskPhoneNumber(widget.title)}".replaceAll('\n', '<br>'), onTapUrl: (p0) {
+                            : HtmlWidget("${ShowHideInfo.maskPhoneAndEmail(widget.title)}".replaceAll('\n', '<br>'), onTapUrl: (p0) {
                                 Navigator.push(context, CupertinoPageRoute(builder: (context) => ScreenWebView(url: p0, title: p0)));
                                 return true;
                               });

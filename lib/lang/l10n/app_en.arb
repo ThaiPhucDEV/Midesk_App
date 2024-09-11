@@ -398,7 +398,7 @@
     "mergeFail":"Merge tickets failed",
     "contactDontExists":"Contact don't exists,please try again!",
     "userDoesCredentials":"User does not have credentials to connect! Please check again!",
-    "parentChildRelatitionShip":"Parent - Child Ticket",
+    "parentChildRelatitionShip":"Parent - Child",
     "parentTickets":"List of parent tickets",
     "childTickets":"List of child tickets",
     "createChildTickets":"Create child ticket",

@@ -531,7 +531,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
         if (!mess.contains('exists')) {
           emit(state.copyWith(state: StateStatus.createRequesterSuccess));
           var data = await ticketRepo.searchContactsRepo(contact.phone);
-          for (var item in data.data) {
+          for (var item in data.dataMockup) {
             if (item.phone == contact.phone) {
               emit(state.copyWith(contacts: data, state: StateStatus.success, request: item.fullname, phone: item.phone));
             } else {

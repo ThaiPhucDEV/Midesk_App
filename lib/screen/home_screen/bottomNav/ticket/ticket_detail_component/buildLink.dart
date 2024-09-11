@@ -7,6 +7,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:midesk/utils/funtion_common.dart';
+import 'package:midesk/utils/show_hide_info.dart';
 
 import '../../../../../utils/accessories/size/scale_size.dart';
 import '../../../../../utils/accessories/size/size.dart';
@@ -355,17 +356,17 @@ class _buildLinkState extends State<buildLink> {
                                                                 children: [
                                                                   SizedBox(
                                                                       width: size.width * 0.31,
-                                                                      child: Text(i.fullname,
+                                                                      child: Text(ShowHideInfo.maskPhoneAndEmail(i.fullname),
                                                                           style: const TextStyle(color: Colors.black, fontSize: 12))),
                                                                   SizedBox(
                                                                       width: size.width * 0.31,
-                                                                      child: Text(i.email != "" ? i.email : "No email",
+                                                                      child: Text(i.email != "" ? ShowHideInfo.maskEmail(i.email) : "No email",
                                                                           style: const TextStyle(color: Colors.black, fontSize: 12)))
                                                                 ])
                                                           ])),
                                                   onTap: () {
                                                     setState(() => selectedData = i);
-                                                    searchNameController.text = selectedData?.fullname ?? "";
+                                                    searchNameController.text = ShowHideInfo.maskPhoneNumber(selectedData?.fullname ?? "");
                                                     searchNameController.selection =
                                                         TextSelection.collapsed(offset: searchNameController.text.length);
                                                     _cubit.openSearchRequester(!state.isOpenSearch);
@@ -420,6 +421,7 @@ class _buildLinkState extends State<buildLink> {
       padding: const EdgeInsets.only(left: 8.0),
       width: MediaQuery.of(context).size.width * 0.43,
       child: TextFormField(
+          style: TextStyle(fontSize: 12),
           controller: searchNameController,
           onTap: () {
             _cubit.openSearchRequester(!state.isOpenSearch);
@@ -429,7 +431,7 @@ class _buildLinkState extends State<buildLink> {
             _cubit.openSearchRequester(true);
             _cubit.searchContactsCubit(data: searchNameController.text);
           },
-          cursorHeight: 15.0,
+          cursorHeight: 12.0,
           decoration: InputDecoration(
             contentPadding: const EdgeInsets.only(left: 8.0),
             focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.grey, width: 1.0)),

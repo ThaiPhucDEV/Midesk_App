@@ -385,7 +385,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                         label: SizedBox(
                                                             width: 135,
                                                             child: Text(
-                                                              state.request,
+                                                              ShowHideInfo.maskPhoneAndEmail(state.request),
                                                               overflow: TextOverflow.ellipsis,
                                                             ))),
                                                   )
@@ -1017,7 +1017,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                               subtitle:
                                                   // contactHide.email == const DataReplace.empty()
                                                   //     ?
-                                                  Text(ShowHideInfo.maskEmail(data[index].email), maxLines: 2, overflow: TextOverflow.ellipsis)
+                                                  Text(data[index].email, maxLines: 2, overflow: TextOverflow.ellipsis)
                                               // : Text(
                                               //     data[index]['email'].toString().replaceRange(contactHide.phone.start,
                                               //         contactHide.phone.replace, '*' * contactHide.phone.replace),

@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -8,6 +10,7 @@ import 'package:midesk/components/snackCustom.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_order.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_qa.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
 import 'package:midesk/utils/show_hide_info.dart';
 import 'package:path/path.dart' as p;
@@ -541,7 +544,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Flexible(
-                                            child: Text(state.ticket.requesterInfo.fullname,
+                                            child: Text(ShowHideInfo.maskPhoneNumber(state.ticket.requesterInfo.fullname),
                                                 maxLines: 2,
                                                 style: TextStyle(color: kThemeApp, overflow: TextOverflow.ellipsis, fontSize: textMedium)),
                                           ),
@@ -677,55 +680,72 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text("${translation(context).assignee}*", style: const TextStyle(fontSize: 13, color: k9E9E9E)),
                 const SizedBox(height: 4.0),
-                Row(children: [
-                  state.ticket.getTicketAssign.fullname.isNotEmpty
-                      ? GestureDetector(
-                          onTap: checkDelete
-                              ? () {
-                                  if (enableEdit()) {
-                                    DialogAssignee().dialogAssigneeDetail(
-                                        idTicket: widget.id.toString(),
-                                        context: context,
-                                        state: state,
-                                        editingController: textSearchAssigneeController);
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    state.ticket.getTicketAssign.fullname.isNotEmpty
+                        ? GestureDetector(
+                            onTap: checkDelete
+                                ? () {
+                                    if (enableEdit()) {
+                                      DialogAssignee().dialogAssigneeDetail(
+                                          idTicket: widget.id.toString(),
+                                          context: context,
+                                          state: state,
+                                          editingController: textSearchAssigneeController);
+                                    }
                                   }
-                                }
-                              : null,
-                          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Container(
-                                padding: const EdgeInsets.only(right: 6.0),
-                                height: 32,
-                                child: InputChip(
-                                    deleteIconColor: kWhiteColor,
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                                    labelPadding: const EdgeInsets.symmetric(horizontal: 3),
-                                    label: Text(
-                                      state.ticket.getTicketAssign.fullname,
-                                      style: TextStyle(color: kGreyTextColor, fontSize: textSmall),
-                                    ),
-                                    onDeleted: checkDelete
-                                        ? () {
-                                            if (enableEdit()) {
-                                              DialogAssignee().dialogAssigneeDetail(
-                                                  state: state,
-                                                  idTicket: widget.id.toString(),
-                                                  context: context,
-                                                  editingController: textSearchAssigneeController);
+                                : null,
+                            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Container(
+                                  padding: const EdgeInsets.only(right: 6.0),
+                                  height: 32,
+                                  child: InputChip(
+                                      deleteIconColor: kWhiteColor,
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                                      labelPadding: const EdgeInsets.symmetric(horizontal: 3),
+                                      label: Text(
+                                        state.ticket.getTicketAssign.fullname,
+                                        style: TextStyle(color: kGreyTextColor, fontSize: textSmall),
+                                      ),
+                                      onDeleted: checkDelete
+                                          ? () {
+                                              if (enableEdit()) {
+                                                DialogAssignee().dialogAssigneeDetail(
+                                                    state: state,
+                                                    idTicket: widget.id.toString(),
+                                                    context: context,
+                                                    editingController: textSearchAssigneeController);
+                                              }
                                             }
-                                          }
-                                        : () {})),
-                            if (state.changeAssign) iconChanged()
-                          ]))
-                      : SizedBox(
-                          height: 32,
-                          child: ElevatedButton(
-                              child: const Text('${"+ ${AppString.textAssign}"}'),
-                              style: ElevatedButton.styleFrom(primary: kBlueColor),
-                              onPressed: () {
-                                DialogAssignee().dialogAssigneeDetail(
-                                    idTicket: widget.id.toString(), state: state, context: context, editingController: textSearchAssigneeController);
-                              }))
-                ])
+                                          : () {})),
+                              if (state.changeAssign) iconChanged()
+                            ]))
+                        : SizedBox(
+                            height: 32,
+                            child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(primary: kBlueColor),
+                                onPressed: () {
+                                  DialogAssignee().dialogAssigneeDetail(
+                                      idTicket: widget.id.toString(),
+                                      state: state,
+                                      context: context,
+                                      editingController: textSearchAssigneeController);
+                                },
+                                child: const Text("+ ${AppString.textAssign}"))),
+                    // Padding(
+                    //   padding: const EdgeInsets.only(right: 12.0),
+                    //   child: TextButton(
+                    //     style: ElevatedButton.styleFrom(primary: Colors.grey.shade300),
+                    //     onPressed: () {},
+                    //     child: const Text(
+                    //       "+ Follow",
+                    //       style: TextStyle(color: Colors.blue),
+                    //     ),
+                    //   ),
+                    // ),
+                  ],
+                )
               ]),
               const SizedBox(height: 14.0),
               InkWell(
@@ -860,7 +880,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             tag: state.ticket.tags);
                         Navigator.pushNamed(context, RoutePaths.screen_ticketSeemore, arguments: argument).then((data) {
                           data as List;
-                          print("dataa $data");
                           if (data.contains(true)) {
                             _cubit.fetchTicket(id: widget.id.toString());
                             // _cubit.isSend(reset: true);
@@ -1372,7 +1391,25 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   //create child tickets
                                   style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0)),
                             )
-                          ]))
+                          ])),
+                    PopupMenuItem(
+                        onTap: () async {
+                          Navigator.push(context, MaterialPageRoute(
+                            builder: (context) {
+                              return ScreenQA();
+                            },
+                          ));
+                        },
+                        value: 6,
+                        child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                          Icon(FontAwesomeIcons.squareCheck, color: Colors.black87, size: 14.0),
+                          SizedBox(width: 8.0),
+                          SizedBox(
+                            child: Text('QA',
+                                //create child tickets
+                                style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0)),
+                          )
+                        ])),
                   ],
               icon: const Icon(Icons.more_vert_rounded, color: kWhiteColor),
               offset: const Offset(40, 50.0));

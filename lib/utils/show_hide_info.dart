@@ -28,6 +28,25 @@ class ShowHideInfo {
     }
   }
 
+  static String maskPhoneAndEmail(String input) {
+    // Biểu thức chính quy để tìm số điện thoại trong chuỗi
+    RegExp regex = RegExp(r'(\d{7,11})|([\w-\.]+@([\w-]+\.)+[\w-]{2,4})');
+    // Hàm replaceAllMapped để thay thế số điện thoại hợp lệ bằng ***
+    ContactHide data = Authorize().hideInformation('config_hide');
+    if (data.phone.start == -1 && data.phone.start == -1) {
+      return input;
+    } else {
+      return input.replaceAllMapped(regex, (match) {
+        String phoneNumber = match.group(0)!;
+        // Kiểm tra số điện thoại có hợp lệ không
+        if (isValidPhoneNumber(phoneNumber) || isValidEmail(phoneNumber)) {
+          return phoneNumber = phoneNumber.replaceRange(data.email.start, phoneNumber.length - 2, '*' * (phoneNumber.length - 4));
+        }
+        return phoneNumber;
+      });
+    }
+  }
+
   static bool isValidEmail(String email) {
     String emailPattern = r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$';
     RegExp regExp = RegExp(emailPattern);
@@ -46,7 +65,7 @@ class ShowHideInfo {
         String email = match.group(0)!;
         // Kiểm tra email có hợp lệ không
         if (isValidEmail(email)) {
-          return email = email.replaceRange(data.email.start, data.email.replace, '*' * data.email.replace);
+          return email = email.replaceRange(data.email.start, data.email.replace - 4, '*' * data.email.replace);
         }
         return email;
       });

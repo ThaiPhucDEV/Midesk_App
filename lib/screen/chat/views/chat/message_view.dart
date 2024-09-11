@@ -17,6 +17,7 @@ import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_profile.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/utils/date_common.dart';
+import 'package:midesk/utils/show_hide_info.dart';
 import 'package:open_file_plus/open_file_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import '../../../../bloc/sip/cubit.dart';
@@ -586,7 +587,7 @@ class TextMessage extends StatelessWidget {
             for (var item in content.image) ImageMessage(image: item, name: name, sender: sender, dateTime: datetime),
             const SizedBox(height: 10)
           ]),
-        message!.message.isEmpty ? const Text('Sorry, invalid data') : SelectableText(content.message),
+        message!.message.isEmpty ? const Text('Sorry, invalid data') : SelectableText(ShowHideInfo.maskPhoneAndEmail(content.message)),
         const SizedBox(height: 8.0),
         Text(DateCommon.convertTimeStampToDMHM(int.parse(datetime)), style: const TextStyle(fontSize: 8, color: Colors.grey))
       ]);
