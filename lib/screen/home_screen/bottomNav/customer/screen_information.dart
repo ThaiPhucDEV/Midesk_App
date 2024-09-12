@@ -67,104 +67,112 @@ class _ScreenInformationState extends State<ScreenInformation> {
       initialIndex: widget.type == TypeScreen.fromChat ? 1 : 0,
       // length: (auth.IsView('social')) ? 3 : 2,
       length: 3,
-      child: Scaffold(
-        appBar: AppBar(
-          elevation: 0,
-          centerTitle: true,
-          leading: Padding(
-              padding: const EdgeInsets.only(left: 8.0),
-              child: IconButton(
-                  alignment: Alignment.centerLeft,
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                  icon: const Icon(Icons.keyboard_backspace_rounded, color: Colors.white))),
-          bottom: (Authorize().IsView('social'))
-              ? TabBar(
-                  onTap: (value) {
-                    setState(() {});
-                  },
-                  // indicator: BoxDecoration(
-                  //   color: Colors.grey,
-                  // ),
-                  indicatorColor: Colors.white,
-                  labelColor: Colors.white,
-                  indicatorWeight: 4.0,
-                  unselectedLabelColor: Colors.black,
-                  tabs: _dbTab1
-                      .map((e) => Tab(
-                          // height: 10.0,
-                          text: getTitleTab(e)))
-                      .toList())
-              : TabBar(
-                  onTap: (value) {
-                    setState(() {});
-                  },
-                  // indicator: BoxDecoration(
-                  //   color: Colors.grey,
-                  // ),
-                  indicatorColor: Colors.white,
-                  labelColor: Colors.white,
-                  unselectedLabelColor: Colors.black,
-                  tabs: _dbTab2
-                      .map((e) => Tab(
-                          // height: 10.0,
-                          text: e))
-                      .toList(),
-                ),
-          // automaticallyImplyLeading: false,
-          title: _buildAppBar(context),
-        ),
-        body: BlocBuilder<ContactsCubit, ContactsState>(
-          builder: (context, state) {
-            // if (state.status == StateStatusContact.loading) {
-            // return ItemLoading();
-            // return LoadingShimmer.loadingShimmer(
-            //     type: TypeLoading.profileContact);
-            // }
-            // if (state.status == StateStatusContact.failure) {
-            //   return Center(
-            //     child: Text(
-            //       state.message,
-            //       style: TextStyleCustom.dynamicLightTextStyle(
-            //           fontStyle: FontStyle.italic,
-            //           fontSize: 13,
-            //           fontWeight: FontWeight.w300),
-            //     ),
-            //   );
-            // }
-            // if (state.status == StateStatusContact.loading) {
-            //   return LoadingShimmer.loadingShimmer(
-            //       type: TypeLoading.profileContact);
-            // }
-            return Center(
-              child: TabBarView(
-                physics: const NeverScrollableScrollPhysics(),
-                // onPageChanged: (value) {
-                //   context.read<ContactsCubit>().fetchDetailContacts();
-                // },
-                children: [
-                  ScreenProfile(
-                      image: state.contact.address,
-                      id: widget.id,
-                      idKey: widget.idKey,
-                      tContact: widget.tContact,
-                      // contact: state.contact,
-                      type: TypeScreen.fromTicket),
-                  ScreenTicketsContact(
-                      id: widget.id,
-                      contact: state.contact,
-                      filterTicketStatus: FilterTicketStatus.statusDefault,
-                      filterTimeTicketContact: FilterTimeTicketContact.home),
-                  // if ((authorize.IsView('social'))
-                  ScreenActivity(contact: state.contact)
-                  // )
-                ],
-              ),
-            );
-            // return ItemLoading(title: AppString.textLoading);
-          },
-        ),
+      child: BlocBuilder<ContactsCubit, ContactsState>(
+        builder: (context, state) {
+          return Scaffold(
+            appBar: AppBar(
+              elevation: 0,
+              centerTitle: true,
+              leading: Padding(
+                  padding: const EdgeInsets.only(left: 8.0),
+                  child: IconButton(
+                      alignment: Alignment.centerLeft,
+                      onPressed: () {
+                        if (state.contact == state.contactOriginal) {
+                          Navigator.pop(context, true);
+                          return;
+                        }
+                        Navigator.pop(context, false);
+                      },
+                      icon: const Icon(Icons.keyboard_backspace_rounded, color: Colors.white))),
+              bottom: (Authorize().IsView('social'))
+                  ? TabBar(
+                      onTap: (value) {
+                        setState(() {});
+                      },
+                      // indicator: BoxDecoration(
+                      //   color: Colors.grey,
+                      // ),
+                      indicatorColor: Colors.white,
+                      labelColor: Colors.white,
+                      indicatorWeight: 4.0,
+                      unselectedLabelColor: Colors.black,
+                      tabs: _dbTab1
+                          .map((e) => Tab(
+                              // height: 10.0,
+                              text: getTitleTab(e)))
+                          .toList())
+                  : TabBar(
+                      onTap: (value) {
+                        setState(() {});
+                      },
+                      // indicator: BoxDecoration(
+                      //   color: Colors.grey,
+                      // ),
+                      indicatorColor: Colors.white,
+                      labelColor: Colors.white,
+                      unselectedLabelColor: Colors.black,
+                      tabs: _dbTab2
+                          .map((e) => Tab(
+                              // height: 10.0,
+                              text: e))
+                          .toList(),
+                    ),
+              // automaticallyImplyLeading: false,
+              title: _buildAppBar(context),
+            ),
+            body: BlocBuilder<ContactsCubit, ContactsState>(
+              builder: (context, state) {
+                // if (state.status == StateStatusContact.loading) {
+                // return ItemLoading();
+                // return LoadingShimmer.loadingShimmer(
+                //     type: TypeLoading.profileContact);
+                // }
+                // if (state.status == StateStatusContact.failure) {
+                //   return Center(
+                //     child: Text(
+                //       state.message,
+                //       style: TextStyleCustom.dynamicLightTextStyle(
+                //           fontStyle: FontStyle.italic,
+                //           fontSize: 13,
+                //           fontWeight: FontWeight.w300),
+                //     ),
+                //   );
+                // }
+                // if (state.status == StateStatusContact.loading) {
+                //   return LoadingShimmer.loadingShimmer(
+                //       type: TypeLoading.profileContact);
+                // }
+                return Center(
+                  child: TabBarView(
+                    physics: const NeverScrollableScrollPhysics(),
+                    // onPageChanged: (value) {
+                    //   context.read<ContactsCubit>().fetchDetailContacts();
+                    // },
+                    children: [
+                      ScreenProfile(
+                          image: state.contact.address,
+                          id: widget.id,
+                          idKey: widget.idKey,
+                          tContact: widget.tContact,
+                          // contact: state.contact,
+                          type: TypeScreen.fromTicket),
+                      ScreenTicketsContact(
+                          id: widget.id,
+                          contact: state.contact,
+                          filterTicketStatus: FilterTicketStatus.statusDefault,
+                          filterTimeTicketContact: FilterTimeTicketContact.home),
+                      // if ((authorize.IsView('social'))
+                      ScreenActivity(contact: state.contact)
+                      // )
+                    ],
+                  ),
+                );
+                // return ItemLoading(title: AppString.textLoading);
+              },
+            ),
+          );
+        },
       ),
     );
   }

@@ -22,6 +22,7 @@ class ContactsState extends Equatable {
   String message;
   List<DataContacts> contacts;
   Contact contact;
+  Contact contactOriginal;
   List<Group> group;
   int page;
   bool canLoadmore;
@@ -86,6 +87,7 @@ class ContactsState extends Equatable {
       this.owners = const [],
       this.relationships = const [],
       this.canLoadmore = true,
+      this.contactOriginal = const Contact.empty(),
       this.contact = const Contact.empty(),
       this.contacts = const []});
 
@@ -124,8 +126,10 @@ class ContactsState extends Equatable {
       List<Relation>? relationships,
       bool? isEdit,
       FieldsZNS? fieldsZNS,
-      Contact? contact}) {
+      Contact? contact,
+      Contact? contactOriginal}) {
     return ContactsState(
+      contactOriginal: contactOriginal ?? this.contactOriginal,
       status: status ?? this.status,
       updateTime: updateTime ?? this.updateTime,
       listFieldOA: listFieldOA ?? this.listFieldOA,
@@ -169,38 +173,39 @@ class ContactsState extends Equatable {
 
   @override
   List<Object?> get props => [
-        updateTime,
+        contactOriginal,
         status,
-        listFieldOA,
-        branchSMS,
-        email,
-        activities,
-        phoneNumber,
-        index,
         initCompany,
-        canLoadmore,
+        activities,
+        email,
         typeSend,
-        isSend,
-        page,
         mainSms,
-        isVisib,
-        tags,
-        datas,
-        group,
         content,
+        message,
+        updateTime,
         branch,
+        listFieldOA,
+        datas,
+        branchSMS,
+        dropdownvalue,
         templateId,
-        fields,
+        phoneNumber,
+        isVisib,
+        isEdit,
+        isSend,
+        fieldOA,
+        page,
         fieldsZNS,
-        phone,
         sms,
+        phone,
+        index,
+        fields,
+        tags,
+        group,
         owners,
         relationships,
-        isEdit,
-        dropdownvalue,
-        message,
+        canLoadmore,
         contact,
-        fieldOA,
         contacts
       ];
 }

@@ -363,13 +363,23 @@ class FieldsOA extends Equatable {
   List<Object?> get props => [title, key, oaId];
 }
 
+class Circle {
+  double radius;
+  double diameter;
+
+  Circle(this.radius) : diameter = radius * 2;
+}
+
 class FieldData extends Equatable {
   String hint;
   TextEditingController controllerText = TextEditingController();
-  FieldData({required this.hint}) {
-    controllerText.text = '';
-    // this.controllerText.text = label;
-  }
+  // FieldData({required this.hint}) {
+  //   controllerText.text = '';
+  //
+  // }
+  //technique initializer list
+  FieldData({required this.hint}) : controllerText = TextEditingController(text: '');
+
   factory FieldData.fromJson(Map<String, dynamic> json) {
     return FieldData(hint: json['name'] ?? "");
   }

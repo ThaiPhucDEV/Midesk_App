@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -272,15 +273,18 @@ class _ContactScreenState extends State<ContactScreen> {
                                 }
                               }
                               return InkWell(
-                                  onTap: () {
-                                    Navigator.pushNamed(context, RoutePaths.screen_inforContact,
+                                  onTap: () async {
+                                    await Navigator.pushNamed(context, RoutePaths.screen_inforContact,
                                             arguments: ArgInforContact(id: state.contacts[index].id, tContact: TypeContact.fromMain))
                                         .then((value) {
                                       _controller.text = "";
-                                      _cubit.fetchContacts(refresh: true);
-                                      // widget.scrollController?.animateTo(0, duration: const Duration(milliseconds: 1000), curve: Curves.easeInOut);
+                                      if (value == false) {
+                                        _cubit.fetchContacts(refresh: true);
+                                        context.read<TicketsCubit>().onUpdateIdContact(state.contacts[index].id);
+                                        return;
+                                      }
                                     });
-                                    context.read<TicketsCubit>().onUpdateIdContact(state.contacts[index].id);
+                                    if (!context.mounted) return;
                                   },
                                   child: ItemContact(
                                       name: state.contacts[index].fullname,

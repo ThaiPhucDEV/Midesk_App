@@ -1394,9 +1394,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           ])),
                     PopupMenuItem(
                         onTap: () async {
+                          var scored = state.ticket.title.length % 2 == 0 ? true : false;
                           Navigator.push(context, MaterialPageRoute(
                             builder: (context) {
-                              return ScreenQA();
+                              return ScreenQA(scored: scored);
                             },
                           ));
                         },

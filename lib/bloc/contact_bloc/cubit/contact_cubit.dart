@@ -529,6 +529,7 @@ class ContactsCubit extends Cubit<ContactsState> {
         tryCatchError(e);
       }
     }
+    emit(state.copyWith(contactOriginal: state.contact));
   }
 
 //search contact
