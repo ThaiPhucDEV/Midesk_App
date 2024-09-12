@@ -9,6 +9,7 @@ import 'package:midesk/bloc/ticket_bloc_cubit/ticket_order/ticket_order_cubit.da
 import 'package:midesk/components/snackCustom.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_faq.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_order.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_qa.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
@@ -1180,6 +1181,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               itemBuilder: (context) => [
                     if (state.ticket.isDeleted == 0 && checkPerDelete())
                       PopupMenuItem(
+                          height: 40,
                           onTap: () {
                             // Navigator.pop(context);
                             Future(() => showDialog(
@@ -1217,6 +1219,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           ])),
                     if (state.ticket.isDeleted != 1)
                       PopupMenuItem(
+                          height: 40,
                           onTap: () {
                             Future(() {
                               return showGeneralDialog<List<int>>(
@@ -1248,6 +1251,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           ])),
                     if (state.ticket.isDeleted != 1)
                       PopupMenuItem(
+                          height: 40,
                           value: 3,
                           onTap: () {
                             Future(() {
@@ -1279,6 +1283,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           ])),
                     if (state.ticket.isDeleted == 1)
                       PopupMenuItem(
+                          height: 40,
                           onTap: () async {
                             Future(() => showDialog(
                                 context: context,
@@ -1309,6 +1314,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           )),
                     if (state.ticket.isDeleted != 1)
                       PopupMenuItem(
+                          height: 40,
                           onTap: () async {
                             print('isCHild ${state.ticket.isChild}');
                             return Future(() => showGeneralDialog(
@@ -1334,6 +1340,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           ])),
                     if (checkDelete)
                       PopupMenuItem(
+                          height: 40,
                           onTap: () async {
                             _cubit.fetchListEvent('${widget.id}');
                             _cubit.fetchEventForm();
@@ -1371,6 +1378,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           ])),
                     if (checkDelete)
                       PopupMenuItem(
+                          height: 40,
                           onTap: () async {
                             Navigator.push(
                                 context,
@@ -1393,6 +1401,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             )
                           ])),
                     PopupMenuItem(
+                        height: 40,
                         onTap: () async {
                           var scored = state.ticket.title.length % 2 == 0 ? true : false;
                           Navigator.push(context, MaterialPageRoute(
@@ -1407,6 +1416,27 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           SizedBox(width: 8.0),
                           SizedBox(
                             child: Text('QA',
+                                //create child tickets
+                                style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0)),
+                          )
+                        ])),
+                    PopupMenuItem(
+                        height: 40,
+                        onTap: () async {
+                          Navigator.push(context, MaterialPageRoute(builder: (context) => ScreenFAQ())).then((value) {
+                            if (value == null) return;
+                            if (value.isNotEmpty) {
+                              log('selected ::::FAQ::::  $value');
+                              txtWriteReplyController.text = value;
+                            }
+                          });
+                        },
+                        value: 6,
+                        child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                          Icon(FontAwesomeIcons.circleQuestion, color: Colors.black87, size: 14.0),
+                          SizedBox(width: 8.0),
+                          SizedBox(
+                            child: Text('FAQ',
                                 //create child tickets
                                 style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0)),
                           )
