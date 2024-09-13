@@ -28,6 +28,8 @@ class TicketsCubit extends Cubit<TicketsState> {
   final TicketRepository repository;
   String? time;
   static TicketsFilter valueFilterSelected = TicketsFilter.yourUnresolved;
+  static String currentTotal = '';
+  static List<dynamic> totalAll = [];
 
   TicketsCubit(this.repository, this.socket) : super(TicketsState()) {
     //init socket when call class TicketsCubit

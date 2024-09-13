@@ -1,6 +1,7 @@
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
+import 'package:midesk/components/snackCustom.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 
@@ -120,9 +121,15 @@ class _ScreenQAState extends State<ScreenQA> {
 
   Point? select;
   void handleButtonNext() {
+    log('select $select');
     if (currentIndex >= dataMockup.length) return;
+    if (select == null) {
+      MySnackBar.showSnackBar(context, title: 'Vui lòng chọn câu trả lời!', color: kredAccent);
+      return;
+    }
     setState(() {
       currentIndex = currentIndex + 1;
+      select = null;
     });
     pageController.nextPage(duration: Duration(milliseconds: 500), curve: Curves.easeOut);
   }
@@ -353,37 +360,22 @@ class _ScreenQAState extends State<ScreenQA> {
 
   buildItemQuestionScored(QuestionScored data, int index) {
     return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: Column(
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Câu $index:',
-                style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-              ),
-              const SizedBox.square(dimension: 10),
-              Flexible(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(data.title),
-                    SizedBox(height: 4),
-                    Row(
-                      children: [
-                        SizedBox.square(dimension: 30, child: Radio(value: true, groupValue: true, activeColor: Colors.green, onChanged: (da) {})),
-                        Flexible(child: Text(data.answer))
-                      ],
-                    )
-                  ],
-                ),
-              )
-            ],
-          )
-        ],
-      ),
-    );
+        padding: const EdgeInsets.all(8.0),
+        child: Column(children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Câu $index:', style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+            const SizedBox.square(dimension: 10),
+            Flexible(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(data.title),
+              const SizedBox(height: 4),
+              Row(children: [
+                SizedBox.square(dimension: 30, child: Radio(value: true, groupValue: true, activeColor: Colors.green, onChanged: (da) {})),
+                Flexible(child: Text(data.answer))
+              ])
+            ]))
+          ])
+        ]));
   }
 }
 

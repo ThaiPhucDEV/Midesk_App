@@ -1180,6 +1180,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       // macrosValue.removeWhere((e) {
       //   return e.action.value.contains('che anh') || e.action.value.isEmpty;
       // }); //remove html
+
+      log("==getMacros=== ${macrosValue.length}");
       emit(state.copyWith(macros: macrosValue, ticketStatus: StatusDetail.success, titleFirst: state.ticket.title));
     } on AppException catch (e) {
       tryCatchError(e);

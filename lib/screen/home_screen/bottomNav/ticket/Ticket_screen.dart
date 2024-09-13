@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:midesk/utils/show_hide_info.dart';
 
 import 'export/export_ticket_screen.dart';
@@ -287,6 +289,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     });
   }
 
+  String aa = '';
   buildAppBar(TicketsState state) {
     if (state.status == StateStatus.loading) {
       return const Text(
@@ -405,6 +408,11 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
               priority: _valuepriority,
               requesterId: idRequesterSelected);
           _cubit.addItemMergesAndClear(isClearMerges: true);
+          for (var item = 0; item < TicketsFilter.values.length; item++) {
+            if (TicketsFilter.values[item] == TicketsCubit.valueFilterSelected) {
+              TicketsCubit.currentTotal = "${TicketsCubit.totalAll[item].values}";
+            }
+          }
           setState(() {
             selectedItem = {};
             isSelectItem = false;

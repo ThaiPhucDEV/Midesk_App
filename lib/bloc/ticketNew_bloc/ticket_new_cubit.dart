@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 import 'package:bloc/bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
@@ -163,11 +164,11 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   //get data macros
   Future getMacros() async {
     var data = await ticketRepo.getMacros();
-    // print('==log===' + pr1.toString());
     var newdata = (data['data']['data'] as List).map((e) => Macros.fromJson(e["data"])).toList();
     newdata.removeWhere((e) {
       return e.action.value.contains('che anh') || e.action.value.isEmpty;
     }); //remove html
+    log('==getMacros===' + "${newdata.length}");
     emit(state.copyWith(macros: newdata, state: StateStatus.success));
   }
 

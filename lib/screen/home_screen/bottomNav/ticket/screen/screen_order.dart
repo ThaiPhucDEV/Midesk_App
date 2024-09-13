@@ -393,6 +393,7 @@ class _ScreenOrderState extends State<ScreenOrder> {
           SizedBox(
               width: 140,
               child: TextFormField(
+                  inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.allow(RegExp(r'^[0-9]*$'))],
                   keyboardType: const TextInputType.numberWithOptions(signed: true),
                   controller: controller,
                   onFieldSubmitted: onFieldSubmit,

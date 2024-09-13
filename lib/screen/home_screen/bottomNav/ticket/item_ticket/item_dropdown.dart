@@ -1,6 +1,9 @@
+import 'dart:developer';
+
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:midesk/utils/accessories/size/scale_size.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
@@ -20,6 +23,7 @@ class ItemDropDown extends StatefulWidget {
 class _ItemDropDownState extends State<ItemDropDown> {
   bool size = false;
   late TicketsCubit cubit;
+
   @override
   void initState() {
     // cubit = context.read<TicketsCubit>();
@@ -30,13 +34,34 @@ class _ItemDropDownState extends State<ItemDropDown> {
   @override
   Widget build(BuildContext context) {
     size = MediaQuery.of(context).size.width <= 385 ? true : false;
-    var totalTicket = widget.valueTotal.map((e) => e).toList();
+    TicketsCubit.totalAll = widget.valueTotal.map((e) => e).toList();
+
+    if (TicketsCubit.currentTotal == '' && TicketsCubit.totalAll.isNotEmpty) {
+      TicketsCubit.currentTotal = TicketsCubit.totalAll.first.values.toString();
+    }
+
     return BlocBuilder<TicketsCubit, TicketsState>(
       builder: (context, state) {
         return state.hideTime == true
             ? Text(translation(context).filter, style: const TextStyle(fontSize: 18.0))
             : DropdownButtonHideUnderline(
                 child: DropdownButton2<TicketsFilter>(
+                  customButton: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      const IconButton(padding: EdgeInsets.zero, icon: Icon(null), onPressed: null),
+                      Flexible(
+                        child: Text(
+                          '${getFilterName(TicketsCubit.valueFilterSelected.name)} ${TicketsCubit.currentTotal}',
+                          style: const TextStyle(color: kWhiteColor, fontSize: 14),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                      Icon(Icons.arrow_drop_down)
+                    ],
+                  ),
                   // isExpanded: true,
                   // icon: const Visibility(
                   //     visible: true, child: Icon(Icons.keyboard_arrow_down)),
@@ -44,16 +69,16 @@ class _ItemDropDownState extends State<ItemDropDown> {
                   scrollbarRadius: const Radius.circular(40),
                   scrollbarThickness: 6.0, isDense: true,
                   buttonElevation: 2, itemHeight: 45.0,
-                  itemPadding: const EdgeInsets.only(left: 14.0, right: 14.0, top: 8.0),
+                  // itemPadding: const EdgeInsets.only(left: 10.0, right: 14.0, top: 8.0),
                   dropdownMaxHeight: null,
-                  // dropdownWidth: MediaQuery.of(context).size.width * 0.8,
+                  dropdownWidth: MediaQuery.of(context).size.width * 0.75,
                   dropdownDecoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),
                     color: kThemeApp,
                   ),
                   scrollbarAlwaysShow: true,
                   alignment: AlignmentDirectional.center,
-                  offset: const Offset(10.0, 0.0),
+                  offset: Offset(35, 10.0),
                   // key: ticketDropdownKey,
                   iconSize: 25.0,
                   value: widget.value,
@@ -61,16 +86,15 @@ class _ItemDropDownState extends State<ItemDropDown> {
                     for (int i = 0; i < TicketsFilter.values.length; i++)
                       DropdownMenuItem(
                           value: TicketsFilter.values[i],
-                          child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                          child: Row(mainAxisSize: MainAxisSize.min, children: [
                             Text(getFilterName(TicketsFilter.values[i].name),
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(fontSize: size ? 13.0 : 15.0, fontWeight: FontWeight.w500, color: kWhiteColor)),
-                            totalTicket.isEmpty
+                            TicketsCubit.totalAll.isEmpty
                                 ? const Text("\t\t\t\t\t\t")
                                 //number ticket
-                                : Text("\t${totalTicket[i].values}",
-                                    style:
-                                        TextStyle(fontSize: size ? 13.0 : 13.0, fontWeight: FontWeight.w500, color: kWhiteColor))
+                                : Text("\t${TicketsCubit.totalAll[i].values}",
+                                    style: TextStyle(fontSize: size ? 13.0 : 13.0, fontWeight: FontWeight.w500, color: kWhiteColor))
                           ]))
                   ],
                   onChanged: (value) {
@@ -78,6 +102,11 @@ class _ItemDropDownState extends State<ItemDropDown> {
                       // context.read<TicketsCubit>().changeTicketFilter(value, id);
                       // setState(() {
                       TicketsCubit.valueFilterSelected = value;
+                      for (var item = 0; item < TicketsFilter.values.length; item++) {
+                        if (TicketsFilter.values[item] == value) {
+                          TicketsCubit.currentTotal = "${TicketsCubit.totalAll[item].values}";
+                        }
+                      }
                       widget.onChangeCallback();
                       BlocProvider.of<TicketsCubit>(context).isHideTime(false);
                       // context.read<TicketsCubit>().state.filter = value;

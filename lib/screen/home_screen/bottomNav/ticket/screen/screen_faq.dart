@@ -1,7 +1,9 @@
 import 'dart:developer';
 
+import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:midesk/components/text_customize.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 
 class ScreenFAQ extends StatefulWidget {
   const ScreenFAQ({super.key});
@@ -10,15 +12,14 @@ class ScreenFAQ extends StatefulWidget {
   State<ScreenFAQ> createState() => _ScreenFAQState();
 }
 
+List<String> listFAQData = [
+  'Quy Mô Công ty',
+  'Tiện ích và tính năng',
+  'Các khái niệm cơ bản trong Midesk',
+  'Đăng nhập và bảo mật',
+];
+
 class _ScreenFAQState extends State<ScreenFAQ> {
-  List<String> listFAQ = [
-    'Quy Mô Công ty',
-    'Tiện ích và tính năng',
-    'Các khái niệm cơ bản trong Midesk',
-    'Đăng nhập và bảo mật',
-    'Quy Mô Công ty',
-    'Tiện ích và tính năng',
-  ];
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -42,7 +43,6 @@ class _ScreenFAQState extends State<ScreenFAQ> {
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
               ),
             ),
-            const SizedBox(height: 20),
             Expanded(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -58,7 +58,7 @@ class _ScreenFAQState extends State<ScreenFAQ> {
                   ),
                   Expanded(
                     child: ListView(
-                      children: listFAQ
+                      children: listFAQData
                           .map((e) => Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
                               child: InkWell(
@@ -160,6 +160,21 @@ class _ShowDetailFAQState extends State<ShowDetailFAQ> {
       appBar: AppBar(
         elevation: 0,
         title: const Text('FAQ Detail'),
+        actions: [
+          IconButton(
+            onPressed: () {
+              showDialog(
+                context: context,
+                builder: (context) {
+                  return Center(
+                    child: buildDialogFAQ(),
+                  );
+                },
+              );
+            },
+            icon: Icon(Icons.add_circle_outline, color: Colors.white),
+          ),
+        ],
       ),
       body: Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 0),
@@ -210,6 +225,118 @@ class _ShowDetailFAQState extends State<ShowDetailFAQ> {
           ),
         ),
       ),
+    );
+  }
+
+  List<String> items = ['dang nhap1', 'dang nhap2'];
+  String? selectDM;
+  bool selectInternal = false;
+  InputDecoration decoration(String hint) {
+    return InputDecoration(
+        // prefixIcon: InkWell(child: const Icon(Icons.search), onTap: () {}),
+        isDense: true,
+        hintText: hint,
+        hintStyle: const TextStyle(fontSize: 13),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey, width: 0.5)));
+  }
+
+  Widget buildDialogFAQ() {
+    return Container(
+      alignment: Alignment.center,
+      child: Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.0)),
+        child: StatefulBuilder(
+          builder: (context, setState) => Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text("Đăng nhập và bảo mật", style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16)),
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        buildColumn(
+                          'Danh mục:',
+                          Row(
+                            children: [
+                              Expanded(
+                                child: DropdownButton2(
+                                  underline: SizedBox(),
+                                  itemPadding: EdgeInsets.only(left: 10),
+                                  buttonPadding: EdgeInsets.only(left: 10),
+                                  dropdownDecoration:
+                                      BoxDecoration(border: Border.all(width: 0.5, color: Colors.grey), borderRadius: BorderRadius.circular(12)),
+                                  buttonWidth: double.infinity,
+                                  value: selectDM ?? listFAQData.first,
+                                  icon: const Icon(Icons.keyboard_arrow_down),
+                                  items: listFAQData.map((String items) {
+                                    return DropdownMenuItem(value: items, child: Text(items));
+                                  }).toList(),
+                                  onChanged: (String? newValue) {
+                                    setState(() {
+                                      selectDM = newValue!;
+                                    });
+                                  },
+                                  buttonDecoration:
+                                      BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.5, color: Colors.grey)),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        buildColumn(
+                            'Câu hỏi :',
+                            TextFormField(
+                              decoration: decoration('Nhập câu hỏi'),
+                              minLines: 1,
+                              maxLines: 3,
+                            )),
+                        buildColumn('Câu trả lời :', TextFormField(decoration: decoration('Nhập câu trả lời'), minLines: 1, maxLines: 3)),
+                        Row(
+                          children: [
+                            Checkbox(
+                                value: selectInternal,
+                                onChanged: (value) {
+                                  setState(() {
+                                    selectInternal = value!;
+                                  });
+                                }),
+                            Text("Nội bộ")
+                          ],
+                        ),
+                        TextButton(
+                          onPressed: () {},
+                          style: TextButton.styleFrom(
+                              backgroundColor: kThemeApp, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                          child: const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 20),
+                            child: Text("SUBMIT", style: TextStyle(color: kWhiteColor)),
+                          ),
+                        )
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Column buildColumn(String title, Widget widget) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 15),
+          child: Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
+        ),
+        widget
+      ],
     );
   }
 }

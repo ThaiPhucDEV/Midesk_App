@@ -1428,6 +1428,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             if (value.isNotEmpty) {
                               log('selected ::::FAQ::::  $value');
                               txtWriteReplyController.text = value;
+                              _cubit.isSend(isSend: true);
+                              _cubit.changeReply(true);
+                              _cubit.changeUpdate(isComment: true);
                             }
                           });
                         },
