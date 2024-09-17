@@ -18,6 +18,7 @@ import 'package:midesk/model/user/User.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/respository/setting_repository.dart';
 import 'package:midesk/screen/home_screen/bottomNav/setting/screen/ChangePassword.dart';
+import 'package:midesk/screen/home_screen/bottomNav/setting/screen/ScreenEvent.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/avatar_widget.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_ticket_detail.dart';
 import 'package:midesk/service/call_service.dart';
@@ -737,6 +738,17 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                             MaterialPageRoute(
                                 builder: (context) =>
                                     BlocProvider(create: (context) => SettingCubit(SettingRepo()), child: const ChangePasswordScreen())));
+                      }),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 8),
+                    child: Text("Module mở rộng", style: const TextStyle(fontWeight: FontWeight.w500)),
+                  ),
+                  GestureDetector(
+                      // borderRadius:
+                      //     const BorderRadius.all(Radius.circular(5.0)),
+                      child: buildButton(icon: FontAwesomeIcons.calendar, data: "\t" + translation(context).event),
+                      onTap: () {
+                        Navigator.push(context, MaterialPageRoute(builder: (context) => ScreenEvent()));
                       }),
                   // if (kDebugMode)
                   // GestureDetector(

@@ -41,7 +41,6 @@ class _ScreenInformationState extends State<ScreenInformation> {
   late ContactsCubit _cubit;
   late TicketsCubit _ticketsCubit;
 
-  final Authorize authorize = Authorize();
   final _dbTab1 = [AppString.textProfile, AppString.textTicket, AppString.textActivity];
   String getTitleTab(String data) {
     if (data == AppString.textProfile) {
@@ -60,7 +59,6 @@ class _ScreenInformationState extends State<ScreenInformation> {
     _ticketsCubit = context.read<TicketsCubit>();
     // _cubit.fetchDetailContacts(id: widget.id, idKey: widget.idKey, type: widget.tContact);
     super.initState();
-    authorize.init(locator.get<UserLocator>().getUserMap());
   }
 
   @override
@@ -69,114 +67,122 @@ class _ScreenInformationState extends State<ScreenInformation> {
       initialIndex: widget.type == TypeScreen.fromChat ? 1 : 0,
       // length: (auth.IsView('social')) ? 3 : 2,
       length: 3,
-      child: Scaffold(
-        appBar: AppBar(
-          elevation: 0,
-          centerTitle: true,
-          leading: Padding(
-              padding: const EdgeInsets.only(left: 8.0),
-              child: IconButton(
-                  alignment: Alignment.centerLeft,
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                  icon: const Icon(Icons.keyboard_backspace_rounded, color: Colors.white))),
-          bottom: (authorize.IsView('social'))
-              ? TabBar(
-                  onTap: (value) {
-                    setState(() {});
-                  },
-                  // indicator: BoxDecoration(
-                  //   color: Colors.grey,
-                  // ),
-                  indicatorColor: Colors.white,
-                  labelColor: Colors.white,
-                  indicatorWeight: 4.0,
-                  unselectedLabelColor: Colors.black,
-                  tabs: _dbTab1
-                      .map((e) => Tab(
-                          // height: 10.0,
-                          text: getTitleTab(e)))
-                      .toList())
-              : TabBar(
-                  onTap: (value) {
-                    setState(() {});
-                  },
-                  // indicator: BoxDecoration(
-                  //   color: Colors.grey,
-                  // ),
-                  indicatorColor: Colors.white,
-                  labelColor: Colors.white,
-                  unselectedLabelColor: Colors.black,
-                  tabs: _dbTab2
-                      .map((e) => Tab(
-                          // height: 10.0,
-                          text: e))
-                      .toList(),
-                ),
-          // automaticallyImplyLeading: false,
-          title: _buildAppBar(context),
-        ),
-        body: BlocBuilder<ContactsCubit, ContactsState>(
-          builder: (context, state) {
-            // if (state.status == StateStatusContact.loading) {
-            // return ItemLoading();
-            // return LoadingShimmer.loadingShimmer(
-            //     type: TypeLoading.profileContact);
-            // }
-            // if (state.status == StateStatusContact.failure) {
-            //   return Center(
-            //     child: Text(
-            //       state.message,
-            //       style: TextStyleCustom.dynamicLightTextStyle(
-            //           fontStyle: FontStyle.italic,
-            //           fontSize: 13,
-            //           fontWeight: FontWeight.w300),
-            //     ),
-            //   );
-            // }
-            // if (state.status == StateStatusContact.loading) {
-            //   return LoadingShimmer.loadingShimmer(
-            //       type: TypeLoading.profileContact);
-            // }
-            return Center(
-              child: TabBarView(
-                physics: const NeverScrollableScrollPhysics(),
-                // onPageChanged: (value) {
-                //   context.read<ContactsCubit>().fetchDetailContacts();
-                // },
-                children: [
-                  ScreenProfile(
-                      image: state.contact.address,
-                      id: widget.id,
-                      idKey: widget.idKey,
-                      tContact: widget.tContact,
-                      // contact: state.contact,
-                      type: TypeScreen.fromTicket),
-                  ScreenTicketsContact(
-                      id: widget.id,
-                      contact: state.contact,
-                      filterTicketStatus: FilterTicketStatus.statusDefault,
-                      filterTimeTicketContact: FilterTimeTicketContact.home),
-                  // if ((authorize.IsView('social'))
-                  ScreenActivity(contact: state.contact)
-                  // )
-                ],
-              ),
-            );
-            // return ItemLoading(title: AppString.textLoading);
-          },
-        ),
+      child: BlocBuilder<ContactsCubit, ContactsState>(
+        builder: (context, state) {
+          return Scaffold(
+            appBar: AppBar(
+              elevation: 0,
+              centerTitle: true,
+              leading: Padding(
+                  padding: const EdgeInsets.only(left: 8.0),
+                  child: IconButton(
+                      alignment: Alignment.centerLeft,
+                      onPressed: () {
+                        if (state.contact == state.contactOriginal) {
+                          Navigator.pop(context, true);
+                          return;
+                        }
+                        Navigator.pop(context, false);
+                      },
+                      icon: const Icon(Icons.keyboard_backspace_rounded, color: Colors.white))),
+              bottom: (Authorize().IsView('social'))
+                  ? TabBar(
+                      onTap: (value) {
+                        setState(() {});
+                      },
+                      // indicator: BoxDecoration(
+                      //   color: Colors.grey,
+                      // ),
+                      indicatorColor: Colors.white,
+                      labelColor: Colors.white,
+                      indicatorWeight: 4.0,
+                      unselectedLabelColor: Colors.black,
+                      tabs: _dbTab1
+                          .map((e) => Tab(
+                              // height: 10.0,
+                              text: getTitleTab(e)))
+                          .toList())
+                  : TabBar(
+                      onTap: (value) {
+                        setState(() {});
+                      },
+                      // indicator: BoxDecoration(
+                      //   color: Colors.grey,
+                      // ),
+                      indicatorColor: Colors.white,
+                      labelColor: Colors.white,
+                      unselectedLabelColor: Colors.black,
+                      tabs: _dbTab2
+                          .map((e) => Tab(
+                              // height: 10.0,
+                              text: e))
+                          .toList(),
+                    ),
+              // automaticallyImplyLeading: false,
+              title: _buildAppBar(context),
+            ),
+            body: BlocBuilder<ContactsCubit, ContactsState>(
+              builder: (context, state) {
+                // if (state.status == StateStatusContact.loading) {
+                // return ItemLoading();
+                // return LoadingShimmer.loadingShimmer(
+                //     type: TypeLoading.profileContact);
+                // }
+                // if (state.status == StateStatusContact.failure) {
+                //   return Center(
+                //     child: Text(
+                //       state.message,
+                //       style: TextStyleCustom.dynamicLightTextStyle(
+                //           fontStyle: FontStyle.italic,
+                //           fontSize: 13,
+                //           fontWeight: FontWeight.w300),
+                //     ),
+                //   );
+                // }
+                // if (state.status == StateStatusContact.loading) {
+                //   return LoadingShimmer.loadingShimmer(
+                //       type: TypeLoading.profileContact);
+                // }
+                return Center(
+                  child: TabBarView(
+                    physics: const NeverScrollableScrollPhysics(),
+                    // onPageChanged: (value) {
+                    //   context.read<ContactsCubit>().fetchDetailContacts();
+                    // },
+                    children: [
+                      ScreenProfile(
+                          image: state.contact.address,
+                          id: widget.id,
+                          idKey: widget.idKey,
+                          tContact: widget.tContact,
+                          // contact: state.contact,
+                          type: TypeScreen.fromTicket),
+                      ScreenTicketsContact(
+                          id: widget.id,
+                          contact: state.contact,
+                          filterTicketStatus: FilterTicketStatus.statusDefault,
+                          filterTimeTicketContact: FilterTimeTicketContact.home),
+                      // if ((authorize.IsView('social'))
+                      ScreenActivity(contact: state.contact)
+                      // )
+                    ],
+                  ),
+                );
+                // return ItemLoading(title: AppString.textLoading);
+              },
+            ),
+          );
+        },
       ),
     );
   }
 
   checkPerEdit() {
-    return authorize.IsEdit('timeline');
+    return Authorize().IsEdit('timeline');
   }
 
   checkPerDelete() {
-    return authorize.IsDelete('timeline');
+    return Authorize().IsDelete('timeline');
   }
 
   buildNameContact(String input) {
@@ -210,7 +216,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                 if (widget.contactType == 'contact')
                   if (DefaultTabController.of(context).index == 0)
                     if (MyApp.network == NetworkStatus.connect)
-                      (authorize.IsEdit('contact') == false && authorize.IsDelete('contact') == false)
+                      (Authorize().IsEdit('contact') == false && Authorize().IsDelete('contact') == false)
                           ? PopupMenuButton(
                               enabled: false,
                               icon: const Text(''),
@@ -221,7 +227,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                               padding: EdgeInsets.zero,
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
                               itemBuilder: (context) => [
-                                if (authorize.IsEdit('contact'))
+                                if (Authorize().IsEdit('contact'))
                                   PopupMenuItem(
                                       padding: EdgeInsets.only(left: 8),
                                       value: 1,
@@ -233,7 +239,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                           const Icon(FontAwesomeIcons.penToSquare, color: Colors.black, size: 14)
                                         ],
                                       )),
-                                if (authorize.IsDelete('contact'))
+                                if (Authorize().IsDelete('contact'))
                                   PopupMenuItem(
                                       padding: EdgeInsets.only(left: 8),
                                       value: 2,

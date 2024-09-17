@@ -85,7 +85,7 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                                 if (widget.state is TicketNewState || widget.state is CloseChatState) {
                                   listCategorySelected.add(item.name);
                                   bloc.onTapCategoryCubit(item.name, item.id.toString());
-                                  bloc.changeCategory(data: item.name, idcate: item.id.toString()).whenComplete(() => Navigator.of(context).pop());
+                                  bloc.changeCategory(dataMockup: item.name, idcate: item.id.toString()).whenComplete(() => Navigator.of(context).pop());
                                   bloc.onTapCategoryCubit(item.name, item.id.toString());
                                 } else {
                                   bloc.isSend();

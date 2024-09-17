@@ -17,6 +17,7 @@ import '../../service/service_location.dart';
 import '../../utils/app_string.dart';
 import '../../utils/funtion_common.dart';
 import '../accessories/size/scale_size.dart';
+import '../show_hide_info.dart';
 
 class DialogAssignee {
   late TicketsCubit cubitTickets;
@@ -290,9 +291,7 @@ class DialogAssignee {
     // state.loading = true;
     cubitDetails.fetchRequester().then((value) => cubitDetails.setLoading(false));
 
-    final authPermission = Authorize();
-    authPermission.init(locator.get<UserLocator>().getUserMap());
-    ContactHide contactHide = authPermission.hideInformation('config_hide');
+    var contactHide = Authorize().hideInformation('config_hide');
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -380,7 +379,7 @@ class DialogAssignee {
                                                       Navigator.pop(context);
                                                     },
                                                     title: Text(
-                                                      state.contacts.data[index].fullname,
+                                                      ShowHideInfo.maskPhoneNumber(state.contacts.data[index].fullname),
                                                       style: const TextStyle(
                                                         color: kAppBar,
                                                         fontSize: 16.0,
@@ -396,11 +395,8 @@ class DialogAssignee {
                                                     subtitle: state.contacts.data[index].email == ""
                                                         ? Text(translation(context).noEmail)
                                                         : contactHide.email != const DataReplace.empty()
-                                                            ? Text(
-                                                                state.contacts.data[index].email.toString().replaceRange(contactHide.email.start,
-                                                                    contactHide.email.replace, '*' * contactHide.email.replace),
-                                                                maxLines: 2,
-                                                                overflow: TextOverflow.ellipsis)
+                                                            ? Text(ShowHideInfo.maskEmail(state.contacts.data[index].email),
+                                                                maxLines: 2, overflow: TextOverflow.ellipsis)
                                                             : Text(state.contacts.data[index].email, maxLines: 2, overflow: TextOverflow.ellipsis)));
                                           },
                                           itemCount: state.contacts.data.length,
@@ -642,9 +638,7 @@ class DialogAssignee {
     bool check = true;
     cubitDetails.fetchAgentByDepartmentsCubit(id: id).then((value) => check = false);
     //init ContactHide
-    final authPermission = Authorize();
-    authPermission.init(locator.get<UserLocator>().getUserMap());
-    ContactHide data = authPermission.hideInformation('config_hide'); //['config_hide']['contact']['phone']['start'] as int;
+    ContactHide data = Authorize().hideInformation('config_hide'); //['config_hide']['contact']['phone']['start'] as int;
 
     showGeneralDialog(
         context: context,

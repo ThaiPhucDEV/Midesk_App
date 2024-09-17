@@ -18,6 +18,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:midesk/bloc/sip/cubit.dart';
 import 'package:midesk/components/snackCustom.dart';
+import 'package:midesk/screen/home_screen/bottomNav/customer/screen_activity.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/utils/accessories/size/size.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
@@ -30,8 +31,12 @@ import 'package:path_provider/path_provider.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:open_file_plus/open_file_plus.dart';
+import '../../../../../libs/auths/authorize.dart';
 import '../../../../../model/home/ticket/ticket/ticket_model.dart';
+import '../../../../../model/user/user_locator.dart';
+import '../../../../../service/service_location.dart';
 import '../../../../../utils/datemonth_language.dart';
+import '../../../../../utils/show_hide_info.dart';
 import '../component/avatar_widget.dart';
 import '../screen/screen_Webview.dart';
 import 'package:http/http.dart' as http;
@@ -217,7 +222,7 @@ class _ItemCommentState extends State<ItemComment> {
 
   String parseTextSymbols(String text) {
     String valueParse = const Utf8Decoder().convert(text.codeUnits);
-    return valueParse ?? text.toString();
+    return ShowHideInfo.maskPhoneAndEmail(valueParse) ?? text.toString();
   }
 
   List<String> extractNumbers(String input) {
@@ -236,12 +241,12 @@ class _ItemCommentState extends State<ItemComment> {
     for (var i in numbers) {
       print('data $i \n');
     }
-    if (numbers.length > 5) {
+    if (numbers.length > 6) {
       content2 = numbers[2];
       content3 = numbers[3];
       content4 = widget.title.isNotEmpty || widget.title != null
           ? widget.title.contains('Queue')
-              ? "${numbers[5]}:${numbers[6]}:${numbers[7]}"
+              ? "${numbers[5]}:${numbers[6]}:${numbers[6]}"
               : "${numbers[4]}:${numbers[5]}:${numbers[6]}"
           : "";
       content6 = widget.title.split('<b>').last.replaceAll('</div>', '').replaceAll('</b>', '');
@@ -451,7 +456,7 @@ class _ItemCommentState extends State<ItemComment> {
                                     initialUrl: '',
                                     onWebViewCreated: (WebViewController webViewController) {
                                       _webViewController2 = webViewController;
-                                      _webViewController2.loadHtmlString(widget.title);
+                                      _webViewController2.loadHtmlString(ShowHideInfo.maskPhoneAndEmail(widget.title));
                                     })
                                 // Zoom(
                                 //     child: Material(
@@ -469,7 +474,7 @@ class _ItemCommentState extends State<ItemComment> {
                                 //         )))
                                 )
                             // : Text(widget.title + '\naaa');
-                            : HtmlWidget("${widget.title}".replaceAll('\n', '<br>'), onTapUrl: (p0) {
+                            : HtmlWidget("${ShowHideInfo.maskPhoneAndEmail(widget.title)}".replaceAll('\n', '<br>'), onTapUrl: (p0) {
                                 Navigator.push(context, CupertinoPageRoute(builder: (context) => ScreenWebView(url: p0, title: p0)));
                                 return true;
                               });

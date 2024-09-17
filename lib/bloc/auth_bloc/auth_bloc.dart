@@ -42,7 +42,6 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
 
 //handle logout action
   void loggedOut(AuthenticationLoggedOut event, Emitter<AuthenticationState> emit) async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
     removeKeys();
     IsarService().deleteAllIsar();
     locator<DioHttpProvider>().setBaseUrl("");

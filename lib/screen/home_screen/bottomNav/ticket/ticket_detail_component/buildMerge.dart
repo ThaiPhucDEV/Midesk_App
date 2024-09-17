@@ -10,6 +10,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/utils/funtion_common.dart';
+import 'package:midesk/utils/show_hide_info.dart';
 
 import '../../../../../utils/accessories/size/size.dart';
 import '../../../../../utils/accessories/style/HexColor.dart';
@@ -349,16 +350,17 @@ class _buildMergeState extends State<buildMerge> {
                                                         children: [
                                                           SizedBox(
                                                               width: size.width * 0.31,
-                                                              child: Text(i.fullname, style: const TextStyle(color: Colors.black, fontSize: 12))),
+                                                              child: Text(ShowHideInfo.maskPhoneNumber(i.fullname),
+                                                                  style: const TextStyle(color: Colors.black, fontSize: 12))),
                                                           SizedBox(
                                                               width: size.width * 0.31,
-                                                              child: Text(i.email != "" ? i.email : "No email",
+                                                              child: Text(i.email != "" ? ShowHideInfo.maskEmail(i.email) : "No email",
                                                                   style: const TextStyle(color: Colors.black, fontSize: 12)))
                                                         ])
                                                   ])),
                                           onTap: () {
                                             setState(() => selectedData = i);
-                                            searchNameController.text = selectedData?.fullname ?? "";
+                                            searchNameController.text = ShowHideInfo.maskPhoneAndEmail(selectedData?.fullname ?? "");
                                             searchNameController.selection = TextSelection.collapsed(offset: searchNameController.text.length);
                                             _cubit.searchMergeTicket(requester: i.id.toString());
                                             _cubit.openSearchRequester(!state.isOpenSearch);
@@ -428,6 +430,7 @@ class _buildMergeState extends State<buildMerge> {
         padding: const EdgeInsets.only(left: 8.0),
         width: MediaQuery.of(context).size.width * 0.43,
         child: TextFormField(
+          style: TextStyle(fontSize: 12),
           controller: searchNameController,
           onTap: () {
             _cubit.openSearchRequester(!state.isOpenSearch);
@@ -438,7 +441,7 @@ class _buildMergeState extends State<buildMerge> {
             _cubit.openSearchRequester(true);
             _cubit.searchContactsCubit(data: searchNameController.text);
           },
-          cursorHeight: 15.0,
+          cursorHeight: 12.0,
           decoration: InputDecoration(
             contentPadding: const EdgeInsets.only(left: 8.0),
             focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8.0), borderSide: const BorderSide(color: Colors.grey, width: 1.0)),

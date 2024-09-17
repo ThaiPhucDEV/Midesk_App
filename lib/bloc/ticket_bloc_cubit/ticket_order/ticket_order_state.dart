@@ -6,6 +6,7 @@ enum StateOrder { init, loading, loaded, fail, exists }
 // sealed
 //ignore: must_be_immutable
 class TicketOrderState extends Equatable {
+  // ObjectOrder? selectCompany;
   StateOrder? state;
   String? message;
   String? timeUpdate;
@@ -30,6 +31,7 @@ class TicketOrderState extends Equatable {
   District? districtSelected;
 
   TicketOrderState({
+    // this.selectCompany = const ObjectOrder.empty(),
     this.state = StateOrder.init,
     this.districtSelected = const District.empty(),
     this.provinceSelected = const Province.empty(),
@@ -54,6 +56,7 @@ class TicketOrderState extends Equatable {
   });
 
   TicketOrderState copyWith({
+    ObjectOrder? selectCompany,
     StateOrder? state,
     List<Province>? provinces,
     List<District>? districts,
@@ -77,6 +80,7 @@ class TicketOrderState extends Equatable {
     bool? enableSearchProduct,
   }) {
     return TicketOrderState(
+      // selectCompany: selectCompany ?? this.selectCompany,
       districts: districts ?? this.districts,
       districtSelected: districtSelected ?? this.districtSelected,
       provinceSelected: provinceSelected ?? this.provinceSelected,
@@ -104,6 +108,7 @@ class TicketOrderState extends Equatable {
   @override
   // TODO: implement props
   List<Object?> get props => [
+        // selectCompany,
         districts,
         districtSelected,
         provinceSelected,

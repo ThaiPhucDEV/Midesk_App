@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -7,8 +9,11 @@ import 'package:midesk/bloc/ticket_bloc_cubit/ticket_order/ticket_order_cubit.da
 import 'package:midesk/components/snackCustom.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_faq.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_order.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_qa.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
+import 'package:midesk/utils/show_hide_info.dart';
 import 'package:path/path.dart' as p;
 
 import '../export/export_ticket_detail.dart';
@@ -37,7 +42,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   final ValueNotifier<Datas2> selectedLink = ValueNotifier<Datas2>(const Datas2.empty());
 
   List<dynamic>? dataImages;
-  final auth = Authorize();
   FocusNode focusNode = FocusNode();
   bool expandText = false;
   List<XFile>? imageFileList = [];
@@ -64,7 +68,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   final formKey = GlobalKey<FormState>();
   final _formKey2 = GlobalKey<FormState>();
   final HtmlEditorController controller = HtmlEditorController();
-  final authPermission = Authorize();
   bool checkboxContent = true;
   bool checkboxEvent = true;
   String valueCboContent = '';
@@ -73,8 +76,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   @override
   void initState() {
     super.initState();
-    authPermission.init(locator.get<UserLocator>().getUserMap());
-    auth.init(locator.get<UserLocator>().getUserMap());
+
     editRequesterController = TextEditingController();
     _cubit = context.read<TicketDetailCubit>();
     //get detail
@@ -247,7 +249,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                     }
                                                     return null;
                                                   },
-                                                  initialValue: state.ticket.title,
+                                                  initialValue: ShowHideInfo.maskPhoneNumber(state.ticket.title),
                                                   readOnly: true,
                                                   decoration: InputDecoration(
                                                       border: InputBorder.none,
@@ -543,7 +545,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Flexible(
-                                            child: Text(state.ticket.requesterInfo.fullname,
+                                            child: Text(ShowHideInfo.maskPhoneNumber(state.ticket.requesterInfo.fullname),
                                                 maxLines: 2,
                                                 style: TextStyle(color: kThemeApp, overflow: TextOverflow.ellipsis, fontSize: textMedium)),
                                           ),
@@ -679,55 +681,72 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text("${translation(context).assignee}*", style: const TextStyle(fontSize: 13, color: k9E9E9E)),
                 const SizedBox(height: 4.0),
-                Row(children: [
-                  state.ticket.getTicketAssign.fullname.isNotEmpty
-                      ? GestureDetector(
-                          onTap: checkDelete
-                              ? () {
-                                  if (enableEdit()) {
-                                    DialogAssignee().dialogAssigneeDetail(
-                                        idTicket: widget.id.toString(),
-                                        context: context,
-                                        state: state,
-                                        editingController: textSearchAssigneeController);
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    state.ticket.getTicketAssign.fullname.isNotEmpty
+                        ? GestureDetector(
+                            onTap: checkDelete
+                                ? () {
+                                    if (enableEdit()) {
+                                      DialogAssignee().dialogAssigneeDetail(
+                                          idTicket: widget.id.toString(),
+                                          context: context,
+                                          state: state,
+                                          editingController: textSearchAssigneeController);
+                                    }
                                   }
-                                }
-                              : null,
-                          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Container(
-                                padding: const EdgeInsets.only(right: 6.0),
-                                height: 32,
-                                child: InputChip(
-                                    deleteIconColor: kWhiteColor,
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                                    labelPadding: const EdgeInsets.symmetric(horizontal: 3),
-                                    label: Text(
-                                      state.ticket.getTicketAssign.fullname,
-                                      style: TextStyle(color: kGreyTextColor, fontSize: textSmall),
-                                    ),
-                                    onDeleted: checkDelete
-                                        ? () {
-                                            if (enableEdit()) {
-                                              DialogAssignee().dialogAssigneeDetail(
-                                                  state: state,
-                                                  idTicket: widget.id.toString(),
-                                                  context: context,
-                                                  editingController: textSearchAssigneeController);
+                                : null,
+                            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Container(
+                                  padding: const EdgeInsets.only(right: 6.0),
+                                  height: 32,
+                                  child: InputChip(
+                                      deleteIconColor: kWhiteColor,
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                                      labelPadding: const EdgeInsets.symmetric(horizontal: 3),
+                                      label: Text(
+                                        state.ticket.getTicketAssign.fullname,
+                                        style: TextStyle(color: kGreyTextColor, fontSize: textSmall),
+                                      ),
+                                      onDeleted: checkDelete
+                                          ? () {
+                                              if (enableEdit()) {
+                                                DialogAssignee().dialogAssigneeDetail(
+                                                    state: state,
+                                                    idTicket: widget.id.toString(),
+                                                    context: context,
+                                                    editingController: textSearchAssigneeController);
+                                              }
                                             }
-                                          }
-                                        : () {})),
-                            if (state.changeAssign) iconChanged()
-                          ]))
-                      : SizedBox(
-                          height: 32,
-                          child: ElevatedButton(
-                              child: const Text('${"+ ${AppString.textAssign}"}'),
-                              style: ElevatedButton.styleFrom(primary: kBlueColor),
-                              onPressed: () {
-                                DialogAssignee().dialogAssigneeDetail(
-                                    idTicket: widget.id.toString(), state: state, context: context, editingController: textSearchAssigneeController);
-                              }))
-                ])
+                                          : () {})),
+                              if (state.changeAssign) iconChanged()
+                            ]))
+                        : SizedBox(
+                            height: 32,
+                            child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(primary: kBlueColor),
+                                onPressed: () {
+                                  DialogAssignee().dialogAssigneeDetail(
+                                      idTicket: widget.id.toString(),
+                                      state: state,
+                                      context: context,
+                                      editingController: textSearchAssigneeController);
+                                },
+                                child: const Text("+ ${AppString.textAssign}"))),
+                    // Padding(
+                    //   padding: const EdgeInsets.only(right: 12.0),
+                    //   child: TextButton(
+                    //     style: ElevatedButton.styleFrom(primary: Colors.grey.shade300),
+                    //     onPressed: () {},
+                    //     child: const Text(
+                    //       "+ Follow",
+                    //       style: TextStyle(color: Colors.blue),
+                    //     ),
+                    //   ),
+                    // ),
+                  ],
+                )
               ]),
               const SizedBox(height: 14.0),
               InkWell(
@@ -856,13 +875,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       } else {
                         ArgSeemore argument = ArgSeemore(
                             id: widget.id.toString(),
-                            checkPer: auth.IsEdit('timeline'),
+                            checkPer: Authorize().IsEdit('timeline'),
                             label: state.ticket.getTicketLabel.name,
                             is_isdelete: state.ticket.isDeleted,
                             tag: state.ticket.tags);
                         Navigator.pushNamed(context, RoutePaths.screen_ticketSeemore, arguments: argument).then((data) {
                           data as List;
-                          print("dataa $data");
                           if (data.contains(true)) {
                             _cubit.fetchTicket(id: widget.id.toString());
                             // _cubit.isSend(reset: true);
@@ -1121,11 +1139,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   }
 
   enableEdit() {
-    return auth.IsEdit('timeline');
+    return Authorize().IsEdit('timeline');
   }
 
   checkPerDelete() {
-    return auth.IsDelete('timeline');
+    return Authorize().IsDelete('timeline');
   }
 
   bool callAPI = false;
@@ -1163,6 +1181,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               itemBuilder: (context) => [
                     if (state.ticket.isDeleted == 0 && checkPerDelete())
                       PopupMenuItem(
+                          height: 40,
                           onTap: () {
                             // Navigator.pop(context);
                             Future(() => showDialog(
@@ -1200,6 +1219,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           ])),
                     if (state.ticket.isDeleted != 1)
                       PopupMenuItem(
+                          height: 40,
                           onTap: () {
                             Future(() {
                               return showGeneralDialog<List<int>>(
@@ -1231,6 +1251,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           ])),
                     if (state.ticket.isDeleted != 1)
                       PopupMenuItem(
+                          height: 40,
                           value: 3,
                           onTap: () {
                             Future(() {
@@ -1262,6 +1283,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           ])),
                     if (state.ticket.isDeleted == 1)
                       PopupMenuItem(
+                          height: 40,
                           onTap: () async {
                             Future(() => showDialog(
                                 context: context,
@@ -1292,6 +1314,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           )),
                     if (state.ticket.isDeleted != 1)
                       PopupMenuItem(
+                          height: 40,
                           onTap: () async {
                             print('isCHild ${state.ticket.isChild}');
                             return Future(() => showGeneralDialog(
@@ -1309,7 +1332,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             SvgPicture.asset('assets/icon/share-icon.svg', height: 14.0, width: 14.0),
                             const SizedBox(width: 8.0),
                             SizedBox(
-                              width: 100.0,
+                              width: 110.0,
                               child: Text(translation(context).parentChildRelatitionShip,
                                   //create child tickets
                                   style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0)),
@@ -1317,6 +1340,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           ])),
                     if (checkDelete)
                       PopupMenuItem(
+                          height: 40,
                           onTap: () async {
                             _cubit.fetchListEvent('${widget.id}');
                             _cubit.fetchEventForm();
@@ -1354,6 +1378,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           ])),
                     if (checkDelete)
                       PopupMenuItem(
+                          height: 40,
                           onTap: () async {
                             Navigator.push(
                                 context,
@@ -1374,7 +1399,51 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   //create child tickets
                                   style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0)),
                             )
-                          ]))
+                          ])),
+                    PopupMenuItem(
+                        height: 40,
+                        onTap: () async {
+                          var scored = state.ticket.title.length % 2 == 0 ? true : false;
+                          Navigator.push(context, MaterialPageRoute(
+                            builder: (context) {
+                              return ScreenQA(scored: scored);
+                            },
+                          ));
+                        },
+                        value: 6,
+                        child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                          Icon(FontAwesomeIcons.squareCheck, color: Colors.black87, size: 14.0),
+                          SizedBox(width: 8.0),
+                          SizedBox(
+                            child: Text('QA',
+                                //create child tickets
+                                style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0)),
+                          )
+                        ])),
+                    PopupMenuItem(
+                        height: 40,
+                        onTap: () async {
+                          Navigator.push(context, MaterialPageRoute(builder: (context) => ScreenFAQ())).then((value) {
+                            if (value == null) return;
+                            if (value.isNotEmpty) {
+                              log('selected ::::FAQ::::  $value');
+                              txtWriteReplyController.text = value;
+                              _cubit.isSend(isSend: true);
+                              _cubit.changeReply(true);
+                              _cubit.changeUpdate(isComment: true);
+                            }
+                          });
+                        },
+                        value: 6,
+                        child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                          Icon(FontAwesomeIcons.circleQuestion, color: Colors.black87, size: 14.0),
+                          SizedBox(width: 8.0),
+                          SizedBox(
+                            child: Text('FAQ',
+                                //create child tickets
+                                style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0)),
+                          )
+                        ])),
                   ],
               icon: const Icon(Icons.more_vert_rounded, color: kWhiteColor),
               offset: const Offset(40, 50.0));
@@ -1512,7 +1581,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                           child: Icon(FontAwesomeIcons.upRightAndDownLeftFromCenter, size: 15, color: kBlueColor),
                                         ))),
                               ]),
-                              if (authPermission.IsAdd('macro'))
+                              if (Authorize().IsAdd('macro'))
                                 Row(mainAxisSize: MainAxisSize.min, children: [
                                   DropdownButtonHideUnderline(
                                     child: DropdownButton2(

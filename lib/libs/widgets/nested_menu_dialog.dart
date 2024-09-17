@@ -32,8 +32,7 @@ class NestedMenuItem {
     return NestedMenuItem(
         id: json['id'],
         name: json['name'],
-        children:
-            (json['childs'] == null) ? [] : (json['childs'] as List<dynamic>).map((e) => NestedMenuItem.fromJson(e)).toList());
+        children: (json['childs'] == null) ? [] : (json['childs'] as List<dynamic>).map((e) => NestedMenuItem.fromJson(e)).toList());
   }
 }
 
@@ -65,9 +64,7 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
 
   Widget buildMenu(List<NestedMenuItem> menuItems) {
     var bloc;
-    (widget.cubit is TicketNewState)
-        ? bloc = BlocProvider.of<TicketNewCubit>(context)
-        : bloc = BlocProvider.of<TicketDetailCubit>(context);
+    (widget.cubit is TicketNewState) ? bloc = BlocProvider.of<TicketNewCubit>(context) : bloc = BlocProvider.of<TicketDetailCubit>(context);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -79,8 +76,7 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
               SizedBox(),
               Text(
                 translation(context).suggest,
-                style:
-                    TextStyleCustom.dynamicLightTextStyle(fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w400),
+                style: TextStyleCustom.dynamicLightTextStyle(fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w400),
               ),
             ],
           ),
@@ -98,15 +94,12 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
                     if (widget.cubit is TicketNewState) {
                       bloc.changeLabel(
                         idLabel: item.id.toString(),
-                        data: item.name,
+                        dataMockup: item.name,
                       );
                       Navigator.of(context).pop();
                     } else {
                       bloc.updateLabelTicketCubit(
-                          idLabel: item.id,
-                          id: bloc.state.ticket.id,
-                          label: bloc.state.ticket.getTicketLabel.name,
-                          newName: menuItems[index].name);
+                          idLabel: item.id, id: bloc.state.ticket.id, label: bloc.state.ticket.getTicketLabel.name, newName: menuItems[index].name);
                       bloc.selectLabel(menuItems[index].name);
                       Navigator.of(context).pop();
                     }
@@ -225,8 +218,7 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
                           padding: const EdgeInsets.only(top: 10.0),
                           child: Text(
                             translation(context).textSearchFailNameContact,
-                            style: TextStyleCustom.dynamicLightTextStyle(
-                                fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
+                            style: TextStyleCustom.dynamicLightTextStyle(fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
                           ),
                         ),
                       if (currentMenuItems.isEmpty)
@@ -234,15 +226,12 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
                           child: Center(
                             child: Text(
                               translation(context).emptyData,
-                              style: TextStyleCustom.dynamicLightTextStyle(
-                                  fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
+                              style: TextStyleCustom.dynamicLightTextStyle(fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
                             ),
                           ),
                         ),
                       Expanded(
-                        child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 15.0, vertical: 8.0),
-                            child: buildMenu(currentMenuItems)),
+                        child: Padding(padding: const EdgeInsets.symmetric(horizontal: 15.0, vertical: 8.0), child: buildMenu(currentMenuItems)),
                       )
                     ])))));
   }

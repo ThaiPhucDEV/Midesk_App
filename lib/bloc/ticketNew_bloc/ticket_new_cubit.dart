@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 import 'package:bloc/bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
@@ -163,11 +164,11 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   //get data macros
   Future getMacros() async {
     var data = await ticketRepo.getMacros();
-    // print('==log===' + pr1.toString());
     var newdata = (data['data']['data'] as List).map((e) => Macros.fromJson(e["data"])).toList();
     newdata.removeWhere((e) {
       return e.action.value.contains('che anh') || e.action.value.isEmpty;
     }); //remove html
+    log('==getMacros===' + "${newdata.length}");
     emit(state.copyWith(macros: newdata, state: StateStatus.success));
   }
 
@@ -531,7 +532,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
         if (!mess.contains('exists')) {
           emit(state.copyWith(state: StateStatus.createRequesterSuccess));
           var data = await ticketRepo.searchContactsRepo(contact.phone);
-          for (var item in data.data) {
+          for (var item in data.dataMockup) {
             if (item.phone == contact.phone) {
               emit(state.copyWith(contacts: data, state: StateStatus.success, request: item.fullname, phone: item.phone));
             } else {
