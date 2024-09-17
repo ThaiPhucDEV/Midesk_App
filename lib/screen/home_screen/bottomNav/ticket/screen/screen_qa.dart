@@ -256,7 +256,13 @@ class _ScreenQAState extends State<ScreenQA> {
                           ],
                         ),
                       ),
-                    widget.scored ? buildButton("Chấm điểm lại", kThemeApp, onTap: () {}) : buildButton("Chấm điểm", kThemeApp, onTap: () {}),
+                    widget.scored
+                        ? buildButton("Chấm điểm lại", kThemeApp, onTap: () {})
+                        : buildButton("Chấm điểm", kThemeApp, onTap: () {
+                            Future.delayed(const Duration(seconds: 1), () {
+                              Navigator.pop(context);
+                            });
+                          }),
                     buildTextField(title: "Khiếu nại"),
                     buildButton("Khiếu nại", Colors.orangeAccent, onTap: () {})
                   ],

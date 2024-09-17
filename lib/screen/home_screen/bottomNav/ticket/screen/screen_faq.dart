@@ -3,7 +3,8 @@ import 'dart:developer';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:midesk/components/text_customize.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
+
+import '../../../../../utils/accessories/style/HexColor.dart';
 
 class ScreenFAQ extends StatefulWidget {
   const ScreenFAQ({super.key});
@@ -66,7 +67,7 @@ class _ScreenFAQState extends State<ScreenFAQ> {
                                     Navigator.push(
                                         context,
                                         MaterialPageRoute(
-                                          builder: (context) => const ShowDetailFAQ(),
+                                          builder: (context) => ShowDetailFAQ(title: e),
                                         )).then((value) {
                                       //if value true-> data selected-> pop screen
                                       if (value == null) return;
@@ -103,8 +104,8 @@ class _ScreenFAQState extends State<ScreenFAQ> {
 }
 
 class ShowDetailFAQ extends StatefulWidget {
-  const ShowDetailFAQ({super.key});
-
+  ShowDetailFAQ({super.key, this.title = ''});
+  String title = '';
   @override
   State<ShowDetailFAQ> createState() => _ShowDetailFAQState();
 }
@@ -157,75 +158,43 @@ class _ShowDetailFAQState extends State<ShowDetailFAQ> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        elevation: 0,
-        title: const Text('FAQ Detail'),
-        actions: [
+        appBar: AppBar(elevation: 0, title: const Text('FAQ Detail'), actions: [
           IconButton(
-            onPressed: () {
-              showDialog(
-                context: context,
-                builder: (context) {
-                  return Center(
-                    child: buildDialogFAQ(),
-                  );
-                },
-              );
-            },
-            icon: Icon(Icons.add_circle_outline, color: Colors.white),
-          ),
-        ],
-      ),
-      body: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 0),
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
+              onPressed: () => showDialog(context: context, builder: (context) => Center(child: buildDialogFAQ())),
+              icon: const Icon(Icons.add_circle_outline, color: Colors.white))
+        ]),
+        body: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 0),
+            child: SingleChildScrollView(
+                child: Column(children: [
               const SizedBox(height: 20),
               for (var item in listFAQ)
                 Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: ExpansionTile(
-                    collapsedBackgroundColor: Colors.grey.shade100,
-                    textColor: Colors.blue,
-                    trailing: const Icon(Icons.arrow_drop_down_sharp, color: Colors.black),
-                    collapsedShape: const RoundedRectangleBorder(
-                        side: BorderSide(width: 1 / 2, color: Colors.grey), borderRadius: BorderRadius.all(Radius.circular(20))),
-                    shape: const RoundedRectangleBorder(
-                        side: BorderSide(width: 1 / 2, color: Colors.grey), borderRadius: BorderRadius.all(Radius.circular(20))),
-                    title: Text(item.title),
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-                        child: Row(
-                          children: [
-                            InkWell(
-                                borderRadius: BorderRadius.circular(8),
-                                onTap: () {
-                                  Navigator.pop(context, item.content);
-                                },
-                                child: Ink(
-                                    decoration: BoxDecoration(color: Colors.grey.withOpacity(0.4), borderRadius: BorderRadius.circular(8)),
-                                    // decoration: BoxDecoration(color: Colors.grey.shade400, borderRadius: BorderRadius.circular(8)),
-                                    child: const Padding(padding: EdgeInsets.all(4), child: Text("+ Use")))),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                item.content,
-                                style: const TextStyle(color: Colors.black87),
-                              ),
-                            ),
-                          ],
-                        ),
-                      )
-                    ],
-                  ),
-                )
-            ],
-          ),
-        ),
-      ),
-    );
+                    padding: const EdgeInsets.all(8.0),
+                    child: ExpansionTile(
+                        collapsedBackgroundColor: Colors.grey.shade100,
+                        textColor: Colors.blue,
+                        trailing: const Icon(Icons.arrow_drop_down_sharp, color: Colors.black),
+                        collapsedShape: const RoundedRectangleBorder(
+                            side: BorderSide(width: 1 / 2, color: Colors.grey), borderRadius: BorderRadius.all(Radius.circular(20))),
+                        shape: const RoundedRectangleBorder(
+                            side: BorderSide(width: 1 / 2, color: Colors.grey), borderRadius: BorderRadius.all(Radius.circular(20))),
+                        title: Text(item.title, style: const TextStyle(fontSize: 14.0)),
+                        children: [
+                          Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+                              child: Row(children: [
+                                InkWell(
+                                    borderRadius: BorderRadius.circular(8),
+                                    onTap: () => Navigator.pop(context, item.content),
+                                    child: Ink(
+                                        decoration: BoxDecoration(color: Colors.grey.withOpacity(0.4), borderRadius: BorderRadius.circular(8)),
+                                        child: const Padding(padding: EdgeInsets.all(4), child: Text("+ Use")))),
+                                const SizedBox(width: 10),
+                                Expanded(child: Text(item.content, style: const TextStyle(color: Colors.black87, fontSize: 12)))
+                              ]))
+                        ]))
+            ]))));
   }
 
   List<String> items = ['dang nhap1', 'dang nhap2'];
@@ -236,11 +205,12 @@ class _ShowDetailFAQState extends State<ShowDetailFAQ> {
         // prefixIcon: InkWell(child: const Icon(Icons.search), onTap: () {}),
         isDense: true,
         hintText: hint,
-        hintStyle: const TextStyle(fontSize: 13),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.grey, width: 0.5)));
+        hintStyle: const TextStyle(fontSize: 12),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Colors.grey, width: 0.5)));
   }
 
   Widget buildDialogFAQ() {
+    var size = MediaQuery.of(context).size.width;
     return Container(
       alignment: Alignment.center,
       child: Dialog(
@@ -251,7 +221,7 @@ class _ShowDetailFAQState extends State<ShowDetailFAQ> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text("Đăng nhập và bảo mật", style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16)),
+                Text(widget.title, style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16), textAlign: TextAlign.center),
                 Flexible(
                   child: SingleChildScrollView(
                     child: Column(
@@ -272,7 +242,13 @@ class _ShowDetailFAQState extends State<ShowDetailFAQ> {
                                   value: selectDM ?? listFAQData.first,
                                   icon: const Icon(Icons.keyboard_arrow_down),
                                   items: listFAQData.map((String items) {
-                                    return DropdownMenuItem(value: items, child: Text(items));
+                                    return DropdownMenuItem(
+                                        value: items,
+                                        child: Container(
+                                          width: size * 0.55,
+                                          padding: const EdgeInsets.all(0),
+                                          child: Text(items, style: const TextStyle(fontSize: 12), maxLines: 3),
+                                        ));
                                   }).toList(),
                                   onChanged: (String? newValue) {
                                     setState(() {
@@ -289,11 +265,18 @@ class _ShowDetailFAQState extends State<ShowDetailFAQ> {
                         buildColumn(
                             'Câu hỏi :',
                             TextFormField(
+                              style: const TextStyle(fontSize: 12.0, color: Colors.black),
                               decoration: decoration('Nhập câu hỏi'),
                               minLines: 1,
                               maxLines: 3,
                             )),
-                        buildColumn('Câu trả lời :', TextFormField(decoration: decoration('Nhập câu trả lời'), minLines: 1, maxLines: 3)),
+                        buildColumn(
+                            'Câu trả lời :',
+                            TextFormField(
+                                style: const TextStyle(fontSize: 12.0, color: Colors.black),
+                                decoration: decoration('Nhập câu trả lời'),
+                                minLines: 1,
+                                maxLines: 3)),
                         Row(
                           children: [
                             Checkbox(
