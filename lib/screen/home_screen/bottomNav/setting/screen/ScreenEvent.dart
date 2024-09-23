@@ -4,7 +4,11 @@ import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
+import 'package:midesk/components/text_customize.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
+
+import '../../../../../utils/customeRangePicker.dart';
 
 class ScreenEvent extends StatelessWidget {
   const ScreenEvent({super.key});
@@ -51,44 +55,34 @@ class _CalendarScreenState extends State<CalendarScreen> {
   bool isModeDefault = true;
 
   var border = BoxDecoration(border: Border.all(width: 0.5, color: Colors.grey), borderRadius: BorderRadius.circular(12));
+  final List<GlobalKey> listKey = List.generate(3, (index) => GlobalKey());
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(elevation: 0, title: const Text('Event')),
-      body: Padding(
-        padding: const EdgeInsets.all(6.0),
+      body: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 10.0),
+        // padding: const EdgeInsets.all(6.0),
         child: Column(
           children: [
-            const SizedBox(height: 10),
+            const SizedBox(height: 10.0),
             SizedBox(
               height: 30,
               child: Row(
                 children: [
-                  Expanded(
-                    child: ListView(scrollDirection: Axis.horizontal, children: [
-                      Row(
-                        children: [
-                          CustomDropDownCalendar(items: items, data: filterMonth ?? ""),
-                          (isModeDefault)
-                              ? CustomDropDownCalendar(items: items2, data: filterMonth2 ?? "")
-                              : CustomDropDownCalendar(items: items3, data: filterMonth3 ?? ""),
-                          CustomDropDownCalendar(items: items, data: filterMonth ?? ""),
-                        ],
-                      )
-                    ]),
-                  ),
-                  // IconButton(padding: EdgeInsets.zero, onPressed: () {}, icon: const Icon(FontAwesomeIcons.sliders, size: 20))
                   PopupMenuButton<int>(
-                    padding: EdgeInsets.zero,
+                    padding: EdgeInsets.zero, splashRadius: 20.0,
                     itemBuilder: (context) {
                       List<PopupMenuEntry<int>> menuItems = [];
                       for (int i = 0; i < popUps.length; i++) {
                         menuItems.add(
                           PopupMenuItem(
+                            height: 30.0,
                             value: i,
                             child: Text(
                               popUps[i],
-                              style: const TextStyle(fontSize: 13),
+                              style: const TextStyle(fontSize: 13.0),
                             ),
                           ),
                         );
@@ -98,8 +92,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       }
                       return menuItems;
                     },
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    offset: const Offset(0, 30), color: 'E9E9E9'.HexToColor(),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+                    offset: const Offset(0, 30.0),
                     elevation: 2,
                     // on selected we show the dialog box
                     onSelected: (value) {
@@ -113,11 +107,47 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     },
                     icon: const Icon(FontAwesomeIcons.sliders, size: 20),
                   ),
+                  Expanded(
+                    child: Scaffold(
+                      body: ListView(scrollDirection: Axis.horizontal, children: [
+                        Row(
+                          children: [
+                            CustomDropDownCalendar(items: items, data: filterMonth ?? ""),
+                            (isModeDefault)
+                                ? CustomDropDownCalendar(items: items2, data: filterMonth2 ?? "")
+                                : CustomDropDownCalendar(items: items3, data: filterMonth3 ?? ""),
+                            const SizedBox(width: 4),
+                            InkWell(
+                              borderRadius: BorderRadius.circular(10),
+                              onTap: () {
+                                showCustomeDialogRangePicker(context, setState);
+                              },
+                              child: Ink(
+                                height: 35.0,
+                                decoration:
+                                    BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(width: 0.5, color: Colors.grey)),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                                  child: const Row(
+                                    children: [
+                                      Icon(Icons.calendar_month),
+                                      Text("Tuỳ chỉnh"),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            )
+                          ],
+                        )
+                      ]),
+                    ),
+                  ),
+                  // IconButton(padding: EdgeInsets.zero, onPressed: () {}, icon: const Icon(FontAwesomeIcons.sliders, size: 20))
                 ],
               ),
             ),
             const SizedBox(height: 10),
-            const Divider(),
+            const Divider(height: 5.0),
             Expanded(
               child: isModeDefault
                   ? Column(
@@ -131,63 +161,100 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   : ListView(
                       children: List.generate(
                           3,
-                          (index) => Container(
-                                margin: const EdgeInsets.fromLTRB(14, 10, 14, 0),
-                                padding: const EdgeInsets.all(14),
-                                decoration: border,
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                            Padding(
-                                              padding: const EdgeInsets.only(top: 5.0),
-                                              child: Badge(smallSize: 10, backgroundColor: index % 2 == 0 ? kredAccent : Colors.green),
-                                            ),
-                                            SizedBox(width: 5),
-                                            Expanded(
-                                                child: Text(
-                                              'Trao đổi sản phẩm  BYE, REFER, SUBSCRIBE, NOTIFY, INFO, PUBLISH, MESSAGE',
-                                              style: TextStyle(fontSize: 16, color: kThemeApp),
-                                              maxLines: 2,
-                                            ))
-                                          ]),
-                                          const SizedBox(height: 6),
-                                          buildRowItem('Bộ phận xử lí:', 'Hân đỗ'),
-                                          const SizedBox(height: 6),
-                                          buildRowItem('Người xử lí:', 'Hân đỗ'),
-                                        ],
-                                      ),
+                          (index) => GestureDetector(
+                                key: listKey[index],
+                                onTap: () {
+                                  final RenderBox renderBox = listKey[index].currentContext!.findRenderObject() as RenderBox;
+                                  // vị trí Card trong màn hình
+                                  final position = renderBox.localToGlobal(Offset.zero);
+                                  showMenu(
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16), // Bo tròn toàn bộ menu
                                     ),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          buildRowItem('Phân loại:', 'Một lần'),
-                                          const SizedBox(height: 6),
-                                          buildRowItem('Ngày:', '23-12-2024 15:11'),
-                                          const SizedBox(height: 6),
-                                          Row(children: [
-                                            const Text('Còn lại:\t'),
-                                            const SizedBox(width: 10),
-                                            Flexible(
-                                              child: Container(
-                                                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                                                decoration:
-                                                    border.copyWith(color: kThemeApp, borderRadius: const BorderRadius.all(Radius.circular(8))),
-                                                child: Text('Haan do',
-                                                    overflow: TextOverflow.ellipsis,
-                                                    maxLines: 1,
-                                                    style: Theme.of(context).textTheme.labelMedium?.copyWith(color: kWhiteColor)),
+                                    context: context,
+                                    position: RelativeRect.fromLTRB(
+                                      position.dx, // Tọa độ x
+                                      position.dy + 20, // Tọa độ y
+                                      0, // position.dx, // Chiều rộng của Card
+                                      position.dy + renderBox.size.height, // Chiều cao của Card
+                                    ),
+                                    items: [
+                                      const PopupMenuItem(
+                                        value: 'open_ticket',
+                                        child: Text('Mở phiếu'),
+                                      ),
+                                      const PopupMenuItem(
+                                        value: 'open_event',
+                                        child: Text('Mở event'),
+                                      ),
+                                    ],
+                                  ).then((value) {
+                                    // Xử lý khi chọn item
+                                    if (value == 'open_ticket') {
+                                      print('Mở open_ticket');
+                                      // Thực hiện hành động mở phiếu
+                                    } else if (value == 'open_event') {}
+                                  });
+                                },
+                                child: Container(
+                                  margin: const EdgeInsets.only(top: 10, left: 10, right: 10),
+                                  // margin: const EdgeInsets.fromLTRB(14, 10, 14, 0),
+                                  padding: const EdgeInsets.all(14),
+                                  decoration: border,
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                              Padding(
+                                                padding: const EdgeInsets.only(top: 5.0),
+                                                child: Badge(smallSize: 10, backgroundColor: index % 2 == 0 ? kredAccent : Colors.green),
                                               ),
-                                            )
-                                          ]),
-                                        ],
+                                              const SizedBox(width: 5),
+                                              const Expanded(
+                                                  child: Text(
+                                                'Trao đổi sản phẩm  BYE, REFER, SUBSCRIBE, NOTIFY, INFO, PUBLISH, MESSAGE',
+                                                style: TextStyle(fontSize: 16, color: kThemeApp),
+                                                maxLines: 2,
+                                              ))
+                                            ]),
+                                            const SizedBox(height: 6),
+                                            buildRowItem('Bộ phận xử lí:', 'Hân đỗ'),
+                                            const SizedBox(height: 6),
+                                            buildRowItem('Người xử lí:', 'Hân đỗ'),
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            buildRowItem('Phân loại:', 'Một lần'),
+                                            const SizedBox(height: 6),
+                                            buildRowItem('Ngày:', '23-12-2024 15:11'),
+                                            const SizedBox(height: 6),
+                                            Row(children: [
+                                              const Text('Còn lại:\t'),
+                                              const SizedBox(width: 10),
+                                              Flexible(
+                                                child: Container(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                                                  decoration:
+                                                      border.copyWith(color: kThemeApp, borderRadius: const BorderRadius.all(Radius.circular(8))),
+                                                  child: Text('Haan do',
+                                                      overflow: TextOverflow.ellipsis,
+                                                      maxLines: 1,
+                                                      style: Theme.of(context).textTheme.labelMedium?.copyWith(color: kWhiteColor)),
+                                                ),
+                                              )
+                                            ]),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ))),
             ),
@@ -197,12 +264,44 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
   }
 
+  DateTime? start;
+  String? selectedDateTime;
+  DateTime? end;
+  String? timeStart;
+  String? timeEnd;
+  String? dropdownTimesBackup;
+  void showCustomeDialogRangePicker(BuildContext context, StateSetter setState) {
+    showCustomDateRangePicker(
+      context,
+      dismissible: true,
+      minimumDate: DateTime.now().subtract(const Duration(days: 1000)),
+      maximumDate: DateTime.now().add(const Duration(days: 1130)),
+      endDate: end,
+      startDate: start,
+      backgroundColor: Colors.white,
+      primaryColor: kThemeApp,
+      onApplyClick: (start, end) async {
+        setState(() {
+          // selectedDateTime = '${start.day}/${start.month}/${start.year} - ${end.day}/${end.month}/${end.year}';
+          timeStart = '${start.day}/${start.month}/${start.year}';
+          timeEnd = '${end.day}/${end.month}/${end.year}';
+          // dropdownTimesBackup = selectedDateTime;
+          log('start= $timeStart end= $timeEnd ');
+        });
+      },
+      onCancelClick: () {
+        setState(() {});
+        log('start2= $start end= $end ');
+      },
+    );
+  }
+
   Row buildRowItem(String title, String data) => Row(children: [
-        Text(title, style: TextStyle(color: kGreyText)),
+        Text(title, style: const TextStyle(color: kGreyText)),
         Flexible(
             child: Text(
           '\t$data',
-          style: TextStyle(fontSize: 13),
+          style: const TextStyle(fontSize: 13),
           maxLines: 1,
         ))
       ]);
@@ -217,9 +316,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           IconButton(
             icon: const Icon(Icons.arrow_back),
             onPressed: () {
-              setState(() {
-                selectedDate = DateTime(selectedDate.year, selectedDate.month - 1);
-              });
+              handlePrevious();
             },
           ),
           Text(
@@ -229,14 +326,37 @@ class _CalendarScreenState extends State<CalendarScreen> {
           IconButton(
             icon: const Icon(Icons.arrow_forward),
             onPressed: () {
-              setState(() {
-                selectedDate = DateTime(selectedDate.year, selectedDate.month + 1);
-              });
+              handleNext();
             },
           ),
         ],
       ),
     );
+  }
+
+  var time = DateTime.now();
+  //handle when onTap next button
+  void handleNext() {
+    var timeNow = DateTime(time.year, time.month);
+    setState(() {
+      if (DateTime(selectedDate.year, selectedDate.month + 1) == timeNow) {
+        handleSelectDay(selectedDate);
+      } else {
+        selectedDate = DateTime(selectedDate.year, selectedDate.month + 1);
+      }
+    });
+  }
+
+//handle when onTap Previous button
+  void handlePrevious() {
+    var timeNow = DateTime(time.year, time.month);
+    setState(() {
+      if (DateTime(selectedDate.year, selectedDate.month - 1) == timeNow) {
+        handleSelectDay(selectedDate);
+      } else {
+        selectedDate = DateTime(selectedDate.year, selectedDate.month - 1);
+      }
+    });
   }
 
   // Display weekdays
@@ -298,20 +418,95 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
   }
 
+  formatTime(DateTime day) {
+    return DateFormat('dd/MM/yyyy').format(day);
+  }
+
   // Build each day tile
   Widget _buildDayTile(DateTime day, {bool? changeColor}) {
     bool isSelected = selectedDate.year == day.year && selectedDate.month == day.month && selectedDate.day == day.day;
+    var colorToday = 'FCF8E3'.HexToColor();
 
     return GestureDetector(
       onTap: () {
         setState(() {
           selectedDate = day;
         });
+        showDialog(
+            context: context,
+            builder: (context) => Dialog(
+                backgroundColor: Colors.transparent,
+                child: Stack(children: [
+                  Container(
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade100,
+                        shape: BoxShape.rectangle,
+                        borderRadius: BorderRadius.circular(16.0),
+                      ),
+                      margin: const EdgeInsets.only(top: 13.0, right: 6, left: 6),
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          child: Text(
+                            'Thursday, August 29',
+                            style: Theme.of(context).textTheme.titleLarge!.copyWith(fontSize: 18, fontWeight: FontWeight.w500),
+                          ),
+                        ),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxHeight: 400.0, minHeight: 100.0),
+                          child: ListView(
+                              shrinkWrap: true,
+                              padding: EdgeInsets.zero,
+                              children: List.generate(
+                                  9,
+                                  (index) => Padding(
+                                        padding: EdgeInsets.symmetric(horizontal: 14, vertical: 0),
+                                        child: Card(
+                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                          color: Colors.white,
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                Expanded(
+                                                  child: Padding(
+                                                    padding: const EdgeInsets.symmetric(vertical: 4),
+                                                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                                      Text("Kiểm tra sản phẩm đang lỗi va dang dang dang danh ga ga g dang dang danh ga ga  ",
+                                                          style: TextStyleCustom.bodyLarge(context, fontWeight: FontWeight.w500),
+                                                          overflow: TextOverflow.ellipsis,
+                                                          maxLines: 2),
+                                                      const SizedBox(height: 4.0),
+                                                      Text("${translation(context).assignTo} : Nguyễn hoàng thiên",
+                                                          style: TextStyleCustom.bodySmall(context))
+                                                    ]),
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 5.0),
+                                                Text("1$index:3$index", style: TextStyleCustom.bodySmall(context))
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ))),
+                        ),
+                        const SizedBox(height: 15.0)
+                      ])),
+                  Positioned(
+                      right: 0.0,
+                      child: GestureDetector(
+                          onTap: () {
+                            Navigator.of(context).pop();
+                          },
+                          child: const CircleAvatar(radius: 14.0, backgroundColor: Colors.deepOrange, child: Icon(Icons.close, color: Colors.white))))
+                ])));
       },
       child: Container(
-        margin: const EdgeInsets.all(4.0),
+        margin: const EdgeInsets.all(2.0),
         decoration: BoxDecoration(
-          color: isSelected ? 'FCF8E3'.HexToColor() : Colors.transparent,
+          color: isSelected ? colorToday : Colors.transparent,
           borderRadius: BorderRadius.circular(8.0),
           border: isSelected ? Border.all(width: 0.5, color: Colors.grey) : null,
         ),
@@ -330,11 +525,32 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
+              if ("${formatTime(day)}" == '${formatTime(DateTime.now())}')
+                Column(
+                  children: [buildEvent(), buildEvent(isColor: false), const Text("+2", style: TextStyle(color: Colors.blue, fontSize: 10))],
+                )
             ],
           ),
         ),
       ),
     );
+  }
+
+//line color row
+  buildEvent({bool isColor = true}) {
+    return Container(
+      margin: const EdgeInsets.only(top: 1.5),
+      height: 5,
+      width: 25,
+      decoration: BoxDecoration(color: isColor ? Colors.red : Colors.blue, borderRadius: BorderRadius.circular(10)),
+    );
+  }
+
+  void handleSelectDay(DateTime input) {
+    setState(() {
+      selectedDate = DateTime.now();
+    });
+    return;
   }
 }
 
@@ -347,16 +563,16 @@ class CustomDropDownCalendar extends StatefulWidget {
 }
 
 class _CustomDropDownCalendarState extends State<CustomDropDownCalendar> {
-  @override
+  @override // Icon(Icons.calendar_month),
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 4),
       child: buildDropdownButton2(),
     );
   }
 
-  DropdownButton2<String> buildDropdownButton2() {
-    var border = BoxDecoration(border: Border.all(width: 0.5, color: Colors.grey), borderRadius: BorderRadius.circular(12));
+  buildDropdownButton2() {
+    var border = BoxDecoration(border: Border.all(width: 0.5, color: Colors.grey), borderRadius: BorderRadius.circular(10));
     return DropdownButton2(
       buttonHeight: 35, itemPadding: const EdgeInsets.only(left: 12),
       // buttonPadding: EdgeInsets.symmetric(vertical: 0),
