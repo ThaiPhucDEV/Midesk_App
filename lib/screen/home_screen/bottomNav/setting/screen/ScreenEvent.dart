@@ -60,7 +60,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(elevation: 0, title: const Text('Event')),
+      appBar: AppBar(
+        elevation: 0,
+        title: const Text('Event'),
+      ),
       body: Container(
         margin: const EdgeInsets.symmetric(horizontal: 10.0),
         // padding: const EdgeInsets.all(6.0),
@@ -193,7 +196,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                     if (value == 'open_ticket') {
                                       print('Mở open_ticket');
                                       // Thực hiện hành động mở phiếu
-                                    } else if (value == 'open_event') {}
+                                    } else if (value == 'open_event') {
+                                      handleSelectEvent();
+                                    }
                                   });
                                 },
                                 child: Container(
@@ -461,7 +466,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                               children: List.generate(
                                   9,
                                   (index) => Padding(
-                                        padding: EdgeInsets.symmetric(horizontal: 14, vertical: 0),
+                                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 0),
                                         child: Card(
                                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                                           color: Colors.white,
@@ -552,12 +557,244 @@ class _CalendarScreenState extends State<CalendarScreen> {
     });
     return;
   }
+
+  Future handleSelectEvent() {
+    return Navigator.push(context, MaterialPageRoute(builder: (context) => ScreenDetailEvent()));
+  }
+}
+
+class ScreenDetailEvent extends StatefulWidget {
+  ScreenDetailEvent({super.key});
+
+  @override
+  State<ScreenDetailEvent> createState() => _ScreenDetailEventState();
+}
+
+class _ScreenDetailEventState extends State<ScreenDetailEvent> {
+  DateTime? start;
+  String? selectedDateTime;
+  DateTime? end;
+  String? timeStart;
+  String? timeEnd;
+  String? dropdownTimesBackup;
+  void showCustomeDialogRangePicker(BuildContext context, StateSetter setState) {
+    showCustomDateRangePicker(
+      context,
+      dismissible: true,
+      minimumDate: DateTime.now().subtract(const Duration(days: 1000)),
+      maximumDate: DateTime.now().add(const Duration(days: 1130)),
+      endDate: end,
+      startDate: start,
+      backgroundColor: Colors.white,
+      primaryColor: kThemeApp,
+      onApplyClick: (start, end) async {
+        setState(() {
+          // selectedDateTime = '${start.day}/${start.month}/${start.year} - ${end.day}/${end.month}/${end.year}';
+          timeStart = '${start.day}/${start.month}/${start.year}';
+          timeEnd = '${end.day}/${end.month}/${end.year}';
+          // dropdownTimesBackup = selectedDateTime;
+          log('start= $timeStart end= $timeEnd ');
+        });
+      },
+      onCancelClick: () {
+        setState(() {});
+        log('start2= $start end= $end ');
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+        // resizeToAvoidBottomInset: true, // Giúp điều chỉnh layout khi bàn phím xuất hiện
+        appBar: AppBar(title: const Text("Detail Event"), elevation: 0),
+        body: ListView(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15), children: [
+          buildItemTField('Tiêu đề*'),
+          buildItemDropDown('Phân loại*', ['Sinh nhật', 'Bữa tối', 'Cà phê'], isExpanded: true, value: filter),
+          buildItemTField('Ghi chú*'),
+          buildItemTField('Địa điểm*'),
+          buildItemDate(context),
+          buildItemContact(),
+          buildItemTField('Phiếu :', onlyRead: true),
+          buildItemDropDown('Bộ phận xử lý*', ['Hoang han', 'Van quoc', 'Tan tien'], isExpanded: true, value: filter3),
+          buildItemDropDown('Người xử lý*', ['Hoang han', 'Van quoc', 'Tan tien'], isExpanded: true, value: filter3),
+          SizedBox(height: 14),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 100),
+            child: ElevatedButton(
+                onPressed: () {},
+                style: ElevatedButton.styleFrom(
+                    backgroundColor: kThemeApp,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    )),
+                child: Text(translation(context).submit)),
+          )
+        ]));
+  }
+
+  Column buildItemDate(BuildContext context) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Expanded(
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text.rich(TextSpan(children: _buildTextSpans('Chọn ngày*'))),
+          Row(children: [
+            Expanded(
+                child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: GestureDetector(
+                        child: Container(
+                            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.5, color: Colors.black)),
+                            child: const Padding(
+                                padding: EdgeInsets.symmetric(vertical: 15, horizontal: 20),
+                                child: Text("- Chọn ngày -", style: TextStyle(color: kGreyText)))),
+                        onTap: () {
+                          showCustomeDialogRangePicker(context, setState);
+                        })))
+          ])
+        ])),
+        ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 150, minWidth: 100),
+            child: buildItemDropDown('Loại nhắc nhở*', ['Một lần', 'Hàng ngày'], isExpanded: true, value: filter2)),
+      ])
+    ]);
+  }
+
+  String? dataDanhxung = 'ong';
+  String? dataRelation = 'Ban be';
+  Row buildItemContact() {
+    return Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+      Expanded(child: buildItemDropDown('Liên hệ*', ['Hoang han', 'Van quoc', 'Tan tien'], isExpanded: true, value: filter3)),
+      Padding(
+          padding: const EdgeInsets.only(top: 20.0, right: 10),
+          child: SizedBox.square(
+              dimension: 30,
+              child: ElevatedButton(
+                  style: const ButtonStyle(
+                      shape: MaterialStatePropertyAll(CircleBorder()),
+                      backgroundColor: MaterialStatePropertyAll(Colors.blue),
+                      padding: MaterialStatePropertyAll(
+                        EdgeInsets.zero,
+                      )),
+                  child: const Icon(Icons.add),
+                  onPressed: () {
+                    showDialog(
+                        context: context,
+                        builder: (context) {
+                          return Dialog(
+                              backgroundColor: Colors.transparent,
+                              child: Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                                  child: Stack(children: [
+                                    Container(
+                                        decoration: BoxDecoration(
+                                            color: Colors.grey.shade100, shape: BoxShape.rectangle, borderRadius: BorderRadius.circular(12.0)),
+                                        margin: const EdgeInsets.only(top: 13.0, right: 6, left: 6),
+                                        padding: const EdgeInsets.only(top: 10, right: 10, left: 10),
+                                        child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                          Text('Thêm liên hệ', style: TextStyleCustom.titleLarge(context)),
+                                          const Divider(height: 1, color: Colors.black54),
+                                          Flexible(
+                                              child: SingleChildScrollView(
+                                                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                            const SizedBox(height: 10),
+                                            buildItemTField('Họ và tên*'),
+                                            buildItemDropDown('Danh xưng', ['ong', 'ba'], value: dataDanhxung, isExpanded: true),
+                                            buildItemTField('Điện thoại*', isPhone: true),
+                                            buildItemTField('Email'),
+                                            buildItemTField('Địa chỉ'),
+                                            buildItemDropDown('Mối quan hệ', ['Nguoi than', 'Ban be'], value: dataRelation, isExpanded: true),
+                                            ElevatedButton(
+                                              onPressed: () {},
+                                              style: ElevatedButton.styleFrom(
+                                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)), backgroundColor: kThemeApp),
+                                              child: Text(translation(context).submit),
+                                            )
+                                          ])))
+                                        ])),
+                                    Positioned(
+                                        top: 0,
+                                        right: 0,
+                                        child: GestureDetector(
+                                            onTap: () => Navigator.pop(context),
+                                            child: const CircleAvatar(minRadius: 14, backgroundColor: Colors.red, child: Icon(Icons.close))))
+                                  ])));
+                        });
+                  })))
+    ]);
+  }
+
+  //color *
+  List<TextSpan> _buildTextSpans(String text) {
+    List<TextSpan> spans = [];
+    StringBuffer buffer = StringBuffer();
+
+    for (int i = 0; i < text.length; i++) {
+      if (text[i] == '*') {
+        if (buffer.isNotEmpty) {
+          spans.add(TextSpan(text: "$buffer"));
+          buffer.clear();
+        }
+        // Thêm dấu '*' với màu đỏ
+        spans.add(const TextSpan(text: '*', style: TextStyle(color: Colors.red, fontSize: 19)));
+      } else {
+        buffer.write(text[i]);
+      }
+    }
+    // Thêm phần còn lại của chuỗi
+    if (buffer.isNotEmpty) {
+      spans.add(
+        TextSpan(text: "$buffer"),
+      );
+    }
+    return spans;
+  }
+
+  buildItemTField(String title, {bool onlyRead = false, bool isPhone = false}) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      // Sử dụng DefaultTextStyle
+      Text.rich(TextSpan(children: _buildTextSpans(title))),
+      Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: TextFormField(
+            keyboardType: isPhone ? TextInputType.numberWithOptions(signed: true) : null,
+            maxLines: 2,
+            minLines: 1,
+            initialValue: onlyRead ? 'Phieu goi ra 083233534 da duoc kich hoat cho thiet bi ip12' : null,
+            readOnly: onlyRead,
+            style: const TextStyle(fontWeight: FontWeight.w500),
+            decoration: InputDecoration(
+                isDense: true,
+                hintText: !onlyRead ? 'Nhập ${title.toLowerCase().replaceAll("*", '')}' : null,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(width: 0.5, color: Colors.grey.shade300))),
+          ))
+    ]);
+  }
+
+  String? filter = 'Sinh nhật';
+  String? filter2 = 'Một lần';
+  String? filter3 = 'Hoang han';
+
+  Column buildItemDropDown(String title, List<String> listData, {bool isExpanded = false, String? value}) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text.rich(TextSpan(children: _buildTextSpans(title))),
+      Row(children: [
+        Expanded(
+            child: Container(
+                height: 66.0,
+                padding: const EdgeInsets.all(8.0),
+                child: CustomDropDownCalendar(items: listData, data: value ?? "", isExpanded: isExpanded)))
+      ])
+    ]);
+  }
 }
 
 class CustomDropDownCalendar extends StatefulWidget {
-  CustomDropDownCalendar({super.key, this.items = const [], this.data = ''});
+  CustomDropDownCalendar({super.key, this.items = const [], this.isExpanded = false, this.data = ''});
   List<String> items;
   String data;
+  bool isExpanded;
   @override
   State<CustomDropDownCalendar> createState() => _CustomDropDownCalendarState();
 }
@@ -574,9 +811,10 @@ class _CustomDropDownCalendarState extends State<CustomDropDownCalendar> {
   buildDropdownButton2() {
     var border = BoxDecoration(border: Border.all(width: 0.5, color: Colors.grey), borderRadius: BorderRadius.circular(10));
     return DropdownButton2(
-      buttonHeight: 35, itemPadding: const EdgeInsets.only(left: 12),
+      buttonHeight: widget.isExpanded ? 55 : 35, itemPadding: const EdgeInsets.only(left: 12),
       // buttonPadding: EdgeInsets.symmetric(vertical: 0),
       isDense: true,
+      isExpanded: widget.isExpanded ? true : false,
       underline: const SizedBox(),
       buttonDecoration: border,
       value: widget.data,
