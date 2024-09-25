@@ -21,7 +21,6 @@ class FireBaseService {
           locator<NavigationService>().navigatorKey.currentState?.pushNamed(
                 '/$route',
                 arguments: ArgDetailTicket(
-                  index: 2,
                   id: int.parse(dataId),
                 ),
               );
@@ -77,8 +76,7 @@ class FireBaseService {
     });
   }
 
-  void listenToNotification() =>
-      LocalNotificationService().onNotificationClick.stream.listen(onNotifyListener);
+  void listenToNotification() => LocalNotificationService().onNotificationClick.stream.listen(onNotifyListener);
 
   void onNotifyListener(String? payload) {
     if (payload != null && payload.isNotEmpty) {

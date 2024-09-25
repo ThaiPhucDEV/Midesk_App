@@ -44,24 +44,8 @@ class _ItemMergeState extends State<ItemMerge> with AutomaticKeepAliveClientMixi
         child: Stack(
           children: [
             ItemTicket(
-                indexx: 1,
-                ticket: item.title,
-                contentSystem: item.getTicketsDetail.isEmpty ? "" : item.getTicketsDetail.first.contentSystem,
-                channel: item.channel,
-                status: item.status,
-                fullnameContact: item.requesterInfo.fullname,
-                type: item.type,
-                priority: item.priority,
-                isDeleted: item.isDeleted,
-                title: item.title,
-                id: item.id,
-                stringCategory: item.categoryString,
-                types: item.types,
-                hasView: true,
-                fullnameAssign: item.getTicketAssigncontact.fullname,
-                ticketId: item.ticketId,
-                content: item.getTicketsDetail.isEmpty ? "" : item.getTicketsDetail.first.content,
-                datecreate: item.datecreate),
+              ticket: Datas2.convertDataToTicket(item),
+            ),
             Positioned(
                 right: 10,
                 top: -2,

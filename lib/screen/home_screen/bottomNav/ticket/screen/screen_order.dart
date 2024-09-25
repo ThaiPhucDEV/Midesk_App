@@ -687,7 +687,11 @@ class _ScreenOrderState extends State<ScreenOrder> {
             keyboardType: TextInputType.text,
             maxLines: 3,
             minLines: 1,
-            decoration: InputDecoration(hintText: 'Enter data', isDense: true, border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+            decoration: InputDecoration(
+                hintStyle: const TextStyle(fontSize: 14),
+                hintText: 'Enter ${title.toLowerCase()}',
+                isDense: true,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
             controller: controller,
           )
         ],

@@ -6,7 +6,8 @@ class ShowHidebottomState extends Equatable {
   final ShowHide state;
   final bool isHide;
   final String mess;
-  ShowHidebottomState({this.state = ShowHide.init, this.isHide = true, this.mess = ''});
+  // final currentIndex;
+  const ShowHidebottomState({this.state = ShowHide.init, this.isHide = true, this.mess = ''});
   ShowHidebottomState copyWith({ShowHide? showhide, bool? isHidden, String? mess}) {
     return ShowHidebottomState(state: state, isHide: isHidden ?? isHide, mess: this.mess);
   }

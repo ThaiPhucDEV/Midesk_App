@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/constants.dart';
@@ -381,27 +382,10 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                         children: [
                           for (var i in state.ticket.ticketLink.getListTicketLink)
                             ItemTicket(
-                              title: i.title,
-                              ticketId: i.ticketId.replaceAll('#', ''),
-                              datecreate: i.datecreate,
-                              stringCategory: i.stringCategory,
-                              channel: i.channel,
-                              contentSystem: i.getTicketsComment.contentSystem,
-                              id: i.id,
-                              status: i.status,
-                              fullnameAssign: i.assignee.nameAssign,
-                              fullnameContact: i.requesterInfo.fullname,
-                              hasView: true,
-                              isDeleted: 1,
-                              ticket: i.title,
-                              type: 's',
+                              ticket: TicketLink.convertToTickets(i),
                               onTap: () {
                                 Navigator.pushNamed(context, RoutePaths.screen_ticketDetail, arguments: ArgDetailTicket(id: i.id));
                               },
-                              types: i.types,
-                              content: i.getTicketsComment.content,
-                              priority: i.priority,
-                              indexx: 1,
                             )
                         ],
                       ),

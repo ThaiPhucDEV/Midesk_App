@@ -5,10 +5,13 @@ import 'dart:developer';
 import 'dart:io';
 import 'dart:ui';
 
+import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
@@ -16,12 +19,15 @@ import 'package:midesk/bloc/sip/cubit.dart';
 import 'package:midesk/bloc/sip/state.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
+import 'package:midesk/components/snackCustom.dart';
+import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/model/home/ticket/ticket/new_ticket_offline.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/contact/Contact_screen.dart';
+import 'package:midesk/screen/home_screen/bottomNav/setting/screen/ScreenEvent.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/Ticket_screen.dart';
 import 'package:midesk/service/call_service.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
@@ -80,6 +86,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
     super.didChangeDependencies();
   }
 
+  List<String> listBottomBar = [];
   @override
   void initState() {
     Authorize().init(locator.get<UserLocator>().getUserMap());
@@ -87,7 +94,6 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
     scrollController = ScrollController();
     WidgetsBinding.instance.addObserver(this);
     cubitTickets = BlocProvider.of<TicketsCubit>(context);
-
     cubitTickets.initSocket();
     print('initSocket TicketsCubit');
     super.initState();
@@ -95,6 +101,11 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
     //init data contact for isar
     context.read<TicketNewCubit>().fetchRequester();
     fetchNotify();
+    Authorize().IsView('social')
+        ? listBottomBar = ['Ticket', 'Message', 'Contact', 'Notification', 'Setting']
+        : listBottomBar = ['Ticket', 'Contact', 'Setting'];
+
+    log('listBottomBars $listBottomBar');
   }
 
   void fetchNotify() {
@@ -315,13 +326,12 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
   }
 
   int selectedIndex = 0;
-
-  int bottomSelectedIndex = 0;
   bool statusCallback = false;
   Debouncer timer = Debouncer();
-
   @override
   Widget build(BuildContext context) {
+    //hide mess and notification
+
     SizeExtension().init(context);
     return Builder(builder: (context) {
       return WillPopScope(
@@ -337,88 +347,93 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
               unselectedItemColor: Colors.black,
               selectedItemColor: Colors.blue,
               backgroundColor: kF4F4F4,
-              items: <BottomNavigationBarItem>[
-                BottomNavigationBarItem(
-                    activeIcon: Padding(
-                        padding: const EdgeInsets.only(bottom: 5.0),
-                        child: Image.asset('assets/images/ticket.png',
-                            color: kBlueColor, width: SizeExtension.safeBlockVertical! * 8, height: SizeExtension.safeBlockHorizontal! * 6)),
-                    label: AppLocalizations.of(context)!.ticket,
-                    icon: Padding(
-                        padding: const EdgeInsets.only(bottom: 5),
-                        child: Image.asset('assets/images/ticket.png',
-                            width: SizeExtension.safeBlockVertical! * 8, height: SizeExtension.safeBlockHorizontal! * 6))),
+              items: [
+                if (listBottomBar.contains('Ticket'))
+                  buildIconBottom(
+                      onLongPress: () {
+                        if (listBottomBar[selectedIndex] != 'Ticket') return;
+                        // add condition permission here : example : authorize['per']!='view' return;
+                        handleCustomeBottomBar(context);
+                      },
+                      label: translation(context).ticket,
+                      pathIcon: 'assets/images/ticket.png'),
                 if (Authorize().IsView('social'))
-                  BottomNavigationBarItem(
-                      activeIcon: Padding(
-                          padding: const EdgeInsets.only(bottom: 5),
-                          child: Image.asset('assets/images/chatt.png',
-                              color: kBlueColor, width: SizeExtension.safeBlockVertical! * 8, height: SizeExtension.safeBlockHorizontal! * 6)),
-                      //label: AppString.textMessage,
-                      label: AppLocalizations.of(context)!.message,
-                      icon: Padding(
-                          padding: const EdgeInsets.only(bottom: 5),
-                          child: Image.asset('assets/images/chatt.png',
-                              width: SizeExtension.safeBlockVertical! * 8, height: SizeExtension.safeBlockHorizontal! * 6))),
-                BottomNavigationBarItem(
-                    activeIcon: Padding(
-                        padding: const EdgeInsets.only(bottom: 5),
-                        child: Image.asset('assets/images/people.png',
-                            color: kBlueColor, width: SizeExtension.safeBlockVertical! * 8, height: SizeExtension.safeBlockHorizontal! * 6)),
-                    label: translation(context).contact,
-                    // label: translation(context).contact,
-                    icon: Padding(
-                        padding: const EdgeInsets.only(bottom: 5),
-                        child: Image.asset('assets/images/people.png',
-                            width: SizeExtension.safeBlockVertical! * 8, height: SizeExtension.safeBlockHorizontal! * 6))),
+                  if (listBottomBar.contains('Message'))
+                    buildIconBottom(
+                        onLongPress: () {
+                          if (listBottomBar[selectedIndex] != 'Message') return;
+                          handleCustomeBottomBar(context);
+                        },
+                        label: translation(context).message,
+                        pathIcon: 'assets/images/chatt.png'),
+                if (listBottomBar.contains('Event'))
+                  buildIconBottom(
+                      onLongPress: () {
+                        if (listBottomBar[selectedIndex] != 'Event') return;
+                        handleCustomeBottomBar(context);
+                      },
+                      label: translation(context).event,
+                      pathIcon: 'assets/images/calendar.png'),
+                if (listBottomBar.contains('Order'))
+                  buildIconBottom(
+                      onLongPress: () {
+                        if (listBottomBar[selectedIndex] != 'Order') return;
+                        handleCustomeBottomBar(context);
+                      },
+                      label: 'Order',
+                      pathIcon: 'assets/images/merge.png'),
+                if (listBottomBar.contains('Contact'))
+                  buildIconBottom(
+                      onLongPress: () {
+                        if (listBottomBar[selectedIndex] != 'Contact') return;
+                        handleCustomeBottomBar(context);
+                      },
+                      label: translation(context).contact,
+                      pathIcon: 'assets/images/people.png'),
                 if (Authorize().IsView('social'))
-                  BottomNavigationBarItem(
-                      activeIcon: Padding(
-                          padding: const EdgeInsets.only(bottom: 5),
-                          child: Image.asset('assets/images/bell_ring.png',
-                              color: kBlueColor, width: SizeExtension.safeBlockVertical! * 8, height: SizeExtension.safeBlockHorizontal! * 6)),
-                      label: translation(context).notification,
-                      // label: translation(context).notification,
-                      icon: BlocConsumer<TicketsCubit, TicketsState>(listener: (context, state) {
-                        timer.run(() {
-                          context.read<NotificationCubit>().fetchNotifications(id: locator.get<UserLocator>().getId());
-                        }, milisecon: 3000);
-                      }, builder: (context, state) {
-                        return BlocBuilder<NotificationCubit, NotificationState>(builder: (context, state) {
-                          return state.countUnread == 0
-                              ? Padding(
-                                  padding: const EdgeInsets.only(bottom: 5),
-                                  child: Image.asset('assets/images/bell_ring.png',
-                                      width: SizeExtension.safeBlockVertical! * 8, height: SizeExtension.safeBlockHorizontal! * 6))
-                              : Padding(
-                                  padding: const EdgeInsets.only(bottom: 5),
-                                  child: Badge(
-                                      alignment: Alignment.topCenter,
-                                      offset: Offset(8, -4),
-                                      backgroundColor: kredAccent,
-                                      label: Text('${state.countUnread}'),
-                                      child: Image.asset('assets/images/bell_ring.png',
-                                          width: SizeExtension.safeBlockVertical! * 8, height: SizeExtension.safeBlockHorizontal! * 6)));
-                        });
-                      })),
-                BottomNavigationBarItem(
-                    activeIcon: Padding(
-                        padding: const EdgeInsets.only(bottom: 5),
-                        child: Image.asset('assets/images/settings.png',
-                            color: kBlueColor, width: SizeExtension.safeBlockVertical! * 8, height: SizeExtension.safeBlockHorizontal! * 6)),
-                    label: translation(context).settings,
-                    // label: translation(context).setting,
-                    icon: Padding(
-                        padding: const EdgeInsets.only(bottom: 5),
-                        child: Image.asset('assets/images/settings.png',
-                            width: SizeExtension.safeBlockVertical! * 8, height: SizeExtension.safeBlockHorizontal! * 6))),
+                  if (listBottomBar.contains('Notification'))
+                    BottomNavigationBarItem(
+                        activeIcon: Padding(
+                            padding: const EdgeInsets.only(bottom: 5),
+                            child: Image.asset('assets/images/bell_ring.png',
+                                color: kBlueColor, width: SizeExtension.safeBlockVertical! * 8, height: SizeExtension.safeBlockHorizontal! * 6)),
+                        label: translation(context).notification,
+                        icon: BlocConsumer<TicketsCubit, TicketsState>(listener: (context, state) {
+                          timer.run(() {
+                            context.read<NotificationCubit>().fetchNotifications(id: locator.get<UserLocator>().getId());
+                          }, milisecon: 3000);
+                        }, builder: (context, state) {
+                          return BlocBuilder<NotificationCubit, NotificationState>(builder: (context, state) {
+                            return state.countUnread == 0
+                                ? Padding(
+                                    padding: const EdgeInsets.only(bottom: 5),
+                                    child: Image.asset('assets/images/bell_ring.png',
+                                        width: SizeExtension.safeBlockVertical! * 8, height: SizeExtension.safeBlockHorizontal! * 6))
+                                : Padding(
+                                    padding: const EdgeInsets.only(bottom: 5),
+                                    child: Badge(
+                                        alignment: Alignment.topCenter,
+                                        offset: const Offset(8, -4),
+                                        backgroundColor: kredAccent,
+                                        label: Text('${state.countUnread}'),
+                                        child: Image.asset('assets/images/bell_ring.png',
+                                            width: SizeExtension.safeBlockVertical! * 8, height: SizeExtension.safeBlockHorizontal! * 6)));
+                          });
+                        })),
+                if (listBottomBar.contains('Setting'))
+                  buildIconBottom(
+                      onLongPress: () {
+                        if (listBottomBar[selectedIndex] != 'Setting') return;
+                        handleCustomeBottomBar(context);
+                      },
+                      label: translation(context).settings,
+                      pathIcon: 'assets/images/settings.png'),
               ],
-              currentIndex: bottomSelectedIndex,
+              currentIndex: selectedIndex,
               onTap: (index) {
-                setState(() {
-                  bottomSelectedIndex = index;
-                  selectedIndex = index;
-                });
+                setState(() => selectedIndex = index);
+                log('selectedIndex $selectedIndex');
+                log('listBottomBar $listBottomBar');
               },
             ),
           ),
@@ -448,38 +463,284 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
     });
   }
 
+  String? selectedEvent;
+  String? selectedOrder;
+  // List of items in our dropdown menu
+  var listOption = ['Ghim', 'Ẩn'];
+
+  void handleCustomeBottomBar(BuildContext context) {
+    var colorBr = '252526'.HexToColor();
+    showModalBottomSheet(
+        backgroundColor: colorBr,
+        context: context,
+        builder: (context) => Container(
+            height: 100,
+            child: Padding(
+                padding: const EdgeInsets.only(top: 16.0),
+                child: GestureDetector(
+                  onTap: () {
+                    {
+                      Navigator.pop(context);
+                      showDialog(
+                          context: context,
+                          builder: (context) => Dialog(
+                              backgroundColor: Colors.transparent,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              child: Stack(
+                                children: [
+                                  Container(
+                                    margin: const EdgeInsets.only(top: 13.0, right: 12.0, left: 12.0),
+                                    padding: EdgeInsets.only(top: 10),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      shape: BoxShape.rectangle,
+                                      borderRadius: BorderRadius.circular(16.0),
+                                    ),
+                                    child: SizedBox(
+                                      width: double.infinity,
+                                      child: StatefulBuilder(
+                                          builder: (context, setState) =>
+                                              Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+                                                Padding(
+                                                    padding: const EdgeInsets.only(top: 10.0, bottom: 20),
+                                                    child: Text('Tuỳ chỉnh thanh tab',
+                                                        style: TextStyleCustom.titleMedium(context, fontWeight: FontWeight.w500))),
+                                                _buildPinEvent(context, setState),
+                                                Padding(
+                                                  padding: const EdgeInsets.symmetric(vertical: 15.0),
+                                                  child: _buildPinOrder(context, setState),
+                                                ),
+                                                SizedBox(height: 20)
+                                              ])),
+                                    ),
+                                  ),
+                                  Positioned(
+                                      top: 0,
+                                      right: 0,
+                                      child: GestureDetector(
+                                          onTap: () => Navigator.pop(context),
+                                          child: const CircleAvatar(minRadius: 14, backgroundColor: Colors.red, child: Icon(Icons.close))))
+                                ],
+                              ))).whenComplete(() => setState(() {}));
+                    }
+                  },
+                  child: Column(
+                    children: [
+                      Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                        Expanded(
+                            child: Container(
+                                margin: EdgeInsets.symmetric(horizontal: 20),
+                                child: Card(
+                                    color: '4D4D4D'.HexToColor(),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                    child: Container(
+                                        padding: EdgeInsets.all(8.0),
+                                        child: const Row(children: [
+                                          SizedBox(width: 10),
+                                          Icon(Icons.settings_suggest_sharp, color: Colors.white),
+                                          SizedBox(width: 6),
+                                          Text('Tuỳ chỉnh thanh tab', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w500))
+                                        ])))))
+                      ]),
+                    ],
+                  ),
+                ))));
+  }
+
+  Row _buildPinEvent(BuildContext context, StateSetter setState) {
+    bool isAgent = Authorize().IsView('social');
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(Icons.calendar_month, size: 18),
+        Padding(
+            padding: const EdgeInsets.only(left: 4.0, right: 14),
+            child: Text('Event', style: TextStyleCustom.bodyMedium(context, fontWeight: FontWeight.w500))),
+        SizedBox(
+          width: 130,
+          child: DropdownButton2(
+            underline: const SizedBox(),
+            buttonDecoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(width: 0.2)),
+            dropdownPadding: EdgeInsets.zero,
+            buttonHeight: 30,
+            dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
+            hint: Text(selectedEvent ?? "-${translation(context).choose}-"),
+            value: selectedEvent,
+            isDense: true,
+            icon: const Icon(Icons.keyboard_arrow_down),
+            items: listOption.map((String items) {
+              return DropdownMenuItem(
+                value: items,
+                child: Text(items),
+              );
+            }).toList(),
+            onChanged: (String? newValue) {
+              setState(() => selectedEvent = newValue);
+              if (selectedEvent == 'Ghim') {
+                if (listBottomBar.contains('Event')) {
+                  MySnackBar.showSnackBar(context, title: 'Event đã tồn tại', color: kredAccent);
+                  Navigator.pop(context);
+                  return;
+                }
+                if (isAgent) {
+                  setState(() => listBottomBar.insert(2, 'Event'));
+                } else {
+                  setState(() => listBottomBar.insert(1, 'Event'));
+                }
+                Navigator.pop(context);
+                MySnackBar.showSnackBar(context, title: 'Ghim Event thành công', color: kThemeApp);
+              } else {
+                //handle get index and remove
+                int index = listBottomBar.indexOf('Event');
+                if (index == -1) {
+                  MySnackBar.showSnackBar(context, title: 'Event chưa được ghim', color: kredAccent);
+                  Navigator.pop(context);
+                  return;
+                }
+                setState(() => listBottomBar.removeAt(index));
+                MySnackBar.showSnackBar(context, title: 'Ẩn Event thành công', color: kThemeApp);
+                Navigator.pop(context);
+              }
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Row _buildPinOrder(BuildContext context, StateSetter setState) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(FontAwesomeIcons.bagShopping, size: 16),
+        Padding(
+            padding: const EdgeInsets.only(left: 4.0, right: 14),
+            child: Text('Order', style: TextStyleCustom.bodyMedium(context, fontWeight: FontWeight.w500))),
+        SizedBox(
+          width: 130,
+          child: DropdownButton2(
+            buttonHeight: 30,
+            underline: const SizedBox(),
+            buttonDecoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(width: 0.2)),
+            dropdownPadding: EdgeInsets.zero,
+            dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
+            hint: Text(selectedOrder ?? "-${translation(context).choose}-"),
+            value: selectedOrder,
+            isDense: true,
+            icon: const Icon(Icons.keyboard_arrow_down),
+            items: listOption.map((String items) {
+              return DropdownMenuItem(
+                value: items,
+                child: Text(items),
+              );
+            }).toList(),
+            onChanged: (String? newValue) {
+              setState(() {
+                selectedOrder = newValue!;
+              });
+              if (selectedOrder == 'Ghim') {
+                if (listBottomBar.contains('Order')) {
+                  MySnackBar.showSnackBar(context, title: 'Order đã tồn tại', color: kredAccent);
+                  Navigator.pop(context);
+                  return;
+                }
+                if (Authorize().IsView('social')) {
+                  int index = listBottomBar.indexOf('Event');
+                  setState(() => listBottomBar.insert(index + 1, 'Order'));
+                }
+                MySnackBar.showSnackBar(context, title: 'Ghim Order thành công', color: kThemeApp);
+                Navigator.pop(context);
+              } else {
+                //handle get index and remove
+                int index = listBottomBar.indexOf('Order');
+                if (index == -1) {
+                  MySnackBar.showSnackBar(context, title: 'Order chưa được ghim', color: kredAccent);
+                  Navigator.pop(context);
+                  return;
+                }
+                setState(() => listBottomBar.removeAt(index));
+                MySnackBar.showSnackBar(context, title: 'Ẩn Order thành công', color: kThemeApp);
+                Navigator.pop(context);
+              }
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  InkWell buildButtonCustomBottomBar({Widget icon = const SizedBox(), String title = '', VoidCallback? onTap}) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: () {
+        onTap!();
+      },
+      child: Ink(
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(width: 0.5, color: Colors.grey)),
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [icon, SizedBox(width: 8), Text('$title')],
+          ),
+        ),
+      ),
+    );
+  }
+
+  BottomNavigationBarItem buildIconBottom({String label = '', String pathIcon = '', Function? onLongPress}) {
+    var width = SizeExtension.safeBlockVertical! * 8;
+    var height = SizeExtension.safeBlockHorizontal! * 6;
+    return BottomNavigationBarItem(
+        activeIcon: GestureDetector(
+            onLongPress: () {
+              if (onLongPress != null) onLongPress();
+            },
+            child:
+                Padding(padding: const EdgeInsets.only(bottom: 5.0), child: Image.asset(pathIcon, color: kBlueColor, width: width, height: height))),
+        label: label,
+        icon: GestureDetector(
+            onLongPress: () {
+              if (onLongPress != null) onLongPress();
+            },
+            child: Padding(padding: const EdgeInsets.only(bottom: 5.0), child: Image.asset(pathIcon, width: width, height: height))));
+  }
+
   _buildBody() {
-    bool isCheckMess = (Authorize().IsView('social'));
-    bool isCheckContact = (Authorize().IsView('contact'));
-    int index = selectedIndex + 1;
-    if (isCheckMess == false) {
-      switch (selectedIndex) {
-        case 0:
-          return TicketScreen(scrollController: scrollController);
-        case 1:
-          return ContactScreen(scrollController: scrollController);
-        case 2:
-          return SettingScreen();
-        default:
-          return TicketScreen(scrollController: scrollController);
+    bool isAgent = Authorize().IsView('social');
+
+    if (isAgent == false) {
+      if (isHideBottom('Ticket')) {
+        return TicketScreen(scrollController: scrollController);
+      } else if (isHideBottom('Contact')) {
+        return ContactScreen(scrollController: scrollController);
+      } else if (isHideBottom('Order')) {
+        return const SettingScreen();
+      } else if (isHideBottom('Event')) {
+        return const ScreenEvent();
+      } else if (isHideBottom('Setting')) {
+        return const SettingScreen();
       }
     } else {
-      switch (selectedIndex) {
-        case 0:
-          return TicketScreen(scrollController: scrollController);
-        case 1:
-          return ChatsScreen(scrollController: scrollController);
-        case 2:
-          return ContactScreen(scrollController: scrollController);
-        case 3:
-          return NotifiScreen(controllerScroll: scrollController);
-        case 4:
-          return const SettingScreen();
-        default:
-          return TicketScreen(scrollController: scrollController);
+      if (isHideBottom('Ticket')) {
+        return TicketScreen(scrollController: scrollController);
+      } else if (isHideBottom('Message')) {
+        return ChatsScreen(scrollController: scrollController);
+      } else if (isHideBottom('Contact')) {
+        return ContactScreen(scrollController: scrollController);
+      } else if (isHideBottom('Order')) {
+        return SettingScreen();
+      } else if (isHideBottom('Event')) {
+        return const ScreenEvent();
+      } else if (isHideBottom('Notification')) {
+        return NotifiScreen(controllerScroll: scrollController);
+      } else if (isHideBottom('Setting')) {
+        return const SettingScreen();
       }
     }
   }
+
+  bool isHideBottom(String label) => listBottomBar[selectedIndex] == label;
 
   @override
   void didChangeAccessibilityFeatures() {

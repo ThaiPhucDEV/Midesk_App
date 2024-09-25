@@ -639,7 +639,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                   const SizedBox(width: 2.0),
                                   SizedBox(
                                       child: Text("${translation(context).ticketPined} (${state.ticketPins.length})",
-                                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold))
+                                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold))
                                       // state.isPinTicket.ticketId == ''
                                       //     ? Text("[$strTicketIdPrefe] $strTitleTicketPrefe",
                                       //         maxLines: 1,
@@ -865,24 +865,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                       color: kF4F4F4,
                                       padding: const EdgeInsets.only(top: 0),
                                       child: ItemTicket(
-                                          stringCategory: item.stringCategory,
-                                          isDeleted: item.isDeleted,
-                                          indexx: index,
-                                          ticket: item.title,
-                                          hasView: item.firstNotify.hasView,
-                                          channel: item.channel.toLowerCase(),
-                                          status: item.status,
-                                          types: item.types,
-                                          fullnameAssign: item.getTicketsAssign.fullname,
-                                          fullnameContact: item.requesterInfo.fullname,
-                                          type: item.type,
-                                          priority: item.priority,
-                                          title: item.title,
-                                          id: item.id,
-                                          ticketId: item.ticketId.replaceAll('#', ''),
-                                          content: item.getTicketsComment.content,
-                                          contentSystem: item.getTicketsComment.contentSystem,
-                                          datecreate: item.datecreate,
+                                          ticket: item,
                                           isSelectedData: isSelectedData ?? false,
                                           longPress: () {
                                             _cubit.isHideTime(false);
@@ -920,9 +903,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                               });
                                               Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
                                                   arguments: ArgDetailTicket(
-                                                    index: index,
                                                     id: item.id,
-                                                    isDeleted: item.isDeleted,
                                                   )).whenComplete(() {
                                                 if (MyApp.network == NetworkStatus.connect && !_cubit.isFilterAdvance) {
                                                   BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
@@ -1030,14 +1011,11 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                                                             child: Column(mainAxisSize: MainAxisSize.min, children: [
                                                               Padding(
-                                                                padding: EdgeInsets.only(top: 20),
+                                                                padding: const EdgeInsets.only(top: 20),
                                                                 child: Row(
                                                                   children: [
                                                                     const SizedBox(width: 20),
-                                                                    SvgPicture.asset(
-                                                                      'assets/icon/pin_off.svg',
-                                                                      color: Colors.red,
-                                                                    ),
+                                                                    SvgPicture.asset('assets/icon/pin_off.svg', color: Colors.red),
                                                                     const SizedBox(width: 5),
                                                                     Text(translation(context).unpinTicket,
                                                                         style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold))
@@ -1072,15 +1050,13 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                                       setState(() {});
                                                                       Navigator.pop(context);
                                                                     },
-                                                                    child: Text("OK")),
+                                                                    child: const Text("OK")),
                                                                 TextButton(
                                                                     onPressed: () {
                                                                       Navigator.pop(context);
                                                                     },
-                                                                    child: Text("CANCEL")),
-                                                                SizedBox(
-                                                                  width: 10,
-                                                                )
+                                                                    child: const Text("CANCEL")),
+                                                                const SizedBox(width: 10)
                                                               ])
                                                             ]))));
                                               },
@@ -1094,34 +1070,16 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                           ],
                                         ),
                                         child: ItemTicket(
-                                            title: item.title,
-                                            content: item.getTicketsComment.content,
-                                            id: item.id,
-                                            channel: item.channel,
-                                            type: item.type,
-                                            priority: item.priority,
-                                            status: item.status,
-                                            ticketId: item.ticketId,
-                                            contentSystem: item.getTicketsComment.contentSystem,
-                                            isDeleted: item.isDeleted,
-                                            fullnameAssign: item.getTicketsAssign.fullname,
-                                            fullnameContact: item.requesterInfo.fullname,
-                                            types: item.types,
-                                            stringCategory: item.stringCategory,
-                                            ticket: item.title,
-                                            hasView: item.firstNotify.hasView,
-                                            datecreate: item.datecreate,
-                                            indexx: 0,
+                                            ticket: item,
                                             onTap: () {
                                               if (state.isPinTicket.ticketId != '') {
-                                                Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                                                    arguments: ArgDetailTicket(id: item.id, isDeleted: item.isDeleted));
+                                                Navigator.pushNamed(context, RoutePaths.screen_ticketDetail, arguments: ArgDetailTicket(id: item.id));
                                               } else {
                                                 int id = PreferenceUtils.getInt('idTicketPin') ?? -1;
                                                 String payload = id.toString();
                                                 String newId = payload.replaceAll('#', "");
                                                 Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                                                    arguments: ArgDetailTicket(id: int.parse(newId), isDeleted: deleteTicketPrefe));
+                                                    arguments: ArgDetailTicket(id: int.parse(newId)));
                                               }
                                             }),
                                       ),

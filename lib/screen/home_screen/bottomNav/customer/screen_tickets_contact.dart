@@ -13,6 +13,7 @@ import 'package:midesk/utils/funtion_common.dart';
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../libs/widgets/widget_emptydata.dart';
 import '../../../../model/home/contacts/contact.dart';
+import '../../../../model/home/contacts/ticket_contact.dart';
 import '../../../navigation/Argument/agrument.dart';
 import '../../../navigation/router.dart';
 
@@ -124,26 +125,9 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                         var item = state.contacts.data[index];
                         // return ItemTicket(ticket: state.tickets.data[index]);
                         return ItemTicket(
-                            stringCategory: item.categoryString,
-                            isDeleted: item.isDeleted,
-                            types: item.types,
-                            indexx: index,
-                            hasView: false,
-                            fullnameAssign: item.getTicketAssigncontact.fullname,
-                            contentSystem: item.getTicketsDetail.isNotEmpty ? item.getTicketsDetail.last.contentSystem : "",
-                            channel: item.channel,
-                            status: item.status,
-                            fullnameContact: item.requesterInfo.fullname,
-                            type: item.type,
-                            ticket: item.title,
-                            priority: item.priority,
-                            title: item.title,
-                            id: item.id,
-                            ticketId: item.ticketId,
-                            content: item.getTicketsDetail.isNotEmpty ? item.getTicketsDetail.last.content : "",
-                            onTap: () => Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                                arguments: ArgDetailTicket(index: index, id: item.id, isDeleted: item.isDeleted)),
-                            datecreate: item.datecreate);
+                          ticket: Datas2.convertDataToTicket(item),
+                          onTap: () => Navigator.pushNamed(context, RoutePaths.screen_ticketDetail, arguments: ArgDetailTicket(id: item.id)),
+                        );
                       },
                       itemCount: state.contacts.data.length + 1,
                       shrinkWrap: true,

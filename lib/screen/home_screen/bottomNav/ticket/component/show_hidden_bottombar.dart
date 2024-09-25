@@ -10,11 +10,7 @@ import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_c
 
 class ShowHideBottomBar extends StatefulWidget {
   ShowHideBottomBar(
-      {super.key,
-      required this.child,
-      required this.height,
-      this.duration = const Duration(milliseconds: 500),
-      required this.scrollController});
+      {super.key, required this.child, required this.height, this.duration = const Duration(milliseconds: 500), required this.scrollController});
   final Widget child;
   final Duration duration;
   final double height;
@@ -64,8 +60,7 @@ class _ShowHideBottomBarState extends State<ShowHideBottomBar> {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ShowHideBottomCubit, ShowHidebottomState>(builder: (context, state) {
-      return AnimatedContainer(
-          duration: widget.duration, height: state.isHide ? widget.height : 0, child: Wrap(children: [widget.child]));
+      return AnimatedContainer(duration: widget.duration, height: state.isHide ? widget.height : 0, child: Wrap(children: [widget.child]));
     });
   }
 }

@@ -388,17 +388,11 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             debugShowCheckedModeBanner: false,
             navigatorKey: locator<NavigationService>().navigatorKey,
             theme: ThemeData(
-              useMaterial3: false,
-              textTheme: const TextTheme(
-                displayMedium: TextStyle(color: Colors.red),
-                bodyLarge: TextStyle(color: Colors.black),
-              ),
-              appBarTheme: const AppBarTheme(
-                color: kThemeApp, // Màu chủ đề cho AppBar
-              ),
-              fontFamily: 'Rubik',
-              primarySwatch: Colors.blueGrey,
-            ),
+                useMaterial3: false,
+                textTheme: const TextTheme(displayMedium: TextStyle(color: Colors.red), bodyLarge: TextStyle(color: Colors.black)),
+                appBarTheme: const AppBarTheme(color: kThemeApp),
+                fontFamily: 'Rubik',
+                primarySwatch: Colors.blueGrey),
             // theme: ThemeData(),
             // darkTheme: ThemeData.dark(), MODE follow system device
             themeMode: ThemeMode.system,
@@ -423,37 +417,3 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         ));
   }
 }
-
-final userRepository = UserRepository();
-void showMyDialog({String message = ''}) {
-  if (locator<NavigationService>().navigatorKey.currentContext != null) {
-    showDialog(
-        context: locator<NavigationService>().navigatorKey.currentContext!,
-        barrierColor: Colors.transparent,
-        barrierDismissible: true,
-        builder: (context) {
-          Future.delayed(const Duration(seconds: 3), () {
-            BlocProvider.of<AuthenticationBloc>(context).add(AuthenticationLoggedOut());
-            PreferenceUtils.remove("profile");
-            Navigator.pushAndRemoveUntil(
-              context,
-              MaterialPageRoute(
-                builder: (context) => LoginScreen(userRepository: userRepository),
-              ),
-              ModalRoute.withName(RoutePaths.screen_signIn),
-            );
-          });
-          return const AlertDialog(
-            title: Text('Expired Token'),
-            content: Text('Please log in again'),
-          );
-        });
-  }
-}
-
-// void routerCallScreen({required MiFoneHelper helper, required Call currentCall}) {
-//   if (locator<NavigationService>().navigatorKey.currentContext != null) {
-//     Navigator.push(locator<NavigationService>().navigatorKey.currentContext!,
-//         MaterialPageRoute(builder: (context) => CallScreenWidget(helper, currentCall, "INCOMING")));
-//   }
-// }
