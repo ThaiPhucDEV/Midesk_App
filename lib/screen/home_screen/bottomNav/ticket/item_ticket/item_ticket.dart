@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'dart:math' as math;
 import 'package:midesk/utils/accessories/size/size.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
@@ -9,51 +8,29 @@ import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/utils/date_common.dart';
 import 'package:midesk/utils/show_hide_info.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import '../../../../../model/home/ticket/ticket/tickets.dart';
 import '../../../../../utils/funtion_common.dart';
 import '../../../../../utils/preference_utils.dart';
 
 Color colors = const Color.fromARGB(255, 167, 167, 167);
 
 class ItemTicket extends StatefulWidget {
-  ItemTicket(
-      {Key? key,
-      required this.indexx,
-      required this.ticket,
-      required this.contentSystem,
-      required this.channel,
-      required this.status,
-      required this.fullnameContact,
-      required this.type,
-      required this.priority,
-      required this.isDeleted,
-      required this.title,
-      required this.id,
-      required this.stringCategory,
-      required this.hasView,
-      required this.fullnameAssign,
-      required this.ticketId,
-      required this.content,
-      required this.datecreate,
-      this.longPress,
-      this.types = const [],
-      this.onTap,
-      this.isSelectedData = false})
-      : super(key: key);
-  String ticket;
-  String stringCategory;
+  ItemTicket({Key? key, required this.ticket, this.longPress, this.types = const [], this.onTap, this.isSelectedData = false}) : super(key: key);
+  Tickets ticket;
   List<String> types;
-  String fullnameContact, title, content, contentSystem, type;
-  String status, channel, fullnameAssign;
-  int priority, id;
-  int datecreate;
-  int isDeleted;
-  int? idcontact;
-  bool hasView;
   VoidCallback? longPress;
   VoidCallback? onTap;
   bool isSelectedData;
-  var ticketId;
-  int indexx;
+  // String stringCategory;
+  // String fullnameContact, title, content, contentSystem, type;
+  // String status, channel, fullnameAssign;
+  // int priority, id;
+  // int datecreate;
+  // int isDeleted;
+  // int? idcontact;
+  // bool hasView;
+  // var ticketId;
+  // int indexx;
 
   @override
   State<ItemTicket> createState() => _ItemTicketState();
@@ -109,6 +86,7 @@ class ItemTicket extends StatefulWidget {
 
 class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMixin {
   List<String> types = ['parent', 'child'];
+  String date = '';
 
   @override
   bool get wantKeepAlive => true;
@@ -119,17 +97,14 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
   var delete = "Your browser does not support the audio element";
 
   Widget _mainUI(bool isSelected, String name) {
-    var data = widget.ticketId.toString();
-    var data2 = widget.fullnameContact.length;
+    // var data = widget.ticket.ticketId.toString();
+    var data2 = widget.ticket.requesterInfo.fullname.length;
     if (widget.isSelectedData) {
       return CircleAvatar(
         radius: 18.0,
         // isSelected ? Icons.check_box : Icons.check_box_outline_blank,
         backgroundColor: isSelected ? Colors.blue.withOpacity(1) : Colors.grey,
-        child: const Icon(
-          Icons.check,
-          color: Colors.white,
-        ),
+        child: const Icon(Icons.check, color: Colors.white),
       );
     } else {
       return CircleAvatar(
@@ -143,31 +118,11 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
     }
   }
 
-  String date = '';
-
   @override
   Widget build(BuildContext context) {
-    date = (DateCommon.readTimestamp(widget.datecreate.toInt())).substring(3);
-
+    date = (DateCommon.readTimestamp(widget.ticket.datecreate.toInt())).substring(3);
     _cubit = context.read<TicketsCubit>();
-    return InkWell(
-        onTap: widget.onTap,
-        // onTap: () {
-        //   Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-        //           arguments: ArgDetailTicket(
-        //               index: widget.indexx,
-        //               id: widget.id,
-        //               isDeleted: widget.isDeleted))
-        //       .then((e) {
-        //     // setState(() {
-        //     //   widget.hasview = isCount + 1;
-        //     //   // _cubit.loadTicketBack(id: id);
-        //     // });
-        //     // _cubit.getTotalTicketcubit();
-        //   });
-        // },
-        onLongPress: widget.longPress,
-        child: _buildBody(context));
+    return InkWell(onTap: widget.onTap, onLongPress: widget.longPress, child: _buildBody(context));
   }
 
   String splitString(String text) {
@@ -190,7 +145,9 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
                 Container(
                     decoration: BoxDecoration(
                         boxShadow: [BoxShadow(blurRadius: 3, offset: Offset(0.0, 1.0), color: Colors.grey[350]!)],
-                        color: state.isPin && widget.indexx == 0 ? Colors.grey[350] : Colors.white,
+                        color: state.isPin //&& widget.indexx == 0
+                            ? Colors.grey[350]
+                            : Colors.white,
                         border: Border.all(width: 0.3, color: Colors.grey),
                         borderRadius: const BorderRadius.all(Radius.circular(8.0))),
                     padding: const EdgeInsets.only(left: 5.0, right: 10.0, top: 5.0),
@@ -199,7 +156,7 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
                         flex: 1,
                         child: Padding(
                           padding: const EdgeInsets.only(top: 8.0, left: 5.0),
-                          child: _mainUI(widget.isSelectedData, widget.fullnameContact),
+                          child: _mainUI(widget.isSelectedData, widget.ticket.requesterInfo.fullname),
                         ),
                       ),
                       Expanded(
@@ -220,23 +177,23 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
                                             color: Colors.white,
                                             shape: BoxShape.circle,
                                           ),
-                                          child: FunctionCommon().iconChannel(widget.channel, color: Colors.grey)),
+                                          child: FunctionCommon().iconChannel(widget.ticket.channel, color: Colors.grey)),
                                       Flexible(
                                           flex: 3,
-                                          child: Text(ShowHideInfo.maskPhoneAndEmail(widget.fullnameContact),
+                                          child: Text(ShowHideInfo.maskPhoneAndEmail(widget.ticket.requesterInfo.fullname),
                                               // [widget.ticketId].toString() + widget.title.toString(),
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: const TextStyle(fontSize: 15, color: Colors.grey))),
                                       SizedBox(
                                           width: 70.0,
-                                          child: Text(" #${widget.ticketId}",
+                                          child: Text(" ${widget.ticket.ticketId}",
                                               // [widget.ticketId].toString() + widget.title.toString(),
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: const TextStyle(fontSize: 15, color: Colors.grey)))
                                     ])),
-                                    Text((DateCommon.readTimestamp(widget.datecreate.toInt())),
+                                    Text((DateCommon.readTimestamp(widget.ticket.datecreate.toInt())),
                                         // DateCommon.readTimestamp(
                                         //     widget.datecreate.toInt()),
                                         style: TextStyle(color: colors, fontSize: 11.0))
@@ -249,11 +206,13 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
                                               padding: const EdgeInsets.symmetric(vertical: 3.0),
                                               // width: SizeExtension.screenWidth! / 1.5,
                                               child: Text(
-                                                ShowHideInfo.maskPhoneNumber(widget.title),
+                                                ShowHideInfo.maskPhoneNumber(widget.ticket.title),
                                                 // "${[widget.ticketId]} ${widget.title}",
                                                 maxLines: 2,
                                                 overflow: TextOverflow.ellipsis,
-                                                style: TextStyle(fontSize: 15, fontWeight: widget.hasView ? FontWeight.normal : FontWeight.bold),
+                                                style: TextStyle(
+                                                    fontSize: 15,
+                                                    fontWeight: widget.ticket.firstNotify.hasView ? FontWeight.normal : FontWeight.bold),
                                               ))),
                                       Container(
                                           margin: const EdgeInsets.only(left: 14.0),
@@ -264,17 +223,17 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
                                           padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 6.0),
                                           child: Text(
                                               overflow: TextOverflow.ellipsis,
-                                              FunctionCommon.titleStatus(widget.status).toUpperCase(),
+                                              FunctionCommon.titleStatus(widget.ticket.status).toUpperCase(),
                                               style: const TextStyle(color: Colors.white, fontSize: 8.0))),
                                     ],
                                   ),
                                   Row(children: [
                                     Expanded(
                                         flex: 6,
-                                        child: (widget.content.isEmpty || widget.content == "")
-                                            ? Text("${translation(context).assignTo}: ${widget.fullnameAssign}",
+                                        child: (widget.ticket.getTicketsComment.content.isEmpty || widget.ticket.getTicketsComment.content == "")
+                                            ? Text("${translation(context).assignTo}: ${widget.ticket.getTicketsAssign.fullname}",
                                                 maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: colors, fontSize: textMini))
-                                            : Text("${translation(context).assignTo}: ${widget.fullnameAssign}",
+                                            : Text("${translation(context).assignTo}: ${widget.ticket.getTicketsAssign.fullname}",
                                                 // Text(_parseHtmlString(widget.fullnameAssign),
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
@@ -288,51 +247,25 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
                                     children: [
                                       Row(children: [
                                         Padding(
-                                          padding: const EdgeInsets.only(right: 5.0),
-                                          child: Container(
-                                              decoration: BoxDecoration(
-                                                  border: Border.all(color: buildColorPri(), width: 0.5),
-                                                  borderRadius: const BorderRadius.all(Radius.circular(8.0))),
-                                              padding: const EdgeInsets.symmetric(vertical: 0.0, horizontal: 1.0),
-                                              child: colorPriotiry()),
-                                        ),
-                                        // Container(
-                                        //     decoration: BoxDecoration(
-                                        //         borderRadius: const BorderRadius.all(Radius.circular(8.0)),
-                                        //         border: Border.all(color: Colors.black26, width: 1.0)),
-                                        //     padding: const EdgeInsets.symmetric(vertical: 3.0, horizontal: 6.0),
-                                        //     child: Text(
-                                        //         overflow: TextOverflow.ellipsis,
-                                        //         widget.channel,
-                                        //         style: const TextStyle(color: Colors.black26, fontSize: 8.0))),
+                                            padding: const EdgeInsets.only(right: 5.0),
+                                            child: Container(
+                                                decoration: BoxDecoration(
+                                                    border: Border.all(color: buildColorPri(), width: 0.5),
+                                                    borderRadius: const BorderRadius.all(Radius.circular(8.0))),
+                                                padding: const EdgeInsets.symmetric(vertical: 0.0, horizontal: 1.0),
+                                                child: colorPriotiry())),
                                       ]),
                                       widget.types.isEmpty
                                           ? const SizedBox()
                                           : Row(
                                               mainAxisSize: MainAxisSize.min,
-                                              children: [for (var i in widget.types) FunctionCommon().buildItem(i.toString())],
-                                            ),
+                                              children: [for (var i in widget.types) FunctionCommon().buildItem(i.toString())]),
                                       Flexible(child: buildCategoryItem())
                                     ])
                               ])))
                     ]))
               ]));
     });
-  }
-
-  _buildItemLink() {
-    return Padding(
-        padding: const EdgeInsets.only(left: 5.0),
-        child: Container(
-            decoration:
-                BoxDecoration(border: Border.all(width: 0.5), color: kBackGroundItemLink, borderRadius: const BorderRadius.all(Radius.circular(4.0))),
-            child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2.0, vertical: 1.0),
-                child: Row(children: [
-                  SvgPicture.asset('assets/icon/share-icon.svg', height: 10.0, width: 10.0),
-                  const Padding(
-                      padding: EdgeInsets.only(left: 2.0), child: Text('CHA', style: TextStyle(fontSize: 10.0, fontWeight: FontWeight.bold)))
-                ]))));
   }
 
   Widget item({required String value, required Color? color}) {
@@ -342,14 +275,14 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
   }
 
   Widget buildCategoryItem() {
-    return widget.stringCategory == ""
+    return widget.ticket.stringCategory == ""
         ? const SizedBox()
         : Container(
             padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
             decoration: BoxDecoration(borderRadius: BorderRadius.circular(5.0), border: Border.all(width: 0.3)),
             child: ConstrainedBox(
                 constraints: BoxConstraints.loose(const Size(110.0, 10.0)),
-                child: Text(widget.stringCategory, style: const TextStyle(fontSize: 8.0), overflow: TextOverflow.ellipsis)));
+                child: Text(widget.ticket.stringCategory, style: const TextStyle(fontSize: 8.0), overflow: TextOverflow.ellipsis)));
   }
 
   Widget colorPriotiry() {
@@ -358,15 +291,15 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
         // if (widget.priority == 0)
         //   item(value: 'asds', color: '#fff000'.ConvertHextoColor())
         // else
-        if (widget.priority == 4)
+        if (widget.ticket.priority == 4)
           item(value: 'Low', color: kLowPriority)
-        else if (widget.priority == 3)
+        else if (widget.ticket.priority == 3)
           item(value: 'Normal', color: kNormalPriority)
-        else if (widget.priority == 2)
+        else if (widget.ticket.priority == 2)
           item(value: 'High', color: kHighPriority)
-        else if (widget.priority == 1)
+        else if (widget.ticket.priority == 1)
           item(value: 'Urgent', color: kUrgentPriority)
-        else if (widget.priority == null)
+        else if (widget.ticket.priority == null)
           item(value: '-', color: kGreyText)
       ],
     );
@@ -374,7 +307,7 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
 
   Color buildColor() {
     Color color;
-    var input = widget.status.toString();
+    var input = widget.ticket.status.toString();
     if (input == 'Open' || input == 'open') {
       color = kOpenStatus;
     } else if (input == 'Closed' || input == 'closed') {
@@ -391,8 +324,7 @@ class _ItemTicketState extends State<ItemTicket> with AutomaticKeepAliveClientMi
 
   Color buildColorPri() {
     Color color;
-    var input = widget.priority;
-
+    var input = widget.ticket.priority;
     if (input == 4) {
       color = kLowPriority;
     } else if (input == 3) {

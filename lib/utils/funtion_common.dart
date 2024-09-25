@@ -12,6 +12,7 @@ import 'package:midesk/utils/translateError.dart';
 
 import '../components/text_customize.dart';
 import '../lang/l10n/language_constant.dart';
+import '../screen/home_screen/bottomNav/ticket/export/export_main.dart';
 
 class Debouncers {
   Timer? _timer;
@@ -50,6 +51,32 @@ class FunctionCommon {
         return translation(locator<NavigationService>().navigatorKey.currentContext!).public;
       default:
         return "";
+    }
+  }
+
+  void showMyDialog({String message = ''}) {
+    if (locator<NavigationService>().navigatorKey.currentContext != null) {
+      showDialog(
+          context: locator<NavigationService>().navigatorKey.currentContext!,
+          barrierColor: Colors.transparent,
+          barrierDismissible: true,
+          builder: (context) {
+            Future.delayed(const Duration(seconds: 3), () {
+              BlocProvider.of<AuthenticationBloc>(context).add(AuthenticationLoggedOut());
+              PreferenceUtils.remove("profile");
+              Navigator.pushAndRemoveUntil(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => LoginScreen(userRepository: UserRepository()),
+                ),
+                ModalRoute.withName(RoutePaths.screen_signIn),
+              );
+            });
+            return const AlertDialog(
+              title: Text('Expired Token'),
+              content: Text('Please log in again'),
+            );
+          });
     }
   }
 

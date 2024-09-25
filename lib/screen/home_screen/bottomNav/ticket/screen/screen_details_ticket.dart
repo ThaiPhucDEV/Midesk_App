@@ -1391,7 +1391,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           },
                           value: 5,
                           child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                            Icon(FontAwesomeIcons.shoppingBag, color: Colors.black87, size: 14.0),
+                            Icon(FontAwesomeIcons.bagShopping, color: Colors.black87, size: 14.0),
                             SizedBox(width: 8.0),
                             SizedBox(
                               width: 100.0,

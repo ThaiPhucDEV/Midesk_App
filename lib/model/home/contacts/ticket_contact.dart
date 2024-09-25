@@ -244,7 +244,7 @@ class Datas2 extends Equatable {
     return 'Data(id: $id, ticketId: $ticketId, title: $title, priority: $priority, status: $status, assignAgent: $assignAgent, channel: $channel, type: $type, datecreate: $datecreate, dateupdate: $dateupdate, requester: $requester, getTicketsDetail: $getTicketsDetail)';
   }
 
-  static Datas2 convertToTicket(Tickets ticket) {
+  static Datas2 convertTicketToData(Tickets ticket) {
     String id = ticket.ticketId.toString().replaceAll('#', '');
     Datas2 data = Datas2(
         title: ticket.title,
@@ -256,6 +256,22 @@ class Datas2 extends Equatable {
         id: ticket.id,
         requesterInfo: ticket.requesterInfo,
         ticketId: int.parse(id),
+        status: ticket.status);
+    return data;
+  }
+
+  static Tickets convertDataToTicket(Datas2 ticket) {
+    String id = ticket.ticketId.toString().replaceAll('#', '');
+    Tickets data = Tickets(
+        title: ticket.title,
+        priority: ticket.priority,
+        dateupdate: ticket.dateupdate,
+        datecreate: ticket.datecreate,
+        channel: ticket.channel,
+        assignAgent: ticket.assignAgent,
+        id: ticket.id,
+        requesterInfo: ticket.requesterInfo,
+        ticketId: id,
         status: ticket.status);
     return data;
   }

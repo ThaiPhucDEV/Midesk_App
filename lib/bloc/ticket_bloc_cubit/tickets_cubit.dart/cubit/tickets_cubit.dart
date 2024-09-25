@@ -972,7 +972,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     } else if (state.ticketMerges.length >= 2) {
       emit(state.copyWith(status: StateStatus.success, lengthMerge: true));
       for (var i in state.ticketMerges) {
-        var data = Datas2.convertToTicket(i);
+        var data = Datas2.convertTicketToData(i);
         if (list.contains(data)) {
         } else {
           list.add(data);

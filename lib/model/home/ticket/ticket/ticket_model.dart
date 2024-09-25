@@ -574,6 +574,20 @@ class TicketLink {
       TicketLink(
         getListTicketLink: getListTicketLink ?? this.getListTicketLink,
       );
+  static convertToTickets(GetListTicketLink data) {
+    String id = data.ticketId.toString().replaceAll('#', '');
+    Tickets data2 = Tickets(
+        title: data.title,
+        priority: data.priority,
+        datecreate: data.datecreate,
+        channel: data.channel,
+        assignAgent: data.assignAgent,
+        id: data.id,
+        requesterInfo: data.requesterInfo,
+        ticketId: id,
+        status: data.status);
+    return data2;
+  }
 }
 
 @embedded

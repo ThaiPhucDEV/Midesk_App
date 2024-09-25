@@ -6,9 +6,11 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 
 import '../../../../../utils/customeRangePicker.dart';
+import '../../../../navigation/Argument/agrument.dart';
 
 class ScreenEvent extends StatelessWidget {
   const ScreenEvent({super.key});
@@ -182,22 +184,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                       position.dy + renderBox.size.height, // Chiều cao của Card
                                     ),
                                     items: [
-                                      const PopupMenuItem(
-                                        value: 'open_ticket',
-                                        child: Text('Mở phiếu'),
-                                      ),
-                                      const PopupMenuItem(
-                                        value: 'open_event',
-                                        child: Text('Mở event'),
-                                      ),
+                                      const PopupMenuItem(value: 'open_ticket', child: Text('Mở phiếu')),
+                                      const PopupMenuItem(value: 'open_event', child: Text('Mở event')),
                                     ],
                                   ).then((value) {
-                                    // Xử lý khi chọn item
                                     if (value == 'open_ticket') {
+                                      _handleSelectTicket(context);
                                       print('Mở open_ticket');
-                                      // Thực hiện hành động mở phiếu
                                     } else if (value == 'open_event') {
-                                      handleSelectEvent();
+                                      _handleSelectEvent();
                                     }
                                   });
                                 },
@@ -433,112 +428,110 @@ class _CalendarScreenState extends State<CalendarScreen> {
     var colorToday = 'FCF8E3'.HexToColor();
 
     return GestureDetector(
-      onTap: () {
-        setState(() {
-          selectedDate = day;
-        });
-        showDialog(
-            context: context,
-            builder: (context) => Dialog(
-                backgroundColor: Colors.transparent,
-                child: Stack(children: [
-                  Container(
-                      decoration: BoxDecoration(
-                        color: Colors.grey.shade100,
-                        shape: BoxShape.rectangle,
-                        borderRadius: BorderRadius.circular(16.0),
-                      ),
-                      margin: const EdgeInsets.only(top: 13.0, right: 6, left: 6),
-                      padding: const EdgeInsets.only(top: 10),
-                      child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          child: Text(
-                            'Thursday, August 29',
-                            style: Theme.of(context).textTheme.titleLarge!.copyWith(fontSize: 18, fontWeight: FontWeight.w500),
-                          ),
-                        ),
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(maxHeight: 400.0, minHeight: 100.0),
-                          child: ListView(
-                              shrinkWrap: true,
-                              padding: EdgeInsets.zero,
-                              children: List.generate(
-                                  9,
-                                  (index) => Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 0),
-                                        child: Card(
-                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                                          color: Colors.white,
-                                          child: Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                                            child: Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                              children: [
-                                                Expanded(
-                                                  child: Padding(
-                                                    padding: const EdgeInsets.symmetric(vertical: 4),
-                                                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                                      Text("Kiểm tra sản phẩm đang lỗi va dang dang dang danh ga ga g dang dang danh ga ga  ",
-                                                          style: TextStyleCustom.bodyLarge(context, fontWeight: FontWeight.w500),
-                                                          overflow: TextOverflow.ellipsis,
-                                                          maxLines: 2),
-                                                      const SizedBox(height: 4.0),
-                                                      Text("${translation(context).assignTo} : Nguyễn hoàng thiên",
-                                                          style: TextStyleCustom.bodySmall(context))
-                                                    ]),
-                                                  ),
-                                                ),
-                                                const SizedBox(width: 5.0),
-                                                Text("1$index:3$index", style: TextStyleCustom.bodySmall(context))
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ))),
-                        ),
-                        const SizedBox(height: 15.0)
-                      ])),
-                  Positioned(
-                      right: 0.0,
-                      child: GestureDetector(
-                          onTap: () {
-                            Navigator.of(context).pop();
-                          },
-                          child: const CircleAvatar(radius: 14.0, backgroundColor: Colors.deepOrange, child: Icon(Icons.close, color: Colors.white))))
-                ])));
-      },
-      child: Container(
-        margin: const EdgeInsets.all(2.0),
-        decoration: BoxDecoration(
-          color: isSelected ? colorToday : Colors.transparent,
-          borderRadius: BorderRadius.circular(8.0),
-          border: isSelected ? Border.all(width: 0.5, color: Colors.grey) : null,
-        ),
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                day.day.toString(),
-                style: TextStyle(
-                  color: changeColor != true
-                      ? isSelected
-                          ? Colors.blue
-                          : Colors.black
-                      : Colors.grey,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+        onTap: () {
+          setState(() => selectedDate = day);
+          handleOpenEvent();
+        },
+        child: Container(
+            margin: const EdgeInsets.all(2.0),
+            decoration: BoxDecoration(
+              color: isSelected ? colorToday : Colors.transparent,
+              borderRadius: BorderRadius.circular(8.0),
+              border: isSelected ? Border.all(width: 0.5, color: Colors.grey) : null,
+            ),
+            child: Center(
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text(day.day.toString(),
+                  style: TextStyle(
+                      color: changeColor != true
+                          ? isSelected
+                              ? Colors.blue
+                              : Colors.black
+                          : Colors.grey,
+                      fontWeight: FontWeight.bold)),
               if ("${formatTime(day)}" == '${formatTime(DateTime.now())}')
                 Column(
                   children: [buildEvent(), buildEvent(isColor: false), const Text("+2", style: TextStyle(color: Colors.blue, fontSize: 10))],
                 )
-            ],
-          ),
-        ),
-      ),
-    );
+            ]))));
+  }
+
+  void handleOpenEvent() {
+    showDialog(
+        context: context,
+        builder: (context) => Dialog(
+            backgroundColor: Colors.transparent,
+            child: Stack(children: [
+              Container(
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade100,
+                    shape: BoxShape.rectangle,
+                    borderRadius: BorderRadius.circular(16.0),
+                  ),
+                  margin: const EdgeInsets.only(top: 13.0, right: 6, left: 6),
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Text(
+                        'Thursday, August 29',
+                        style: Theme.of(context).textTheme.titleLarge!.copyWith(fontSize: 18, fontWeight: FontWeight.w500),
+                      ),
+                    ),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 400.0, minHeight: 100.0),
+                      child: ListView(
+                          shrinkWrap: true,
+                          padding: EdgeInsets.zero,
+                          children: List.generate(
+                              9,
+                              (index) => GestureDetector(
+                                    onTap: () {
+                                      Navigator.push(context, MaterialPageRoute(builder: (context) => ScreenDetailEvent()));
+                                    },
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 0),
+                                      child: Card(
+                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                        color: Colors.white,
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                          child: Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Expanded(
+                                                child: Padding(
+                                                  padding: const EdgeInsets.symmetric(vertical: 4),
+                                                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                                    Text("Kiểm tra sản phẩm đang lỗi va dang dang dang danh ga ga g dang dang danh ga ga  ",
+                                                        style: TextStyleCustom.bodyLarge(context, fontWeight: FontWeight.w500),
+                                                        overflow: TextOverflow.ellipsis,
+                                                        maxLines: 2),
+                                                    const SizedBox(height: 4.0),
+                                                    Text("${translation(context).assignTo} : Nguyễn hoàng thiên",
+                                                        style: TextStyleCustom.bodySmall(context))
+                                                  ]),
+                                                ),
+                                              ),
+                                              const SizedBox(width: 5.0),
+                                              Text("1$index:3$index", style: TextStyleCustom.bodySmall(context))
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ))),
+                    ),
+                    const SizedBox(height: 15.0)
+                  ])),
+              Positioned(
+                  right: 0.0,
+                  child: GestureDetector(
+                      onTap: () {
+                        Navigator.of(context).pop();
+                      },
+                      child: const CircleAvatar(radius: 14.0, backgroundColor: Colors.deepOrange, child: Icon(Icons.close, color: Colors.white))))
+            ])));
   }
 
 //line color row
@@ -558,9 +551,16 @@ class _CalendarScreenState extends State<CalendarScreen> {
     return;
   }
 
-  Future handleSelectEvent() {
-    return Navigator.push(context, MaterialPageRoute(builder: (context) => ScreenDetailEvent()));
+  void _handleSelectEvent() {
+    Navigator.push(context, MaterialPageRoute(builder: (context) => ScreenDetailEvent()));
   }
+}
+
+void _handleSelectTicket(BuildContext context) {
+  Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
+      arguments: ArgDetailTicket(
+        id: 6076,
+      ));
 }
 
 class ScreenDetailEvent extends StatefulWidget {
@@ -638,14 +638,15 @@ class _ScreenDetailEventState extends State<ScreenDetailEvent> {
       Row(children: [
         Expanded(
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text.rich(TextSpan(children: _buildTextSpans('Chọn ngày*'))),
+          Text.rich(TextSpan(children: _buildTextSpans('Chọn ngày*'), style: TextStyle(fontWeight: FontWeight.w600))),
           Row(children: [
             Expanded(
                 child: Padding(
                     padding: const EdgeInsets.all(8.0),
                     child: GestureDetector(
                         child: Container(
-                            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.5, color: Colors.black)),
+                            decoration:
+                                BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.5, color: Colors.grey.shade400)),
                             child: const Padding(
                                 padding: EdgeInsets.symmetric(vertical: 15, horizontal: 20),
                                 child: Text("- Chọn ngày -", style: TextStyle(color: kGreyText)))),
@@ -691,7 +692,7 @@ class _ScreenDetailEventState extends State<ScreenDetailEvent> {
                                         decoration: BoxDecoration(
                                             color: Colors.grey.shade100, shape: BoxShape.rectangle, borderRadius: BorderRadius.circular(12.0)),
                                         margin: const EdgeInsets.only(top: 13.0, right: 6, left: 6),
-                                        padding: const EdgeInsets.only(top: 10, right: 10, left: 10),
+                                        padding: const EdgeInsets.only(top: 10, right: 14, left: 14),
                                         child: Column(mainAxisSize: MainAxisSize.min, children: [
                                           Text('Thêm liên hệ', style: TextStyleCustom.titleLarge(context)),
                                           const Divider(height: 1, color: Colors.black54),
@@ -752,13 +753,15 @@ class _ScreenDetailEventState extends State<ScreenDetailEvent> {
   }
 
   buildItemTField(String title, {bool onlyRead = false, bool isPhone = false}) {
+    var _border = OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(width: 1, color: Colors.grey.shade400));
+
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       // Sử dụng DefaultTextStyle
-      Text.rich(TextSpan(children: _buildTextSpans(title))),
+      Text.rich(TextSpan(children: _buildTextSpans(title), style: TextStyle(fontWeight: FontWeight.w600))),
       Padding(
           padding: const EdgeInsets.all(8.0),
           child: TextFormField(
-            keyboardType: isPhone ? TextInputType.numberWithOptions(signed: true) : null,
+            keyboardType: isPhone ? const TextInputType.numberWithOptions(signed: true) : null,
             maxLines: 2,
             minLines: 1,
             initialValue: onlyRead ? 'Phieu goi ra 083233534 da duoc kich hoat cho thiet bi ip12' : null,
@@ -767,7 +770,8 @@ class _ScreenDetailEventState extends State<ScreenDetailEvent> {
             decoration: InputDecoration(
                 isDense: true,
                 hintText: !onlyRead ? 'Nhập ${title.toLowerCase().replaceAll("*", '')}' : null,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(width: 0.5, color: Colors.grey.shade300))),
+                enabledBorder: _border,
+                focusedBorder: _border),
           ))
     ]);
   }
@@ -778,7 +782,7 @@ class _ScreenDetailEventState extends State<ScreenDetailEvent> {
 
   Column buildItemDropDown(String title, List<String> listData, {bool isExpanded = false, String? value}) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text.rich(TextSpan(children: _buildTextSpans(title))),
+      Text.rich(TextSpan(children: _buildTextSpans(title), style: TextStyle(fontWeight: FontWeight.w600))),
       Row(children: [
         Expanded(
             child: Container(

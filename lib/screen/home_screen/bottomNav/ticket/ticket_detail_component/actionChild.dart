@@ -44,27 +44,9 @@ class ActionChild {
                                       var item = state.tickestParent[index];
                                       return ItemTicket(
                                           onTap: () {
-                                            Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                                                arguments: ArgDetailTicket(index: index, id: item.id, isDeleted: item.isDeleted));
+                                            Navigator.pushNamed(context, RoutePaths.screen_ticketDetail, arguments: ArgDetailTicket(id: item.id));
                                           },
-                                          indexx: 1,
-                                          ticket: item.title,
-                                          contentSystem: item.getTicketsComment.contentSystem,
-                                          channel: item.channel,
-                                          status: item.status,
-                                          fullnameContact: item.requesterInfo.fullname,
-                                          type: item.type,
-                                          priority: item.priority,
-                                          isDeleted: item.isDeleted,
-                                          title: item.title,
-                                          id: item.id,
-                                          types: item.types,
-                                          stringCategory: item.stringCategory,
-                                          hasView: true,
-                                          fullnameAssign: item.getTicketsAssign.fullname,
-                                          ticketId: item.ticketId.replaceAll('#', ''),
-                                          content: item.getTicketsComment.content,
-                                          datecreate: item.datecreate);
+                                          ticket: item);
                                     },
                                     itemCount: state.tickestParent.length,
                                     shrinkWrap: true)
