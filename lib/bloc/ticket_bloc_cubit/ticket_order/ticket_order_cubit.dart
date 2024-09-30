@@ -5,7 +5,7 @@ import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
 
 import '../../../model/home/ticket/ticket/province.dart';
-import '../../../screen/home_screen/bottomNav/ticket/screen/screen_order.dart';
+import '../../../screen/home_screen/bottomNav/ticket/screen/screen_order_ticket.dart';
 
 part 'ticket_order_state.dart';
 

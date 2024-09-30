@@ -48,14 +48,14 @@ class ObjectOrder {
   }
 }
 
-class ScreenOrder extends StatefulWidget {
-  const ScreenOrder({super.key});
+class ScreenOrderTicket extends StatefulWidget {
+  const ScreenOrderTicket({super.key});
 
   @override
-  State<ScreenOrder> createState() => _ScreenOrderState();
+  State<ScreenOrderTicket> createState() => _ScreenOrderTicketState();
 }
 
-class _ScreenOrderState extends State<ScreenOrder> {
+class _ScreenOrderTicketState extends State<ScreenOrderTicket> {
   //value dropdown
   String? dataProduct;
   String? dataCompany;

@@ -34,6 +34,8 @@ class ColorHex {
 
 const Color kAppBar = Color(0xFF69BC86);
 const Color kThemeApp = Color(0xFF69BC86);
+Color colorTabBar = 'D9D9D9'.HexToColor();
+
 const Color kSnackbar = Color.fromARGB(255, 150, 149, 149);
 const Color kThemeApp1 = Color(0x555555);
 

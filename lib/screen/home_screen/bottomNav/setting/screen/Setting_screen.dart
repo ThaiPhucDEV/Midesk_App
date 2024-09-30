@@ -19,6 +19,7 @@ import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/respository/setting_repository.dart';
 import 'package:midesk/screen/home_screen/bottomNav/setting/screen/ChangePassword.dart';
 import 'package:midesk/screen/home_screen/bottomNav/setting/screen/ScreenEvent.dart';
+import 'package:midesk/screen/home_screen/bottomNav/setting/screen/screen_order.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/avatar_widget.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_ticket_detail.dart';
 import 'package:midesk/service/call_service.dart';
@@ -217,24 +218,6 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-          // floatingActionButton: FloatingActionButton(
-          //   onPressed: () {
-          //     Subject subject = Subject();
-          //     StateObserverH observer = StateObserverH();
-          //     StateObserverH observer2 = StateObserverH();
-          //     StateObserverH observer3 = StateObserverH();
-          //     subject.addObserver(observer);
-          //     subject.changeState("New State22");
-          //     Future.delayed(Duration(seconds: 1), () {
-          //       subject.removeObserver(observer);
-          //       subject.addObserver(observer2);
-          //       subject.addObserver(observer3);
-          //       // Thay đổi trạng thái và thông báo cho các observer
-          //       subject.changeState("New State");
-          //     });
-          //   },
-          //   child: Text("S"),
-          // ),
           appBar: AppBar(
               elevation: 0,
               centerTitle: true,
@@ -248,19 +231,11 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                         alignment: Alignment.center, height: 40, child: Text(translation(context).account, style: const TextStyle(fontSize: 13.0))),
                     Container(
                         alignment: Alignment.center, height: 40, child: Text(translation(context).report, style: const TextStyle(fontSize: 13.0)))
-                    // Tab(text: translation(context).account),
                   ])),
               Expanded(
                 child: TabBarView(
                   physics: const NeverScrollableScrollPhysics(),
-                  children: [
-                    _buildBody(context), ChartScreenMain()
-                    //ChartScreenMain()
-                    // LegendDefault(
-                    //   listData: [ChartSampleData(x: 'bac', y: 0.5)],
-                    //   listColor: ['0xFF0000'],
-                    // )
-                  ], //ChartScreenMain()//CustomScreen(dataChart) //ChartScreenMain
+                  children: [_buildBody(context), ChartScreenMain()], //ChartScreenMain()//CustomScreen(dataChart) //ChartScreenMain
                   // children: [_buildBody(context), LegendDefault(listColor: [],listData: [],)], //ChartScreenMain()//CustomScreen(dataChart) //ChartScreenMain
                 ),
               ),
@@ -268,14 +243,6 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
           )),
     ); //_buildBody(context)
   }
-
-  List<DataItem> dataChart = [
-    DataItem(0.2, 'Han1', Colors.red),
-    DataItem(0.25, 'Han2', Colors.black),
-    DataItem(0.3, 'Han3', Colors.blueAccent),
-    DataItem(0.05, 'Han4', Colors.yellow),
-    DataItem(0.2, 'Han5', Colors.green),
-  ];
 
   Widget disConnect() {
     return const Center(
@@ -750,6 +717,13 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                       onTap: () {
                         Navigator.push(context, MaterialPageRoute(builder: (context) => ScreenEvent()));
                       }),
+                  GestureDetector(
+                      // borderRadius:
+                      //     const BorderRadius.all(Radius.circular(5.0)),
+                      child: buildButton(icon: null, image: Image.asset('assets/icon/bag-shopping.png', width: 16, height: 18), data: "\t" + 'Order'),
+                      onTap: () {
+                        Navigator.push(context, MaterialPageRoute(builder: (context) => ScreenOrder()));
+                      }),
                   // if (kDebugMode)
                   // GestureDetector(
                   //     // borderRadius:
@@ -856,11 +830,11 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
     Navigator.pushNamed(context, RoutePaths.screen_webView, arguments: ArgWebView(url, title));
   }
 
-  Widget buildButton({required String data, IconData icon = Icons.abc, double size = 14.0}) {
+  Widget buildButton({required String data, IconData? icon, dynamic image, double size = 14.0}) {
     return Container(
         margin: const EdgeInsets.only(bottom: 15.0),
         child: Row(children: [
-          Icon(icon, size: size, color: Colors.black54),
+          icon == null ? image : Icon(icon, size: size, color: Colors.black54),
           const SizedBox(width: 5.0),
           Text(data, style: const TextStyle(color: Color.fromARGB(255, 93, 153, 95), fontWeight: FontWeight.w500))
         ]));

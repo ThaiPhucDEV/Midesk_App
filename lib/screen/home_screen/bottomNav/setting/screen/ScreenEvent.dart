@@ -10,6 +10,7 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.da
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 
 import '../../../../../utils/customeRangePicker.dart';
+import '../../../../../utils/custom_dropdown.dart';
 import '../../../../navigation/Argument/agrument.dart';
 
 class ScreenEvent extends StatelessWidget {
@@ -57,15 +58,20 @@ class _CalendarScreenState extends State<CalendarScreen> {
   bool isModeDefault = true;
 
   var border = BoxDecoration(border: Border.all(width: 0.5, color: Colors.grey), borderRadius: BorderRadius.circular(12));
-  final List<GlobalKey> listKey = List.generate(3, (index) => GlobalKey());
+
+  List<dynamic> dataMock = [1, 2, 3, 4];
+  List<GlobalKey> listKey = [];
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    listKey = List.generate(dataMock.length, (index) => GlobalKey());
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        elevation: 0,
-        title: const Text('Event'),
-      ),
+      appBar: AppBar(elevation: 0, title: const Text('Event')),
       body: Container(
         margin: const EdgeInsets.symmetric(horizontal: 10.0),
         // padding: const EdgeInsets.all(6.0),
@@ -117,10 +123,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       body: ListView(scrollDirection: Axis.horizontal, children: [
                         Row(
                           children: [
-                            CustomDropDownCalendar(items: items, data: filterMonth ?? ""),
+                            CustomDropDown(items: items, data: filterMonth ?? ""),
                             (isModeDefault)
-                                ? CustomDropDownCalendar(items: items2, data: filterMonth2 ?? "")
-                                : CustomDropDownCalendar(items: items3, data: filterMonth3 ?? ""),
+                                ? CustomDropDown(items: items2, data: filterMonth2 ?? "")
+                                : CustomDropDown(items: items3, data: filterMonth3 ?? ""),
                             const SizedBox(width: 4),
                             InkWell(
                               borderRadius: BorderRadius.circular(10),
@@ -163,100 +169,97 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         _buildCalendar(),
                       ],
                     )
-                  : ListView(
-                      children: List.generate(
-                          3,
-                          (index) => GestureDetector(
-                                key: listKey[index],
-                                onTap: () {
-                                  final RenderBox renderBox = listKey[index].currentContext!.findRenderObject() as RenderBox;
-                                  // vị trí Card trong màn hình
-                                  final position = renderBox.localToGlobal(Offset.zero);
-                                  showMenu(
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(16), // Bo tròn toàn bộ menu
-                                    ),
-                                    context: context,
-                                    position: RelativeRect.fromLTRB(
-                                      position.dx, // Tọa độ x
-                                      position.dy + 20, // Tọa độ y
-                                      0, // position.dx, // Chiều rộng của Card
-                                      position.dy + renderBox.size.height, // Chiều cao của Card
-                                    ),
-                                    items: [
-                                      const PopupMenuItem(value: 'open_ticket', child: Text('Mở phiếu')),
-                                      const PopupMenuItem(value: 'open_event', child: Text('Mở event')),
-                                    ],
-                                  ).then((value) {
-                                    if (value == 'open_ticket') {
-                                      _handleSelectTicket(context);
-                                      print('Mở open_ticket');
-                                    } else if (value == 'open_event') {
-                                      _handleSelectEvent();
-                                    }
-                                  });
-                                },
-                                child: Container(
-                                  margin: const EdgeInsets.only(top: 10, left: 10, right: 10),
-                                  // margin: const EdgeInsets.fromLTRB(14, 10, 14, 0),
-                                  padding: const EdgeInsets.all(14),
-                                  decoration: border,
-                                  child: Row(
+                  : ListView(children: [
+                      for (int index = 0; index < dataMock.length; index++)
+                        GestureDetector(
+                          key: listKey[index],
+                          onTap: () {
+                            final RenderBox renderBox = listKey[index].currentContext!.findRenderObject() as RenderBox;
+                            // vị trí Card trong màn hình
+                            final position = renderBox.localToGlobal(Offset.zero);
+                            showMenu(
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                              context: context,
+                              position: RelativeRect.fromLTRB(
+                                  position.dx, // Tọa độ x
+                                  position.dy + 20, // Tọa độ y
+                                  0, // position.dx, // Chiều rộng của Card
+                                  0 // Chiều cao của Card
+                                  ),
+                              items: [
+                                const PopupMenuItem(value: 'open_ticket', child: Text('Mở phiếu')),
+                                const PopupMenuItem(value: 'open_event', child: Text('Mở event')),
+                              ],
+                            ).then((value) {
+                              if (value == 'open_ticket') {
+                                _handleSelectTicket(context);
+                                print('Mở open_ticket');
+                              } else if (value == 'open_event') {
+                                _handleSelectEvent();
+                              }
+                            });
+                          },
+                          child: Container(
+                            margin: const EdgeInsets.only(top: 10, left: 10, right: 10),
+                            // margin: const EdgeInsets.fromLTRB(14, 10, 14, 0),
+                            padding: const EdgeInsets.all(14),
+                            decoration: border,
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                              Padding(
-                                                padding: const EdgeInsets.only(top: 5.0),
-                                                child: Badge(smallSize: 10, backgroundColor: index % 2 == 0 ? kredAccent : Colors.green),
-                                              ),
-                                              const SizedBox(width: 5),
-                                              const Expanded(
-                                                  child: Text(
-                                                'Trao đổi sản phẩm  BYE, REFER, SUBSCRIBE, NOTIFY, INFO, PUBLISH, MESSAGE',
-                                                style: TextStyle(fontSize: 16, color: kThemeApp),
-                                                maxLines: 2,
-                                              ))
-                                            ]),
-                                            const SizedBox(height: 6),
-                                            buildRowItem('Bộ phận xử lí:', 'Hân đỗ'),
-                                            const SizedBox(height: 6),
-                                            buildRowItem('Người xử lí:', 'Hân đỗ'),
-                                          ],
+                                      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                        Padding(
+                                          padding: const EdgeInsets.only(top: 5.0),
+                                          child: Badge(smallSize: 10, backgroundColor: index % 2 == 0 ? kredAccent : Colors.green),
                                         ),
-                                      ),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            buildRowItem('Phân loại:', 'Một lần'),
-                                            const SizedBox(height: 6),
-                                            buildRowItem('Ngày:', '23-12-2024 15:11'),
-                                            const SizedBox(height: 6),
-                                            Row(children: [
-                                              const Text('Còn lại:\t'),
-                                              const SizedBox(width: 10),
-                                              Flexible(
-                                                child: Container(
-                                                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                                                  decoration:
-                                                      border.copyWith(color: kThemeApp, borderRadius: const BorderRadius.all(Radius.circular(8))),
-                                                  child: Text('Haan do',
-                                                      overflow: TextOverflow.ellipsis,
-                                                      maxLines: 1,
-                                                      style: Theme.of(context).textTheme.labelMedium?.copyWith(color: kWhiteColor)),
-                                                ),
-                                              )
-                                            ]),
-                                          ],
-                                        ),
-                                      ),
+                                        const SizedBox(width: 5),
+                                        const Expanded(
+                                            child: Text(
+                                          'Trao đổi sản phẩm  BYE, REFER, SUBSCRIBE, NOTIFY, INFO, PUBLISH, MESSAGE',
+                                          style: TextStyle(fontSize: 16, color: kThemeApp),
+                                          maxLines: 2,
+                                        ))
+                                      ]),
+                                      const SizedBox(height: 6),
+                                      buildRowItem('Bộ phận xử lí:', 'Hân đỗ'),
+                                      const SizedBox(height: 6),
+                                      buildRowItem('Người xử lí:', 'Hân đỗ'),
                                     ],
                                   ),
                                 ),
-                              ))),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      buildRowItem('Phân loại:', 'Một lần'),
+                                      const SizedBox(height: 6),
+                                      buildRowItem('Ngày:', '23-12-2024 15:11'),
+                                      const SizedBox(height: 6),
+                                      Row(children: [
+                                        const Text('Còn lại:\t'),
+                                        const SizedBox(width: 10),
+                                        Flexible(
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                                            decoration: border.copyWith(color: kThemeApp, borderRadius: const BorderRadius.all(Radius.circular(8))),
+                                            child: Text('Haan do',
+                                                overflow: TextOverflow.ellipsis,
+                                                maxLines: 1,
+                                                style: Theme.of(context).textTheme.labelMedium?.copyWith(color: kWhiteColor)),
+                                          ),
+                                        )
+                                      ]),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                    ]),
             ),
           ],
         ),
@@ -786,61 +789,8 @@ class _ScreenDetailEventState extends State<ScreenDetailEvent> {
       Row(children: [
         Expanded(
             child: Container(
-                height: 66.0,
-                padding: const EdgeInsets.all(8.0),
-                child: CustomDropDownCalendar(items: listData, data: value ?? "", isExpanded: isExpanded)))
+                height: 66.0, padding: const EdgeInsets.all(8.0), child: CustomDropDown(items: listData, data: value ?? "", isExpanded: isExpanded)))
       ])
     ]);
-  }
-}
-
-class CustomDropDownCalendar extends StatefulWidget {
-  CustomDropDownCalendar({super.key, this.items = const [], this.isExpanded = false, this.data = ''});
-  List<String> items;
-  String data;
-  bool isExpanded;
-  @override
-  State<CustomDropDownCalendar> createState() => _CustomDropDownCalendarState();
-}
-
-class _CustomDropDownCalendarState extends State<CustomDropDownCalendar> {
-  @override // Icon(Icons.calendar_month),
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: buildDropdownButton2(),
-    );
-  }
-
-  buildDropdownButton2() {
-    var border = BoxDecoration(border: Border.all(width: 0.5, color: Colors.grey), borderRadius: BorderRadius.circular(10));
-    return DropdownButton2(
-      buttonHeight: widget.isExpanded ? 55 : 35, itemPadding: const EdgeInsets.only(left: 12),
-      // buttonPadding: EdgeInsets.symmetric(vertical: 0),
-      isDense: true,
-      isExpanded: widget.isExpanded ? true : false,
-      underline: const SizedBox(),
-      buttonDecoration: border,
-      value: widget.data,
-      dropdownDecoration: border,
-      icon: const Icon(Icons.arrow_drop_down), itemHeight: 30,
-      // Array list of items
-      items: widget.items.map((String items) {
-        return DropdownMenuItem(
-          value: items,
-          child: Text(
-            items,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 13),
-          ),
-        );
-      }).toList(),
-      // After selecting the desired option,it will
-      // change button value to selected value
-      onChanged: (String? newValue) {
-        setState(() {
-          widget.data = newValue!;
-        });
-      },
-    );
   }
 }

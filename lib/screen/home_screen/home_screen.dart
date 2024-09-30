@@ -28,6 +28,7 @@ import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/contact/Contact_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/setting/screen/ScreenEvent.dart';
+import 'package:midesk/screen/home_screen/bottomNav/setting/screen/screen_order.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/Ticket_screen.dart';
 import 'package:midesk/service/call_service.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
@@ -381,7 +382,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
                         handleCustomeBottomBar(context);
                       },
                       label: 'Order',
-                      pathIcon: 'assets/images/merge.png'),
+                      pathIcon: 'assets/icon/bag-shopping.png'),
                 if (listBottomBar.contains('Contact'))
                   buildIconBottom(
                       onLongPress: () {
@@ -609,6 +610,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
   }
 
   Row _buildPinOrder(BuildContext context, StateSetter setState) {
+    bool isAgent = Authorize().IsView('social');
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -644,14 +646,23 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
                   Navigator.pop(context);
                   return;
                 }
-                if (Authorize().IsView('social')) {
-                  int index = listBottomBar.indexOf('Event');
+
+                int index = listBottomBar.indexOf('Event');
+                if (index == -1) {
+                  if (isAgent) {
+                    setState(() => listBottomBar.insert(2, 'Order'));
+                  } else {
+                    setState(() => listBottomBar.insert(1, 'Order'));
+                  }
+                } else {
                   setState(() => listBottomBar.insert(index + 1, 'Order'));
                 }
                 MySnackBar.showSnackBar(context, title: 'Ghim Order thành công', color: kThemeApp);
                 Navigator.pop(context);
               } else {
                 //handle get index and remove
+                // bool isAgent = Authorize().IsView('social');
+                // if (isAgent) {
                 int index = listBottomBar.indexOf('Order');
                 if (index == -1) {
                   MySnackBar.showSnackBar(context, title: 'Order chưa được ghim', color: kredAccent);
@@ -661,6 +672,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
                 setState(() => listBottomBar.removeAt(index));
                 MySnackBar.showSnackBar(context, title: 'Ẩn Order thành công', color: kThemeApp);
                 Navigator.pop(context);
+                // } else {}
               }
             },
           ),
@@ -715,7 +727,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
       } else if (isHideBottom('Contact')) {
         return ContactScreen(scrollController: scrollController);
       } else if (isHideBottom('Order')) {
-        return const SettingScreen();
+        return const ScreenOrder();
       } else if (isHideBottom('Event')) {
         return const ScreenEvent();
       } else if (isHideBottom('Setting')) {
@@ -729,7 +741,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
       } else if (isHideBottom('Contact')) {
         return ContactScreen(scrollController: scrollController);
       } else if (isHideBottom('Order')) {
-        return SettingScreen();
+        return const ScreenOrder();
       } else if (isHideBottom('Event')) {
         return const ScreenEvent();
       } else if (isHideBottom('Notification')) {
