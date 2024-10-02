@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:midesk/components/text_customize.dart';
+import 'package:midesk/utils/components/text_customize.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 
@@ -27,10 +27,11 @@ class _ScreenDetailOrderState extends State<ScreenDetailOrder> {
                 height: 40,
                 color: colorTabBar,
                 child: TabBar(
+                  labelPadding: EdgeInsets.zero,
                   unselectedLabelColor: Colors.black54,
                   tabs: titles.map((e) => Tab(text: e)).toList(),
                   indicatorColor: Colors.green,
-                  labelStyle: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
+                  labelStyle: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 12),
                 ),
               ),
             ),
@@ -181,7 +182,7 @@ class _PagePaymentHistoryState extends State<PagePaymentHistory> {
         children: List.generate(
             12,
             (index) => Container(
-                margin: EdgeInsets.fromLTRB(14, 5, 14, 5),
+                margin: EdgeInsets.fromLTRB(14, 10, 14, 5),
                 padding: EdgeInsets.all(8),
                 decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.5, color: Colors.grey)),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
@@ -248,11 +249,14 @@ class _PageProductState extends State<PageProduct> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               _buildSearch(borderRadius),
               const SizedBox(height: 50),
-              const Row(children: [
-                Expanded(child: Text("Name")),
-                Expanded(child: Text("Price")),
-                Expanded(child: Padding(padding: EdgeInsets.only(left: 25.0), child: Text("Quantity")))
-              ]),
+              const DefaultTextStyle(
+                style: TextStyle(fontWeight: FontWeight.w500, color: Colors.black),
+                child: Row(children: [
+                  Expanded(flex: 2, child: Text("Name")),
+                  Expanded(flex: 2, child: Text("Price")),
+                  Expanded(child: Padding(padding: EdgeInsets.only(left: 0), child: Text("Quantity")))
+                ]),
+              ),
               const Divider(),
               Container(
                   constraints: const BoxConstraints(maxHeight: 140, minHeight: 50),

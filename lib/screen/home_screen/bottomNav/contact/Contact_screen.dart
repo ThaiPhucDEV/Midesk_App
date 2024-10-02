@@ -9,7 +9,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
-import 'package:midesk/components/text_customize.dart';
+import 'package:midesk/utils/components/text_customize.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/libs/item_loading.dart';

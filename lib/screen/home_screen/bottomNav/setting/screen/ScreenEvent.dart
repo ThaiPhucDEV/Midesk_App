@@ -1,14 +1,11 @@
 import 'dart:developer';
-
-import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
-import 'package:midesk/components/text_customize.dart';
+import 'package:midesk/utils/components/text_customize.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
-
 import '../../../../../utils/customeRangePicker.dart';
 import '../../../../../utils/custom_dropdown.dart';
 import '../../../../navigation/Argument/agrument.dart';
@@ -617,6 +614,16 @@ class _ScreenDetailEventState extends State<ScreenDetailEvent> {
           buildItemTField('Ghi chú*'),
           buildItemTField('Địa điểm*'),
           buildItemDate(context),
+          Row(
+            children: [
+              Flexible(
+                  child: buildItemDropDown('Nhắc lần 1*', ['Nhắc trước 30p', 'Nhắc trước 1 tiếng', 'Nhắc trước 1 ngày'],
+                      isExpanded: true, value: filterTime)),
+              Flexible(
+                  child: buildItemDropDown('Nhắc lần 2*', ['Nhắc trước 30p', 'Nhắc trước 1 tiếng', 'Nhắc trước 1 ngày'],
+                      isExpanded: true, value: filterTime)),
+            ],
+          ),
           buildItemContact(),
           buildItemTField('Phiếu :', onlyRead: true),
           buildItemDropDown('Bộ phận xử lý*', ['Hoang han', 'Van quoc', 'Tan tien'], isExpanded: true, value: filter3),
@@ -639,30 +646,34 @@ class _ScreenDetailEventState extends State<ScreenDetailEvent> {
   Column buildItemDate(BuildContext context) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
-        Expanded(
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text.rich(TextSpan(children: _buildTextSpans('Chọn ngày*'), style: TextStyle(fontWeight: FontWeight.w600))),
-          Row(children: [
-            Expanded(
-                child: Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: GestureDetector(
-                        child: Container(
-                            decoration:
-                                BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.5, color: Colors.grey.shade400)),
-                            child: const Padding(
-                                padding: EdgeInsets.symmetric(vertical: 15, horizontal: 20),
-                                child: Text("- Chọn ngày -", style: TextStyle(color: kGreyText)))),
-                        onTap: () {
-                          showCustomeDialogRangePicker(context, setState);
-                        })))
-          ])
-        ])),
+        _buildSelectDay('Chọn ngày'),
         ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 150, minWidth: 100),
             child: buildItemDropDown('Loại nhắc nhở*', ['Một lần', 'Hàng ngày'], isExpanded: true, value: filter2)),
       ])
     ]);
+  }
+
+  Widget _buildSelectDay(String title) {
+    return Expanded(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text.rich(TextSpan(children: _buildTextSpans('$title*'), style: TextStyle(fontWeight: FontWeight.w600))),
+      Row(children: [
+        Expanded(
+            child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: GestureDetector(
+                    child: Container(
+                        decoration:
+                            BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.5, color: Colors.grey.shade400)),
+                        child: const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 15, horizontal: 20),
+                            child: Text("- Chọn ngày -", style: TextStyle(color: kGreyText)))),
+                    onTap: () {
+                      showCustomeDialogRangePicker(context, setState);
+                    })))
+      ])
+    ]));
   }
 
   String? dataDanhxung = 'ong';
@@ -782,6 +793,7 @@ class _ScreenDetailEventState extends State<ScreenDetailEvent> {
   String? filter = 'Sinh nhật';
   String? filter2 = 'Một lần';
   String? filter3 = 'Hoang han';
+  String? filterTime = 'Nhắc trước 30p';
 
   Column buildItemDropDown(String title, List<String> listData, {bool isExpanded = false, String? value}) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

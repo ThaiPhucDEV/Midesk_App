@@ -3,7 +3,7 @@ import 'package:midesk/utils/validator/custom_validator.dart';
 import 'package:midesk/utils/show_hide_info.dart';
 
 import '../../../../../bloc/sip/cubit.dart';
-import '../../../../../components/snackCustom.dart';
+import 'package:midesk/utils/components/snackCustom.dart';
 import '../export/export_new_ticket.dart';
 import 'package:path/path.dart' as p;
 import 'package:zoom_widget/zoom_widget.dart';

@@ -17,7 +17,7 @@ import 'package:midesk/screen/chat/views/widget/component/screenLiveChat.dart';
 import 'package:midesk/screen/chat/views/widget/component/screenSolved.dart';
 import 'package:midesk/theme/image.dart';
 import 'package:midesk/utils/preference_utils.dart';
-import '../../components/text_customize.dart';
+import '../../utils/components/text_customize.dart';
 import '../../libs/widgets/widget_emptydata.dart';
 import '../../main.dart';
 import '../../utils/action/dialogRangDate.dart';

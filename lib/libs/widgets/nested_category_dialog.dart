@@ -8,8 +8,9 @@ import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/utils/action/debounce.dart';
-import '../../components/text_customize.dart';
+import '../../constants.dart';
 import '../../model/home/ticket/ticket/category.dart';
+import '../../utils/components/text_customize.dart';
 import 'advanced_search.dart';
 // import 'package:isar/isar.dart';
 
@@ -85,7 +86,9 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                                 if (widget.state is TicketNewState || widget.state is CloseChatState) {
                                   listCategorySelected.add(item.name);
                                   bloc.onTapCategoryCubit(item.name, item.id.toString());
-                                  bloc.changeCategory(dataMockup: item.name, idcate: item.id.toString()).whenComplete(() => Navigator.of(context).pop());
+                                  bloc
+                                      .changeCategory(dataMockup: item.name, idcate: item.id.toString())
+                                      .whenComplete(() => Navigator.of(context).pop());
                                   bloc.onTapCategoryCubit(item.name, item.id.toString());
                                 } else {
                                   bloc.isSend();

@@ -11,7 +11,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:http/http.dart' show get;
 import 'package:image_picker/image_picker.dart';
-import 'package:midesk/components/snackCustom.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
@@ -29,6 +28,7 @@ import '../../../../model/chat/ChatMessage.dart';
 import '../../../../model/chat/QuickChat.dart';
 import '../../../../model/home/ticket/ticket/tags.dart';
 import '../../../../utils/app_string.dart';
+import '../../../../utils/components/snackCustom.dart';
 import '../../../../utils/funtion_common.dart';
 import '../../../home_screen/bottomNav/ticket/item_ticket/item_imagemore.dart';
 

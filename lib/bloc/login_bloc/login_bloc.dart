@@ -31,7 +31,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
   }
   //get domain from server
   Future<bool> authenticateCustomDomain(String keyResponse) async {
-    print('key: $keyResponse');
+    print('key Version: $keyResponse');
     Map<String, String> mapData = {"key": keyResponse};
     try {
       var responseAuth =

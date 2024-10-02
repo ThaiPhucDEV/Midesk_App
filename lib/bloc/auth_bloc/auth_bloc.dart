@@ -1,6 +1,7 @@
 // ignore_for_file: no_leading_underscores_for_local_identifiers
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:developer';
 
 import 'package:bloc/bloc.dart';
@@ -8,10 +9,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/auth_bloc/auth_state.dart';
 import 'package:midesk/respository/user_repository.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../model/user/User.dart';
 import '../../network/rest_api.dart';
 
 class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> {
@@ -42,6 +45,12 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
 
 //handle logout action
   void loggedOut(AuthenticationLoggedOut event, Emitter<AuthenticationState> emit) async {
+    var profile = PreferenceUtils.getString("profile") ?? "";
+    String user = jsonEncode(profile);
+    await PreferenceUtils.remove("userMenu");
+    await PreferenceUtils.setString("userMenu", user);
+    var profile2 = PreferenceUtils.getString("userMenu") ?? "";
+    log('userMenu2 $profile2');
     removeKeys();
     IsarService().deleteAllIsar();
     locator<DioHttpProvider>().setBaseUrl("");
@@ -56,7 +65,7 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
       prefs.remove('ticketOff');
       prefs.remove("profile");
       prefs.remove("socketChat");
-      // prefs.remove("keyDomain");
+      //   prefs.remove("keyDomain");
       prefs.remove('RegisterFailed');
       prefs.remove('isTurnOn');
       prefs.remove('titleTicketPin');
@@ -68,6 +77,8 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
       prefs.remove('deleteTicket');
       prefs.remove('key-sip');
       prefs.remove('PinTickets');
+      // prefs.remove('userMenu');
+      //prefs.remove('listBottomBar');
       log('remove keys');
     });
   }

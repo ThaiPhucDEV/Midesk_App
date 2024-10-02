@@ -10,7 +10,7 @@ import 'package:midesk/screen/chat/views/chat/close_chat/widget/subject_textFied
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/utils/translateError.dart';
 
-import '../components/text_customize.dart';
+import '../utils/components/text_customize.dart';
 import '../lang/l10n/language_constant.dart';
 import '../screen/home_screen/bottomNav/ticket/export/export_main.dart';
 

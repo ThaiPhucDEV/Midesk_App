@@ -9,7 +9,7 @@ import '../../service/status_network/network_service.dart';
 import '../../utils/accessories/style/HexColor.dart';
 import '../../bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
-import '../../components/text_customize.dart';
+import '../../utils/components/text_customize.dart';
 import '../../lang/l10n/language_constant.dart';
 import '../../libs/auths/authorize.dart';
 import '../../model/user/user_locator.dart';

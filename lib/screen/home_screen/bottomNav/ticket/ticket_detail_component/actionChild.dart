@@ -1,16 +1,13 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:midesk/components/snackCustom.dart';
+import 'package:midesk/utils/components/snackCustom.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
-import 'package:midesk/model/home/contacts/contact.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
-
 import '../../../../../utils/accessories/size/size.dart';
 import '../../../../../utils/accessories/style/HexColor.dart';
 import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
-import '../../../../../utils/app_string.dart';
 import '../../../../navigation/Argument/agrument.dart';
 import '../../../../navigation/router.dart';
 import '../screen/screen_newTicket.dart';

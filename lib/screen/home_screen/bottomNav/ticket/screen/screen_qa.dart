@@ -1,9 +1,10 @@
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
-import 'package:midesk/components/snackCustom.dart';
-import 'package:midesk/components/text_customize.dart';
+import 'package:midesk/utils/components/snackCustom.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
+
+import '../../../../../utils/components/text_customize.dart';
 
 class ScreenQA extends StatefulWidget {
   ScreenQA({super.key, this.scored = false});

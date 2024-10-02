@@ -9,7 +9,7 @@ import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/utils/app_string.dart';
 
-import '../../components/text_customize.dart';
+import '../../utils/components/text_customize.dart';
 import '../../utils/action/debounce.dart';
 import 'advanced_search.dart';
 

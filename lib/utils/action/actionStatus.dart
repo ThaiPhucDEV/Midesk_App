@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
-import 'package:midesk/components/text_customize.dart';
+import 'package:midesk/utils/components/text_customize.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'debounce.dart';
 import '../../libs/item_loading.dart';
@@ -112,12 +112,9 @@ class actionChangeStatus {
                                 ),
                                 const Divider(thickness: 1, indent: 20.0, color: kBlackColor, endIndent: 20.0),
                                 Container(
-                                    height: MediaQuery.of(context).size.height * 0.285,
-                                    padding: const EdgeInsets.only(bottom: 15.0),
-                                    child: widget)
+                                    height: MediaQuery.of(context).size.height * 0.285, padding: const EdgeInsets.only(bottom: 15.0), child: widget)
                               ])),
-                          decoration:
-                              const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(15.0)), color: kF4F4F4)))));
+                          decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(15.0)), color: kF4F4F4)))));
         });
   }
 
@@ -189,17 +186,14 @@ class actionChangeStatus {
                                                       padding: const EdgeInsets.symmetric(vertical: 8.0),
                                                       child: Center(
                                                           child: Text(AppString.textSearchFailNameContact,
-                                                              style: TextStyleCustom.dynamicLightTextStyle(
-                                                                  fontStyle: FontStyle.italic)))),
+                                                              style: TextStyleCustom.dynamicLightTextStyle(fontStyle: FontStyle.italic)))),
                                                   Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                                                     Padding(
                                                         padding: const EdgeInsets.only(right: 24.0),
                                                         child: Text(
                                                           'Suggest',
                                                           style: TextStyleCustom.dynamicLightTextStyle(
-                                                              fontStyle: FontStyle.italic,
-                                                              fontSize: 13,
-                                                              fontWeight: FontWeight.w400),
+                                                              fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w400),
                                                         ))
                                                   ]),
                                                   Expanded(child: buildSuccess(state))
@@ -214,8 +208,7 @@ class actionChangeStatus {
                                               return ItemLoading(title: '');
                                             })))
                               ])),
-                          decoration:
-                              const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(15.0)), color: kF4F4F4)))));
+                          decoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(15.0)), color: kF4F4F4)))));
           // ignore: void_checks
         }).whenComplete(() {
       return txtTagController.text = '';

@@ -6,11 +6,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_order/ticket_order_cubit.dart';
-import 'package:midesk/components/snackCustom.dart';
-import 'package:midesk/components/text_customize.dart';
+import 'package:midesk/utils/components/snackCustom.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/model/home/ticket/ticket/province.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
+
+import '../../../../../utils/components/text_customize.dart';
 
 class ObjectOrder {
   String name;

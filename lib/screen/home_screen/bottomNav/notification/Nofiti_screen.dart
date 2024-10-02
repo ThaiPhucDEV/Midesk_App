@@ -4,10 +4,9 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lottie/lottie.dart';
-import 'package:midesk/components/snackCustom.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
-import 'package:midesk/components/text_customize.dart';
+import 'package:midesk/utils/components/text_customize.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/screen/home_screen/bottomNav/notification/item_notitication/item_notification.dart';
@@ -15,11 +14,9 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dar
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:midesk/utils/funtion_common.dart';
 import 'package:midesk/utils/translateError.dart';
-import '../../../../model/user/User.dart';
 import '../../../../model/user/user_locator.dart';
 import '../../../../service/service_location.dart';
-import '../../../../utils/app_string.dart';
-import '../../../../utils/preference_utils.dart';
+import '../../../../utils/components/snackCustom.dart';
 import '../../../navigation/Argument/agrument.dart';
 import '../../../navigation/router.dart';
 

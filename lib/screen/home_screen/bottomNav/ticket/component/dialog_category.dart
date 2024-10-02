@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/src/widgets/framework.dart';
-import 'package:flutter/src/widgets/placeholder.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 import '../../../../../utils/accessories/size/scale_size.dart';
 import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
-import '../../../../../components/text_customize.dart';
+import 'package:midesk/utils/components/text_customize.dart';
 import '../../../../../utils/app_string.dart';
 
 class showCategories extends StatelessWidget {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:midesk/components/text_customize.dart';
+import 'package:midesk/screen/home_screen/bottomNav/setting/screen/screen_new_order.dart';
+import 'package:midesk/utils/components/text_customize.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/screen/home_screen/bottomNav/setting/screen/screen_detail_order.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
@@ -29,22 +30,31 @@ class _ScreenOrderState extends State<ScreenOrder> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Order')),
-      body: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.only(left: 20, right: 20, top: 20),
-            child: _buildHeader(),
-          ),
-          const Divider(),
-          Expanded(
-            child: ListView(
-              children: [for (int index = 0; index < dataM.length; index++) _buildItemOrder(index)],
+        appBar: AppBar(
+          title: const Text('Order'),
+          elevation: 0,
+        ),
+        body: Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.only(left: 20, right: 20, top: 20),
+              child: _buildHeader(),
             ),
-          )
-        ],
-      ),
-    );
+            const Divider(),
+            Expanded(
+              child: ListView(
+                children: [for (int index = 0; index < dataM.length; index++) _buildItemOrder(index)],
+              ),
+            )
+          ],
+        ),
+        floatingActionButton: FloatingActionButton(
+          backgroundColor: kThemeApp,
+          onPressed: () {
+            MyNavigator.pushScreen(context, ScreenNewOrder());
+          },
+          child: Icon(Icons.add),
+        ));
   }
 
   _buildHeader() {
@@ -52,6 +62,7 @@ class _ScreenOrderState extends State<ScreenOrder> {
       Flexible(
         child: TextFormField(
           decoration: InputDecoration(
+              contentPadding: EdgeInsets.zero,
               prefixIcon: IconButton(
                 splashRadius: 20,
                 icon: const Icon(Icons.search),
@@ -139,15 +150,13 @@ class _ScreenOrderState extends State<ScreenOrder> {
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(20.0), border: Border.all(width: 0.2), color: Colors.grey.shade100),
           child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
             Expanded(
-                child: Padding(
-                    padding: const EdgeInsets.all(0),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      _buildText("Mã đơn:", 'DH92382', enableColor: true),
-                      _buildText("Khách:", 'Nguyễn Hằng', enableColor: true),
-                      _buildText("Phụ huynh:", 'Hằng Nguyễn'),
-                      _buildText("Phiếu:", '#3252'),
-                      _buildText("Kênh:", 'Cơ sở')
-                    ]))),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              _buildText("Mã đơn:", 'DH92382', enableColor: true),
+              _buildText("Khách:", 'Nguyễn Hằng', enableColor: true),
+              _buildText("Phụ huynh:", 'Hằng Nguyễn'),
+              _buildText("Phiếu:", '#3252'),
+              _buildText("Kênh:", 'Cơ sở')
+            ])),
             Expanded(
                 child: Padding(
                     padding: const EdgeInsets.all(8.0),

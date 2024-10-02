@@ -1,19 +1,15 @@
-import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
-import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
-import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 import 'package:midesk/utils/funtion_common.dart';
-
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../libs/widgets/widget_emptydata.dart';
 import '../../../../model/home/contacts/contact.dart';
 import '../../../../model/home/contacts/ticket_contact.dart';
+import '../../../../utils/components/text_customize.dart';
 import '../../../navigation/Argument/agrument.dart';
 import '../../../navigation/router.dart';
 

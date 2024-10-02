@@ -12,7 +12,7 @@ export 'package:fluttertoast/fluttertoast.dart';
 export 'package:font_awesome_flutter/font_awesome_flutter.dart';
 export 'package:image_picker/image_picker.dart';
 export 'package:internet_connection_checker/internet_connection_checker.dart';
-export 'package:midesk/components/text_customize.dart';
+export 'package:midesk/utils/components/text_customize.dart';
 export 'package:midesk/lang/l10n/language_constant.dart';
 export 'package:midesk/libs/widgets/nested_category_dialog.dart';
 export 'package:midesk/main.dart';

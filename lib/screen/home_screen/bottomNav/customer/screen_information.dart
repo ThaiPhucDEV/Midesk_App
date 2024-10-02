@@ -236,7 +236,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                           Text(state.isEdit ? translation(context).unEdit : translation(context).edit,
                                               style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500)),
                                           const SizedBox(width: 4),
-                                          const Icon(FontAwesomeIcons.penToSquare, color: Colors.black, size: 14)
+                                          // const Icon(FontAwesomeIcons.penToSquare, color: Colors.black, size: 14)
                                         ],
                                       )),
                                 if (Authorize().IsDelete('contact'))
@@ -247,7 +247,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                         children: [
                                           Text(translation(context).delete, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500)),
                                           const SizedBox(width: 4),
-                                          const Icon(FontAwesomeIcons.trash, color: Colors.black87, size: 14)
+                                          // const Icon(FontAwesomeIcons.trash, color: Colors.black87, size: 14)
                                         ],
                                       ))
                               ],

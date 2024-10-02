@@ -1,28 +1,21 @@
 import 'dart:convert';
 
+import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../utils/preference_utils.dart';
 
-class InforUserPreference {
-  init() {
-    var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
-    var user = User.fromJson(userMap);
-    user.data_user.agent_id.toString();
-  }
-}
-
-class Department {
+class Department extends Equatable {
   final int id;
   final String name;
   const Department.empty({this.id = -1, this.name = ''});
   Department({required this.id, required this.name});
 
+  @override
+  // TODO: implement props
+  List<Object?> get props => [id, name];
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'name': name,
-    };
+    return {'id': id, 'name': name};
   }
 
   factory Department.fromJson(Map<String, dynamic> map) {
@@ -38,7 +31,7 @@ class Department {
   String toString() => 'Department(id: $id, name: $name)';
 }
 
-class User {
+class User extends Equatable {
   final String access_token;
   final String token_type;
   final int expires_in;
@@ -47,6 +40,9 @@ class User {
   final dynamic permissionUser;
   final List<Department> departments;
 
+  @override
+  // TODO: implement props
+  List<Object?> get props => [token_type, expires_in, data_user, roles, permissionUser, departments, access_token];
   @override
   String toString() {
     return 'User{access_token: $access_token, token_type: $token_type, expires_in: $expires_in, data_user: $data_user, roles: $roles, permissionUser: $permissionUser, departments: $departments}';
@@ -78,9 +74,8 @@ class User {
       expires_in: jsonData['expires_in'],
       data_user: jsonData['data_user'] != null ? DataUser.fromRawJson(jsonData['data_user']) : const DataUser.empty(),
       permissionUser: jsonData['permissions'] ?? [],
-      roles: jsonData['roles'] != null ? Roles.fromJson(jsonData['roles']) : Roles.empty(),
-      departments:
-          jsonData['department'] != null ? (jsonData['department'] as List).map((e) => Department.fromJson(e)).toList() : [],
+      roles: jsonData['roles'] != null ? Roles.fromJson(jsonData['roles']) : const Roles.empty(),
+      departments: jsonData['department'] != null ? (jsonData['department'] as List).map((e) => Department.fromJson(e)).toList() : [],
     );
   }
   Map<String, dynamic> toJson() {
@@ -116,7 +111,7 @@ class User {
   }
 }
 
-class DataUser {
+class DataUser extends Equatable {
   final int agent_id;
   final String email;
   final String firstname;
@@ -129,6 +124,10 @@ class DataUser {
   final int groupId;
   final String amiDomain;
   final String phone;
+
+  @override
+  // TODO: implement props
+  List<Object?> get props => [agent_id, email, firstname, lastname, avatar, fullname, level, extension, contactId, groupId, amiDomain, phone];
   const DataUser.empty(
       {this.agent_id = 0,
       this.amiDomain = "",
@@ -224,7 +223,7 @@ class DataUser {
   }
 }
 
-class Roles {
+class Roles extends Equatable {
   final NameRole nameRoles;
   final List<dynamic> types;
   Roles({
@@ -233,6 +232,9 @@ class Roles {
   });
   const Roles.empty({this.nameRoles = const NameRole.empty(), this.types = const []});
 
+  @override
+  // TODO: implement props
+  List<Object?> get props => [nameRoles, types];
   Roles copyWith({
     NameRole? nameRoles,
     List<dynamic>? types,
@@ -261,7 +263,7 @@ class Roles {
   String toString() => 'Roles(nameRoles: $nameRoles, types: $types)';
 }
 
-class NameRole {
+class NameRole extends Equatable {
   final String? name;
   final String? type;
 
@@ -297,4 +299,8 @@ class NameRole {
 
   @override
   String toString() => 'Roles(nameRoles: $name, types: $type)';
+
+  @override
+  // TODO: implement props
+  List<Object?> get props => [name, type];
 }

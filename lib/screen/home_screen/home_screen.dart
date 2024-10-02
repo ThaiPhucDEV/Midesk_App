@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
@@ -19,8 +20,6 @@ import 'package:midesk/bloc/sip/cubit.dart';
 import 'package:midesk/bloc/sip/state.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
-import 'package:midesk/components/snackCustom.dart';
-import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/model/home/ticket/ticket/new_ticket_offline.dart';
@@ -42,6 +41,7 @@ import '../../bloc/chat_bloc/chat_cubit.dart';
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../main.dart';
 import '../../model/home/contacts/contacts.dart';
+import '../../model/user/User.dart';
 import '../../model/user/user_locator.dart';
 import '../../network/api_provider/ticket_api.dart';
 import '../../network/app_exception.dart';
@@ -49,6 +49,8 @@ import '../../service/isar_service/isar_service.dart';
 import '../../service/service_location.dart';
 import '../../service/socket/socket_service_chat.dart';
 import '../../service/status_network/network_service.dart';
+import '../../utils/components/snackCustom.dart';
+import '../../utils/components/text_customize.dart';
 import '../../utils/preference_utils.dart';
 import '../chat/chat_screen.dart';
 import 'bottomNav/notification/Nofiti_screen.dart';
@@ -76,6 +78,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
   TicketAPI api = TicketAPI();
   bool isIncomingFlag = false;
 
+  List<String> listBottomBar = [];
   @override
   void dispose() {
     super.dispose();
@@ -87,7 +90,6 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
     super.didChangeDependencies();
   }
 
-  List<String> listBottomBar = [];
   @override
   void initState() {
     Authorize().init(locator.get<UserLocator>().getUserMap());
@@ -102,12 +104,77 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
     //init data contact for isar
     context.read<TicketNewCubit>().fetchRequester();
     fetchNotify();
+    initBottomBarMockup();
+    //_handleBottomBar();
+    log('listBottomBars $listBottomBar');
+  }
+
+  initBottomBarMockup() {
     Authorize().IsView('social')
         ? listBottomBar = ['Ticket', 'Message', 'Contact', 'Notification', 'Setting']
         : listBottomBar = ['Ticket', 'Contact', 'Setting'];
-
-    log('listBottomBars $listBottomBar');
   }
+
+  void _handleBottomBar() async {
+    var getProfile = PreferenceUtils.getString("profile") ?? "";
+    var userMenu = PreferenceUtils.getString("userMenu") ?? "";
+    var fullPer = ['Ticket', 'Message', 'Contact', 'Notification', 'Setting'];
+    var agentPer = ['Ticket', 'Contact', 'Setting'];
+    // PreferenceUtils.remove("userMenu") ?? ""; //remove data of key
+    var dataGetProfile = User.fromJson(jsonDecode(getProfile)); // current profile data
+    // previous user data
+    //get data previous
+    // PreferenceUtils.remove("userMenu");
+    var localBottom = PreferenceUtils.getString("listBottomBar") ?? "";
+    if (userMenu.isNotEmpty) {
+      log('aaa2 $userMenu');
+      // var getUserMenu = User.fromJson(jsonDecode(userMenu));
+      // if (dataGetProfile == getUserMenu) {
+      //   if (localBottom.isEmpty) {
+      //     if (Authorize().IsView('social')) {
+      //       PreferenceUtils.setString("listBottomBar", "$fullPer");
+      //       String currentData = '$fullPer';
+      //       var finalData = handleReplaceMenu(currentData);
+      //       setState(() => listBottomBar = finalData);
+      //     } else {
+      //       PreferenceUtils.setString("listBottomBar", "$agentPer");
+      //       var currentData = "$agentPer";
+      //       var finalData = handleReplaceMenu(currentData);
+      //       setState(() => listBottomBar = finalData);
+      //     }
+      //   } else {
+      //     var currentBottom = PreferenceUtils.getString("listBottomBar") ?? "";
+      //     if (Authorize().IsView('social')) {
+      //       var finalData = handleReplaceMenu(currentBottom);
+      //       setState(() => listBottomBar = finalData);
+      //     } else {
+      //       var finalData = handleReplaceMenu(currentBottom);
+      //       setState(() => listBottomBar = finalData);
+      //     }
+      //   }
+      // } else {
+      // if (Authorize().IsView('social')) {
+      //   print('social1');
+      //   PreferenceUtils.setString("listBottomBar", "$fullPer");
+      //   String currentData = '$fullPer';
+      //   var finalData = handleReplaceMenu(currentData);
+      //   setState(() => listBottomBar = finalData);
+      // } else
+      {
+        print('social11');
+        PreferenceUtils.setString("listBottomBar", "$agentPer");
+        var currentData = "$agentPer";
+        var finalData = handleReplaceMenu(currentData);
+        setState(() => listBottomBar = finalData);
+      }
+      // }
+    } else {
+      initBottomBarMockup();
+    }
+  }
+
+  //remove [ and ] of bottom bar (key)
+  List<String> handleReplaceMenu(String currentData) => currentData.replaceAll('[', '').replaceAll(']', '').split(', ');
 
   void fetchNotify() {
     var getId = locator<UserLocator>().getId();
@@ -329,6 +396,15 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
   int selectedIndex = 0;
   bool statusCallback = false;
   Debouncer timer = Debouncer();
+
+  _checkPermissionEventOrder() {
+    //check per event , key event: other_event//check per order , key order: order
+    if (Authorize().IsView('other_event') || Authorize().IsView('order')) {
+      handleCustomeBottomBar(context);
+      return;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     //hide mess and notification
@@ -363,7 +439,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
                     buildIconBottom(
                         onLongPress: () {
                           if (listBottomBar[selectedIndex] != 'Message') return;
-                          handleCustomeBottomBar(context);
+                          _checkPermissionEventOrder();
                         },
                         label: translation(context).message,
                         pathIcon: 'assets/images/chatt.png'),
@@ -371,7 +447,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
                   buildIconBottom(
                       onLongPress: () {
                         if (listBottomBar[selectedIndex] != 'Event') return;
-                        handleCustomeBottomBar(context);
+                        _checkPermissionEventOrder();
                       },
                       label: translation(context).event,
                       pathIcon: 'assets/images/calendar.png'),
@@ -379,7 +455,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
                   buildIconBottom(
                       onLongPress: () {
                         if (listBottomBar[selectedIndex] != 'Order') return;
-                        handleCustomeBottomBar(context);
+                        _checkPermissionEventOrder();
                       },
                       label: 'Order',
                       pathIcon: 'assets/icon/bag-shopping.png'),
@@ -387,7 +463,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
                   buildIconBottom(
                       onLongPress: () {
                         if (listBottomBar[selectedIndex] != 'Contact') return;
-                        handleCustomeBottomBar(context);
+                        _checkPermissionEventOrder();
                       },
                       label: translation(context).contact,
                       pathIcon: 'assets/images/people.png'),
@@ -511,7 +587,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
                                                   padding: const EdgeInsets.symmetric(vertical: 15.0),
                                                   child: _buildPinOrder(context, setState),
                                                 ),
-                                                SizedBox(height: 20)
+                                                const SizedBox(height: 20)
                                               ])),
                                     ),
                                   ),
@@ -588,6 +664,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
                 } else {
                   setState(() => listBottomBar.insert(1, 'Event'));
                 }
+                PreferenceUtils.setString('listBottomBar', '$listBottomBar');
                 Navigator.pop(context);
                 MySnackBar.showSnackBar(context, title: 'Ghim Event thành công', color: kThemeApp);
               } else {
@@ -595,11 +672,11 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
                 int index = listBottomBar.indexOf('Event');
                 if (index == -1) {
                   MySnackBar.showSnackBar(context, title: 'Event chưa được ghim', color: kredAccent);
-                  Navigator.pop(context);
-                  return;
+                } else {
+                  setState(() => listBottomBar.removeAt(index));
+                  PreferenceUtils.setString('listBottomBar', '$listBottomBar');
+                  MySnackBar.showSnackBar(context, title: 'Ẩn Event thành công', color: kThemeApp);
                 }
-                setState(() => listBottomBar.removeAt(index));
-                MySnackBar.showSnackBar(context, title: 'Ẩn Event thành công', color: kThemeApp);
                 Navigator.pop(context);
               }
             },
@@ -657,6 +734,8 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
                 } else {
                   setState(() => listBottomBar.insert(index + 1, 'Order'));
                 }
+                //saved local
+                PreferenceUtils.setString('listBottomBar', '$listBottomBar');
                 MySnackBar.showSnackBar(context, title: 'Ghim Order thành công', color: kThemeApp);
                 Navigator.pop(context);
               } else {
@@ -670,6 +749,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
                   return;
                 }
                 setState(() => listBottomBar.removeAt(index));
+                PreferenceUtils.setString('listBottomBar', '$listBottomBar');
                 MySnackBar.showSnackBar(context, title: 'Ẩn Order thành công', color: kThemeApp);
                 Navigator.pop(context);
                 // } else {}
@@ -693,7 +773,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
           padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           child: Row(
             mainAxisSize: MainAxisSize.min,
-            children: [icon, SizedBox(width: 8), Text('$title')],
+            children: [icon, const SizedBox(width: 8), Text(title)],
           ),
         ),
       ),
