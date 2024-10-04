@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:midesk/utils/lang/l10n/language_constant.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 
 // ignore: must_be_immutable
 class BuildTextField extends StatefulWidget {
@@ -42,16 +42,14 @@ class _BuildTextFieldState extends State<BuildTextField> {
               } else if (widget.title == "New Password" && data.length < 7) {
                 return locale == false ? "Password must be more than 6 characters" : "Mật khẩu phải nhiều hơn 6 ký tự";
               } else if (widget.title == "New Password" && _validatePassword(data) == false) {
-                return locale == false
-                    ? "Password must contain uppercase and\nspecial characters"
-                    : "Mật khẩu phải chứa chữ hoa và ký tự đặc biệt";
+                return locale == false ? "Password must contain uppercase and\nspecial characters" : "Mật khẩu phải chứa chữ hoa và ký tự đặc biệt";
               }
             },
             obscureText: isHide,
             controller: widget.controller,
             decoration: InputDecoration(
-                focusedBorder: const OutlineInputBorder(
-                    borderSide: BorderSide(color: Colors.blue), borderRadius: BorderRadius.all(Radius.circular(15))),
+                focusedBorder:
+                    const OutlineInputBorder(borderSide: BorderSide(color: Colors.blue), borderRadius: BorderRadius.all(Radius.circular(15))),
                 // hintText: widget.title,
                 prefixIcon: const Icon(Icons.lock),
                 suffixIcon: GestureDetector(

@@ -1,58 +1,8 @@
 // ignore_for_file: use_build_context_synchronously, unused_local_variable, prefer_interpolation_to_compose_strings
-import 'dart:async';
-import 'dart:convert';
-import 'dart:developer';
-import 'dart:io';
 import 'dart:ui';
-import 'package:dropdown_button2/dropdown_button2.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:internet_connection_checker/internet_connection_checker.dart';
-import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
-import 'package:midesk/bloc/sip/cubit.dart';
-import 'package:midesk/bloc/sip/state.dart';
-import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
-import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
-import 'package:midesk/utils/lang/l10n/language_constant.dart';
-import 'package:midesk/libs/auths/authorize.dart';
-import 'package:midesk/model/home/ticket/ticket/new_ticket_offline.dart';
-import 'package:midesk/respository/firebase_push_token.dart';
-import 'package:midesk/screen/chat/call/callscreen.dart';
-import 'package:midesk/screen/home_screen/bottomNav/contact/Contact_screen.dart';
-import 'package:midesk/screen/home_screen/bottomNav/setting/screen/module_event/ScreenEvent.dart';
-import 'package:midesk/screen/home_screen/bottomNav/setting/screen/module_order/screen_order.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/Ticket_screen.dart';
-import 'package:midesk/service/call_service.dart';
-import 'package:midesk/utils/accessories/size/scale_size.dart';
-import 'package:midesk/utils/accessories/style/HexColor.dart';
-import 'package:midesk/utils/action/debounce.dart';
-import 'package:midesk/utils/app_method_channel.dart';
-import 'package:midesk/utils/common.dart';
-import 'package:permission_handler/permission_handler.dart';
-
-import '../../bloc/chat_bloc/chat_cubit.dart';
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
-import '../../main.dart';
-import '../../model/home/contacts/contacts.dart';
-import '../../model/user/User.dart';
-import '../../model/user/user_locator.dart';
-import '../../network/api_provider/ticket_api.dart';
-import '../../network/app_exception.dart';
-import '../../service/isar_service/isar_service.dart';
-import '../../service/service_location.dart';
-import '../../service/socket/socket_service_chat.dart';
-import '../../service/status_network/network_service.dart';
-import '../../utils/components/snackCustom.dart';
-import '../../utils/components/text_customize.dart';
-import '../../utils/preference_utils.dart';
-import '../chat/chat_screen.dart';
-import 'bottomNav/notification/Nofiti_screen.dart';
-import 'bottomNav/setting/screen/Setting_screen.dart';
-import 'bottomNav/ticket/component/show_hidden_bottombar.dart';
-
+import'../../screen/home_screen/export_home.dart';
 bool mountedSocket = false;
 
 class HomeScreen extends StatefulWidget {

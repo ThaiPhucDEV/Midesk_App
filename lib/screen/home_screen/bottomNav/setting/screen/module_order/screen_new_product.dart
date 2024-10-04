@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
-
-import '../../../../../../utils/lang/l10n/language_constant.dart';
+import '../../../../../../lang/l10n/language_constant.dart';
 import '../../../../../../utils/components/text_customize.dart';
 import '../../../../../../utils/custom_dropdown.dart';
 

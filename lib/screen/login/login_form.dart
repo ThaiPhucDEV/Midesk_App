@@ -9,7 +9,7 @@ import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/login_bloc/login_bloc.dart';
 import 'package:midesk/bloc/login_bloc/login_event.dart';
 import 'package:midesk/bloc/login_bloc/login_state.dart';
-import 'package:midesk/utils/lang/l10n/language_constant.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/login/screen_verification.dart';
 import 'package:midesk/utils/preference_utils.dart';

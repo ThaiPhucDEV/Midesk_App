@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:midesk/constants.dart';
-import 'package:midesk/utils/lang/l10n/language_constant.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/utils/show_hide_info.dart';
-import '../../../../../libs/auths/authorize.dart';
+import '../../../../../service/libs/auths/authorize.dart';
 import '../../../../../utils/date_common.dart';
 
 class ItemContact extends StatelessWidget {

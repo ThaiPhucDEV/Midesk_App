@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:html/parser.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/constants.dart';
-import 'package:midesk/utils/lang/l10n/language_constant.dart';
+import 'package:midesk/lang/l10n/language_constant.dart';
 import '../../../../../utils/datemonth_language.dart';
 
 class ItemNotifications extends StatelessWidget {

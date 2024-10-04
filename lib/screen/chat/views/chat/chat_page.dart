@@ -1,5 +1,4 @@
 import 'dart:developer';
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -21,9 +20,11 @@ import '../../../../model/chat/QuickChat.dart';
 import '../../../../model/chat/Typing.dart';
 import '../../../../model/home/ticket/ticket/tags.dart';
 import '../../../../service/isar_service/isar_service.dart';
+import '../../../../service/libs/item_loading.dart';
+import '../../../../service/libs/widgets/widget_emptydata.dart';
 import '../../../../utils/components/snackCustom.dart';
 import '../../../../utils/components/text_customize.dart';
-import '../../../../utils/lang/l10n/language_constant.dart';
+import '../../../../lang/l10n/language_constant.dart';
 import '../../../../utils/scroll_to_index/item_positions_listener.dart';
 import '../../../../utils/scroll_to_index/scroll_offset_listener.dart';
 import '../../../../utils/scroll_to_index/scrollable_positioned_list.dart';

@@ -2,8 +2,7 @@ import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:midesk/screen/home_screen/bottomNav/setting/screen/module_order/screen_new_product.dart';
 import 'package:midesk/utils/my_navigator.dart';
-
-import '../../../../../../utils/lang/l10n/language_constant.dart';
+import '../../../../../../lang/l10n/language_constant.dart';
 import '../../../../../../model/home/ticket/ticket/province.dart';
 import '../../../../../../utils/accessories/style/HexColor.dart';
 import '../../../../../../utils/components/text_customize.dart';

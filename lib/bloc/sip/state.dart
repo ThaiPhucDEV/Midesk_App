@@ -1,4 +1,6 @@
-import 'package:midesk/libs/dart_sip/mifone_sdk.dart';
+
+
+import '../../service/libs/dart_sip/src/mifone_helper.dart';
 
 class SipState {}
 

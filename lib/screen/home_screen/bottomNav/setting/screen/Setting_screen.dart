@@ -28,11 +28,11 @@ import 'package:midesk/utils/validator/custom_validator.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../../../../../bloc/chat_bloc/chat_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
-import '../../../../../libs/dart_sip/src/mifone_helper.dart';
 import '../../../../../model/call/sip_info.dart';
+import '../../../../../service/libs/dart_sip/src/mifone_helper.dart';
 import '../../../../../utils/aes_cruypto.dart';
 import '../../../../../utils/components/snackCustom.dart';
-import '../../../../../utils/lang/l10n/language_constant.dart';
+import '../../../../../lang/l10n/language_constant.dart';
 import '../chartScreen/chart_screen.dart';
 
 class SettingScreen extends StatefulWidget {

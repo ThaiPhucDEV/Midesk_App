@@ -1,6 +1,5 @@
 import 'dart:developer';
 import 'package:bloc/bloc.dart';
-import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 
 class MyBlocObserver extends BlocObserver {
   @override

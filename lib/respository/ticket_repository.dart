@@ -5,7 +5,6 @@ import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
-import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
 import 'package:midesk/model/chat/TemplateMess.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket/channel1.dart';
@@ -14,16 +13,15 @@ import 'package:midesk/model/home/ticket/ticket/tickets.dart';
 import 'package:midesk/network/api_provider/ticket_api.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/utils/app_string.dart';
-
 import '../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../model/home/contacts/contacts.dart';
-import '../model/home/ticket/new_ticket/department.dart';
 import '../model/home/ticket/ticket/category.dart';
 import '../model/home/ticket/ticket/event_ticket.dart';
 import '../model/home/ticket/ticket/item_event.dart';
 import '../model/home/ticket/ticket/tags.dart';
 import '../network/rest_api.dart';
 import '../screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
+import '../service/libs/widgets/nested_menu_dialog.dart';
 import '../service/service_location.dart';
 
 class TicketRepository {

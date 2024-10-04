@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -8,11 +7,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:midesk/utils/funtion_common.dart';
 import 'package:midesk/utils/show_hide_info.dart';
+import '../../../../../service/libs/widgets/widget_emptydata.dart';
 import '../../../../../utils/accessories/size/size.dart';
 import '../../../../../utils/accessories/style/HexColor.dart';
 import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
-import '../../../../../utils/lang/l10n/language_constant.dart';
-import '../../../../../libs/widgets/widget_emptydata.dart';
+import '../../../../../lang/l10n/language_constant.dart';
 import '../../../../../model/home/contacts/contacts.dart';
 import '../../../../../model/home/contacts/ticket_contact.dart';
 import '../../../../../utils/app_string.dart';

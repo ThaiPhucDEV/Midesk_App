@@ -10,7 +10,7 @@ import 'package:midesk/service/service_location.dart';
 import 'package:midesk/utils/translateError.dart';
 
 import '../utils/components/text_customize.dart';
-import '../utils/lang/l10n/language_constant.dart';
+import '../lang/l10n/language_constant.dart';
 import '../screen/home_screen/bottomNav/ticket/export/export_main.dart';
 
 class Debouncers {

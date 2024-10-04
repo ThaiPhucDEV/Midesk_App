@@ -5,13 +5,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
-import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
 import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../../../model/home/ticket/ticket/event_ticket.dart';
 import '../../../../../model/home/ticket/ticket/item_event.dart';
+import '../../../../../service/libs/widgets/widget_emptydata.dart';
 import '../../../../../utils/accessories/style/HexColor.dart';
-import '../../../../../utils/lang/l10n/language_constant.dart';
+import '../../../../../lang/l10n/language_constant.dart';
 import '../../../../../utils/date_common.dart';
 import 'elementEvent.dart';
 

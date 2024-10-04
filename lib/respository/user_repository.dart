@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:developer';
 
 import 'package:dio/dio.dart';
-import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -14,7 +13,6 @@ class UserRepository {
   bool isLogin = false;
   final Dio _dio = Dio();
 
-  final Authorize authorize = Authorize();
   Future<bool> hasToken() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     var value = prefs.getString('token');

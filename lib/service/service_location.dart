@@ -3,12 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
-import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/model/user/user_locator.dart';
 import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 import 'package:midesk/service/store/share_preference_manager.dart';
 import 'package:midesk/utils/preference_utils.dart';
+
+import 'libs/auths/authorize.dart';
 
 GetIt locator = GetIt.instance;
 

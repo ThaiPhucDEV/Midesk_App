@@ -6,7 +6,7 @@ import 'package:midesk/bloc/chat_bloc/chat_state.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/screen/chat/components/chat_card.dart';
-import '../../../../../utils/lang/l10n/language_constant.dart';
+import '../../../../../lang/l10n/language_constant.dart';
 import '../../../../../main.dart';
 import '../../../../../service/status_network/network_service.dart';
 import '../../../../navigation/Argument/agrument.dart';
