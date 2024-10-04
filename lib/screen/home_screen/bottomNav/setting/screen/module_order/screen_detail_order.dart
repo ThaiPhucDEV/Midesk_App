@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:midesk/utils/components/text_customize.dart';
-import 'package:midesk/lang/l10n/language_constant.dart';
+import 'package:midesk/utils/lang/l10n/language_constant.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 
-import '../../../../../utils/custom_dropdown.dart';
+import '../../../../../../utils/custom_dropdown.dart';
 
 class ScreenDetailOrder extends StatefulWidget {
   const ScreenDetailOrder({super.key});
@@ -31,7 +31,7 @@ class _ScreenDetailOrderState extends State<ScreenDetailOrder> {
                   unselectedLabelColor: Colors.black54,
                   tabs: titles.map((e) => Tab(text: e)).toList(),
                   indicatorColor: Colors.green,
-                  labelStyle: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 12),
+                  labelStyle: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 13.0),
                 ),
               ),
             ),
@@ -65,18 +65,35 @@ class _PageDetailState extends State<PageDetail> {
         child: Column(
           children: [
             _buildText('Mã đơn hàng:', "DH56922"),
-            _buildText('Học viên:', "Xuân trường"),
-            _buildText('Phụ huynh:', "Thị Thanh"),
-            _buildText('Địa chỉ:', "335/A5 Đinh bộ linh - Q11 - HCM", setMaxLines: true),
+            _buildText('Khách hàng:', "Xuân trường"),
+            _buildText('Liên hệ:', "Thị Thanh"),
             _buildText('Người bán:', "Trang Thu"),
             _buildText('Ngày tạo:', "2022-03-22"),
             _buildText('Ngày cập nhật:', "2024-01-12"),
             _buildDropDown(context, selectStatus, data, 'Trạng thái:'),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(children: [
+                Container(
+                    constraints: const BoxConstraints(maxWidth: 130, minWidth: 123.0),
+                    child: Text('Mã hợp đồng:', style: TextStyleCustom.bodyMedium(context, fontWeight: FontWeight.w500))),
+                Expanded(
+                    child: TextFormField(
+                        keyboardType: TextInputType.text,
+                        decoration: InputDecoration(
+                            hintStyle: const TextStyle(fontSize: 14),
+                            contentPadding: const EdgeInsets.all(12),
+                            isCollapsed: true,
+                            isDense: true,
+                            hintText: 'Mã hợp đồng',
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))))),
+                const SizedBox(width: 65.0)
+              ]),
+            ),
             _buildDropDown(context, selectStatus, data, 'Kênh:'),
             _buildDropDown(context, selectStatus, data, 'Nhánh:'),
             _buildDropDown(context, selectStatus, data, 'Phiếu:'),
             _buildTField(context, title: 'Ghi chú đơn hàng'),
-            _buildTField(context, title: 'Ghi chú cơ sở'),
             _buildButton()
           ],
         ),
@@ -118,7 +135,7 @@ class _PageDetailState extends State<PageDetail> {
         children: [
           Container(
               constraints: const BoxConstraints(maxWidth: 130, minWidth: 120.0),
-              child: Text(hint ?? '', style: TextStyleCustom.titleSmall(context, fontWeight: FontWeight.w500))),
+              child: Text(hint ?? '', style: TextStyleCustom.bodyMedium(context, fontWeight: FontWeight.w500))),
           Expanded(child: CustomDropDown(isExpanded: true, data: selected, items: data, height: 40.0, hint: hint!.replaceAll(':', ''))),
           const SizedBox(width: 60)
         ],
@@ -133,7 +150,7 @@ class _PageDetailState extends State<PageDetail> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: TextStyleCustom.titleSmall(buildContext, fontWeight: FontWeight.w500)),
+          Text(title, style: TextStyleCustom.bodyMedium(buildContext, fontWeight: FontWeight.w500)),
           const SizedBox(height: 10),
           TextFormField(
             keyboardType: TextInputType.text,
@@ -158,7 +175,7 @@ class _PageDetailState extends State<PageDetail> {
       child: Row(children: [
         Container(
             constraints: const BoxConstraints(maxWidth: 130, minWidth: 120.0),
-            child: Text(style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500), title, overflow: TextOverflow.ellipsis)),
+            child: Text(title, style: TextStyleCustom.bodyMedium(context, fontWeight: FontWeight.w500), overflow: TextOverflow.ellipsis)),
         Flexible(
             child: Text(input,
                 maxLines: setMaxLines ? 3 : 1, style: const TextStyle(overflow: TextOverflow.ellipsis, fontSize: 13.0, fontWeight: FontWeight.w500)))
@@ -327,14 +344,12 @@ class _PageProductState extends State<PageProduct> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Product', style: TextStyleCustom.titleSmall(context, fontWeight: FontWeight.w500)),
+        Text('Product', style: TextStyleCustom.bodyMedium(context, fontWeight: FontWeight.w500)),
         const SizedBox(height: 10),
         TextFormField(
             focusNode: _focusNode,
             onTap: () {
-              setState(() {
-                enableSearch = true;
-              });
+              setState(() => enableSearch = true);
             },
             decoration: InputDecoration(
                 hintText: 'Tìm kiếm sản phẩm',

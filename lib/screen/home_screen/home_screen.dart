@@ -4,14 +4,10 @@ import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 import 'dart:ui';
-
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
@@ -20,14 +16,14 @@ import 'package:midesk/bloc/sip/cubit.dart';
 import 'package:midesk/bloc/sip/state.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
-import 'package:midesk/lang/l10n/language_constant.dart';
+import 'package:midesk/utils/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/model/home/ticket/ticket/new_ticket_offline.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/contact/Contact_screen.dart';
-import 'package:midesk/screen/home_screen/bottomNav/setting/screen/ScreenEvent.dart';
-import 'package:midesk/screen/home_screen/bottomNav/setting/screen/screen_order.dart';
+import 'package:midesk/screen/home_screen/bottomNav/setting/screen/module_event/ScreenEvent.dart';
+import 'package:midesk/screen/home_screen/bottomNav/setting/screen/module_order/screen_order.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/Ticket_screen.dart';
 import 'package:midesk/service/call_service.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
@@ -100,76 +96,70 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
     cubitTickets.initSocket();
     print('initSocket TicketsCubit');
     super.initState();
-    // initNetWork();
     //init data contact for isar
     context.read<TicketNewCubit>().fetchRequester();
     fetchNotify();
-    initBottomBarMockup();
-    //_handleBottomBar();
+    _handleBottomBar();
     log('listBottomBars $listBottomBar');
   }
+  // //mockup bottombar
+  //  initBottomBarMockup() {
+  //    Authorize().IsView('social')
+  //        ? listBottomBar = ['Ticket', 'Message', 'Contact', 'Notification', 'Setting']
+  //        : listBottomBar = ['Ticket', 'Contact', 'Setting'];
+  //  }
 
-  initBottomBarMockup() {
-    Authorize().IsView('social')
-        ? listBottomBar = ['Ticket', 'Message', 'Contact', 'Notification', 'Setting']
-        : listBottomBar = ['Ticket', 'Contact', 'Setting'];
-  }
-
-  void _handleBottomBar() async {
+  _handleBottomBar() async {
     var getProfile = PreferenceUtils.getString("profile") ?? "";
     var userMenu = PreferenceUtils.getString("userMenu") ?? "";
-    var fullPer = ['Ticket', 'Message', 'Contact', 'Notification', 'Setting'];
-    var agentPer = ['Ticket', 'Contact', 'Setting'];
-    // PreferenceUtils.remove("userMenu") ?? ""; //remove data of key
-    var dataGetProfile = User.fromJson(jsonDecode(getProfile)); // current profile data
+
+    var fullPer = ['Ticket', 'Message', 'Contact', 'Notification', 'Setting']; //for Admin,Supervisor
+    var agentPer = ['Ticket', 'Contact', 'Setting']; // for Agent
+
+    var dataGetProfile = User.fromJson(jsonDecode(getProfile)); // get current profile data
     // previous user data
     //get data previous
-    // PreferenceUtils.remove("userMenu");
     var localBottom = PreferenceUtils.getString("listBottomBar") ?? "";
     if (userMenu.isNotEmpty) {
-      log('aaa2 $userMenu');
-      // var getUserMenu = User.fromJson(jsonDecode(userMenu));
-      // if (dataGetProfile == getUserMenu) {
-      //   if (localBottom.isEmpty) {
-      //     if (Authorize().IsView('social')) {
-      //       PreferenceUtils.setString("listBottomBar", "$fullPer");
-      //       String currentData = '$fullPer';
-      //       var finalData = handleReplaceMenu(currentData);
-      //       setState(() => listBottomBar = finalData);
-      //     } else {
-      //       PreferenceUtils.setString("listBottomBar", "$agentPer");
-      //       var currentData = "$agentPer";
-      //       var finalData = handleReplaceMenu(currentData);
-      //       setState(() => listBottomBar = finalData);
-      //     }
-      //   } else {
-      //     var currentBottom = PreferenceUtils.getString("listBottomBar") ?? "";
-      //     if (Authorize().IsView('social')) {
-      //       var finalData = handleReplaceMenu(currentBottom);
-      //       setState(() => listBottomBar = finalData);
-      //     } else {
-      //       var finalData = handleReplaceMenu(currentBottom);
-      //       setState(() => listBottomBar = finalData);
-      //     }
-      //   }
-      // } else {
-      // if (Authorize().IsView('social')) {
-      //   print('social1');
-      //   PreferenceUtils.setString("listBottomBar", "$fullPer");
-      //   String currentData = '$fullPer';
-      //   var finalData = handleReplaceMenu(currentData);
-      //   setState(() => listBottomBar = finalData);
-      // } else
-      {
-        print('social11');
-        PreferenceUtils.setString("listBottomBar", "$agentPer");
-        var currentData = "$agentPer";
-        var finalData = handleReplaceMenu(currentData);
-        setState(() => listBottomBar = finalData);
+      //get data from shared and decode it
+      var userDecode = jsonDecode(userMenu);
+      var getUserMenu = User.fromJson(userDecode);
+
+      if (dataGetProfile == getUserMenu) {
+        if (localBottom.isEmpty) {
+          initialBottomBar(fullPer, agentPer);
+        } else {
+          var currentBottom = PreferenceUtils.getString("listBottomBar") ?? "";
+          if (Authorize().isViewAddEdit('social')) {
+            var finalData = handleReplaceMenu(currentBottom);
+            setState(() => listBottomBar = finalData);
+          } else {
+            var finalData = handleReplaceMenu(currentBottom);
+            setState(() => listBottomBar = finalData);
+          }
+        }
+        return;
       }
-      // }
+      initialBottomBar(fullPer, agentPer);
     } else {
-      initBottomBarMockup();
+      initialBottomBar(fullPer, agentPer);
+    }
+  }
+
+  // If it's first time logging or switching account => set BottomBar become to original
+  void initialBottomBar(List<String> fullPer, List<String> agentPer) {
+    if (Authorize().IsView('social')) {
+      print('social1');
+      PreferenceUtils.setString("listBottomBar", "$fullPer");
+      String currentData = '$fullPer';
+      var finalData = handleReplaceMenu(currentData);
+      setState(() => listBottomBar = finalData);
+    } else {
+      print('social11');
+      PreferenceUtils.setString("listBottomBar", "$agentPer");
+      var currentData = "$agentPer";
+      var finalData = handleReplaceMenu(currentData);
+      setState(() => listBottomBar = finalData);
     }
   }
 

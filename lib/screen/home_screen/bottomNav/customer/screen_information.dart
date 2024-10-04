@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
-import 'package:midesk/lang/l10n/language_constant.dart';
+import 'package:midesk/utils/lang/l10n/language_constant.dart';
 import 'package:midesk/main.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/service/status_network/network_service.dart';
@@ -13,8 +13,6 @@ import 'package:midesk/utils/accessories/style/HexColor.dart';
 
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../libs/auths/authorize.dart';
-import '../../../../model/user/user_locator.dart';
-import '../../../../service/service_location.dart';
 import '../../../../utils/app_string.dart';
 import 'screen_activity.dart';
 import 'screen_profile.dart';

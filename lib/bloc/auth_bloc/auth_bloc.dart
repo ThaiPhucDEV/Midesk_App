@@ -46,10 +46,9 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
 //handle logout action
   void loggedOut(AuthenticationLoggedOut event, Emitter<AuthenticationState> emit) async {
     var profile = PreferenceUtils.getString("profile") ?? "";
-    String user = jsonEncode(profile);
     await PreferenceUtils.remove("userMenu");
-    await PreferenceUtils.setString("userMenu", user);
-    var profile2 = PreferenceUtils.getString("userMenu") ?? "";
+    await PreferenceUtils.setString("userMenu", profile);
+    var profile2 = PreferenceUtils.getString("listBottomBar") ?? "";
     log('userMenu2 $profile2');
     removeKeys();
     IsarService().deleteAllIsar();
@@ -78,7 +77,7 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
       prefs.remove('key-sip');
       prefs.remove('PinTickets');
       // prefs.remove('userMenu');
-      //prefs.remove('listBottomBar');
+      // prefs.remove('listBottomBar');
       log('remove keys');
     });
   }

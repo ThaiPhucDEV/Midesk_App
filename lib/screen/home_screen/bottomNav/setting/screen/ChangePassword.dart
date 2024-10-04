@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:midesk/lang/l10n/language_constant.dart';
+import 'package:midesk/utils/lang/l10n/language_constant.dart';
 
 import 'component/body_change.dart';
 

@@ -11,7 +11,7 @@ import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.
 import '../../../../../model/home/ticket/ticket/event_ticket.dart';
 import '../../../../../model/home/ticket/ticket/item_event.dart';
 import '../../../../../utils/accessories/style/HexColor.dart';
-import '../../../../../lang/l10n/language_constant.dart';
+import '../../../../../utils/lang/l10n/language_constant.dart';
 import '../../../../../utils/date_common.dart';
 import 'elementEvent.dart';
 

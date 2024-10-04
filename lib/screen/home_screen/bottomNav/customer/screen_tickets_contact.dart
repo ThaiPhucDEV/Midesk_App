@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
-import 'package:midesk/lang/l10n/language_constant.dart';
+import 'package:midesk/utils/lang/l10n/language_constant.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 import 'package:midesk/utils/funtion_common.dart';

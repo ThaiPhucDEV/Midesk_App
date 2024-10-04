@@ -2,7 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
-import 'package:midesk/lang/l10n/language_constant.dart';
+import 'package:midesk/utils/lang/l10n/language_constant.dart';
 import 'package:midesk/screen/chat/views/chat/close_chat/widget/subject_textFied.dart';
 import 'package:midesk/utils/funtion_common.dart';
 import '../../../../../utils/accessories/size/size.dart';
@@ -211,7 +211,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                         onTap: () {
                           showDialog(
                             context: context,
-                            builder: (contextt) {
+                            builder: (context) {
                               return AlertDialog(
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
                                 title: Text(translation(context).closeChat),
@@ -220,7 +220,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                                   TextButton(
                                       onPressed: () async {
                                         var item = state.ticket;
-                                        Navigator.pop(contextt);
+                                        Navigator.pop(context);
                                         await cubit.createChat(
                                             idCate: state.onTapCategoryId,
                                             title: item.title,

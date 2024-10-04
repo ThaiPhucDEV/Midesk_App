@@ -1,6 +1,4 @@
 import 'dart:ui';
-
-import 'package:cross_scroll/cross_scroll.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,15 +7,13 @@ import 'package:flutter_svg/svg.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/contact_new/contact_new_cubit.dart';
 import 'package:midesk/bloc/contact_bloc/contact_new/contact_new_state.dart';
-import 'package:midesk/lang/l10n/language_constant.dart';
+import 'package:midesk/utils/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/home/contacts/contacts.dart';
 import 'package:midesk/service/status_network/network_service.dart';
-import 'package:midesk/service/service_location.dart';
 import 'package:midesk/main.dart' as App;
 import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/funtion_common.dart';
-
 import '../../../../utils/accessories/size/size.dart';
 import '../../../../utils/translateError.dart';
 import '../../../../utils/validator/custom_validator.dart';

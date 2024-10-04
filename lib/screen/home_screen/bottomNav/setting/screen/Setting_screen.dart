@@ -18,24 +18,21 @@ import 'package:midesk/model/user/User.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/respository/setting_repository.dart';
 import 'package:midesk/screen/home_screen/bottomNav/setting/screen/ChangePassword.dart';
-import 'package:midesk/screen/home_screen/bottomNav/setting/screen/ScreenEvent.dart';
-import 'package:midesk/screen/home_screen/bottomNav/setting/screen/screen_order.dart';
+import 'package:midesk/screen/home_screen/bottomNav/setting/screen/module_event/ScreenEvent.dart';
+import 'package:midesk/screen/home_screen/bottomNav/setting/screen/module_order/screen_order.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/avatar_widget.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_ticket_detail.dart';
 import 'package:midesk/service/call_service.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
 import 'package:midesk/utils/validator/custom_validator.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-
 import '../../../../../bloc/chat_bloc/chat_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../../libs/dart_sip/src/mifone_helper.dart';
 import '../../../../../model/call/sip_info.dart';
-import '../../../../../service/socket/socket_service_chat.dart';
 import '../../../../../utils/aes_cruypto.dart';
 import '../../../../../utils/components/snackCustom.dart';
-import '../../../../../utils/preference_utils.dart';
-import '../../../../login/drawT.dart';
+import '../../../../../utils/lang/l10n/language_constant.dart';
 import '../chartScreen/chart_screen.dart';
 
 class SettingScreen extends StatefulWidget {
@@ -721,7 +718,7 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                   GestureDetector(
                       // borderRadius:
                       //     const BorderRadius.all(Radius.circular(5.0)),
-                      child: buildButton(icon: null, image: Image.asset('assets/icon/bag-shopping.png', width: 16, height: 18), data: "\t" + 'Order'),
+                      child: buildButton(icon: null, image: Image.asset('assets/icon/bag-shopping.png', width: 14, height: 18), data: "\t" + 'Order'),
                       onTap: () {
                         Navigator.push(context, MaterialPageRoute(builder: (context) => ScreenOrder()));
                       }),

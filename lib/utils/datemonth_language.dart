@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:midesk/lang/l10n/language_constant.dart';
+import 'package:midesk/utils/lang/l10n/language_constant.dart';
 
 import '../service/service_location.dart';
 import 'date_common.dart';

@@ -42,7 +42,14 @@ class User extends Equatable {
 
   @override
   // TODO: implement props
-  List<Object?> get props => [token_type, expires_in, data_user, roles, permissionUser, departments, access_token];
+  List<Object?> get props => [
+        token_type,
+        expires_in,
+        data_user,
+        roles,
+        permissionUser,
+        departments,
+      ]; //access_token
   @override
   String toString() {
     return 'User{access_token: $access_token, token_type: $token_type, expires_in: $expires_in, data_user: $data_user, roles: $roles, permissionUser: $permissionUser, departments: $departments}';
@@ -235,6 +242,7 @@ class Roles extends Equatable {
   @override
   // TODO: implement props
   List<Object?> get props => [nameRoles, types];
+
   Roles copyWith({
     NameRole? nameRoles,
     List<dynamic>? types,

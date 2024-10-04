@@ -12,7 +12,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:http/http.dart' show get;
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
-import 'package:midesk/lang/l10n/language_constant.dart';
+import 'package:midesk/utils/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/service/service_location.dart';

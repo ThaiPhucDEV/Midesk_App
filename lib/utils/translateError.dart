@@ -1,6 +1,6 @@
 import 'package:midesk/service/service_location.dart';
 
-import '../lang/l10n/language_constant.dart';
+import '../utils/lang/l10n/language_constant.dart';
 
 class TranslateError {
   static String changeLanguageError(String input) {

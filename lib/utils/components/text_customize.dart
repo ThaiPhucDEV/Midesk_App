@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../accessories/style/HexColor.dart';
+
 class TextStyleCustom {
   // static const double _space004 = 0.04;
 

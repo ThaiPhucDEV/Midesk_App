@@ -1,4 +1,4 @@
-import 'package:midesk/lang/l10n/language_constant.dart';
+import 'package:midesk/utils/lang/l10n/language_constant.dart';
 
 import 'custom_calendar.dart';
 import 'package:flutter/material.dart';

@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/utils/accessories/size/size.dart';
-import 'package:midesk/lang/l10n/language_constant.dart';
-
 import '../../../../../utils/funtion_common.dart';
-import '../screen/screen_newTicket.dart';
 
 class ItemPriority extends StatefulWidget {
   ItemPriority({Key? key, required this.selectedRadioPriority}) : super(key: key);
@@ -44,8 +41,7 @@ class _ItemPriorityState extends State<ItemPriority> {
   Widget item({required String value, required Color color}) {
     return Container(
         decoration: BoxDecoration(
-            borderRadius: const BorderRadius.all(Radius.circular(15.0)),
-            border: Border.all(color: FunctionCommon().colorPriotiry(value))),
+            borderRadius: const BorderRadius.all(Radius.circular(15.0)), border: Border.all(color: FunctionCommon().colorPriotiry(value))),
         padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1.0),
         child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8.0),

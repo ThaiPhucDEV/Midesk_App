@@ -7,8 +7,8 @@ import 'dart:ui';
 
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 
-import '../lang/l10n/language_constant.dart';
 import '../service/service_location.dart';
+import '../utils/lang/l10n/language_constant.dart';
 
 // ignore: must_be_immutable
 class ItemLoading extends StatelessWidget {
@@ -26,8 +26,7 @@ class ItemLoading extends StatelessWidget {
         color: kThemeApp,
       ),
       Padding(
-          padding: EdgeInsets.symmetric(vertical: 10.0),
-          child: Text(title ?? translation(context).searching, style: const TextStyle(fontSize: 12.0)))
+          padding: EdgeInsets.symmetric(vertical: 10.0), child: Text(title ?? translation(context).searching, style: const TextStyle(fontSize: 12.0)))
     ]));
   }
 }

@@ -26,6 +26,11 @@ class Authorize {
     return temp?.any((element) => element.toLowerCase() == "view") ?? false;
   }
 
+  bool isViewAddEdit(String key) {
+    var temp = _permission[key];
+    return temp?.any((element) => element.toLowerCase() == "view" || element.toLowerCase() == "add" || element.toLowerCase() == "edit") ?? false;
+  }
+
   ContactHide hideInformation(String key) {
     //config hide
     var temp = _permission[key];

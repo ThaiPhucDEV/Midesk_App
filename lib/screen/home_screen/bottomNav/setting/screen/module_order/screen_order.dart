@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:midesk/screen/home_screen/bottomNav/setting/screen/screen_new_order.dart';
+import 'package:midesk/screen/home_screen/bottomNav/setting/screen/module_order/screen_new_order.dart';
 import 'package:midesk/utils/components/text_customize.dart';
-import 'package:midesk/lang/l10n/language_constant.dart';
-import 'package:midesk/screen/home_screen/bottomNav/setting/screen/screen_detail_order.dart';
+import 'package:midesk/utils/lang/l10n/language_constant.dart';
+import 'package:midesk/screen/home_screen/bottomNav/setting/screen/module_order/screen_detail_order.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 import 'package:midesk/utils/my_navigator.dart';
 
-import '../../../../../utils/custom_dropdown.dart';
-import 'ScreenEvent.dart';
+import '../../../../../../utils/custom_dropdown.dart';
 
 class ScreenOrder extends StatefulWidget {
   const ScreenOrder({super.key});

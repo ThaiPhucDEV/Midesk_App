@@ -1,7 +1,6 @@
 // ignore_for_file: unused_catch_clause
 
 import 'dart:async';
-import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/model/home/contacts/ZaloID.dart';
 import 'package:midesk/network/api_provider/contacts_api.dart';

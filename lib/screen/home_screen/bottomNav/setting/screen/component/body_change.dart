@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/setting_bloc/cubit/setting_state.dart';
-import 'package:midesk/lang/l10n/language_constant.dart';
+import 'package:midesk/utils/lang/l10n/language_constant.dart';
 import 'package:midesk/utils/funtion_common.dart';
 import 'package:midesk/utils/translateError.dart';
 import '../../../../../../bloc/setting_bloc/cubit/setting_cubit.dart';

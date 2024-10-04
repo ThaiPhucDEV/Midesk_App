@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/bloc/chat_bloc/chat_state.dart';
-import 'package:midesk/lang/l10n/language_constant.dart';
+import 'package:midesk/utils/lang/l10n/language_constant.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/screen/chat/views/widget/component/screenComment.dart';
 import 'package:midesk/screen/chat/views/widget/component/screenInbox.dart';

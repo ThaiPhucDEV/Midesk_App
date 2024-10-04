@@ -11,7 +11,7 @@ export 'package:font_awesome_flutter/font_awesome_flutter.dart';
 export 'package:midesk/utils/accessories/size/size.dart';
 export 'package:midesk/utils/accessories/style/HexColor.dart';
 export 'package:midesk/bloc/showhide_cubit/showhidebottom_cubit.dart';
-export 'package:midesk/lang/l10n/language_constant.dart';
+export 'package:midesk/utils/lang/l10n/language_constant.dart';
 export 'package:midesk/libs/widgets/widget_emptydata.dart';
 export 'package:midesk/screen/home_screen/bottomNav/ticket/component/show_hidden_bottombar.dart';
 export 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';

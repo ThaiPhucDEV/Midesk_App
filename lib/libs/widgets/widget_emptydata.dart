@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:midesk/lang/l10n/language_constant.dart';
+import 'package:midesk/utils/lang/l10n/language_constant.dart';
 import '../../utils/accessories/style/HexColor.dart';
 import '../../utils/components/text_customize.dart';
 

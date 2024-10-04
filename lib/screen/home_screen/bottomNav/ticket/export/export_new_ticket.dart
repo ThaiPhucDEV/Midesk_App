@@ -24,7 +24,7 @@ export 'package:open_file_plus/open_file_plus.dart';
 export 'package:midesk/utils/accessories/style/HexColor.dart';
 export '../../../../../bloc/ticketNew_bloc/ticket_new_cubit.dart';
 export '../../../../../utils/components/text_customize.dart';
-export '../../../../../lang/l10n/language_constant.dart';
+export '../../../../../utils/lang/l10n/language_constant.dart';
 export '../../../../../libs/widgets/nested_category_dialog.dart';
 export '../../../../../libs/widgets/widget_emptydata.dart';
 export '../../../../../model/home/contacts/contact.dart';

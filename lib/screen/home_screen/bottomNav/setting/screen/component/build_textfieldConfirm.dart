@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../../lang/l10n/language_constant.dart';
+import '../../../../../../utils/lang/l10n/language_constant.dart';
 
 // ignore: must_be_immutable
 class BuildTextFieldConfirm extends StatefulWidget {

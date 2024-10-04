@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 /// user for DateTime formatting
 import 'package:intl/intl.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
-import 'package:midesk/lang/l10n/language_constant.dart';
+import 'package:midesk/utils/lang/l10n/language_constant.dart';
 
 /// `const CustomCalendar({
 ///   Key? key,

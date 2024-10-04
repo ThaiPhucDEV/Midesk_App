@@ -6,12 +6,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
-import 'package:midesk/screen/chat/views/chat/close_chat/widget/subject_textFied.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/utils/translateError.dart';
 
 import '../utils/components/text_customize.dart';
-import '../lang/l10n/language_constant.dart';
+import '../utils/lang/l10n/language_constant.dart';
 import '../screen/home_screen/bottomNav/ticket/export/export_main.dart';
 
 class Debouncers {
