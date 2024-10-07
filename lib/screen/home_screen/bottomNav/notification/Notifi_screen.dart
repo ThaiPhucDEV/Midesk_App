@@ -12,9 +12,9 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:midesk/utils/funtion_common.dart';
 import 'package:midesk/utils/translateError.dart';
 import '../../../../model/user/user_locator.dart';
-import '../../../../service/libs/widgets/widget_emptydata.dart';
-import '../../../../service/service_location.dart';
+import '../../../../service/service_singleton.dart';
 import '../../../../utils/components/snackCustom.dart';
+import '../../../../utils/components/widgets/widget_emptydata.dart';
 import '../../../navigation/Argument/agrument.dart';
 import '../../../navigation/router.dart';
 

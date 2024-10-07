@@ -11,7 +11,7 @@ import 'package:midesk/bloc/auth_bloc/auth_state.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
-import 'package:midesk/service/service_location.dart';
+import 'package:midesk/service/service_singleton.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../model/user/User.dart';

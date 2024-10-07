@@ -10,7 +10,7 @@ import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/model/user/User.dart';
-import 'package:midesk/service/service_location.dart';
+import 'package:midesk/service/service_singleton.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:mime/mime.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;

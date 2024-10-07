@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:path_provider/path_provider.dart';
 import 'package:universal_io/io.dart';
-import '../libs/widgets/nested_menu_dialog.dart';
+import '../../utils/components/widgets/nested_menu_dialog.dart';
 import 'readwrite_service.dart';
 
 class LabelSerivce implements ReadWriteService<NestedMenuItem> {

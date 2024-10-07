@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../service/service_location.dart';
+import '../../service/service_singleton.dart';
 
 class MySnackBar {
   static void showSnackBar(BuildContext context,

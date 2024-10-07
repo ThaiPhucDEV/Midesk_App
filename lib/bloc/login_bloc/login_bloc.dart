@@ -12,7 +12,7 @@ import 'package:midesk/service/status_network/network_service.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import '../../service/file_local_txt/read_write_category.dart';
 import '../../service/file_local_txt/read_write_tag.dart';
-import '../../service/libs/widgets/nested_menu_dialog.dart';
+import '../../utils/components/widgets/nested_menu_dialog.dart';
 
 class LoginBloc extends Bloc<LoginEvent, LoginState> {
   final UserRepository userRepository;

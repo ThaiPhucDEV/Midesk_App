@@ -1,4 +1,3 @@
-
 import '../lang/l10n/language_constant.dart';
 import 'custom_calendar.dart';
 import 'package:flutter/material.dart';
@@ -287,19 +286,6 @@ class CustomDateRangePickerState extends State<CustomDateRangePicker> with Ticke
     );
   }
 }
-
-/// Displays a custom date range picker dialog box.
-/// `context` The context in which to show the dialog.
-/// `dismissible` A boolean value indicating whether the dialog can be dismissed by tapping outside of it.
-/// `minimumDate` A DateTime object representing the minimum allowable date that can be selected in the date range picker.
-/// `maximumDate` A DateTime object representing the maximum allowable date that can be selected in the date range picker.
-/// `startDate` A nullable DateTime object representing the initial start date of the date range selection.
-/// `endDate` A nullable DateTime object representing the initial end date of the date range selection.
-/// `onApplyClick` A function that takes two DateTime parameters representing the selected start and end dates, respectively, and is called when the user taps the "Apply" button.
-/// `onCancelClick` A function that is called when the user taps the "Cancel" button.
-/// `backgroundColor` The background color of the dialog.
-/// `primaryColor` The primary color of the dialog.
-/// `fontFamily` The font family to use for the text in the dialog.
 
 void showCustomDateRangePicker(
   BuildContext context, {

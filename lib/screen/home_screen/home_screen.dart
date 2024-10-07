@@ -2,7 +2,8 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
-import'../../screen/home_screen/export_home.dart';
+import '../../screen/home_screen/export_home.dart';
+
 bool mountedSocket = false;
 
 class HomeScreen extends StatefulWidget {
@@ -491,7 +492,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
         backgroundColor: colorBr,
         context: context,
         builder: (context) => Container(
-            height: 100,
+            height: 120.0,
             child: Padding(
                 padding: const EdgeInsets.only(top: 16.0),
                 child: GestureDetector(
@@ -569,18 +570,24 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(Icons.calendar_month, size: 18),
+        Image.asset(
+          'assets/icon/calendar.png',
+          color: Colors.black54,
+          width: 24.0,
+          height: 24.0,
+        ),
+        // const Icon(Icons.calendar_month, size: 18),
         Padding(
             padding: const EdgeInsets.only(left: 4.0, right: 14),
-            child: Text('Event', style: TextStyleCustom.bodyMedium(context, fontWeight: FontWeight.w500))),
+            child: Text('Event', style: TextStyleCustom.labelLarge(context, fontWeight: FontWeight.w500))),
         SizedBox(
           width: 130,
           child: DropdownButton2(
             underline: const SizedBox(),
-            buttonDecoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(width: 0.2)),
+            buttonDecoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(width: 0.2)),
             dropdownPadding: EdgeInsets.zero,
             buttonHeight: 30,
-            dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
+            dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
             hint: Text(selectedEvent ?? "-${translation(context).choose}-"),
             value: selectedEvent,
             isDense: true,
@@ -631,18 +638,23 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(FontAwesomeIcons.bagShopping, size: 16),
+        Image.asset(
+          'assets/icon/bag-shopping.png',
+          color: Colors.black54,
+          width: 24.0,
+          height: 24.0,
+        ),
         Padding(
             padding: const EdgeInsets.only(left: 4.0, right: 14),
-            child: Text('Order', style: TextStyleCustom.bodyMedium(context, fontWeight: FontWeight.w500))),
+            child: Text('Order', style: TextStyleCustom.labelLarge(context, fontWeight: FontWeight.w500))),
         SizedBox(
           width: 130,
           child: DropdownButton2(
             buttonHeight: 30,
             underline: const SizedBox(),
-            buttonDecoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(width: 0.2)),
+            buttonDecoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(width: 0.2)),
             dropdownPadding: EdgeInsets.zero,
-            dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
+            dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
             hint: Text(selectedOrder ?? "-${translation(context).choose}-"),
             value: selectedOrder,
             isDense: true,

@@ -9,7 +9,7 @@ import 'package:midesk/network/rest_api.dart';
 import '../model/home/contacts/contact.dart';
 import '../model/home/contacts/contacts.dart';
 import '../model/home/ticket/ticket/tags.dart';
-import '../service/service_location.dart';
+import '../service/service_singleton.dart';
 import '../utils/app_string.dart';
 
 class ContactsRepo {

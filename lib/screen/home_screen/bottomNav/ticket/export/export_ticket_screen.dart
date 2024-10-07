@@ -27,7 +27,7 @@ export 'package:midesk/model/home/contacts/ticket_contact.dart';
 export 'package:midesk/model/home/ticket/ticket/tickets.dart';
 export 'package:midesk/model/user/user_locator.dart';
 export 'package:midesk/screen/navigation/router.dart';
-export 'package:midesk/service/service_location.dart';
+export 'package:midesk/service/service_singleton.dart';
 export 'package:midesk/service/status_network/network_service.dart';
 export 'package:midesk/utils/customeRangePicker.dart';
 export 'package:midesk/utils/funtion_common.dart';

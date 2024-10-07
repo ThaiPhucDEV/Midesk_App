@@ -5,18 +5,18 @@ import '../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../lang/l10n/language_constant.dart';
 import '../../main.dart';
 import '../../service/libs/auths/authorize.dart';
-import '../../service/libs/item_loading.dart';
-import '../../service/libs/widgets/widget_emptydata.dart';
+import '../components/item_loading.dart';
 import '../../service/status_network/network_service.dart';
 import '../../utils/accessories/style/HexColor.dart';
 import '../../bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../utils/components/text_customize.dart';
 import '../../model/user/user_locator.dart';
-import '../../service/service_location.dart';
+import '../../service/service_singleton.dart';
 import '../../utils/app_string.dart';
 import '../../utils/funtion_common.dart';
 import '../accessories/size/scale_size.dart';
+import '../components/widgets/widget_emptydata.dart';
 import '../show_hide_info.dart';
 
 class DialogAssignee {

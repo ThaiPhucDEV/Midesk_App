@@ -27,6 +27,7 @@ import 'package:midesk/utils/accessories/size/scale_size.dart';
 import 'package:midesk/utils/validator/custom_validator.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../../../../../bloc/chat_bloc/chat_cubit.dart';
+import '../../../../../bloc/order/order_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../../model/call/sip_info.dart';
 import '../../../../../service/libs/dart_sip/src/mifone_helper.dart';
@@ -706,21 +707,33 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                       }),
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 8),
-                    child: Text("Module mở rộng", style: const TextStyle(fontWeight: FontWeight.w500)),
+                    child: Text("Module mở rộng", style: TextStyle(fontWeight: FontWeight.w500)),
                   ),
                   GestureDetector(
                       // borderRadius:
                       //     const BorderRadius.all(Radius.circular(5.0)),
-                      child: buildButton(icon: FontAwesomeIcons.calendar, data: "\t" + translation(context).event),
+                      child: buildButton(
+                          icon: null,
+                          image: Image.asset('assets/icon/calendar.png', color: '737373'.HexToColor()),
+                          data: "\t" + translation(context).event),
                       onTap: () {
-                        Navigator.push(context, MaterialPageRoute(builder: (context) => ScreenEvent()));
+                        Navigator.push(context, MaterialPageRoute(builder: (context) => const ScreenEvent()));
                       }),
                   GestureDetector(
                       // borderRadius:
                       //     const BorderRadius.all(Radius.circular(5.0)),
-                      child: buildButton(icon: null, image: Image.asset('assets/icon/bag-shopping.png', width: 14, height: 18), data: "\t" + 'Order'),
+                      child: buildButton(
+                          icon: null, image: Image.asset('assets/icon/bag-shopping.png', color: '737373'.HexToColor()), data: "\t" + 'Order'),
                       onTap: () {
-                        Navigator.push(context, MaterialPageRoute(builder: (context) => ScreenOrder()));
+                        Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) => BlocProvider(
+                                      create: (context) => OrderCubit(),
+                                      child: const ScreenOrder(),
+                                      lazy: true,
+                                    )));
+                        // BlocProvider<OrderCubit>(create: (context) => OrderCubit(), child: const ScreenOrder()),
                       }),
                   // if (kDebugMode)
                   // GestureDetector(
@@ -832,7 +845,11 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
     return Container(
         margin: const EdgeInsets.only(bottom: 15.0),
         child: Row(children: [
-          icon == null ? image : Icon(icon, size: size, color: Colors.black54),
+          SizedBox(
+            child: icon == null ? image : Icon(icon, size: size, color: Colors.black54),
+            width: 18,
+            height: 18,
+          ),
           const SizedBox(width: 5.0),
           Text(data, style: const TextStyle(color: Color.fromARGB(255, 93, 153, 95), fontWeight: FontWeight.w500))
         ]));

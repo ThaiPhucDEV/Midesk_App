@@ -26,5 +26,5 @@ export '../../../../../model/home/contacts/contact.dart';
 export '../../../../../model/home/ticket/ticket/category.dart';
 export '../../../../../model/user/user_locator.dart';
 export '../../../../../service/status_network/network_service.dart';
-export '../../../../../service/service_location.dart';
+export '../../../../../service/service_singleton.dart';
 export '../../../../../utils/app_string.dart';

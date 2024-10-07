@@ -39,7 +39,7 @@ export '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.
 export '../../../../../model/home/ticket/ticket/category.dart';
 export '../../../../../model/home/ticket/ticket/item_event.dart';
 export '../../../../../model/user/user_locator.dart';
-export '../../../../../service/service_location.dart';
+export '../../../../../service/service_singleton.dart';
 export '../../../../../service/status_network/network_service.dart';
 export '../../../../../utils/action/actionStatus.dart';
 export '../../../../../utils/app_string.dart';

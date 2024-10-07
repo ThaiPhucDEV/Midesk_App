@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
-import 'package:midesk/service/service_location.dart';
+import 'package:midesk/service/service_singleton.dart';
 import 'package:midesk/utils/translateError.dart';
 
 import '../utils/components/text_customize.dart';

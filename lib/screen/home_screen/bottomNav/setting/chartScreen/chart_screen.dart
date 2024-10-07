@@ -8,7 +8,7 @@ import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/chart/chart_cubit.dart';
 import '../../../../../bloc/chart/chart_state.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
-import '../../../../../service/libs/item_loading.dart';
+import '../../../../../utils/components/item_loading.dart';
 import '../../../../../lang/l10n/language_constant.dart';
 import '../../../../../model/home/contacts/contacts.dart';
 import '../../../../../utils/customeRangePicker.dart';

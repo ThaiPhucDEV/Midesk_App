@@ -13,7 +13,7 @@ import 'package:midesk/service/status_network/network_service.dart';
 import 'package:midesk/main.dart' as App;
 import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/funtion_common.dart';
-import '../../../../service/libs/item_loading.dart';
+import '../../../../utils/components/item_loading.dart';
 import '../../../../utils/accessories/size/size.dart';
 import '../../../../utils/translateError.dart';
 import '../../../../utils/validator/custom_validator.dart';

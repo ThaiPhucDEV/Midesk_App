@@ -9,9 +9,9 @@ import 'package:midesk/utils/accessories/size/scale_size.dart';
 import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../../../model/home/ticket/ticket/event_ticket.dart';
 import '../../../../../model/home/ticket/ticket/item_event.dart';
-import '../../../../../service/libs/widgets/widget_emptydata.dart';
 import '../../../../../utils/accessories/style/HexColor.dart';
 import '../../../../../lang/l10n/language_constant.dart';
+import '../../../../../utils/components/widgets/widget_emptydata.dart';
 import '../../../../../utils/date_common.dart';
 import 'elementEvent.dart';
 

@@ -7,7 +7,7 @@ import 'package:midesk/service/call_service.dart';
 
 import '../../screen/home_screen/bottomNav/ticket/screen/screen_details_ticket.dart';
 import '../../service/libs/dart_sip/src/mifone_helper.dart';
-import '../../service/service_location.dart';
+import '../../service/service_singleton.dart';
 import '../../service/socket/socket_service_chat.dart';
 import '../../utils/action/debounce.dart';
 import 'state.dart';

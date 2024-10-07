@@ -1,7 +1,6 @@
-
 import 'package:midesk/utils/show_hide_info.dart';
 import '../../../../service/libs/auths/authorize.dart';
-import '../../../../service/libs/widgets/widget_emptydata.dart';
+import '../../../../utils/components/widgets/widget_emptydata.dart';
 import 'export/export_ticket_screen.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart' as sc;
 import 'package:flutter/material.dart';

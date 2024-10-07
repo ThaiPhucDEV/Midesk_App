@@ -14,14 +14,14 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dar
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import '../../../../../service/libs/auths/authorize.dart';
-import '../../../../../service/libs/item_loading.dart';
-import '../../../../../service/libs/widgets/nested_menu_dialog.dart';
-import '../../../../../service/libs/widgets/widget_emptydata.dart';
+import '../../../../../utils/components/item_loading.dart';
 import '../../../../../utils/accessories/size/scale_size.dart';
 import '../../../../../utils/accessories/size/size.dart';
 import '../../../../../utils/action/actionStatus.dart';
 import '../../../../../utils/app_string.dart';
 import '../../../../../utils/components/text_customize.dart';
+import '../../../../../utils/components/widgets/nested_menu_dialog.dart';
+import '../../../../../utils/components/widgets/widget_emptydata.dart';
 import '../../../../../utils/funtion_common.dart';
 import '../../../../../utils/translateError.dart';
 import '../../../../navigation/Argument/agrument.dart';

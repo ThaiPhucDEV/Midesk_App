@@ -6,7 +6,7 @@ import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/utils/components/text_customize.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import '../../../../../model/home/contacts/contact.dart';
-import '../../../../../service/libs/item_loading.dart';
+import '../../../../../utils/components/item_loading.dart';
 
 class ItemZNS extends StatefulWidget {
   const ItemZNS({super.key});

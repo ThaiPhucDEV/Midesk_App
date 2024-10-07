@@ -1,5 +1,8 @@
+import 'package:midesk/bloc/order/order_cubit.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/call/sip_info.dart';
+import 'package:midesk/respository/order_repository.dart';
+import 'package:midesk/screen/home_screen/bottomNav/setting/screen/module_order/screen_order.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_ticket_detail.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
@@ -212,6 +215,7 @@ Future main() async {
         RepositoryProvider(create: (context) => NotificationRepo()),
         RepositoryProvider(create: (context) => SeemoreRepository()),
         RepositoryProvider(create: (context) => ChatRepository()),
+        RepositoryProvider(create: (context) => OrderRepository()),
       ],
       child: MultiBlocProvider(providers: [
         BlocProvider<TicketsCubit>(create: (context) => TicketsCubit(TicketRepository(), SocketChat()), child: MyApp()),

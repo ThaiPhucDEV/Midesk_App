@@ -38,7 +38,7 @@ export 'package:midesk/screen/splash_screen/intro_page.dart';
 export 'package:midesk/service/isar_service/isar_service.dart';
 export 'package:midesk/service/status_network/network_service.dart';
 export 'package:midesk/service/service_firebase.dart';
-export 'package:midesk/service/service_location.dart';
+export 'package:midesk/service/service_singleton.dart';
 export 'package:midesk/service/socket/socket_service_chat.dart';
 export 'package:midesk/utils/funtion_common.dart';
 export 'package:midesk/utils/preference_utils.dart';

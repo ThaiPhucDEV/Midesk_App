@@ -6,7 +6,7 @@ import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/network/constants_base.dart';
 
 import '../../model/home/contacts/contact.dart';
-import '../../service/service_location.dart';
+import '../../service/service_singleton.dart';
 import '../rest_api.dart';
 
 class ContactAPI {

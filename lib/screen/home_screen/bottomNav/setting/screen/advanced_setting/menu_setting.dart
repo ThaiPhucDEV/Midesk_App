@@ -10,7 +10,7 @@ import 'package:midesk/utils/common.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:midesk/utils/components/text_customize.dart';
 import '../../../../../../model/user/user_locator.dart';
-import '../../../../../../service/service_location.dart';
+import '../../../../../../service/service_singleton.dart';
 
 class SettingsScreenDetail extends StatefulWidget {
   const SettingsScreenDetail({Key? key}) : super(key: key);

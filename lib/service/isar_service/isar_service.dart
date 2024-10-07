@@ -12,7 +12,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../model/chat/MessageDetail.dart';
 import '../../model/home/ticket/ticket/tags.dart';
 import '../../model/home/ticket/ticket/ticket_model.dart';
-import '../service_location.dart';
+import '../service_singleton.dart';
 
 class IsarService<T> {
   // case1

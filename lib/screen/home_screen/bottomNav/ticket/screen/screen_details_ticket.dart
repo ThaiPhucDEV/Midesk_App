@@ -1,5 +1,4 @@
 import 'dart:developer';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -15,13 +14,12 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_qa.dart
 import 'package:midesk/utils/accessories/size/scale_size.dart';
 import 'package:midesk/utils/show_hide_info.dart';
 import 'package:path/path.dart' as p;
-
 import '../../../../../service/libs/auths/authorize.dart';
-import '../../../../../service/libs/item_loading.dart';
+import '../../../../../utils/components/item_loading.dart';
 import '../../../../../service/libs/src_action_sheets/bottom_sheet_action.dart';
 import '../../../../../service/libs/src_action_sheets/bottom_sheet_alert.dart';
 import '../../../../../service/libs/src_action_sheets/cancel_action.dart';
-import '../../../../../service/libs/widgets/nested_category_dialog.dart';
+import '../../../../../utils/components/widgets/nested_category_dialog.dart';
 import '../export/export_ticket_detail.dart';
 import '../item_ticket/item_imagemore.dart';
 

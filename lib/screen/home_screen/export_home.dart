@@ -36,7 +36,7 @@ export '../../model/user/user_locator.dart';
 export '../../network/api_provider/ticket_api.dart';
 export '../../network/app_exception.dart';
 export '../../service/isar_service/isar_service.dart';
-export '../../service/service_location.dart';
+export '../../service/service_singleton.dart';
 export '../../service/status_network/network_service.dart';
 export '../../utils/components/snackCustom.dart';
 export '../../utils/components/text_customize.dart';

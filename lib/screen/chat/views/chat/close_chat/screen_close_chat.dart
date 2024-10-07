@@ -5,16 +5,16 @@ import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/screen/chat/views/chat/close_chat/widget/subject_textFied.dart';
 import 'package:midesk/utils/funtion_common.dart';
-import '../../../../../service/libs/item_loading.dart';
-import '../../../../../service/libs/widgets/nested_category_dialog.dart';
+import '../../../../../utils/components/item_loading.dart';
 import '../../../../../utils/accessories/size/size.dart';
 import '../../../../../bloc/close_chat/close_chat_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../../../model/home/ticket/ticket/category.dart';
 import '../../../../../model/home/ticket/ticket/ticket_model.dart';
 import '../../../../../model/user/user_locator.dart';
-import '../../../../../service/service_location.dart';
+import '../../../../../service/service_singleton.dart';
 import '../../../../../utils/app_string.dart';
+import '../../../../../utils/components/widgets/nested_category_dialog.dart';
 import '../../../../home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
 
 class ScreenCloseChat extends StatefulWidget {

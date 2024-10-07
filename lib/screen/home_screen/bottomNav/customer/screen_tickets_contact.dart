@@ -8,8 +8,8 @@ import 'package:midesk/utils/funtion_common.dart';
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../model/home/contacts/contact.dart';
 import '../../../../model/home/contacts/ticket_contact.dart';
-import '../../../../service/libs/widgets/widget_emptydata.dart';
 import '../../../../utils/components/text_customize.dart';
+import '../../../../utils/components/widgets/widget_emptydata.dart';
 import '../../../navigation/Argument/agrument.dart';
 import '../../../navigation/router.dart';
 

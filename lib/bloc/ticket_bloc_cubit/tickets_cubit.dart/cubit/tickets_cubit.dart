@@ -17,7 +17,7 @@ import '../../../../model/user/User.dart';
 import '../../../../model/user/user_locator.dart';
 import '../../../../network/app_exception.dart';
 import '../../../../service/file_local_txt/read_write_tag.dart';
-import '../../../../service/service_location.dart';
+import '../../../../service/service_singleton.dart';
 import '../../../../service/socket/socket_service_chat.dart';
 import '../../../../service/status_network/network_service.dart';
 import '../../../../utils/preference_utils.dart';

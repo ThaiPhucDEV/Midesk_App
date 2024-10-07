@@ -21,8 +21,8 @@ import '../model/home/ticket/ticket/item_event.dart';
 import '../model/home/ticket/ticket/tags.dart';
 import '../network/rest_api.dart';
 import '../screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
-import '../service/libs/widgets/nested_menu_dialog.dart';
-import '../service/service_location.dart';
+import '../service/service_singleton.dart';
+import '../utils/components/widgets/nested_menu_dialog.dart';
 
 class TicketRepository {
   TicketAPI api = TicketAPI();

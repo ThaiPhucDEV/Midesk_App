@@ -6,7 +6,7 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.da
 /// Chart import
 import 'package:syncfusion_flutter_charts/charts.dart';
 
-import '../../../../../service/libs/widgets/widget_emptydata.dart';
+import '../../../../../utils/components/widgets/widget_emptydata.dart';
 
 /// Local imports
 

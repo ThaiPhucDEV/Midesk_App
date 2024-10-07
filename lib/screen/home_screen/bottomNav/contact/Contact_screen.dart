@@ -15,9 +15,9 @@ import '../../../../bloc/contact_bloc/cubit/contact_cubit.dart';
 import '../../../../lang/l10n/language_constant.dart';
 import '../../../../main.dart';
 import '../../../../service/libs/auths/authorize.dart';
-import '../../../../service/libs/item_loading.dart';
-import '../../../../service/libs/widgets/widget_emptydata.dart';
+import '../../../../utils/components/item_loading.dart';
 import '../../../../utils/app_string.dart';
+import '../../../../utils/components/widgets/widget_emptydata.dart';
 import '../../../../utils/translateError.dart';
 import '../../../navigation/Argument/agrument.dart';
 
