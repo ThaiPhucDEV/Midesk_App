@@ -1,17 +1,14 @@
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:midesk/components/snackCustom.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
-import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/home/contacts/contact.dart';
 import '../../../../bloc/contact_bloc/cubit/contact_cubit.dart';
-import '../../../../libs/auths/authorize.dart';
-import '../../../../libs/widgets/widget_emptydata.dart';
 import '../../../../model/home/contacts/activities.dart';
+import '../../../../utils/components/item_loading.dart';
+import '../../../../utils/components/snackCustom.dart';
+import '../../../../utils/components/widgets/widget_emptydata.dart';
 import '../../../../utils/date_common.dart';
 import '../../../../utils/show_hide_info.dart';
 import '../../../navigation/Argument/agrument.dart';

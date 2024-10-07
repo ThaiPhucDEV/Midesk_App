@@ -3,7 +3,7 @@ import 'dart:async' show Future;
 import 'package:midesk/network/rest_api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../service/service_location.dart';
+import '../service/service_singleton.dart';
 import '../service/socket/socket_service_chat.dart';
 
 class PreferenceUtils {

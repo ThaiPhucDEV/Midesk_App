@@ -1,9 +1,6 @@
-import 'dart:developer';
-
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:midesk/utils/accessories/size/scale_size.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';

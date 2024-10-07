@@ -1,11 +1,9 @@
 import 'dart:developer';
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:lottie/lottie.dart';
-import 'package:midesk/components/snackCustom.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/chat/AgentOnline.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
@@ -17,16 +15,19 @@ import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
 import 'package:mime/mime.dart';
-
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import '../../../../model/chat/QuickChat.dart';
 import '../../../../model/chat/Typing.dart';
 import '../../../../model/home/ticket/ticket/tags.dart';
 import '../../../../service/isar_service/isar_service.dart';
+import '../../../../utils/components/item_loading.dart';
+import '../../../../utils/components/snackCustom.dart';
+import '../../../../utils/components/text_customize.dart';
+import '../../../../lang/l10n/language_constant.dart';
+import '../../../../utils/components/widgets/widget_emptydata.dart';
 import '../../../../utils/scroll_to_index/item_positions_listener.dart';
 import '../../../../utils/scroll_to_index/scroll_offset_listener.dart';
 import '../../../../utils/scroll_to_index/scrollable_positioned_list.dart';
-import '../../../../utils/translateError.dart';
 import '../../../home_screen/bottomNav/customer/screen_profile.dart';
 import '../../../home_screen/bottomNav/ticket/component/shimmer.dart';
 import '../../../home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';

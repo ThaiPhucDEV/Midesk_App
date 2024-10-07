@@ -2,7 +2,7 @@ import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/network/constants_base.dart';
 import 'package:midesk/network/rest_api.dart';
 
-import '../../service/service_location.dart';
+import '../../service/service_singleton.dart';
 
 class NotificationAPI {
   final _apiDioHttpProvider = locator<DioHttpProvider>();

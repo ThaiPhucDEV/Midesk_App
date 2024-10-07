@@ -1,21 +1,25 @@
 import 'dart:developer';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:html_editor_enhanced/html_editor.dart';
 import 'package:midesk/bloc/sip/cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_order/ticket_order_cubit.dart';
-import 'package:midesk/components/snackCustom.dart';
+import 'package:midesk/utils/components/snackCustom.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_faq.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_order.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_order_ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_qa.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
 import 'package:midesk/utils/show_hide_info.dart';
 import 'package:path/path.dart' as p;
-
+import '../../../../../service/libs/auths/authorize.dart';
+import '../../../../../utils/components/item_loading.dart';
+import '../../../../../service/libs/src_action_sheets/bottom_sheet_action.dart';
+import '../../../../../service/libs/src_action_sheets/bottom_sheet_alert.dart';
+import '../../../../../service/libs/src_action_sheets/cancel_action.dart';
+import '../../../../../utils/components/widgets/nested_category_dialog.dart';
 import '../export/export_ticket_detail.dart';
 import '../item_ticket/item_imagemore.dart';
 
@@ -1385,7 +1389,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 MaterialPageRoute(
                                   builder: (context) => BlocProvider(
                                     create: (context) => TicketOrderCubit(),
-                                    child: ScreenOrder(),
+                                    child: ScreenOrderTicket(),
                                   ),
                                 ));
                           },

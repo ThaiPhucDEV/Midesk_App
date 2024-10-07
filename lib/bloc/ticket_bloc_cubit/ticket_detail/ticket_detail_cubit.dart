@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
-
 import 'package:bloc/bloc.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:equatable/equatable.dart';
@@ -15,9 +14,6 @@ import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/status_network/network_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import '../../../libs/widgets/advanced_search.dart';
-import '../../../libs/widgets/nested_menu_dialog.dart';
 import '../../../model/home/contacts/contacts.dart';
 import '../../../model/home/contacts/ticket_contact.dart';
 import '../../../model/home/ticket/new_ticket/department.dart';
@@ -32,9 +28,11 @@ import '../../../model/user/user_locator.dart';
 import '../../../service/file_local_txt/read_write_category.dart';
 import '../../../service/file_local_txt/read_write_label.dart';
 import '../../../service/file_local_txt/read_write_tag.dart';
-import '../../../service/service_location.dart';
+import '../../../service/service_singleton.dart';
 import '../../../service/socket/socket_service_chat.dart';
 import '../../../utils/app_string.dart';
+import '../../../utils/components/widgets/advanced_search.dart';
+import '../../../utils/components/widgets/nested_menu_dialog.dart';
 
 part 'ticket_detail_state.dart';
 
@@ -995,13 +993,6 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       emit(state.copyWith(ticketStatus: StatusDetail.success));
       return readData;
     }
-    // emit(state.copyWith(ticketstatus: StatusDetail.loadingData));
-    // var db = await seemoreRepo.getLabels(parent: parent);
-    // emit(state.copyWith(
-    //     idLabel: parent, labels: db, ticketstatus: StatusDetail.success));
-    // return db;
-    // emit(state.copyWith(
-    //     idLabel: parent, labels: db, ticketstatus: TicketDetailStatus.success));
   }
 
 //remove label

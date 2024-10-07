@@ -2,9 +2,9 @@ import 'dart:developer';
 
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
-import 'package:midesk/components/text_customize.dart';
 
 import '../../../../../utils/accessories/style/HexColor.dart';
+import '../../../../../utils/components/text_customize.dart';
 
 class ScreenFAQ extends StatefulWidget {
   const ScreenFAQ({super.key});

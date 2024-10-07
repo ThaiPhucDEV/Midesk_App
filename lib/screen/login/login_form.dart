@@ -15,9 +15,8 @@ import 'package:midesk/screen/login/screen_verification.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
 import '../../network/rest_api.dart';
-import '../../service/service_location.dart';
+import '../../service/service_singleton.dart';
 import '../../theme/image.dart';
 import '../../utils/accessories/style/HexColor.dart';
 import '../../utils/app_env.dart';
@@ -45,7 +44,6 @@ class LoginFormState extends State<LoginForm> {
       );
 
   bool isCustomDomain = false;
-  bool _value = false;
   bool _isChecked = false;
   bool showpassword = true;
 
@@ -59,11 +57,7 @@ class LoginFormState extends State<LoginForm> {
   late bool? _isUserError = false;
   late bool? _isPassError = false;
   String dropdownvalue = 'Việt Nam';
-
   var scrollController = ScrollController();
-  // String? newValueLanguage = "";
-
-  // List of items in our dropdown menu
   var items = ["Việt Nam", "English"];
   int? languageIndex;
   String version = '';
@@ -275,7 +269,6 @@ class LoginFormState extends State<LoginForm> {
         BlocProvider.of<LoginBloc>(context).add(
           LoginButtonPressed(username: Urtext.text, password: Passkeys.text, key: valueVersion),
         );
-        //   userRepository.isLogin = true;
       }
       setState(() {
         firstClickLogin = true;
@@ -435,75 +428,84 @@ class LoginFormState extends State<LoginForm> {
                       //           ],
                       //         )
                       //
-                      //         // TextField(
-                      //         //   controller: customDomainController,
-                      //         //   decoration: const InputDecoration(
-                      //         //     labelText: "Version",
-                      //         //     hintText: "Version",
-                      //         //     // suffixIcon: Icon(Icons.key)
-                      //         //   ),
-                      //         // ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(10.0, 10.0, 10.0, 0),
+                        child: TextField(
+                          controller: customDomainController,
+                          onChanged: (value) {
+                            setState(() {
+                              valueVersion = value;
+                            });
+                            print('key valueVersion:: $valueVersion');
+                          },
+                          decoration: InputDecoration(
+                            labelText: translation(context).version,
+                            hintText: translation(context).pleaseEnterKey,
+                            // suffixIcon: Icon(Icons.key)
+                          ),
+                        ),
+                      ),
                       //       ],
                       //     ),
                       //   ),
                       // ),
-                      Container(
-                          margin: const EdgeInsets.only(top: 20.0, right: 10, left: 10),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: DropdownButtonHideUnderline(
-                                    child: DropdownButtonFormField2<VersionKey>(
-                                        buttonPadding: EdgeInsets.zero,
-                                        itemPadding: EdgeInsets.zero,
-                                        offset: const Offset(0.0, -10),
-                                        decoration: InputDecoration(
-                                          labelText: translation(context).version,
-                                          // errorText: valueVersion == '' && firstClickLogin == true ? "" : null,
-                                          contentPadding: const EdgeInsets.symmetric(vertical: 4),
-                                          isDense: true,
-                                          // border: OutlineInputBorder(
-                                          //   borderSide: const BorderSide(color: Colors.red, width: 2.0),
-                                          //   borderRadius: BorderRadius.circular(10.0),
-                                          // ),
-                                        ),
-                                        dropdownPadding: EdgeInsets.only(left: 10),
-                                        dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: kF4F4F4),
-                                        // dropdownPadding: EdgeInsets.only(left: 10),
-                                        hint: Text("${translation(context).choose} ${translation(context).version.toLowerCase()}",
-                                            style: TextStyle(color: Colors.grey.shade500)),
-                                        value: valueSelected,
-                                        icon: const Padding(
-                                            padding: EdgeInsets.only(right: 0.0), child: Icon(Icons.keyboard_arrow_down, color: kBlackColor)),
-                                        items: keyDatas.map((VersionKey data) {
-                                          return DropdownMenuItem(value: data, child: Row(children: [Text(data.name)]));
-                                        }).toList(),
-                                        onChanged: (VersionKey? newValue) {
-                                          switch (newValue!.name) {
-                                            case "Midesk Portal":
-                                              valueVersion = 'midesk-portal';
-                                            case "Midesk Uat":
-                                              valueVersion = 'midesk-uat';
-                                            case "Midesk Omni":
-                                              valueVersion = 'midesk-omni';
-                                            case "Midesk Omni v3":
-                                              valueVersion = 'midesk-omni-v3';
-                                          }
-                                          setState(() {
-                                            valueVersion;
-                                          });
-                                          print('data select version:: $valueVersion');
-                                        })),
-                              ),
-                              // if (kDebugMode)
-                              //   IconButton(
-                              //     icon: Icon(Icons.highlight_remove_sharp, color: kredAccent),
-                              //     onPressed: () {
-                              //       actionClearKey();
-                              //     },
-                              //   ),
-                            ],
-                          )),
+                      // Container(
+                      //     margin: const EdgeInsets.only(top: 20.0, right: 10, left: 10),
+                      //     child: Row(
+                      //       children: [
+                      //         Expanded(
+                      //           child: DropdownButtonHideUnderline(
+                      //               child: DropdownButtonFormField2<VersionKey>(
+                      //                   buttonPadding: EdgeInsets.zero,
+                      //                   itemPadding: EdgeInsets.zero,
+                      //                   offset: const Offset(0.0, -10),
+                      //                   decoration: InputDecoration(
+                      //                     labelText: translation(context).version,
+                      //                     // errorText: valueVersion == '' && firstClickLogin == true ? "" : null,
+                      //                     contentPadding: const EdgeInsets.symmetric(vertical: 4),
+                      //                     isDense: true,
+                      //                     // border: OutlineInputBorder(
+                      //                     //   borderSide: const BorderSide(color: Colors.red, width: 2.0),
+                      //                     //   borderRadius: BorderRadius.circular(10.0),
+                      //                     // ),
+                      //                   ),
+                      //                   dropdownPadding: EdgeInsets.only(left: 10),
+                      //                   dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: kF4F4F4),
+                      //                   // dropdownPadding: EdgeInsets.only(left: 10),
+                      //                   hint: Text("${translation(context).choose} ${translation(context).version.toLowerCase()}",
+                      //                       style: TextStyle(color: Colors.grey.shade500)),
+                      //                   value: valueSelected,
+                      //                   icon: const Padding(
+                      //                       padding: EdgeInsets.only(right: 0.0), child: Icon(Icons.keyboard_arrow_down, color: kBlackColor)),
+                      //                   items: keyDatas.map((VersionKey data) {
+                      //                     return DropdownMenuItem(value: data, child: Row(children: [Text(data.name)]));
+                      //                   }).toList(),
+                      //                   onChanged: (VersionKey? newValue) {
+                      //                     switch (newValue!.name) {
+                      //                       case "Midesk Portal":
+                      //                         valueVersion = 'midesk-portal';
+                      //                       case "Midesk Uat":
+                      //                         valueVersion = 'midesk-uat';
+                      //                       case "Midesk Omni":
+                      //                         valueVersion = 'midesk-omni';
+                      //                       case "Midesk Omni v3":
+                      //                         valueVersion = 'midesk-omni-v3';
+                      //                     }
+                      //                     setState(() {
+                      //                       valueVersion;
+                      //                     });
+                      //                     print('data select version:: $valueVersion');
+                      //                   })),
+                      //         ),
+                      //         // if (kDebugMode)
+                      //         //   IconButton(
+                      //         //     icon: Icon(Icons.highlight_remove_sharp, color: kredAccent),
+                      //         //     onPressed: () {
+                      //         //       actionClearKey();
+                      //         //     },
+                      //         //   ),
+                      //       ],
+                      //     )),
 
                       // Visibility(
                       //   visible: isCustomDomain,
@@ -540,14 +542,14 @@ class LoginFormState extends State<LoginForm> {
                       //           ],
                       //         )
                       //
-                      //         // TextField(
-                      //         //   controller: customDomainController,
-                      //         //   decoration: const InputDecoration(
-                      //         //     labelText: "Version",
-                      //         //     hintText: "Version",
-                      //         //     // suffixIcon: Icon(Icons.key)
-                      //         //   ),
-                      //         // ),
+                      // TextField(
+                      //   controller: customDomainController,
+                      //   decoration: const InputDecoration(
+                      //     labelText: "Version",
+                      //     hintText: "Version",
+                      //     // suffixIcon: Icon(Icons.key)
+                      //   ),
+                      // ),
                       //       ],
                       //     ),
                       //   ),

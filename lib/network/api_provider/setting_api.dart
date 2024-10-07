@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:developer';
 
 import '../../model/user/User.dart';
-import '../../service/service_location.dart';
+import '../../service/service_singleton.dart';
 import '../../utils/preference_utils.dart';
 import '../app_exception.dart';
 import '../constants_base.dart';
@@ -32,8 +32,7 @@ class SettingAPI {
     return data;
   }
 
-  Future updateProfileAPI(
-      {required String firstName, required String lastName, required String email, required String phone}) async {
+  Future updateProfileAPI({required String firstName, required String lastName, required String email, required String phone}) async {
     try {
       var user = PreferenceUtils.getString("profile");
       User users = User.fromJson(jsonDecode(user ?? ""));

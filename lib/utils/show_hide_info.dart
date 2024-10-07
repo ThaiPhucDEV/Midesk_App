@@ -1,5 +1,6 @@
 import 'dart:developer';
-import '../libs/auths/authorize.dart';
+
+import '../service/libs/auths/authorize.dart';
 
 class ShowHideInfo {
   static bool isValidPhoneNumber(String phoneNumber) {

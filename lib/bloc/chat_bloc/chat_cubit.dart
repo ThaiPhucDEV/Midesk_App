@@ -8,7 +8,7 @@ import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 import '../../model/chat/paramsChat.dart';
 import '../../screen/home_screen/home_screen.dart';
-import '../../service/service_location.dart';
+import '../../service/service_singleton.dart';
 import '../../utils/app_string.dart';
 import 'chat_state.dart';
 

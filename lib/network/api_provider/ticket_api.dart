@@ -21,7 +21,7 @@ import '../../model/home/ticket/ticket/ticket_model.dart';
 import '../../model/home/ticket/ticket/tickets.dart';
 import '../../screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import '../../screen/home_screen/home_screen.dart';
-import '../../service/service_location.dart';
+import '../../service/service_singleton.dart';
 import '../../utils/preference_utils.dart';
 
 class TicketAPI {

@@ -2,10 +2,9 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
-
 import '../../../../../utils/accessories/style/HexColor.dart';
 import '../../../../../model/user/user_locator.dart';
-import '../../../../../service/service_location.dart';
+import '../../../../../service/service_singleton.dart';
 import '../../../../../utils/app_string.dart';
 
 class DialogAlertRemoveTicket extends StatelessWidget {

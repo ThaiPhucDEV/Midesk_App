@@ -1,7 +1,6 @@
-import 'dart:developer';
-
 import 'package:midesk/utils/show_hide_info.dart';
-
+import '../../../../service/libs/auths/authorize.dart';
+import '../../../../utils/components/widgets/widget_emptydata.dart';
 import 'export/export_ticket_screen.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart' as sc;
 import 'package:flutter/material.dart';
@@ -981,7 +980,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                               const SizedBox(height: 5),
                               Padding(
                                   padding: const EdgeInsets.symmetric(vertical: 10),
-                                  child: Text('${translation(context).listTicketPined}', //(${state.ticketPins.length})
+                                  child: Text(translation(context).listTicketPined, //(${state.ticketPins.length})
                                       style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500))),
                               Container(
                                 color: Colors.black26,

@@ -5,7 +5,7 @@ import 'package:socket_io_client/socket_io_client.dart' as io;
 import '../../model/user/user_locator.dart';
 import '../../utils/app_env.dart';
 import '../../utils/preference_utils.dart';
-import '../service_location.dart';
+import '../service_singleton.dart';
 
 class SocketTicket2 {
   late io.Socket _socket;

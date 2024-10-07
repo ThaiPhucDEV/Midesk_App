@@ -1,31 +1,23 @@
-import 'dart:convert';
-import 'dart:developer';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
-import 'package:midesk/components/text_customize.dart';
-import 'package:midesk/lang/l10n/language_constant.dart';
-import 'package:midesk/libs/auths/authorize.dart';
-import 'package:midesk/libs/item_loading.dart';
-import 'package:midesk/libs/widgets/widget_emptydata.dart';
+import 'package:midesk/utils/components/text_customize.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/item_customer/item_contact.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_profile.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/utils/funtion_common.dart';
 import '../../../../bloc/contact_bloc/cubit/contact_cubit.dart';
-import '../../../../utils/action/debounce.dart';
+import '../../../../lang/l10n/language_constant.dart';
 import '../../../../main.dart';
-import '../../../../model/user/user_locator.dart';
-import '../../../../service/service_location.dart';
+import '../../../../service/libs/auths/authorize.dart';
+import '../../../../utils/components/item_loading.dart';
 import '../../../../utils/app_string.dart';
-import '../../../../utils/preference_utils.dart';
+import '../../../../utils/components/widgets/widget_emptydata.dart';
 import '../../../../utils/translateError.dart';
 import '../../../navigation/Argument/agrument.dart';
 

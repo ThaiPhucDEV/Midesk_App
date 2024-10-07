@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 /// user for DateTime formatting
 import 'package:intl/intl.dart';
-import 'package:midesk/utils/accessories/style/HexColor.dart';
-import 'package:midesk/lang/l10n/language_constant.dart';
+
+import '../lang/l10n/language_constant.dart';
 
 /// `const CustomCalendar({
 ///   Key? key,
@@ -189,8 +189,7 @@ class CustomCalendarState extends State<CustomCalendar> {
         ),
         Padding(
           padding: EdgeInsets.only(right: 14.0),
-          child: Text((startDate == null || endDate == null) ? "*${translation(context).selectDate}" : '',
-              style: TextStyle(color: Colors.red)),
+          child: Text((startDate == null || endDate == null) ? "*${translation(context).selectDate}" : '', style: TextStyle(color: Colors.red)),
         )
       ],
     );
@@ -231,8 +230,7 @@ class CustomCalendarState extends State<CustomCalendar> {
                     child: Material(
                       color: Colors.transparent,
                       child: Padding(
-                        padding: EdgeInsets.only(
-                            top: 2, bottom: 2, left: isStartDateRadius(date) ? 4 : 0, right: isEndDateRadius(date) ? 4 : 0),
+                        padding: EdgeInsets.only(top: 2, bottom: 2, left: isStartDateRadius(date) ? 4 : 0, right: isEndDateRadius(date) ? 4 : 0),
                         child: Container(
                           decoration: BoxDecoration(
                             color: startDate != null && endDate != null
@@ -324,9 +322,7 @@ class CustomCalendarState extends State<CustomCalendar> {
                       height: 6,
                       width: 10,
                       decoration: BoxDecoration(
-                        color: DateTime.now().day == date.day &&
-                                DateTime.now().month == date.month &&
-                                DateTime.now().year == date.year
+                        color: DateTime.now().day == date.day && DateTime.now().month == date.month && DateTime.now().year == date.year
                             ? getIsInRange(date)
                                 ? Colors.red
                                 : Colors.red

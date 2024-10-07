@@ -1,13 +1,8 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
-import 'package:midesk/utils/datemonth_language.dart';
 import 'package:midesk/utils/show_hide_info.dart';
-
-import '../../../../../libs/auths/authorize.dart';
-import '../../../../../model/user/user_locator.dart';
-import '../../../../../service/service_location.dart';
+import '../../../../../service/libs/auths/authorize.dart';
 import '../../../../../utils/date_common.dart';
 
 class ItemContact extends StatelessWidget {

@@ -1,4 +1,4 @@
-import 'package:midesk/service/service_location.dart';
+import 'package:midesk/service/service_singleton.dart';
 
 import '../lang/l10n/language_constant.dart';
 

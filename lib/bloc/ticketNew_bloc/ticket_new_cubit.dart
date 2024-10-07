@@ -2,13 +2,11 @@ import 'dart:async';
 import 'dart:developer';
 import 'package:bloc/bloc.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
 import 'package:midesk/main.dart';
 import 'package:midesk/model/home/ticket/ticket/category.dart';
 import 'package:midesk/model/user/user_locator.dart';
 import 'package:midesk/service/file_local_txt/read_write_label.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
-import '../../libs/widgets/advanced_search.dart';
 import '../../model/home/contacts/contacts.dart';
 import '../../model/home/ticket/new_ticket/department.dart';
 import '../../model/home/ticket/ticket/macros.dart';
@@ -19,9 +17,11 @@ import '../../screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import '../../service/file_local_txt/read_write_category.dart';
 import '../../service/file_local_txt/read_write_tag.dart';
 import '../../service/status_network/network_service.dart';
-import '../../service/service_location.dart';
+import '../../service/service_singleton.dart';
 import '../../service/socket/socket_service_chat.dart';
 import '../../utils/app_string.dart';
+import '../../utils/components/widgets/advanced_search.dart';
+import '../../utils/components/widgets/nested_menu_dialog.dart';
 part 'ticket_new_state.dart';
 
 class TicketNewCubit extends Cubit<TicketNewState> {

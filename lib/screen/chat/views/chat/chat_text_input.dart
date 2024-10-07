@@ -1,6 +1,4 @@
-import 'dart:developer';
 import 'dart:io';
-
 import 'package:dio/dio.dart';
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:file_picker/file_picker.dart';
@@ -11,24 +9,22 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:http/http.dart' show get;
 import 'package:image_picker/image_picker.dart';
-import 'package:midesk/components/snackCustom.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
-import 'package:midesk/lang/l10n/language_constant.dart';
-import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/network/rest_api.dart';
-import 'package:midesk/service/service_location.dart';
+import 'package:midesk/service/service_singleton.dart';
 import 'package:midesk/utils/download_service.dart';
 import 'package:open_file_plus/open_file_plus.dart';
 import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 import '../../../../bloc/sip/cubit.dart';
+import '../../../../lang/l10n/language_constant.dart';
 import '../../../../utils/accessories/size/scale_size.dart';
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import '../../../../utils/action/debounce.dart';
 import '../../../../model/chat/ChatMessage.dart';
 import '../../../../model/chat/QuickChat.dart';
 import '../../../../model/home/ticket/ticket/tags.dart';
-import '../../../../utils/app_string.dart';
+import '../../../../utils/components/snackCustom.dart';
+import '../../../../utils/components/widgets/widget_emptydata.dart';
 import '../../../../utils/funtion_common.dart';
 import '../../../home_screen/bottomNav/ticket/item_ticket/item_imagemore.dart';
 

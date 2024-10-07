@@ -4,18 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:intl/intl.dart';
-import 'package:midesk/screen/home_screen/bottomNav/setting/chartScreen/sample-view.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/chart/chart_cubit.dart';
-import 'package:midesk/libs/item_loading.dart';
 import '../../../../../bloc/chart/chart_state.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import '../../../../../utils/components/item_loading.dart';
 import '../../../../../lang/l10n/language_constant.dart';
 import '../../../../../model/home/contacts/contacts.dart';
-import '../../../../../model/home/setting/pieChart.dart';
 import '../../../../../utils/customeRangePicker.dart';
 import 'chart_with.dart';
-import 'itembarchart.dart';
 
 class ItemNumber {
   String img;

@@ -5,10 +5,11 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:midesk/bloc/sip/cubit.dart';
-import 'package:midesk/libs/dart_sip/mifone_sdk.dart';
 import 'package:midesk/model/call/sip_info.dart';
 import 'package:midesk/utils/aes_cruypto.dart';
 import 'package:midesk/utils/app_method_channel.dart';
+
+import 'libs/dart_sip/src/mifone_helper.dart';
 
 class CallService {
   static Future<void> makeCall({

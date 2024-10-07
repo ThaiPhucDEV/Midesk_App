@@ -6,7 +6,8 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:midesk/bloc/call/cubit.dart';
 import 'package:midesk/bloc/call/state.dart';
 import 'package:midesk/constants.dart';
-import 'package:midesk/libs/dart_sip/src/mifone_helper.dart';
+
+import '../../../service/libs/dart_sip/src/mifone_helper.dart';
 
 class CallingPage extends StatefulWidget {
   CallingPage(

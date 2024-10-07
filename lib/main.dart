@@ -1,21 +1,21 @@
-import 'dart:convert';
-
+import 'package:midesk/bloc/order/order_cubit.dart';
 import 'package:midesk/constants.dart';
-import 'package:midesk/libs/dart_sip/src/constants.dart';
 import 'package:midesk/model/call/sip_info.dart';
+import 'package:midesk/respository/order_repository.dart';
+import 'package:midesk/screen/home_screen/bottomNav/setting/screen/module_order/screen_order.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_ticket_detail.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
+import 'package:midesk/service/libs/dart_sip/src/constants.dart';
+import 'package:midesk/service/libs/dart_sip/src/mifone_helper.dart';
 import 'package:midesk/utils/aes_cruypto.dart';
 import 'package:midesk/utils/app_method_channel.dart';
 import 'package:mitek_callkeep/mitek_callkeep.dart';
 import 'package:uuid/uuid.dart';
-
-import 'bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'bloc/close_chat/close_chat_cubit.dart';
 import 'bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
-import 'libs/dart_sip/src/mifone_helper.dart';
+import 'lang/l10n/language_constant.dart';
 import 'model/home/contacts/contact.dart';
 import 'network/api_provider/ticket_api.dart';
 import 'screen/chat/chat_screen.dart';
@@ -215,6 +215,7 @@ Future main() async {
         RepositoryProvider(create: (context) => NotificationRepo()),
         RepositoryProvider(create: (context) => SeemoreRepository()),
         RepositoryProvider(create: (context) => ChatRepository()),
+        RepositoryProvider(create: (context) => OrderRepository()),
       ],
       child: MultiBlocProvider(providers: [
         BlocProvider<TicketsCubit>(create: (context) => TicketsCubit(TicketRepository(), SocketChat()), child: MyApp()),
@@ -364,7 +365,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           BlocProvider<TicketDetailCubit>(
               create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketChat), child: TicketScreen(scrollController: scrollController)),
           BlocProvider<ChatCubit>(create: (context) => ChatCubit(SocketChat()), child: ChatsScreen()),
-          BlocProvider<ChatPageCubit>(create: (context) => ChatPageCubit(SocketChat(), ChatRepository(), ticketRepo)),
+          // BlocProvider<ChatPageCubit>(create: (context) => ChatPageCubit(SocketChat(), ChatRepository(), ticketRepo)),
           BlocProvider<ContactsCubit>(create: (context) => ContactsCubit(customersRepo), child: ContactScreen()),
           BlocProvider<SettingCubit>(create: (context) => SettingCubit(SettingRepo()), child: ContactScreen()),
           // BlocProvider<NotificationCubit>(create: (context) => NotificationCubit(notifiRepo, socketChat)),

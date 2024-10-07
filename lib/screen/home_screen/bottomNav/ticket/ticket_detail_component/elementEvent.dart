@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
-
 import '../../../../../model/home/ticket/ticket/item_event.dart';
-import '../../../../../service/service_location.dart';
+import '../../../../../service/service_singleton.dart';
 
 class ElementEvent extends StatelessWidget {
   const ElementEvent({super.key, required this.item});
