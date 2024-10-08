@@ -15,6 +15,7 @@ import 'package:midesk/screen/chat/views/widget/component/screenInbox.dart';
 import 'package:midesk/screen/chat/views/widget/component/screenLiveChat.dart';
 import 'package:midesk/screen/chat/views/widget/component/screenSolved.dart';
 import 'package:midesk/theme/image.dart';
+import 'package:midesk/utils/custom_dropdown.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import '../../utils/components/item_loading.dart';
 import '../../utils/components/text_customize.dart';
@@ -56,7 +57,6 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
   String currentDate = '';
   String? startDate;
   String? endDate;
-
   DateTime? start;
   DateTime? end;
 
@@ -98,7 +98,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
   }
 
 //clear data when onTap Tabbar
-  clearSearch() {
+  _clearSearch() {
     final formatDateChat = DateFormat('dd/MM/yyyy');
     setState(() {
       selectChannels = [];
@@ -146,252 +146,275 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
     SizeExtension().init(context);
     return BlocBuilder<ChatCubit, ChatState>(builder: (context, state) {
       return Scaffold(
-          appBar: AppBar(elevation: 0, title: appBarTitle, centerTitle: true, leadingWidth: 54, actions: <Widget>[
-            IconButton(
-                icon: actionIcon,
-                onPressed: () {
-                  setState(() {
-                    if (this.actionIcon.icon == Icons.search) {
-                      this.actionIcon = const Icon(Icons.close);
-                      this.appBarTitle = TextField(
-                        onChanged: (value) {
-                          if (value.isEmpty) {
+          appBar: AppBar(
+            elevation: 0,
+            title: appBarTitle,
+            centerTitle: true,
+            // title: Column(children: [
+            //   SizedBox(
+            //       width: 200,
+            //       child: Row(children: [
+            //         Expanded(
+            //             child: CustomDropDown(
+            //                 height: 40,
+            //                 isExpanded: true,
+            //                 items: listChannel,
+            //                 data: selectChannel,
+            //                 hint: "All Chat",
+            //                 onBackSelected: (p0) => setState(() {
+            //                       selectChannel = p0;
+            //                     })))
+            //       ]))
+            // ]),
+            actions: <Widget>[
+              IconButton(
+                  icon: actionIcon,
+                  onPressed: () {
+                    setState(() {
+                      if (this.actionIcon.icon == Icons.search) {
+                        this.actionIcon = const Icon(Icons.close);
+                        this.appBarTitle = TextField(
+                          onChanged: (value) {
+                            if (value.isEmpty) {
+                              _cubit.searchContactsCubit(data: _controller.text);
+                            }
+                          },
+                          controller: _controller,
+                          style: const TextStyle(color: Colors.white),
+                          onSubmitted: (value) {
                             _cubit.searchContactsCubit(data: _controller.text);
-                          }
-                        },
-                        controller: _controller,
-                        style: const TextStyle(color: Colors.white),
-                        onSubmitted: (value) {
-                          _cubit.searchContactsCubit(data: _controller.text);
-                        },
-                        decoration: InputDecoration(
-                          prefixIcon: IconButton(
-                            icon: const Icon(Icons.search),
-                            onPressed: () {
-                              debouncing(
-                                function: () {
-                                  print('get search from keyword: ${_controller.text}');
-                                  _cubit.searchContactsCubit(data: _controller.text);
-                                },
-                              );
-                            },
-                            color: Colors.white,
+                          },
+                          decoration: InputDecoration(
+                            prefixIcon: IconButton(
+                              icon: const Icon(Icons.search),
+                              onPressed: () {
+                                debouncing(
+                                  function: () {
+                                    print('get search from keyword: ${_controller.text}');
+                                    _cubit.searchContactsCubit(data: _controller.text);
+                                  },
+                                );
+                              },
+                              color: Colors.white,
+                            ),
+                            hintText: translation(context).search,
+                            contentPadding: const EdgeInsets.fromLTRB(0, 15.0, 0, 0),
+                            hintStyle: const TextStyle(color: Colors.white),
+                            enabledBorder: const UnderlineInputBorder(
+                              borderSide: BorderSide(color: Colors.white),
+                            ),
+                            focusedBorder: const UnderlineInputBorder(
+                              borderSide: BorderSide(color: Colors.white),
+                            ),
                           ),
-                          hintText: translation(context).search,
-                          contentPadding: const EdgeInsets.fromLTRB(0, 15.0, 0, 0),
-                          hintStyle: const TextStyle(color: Colors.white),
-                          enabledBorder: const UnderlineInputBorder(
-                            borderSide: BorderSide(color: Colors.white),
-                          ),
-                          focusedBorder: const UnderlineInputBorder(
-                            borderSide: BorderSide(color: Colors.white),
-                          ),
-                        ),
-                      );
-                    } else {
-                      actionIcon = const Icon(Icons.search);
-                      appBarTitle = Text(translation(context).message);
-                      _controller.text = "";
-                      _cubit.fetchChats(index: state.pageIndex);
-                    }
-                  });
-                }),
-            IconButton(
-                icon: const Icon(Icons.filter_alt),
-                onPressed: () {
-                  showDialog(
-                    barrierDismissible: false,
-                    builder: (context) {
-                      return Stack(children: [
-                        Dialog(
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-                            child: DefaultTextStyle(
-                                style: const TextStyle(fontSize: 12.0, color: Colors.white),
-                                child: StatefulBuilder(
-                                    builder: (BuildContext context, StateSetter setState) => Padding(
-                                        padding: const EdgeInsets.all(8.0),
-                                        child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(vertical: 15),
-                                            child: Text(translation(context).filter, style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 16)),
-                                          ),
-                                          const Divider(thickness: 0.1, color: Colors.black),
-                                          Flexible(
-                                              child: SingleChildScrollView(
-                                                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                            for (var element in state.rowDialogFilter)
-                                              Padding(
-                                                padding: const EdgeInsets.all(4.0),
-                                                child: ExpansionTile(
-                                                    initiallyExpanded: element.subject == "Channels" ? true : false,
-                                                    collapsedBackgroundColor: Colors.grey.shade100,
-                                                    textColor: Colors.blue,
-                                                    backgroundColor: Colors.grey.shade100,
-                                                    title: Text(element.subject, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14)),
-                                                    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
-                                                    collapsedShape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
-                                                    children: [
-                                                      SizedBox(
-                                                          height: element.itemFilter.length > 3 ? 300 : 130.0,
-                                                          child: SingleChildScrollView(
-                                                              child: Column(children: [
-                                                            for (var key in element.itemFilter)
-                                                              element.subject == 'Tags'
-                                                                  ? InkWell(
-                                                                      onTap: () {
-                                                                        setState(() {
-                                                                          key.checked = !key.checked;
-                                                                          appendData(key, selectTags);
-                                                                        });
-                                                                      },
-                                                                      child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                                                                        Container(
-                                                                          margin: const EdgeInsets.only(left: 20),
-                                                                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-                                                                          decoration: BoxDecoration(
-                                                                              borderRadius: BorderRadius.circular(12),
-                                                                              color: key.color!.HexToColor()),
-                                                                          child: Text(key.title),
-                                                                        ),
-                                                                        Checkbox(
-                                                                            value: key.checked,
-                                                                            onChanged: (data) {
-                                                                              setState(() {
-                                                                                key.checked = data!;
-                                                                                appendData(key, selectTags);
-                                                                              });
-                                                                            })
-                                                                      ]),
-                                                                    )
-                                                                  : Padding(
-                                                                      padding: const EdgeInsets.only(left: 20.0),
-                                                                      child: CheckboxListTile(
-                                                                          visualDensity: VisualDensity.compact,
-                                                                          dense: true,
-                                                                          title: Text(translationTitleOption(key.title),
-                                                                              style: const TextStyle(fontSize: 12)),
-                                                                          value: key.checked,
-                                                                          onChanged: (value) {
-                                                                            if (element.subject == "Fanpage") {
-                                                                              appendData(key, selectFanpages);
-                                                                            } else if (element.subject == "Options") {
-                                                                              appendData(key, selectOptions, sendQuery: true);
-                                                                            } else if (element.subject == "Assignee") {
-                                                                              appendData(key, selectAssignee);
-                                                                            } else if (element.subject == "Channels") {
-                                                                              appendData(key, selectChannels, sendQuery: true);
-                                                                            }
-                                                                            setState(() {
-                                                                              key.checked = value!;
-                                                                            });
-                                                                          }))
-                                                          ])))
-                                                    ]),
-                                              ),
-                                            InkWell(
-                                                onTap: () {
-                                                  final dialog = DialogRangeDate(
-                                                      end: end,
-                                                      start: start,
-                                                      selectedDate: selectDate,
-                                                      handle: (p0) {
-                                                        selectDate = p0;
-                                                        formatTime();
-                                                        log('picked date :end :: $endDate =====  start :: $startDate '); // Output: 2024-06-26-2024-06-30
-                                                      });
-                                                  dialog.showDialogRangePicker(context, setState);
-                                                },
-                                                child: Container(
-                                                    margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-                                                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), color: Colors.grey.shade100),
-                                                    padding: const EdgeInsets.all(20),
-                                                    alignment: Alignment.centerLeft,
-                                                    child: Row(
-                                                        mainAxisAlignment: (initDateChat() != currentDate)
-                                                            ? MainAxisAlignment.spaceBetween
-                                                            : MainAxisAlignment.start,
-                                                        children: [
-                                                          const Text("Custom",
-                                                              style: TextStyle(fontWeight: FontWeight.w500, fontSize: 14, color: Colors.black)),
-                                                          Text("\t\t${selectDate.split('-').first} to ",
-                                                              style: const TextStyle(fontSize: 12, color: Colors.grey)),
-                                                          Text(selectDate.split('-').last, style: const TextStyle(fontSize: 12, color: Colors.grey)),
-                                                          if (initDateChat() != currentDate)
-                                                            Material(
-                                                              color: Colors.grey.shade100,
-                                                              child: Container(
-                                                                width: 25,
-                                                                height: 25,
-                                                                child: InkResponse(
-                                                                  // radius: 20,
-                                                                  onTap: () {
-                                                                    setState(() {
-                                                                      selectDate =
-                                                                          "${formatDateChat.format(DateTime.now())}-${formatDateChat.format(DateTime.now())}";
-                                                                      formatTime();
-                                                                    });
-                                                                  },
-                                                                  child: const Icon(Icons.highlight_remove_sharp, color: Colors.grey, size: 18),
-                                                                  // alignment: Alignment.center, padding: EdgeInsets.zero,
-                                                                  // iconSize: 18, splashRadius: 30,
-                                                                ),
-                                                              ),
-                                                            )
-                                                        ])))
-                                          ]))),
-                                          const Divider(thickness: 0.1, color: Colors.black),
-                                          Row(mainAxisSize: MainAxisSize.min, children: [
-                                            ElevatedButton(
-                                                style: ButtonStyle(
-                                                    backgroundColor: const MaterialStatePropertyAll(kThemeApp),
-                                                    shape: MaterialStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)))),
-                                                onPressed: () {
-                                                  _cubit.filterChat(
-                                                      channels: selectChannels,
-                                                      options: selectOptions,
-                                                      assignee: selectAssignee,
-                                                      fanpages: selectFanpages,
-                                                      tags: selectTags,
-                                                      endDate: endDate ?? "",
-                                                      startDate: startDate ?? "");
-                                                  Navigator.of(context).pop();
-                                                },
-                                                child: Text(translation(context).submit)),
-                                            const SizedBox(width: 10),
-                                            ElevatedButton(
-                                                style: ButtonStyle(
-                                                    backgroundColor: MaterialStatePropertyAll(Colors.grey.shade500),
-                                                    shape: MaterialStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)))),
-                                                onPressed: () {
-                                                  // clearSearch();
-                                                  // // _cubit.fetchParamsDynamic();
-                                                  // _cubit.clearQuery();
-                                                  log('channell $selectChannels');
-                                                  Navigator.of(context).pop('CANCEL');
-                                                },
-                                                child: Text(translation(context).cancel))
-                                          ])
-                                        ])))))
-                      ]);
-                    },
-                    context: context,
-                  ).then((value) {
-                    if (value != null) {
-                      if (value == 'CANCEL') {
-                        log('xử lý khi người dùng chọn Cancel');
-                        // _cubit.fetchChats(index: state.pageIndex, isBackChat: true);
+                        );
+                      } else {
+                        actionIcon = const Icon(Icons.search);
+                        appBarTitle = Text(translation(context).message);
+                        _controller.text = "";
+                        _cubit.fetchChats(index: state.pageIndex);
                       }
-                    } else {
-                      // Xử lý khi người dùng bấm ra ngoài hộp thoại
-                      log('người dùng bấm ra ngoài hộp thoại');
-                    }
-                  });
-                })
-          ]),
+                    });
+                  }),
+              IconButton(
+                  icon: const Icon(Icons.filter_alt),
+                  onPressed: () {
+                    _handleFilter(state, formatDateChat, context);
+                  }),
+            ],
+          ),
           body: SafeArea(
               child: Stack(children: [
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: SafeArea(child: _buildBody(context)))])
           ])));
+    });
+  }
+
+  String? selectChannel;
+  List<String> listChannel = ['Facebook', 'Viber', 'Instagram', 'Zalo', 'LiveChat', 'Solved'];
+
+  void _handleFilter(ChatState state, DateFormat formatDateChat, BuildContext context) {
+    showDialog(
+      barrierDismissible: false,
+      builder: (context) {
+        return Stack(children: [
+          Dialog(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+              child: DefaultTextStyle(
+                  style: const TextStyle(fontSize: 12.0, color: Colors.white),
+                  child: StatefulBuilder(
+                      builder: (BuildContext context, StateSetter setState) => Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Column(mainAxisSize: MainAxisSize.min, children: [
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 15),
+                              child: Text(translation(context).filter, style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 16)),
+                            ),
+                            const Divider(thickness: 0.1, color: Colors.black),
+                            Flexible(
+                                child: SingleChildScrollView(
+                                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                              for (var element in state.rowDialogFilter)
+                                Padding(
+                                  padding: const EdgeInsets.all(4.0),
+                                  child: ExpansionTile(
+                                      initiallyExpanded: element.subject == "Channels" ? true : false,
+                                      collapsedBackgroundColor: Colors.grey.shade100,
+                                      textColor: Colors.blue,
+                                      backgroundColor: Colors.grey.shade100,
+                                      title: Text(element.subject, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14)),
+                                      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
+                                      collapsedShape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
+                                      children: [
+                                        SizedBox(
+                                            height: element.itemFilter.length > 3 ? 300 : 130.0,
+                                            child: SingleChildScrollView(
+                                                child: Column(children: [
+                                              for (var key in element.itemFilter)
+                                                element.subject == 'Tags'
+                                                    ? InkWell(
+                                                        onTap: () {
+                                                          setState(() {
+                                                            key.checked = !key.checked;
+                                                            appendData(key, selectTags);
+                                                          });
+                                                        },
+                                                        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                                                          Container(
+                                                            margin: const EdgeInsets.only(left: 20),
+                                                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+                                                            decoration: BoxDecoration(
+                                                                borderRadius: BorderRadius.circular(12), color: key.color!.HexToColor()),
+                                                            child: Text(key.title),
+                                                          ),
+                                                          Checkbox(
+                                                              value: key.checked,
+                                                              onChanged: (data) {
+                                                                setState(() {
+                                                                  key.checked = data!;
+                                                                  appendData(key, selectTags);
+                                                                });
+                                                              })
+                                                        ]),
+                                                      )
+                                                    : Padding(
+                                                        padding: const EdgeInsets.only(left: 20.0),
+                                                        child: CheckboxListTile(
+                                                            visualDensity: VisualDensity.compact,
+                                                            dense: true,
+                                                            title: Text(translationTitleOption(key.title), style: const TextStyle(fontSize: 12)),
+                                                            value: key.checked,
+                                                            onChanged: (value) {
+                                                              if (element.subject == "Fanpage") {
+                                                                appendData(key, selectFanpages);
+                                                              } else if (element.subject == "Options") {
+                                                                appendData(key, selectOptions, sendQuery: true);
+                                                              } else if (element.subject == "Assignee") {
+                                                                appendData(key, selectAssignee);
+                                                              } else if (element.subject == "Channels") {
+                                                                appendData(key, selectChannels, sendQuery: true);
+                                                              }
+                                                              setState(() {
+                                                                key.checked = value!;
+                                                              });
+                                                            }))
+                                            ])))
+                                      ]),
+                                ),
+                              InkWell(
+                                  onTap: () {
+                                    final dialog = DialogRangeDate(
+                                        end: end,
+                                        start: start,
+                                        selectedDate: selectDate,
+                                        handle: (p0) {
+                                          selectDate = p0;
+                                          formatTime();
+                                          log('picked date :end :: $endDate =====  start :: $startDate '); // Output: 2024-06-26-2024-06-30
+                                        });
+                                    dialog.showDialogRangePicker(context, setState);
+                                  },
+                                  child: Container(
+                                      margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), color: Colors.grey.shade100),
+                                      padding: const EdgeInsets.all(20),
+                                      alignment: Alignment.centerLeft,
+                                      child: Row(
+                                          mainAxisAlignment:
+                                              (initDateChat() != currentDate) ? MainAxisAlignment.spaceBetween : MainAxisAlignment.start,
+                                          children: [
+                                            const Text("Custom", style: TextStyle(fontWeight: FontWeight.w500, fontSize: 14, color: Colors.black)),
+                                            Text("\t\t${selectDate.split('-').first} to ", style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                                            Text(selectDate.split('-').last, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                                            if (initDateChat() != currentDate)
+                                              Material(
+                                                color: Colors.grey.shade100,
+                                                child: Container(
+                                                  width: 25,
+                                                  height: 25,
+                                                  child: InkResponse(
+                                                    // radius: 20,
+                                                    onTap: () {
+                                                      setState(() {
+                                                        selectDate =
+                                                            "${formatDateChat.format(DateTime.now())}-${formatDateChat.format(DateTime.now())}";
+                                                        formatTime();
+                                                      });
+                                                    },
+                                                    child: const Icon(Icons.highlight_remove_sharp, color: Colors.grey, size: 18),
+                                                    // alignment: Alignment.center, padding: EdgeInsets.zero,
+                                                    // iconSize: 18, splashRadius: 30,
+                                                  ),
+                                                ),
+                                              )
+                                          ])))
+                            ]))),
+                            const Divider(thickness: 0.1, color: Colors.black),
+                            Row(mainAxisSize: MainAxisSize.min, children: [
+                              ElevatedButton(
+                                  style: ButtonStyle(
+                                      backgroundColor: const MaterialStatePropertyAll(kThemeApp),
+                                      shape: MaterialStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)))),
+                                  onPressed: () {
+                                    _cubit.filterChat(
+                                        channels: selectChannels,
+                                        options: selectOptions,
+                                        assignee: selectAssignee,
+                                        fanpages: selectFanpages,
+                                        tags: selectTags,
+                                        endDate: endDate ?? "",
+                                        startDate: startDate ?? "");
+                                    Navigator.of(context).pop();
+                                  },
+                                  child: Text(translation(context).submit)),
+                              const SizedBox(width: 10),
+                              ElevatedButton(
+                                  style: ButtonStyle(
+                                      backgroundColor: MaterialStatePropertyAll(Colors.grey.shade500),
+                                      shape: MaterialStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)))),
+                                  onPressed: () {
+                                    // clearSearch();
+                                    // // _cubit.fetchParamsDynamic();
+                                    // _cubit.clearQuery();
+                                    log('channell $selectChannels');
+                                    Navigator.of(context).pop('CANCEL');
+                                  },
+                                  child: Text(translation(context).cancel))
+                            ])
+                          ])))))
+        ]);
+      },
+      context: context,
+    ).then((value) {
+      if (value != null) {
+        if (value == 'CANCEL') {
+          log('xử lý khi người dùng chọn Cancel');
+          // _cubit.fetchChats(index: state.pageIndex, isBackChat: true);
+        }
+      } else {
+        // Xử lý khi người dùng bấm ra ngoài hộp thoại
+        log('người dùng bấm ra ngoài hộp thoại');
+      }
     });
   }
 
@@ -485,7 +508,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                   _cubit.fetchChats(index: 3);
                               }
                               _cubit.changeIndex(index);
-                              clearSearch();
+                              _clearSearch();
                               _cubit.clearQuery(setEnableFilter: true);
                               // _cubit.fetchParamsDynamic();
                             },

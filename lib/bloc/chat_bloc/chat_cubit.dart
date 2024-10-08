@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/user/user_locator.dart';
 import 'package:midesk/network/app_exception.dart';
-import 'package:midesk/respository/chat_respository.dart';
+import 'package:midesk/repositories/chat_respository.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 import '../../model/chat/paramsChat.dart';

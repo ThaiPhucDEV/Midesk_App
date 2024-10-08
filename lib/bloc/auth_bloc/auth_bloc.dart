@@ -1,14 +1,11 @@
 // ignore_for_file: no_leading_underscores_for_local_identifiers
-
 import 'dart:async';
-import 'dart:convert';
 import 'dart:developer';
-
 import 'package:bloc/bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/auth_bloc/auth_state.dart';
-import 'package:midesk/respository/user_repository.dart';
+import 'package:midesk/repositories/user_repository.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/service_singleton.dart';

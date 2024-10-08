@@ -4,7 +4,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:midesk/model/home/contacts/activities.dart';
 import 'package:midesk/model/home/contacts/contacts.dart';
-import 'package:midesk/respository/contacts_repository.dart';
+import 'package:midesk/repositories/contacts_repository.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
 import '../../../model/chat/MessageDetail.dart';
 import '../../../model/home/contacts/ZaloID.dart';

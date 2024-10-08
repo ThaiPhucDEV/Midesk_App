@@ -6,7 +6,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/main.dart';
-import 'package:midesk/respository/contacts_repository.dart';
+import 'package:midesk/repositories/contacts_repository.dart';
 import 'package:midesk/service/status_network/network_service.dart';
 import 'package:midesk/utils/accessories/size/size.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';

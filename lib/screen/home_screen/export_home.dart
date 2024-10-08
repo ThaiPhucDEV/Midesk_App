@@ -15,7 +15,7 @@ export 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 export 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 export 'package:midesk/lang/l10n/language_constant.dart';
 export 'package:midesk/model/home/ticket/ticket/new_ticket_offline.dart';
-export 'package:midesk/respository/firebase_push_token.dart';
+export 'package:midesk/repositories/firebase_push_token.dart';
 export 'package:midesk/screen/chat/call/callscreen.dart';
 export 'package:midesk/screen/home_screen/bottomNav/contact/Contact_screen.dart';
 export 'package:midesk/screen/home_screen/bottomNav/setting/screen/module_event/ScreenEvent.dart';

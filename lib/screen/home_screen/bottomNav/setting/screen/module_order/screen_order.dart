@@ -2,6 +2,7 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:midesk/bloc/order/detail_order/detail_order_cubit.dart';
 import 'package:midesk/bloc/order/order_cubit.dart';
 import 'package:midesk/screen/home_screen/bottomNav/setting/screen/module_order/screen_new_order.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_ticket_screen.dart';
@@ -13,6 +14,7 @@ import 'package:midesk/utils/components/widgets/widget_emptydata.dart';
 import 'package:midesk/utils/my_navigator.dart';
 import '../../../../../../bloc/order/order_state.dart';
 import '../../../../../../model/order/Order.dart';
+import '../../../../../../utils/components/item_loading.dart';
 import '../../../../../../utils/custom_dropdown.dart';
 import '../../../../../../utils/customeRangePicker.dart';
 
@@ -24,11 +26,11 @@ class ScreenOrder extends StatefulWidget {
 }
 
 class _ScreenOrderState extends State<ScreenOrder> {
-  List<GlobalKey> listKey = [];
+  late List<GlobalKey> listKey = [];
   late OrderCubit cubit;
   bool enableClear = false;
   final searchController = TextEditingController();
-
+  int page = 1;
   @override
   void initState() {
     cubit = context.read<OrderCubit>();
@@ -40,8 +42,18 @@ class _ScreenOrderState extends State<ScreenOrder> {
         enableClear = searchController.text.isNotEmpty;
       });
     });
+    scrollController.addListener(() {
+      if (scrollController.position.pixels == scrollController.position.maxScrollExtent) {
+        log('loadmore TRUE');
+        setState(() {
+          page++;
+        });
+        cubit.fetchListOrder(page: page, loadMore: true);
+      }
+    });
   }
 
+  ScrollController scrollController = ScrollController();
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -52,15 +64,43 @@ class _ScreenOrderState extends State<ScreenOrder> {
         body: BlocBuilder<OrderCubit, OrderState>(
           builder: (context, state) {
             switch (state.status) {
-              case OrderStatus.loaded || OrderStatus.empty:
-                listKey = List.generate(state.orders!.length, (index) => GlobalKey());
+              case OrderStatus.loaded || OrderStatus.loadMore || OrderStatus.empty || OrderStatus.searching:
+                listKey = List.generate(state.orders?.length ?? 0, (index) => GlobalKey());
                 return Stack(children: [
                   Column(children: [
-                    Container(padding: const EdgeInsets.only(left: 20, right: 20, top: 20), child: _buildHeader()),
-                    const Divider(thickness: 1, height: 14),
+                    Container(padding: const EdgeInsets.only(left: 20, right: 20, top: 10), child: _buildHeader()),
+                    Container(
+                        margin: const EdgeInsets.only(top: 10),
+                        padding: const EdgeInsets.only(bottom: 10),
+                        color: Colors.grey,
+                        height: 0.5,
+                        width: double.infinity),
                     Expanded(
-                        child: ListView(
-                            children: [for (int index = 0; index < state.orders!.length; index++) _buildItemOrder(index, state.orders![index])]))
+                        child: Stack(
+                      children: [
+                        ListView.builder(
+                            padding: const EdgeInsets.only(top: 10.0),
+                            controller: scrollController,
+                            itemBuilder: (context, index) {
+                              if (index < state.orders!.length) {
+                                return _buildItemOrder(index, state.orders![index]);
+                              } else {
+                                if (state.loadMore == true) {
+                                  return const Center(child: SizedBox.square(dimension: 20.0, child: CircularProgressIndicator(color: kThemeApp)));
+                                } else if (state.loadMore == false) {
+                                  return Container(
+                                      alignment: Alignment.center,
+                                      margin: const EdgeInsets.only(top: 5),
+                                      child: const Text('No data to load!', style: TextStyle(color: kGreyText, fontStyle: FontStyle.italic)));
+                                } else if (state.loadMore == null) {
+                                  return const SizedBox();
+                                }
+                              }
+                            },
+                            itemCount: state.orders!.length + 1),
+                        if (state.status == OrderStatus.searching) LoadingWidget(title: translation(context).loading)
+                      ],
+                    )),
                   ]),
                   if (state.status == OrderStatus.empty) EmptyData()
                 ]);
@@ -88,6 +128,12 @@ class _ScreenOrderState extends State<ScreenOrder> {
       Flexible(
           child: TextFormField(
         controller: searchController,
+        onFieldSubmitted: (value) {
+          // if (countDownSearch) return;
+          String text = searchController.text;
+          cubit.fetchListOrder(search: text.isNotEmpty ? text : null);
+          setState(() => countDownSearch = true);
+        },
         decoration: InputDecoration(
             suffixIcon: enableClear
                 ? IconButton(
@@ -104,9 +150,9 @@ class _ScreenOrderState extends State<ScreenOrder> {
                 onPressed: () {
                   try {
                     if (countDownSearch) return;
-
                     String text = searchController.text;
-                    cubit.fetchListOrder(search: text.isNotEmpty ? text : null);
+                    String param = 'ord_code<like>$text';
+                    cubit.fetchListOrder(search: text.isNotEmpty ? param : null);
                     setState(() => countDownSearch = true);
                   } finally {
                     Future.delayed(const Duration(seconds: 3), () => setState(() => countDownSearch = false));
@@ -126,13 +172,16 @@ class _ScreenOrderState extends State<ScreenOrder> {
                     borderRadius: BorderRadius.circular(16.0),
                   )),
               onPressed: () {
-                _showDialogFilter();
+                _showDialogFilter().then((value) {});
               },
               child: buildIconFilter()))
     ]);
   }
 
-  buildIconFilter() => const Icon(Icons.filter_alt_outlined, color: Colors.blue);
+  buildIconFilter() => const Stack(children: [
+        Icon(Icons.filter_alt_outlined, color: Colors.blue),
+        //      Positioned(right: 0, child: Badge(backgroundColor: Colors.red))
+      ]);
 
   _buildText(String title, String input, {bool enableColor = false, bool enableBorder = false, double fontSize = 12.0, bool isLeft = false}) {
     return Padding(
@@ -163,7 +212,7 @@ class _ScreenOrderState extends State<ScreenOrder> {
     );
   }
 
-  void _showPopupMenu(int index) async {
+  void _showPopupMenu(int index, Order order) async {
     final RenderBox renderBox = listKey[index].currentContext!.findRenderObject() as RenderBox;
     final position = renderBox.localToGlobal(Offset.zero);
     final RelativeRect popupPosition = RelativeRect.fromLTRB(1, position.dy + 20, 0, 0);
@@ -183,7 +232,7 @@ class _ScreenOrderState extends State<ScreenOrder> {
       elevation: 2.0,
     ).then((value) {
       if (value == 'Chi tiết') {
-        _handleOpenDetail();
+        _handleOpenDetail(order);
         // MyNavigator.pushScreen(context, const ScreenEvent());
       } else {}
     });
@@ -193,7 +242,7 @@ class _ScreenOrderState extends State<ScreenOrder> {
     return GestureDetector(
       key: listKey[index],
       onTap: () {
-        _showPopupMenu(index);
+        _showPopupMenu(index, order);
       },
       child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 6.0),
@@ -226,100 +275,185 @@ class _ScreenOrderState extends State<ScreenOrder> {
     return outPut;
   }
 
-  void _showDialogFilter() {
-    showDialog(
-      context: context,
-      builder: (context) => Dialog(
-        backgroundColor: Colors.transparent,
-        child: Stack(
-          children: [
-            Container(
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
-              margin: const EdgeInsets.only(top: 14.0, right: 10.0),
-              padding: const EdgeInsets.all(14.0),
-              child: SingleChildScrollView(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                          margin: const EdgeInsets.only(bottom: 16.0, top: 4.0),
-                          alignment: Alignment.center,
-                          child: Text(translation(context).filter, style: TextStyleCustom.titleMedium(context, fontWeight: FontWeight.w500))),
-                      _buildTField(hint: "Mã đơn hàng"),
-                      _buildTField(hint: "Khách hàng"),
-                      _buildTField(hint: "Phiếu"),
-                      _buildTField(
-                          hint: "Ngày tạo",
-                          readOnly: true,
-                          onTap: () {
-                            print('show Dialog filter date');
-                            _filterByDate(context, setState);
-                          }),
-                      _buildDropDown(selectChannel, data, 'Channel'),
-                      _buildDropDown(selectCreate, data2, 'Creator'),
-                      _buildDropDown(selectStatus, data3, 'Status'),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          OutlinedButton(
-                            onPressed: () {},
-                            style: OutlinedButton.styleFrom(
-                                backgroundColor: kThemeApp, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
-                            child: Text(translation(context).submit, style: const TextStyle(color: kWhiteColor)),
-                          ),
-                          const SizedBox(width: 10),
-                          OutlinedButton(
-                              style: OutlinedButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
-                              onPressed: () {
-                                Navigator.pop(context);
-                              },
-                              child: Text(translation(context).cancel)),
-                        ],
-                      )
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              top: 0,
-              right: 0,
-              child: GestureDetector(
-                onTap: () {
-                  Navigator.pop(context);
-                },
-                child: const CircleAvatar(minRadius: 14, backgroundColor: Colors.redAccent, child: Icon(Icons.close)),
-              ),
-            )
-          ],
-        ),
-      ),
-    );
+  final ordTextController = TextEditingController();
+  final customerTextController = TextEditingController();
+  final ticketTextController = TextEditingController();
+  final dateTextController = TextEditingController();
+
+  Future<void> _showDialogFilter() async {
+    var getKey = PreferenceUtils.getString('keyDomain');
+    if (getKey!.contains('uat')) {
+      listChannel = ['Đại lý', 'Marketting', 'Onlline', "Shop", 'Siêu thị'];
+    } else {
+      listChannel = ['Chat', 'Facebook', 'Kênh thoại', "Phone", 'Thị trường'];
+    }
+    await showDialog(
+        context: context,
+        builder: (context) => Dialog(
+            backgroundColor: Colors.transparent,
+            child: Stack(children: [
+              Container(
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+                  margin: const EdgeInsets.only(top: 14.0, right: 10.0),
+                  padding: const EdgeInsets.all(14.0),
+                  child: StatefulBuilder(
+                      builder: (context, setState) => SingleChildScrollView(
+                          child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 8),
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                                Container(
+                                    margin: const EdgeInsets.only(bottom: 16.0, top: 4.0),
+                                    alignment: Alignment.center,
+                                    child:
+                                        Text(translation(context).filter, style: TextStyleCustom.titleMedium(context, fontWeight: FontWeight.w500))),
+                                _buildTField(hint: "Mã đơn hàng", controller: ordTextController, setState: setState),
+                                _buildTField(hint: "Khách hàng", controller: customerTextController, setState: setState),
+                                _buildTField(hint: "Phiếu", controller: ticketTextController, setState: setState),
+                                _buildTField(
+                                    controller: dateTextController,
+                                    hint: "Ngày tạo",
+                                    readOnly: true,
+                                    onTap: () async {
+                                      print('show Dialog filter date');
+                                      await _filterByDate(context, setState).then((value) {
+                                        print('end filter:: $value');
+                                        var formatTime = DateFormat('dd/MM/yyyy');
+                                        if (startDate1 != null) {
+                                          setState(
+                                              () => dateTextController.text = '${formatTime.format(startDate1!)} - ${formatTime.format(endDate1!)}');
+                                        }
+                                      });
+                                    },
+                                    setState: setState),
+                                Row(children: [
+                                  Expanded(
+                                      child: _buildDropDown(
+                                    selectChannel,
+                                    listChannel,
+                                    'Channel',
+                                    setState,
+                                    (p0) {
+                                      setState(() => selectChannel = p0);
+                                    },
+                                  )),
+                                  if (selectChannel != null)
+                                    _handleClearDrop(setState, selectChannel, (p0) {
+                                      setState(() => selectChannel = null);
+                                    })
+                                ]),
+                                Row(children: [
+                                  Expanded(
+                                      child: _buildDropDown(selectCreator, data2, 'Creator', setState, (p0) {
+                                    setState(() => selectCreator = p0);
+                                  })),
+                                  if (selectCreator != null) _handleClearDrop(setState, selectCreator, (p0) => setState(() => selectCreator = null))
+                                ]),
+                                Row(children: [
+                                  Expanded(
+                                      child: _buildDropDown(selectStatus, listCreator, 'Status', setState, (p0) {
+                                    setState(() => selectStatus = p0);
+                                  })),
+                                  if (selectStatus != null)
+                                    _handleClearDrop(setState, selectStatus, (p0) {
+                                      setState(() => selectStatus = null);
+                                    })
+                                ]),
+                                Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                                  OutlinedButton(
+                                    onPressed: () {
+                                      _handleFilter();
+                                      MyNavigator.pop(context);
+                                    },
+                                    style: OutlinedButton.styleFrom(
+                                        backgroundColor: kThemeApp, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
+                                    child: Text(translation(context).submit, style: const TextStyle(color: kWhiteColor)),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  OutlinedButton(
+                                      style: OutlinedButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
+                                      onPressed: () {
+                                        Navigator.pop(context);
+                                      },
+                                      child: Text(translation(context).cancel))
+                                ])
+                              ]))))),
+              Positioned(
+                  top: 0,
+                  right: 0,
+                  child: GestureDetector(
+                      onTap: () => Navigator.pop(context),
+                      child: const CircleAvatar(minRadius: 14, backgroundColor: Colors.redAccent, child: Icon(Icons.close))))
+            ])));
   }
 
-  DateTime? start;
+  InkWell _handleClearDrop(StateSetter setState, String? data, Function(String)? onTap) {
+    return InkWell(
+        child: const Padding(
+          padding: EdgeInsets.only(left: 4.0),
+          child: Icon(Icons.highlight_remove_sharp, color: kGreyText),
+        ),
+        onTap: () {
+          onTap!(data!);
+        });
+  }
+
+  void _handleFilter() {
+    String searchParams = '';
+    if (ordTextController.text.isNotEmpty) {
+      if (searchParams.isNotEmpty) searchParams = '$searchParams,';
+      searchParams = '${searchParams}ord_code<like>${ordTextController.text}';
+    }
+    if (customerTextController.text.isNotEmpty) {
+      if (searchParams.isNotEmpty) searchParams = '$searchParams,';
+      searchParams = '${searchParams}ord_customer_name<like>${customerTextController.text}';
+    }
+
+    if (ticketTextController.text.isNotEmpty) {
+      if (searchParams.isNotEmpty) searchParams = '$searchParams,';
+      searchParams = '${searchParams}ticket_id<=>${ticketTextController.text}';
+    }
+    if (dateTextController.text.isNotEmpty) {
+      if (searchParams.isNotEmpty) searchParams = '$searchParams,';
+      searchParams = '${searchParams}created_at<between>$timeStart-$timeEnd';
+    }
+    if (selectChannel != null) {
+      if (searchParams.isNotEmpty) searchParams = '$searchParams,';
+      searchParams = '${searchParams}ord_group_name<like>$selectChannel';
+    }
+    if (selectStatus != null) {
+      if (searchParams.isNotEmpty) searchParams = '$searchParams,';
+      searchParams = '${searchParams}ord_status_value<like>$selectStatus';
+    }
+    cubit.fetchListOrder(search: searchParams);
+  }
+
+  DateTime? startDate;
+  DateTime? endDate;
+  DateTime? startDate1;
+  DateTime? endDate1;
+
   String? selectedDateTime;
-  DateTime? end;
   String? timeStart;
   String? timeEnd;
 
-  void _filterByDate(BuildContext context, StateSetter setState) {
-    showCustomDateRangePicker(
+  Future _filterByDate(BuildContext context, StateSetter setState) async {
+    await showCustomDateRangePicker(
       context,
       dismissible: true,
       minimumDate: DateTime.now().subtract(const Duration(days: 1000)),
       maximumDate: DateTime.now().add(const Duration(days: 1130)),
-      endDate: end,
-      startDate: start,
+      endDate: endDate,
+      startDate: startDate,
       backgroundColor: Colors.white,
       primaryColor: kThemeApp,
       onApplyClick: (start, end) async {
+        timeStart = start.millisecondsSinceEpoch.toString();
+        timeEnd = end.millisecondsSinceEpoch.toString();
         setState(() {
-          timeStart = '${start.day}/${start.month}/${start.year}';
-          timeEnd = '${end.day}/${end.month}/${end.year}';
+          startDate1 = start;
+          endDate1 = end;
+          timeStart = (int.parse(timeStart!) / 1000).round().toString();
+          timeEnd = (int.parse(timeEnd!) / 1000).round().toString();
           log('onApplyClick ==> start: $timeStart end:: $timeEnd ');
         });
       },
@@ -327,41 +461,69 @@ class _ScreenOrderState extends State<ScreenOrder> {
     );
   }
 
-  _buildTField({String hint = '', bool readOnly = false, Function()? onTap}) {
+  _buildTField({String hint = '', bool readOnly = false, Function()? onTap, required TextEditingController controller, dynamic setState}) {
     var borderRadius = BorderRadius.circular(12);
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 3),
       height: 40,
       child: TextFormField(
+        controller: controller,
         onTap: onTap != null ? () => onTap() : null,
         readOnly: readOnly,
+        onChanged: (value) {
+          setState(() {});
+        },
         decoration: InputDecoration(
             hintStyle: const TextStyle(fontSize: 14),
             contentPadding: const EdgeInsets.all(12),
             isCollapsed: true,
             isDense: true,
             hintText: hint,
+            suffixIcon: controller.text.isNotEmpty
+                ? IconButton(icon: const Icon(Icons.highlight_remove_sharp), onPressed: () => setState(() => controller.text = ''))
+                : const SizedBox(),
             border: OutlineInputBorder(borderRadius: borderRadius)),
       ),
     );
   }
 
   String? selectChannel;
-  String? selectCreate;
+  String? selectCreator;
   String? selectStatus;
-  List<String> data = ['item11', 'item22'];
-  List<String> data2 = ['item11', 'item22'];
-  List<String> data3 = ['item31', 'item41'];
+  List<String> listChannel = [];
+  List<String> data2 = ['Creator 1', 'Creator 2'];
+  List<String> listCreator = [
+    'Hoàn thành',
+    'Khởi tạo',
+    'Huỷ bỏ',
+    'Chưa phát được',
+    'Đã phát thành công',
+  ];
 
-  _buildDropDown(String? selected, List<String> data, String? hint) {
+  _buildDropDown(String? selected, List<String> data, String? hint, Function(void Function()) setState, Function(String)? onTap) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
-      child: CustomDropDown(isExpanded: true, data: selected, items: data, height: 40.0, hint: hint),
+      child: CustomDropDown(
+        isExpanded: true,
+        data: selected,
+        items: data,
+        height: 40.0,
+        hint: hint,
+        onBackSelected: (p0) {
+          onTap!(p0);
+        },
+      ),
     );
   }
 
-  void _handleOpenDetail() {
-    MyNavigator.pushScreen(context, const ScreenDetailOrder());
+  void _handleOpenDetail(Order order) {
+    MyNavigator.pushScreen(
+        context,
+        BlocProvider(
+            create: (BuildContext context) => DetailOrderCubit(),
+            child: ScreenDetailOrder(
+              id: order.ordCode,
+            )));
   }
 
   Color _buildColor(String title) {
@@ -371,7 +533,7 @@ class _ScreenOrderState extends State<ScreenOrder> {
         return Colors.blue;
       case 'Khởi tạo':
         return Colors.green;
-      case 'Huỷ bỏ':
+      case 'Hủy bỏ':
         return Colors.red;
       default:
         return Colors.orange;
