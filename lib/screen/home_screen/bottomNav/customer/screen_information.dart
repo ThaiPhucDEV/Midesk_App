@@ -20,17 +20,22 @@ import 'screen_tickets_contact.dart';
 
 // ignore: must_be_immutable
 class ScreenInformation extends StatefulWidget {
-  ScreenInformation(
-      {Key? key, required this.id, this.idKey = '', this.contactType = 'contact', this.type = TypeScreen.fromTicket, required this.tContact})
-      : super(key: key);
+  ScreenInformation({
+    Key? key,
+    required this.id,
+    this.idKey = '',
+    this.contactType = 'contact',
+    this.type = TypeScreen.fromTicket,
+    required this.tContact,
+  }) : super(key: key);
+
   int id;
   String contactType = 'contact';
   TypeScreen? type;
   String idKey;
-
   TypeContact tContact;
-
   late ContactsRepo contactsRepo;
+
   @override
   State<ScreenInformation> createState() => _ScreenInformationState();
 }
@@ -40,6 +45,8 @@ class _ScreenInformationState extends State<ScreenInformation> {
   late TicketsCubit _ticketsCubit;
 
   final _dbTab1 = [AppString.textProfile, AppString.textTicket, AppString.textActivity];
+  final _dbTab2 = [AppString.textProfile, AppString.textTicket, AppString.textActivity];
+
   String getTitleTab(String data) {
     if (data == AppString.textProfile) {
       return translation(context).profile;
@@ -50,7 +57,6 @@ class _ScreenInformationState extends State<ScreenInformation> {
     }
   }
 
-  final _dbTab2 = [AppString.textProfile, AppString.textTicket, AppString.textActivity];
   @override
   void initState() {
     _cubit = context.read<ContactsCubit>();
@@ -85,36 +91,18 @@ class _ScreenInformationState extends State<ScreenInformation> {
                       icon: const Icon(Icons.keyboard_backspace_rounded, color: Colors.white))),
               bottom: (Authorize().IsView('social'))
                   ? TabBar(
-                      onTap: (value) {
-                        setState(() {});
-                      },
-                      // indicator: BoxDecoration(
-                      //   color: Colors.grey,
-                      // ),
+                      onTap: (value) => setState(() {}),
                       indicatorColor: Colors.white,
                       labelColor: Colors.white,
                       indicatorWeight: 4.0,
                       unselectedLabelColor: Colors.black,
-                      tabs: _dbTab1
-                          .map((e) => Tab(
-                              // height: 10.0,
-                              text: getTitleTab(e)))
-                          .toList())
+                      tabs: _dbTab1.map((e) => Tab(text: getTitleTab(e))).toList())
                   : TabBar(
-                      onTap: (value) {
-                        setState(() {});
-                      },
-                      // indicator: BoxDecoration(
-                      //   color: Colors.grey,
-                      // ),
+                      onTap: (value) => setState(() {}),
                       indicatorColor: Colors.white,
                       labelColor: Colors.white,
                       unselectedLabelColor: Colors.black,
-                      tabs: _dbTab2
-                          .map((e) => Tab(
-                              // height: 10.0,
-                              text: e))
-                          .toList(),
+                      tabs: _dbTab2.map((e) => Tab(text: e)).toList(),
                     ),
               // automaticallyImplyLeading: false,
               title: _buildAppBar(context),
@@ -154,7 +142,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                           idKey: widget.idKey,
                           tContact: widget.tContact,
                           // contact: state.contact,
-                          type: TypeScreen.fromTicket),
+                          type: widget.type!),
                       ScreenTicketsContact(
                           id: widget.id,
                           contact: state.contact,
@@ -175,15 +163,15 @@ class _ScreenInformationState extends State<ScreenInformation> {
     );
   }
 
-  checkPerEdit() {
+  bool checkPerEdit() {
     return Authorize().IsEdit('timeline');
   }
 
-  checkPerDelete() {
+  bool checkPerDelete() {
     return Authorize().IsDelete('timeline');
   }
 
-  buildNameContact(String input) {
+  String buildNameContact(String input) {
     return input.replaceAll(" ", "");
   }
 

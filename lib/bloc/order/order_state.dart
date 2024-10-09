@@ -9,7 +9,7 @@ final class OrderState extends Equatable {
   final List<Order>? orders;
   final String? message;
   final bool? loadMore;
-  const OrderState({this.status = OrderStatus.init, this.orders, this.loadMore, this.message});
+  const OrderState({this.status = OrderStatus.init, this.orders, this.loadMore = false, this.message});
 
   @override
   List<Object?> get props => [status, orders, message, loadMore];

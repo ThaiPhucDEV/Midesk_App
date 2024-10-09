@@ -179,8 +179,6 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
           .whenComplete(() => {
                 BlocProvider.of<TicketsCubit>(context).closeSocketChat(),
                 // print("[DELETE TOKEN FIREBASE]  ${value.toString()}"),
-                BlocProvider.of<AuthenticationBloc>(context).add(AuthenticationLoggedOut()),
-
                 print("####==deleteToken==######"),
               })
           .then((value) {

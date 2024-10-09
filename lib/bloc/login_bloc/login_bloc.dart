@@ -37,6 +37,8 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       var responseAuth =
           (await dio.Dio(dio.BaseOptions(baseUrl: "https://webapp-api-dev.micxm.vn/")).post("user/middleware/auth?code=Prd2023%23", data: mapData));
       if (responseAuth.data["status"] as bool) {
+        //this  domain test fcm LogOut
+        //  String url = 'https://omni-api-uat.midesk.vn';
         String url = responseAuth.data!['data']['url'];
         String socketUrl = responseAuth.data!['data']['socket_url'];
 

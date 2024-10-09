@@ -42,20 +42,20 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
 
 //handle logout action
   void loggedOut(AuthenticationLoggedOut event, Emitter<AuthenticationState> emit) async {
-    var profile = PreferenceUtils.getString("profile") ?? "";
-    await PreferenceUtils.remove("userMenu");
-    await PreferenceUtils.setString("userMenu", profile);
-    var profile2 = PreferenceUtils.getString("listBottomBar") ?? "";
-    log('userMenu2 $profile2');
     removeKeys();
     IsarService().deleteAllIsar();
     locator<DioHttpProvider>().setBaseUrl("");
-
     emit(state.copyWith(page: AuthenticationPage.login));
   }
 
 //remove all key shared preferences
   Future<void> removeKeys() async {
+    log('remove keys...');
+    var profile = PreferenceUtils.getString("profile") ?? "";
+    await PreferenceUtils.remove("userMenu");
+    await PreferenceUtils.setString("userMenu", profile);
+    var profile2 = PreferenceUtils.getString("listBottomBar") ?? "";
+    log('userMenu2 $profile2');
     await SharedPreferences.getInstance().then((prefs) {
       prefs.remove('customDomain');
       prefs.remove('ticketOff');

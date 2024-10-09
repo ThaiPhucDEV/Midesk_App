@@ -498,7 +498,13 @@ class ContactsCubit extends Cubit<ContactsState> {
 
 //get data detail contact
   Future fetchDetailContacts({int id = 315770, bool refresh = true, String idKey = '', TypeContact type = TypeContact.fromChat}) async {
-    if (type == TypeContact.fromChat) {
+    if (type == TypeContact.fromOrder) {
+      emit(state.copyWith(status: StateContact.loading));
+      await contactsRepo.fetchDetailContact(id, type: type).then((value) {
+        emit(state.copyWith(status: StateContact.success, contact: value));
+        initCompany();
+      });
+    } else if (type == TypeContact.fromChat) {
       emit(state.copyWith(status: StateContact.loading));
       await IsarService().getContactById(idKey).then((value) async {
         if (value.id == ChatContact().id) {

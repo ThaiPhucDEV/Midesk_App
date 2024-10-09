@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:bloc/bloc.dart';
 import 'package:midesk/repositories/order_repository.dart';
 import '../../model/order/Order.dart';
@@ -8,6 +10,14 @@ class OrderCubit extends Cubit<OrderState> {
   OrderCubit() : super(const OrderState());
   final repository = OrderRepository();
 
+  //get profile customer
+  getProfileCustomer(int id) {
+    repository.getProfileCustomer(id: 11).then((value) {
+      log('data profile $value');
+    });
+  }
+
+// get list order
   void fetchListOrder({String? search, bool loadMore = false, int? page}) async {
     try {
       if (search != null) emit(state.copyWith(status: OrderStatus.searching));

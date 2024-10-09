@@ -17,6 +17,7 @@ import '../../../../../../model/order/Order.dart';
 import '../../../../../../utils/components/item_loading.dart';
 import '../../../../../../utils/custom_dropdown.dart';
 import '../../../../../../utils/customeRangePicker.dart';
+import '../../../customer/screen_profile.dart';
 
 class ScreenOrder extends StatefulWidget {
   const ScreenOrder({super.key});
@@ -185,7 +186,7 @@ class _ScreenOrderState extends State<ScreenOrder> {
 
   _buildText(String title, String input, {bool enableColor = false, bool enableBorder = false, double fontSize = 12.0, bool isLeft = false}) {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 1),
+      padding: const EdgeInsets.symmetric(vertical: 1),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Padding(
           padding: EdgeInsets.only(top: isLeft ? 0.0 : 1.0),
@@ -221,29 +222,32 @@ class _ScreenOrderState extends State<ScreenOrder> {
       context: context,
       position: popupPosition,
       items: [
-        const PopupMenuItem<String>(
+        PopupMenuItem<String>(
             value: 'Chi tiết',
-            child: Text(
-              'Chi tiết đơn hàng',
-              style: TextStyle(fontSize: 12),
-            )),
-        const PopupMenuItem<String>(value: 'Thông tin', child: Text('Thông tin khách', style: TextStyle(fontSize: 12)))
+            onTap: () {
+              _handleOpenDetail(order);
+            },
+            child: const Text('Chi tiết đơn hàng', style: TextStyle(fontSize: 12))),
+        PopupMenuItem<String>(
+            value: 'Thông tin',
+            child: const Text('Thông tin khách', style: TextStyle(fontSize: 12)),
+            onTap: () {
+              Navigator.pushNamed(context, RoutePaths.screen_inforContact,
+                  arguments: ArgInforContact(
+                    id: order.ordCustomerId ?? 0,
+                    tContact: TypeContact.fromOrder,
+                    type: TypeScreen.fromOrder,
+                  ));
+            })
       ],
       elevation: 2.0,
-    ).then((value) {
-      if (value == 'Chi tiết') {
-        _handleOpenDetail(order);
-        // MyNavigator.pushScreen(context, const ScreenEvent());
-      } else {}
-    });
+    );
   }
 
   _buildItemOrder(int index, Order order) {
     return GestureDetector(
       key: listKey[index],
-      onTap: () {
-        _showPopupMenu(index, order);
-      },
+      onTap: () => _showPopupMenu(index, order),
       child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 6.0),
           padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
