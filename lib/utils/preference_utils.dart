@@ -81,7 +81,9 @@ class PrefKey {
   static String isAllowNotification = "isAllowNotification";
   static String fcmToken = "key-tokenFirebase";
   static String isAllowContact = "isAllowContact";
-  static String isEndCallFromFCM = "acceptUuidCall";
   static String isAnswerCall = "isAnswerCall";
   static String isAllowMicrophone = "isAllowMicrophone";
+  static String isAllowLaunchApp = "isAllowLaunchApp";
+  static String isLaunchedApp = "isLaunchedApp";
+  static String isTurnOffScreen = "isTurnOffScreen";
 }

@@ -11,6 +11,7 @@ import 'package:midesk/service/libs/dart_sip/src/mifone_helper.dart';
 import 'package:midesk/utils/aes_cruypto.dart';
 import 'package:midesk/utils/app_method_channel.dart';
 import 'package:mitek_callkeep/mitek_callkeep.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:uuid/uuid.dart';
 import 'bloc/close_chat/close_chat_cubit.dart';
 import 'bloc/contact_bloc/cubit/contact_cubit.dart';
@@ -24,6 +25,7 @@ class ListenRejectCallSip implements MiFoneHelperListener {
   MiFoneHelper helper;
   late Timer _timer;
   Call? _call;
+
   ListenRejectCallSip(this.helper) {
     _timer = Timer.periodic(
       const Duration(seconds: androidTimeOutAwaitCall),
@@ -70,8 +72,9 @@ class ListenRejectCallSip implements MiFoneHelperListener {
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await dotenv.load(fileName: ".env");
   await Firebase.initializeApp();
-  AppMethodChannel.init();
   await PreferenceUtils.init(isFromPusher: true);
   FirebaseMessaging messaging = FirebaseMessaging.instance;
   Map<String, dynamic> data = message.data;
@@ -79,11 +82,10 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   print("Raw message: $dataMessageRaw");
   String type = data['type'];
   if (type == "logout") {
-    // Logout
     return;
   }
   if (type == "endcall") {
-    await PreferenceUtils.setBool(PrefKey.isEndCallFromFCM, true);
+    await PreferenceUtils.setBool(PrefKey.isLaunchedApp, false);
     await CallKeep.instance.endAllCalls();
     final callKeepBaseConfig = CallKeepBaseConfig(
       appName: 'MiDesk',
@@ -108,6 +110,13 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     return;
   }
   if (type == "incoming") {
+    bool isLocked = PreferenceUtils.getBool(PrefKey.isTurnOffScreen)!;
+    if (isLocked == false) {
+      if (PreferenceUtils.getBool(PrefKey.isAllowLaunchApp) == true &&
+          await Permission.systemAlertWindow.isGranted) {
+        return;
+      }
+    }
     String callNum = data['call-num'];
     String displayName = callNum;
     await PreferenceUtils.setString(PrefKey.prevCallNum, callNum);
@@ -139,17 +148,13 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     await CallKeep.instance.displayIncomingCall(config);
     await PreferenceUtils.setBool(PrefKey.isIncomingFromFCM, true);
     CallKeep.instance.onEvent.listen((event) async {
+      print("CK EVENT: ${event?.type}");
       if (event == null) return;
       switch (event.type) {
         case CallKeepEventType.callAccept:
           await PreferenceUtils.setBool(PrefKey.isAnswerCall, true);
           break;
         case CallKeepEventType.callDecline:
-          if (PreferenceUtils.getBool(PrefKey.isEndCallFromFCM) ?? false) {
-            await PreferenceUtils.setBool(PrefKey.isEndCallFromFCM, false);
-            await PreferenceUtils.setBool(PrefKey.isIncomingFromFCM, false);
-            return;
-          }
           await PreferenceUtils.setBool(PrefKey.isIncomingFromFCM, false);
           print("DECLINED =========================================");
           MiFoneHelper helper = MiFoneHelper();
@@ -218,11 +223,15 @@ Future main() async {
         RepositoryProvider(create: (context) => OrderRepository()),
       ],
       child: MultiBlocProvider(providers: [
-        BlocProvider<TicketsCubit>(create: (context) => TicketsCubit(TicketRepository(), SocketChat()), child: MyApp()),
+        BlocProvider<TicketsCubit>(
+            create: (context) => TicketsCubit(TicketRepository(), SocketChat()),
+            child: MyApp()),
         BlocProvider<AuthenticationBloc>(create: (context) {
           // return AuthenticationBloc(
           // userRepository: context.read<UserRepository>());
-          return AuthenticationBloc(userRepository: context.read<UserRepository>())..add(AuthenticationInited());
+          return AuthenticationBloc(
+              userRepository: context.read<UserRepository>())
+            ..add(AuthenticationInited());
         })
       ], child: MyApp())));
 }
@@ -252,6 +261,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   final seemoreRepo = SeemoreRepository();
   final notifiRepo = NotificationRepo();
   final socketChat = SocketChat();
+
   // late TicketsCubit cubitTickets;
 
   Timer? timer;
@@ -259,6 +269,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   var _locale = const Locale('en');
   ScrollController scrollController = ScrollController();
   final RouteObserver<PageRoute> routeObserver = RouteObserver<PageRoute>();
+
   setLocale(Locale locale) {
     setState(() {
       _locale = locale;
@@ -292,7 +303,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     PreferenceUtils.setBool('stateInternet', false);
     listenConnect();
     WidgetsBinding.instance.addObserver(this);
-    isIncomingFlag = PreferenceUtils.getBool(PrefKey.isIncomingFromFCM) ?? false;
+    isIncomingFlag =
+        PreferenceUtils.getBool(PrefKey.isIncomingFromFCM) ?? false;
     if (isIncomingFlag) {}
     // authenBloc = context.read<AuthenticationBloc>();
     // authenBloc.add(AuthenticationInited());
@@ -317,7 +329,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             break;
           case InternetConnectionStatus.disconnected:
             print('không có internet');
-            setState(() => {MyApp.network = NetworkStatus.disconnect, _showAlertNetwork()});
+            setState(() => {
+                  MyApp.network = NetworkStatus.disconnect,
+                  _showAlertNetwork()
+                });
             break;
         }
       },
@@ -333,19 +348,26 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     print('có internet main');
     String hasConnect = "has internet";
     String noConnect = "no internet";
-    ScaffoldMessenger.of(locator<NavigationService>().navigatorKey.currentContext!).showSnackBar(
+    ScaffoldMessenger.of(
+            locator<NavigationService>().navigatorKey.currentContext!)
+        .showSnackBar(
       SnackBar(
         // behavior: SnackBarBehavior.floating,
-        backgroundColor: NetworkStatus.connect == MyApp.network ? kThemeApp : kredAccent,
+        backgroundColor:
+            NetworkStatus.connect == MyApp.network ? kThemeApp : kredAccent,
         content: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            NetworkStatus.connect == MyApp.network ? const Icon(Icons.wifi) : const Icon(Icons.wifi_off),
+            NetworkStatus.connect == MyApp.network
+                ? const Icon(Icons.wifi)
+                : const Icon(Icons.wifi_off),
             const SizedBox(width: 8.0),
             SizedBox(
               width: 300,
               child: Text(
-                NetworkStatus.connect == MyApp.network ? FunctionCommon.getAlert(hasConnect) : FunctionCommon.getAlert(noConnect),
+                NetworkStatus.connect == MyApp.network
+                    ? FunctionCommon.getAlert(hasConnect)
+                    : FunctionCommon.getAlert(noConnect),
                 maxLines: 2,
               ),
             )
@@ -360,24 +382,51 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     return MultiBlocProvider(
         providers: [
           BlocProvider<TicketsCubit>(
-              create: (context) => TicketsCubit(ticketRepo, socketChat), child: TicketScreen(scrollController: scrollController)),
-          BlocProvider<ShowHideBottomCubit>(create: (context) => ShowHideBottomCubit(), child: TicketScreen(scrollController: scrollController)),
+              create: (context) => TicketsCubit(ticketRepo, socketChat),
+              child: TicketScreen(scrollController: scrollController)),
+          BlocProvider<ShowHideBottomCubit>(
+              create: (context) => ShowHideBottomCubit(),
+              child: TicketScreen(scrollController: scrollController)),
           BlocProvider<TicketDetailCubit>(
-              create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketChat), child: TicketScreen(scrollController: scrollController)),
-          BlocProvider<ChatCubit>(create: (context) => ChatCubit(SocketChat()), child: ChatsScreen()),
+              create: (context) =>
+                  TicketDetailCubit(ticketRepo, seemoreRepo, socketChat),
+              child: TicketScreen(scrollController: scrollController)),
+          BlocProvider<ChatCubit>(
+              create: (context) => ChatCubit(SocketChat()),
+              child: ChatsScreen()),
           // BlocProvider<ChatPageCubit>(create: (context) => ChatPageCubit(SocketChat(), ChatRepository(), ticketRepo)),
-          BlocProvider<ContactsCubit>(create: (context) => ContactsCubit(customersRepo), child: ContactScreen()),
-          BlocProvider<SettingCubit>(create: (context) => SettingCubit(SettingRepo()), child: ContactScreen()),
+          BlocProvider<ContactsCubit>(
+              create: (context) => ContactsCubit(customersRepo),
+              child: ContactScreen()),
+          BlocProvider<SettingCubit>(
+              create: (context) => SettingCubit(SettingRepo()),
+              child: ContactScreen()),
           // BlocProvider<NotificationCubit>(create: (context) => NotificationCubit(notifiRepo, socketChat)),
-          BlocProvider<NotificationCubit>(create: (context) => NotificationCubit(notifiRepo, socketChat), child: HomeScreen()),
+          BlocProvider<NotificationCubit>(
+              create: (context) => NotificationCubit(notifiRepo, socketChat),
+              child: HomeScreen()),
           BlocProvider<TicketNewCubit>(
-              create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat),
+              create: (context) =>
+                  TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat),
               child: ScreenNewTicket(newContact: const Contact.empty())),
-          BlocProvider<ChatCubit>(create: (context) => ChatCubit(SocketChat()), child: TicketScreen()),
-          BlocProvider<CloseChatCubit>(create: (context) => CloseChatCubit(TicketRepository(), socketChat), child: ScreenCloseChat()),
-          BlocProvider<ContactNewCubit>(create: (context) => ContactNewCubit(customersRepo), child: const ScreenNewContact()),
-          BlocProvider<ChartCubit>(create: (context) => ChartCubit(SettingRepo())),
-          BlocProvider<TicketNewCubit>(create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat), child: const HomeScreen()),
+          BlocProvider<ChatCubit>(
+              create: (context) => ChatCubit(SocketChat()),
+              child: TicketScreen()),
+          BlocProvider<CloseChatCubit>(
+              create: (context) =>
+                  CloseChatCubit(TicketRepository(), socketChat),
+              child: ScreenCloseChat()),
+          BlocProvider<ContactNewCubit>(
+              create: (context) => ContactNewCubit(customersRepo),
+              child: const ScreenNewContact()),
+          BlocProvider<ChartCubit>(
+              create: (context) => ChartCubit(SettingRepo())),
+          BlocProvider<TicketNewCubit>(
+              create: (context) =>
+                  TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat),
+              child: const HomeScreen()),
+          BlocProvider<OrderCubit>(
+              create: (context) => OrderCubit(), child: const ScreenOrder()),
         ],
         child: ScreenUtilInit(
           designSize: const Size(360, 690),
@@ -390,7 +439,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             navigatorKey: locator<NavigationService>().navigatorKey,
             theme: ThemeData(
                 useMaterial3: false,
-                textTheme: const TextTheme(displayMedium: TextStyle(color: Colors.red), bodyLarge: TextStyle(color: Colors.black)),
+                textTheme: const TextTheme(
+                    displayMedium: TextStyle(color: Colors.red),
+                    bodyLarge: TextStyle(color: Colors.black)),
                 appBarTheme: const AppBarTheme(color: kThemeApp),
                 fontFamily: 'Rubik',
                 primarySwatch: Colors.blueGrey),
@@ -400,7 +451,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             locale: _locale,
-            home: BlocBuilder<AuthenticationBloc, AuthenticationState>(builder: (context, state) {
+            home: BlocBuilder<AuthenticationBloc, AuthenticationState>(
+                builder: (context, state) {
               switch (state.page) {
                 case AuthenticationPage.intro:
                   return IntroPage(

@@ -15,12 +15,14 @@ class CallingPage extends StatefulWidget {
       required this.isCallOut,
       required this.extension,
       this.currCall,
+      this.isLaunchedApp = false,
       this.isFromPusher = false,
       required this.displayName})
       : super(key: key);
   final String displayName;
   final bool isFromPusher;
   final bool isCallOut;
+  final bool isLaunchedApp;
   Call? currCall;
   final String extension;
   static bool isOpening = false;
@@ -37,8 +39,10 @@ class AnimationComponent {
   double maxSizeAni;
 
   AnimationComponent({required this.controller, required this.maxSizeAni}) {
-    colorAnimation = ColorTween(begin: kPrimaryColor, end: Colors.white).animate(controller);
-    sizeAnimation = Tween<double>(begin: 0, end: maxSizeAni).animate(controller);
+    colorAnimation =
+        ColorTween(begin: kPrimaryColor, end: Colors.white).animate(controller);
+    sizeAnimation =
+        Tween<double>(begin: 0, end: maxSizeAni).animate(controller);
     opacity = Tween<double>(begin: 1, end: 0).animate(controller);
   }
 }
@@ -67,43 +71,47 @@ class CallingPageState extends State<CallingPage>
     CallingPage.isOpening = true;
     WidgetsBinding.instance.addObserver(this);
     callCubit = CallCubit(
+      isLaunchedApp: widget.isLaunchedApp,
       isFromPusher: widget.isFromPusher,
       remoteTarget: widget.extension,
       isCallOut: widget.isCallOut,
       currCall: widget.currCall,
     );
-    CallingPage.isOpening = true;
   }
 
   @override
   void dispose() async {
-    super.dispose();
     CallingPage.isOpening = false;
-    await callCubit.close();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    maxSizeAni = (300);
+    maxSizeAni = 300;
     if (!widget.isFromPusher) {
       components = [
         AnimationComponent(
             controller: AnimationController(
-                vsync: this, duration: const Duration(seconds: 1, milliseconds: 800)),
+                vsync: this,
+                duration: const Duration(seconds: 1, milliseconds: 800)),
             maxSizeAni: maxSizeAni),
         AnimationComponent(
             controller: AnimationController(
-                vsync: this, duration: const Duration(seconds: 1, milliseconds: 800)),
+                vsync: this,
+                duration: const Duration(seconds: 1, milliseconds: 800)),
             maxSizeAni: maxSizeAni),
         AnimationComponent(
             controller: AnimationController(
-                vsync: this, duration: const Duration(seconds: 1, milliseconds: 800)),
+                vsync: this,
+                duration: const Duration(seconds: 1, milliseconds: 800)),
             maxSizeAni: maxSizeAni)
       ];
       components[0].controller.addListener(() {
         callCubit.buildWave();
       });
-      components[0].controller.repeat(period: const Duration(milliseconds: 1800));
+      components[0]
+          .controller
+          .repeat(period: const Duration(milliseconds: 1800));
       timer = Timer.periodic(const Duration(milliseconds: 600), (timer) {
         ++indexComp;
         if (indexComp == 3) {
@@ -111,7 +119,9 @@ class CallingPageState extends State<CallingPage>
           return;
         }
         try {
-          components[indexComp].controller.repeat(period: const Duration(milliseconds: 1800));
+          components[indexComp]
+              .controller
+              .repeat(period: const Duration(milliseconds: 1800));
         } catch (e) {}
       });
     }
@@ -141,210 +151,240 @@ class CallingPageState extends State<CallingPage>
         },
         child: Scaffold(
           backgroundColor: kPrimaryColor,
-          body: Stack(
-            children: [
-              Container(
-                width: screenWidth,
-                height: screenHeight,
-                decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                  begin: Alignment.topRight,
-                  end: Alignment.bottomLeft,
-                  colors: [kThemeColor, kMainColor],
-                )),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(12),
-                child: Stack(
-                  alignment: Alignment.topCenter,
-                  children: [
-                    BlocBuilder<CallCubit, AppCallState>(
-                      builder: (context, state) {
-                        if (state is BuildWaveState) {
-                          return Container(
-                            margin: const EdgeInsets.only(top: (78)),
-                            child: SizedBox(
-                              width: maxSizeAni,
-                              height: maxSizeAni,
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  FadeTransition(
-                                    opacity: components[0].opacity,
-                                    child: Container(
-                                      height: components[0].sizeAnimation.value,
-                                      width: components[0].sizeAnimation.value,
-                                      decoration: BoxDecoration(
-                                          color: components[0].colorAnimation.value,
-                                          shape: BoxShape.circle),
-                                    ),
-                                  ),
-                                  FadeTransition(
-                                    opacity: components[1].opacity,
-                                    child: Container(
-                                      height: components[1].sizeAnimation.value,
-                                      width: components[1].sizeAnimation.value,
-                                      decoration: BoxDecoration(
-                                          color: components[1].colorAnimation.value,
-                                          shape: BoxShape.circle),
-                                    ),
-                                  ),
-                                  FadeTransition(
-                                    opacity: components[2].opacity,
-                                    child: Container(
-                                      height: components[2].sizeAnimation.value,
-                                      width: components[2].sizeAnimation.value,
-                                      decoration: BoxDecoration(
-                                          color: components[2].colorAnimation.value,
-                                          shape: BoxShape.circle),
-                                    ),
-                                  ),
-                                  Container(
-                                    width: (150),
-                                    height: (150),
-                                    decoration: const BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.all(Radius.circular(300)),
-                                    ),
-                                    child: const Icon(
-                                      Icons.person,
-                                      size: (80),
-                                      color: Color.fromARGB(255, 196, 196, 196),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        } else if (state is AppCallingState) {
-                          if (state.callingState == AppCallingStateEnum.answer) {
-                            for (var e in components) {
-                              e.controller.clearListeners();
-                            }
-                          }
-                          return Container(
-                            margin: const EdgeInsets.only(top: (78)),
-                            child: SizedBox(
-                              width: maxSizeAni,
-                              height: maxSizeAni,
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  Container(
-                                    width: (150),
-                                    height: (150),
-                                    decoration: const BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.all(Radius.circular(100))),
-                                    child: const Icon(
-                                      Icons.person,
-                                      size: (80),
-                                      color: Color.fromARGB(255, 196, 196, 196),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        } else {
-                          return Container(
-                            margin: const EdgeInsets.only(top: (78)),
-                            child: SizedBox(
-                              width: maxSizeAni,
-                              height: maxSizeAni,
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  Container(
-                                    width: (150),
-                                    height: (150),
-                                    decoration: const BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.all(Radius.circular(100))),
-                                    child: const Icon(
-                                      Icons.person,
-                                      size: (80),
-                                      color: Color.fromARGB(255, 196, 196, 196),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        }
-                      },
-                    ),
-                    Column(
-                      mainAxisSize: MainAxisSize.max,
-                      children: [
-                        const SizedBox(height: 348),
-                        Text(
-                          widget.displayName,
-                          style: const TextStyle(
-                              color: Colors.white, fontSize: (24), fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: 12),
-                        BlocBuilder<CallCubit, AppCallState>(
-                          buildWhen: (prev, curr) {
-                            return curr is TimerSate;
-                          },
-                          builder: (context, state) {
-                            if (state is TimerSate) {
-                              return buildDuration(context, state.durationString);
-                            }
-                            return buildDuration(
-                              context,
-                              (widget.isCallOut) ? "Calling" : "Incoming call",
-                            );
-                          },
-                        ),
-                        BlocBuilder<CallCubit, AppCallState>(
-                          buildWhen: (prev, curr) {
-                            return curr is AppCallingState;
-                          },
-                          builder: (context, state) {
-                            if (state is AppCallingState) {
-                              return Padding(
-                                  padding:
-                                      const EdgeInsets.symmetric(horizontal: (30), vertical: 24),
-                                  child: buildOptionAction(context, state.callingState));
-                            } else {
-                              return Padding(
-                                  padding:
-                                      const EdgeInsets.symmetric(horizontal: (30), vertical: 24),
-                                  child: buildOptionAction(
-                                    context,
-                                    (widget.isCallOut)
-                                        ? AppCallingStateEnum.callOut
-                                        : AppCallingStateEnum.incoming,
-                                  ));
-                            }
-                          },
-                        ),
-                        const Spacer(),
-                        BlocBuilder<CallCubit, AppCallState>(
-                          buildWhen: (prev, curr) {
-                            return curr is AppCallingState || curr is DisableHangupButton;
-                          },
-                          builder: (context, state) {
-                            if (state is AppCallingState) {
-                              return buildAnswerDecline(context, state.callingState);
-                            } else {
-                              return buildAnswerDecline(
-                                  context,
-                                  widget.isCallOut
-                                      ? AppCallingStateEnum.callOut
-                                      : AppCallingStateEnum.incoming);
-                            }
-                          },
-                        ),
-                        const SizedBox(height: 36),
-                      ],
-                    )
-                  ],
+          body: PopScope(
+            canPop: false,
+            child: Stack(
+              children: [
+                Container(
+                  width: screenWidth,
+                  height: screenHeight,
+                  decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                    begin: Alignment.topRight,
+                    end: Alignment.bottomLeft,
+                    colors: [kThemeColor, kMainColor],
+                  )),
                 ),
-              ),
-            ],
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Stack(
+                    alignment: Alignment.topCenter,
+                    children: [
+                      BlocBuilder<CallCubit, AppCallState>(
+                        builder: (context, state) {
+                          if (state is BuildWaveState) {
+                            return Container(
+                              margin: const EdgeInsets.only(top: (78)),
+                              child: SizedBox(
+                                width: maxSizeAni,
+                                height: maxSizeAni,
+                                child: Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    FadeTransition(
+                                      opacity: components[0].opacity,
+                                      child: Container(
+                                        height:
+                                            components[0].sizeAnimation.value,
+                                        width:
+                                            components[0].sizeAnimation.value,
+                                        decoration: BoxDecoration(
+                                            color: components[0]
+                                                .colorAnimation
+                                                .value,
+                                            shape: BoxShape.circle),
+                                      ),
+                                    ),
+                                    FadeTransition(
+                                      opacity: components[1].opacity,
+                                      child: Container(
+                                        height:
+                                            components[1].sizeAnimation.value,
+                                        width:
+                                            components[1].sizeAnimation.value,
+                                        decoration: BoxDecoration(
+                                            color: components[1]
+                                                .colorAnimation
+                                                .value,
+                                            shape: BoxShape.circle),
+                                      ),
+                                    ),
+                                    FadeTransition(
+                                      opacity: components[2].opacity,
+                                      child: Container(
+                                        height:
+                                            components[2].sizeAnimation.value,
+                                        width:
+                                            components[2].sizeAnimation.value,
+                                        decoration: BoxDecoration(
+                                            color: components[2]
+                                                .colorAnimation
+                                                .value,
+                                            shape: BoxShape.circle),
+                                      ),
+                                    ),
+                                    Container(
+                                      width: (150),
+                                      height: (150),
+                                      decoration: const BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.all(
+                                            Radius.circular(300)),
+                                      ),
+                                      child: const Icon(
+                                        Icons.person,
+                                        size: (80),
+                                        color:
+                                            Color.fromARGB(255, 196, 196, 196),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          } else if (state is AppCallingState) {
+                            if (state.callingState ==
+                                AppCallingStateEnum.answer) {
+                              for (var e in components) {
+                                e.controller.clearListeners();
+                              }
+                            }
+                            return Container(
+                              margin: const EdgeInsets.only(top: (78)),
+                              child: SizedBox(
+                                width: maxSizeAni,
+                                height: maxSizeAni,
+                                child: Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    Container(
+                                      width: (150),
+                                      height: (150),
+                                      decoration: const BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.all(
+                                              Radius.circular(100))),
+                                      child: const Icon(
+                                        Icons.person,
+                                        size: (80),
+                                        color:
+                                            Color.fromARGB(255, 196, 196, 196),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          } else {
+                            return Container(
+                              margin: const EdgeInsets.only(top: (78)),
+                              child: SizedBox(
+                                width: maxSizeAni,
+                                height: maxSizeAni,
+                                child: Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    Container(
+                                      width: (150),
+                                      height: (150),
+                                      decoration: const BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.all(
+                                              Radius.circular(100))),
+                                      child: const Icon(
+                                        Icons.person,
+                                        size: (80),
+                                        color:
+                                            Color.fromARGB(255, 196, 196, 196),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          }
+                        },
+                      ),
+                      Column(
+                        mainAxisSize: MainAxisSize.max,
+                        children: [
+                          const SizedBox(height: 348),
+                          Text(
+                            widget.displayName,
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: (24),
+                                fontWeight: FontWeight.bold),
+                          ),
+                          const SizedBox(height: 12),
+                          BlocBuilder<CallCubit, AppCallState>(
+                            buildWhen: (prev, curr) {
+                              return curr is TimerSate;
+                            },
+                            builder: (context, state) {
+                              if (state is TimerSate) {
+                                return buildDuration(
+                                    context, state.durationString);
+                              }
+                              return buildDuration(
+                                context,
+                                (widget.isCallOut)
+                                    ? "Calling"
+                                    : "Incoming call",
+                              );
+                            },
+                          ),
+                          BlocBuilder<CallCubit, AppCallState>(
+                            buildWhen: (prev, curr) {
+                              return curr is AppCallingState;
+                            },
+                            builder: (context, state) {
+                              if (state is AppCallingState) {
+                                return Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: (30), vertical: 24),
+                                    child: buildOptionAction(
+                                        context, state.callingState));
+                              } else {
+                                return Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: (30), vertical: 24),
+                                    child: buildOptionAction(
+                                      context,
+                                      (widget.isCallOut)
+                                          ? AppCallingStateEnum.callOut
+                                          : AppCallingStateEnum.incoming,
+                                    ));
+                              }
+                            },
+                          ),
+                          const Spacer(),
+                          BlocBuilder<CallCubit, AppCallState>(
+                            buildWhen: (prev, curr) {
+                              return curr is AppCallingState ||
+                                  curr is DisableHangupButton;
+                            },
+                            builder: (context, state) {
+                              if (state is AppCallingState) {
+                                return buildAnswerDecline(
+                                    context, state.callingState);
+                              } else {
+                                return buildAnswerDecline(
+                                    context,
+                                    widget.isCallOut
+                                        ? AppCallingStateEnum.callOut
+                                        : AppCallingStateEnum.incoming);
+                              }
+                            },
+                          ),
+                          const SizedBox(height: 36),
+                        ],
+                      )
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -358,7 +398,8 @@ class CallingPageState extends State<CallingPage>
     );
   }
 
-  Widget buildOptionAction(BuildContext context, AppCallingStateEnum stateCalling) {
+  Widget buildOptionAction(
+      BuildContext context, AppCallingStateEnum stateCalling) {
     bool isAnswerCall = stateCalling == AppCallingStateEnum.answer ||
         stateCalling == AppCallingStateEnum.disableButton;
     return (isAnswerCall || widget.isCallOut)
@@ -415,15 +456,16 @@ class CallingPageState extends State<CallingPage>
                     children: [
                       GestureDetector(
                         onTap: () {},
-                        child: buildButtonAction(context, Icons.phone_forwarded, "Transfer", false),
+                        child: buildButtonAction(
+                            context, Icons.phone_forwarded, "Transfer", false),
                       ),
                       const Spacer(),
                       GestureDetector(
                         onTap: () {
                           callCubit.toggleSpeaker();
                         },
-                        child: buildButtonAction(
-                            context, Icons.volume_up, "Speaker", callCubit.isEnableSpeaker),
+                        child: buildButtonAction(context, Icons.volume_up,
+                            "Speaker", callCubit.isEnableSpeaker),
                       ),
                       const Spacer(),
                       GestureDetector(
@@ -444,8 +486,8 @@ class CallingPageState extends State<CallingPage>
         : Container();
   }
 
-  Widget buildButtonAction(
-      BuildContext context, IconData iconData, String actionName, bool isTapped) {
+  Widget buildButtonAction(BuildContext context, IconData iconData,
+      String actionName, bool isTapped) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisAlignment: MainAxisAlignment.center,
@@ -470,8 +512,10 @@ class CallingPageState extends State<CallingPage>
     );
   }
 
-  Widget buildAnswerDecline(BuildContext context, AppCallingStateEnum stateCalling) {
+  Widget buildAnswerDecline(
+      BuildContext context, AppCallingStateEnum stateCalling) {
     double size = 65;
+    print("buildAnswerDecline: $stateCalling");
     if (stateCalling == AppCallingStateEnum.disableButton) {
       Fluttertoast.showToast(
           msg: "Handling...",
@@ -510,7 +554,8 @@ class CallingPageState extends State<CallingPage>
             ),
           ),
         ),
-        if (stateCalling == AppCallingStateEnum.incoming && !widget.isFromPusher)
+        if (stateCalling == AppCallingStateEnum.incoming &&
+            !widget.isFromPusher || (widget.isLaunchedApp && stateCalling == AppCallingStateEnum.incoming))
           GestureDetector(
             onTap: () {
               callCubit.acceptCall();
@@ -520,7 +565,8 @@ class CallingPageState extends State<CallingPage>
               width: size,
               height: size,
               decoration: const BoxDecoration(
-                  color: Colors.green, borderRadius: BorderRadius.all(Radius.circular(100))),
+                  color: Colors.green,
+                  borderRadius: BorderRadius.all(Radius.circular(100))),
               child: const Icon(
                 Icons.phone,
                 color: Colors.white,

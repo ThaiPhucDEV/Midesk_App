@@ -12,7 +12,7 @@ const kErrorColor = Color(0xFFF03738);
 const kDefaultPadding = 20.0;
 const kDefaultPaddingScale = 5.0;
 
-const androidTimeOutAwaitCall = 3;
+const androidTimeOutAwaitCall = 4;
 const iOSTimeOutAwaitCall = 17;
 
 const appName = 'Midesk Chat';
