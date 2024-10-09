@@ -15,8 +15,8 @@ import 'package:midesk/bloc/sip/cubit.dart';
 import 'package:midesk/utils/components/text_customize.dart';
 import 'package:midesk/core/sip_observe.dart';
 import 'package:midesk/model/user/User.dart';
-import 'package:midesk/respository/firebase_push_token.dart';
-import 'package:midesk/respository/setting_repository.dart';
+import 'package:midesk/repositories/firebase_push_token.dart';
+import 'package:midesk/repositories/setting_repository.dart';
 import 'package:midesk/screen/home_screen/bottomNav/setting/screen/ChangePassword.dart';
 import 'package:midesk/screen/home_screen/bottomNav/setting/screen/module_event/ScreenEvent.dart';
 import 'package:midesk/screen/home_screen/bottomNav/setting/screen/module_order/screen_order.dart';
@@ -179,8 +179,6 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
           .whenComplete(() => {
                 BlocProvider.of<TicketsCubit>(context).closeSocketChat(),
                 // print("[DELETE TOKEN FIREBASE]  ${value.toString()}"),
-                BlocProvider.of<AuthenticationBloc>(context).add(AuthenticationLoggedOut()),
-
                 print("####==deleteToken==######"),
               })
           .then((value) {

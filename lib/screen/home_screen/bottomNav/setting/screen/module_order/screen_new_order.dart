@@ -254,7 +254,7 @@ class _ScreenNewOrderState extends State<ScreenNewOrder> {
       children: [
         Container(
             constraints: const BoxConstraints(maxWidth: 140.0, minWidth: 102.0),
-            child: Text('Product :', style: TextStyleCustom.bodyMedium(context, fontWeight: FontWeight.w500))),
+            child: Text('Sản phẩm :', style: TextStyleCustom.bodyMedium(context, fontWeight: FontWeight.w500))),
         Expanded(
           child: SizedBox(
             height: 40,
@@ -393,19 +393,8 @@ class _ScreenNewOrderState extends State<ScreenNewOrder> {
                   keyboardType: TextInputType.text,
                   maxLines: 3,
                   decoration: InputDecoration(
-                      hintText: 'Enter $title'.replaceAll(':', ''),
+                      hintText: 'Enter ${title.toLowerCase()}'.replaceAll(':', ''),
                       hintStyle: const TextStyle(fontSize: 13),
-                      // suffixIcon: IconButton(
-                      //   padding: EdgeInsets.zero,
-                      //   onPressed: () {
-                      //     if (onClear) {
-                      //       controller.text = '';
-                      //       setState(() {});
-                      //     }
-                      //   },
-                      //   icon: Icon(controller!.text.isNotEmpty ? Icons.highlight_remove_sharp : null),
-                      //   splashRadius: 20,
-                      // ),
                       isDense: true,
                       contentPadding: const EdgeInsets.symmetric(vertical: 13.0, horizontal: 6),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)))),

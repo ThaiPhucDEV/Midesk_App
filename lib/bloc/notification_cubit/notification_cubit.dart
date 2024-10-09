@@ -3,7 +3,7 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:midesk/main.dart';
 import 'package:midesk/network/app_exception.dart';
-import 'package:midesk/respository/nofitication_repository.dart';
+import 'package:midesk/repositories/nofitication_repository.dart';
 import 'package:midesk/service/status_network/network_service.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 import '../../model/home/notification/notification.dart';

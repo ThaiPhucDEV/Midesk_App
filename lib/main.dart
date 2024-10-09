@@ -1,7 +1,9 @@
+import 'dart:developer';
+
 import 'package:midesk/bloc/order/order_cubit.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/call/sip_info.dart';
-import 'package:midesk/respository/order_repository.dart';
+import 'package:midesk/repositories/order_repository.dart';
 import 'package:midesk/screen/home_screen/bottomNav/setting/screen/module_order/screen_order.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_ticket_detail.dart';
@@ -303,20 +305,13 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       (InternetConnectionStatus status) {
         switch (status) {
           case InternetConnectionStatus.connected:
-            print('có internet');
+            log('có internet');
             setState(() => MyApp.network = NetworkStatus.connect);
             bool data = PreferenceUtils.getBool('stateInternet') ?? false;
-            print('value stateInternet $data');
-            if (data) {
-              _showAlertNetwork();
-            } else {
-              PreferenceUtils.setBool('stateInternet', true);
-              bool data = PreferenceUtils.getBool('stateInternet') ?? false;
-              print('value stateInternet after update $data');
-            }
+            (data) ? _showAlertNetwork() : PreferenceUtils.setBool('stateInternet', true);
             break;
           case InternetConnectionStatus.disconnected:
-            print('không có internet');
+            log('không có internet');
             setState(() => {MyApp.network = NetworkStatus.disconnect, _showAlertNetwork()});
             break;
         }
@@ -378,6 +373,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           BlocProvider<ContactNewCubit>(create: (context) => ContactNewCubit(customersRepo), child: const ScreenNewContact()),
           BlocProvider<ChartCubit>(create: (context) => ChartCubit(SettingRepo())),
           BlocProvider<TicketNewCubit>(create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat), child: const HomeScreen()),
+          BlocProvider<OrderCubit>(create: (context) => OrderCubit(), child: const ScreenOrder()),
         ],
         child: ScreenUtilInit(
           designSize: const Size(360, 690),

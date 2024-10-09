@@ -72,7 +72,7 @@ class Subscriber extends EventManager implements Owner {
 
     _event_name = parsed.event;
     // this._event_id = parsed.params && parsed.params.id;
-    _event_id = parsed.params['id'];
+    _event_id = parsed.searchParams['id'];
 
     String eventValue = _event_name;
 
@@ -177,7 +177,7 @@ class Subscriber extends EventManager implements Owner {
     }
 
     dynamic eventName = eventHeader.event;
-    num? eventId = eventHeader.params['id'];
+    num? eventId = eventHeader.searchParams['id'];
 
     if (eventName != _event_name || eventId != _event_id) {
       logger.w('Event header does not match SUBSCRIBE');
@@ -245,8 +245,8 @@ class Subscriber extends EventManager implements Owner {
       dynamic reason = subsState.reason;
       dynamic retryAfter = null;
 
-      if (subsState.params != null && subsState.params['retry-after'] != null) {
-        retryAfter = int.tryParse(subsState.params['retry-after'], radix: 10);
+      if (subsState.searchParams != null && subsState.searchParams['retry-after'] != null) {
+        retryAfter = int.tryParse(subsState.searchParams['retry-after'], radix: 10);
       }
 
       _dialogTerminated(C.RECEIVE_FINAL_NOTIFY, reason, retryAfter);

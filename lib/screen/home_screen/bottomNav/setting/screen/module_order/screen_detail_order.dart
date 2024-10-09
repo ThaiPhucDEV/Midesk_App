@@ -1,12 +1,18 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
+import 'package:midesk/bloc/order/detail_order/detail_order_cubit.dart';
+import 'package:midesk/model/order/Detail_Order.dart';
 import 'package:midesk/utils/components/text_customize.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 
+import '../../../../../../bloc/order/detail_order/detail_order_state.dart';
 import '../../../../../../utils/custom_dropdown.dart';
 
 class ScreenDetailOrder extends StatefulWidget {
-  const ScreenDetailOrder({super.key});
+  ScreenDetailOrder({super.key, this.id = ''});
+  String? id;
 
   @override
   State<ScreenDetailOrder> createState() => _ScreenDetailOrderState();
@@ -39,7 +45,7 @@ class _ScreenDetailOrderState extends State<ScreenDetailOrder> {
         body: TabBarView(
           physics: NeverScrollableScrollPhysics(),
           children: [
-            PageDetail(),
+            PageDetail(id: "${widget.id}"),
             PageProduct(),
             PagePaymentHistory(),
           ],
@@ -50,54 +56,72 @@ class _ScreenDetailOrderState extends State<ScreenDetailOrder> {
 }
 
 class PageDetail extends StatefulWidget {
-  PageDetail({super.key});
-
+  PageDetail({super.key, required this.id});
+  String id;
   @override
   State<PageDetail> createState() => _PageDetailState();
 }
 
 class _PageDetailState extends State<PageDetail> {
+  late DetailOrderCubit cubit;
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    cubit = context.read<DetailOrderCubit>();
+    cubit.fetchInforOrder(id: widget.id);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.fromLTRB(20, 5, 20, 20),
-      child: SingleChildScrollView(
-        child: Column(
-          children: [
-            _buildText('Mã đơn hàng:', "DH56922"),
-            _buildText('Khách hàng:', "Xuân trường"),
-            _buildText('Liên hệ:', "Thị Thanh"),
-            _buildText('Người bán:', "Trang Thu"),
-            _buildText('Ngày tạo:', "2022-03-22"),
-            _buildText('Ngày cập nhật:', "2024-01-12"),
-            _buildDropDown(context, selectStatus, data, 'Trạng thái:'),
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Row(children: [
-                Container(
-                    constraints: const BoxConstraints(maxWidth: 130, minWidth: 123.0),
-                    child: Text('Mã hợp đồng:', style: TextStyleCustom.bodyMedium(context, fontWeight: FontWeight.w500))),
-                Expanded(
-                    child: TextFormField(
-                        keyboardType: TextInputType.text,
-                        decoration: InputDecoration(
-                            hintStyle: const TextStyle(fontSize: 14),
-                            contentPadding: const EdgeInsets.all(12),
-                            isCollapsed: true,
-                            isDense: true,
-                            hintText: 'Mã hợp đồng',
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))))),
-                const SizedBox(width: 65.0)
-              ]),
+    return BlocBuilder<DetailOrderCubit, DetailOrderState>(
+      builder: (context, state) {
+        if (state.status == StateDetailOrder.loaded) {
+          String? selectItemStatus = state.orderDetail!.ordStatusValue;
+          textDescriptionController.text = state.orderDetail!.ordDescription!;
+          return Container(
+            padding: EdgeInsets.fromLTRB(20, 5, 20, 20),
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  _buildText('Mã đơn hàng:', "${state.orderDetail?.ordCode}"),
+                  _buildText('Khách hàng:', "${state.orderDetail?.ordCustomerName}"),
+                  _buildText('Liên hệ:', "${state.orderDetail?.ordContactName}"),
+                  _buildText('Người bán:', "Trang Thu"),
+                  _buildText('Ngày tạo:', "${state.orderDetail?.createdAt}"),
+                  _buildText('Ngày cập nhật:', "${state.orderDetail?.updatedAt}"),
+                  _buildDropDown(context, selectItemStatus, listStatus, 'Trạng thái:'),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Row(children: [
+                      Container(
+                          constraints: const BoxConstraints(maxWidth: 130, minWidth: 123.0),
+                          child: Text('Mã hợp đồng:', style: TextStyleCustom.bodyMedium(context, fontWeight: FontWeight.w500))),
+                      Expanded(
+                          child: TextFormField(
+                              keyboardType: TextInputType.text,
+                              decoration: InputDecoration(
+                                  hintStyle: const TextStyle(fontSize: 14),
+                                  contentPadding: const EdgeInsets.all(12),
+                                  isCollapsed: true,
+                                  isDense: true,
+                                  hintText: 'Mã hợp đồng',
+                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))))),
+                      const SizedBox(width: 65.0)
+                    ]),
+                  ),
+                  _buildDropDown(context, selectStatus, data, 'Kênh:'),
+                  _buildDropDown(context, selectStatus, data, 'Nhánh:'),
+                  _buildDropDown(context, selectStatus, data, 'Phiếu:'),
+                  _buildTField(context, title: 'Ghi chú đơn hàng', controller: textDescriptionController),
+                  _buildButton()
+                ],
+              ),
             ),
-            _buildDropDown(context, selectStatus, data, 'Kênh:'),
-            _buildDropDown(context, selectStatus, data, 'Nhánh:'),
-            _buildDropDown(context, selectStatus, data, 'Phiếu:'),
-            _buildTField(context, title: 'Ghi chú đơn hàng'),
-            _buildButton()
-          ],
-        ),
-      ),
+          );
+        } else
+          return Center(child: CircularProgressIndicator());
+      },
     );
   }
 
@@ -127,7 +151,7 @@ class _PageDetailState extends State<PageDetail> {
   String? selectStatus;
 
   List<String> data = ['item11', 'item22'];
-
+  List<String> listStatus = ['Khởi tạo', 'Hủy bỏ', 'Hoàn thành', 'Billing', 'Đã phát thành công', 'Chưa phát được'];
   _buildDropDown(BuildContext context, String? selected, List<String> data, String? hint) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6.0),
@@ -143,7 +167,8 @@ class _PageDetailState extends State<PageDetail> {
     );
   }
 
-  _buildTField(BuildContext buildContext, {String? hint, String title = ''}) {
+  final textDescriptionController = TextEditingController();
+  _buildTField(BuildContext buildContext, {String? hint, String title = '', TextEditingController? controller}) {
     var borderRadius = BorderRadius.circular(12);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -153,6 +178,7 @@ class _PageDetailState extends State<PageDetail> {
           Text(title, style: TextStyleCustom.bodyMedium(buildContext, fontWeight: FontWeight.w500)),
           const SizedBox(height: 10),
           TextFormField(
+            controller: controller,
             keyboardType: TextInputType.text,
             maxLines: 3,
             minLines: 2,
@@ -228,13 +254,14 @@ class _PagePaymentHistoryState extends State<PagePaymentHistory> {
 }
 
 class PageProduct extends StatefulWidget {
-  const PageProduct({super.key});
+  PageProduct({super.key});
 
   @override
   State<PageProduct> createState() => _PageProductState();
 }
 
 class _PageProductState extends State<PageProduct> {
+  late DetailOrderCubit cubit;
   final FocusNode _focusNode = FocusNode();
   @override
   void initState() {
@@ -244,6 +271,7 @@ class _PageProductState extends State<PageProduct> {
         enableSearch = _focusNode.hasFocus;
       });
     });
+    cubit = context.read<DetailOrderCubit>();
   }
 
   @override
@@ -257,87 +285,96 @@ class _PageProductState extends State<PageProduct> {
   @override
   Widget build(BuildContext context) {
     var borderRadius = BorderRadius.circular(12);
-    return SingleChildScrollView(
-        child: Stack(
-      children: [
-        Container(
-            padding: EdgeInsets.all(20),
-            alignment: Alignment.center,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              _buildSearch(borderRadius),
-              const SizedBox(height: 50),
-              const DefaultTextStyle(
-                style: TextStyle(fontWeight: FontWeight.w500, color: Colors.black),
-                child: Row(children: [
-                  Expanded(flex: 2, child: Text("Name")),
-                  Expanded(flex: 2, child: Text("Price")),
-                  Expanded(child: Padding(padding: EdgeInsets.only(left: 0), child: Text("Quantity")))
-                ]),
-              ),
-              const Divider(),
+    return BlocBuilder<DetailOrderCubit, DetailOrderState>(
+      builder: (context, state) {
+        if (state.status == StateDetailOrder.loaded) {
+          return SingleChildScrollView(
+              child: Stack(
+            children: [
               Container(
-                  constraints: const BoxConstraints(maxHeight: 140, minHeight: 50),
-                  child: ListView(children: List.generate(4, (index) => _buildInfoProduct()))),
-              const Divider(),
-              _buildTextAmount('Tổng', '0'),
-              _buildTextAmount('Thuế', '0'),
-              _buildTextAmount('Thuế VAT', '0'),
-              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                Text("Mã giảm giá:", style: TextStyleCustom.bodyLarge(context, fontWeight: FontWeight.w500)),
-                CustomDropDown(data: discount, hint: '- Promotion -', items: ['50.000', '100.000'])
-              ]),
-              _buildTextAmount('Tổng số tiền phải thanh toán', '0'),
-              const SizedBox(height: 40),
-              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                ElevatedButton(
-                  onPressed: () {},
-                  style: ElevatedButton.styleFrom(
-                      backgroundColor: kThemeApp,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      )),
-                  child: Text(translation(context).submit),
-                ),
-                const SizedBox(width: 20),
-                ElevatedButton(
-                    onPressed: () {},
-                    style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                    child: Text(translation(context).cancel))
-              ])
-            ])),
-        if (enableSearch)
-          Positioned(
-            top: 97.0,
-            left: 25.0,
-            child: Container(
-              decoration: BoxDecoration(color: Colors.grey.shade200, borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.2)),
-              height: 150,
-              width: 340,
-              child: Scrollbar(
-                child: ListView(
-                    shrinkWrap: true,
-                    children: List.generate(
-                        12,
-                        (index) => InkWell(
-                              onTap: () {
-                                setState(() {
-                                  enableSearch = false;
-                                });
-                              },
-                              child: Container(
-                                margin: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                                padding: EdgeInsets.all(8.0),
-                                child: const Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [Text('Laptop dell i5 7200 ( tồn kho : 2) '), Divider()],
-                                ),
-                              ),
-                            ))),
-              ),
-            ),
-          )
-      ],
-    ));
+                  padding: EdgeInsets.all(20),
+                  alignment: Alignment.center,
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    _buildSearch(borderRadius),
+                    const SizedBox(height: 50),
+                    const DefaultTextStyle(
+                        style: TextStyle(fontWeight: FontWeight.w500, color: Colors.black),
+                        child: Row(children: [
+                          Expanded(flex: 2, child: Text("Name")),
+                          Expanded(flex: 2, child: Text("Price")),
+                          Expanded(child: Padding(padding: EdgeInsets.only(left: 0), child: Text("Quantity")))
+                        ])),
+                    const Divider(),
+                    Container(
+                        constraints: const BoxConstraints(maxHeight: 140, minHeight: 50),
+                        child: ListView(children: [for (var item in state.orderDetail?.detailProduct ?? []) _buildInfoProduct(item)])),
+                    const Divider(),
+                    _buildTextAmount('Tổng', '0'),
+                    _buildTextAmount('Thuế', '0'),
+                    _buildTextAmount('Thuế VAT', '0'),
+                    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                      Text("Mã giảm giá:", style: TextStyleCustom.bodyLarge(context, fontWeight: FontWeight.w500)),
+                      CustomDropDown(data: discount, hint: '- Promotion -', items: ['50.000', '100.000'])
+                    ]),
+                    _buildTextAmount('Tổng số tiền phải thanh toán', '0'),
+                    const SizedBox(height: 40),
+                    Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      ElevatedButton(
+                        onPressed: () {},
+                        style: ElevatedButton.styleFrom(
+                            backgroundColor: kThemeApp,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            )),
+                        child: Text(translation(context).submit),
+                      ),
+                      const SizedBox(width: 20),
+                      ElevatedButton(
+                          onPressed: () {},
+                          style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                          child: Text(translation(context).cancel))
+                    ])
+                  ])),
+              if (enableSearch)
+                Positioned(
+                  top: 97.0,
+                  left: 25.0,
+                  child: Container(
+                    decoration: BoxDecoration(color: Colors.grey.shade200, borderRadius: BorderRadius.circular(12), border: Border.all(width: 0.2)),
+                    height: 150,
+                    width: 340,
+                    child: Scrollbar(
+                      child: ListView(
+                          shrinkWrap: true,
+                          children: List.generate(
+                              12,
+                              (index) => InkWell(
+                                    onTap: () {
+                                      setState(() {
+                                        enableSearch = false;
+                                      });
+                                    },
+                                    child: Container(
+                                      margin: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                                      padding: EdgeInsets.all(8.0),
+                                      child: const Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [Text('Laptop dell i5 7200 ( tồn kho : 2) '), Divider()],
+                                      ),
+                                    ),
+                                  ))),
+                    ),
+                  ),
+                )
+            ],
+          ));
+        } else {
+          return Center(
+            child: Text('Loaded'),
+          );
+        }
+      },
+    );
   }
 
   Widget _buildSearch(BorderRadius borderRadius) {
@@ -369,15 +406,15 @@ class _PageProductState extends State<PageProduct> {
 
   String? discount;
 
-  Row _buildInfoProduct() {
+  Widget _buildInfoProduct(DetailProduct product) {
+    var data = product.quantity!;
     return Row(
       children: [
-        Expanded(child: Text('Tổng đài MiCXM')),
-        // Expanded(child: Text(formattedPrice, textAlign: TextAlign.start)),
+        Expanded(child: Text('${product.product_name}')),
         Expanded(
             child: TextFormField(
-                keyboardType: TextInputType.numberWithOptions(signed: true),
-                // initialValue: formattedPrice,
+                keyboardType: const TextInputType.numberWithOptions(signed: true),
+                initialValue: product.price.toString(),
                 onFieldSubmitted: (value) {},
                 decoration: const InputDecoration(
                     contentPadding: EdgeInsets.symmetric(vertical: 4), isDense: true, border: OutlineInputBorder(borderSide: BorderSide())),
@@ -391,9 +428,11 @@ class _PageProductState extends State<PageProduct> {
               icon: const Icon(Icons.remove),
               splashRadius: 20,
             ),
-            Text("2"),
+            Text("$data"),
             IconButton(
-              onPressed: () {},
+              onPressed: () {
+                cubit.updateQuantity(product);
+              },
               icon: const Icon(Icons.add),
               splashRadius: 20,
             )

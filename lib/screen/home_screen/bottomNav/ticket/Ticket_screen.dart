@@ -77,6 +77,12 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   }
 
   @override
+  void dispose() {
+    // TODO: implement dispose
+    super.dispose();
+  }
+
+  @override
   void initState() {
     super.initState();
     _cubit = BlocProvider.of<TicketsCubit>(context);

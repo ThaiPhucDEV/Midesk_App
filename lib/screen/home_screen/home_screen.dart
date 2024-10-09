@@ -341,7 +341,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
   _checkPermissionEventOrder() {
     //check per event , key event: other_event//check per order , key order: order
     if (Authorize().IsView('other_event') || Authorize().IsView('order')) {
-      handleCustomeBottomBar(context);
+      customizeBottomBar(context);
       return;
     }
   }
@@ -371,7 +371,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
                       onLongPress: () {
                         if (listBottomBar[selectedIndex] != 'Ticket') return;
                         // add condition permission here : example : authorize['per']!='view' return;
-                        handleCustomeBottomBar(context);
+                        customizeBottomBar(context);
                       },
                       label: translation(context).ticket,
                       pathIcon: 'assets/images/ticket.png'),
@@ -442,7 +442,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
                   buildIconBottom(
                       onLongPress: () {
                         if (listBottomBar[selectedIndex] != 'Setting') return;
-                        handleCustomeBottomBar(context);
+                        customizeBottomBar(context);
                       },
                       label: translation(context).settings,
                       pathIcon: 'assets/images/settings.png'),
@@ -486,7 +486,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
   // List of items in our dropdown menu
   var listOption = ['Ghim', 'Ẩn'];
 
-  void handleCustomeBottomBar(BuildContext context) {
+  void customizeBottomBar(BuildContext context) {
     var colorBr = '252526'.HexToColor();
     showModalBottomSheet(
         backgroundColor: colorBr,
@@ -638,12 +638,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Image.asset(
-          'assets/icon/bag-shopping.png',
-          color: Colors.black54,
-          width: 24.0,
-          height: 24.0,
-        ),
+        Image.asset('assets/icon/bag-shopping.png', color: Colors.black54, width: 24.0, height: 24.0),
         Padding(
             padding: const EdgeInsets.only(left: 4.0, right: 14),
             child: Text('Order', style: TextStyleCustom.labelLarge(context, fontWeight: FontWeight.w500))),

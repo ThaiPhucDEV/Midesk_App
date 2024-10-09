@@ -8,7 +8,7 @@ import '../../model/home/contacts/contacts.dart';
 import '../../model/home/ticket/ticket/category.dart';
 import '../../model/home/ticket/ticket/tags.dart';
 import '../../model/home/ticket/ticket/ticket_model.dart';
-import '../../respository/ticket_repository.dart';
+import '../../repositories/ticket_repository.dart';
 import '../../service/file_local_txt/read_write_category.dart';
 import '../../service/file_local_txt/read_write_tag.dart';
 

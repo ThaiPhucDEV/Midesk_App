@@ -54,19 +54,19 @@ class _ScreenNewProductState extends State<ScreenNewProduct> {
     return spans;
   }
 
-  _buildDropDown(String? selected, List<String> data, String? hint, {bool addNew = false, Function()? onAdd}) {
+  _buildDropDown(String? selected, List<String> data, String? hint, {bool addNew = false, Function()? onAddNew}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6.0),
       child: Row(
         children: [
           ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: 110, minWidth: 110),
+              constraints: const BoxConstraints(maxWidth: 110, minWidth: 110),
               child: Text.rich(TextSpan(children: _buildTextSpans('$hint' ?? '')),
                   style: TextStyleCustom.bodyMedium(context, fontWeight: FontWeight.w500))),
           Expanded(
               child:
                   CustomDropDown(isExpanded: true, data: selected, items: data, height: 40.0, hint: hint!.replaceAll(':', '').replaceAll("*", ''))),
-          (addNew) ? _buildIconAdd(onPressed: () => onAdd!()) : SizedBox(width: 5.0),
+          (addNew) ? _buildIconAdd(onPressed: () => onAddNew!()) : SizedBox(width: 5.0),
         ],
       ),
     );
@@ -99,10 +99,26 @@ class _ScreenNewProductState extends State<ScreenNewProduct> {
               _buildTField(title: 'Tên sản phẩm*:'),
               _buildTField(title: 'Barcode:'),
               _buildTField(title: 'Xuất xứ:'),
-              _buildTField(title: 'Hàng sản xuất*:'),
+              _buildTField(title: 'Hãng sản xuất:'),
               _buildTField(title: 'Khối lượng:'),
-              _buildDropDown(selectedBranch, dataBranch, 'Nhóm sản phẩm*:'),
-              _buildDropDown(selectedBranch, dataBranch, 'Đơn vị:*'),
+              _buildDropDown(
+                selectedBranch,
+                dataBranch,
+                'Nhóm sản phẩm*:',
+                addNew: true,
+                onAddNew: () {
+                  showDialog(context: context, builder: (context) => _buildCreateTField(title: "Nhóm sản phẩm"));
+                },
+              ),
+              _buildDropDown(
+                selectedBranch,
+                dataBranch,
+                'Đơn vị*:',
+                addNew: true,
+                onAddNew: () {
+                  showDialog(context: context, builder: (context) => _buildCreateTField(title: 'Đơn vị'));
+                },
+              ),
               _buildTField(title: 'Giá bán:'),
               _buildTField(title: 'Giá vốn:'),
               _buildTField(title: 'Tồn kho:'),
@@ -139,9 +155,32 @@ class _ScreenNewProductState extends State<ScreenNewProduct> {
                 ElevatedButton(
                     onPressed: () {},
                     style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                    child: Text(translation(context).cancel))
+                    child: Text('Quay lại'))
               ])
             ]))));
+  }
+
+  _buildCreateTField({String title = ''}) {
+    return Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text(title, style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
+              Container(color: Colors.grey.shade300, height: 1, margin: const EdgeInsets.only(bottom: 10, top: 12)),
+              TextFormField(
+                  decoration: InputDecoration(
+                      hintText: title.replaceAll(':', ''),
+                      hintStyle: const TextStyle(fontSize: 13),
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 13.0, horizontal: 6),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)))),
+              const SizedBox(height: 20),
+              ElevatedButton(
+                  onPressed: () {},
+                  style: ElevatedButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), backgroundColor: kThemeApp),
+                  child: const Padding(padding: EdgeInsets.symmetric(horizontal: 20), child: Text("SUBMIT")))
+            ])));
   }
 
   _buildTField({String title = '', String hint = ''}) {
@@ -150,9 +189,9 @@ class _ScreenNewProductState extends State<ScreenNewProduct> {
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(children: [
         Container(
-            constraints: BoxConstraints(maxWidth: 110, minWidth: 110),
+            constraints: const BoxConstraints(maxWidth: 110, minWidth: 110),
             child: Text.rich(TextSpan(children: _buildTextSpans(title)), style: TextStyleCustom.bodyMedium(context, fontWeight: FontWeight.w500))),
-        SizedBox(width: 5),
+        const SizedBox(width: 5),
         Expanded(
             child: TextFormField(
                 keyboardType: TextInputType.text,
@@ -161,7 +200,7 @@ class _ScreenNewProductState extends State<ScreenNewProduct> {
                     contentPadding: const EdgeInsets.all(12),
                     isCollapsed: true,
                     isDense: true,
-                    hintText: isHint.replaceAll(':', '').replaceAll('*', ''),
+                    hintText: isHint.replaceAll(':', '').replaceAll('*', '').replaceAll('Khối lượng', '(Kg)'),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))))),
         const SizedBox(width: 10.0)
       ]),
