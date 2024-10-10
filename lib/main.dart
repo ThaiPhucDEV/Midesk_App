@@ -1,3 +1,4 @@
+import 'package:is_lock_screen/is_lock_screen.dart';
 import 'package:midesk/bloc/order/order_cubit.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/call/sip_info.dart';
@@ -51,7 +52,6 @@ class ListenRejectCallSip implements MiFoneHelperListener {
 
   @override
   void registrationStateChanged(RegistrationState state) {
-    print("RegistrationState reject call: ${state.state}");
   }
 
   @override
@@ -110,7 +110,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     return;
   }
   if (type == "incoming") {
-    bool isLocked = PreferenceUtils.getBool(PrefKey.isTurnOffScreen)!;
+    bool isLocked = (await isLockScreen()) ?? true;
     if (isLocked == false) {
       if (PreferenceUtils.getBool(PrefKey.isAllowLaunchApp) == true &&
           await Permission.systemAlertWindow.isGranted) {

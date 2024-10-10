@@ -85,5 +85,4 @@ class PrefKey {
   static String isAllowMicrophone = "isAllowMicrophone";
   static String isAllowLaunchApp = "isAllowLaunchApp";
   static String isLaunchedApp = "isLaunchedApp";
-  static String isTurnOffScreen = "isTurnOffScreen";
 }
