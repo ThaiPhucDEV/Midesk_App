@@ -148,8 +148,8 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
         timerTimeOut.cancel();
       });
     } else {
-      if (!isCallOut) {
-        playAudio("assets/audios/incoming-sound.mp3");
+      if (!isCallOut && !isFromPusher) {
+        playAudio("audios/incoming-sound.mp3");
       }
     }
   }
@@ -243,12 +243,13 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
                 call: currCall!, isEnableSpeaker: isEnableSpeaker);
           }
           if (isDeclineCall) {
+            isDeclineCall = false;
             currCall!.hangup({"cause": Causes.BUSY, "status_code": 486});
           }
         }
       }
-      if (isCallOut) {
-        playAudio("assets/audios/ring-sound.mp3");
+      if (isCallOut && !isFromPusher) {
+        playAudio("audios/ring-sound.mp3");
       }
     } else if (state.state == CallStateEnum.ENDED ||
         state.state == CallStateEnum.FAILED) {
