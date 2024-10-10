@@ -504,42 +504,39 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
                           builder: (context) => Dialog(
                               backgroundColor: Colors.transparent,
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                              child: Stack(
-                                children: [
-                                  Container(
+                              child: Stack(children: [
+                                Container(
                                     margin: const EdgeInsets.only(top: 13.0, right: 12.0, left: 12.0),
-                                    padding: EdgeInsets.only(top: 10),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      shape: BoxShape.rectangle,
-                                      borderRadius: BorderRadius.circular(16.0),
-                                    ),
+                                    padding: const EdgeInsets.only(top: 10),
+                                    decoration:
+                                        BoxDecoration(color: Colors.white, shape: BoxShape.rectangle, borderRadius: BorderRadius.circular(16.0)),
                                     child: SizedBox(
-                                      width: double.infinity,
-                                      child: StatefulBuilder(
-                                          builder: (context, setState) =>
-                                              Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-                                                Padding(
-                                                    padding: const EdgeInsets.only(top: 10.0, bottom: 20),
-                                                    child: Text('Tuỳ chỉnh thanh tab',
-                                                        style: TextStyleCustom.titleMedium(context, fontWeight: FontWeight.w500))),
-                                                _buildPinEvent(context, setState),
-                                                Padding(
-                                                  padding: const EdgeInsets.symmetric(vertical: 15.0),
-                                                  child: _buildPinOrder(context, setState),
-                                                ),
-                                                const SizedBox(height: 20)
-                                              ])),
-                                    ),
-                                  ),
-                                  Positioned(
-                                      top: 0,
-                                      right: 0,
-                                      child: GestureDetector(
-                                          onTap: () => Navigator.pop(context),
-                                          child: const CircleAvatar(minRadius: 14, backgroundColor: Colors.red, child: Icon(Icons.close))))
-                                ],
-                              ))).whenComplete(() => setState(() {}));
+                                        width: double.infinity,
+                                        child: StatefulBuilder(
+                                            builder: (context, setState) =>
+                                                Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+                                                  Padding(
+                                                      padding: const EdgeInsets.only(top: 10.0, bottom: 10),
+                                                      child: Column(
+                                                        children: [
+                                                          Text(translation(context).customizeTab,
+                                                              style: TextStyleCustom.titleMedium(context, fontWeight: FontWeight.w500)),
+                                                          const SizedBox(height: 10),
+                                                          const Divider(thickness: 1, endIndent: 10, indent: 10),
+                                                        ],
+                                                      )),
+                                                  _buildPinEvent(context, setState),
+                                                  Padding(
+                                                      padding: const EdgeInsets.symmetric(vertical: 15), child: _buildPinOrder(context, setState)),
+                                                  const SizedBox(height: 20)
+                                                ])))),
+                                Positioned(
+                                    top: 0,
+                                    right: 0,
+                                    child: GestureDetector(
+                                        onTap: () => Navigator.pop(context),
+                                        child: const CircleAvatar(minRadius: 14, backgroundColor: Colors.red, child: Icon(Icons.close))))
+                              ]))).whenComplete(() => setState(() {}));
                     }
                   },
                   child: Column(
@@ -569,17 +566,18 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
     bool isAgent = Authorize().IsView('social');
     return Row(
       mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.start,
       children: [
-        Image.asset(
-          'assets/icon/calendar.png',
-          color: Colors.black54,
-          width: 24.0,
-          height: 24.0,
-        ),
         // const Icon(Icons.calendar_month, size: 18),
-        Padding(
-            padding: const EdgeInsets.only(left: 4.0, right: 14),
-            child: Text('Event', style: TextStyleCustom.labelLarge(context, fontWeight: FontWeight.w500))),
+        Container(
+          constraints: const BoxConstraints(maxWidth: 110),
+          child: Row(children: [
+            Image.asset('assets/icon/calendar.png', color: Colors.black54, width: 24.0, height: 24.0),
+            Container(
+                padding: const EdgeInsets.only(left: 4.0, right: 14),
+                child: Text(translation(context).event, style: TextStyleCustom.labelLarge(context, fontWeight: FontWeight.w500))),
+          ]),
+        ),
         SizedBox(
           width: 130,
           child: DropdownButton2(
@@ -588,14 +586,20 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
             dropdownPadding: EdgeInsets.zero,
             buttonHeight: 30,
             dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
-            hint: Text(selectedEvent ?? "-${translation(context).choose}-"),
+            hint: Text(
+              selectedEvent ?? "-${translation(context).choose}-",
+              style: const TextStyle(fontSize: 14),
+            ),
             value: selectedEvent,
             isDense: true,
             icon: const Icon(Icons.keyboard_arrow_down),
             items: listOption.map((String items) {
               return DropdownMenuItem(
                 value: items,
-                child: Text(items),
+                child: Text(
+                  items,
+                  style: const TextStyle(fontSize: 14),
+                ),
               );
             }).toList(),
             onChanged: (String? newValue) {
@@ -636,12 +640,20 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
   Row _buildPinOrder(BuildContext context, StateSetter setState) {
     bool isAgent = Authorize().IsView('social');
     return Row(
+      mainAxisAlignment: MainAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Image.asset('assets/icon/bag-shopping.png', color: Colors.black54, width: 24.0, height: 24.0),
-        Padding(
-            padding: const EdgeInsets.only(left: 4.0, right: 14),
-            child: Text('Order', style: TextStyleCustom.labelLarge(context, fontWeight: FontWeight.w500))),
+        Container(
+          constraints: const BoxConstraints(maxWidth: 110),
+          child: Row(
+            children: [
+              Image.asset('assets/icon/bag-shopping.png', width: 24.0, height: 24.0),
+              Container(
+                  padding: const EdgeInsets.only(left: 4.0, right: 14),
+                  child: Text(translation(context).order, style: TextStyleCustom.labelLarge(context, fontWeight: FontWeight.w500))),
+            ],
+          ),
+        ),
         SizedBox(
           width: 130,
           child: DropdownButton2(
@@ -650,14 +662,17 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
             buttonDecoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(width: 0.2)),
             dropdownPadding: EdgeInsets.zero,
             dropdownDecoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
-            hint: Text(selectedOrder ?? "-${translation(context).choose}-"),
+            hint: Text(
+              selectedOrder ?? "-${translation(context).choose}-",
+              style: const TextStyle(fontSize: 14),
+            ),
             value: selectedOrder,
             isDense: true,
             icon: const Icon(Icons.keyboard_arrow_down),
             items: listOption.map((String items) {
               return DropdownMenuItem(
                 value: items,
-                child: Text(items),
+                child: Text(items, style: const TextStyle(fontSize: 14)),
               );
             }).toList(),
             onChanged: (String? newValue) {

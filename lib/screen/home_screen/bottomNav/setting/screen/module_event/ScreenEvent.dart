@@ -137,19 +137,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
             Expanded(
               child: isModeDefault
                   ? ListView(
-                      controller: widget.scrollController, physics: AlwaysScrollableScrollPhysics(),
-                      // mainAxisSize: MainAxisSize.min,
+                      controller: widget.scrollController,
+                      physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
                       children: [
-                        SizedBox(height: 80.0, width: double.infinity, child: _buildHeader()),
-                        SizedBox(height: 40.0, width: double.infinity, child: _buildWeekDays()),
-                        SizedBox(
-                          height: 270.0,
-                          width: double.infinity,
-                          child: _buildCalendar(),
-                        ),
-                      ],
-                    )
-                  : ListView(controller: widget.scrollController, physics: AlwaysScrollableScrollPhysics(), children: [
+                          SizedBox(height: 80.0, width: double.infinity, child: _buildHeader()),
+                          SizedBox(height: 40.0, width: double.infinity, child: _buildWeekDays()),
+                          SizedBox(height: 270.0, width: double.infinity, child: _buildCalendar())
+                        ])
+                  : ListView(controller: widget.scrollController, physics: const AlwaysScrollableScrollPhysics(), children: [
                       for (int index = 0; index < dataMock.length; index++)
                         GestureDetector(
                           key: listKey[index],
@@ -394,7 +389,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     }
 
     return GridView.count(
-      crossAxisCount: 7, physics: NeverScrollableScrollPhysics(), // 7 cột cho các ngày trong tuần
+      crossAxisCount: 7, physics: const NeverScrollableScrollPhysics(), // 7 cột cho các ngày trong tuần
       children: dayWidgets,
     );
   }
@@ -609,7 +604,7 @@ class _ScreenDetailEventState extends State<ScreenDetailEvent> {
           buildItemTField('Phiếu :', onlyRead: true),
           buildItemDropDown('Bộ phận xử lý*', ['Hoang han', 'Van quoc', 'Tan tien'], isExpanded: true, value: filter3),
           buildItemDropDown('Người xử lý*', ['Hoang han', 'Van quoc', 'Tan tien'], isExpanded: true, value: filter3),
-          SizedBox(height: 14),
+          const SizedBox(height: 14),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 100),
             child: ElevatedButton(
@@ -638,7 +633,7 @@ class _ScreenDetailEventState extends State<ScreenDetailEvent> {
   Widget _buildSelectDay(String title) {
     return Expanded(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text.rich(TextSpan(children: _buildTextSpans('$title*'), style: TextStyle(fontWeight: FontWeight.w600))),
+      Text.rich(TextSpan(children: _buildTextSpans('$title*'), style: const TextStyle(fontWeight: FontWeight.w600))),
       Row(children: [
         Expanded(
             child: Padding(
@@ -752,7 +747,7 @@ class _ScreenDetailEventState extends State<ScreenDetailEvent> {
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       // Sử dụng DefaultTextStyle
-      Text.rich(TextSpan(children: _buildTextSpans(title), style: TextStyle(fontWeight: FontWeight.w600))),
+      Text.rich(TextSpan(children: _buildTextSpans(title), style: const TextStyle(fontWeight: FontWeight.w600))),
       Padding(
           padding: const EdgeInsets.all(8.0),
           child: TextFormField(
@@ -778,7 +773,7 @@ class _ScreenDetailEventState extends State<ScreenDetailEvent> {
 
   Column buildItemDropDown(String title, List<String> listData, {bool isExpanded = false, String? value}) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text.rich(TextSpan(children: _buildTextSpans(title), style: TextStyle(fontWeight: FontWeight.w600))),
+      Text.rich(TextSpan(children: _buildTextSpans(title), style: const TextStyle(fontWeight: FontWeight.w600))),
       Row(children: [
         Expanded(
             child: Container(

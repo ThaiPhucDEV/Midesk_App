@@ -185,7 +185,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
   String? selectChannel;
   List<String> listChannel = ['Facebook', 'Zalo', 'LiveChat', 'Solved'];
 
-  // translation name
+  // handle translation name
   _translationFilter(String input) {
     log('input name $input');
     switch (input) {

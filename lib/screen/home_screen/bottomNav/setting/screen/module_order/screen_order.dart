@@ -174,7 +174,7 @@ class _ScreenOrderState extends State<ScreenOrder> {
                     borderRadius: BorderRadius.circular(16.0),
                   )),
               onPressed: () {
-                _showDialogFilter().then((value) {});
+                _showDialogFilter();
               },
               child: buildIconFilter()))
     ]);
@@ -250,7 +250,7 @@ class _ScreenOrderState extends State<ScreenOrder> {
       key: listKey[index],
       onTap: () => _showPopupMenu(index, order),
       child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 6.0),
+          margin: const EdgeInsets.symmetric(horizontal: 15.0, vertical: 6.0),
           padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(20.0), border: Border.all(width: 0.2), color: Colors.grey.shade100),
           child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
@@ -263,6 +263,7 @@ class _ScreenOrderState extends State<ScreenOrder> {
               _buildText("Phiếu:", "${order.ticketId ?? 'Trống'}", isLeft: true),
               Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: _buildText("Kênh:", "${order.ordGroupName ?? 'Trống'}", isLeft: true)),
             ])),
+            const SizedBox(width: 10.0),
             Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               _buildText("Tổng tiền:", order.formattedTotal(int.parse(order.ordRestOfTotal ?? ""))),
@@ -286,12 +287,11 @@ class _ScreenOrderState extends State<ScreenOrder> {
   final dateTextController = TextEditingController();
 
   Future<void> _showDialogFilter() async {
-    var getKey = PreferenceUtils.getString('keyDomain');
-    if (getKey!.contains('uat')) {
-      listChannel = ['Đại lý', 'Marketting', 'Onlline', "Shop", 'Siêu thị'];
-    } else {
-      listChannel = ['Chat', 'Facebook', 'Kênh thoại', "Phone", 'Thị trường'];
-    }
+    var getKey = PreferenceUtils.getString('keyDomain') ?? "";
+    (getKey.contains('uat') || getKey.isEmpty)
+        ? listChannel = ['Đại lý', 'Marketting', 'Onlline', "Shop", 'Siêu thị']
+        : listChannel = ['Chat', 'Facebook', 'Kênh thoại', "Phone", 'Thị trường'];
+
     await showDialog(
         context: context,
         builder: (context) => Dialog(

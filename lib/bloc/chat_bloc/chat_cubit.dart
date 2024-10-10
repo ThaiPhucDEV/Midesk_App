@@ -18,6 +18,7 @@ class ChatCubit extends Cubit<ChatState> {
   int? result;
   static List<ChatMessage> chatsOriginal = [];
   bool loadingShimmer = false;
+
   // check current context is Detail or List chat
   static bool isContextDetail = false;
   // turn on mode filter Chat

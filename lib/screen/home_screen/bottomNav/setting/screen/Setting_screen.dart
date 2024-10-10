@@ -600,7 +600,7 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                           // width: SizeExtension.screenWidth! * 0.50,
                           child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
                         Text(translation(context).extensionst, style: const TextStyle(fontWeight: FontWeight.w500)),
-                        SizedBox(width: 40),
+                        const SizedBox(width: 40),
                         Container(
                           padding: const EdgeInsets.symmetric(vertical: 2.0),
                           child: Text(extensionNumber, style: const TextStyle(fontSize: 15)),
