@@ -96,6 +96,7 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
           print("DA initRoom SOCKET-------->>");
         });
         CallKeep.instance.onEvent.listen((event) async {
+          print("IOS CK: ${event?.type}");
           if (event == null) return;
           switch (event.type) {
             case CallKeepEventType.callAccept:
@@ -259,7 +260,9 @@ class CallCubit extends Cubit<AppCallState> implements MiFoneHelperListener {
       assetsAudioPlayer.stop();
       if (isFromPusher || isLaunchedApp) {
         await CallKeep.instance.endAllCalls();
-        if (Platform.isIOS && state.state == CallStateEnum.FAILED && !isEndCallFromSocket) {
+        if (Platform.isIOS &&
+            state.state == CallStateEnum.FAILED &&
+            !isEndCallFromSocket) {
           await AppMethodChannel.instance.invokeMethod(MethodKey.missedCall);
         }
         SipCubit.instance.helper.unregister(true);
