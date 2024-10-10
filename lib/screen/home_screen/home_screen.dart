@@ -754,11 +754,13 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
       } else if (isHideBottom('Contact')) {
         return ContactScreen(scrollController: scrollController);
       } else if (isHideBottom('Order')) {
-        return const ScreenOrder();
+        return ScreenOrder(scrollController: scrollController);
       } else if (isHideBottom('Event')) {
-        return const ScreenEvent();
+        return ScreenEvent(
+          scrollController: scrollController,
+        );
       } else if (isHideBottom('Setting')) {
-        return const SettingScreen();
+        return SettingScreen(scrollController: scrollController);
       }
     } else {
       if (isHideBottom('Ticket')) {
@@ -768,13 +770,13 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
       } else if (isHideBottom('Contact')) {
         return ContactScreen(scrollController: scrollController);
       } else if (isHideBottom('Order')) {
-        return const ScreenOrder();
+        return ScreenOrder(scrollController: scrollController);
       } else if (isHideBottom('Event')) {
-        return const ScreenEvent();
+        return ScreenEvent(scrollController: scrollController);
       } else if (isHideBottom('Notification')) {
         return NotifiScreen(controllerScroll: scrollController);
       } else if (isHideBottom('Setting')) {
-        return const SettingScreen();
+        return SettingScreen(scrollController: scrollController);
       }
     }
   }

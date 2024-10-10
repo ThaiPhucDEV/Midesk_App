@@ -37,8 +37,8 @@ import '../../../../../lang/l10n/language_constant.dart';
 import '../chartScreen/chart_screen.dart';
 
 class SettingScreen extends StatefulWidget {
-  const SettingScreen({Key? key}) : super(key: key);
-
+  SettingScreen({Key? key, required this.scrollController}) : super(key: key);
+  ScrollController scrollController;
   @override
   State<SettingScreen> createState() => _SettingScreenState();
 }
@@ -715,7 +715,12 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                           image: Image.asset('assets/icon/calendar.png', color: '737373'.HexToColor()),
                           data: "\t" + translation(context).event),
                       onTap: () {
-                        Navigator.push(context, MaterialPageRoute(builder: (context) => const ScreenEvent()));
+                        Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) => ScreenEvent(
+                                      scrollController: ScrollController(),
+                                    )));
                       }),
                   GestureDetector(
                       // borderRadius:
@@ -728,7 +733,7 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                             MaterialPageRoute(
                                 builder: (context) => BlocProvider(
                                       create: (context) => OrderCubit(),
-                                      child: const ScreenOrder(),
+                                      child: ScreenOrder(scrollController: widget.scrollController),
                                       lazy: true,
                                     )));
                         // BlocProvider<OrderCubit>(create: (context) => OrderCubit(), child: const ScreenOrder()),

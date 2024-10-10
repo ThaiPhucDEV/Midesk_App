@@ -20,8 +20,9 @@ import '../../../../../../utils/customeRangePicker.dart';
 import '../../../customer/screen_profile.dart';
 
 class ScreenOrder extends StatefulWidget {
-  const ScreenOrder({super.key});
+  ScreenOrder({super.key, this.scrollController});
 
+  ScrollController? scrollController;
   @override
   State<ScreenOrder> createState() => _ScreenOrderState();
 }
@@ -32,6 +33,7 @@ class _ScreenOrderState extends State<ScreenOrder> {
   bool enableClear = false;
   final searchController = TextEditingController();
   int page = 1;
+
   @override
   void initState() {
     cubit = context.read<OrderCubit>();
@@ -39,22 +41,20 @@ class _ScreenOrderState extends State<ScreenOrder> {
     // TODO: implement initState
     super.initState();
     searchController.addListener(() {
-      setState(() {
-        enableClear = searchController.text.isNotEmpty;
-      });
+      setState(() => enableClear = searchController.text.isNotEmpty);
     });
-    scrollController.addListener(() {
-      if (scrollController.position.pixels == scrollController.position.maxScrollExtent) {
-        log('loadmore TRUE');
-        setState(() {
-          page++;
-        });
-        cubit.fetchListOrder(page: page, loadMore: true);
+    widget.scrollController!.addListener(() {
+      if (mounted) {
+        if (widget.scrollController!.position.pixels == widget.scrollController!.position.maxScrollExtent) {
+          log('loadmore TRUE');
+          setState(() => page++);
+          cubit.fetchListOrder(page: page, loadMore: true);
+        }
       }
     });
   }
 
-  ScrollController scrollController = ScrollController();
+  // ScrollController scrollController = ScrollController();
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -80,8 +80,9 @@ class _ScreenOrderState extends State<ScreenOrder> {
                         child: Stack(
                       children: [
                         ListView.builder(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            controller: widget.scrollController,
                             padding: const EdgeInsets.only(top: 10.0),
-                            controller: scrollController,
                             itemBuilder: (context, index) {
                               if (index < state.orders!.length) {
                                 return _buildItemOrder(index, state.orders![index]);

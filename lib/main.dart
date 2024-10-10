@@ -373,7 +373,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           BlocProvider<ContactNewCubit>(create: (context) => ContactNewCubit(customersRepo), child: const ScreenNewContact()),
           BlocProvider<ChartCubit>(create: (context) => ChartCubit(SettingRepo())),
           BlocProvider<TicketNewCubit>(create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat), child: const HomeScreen()),
-          BlocProvider<OrderCubit>(create: (context) => OrderCubit(), child: const ScreenOrder()),
+          BlocProvider<OrderCubit>(create: (context) => OrderCubit(), child:   ScreenOrder(scrollController: scrollController)),
         ],
         child: ScreenUtilInit(
           designSize: const Size(360, 690),

@@ -45,7 +45,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
   Timer? timer;
   late ChatCubit _cubit;
   String? receivedState;
-  TextEditingController _controller = TextEditingController();
+  TextEditingController _searchController = TextEditingController();
 
   /// declare filter chat
   List<String> selectOptions = [];
@@ -59,6 +59,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
   String? endDate;
   DateTime? start;
   DateTime? end;
+  bool isShowDelete = false;
 
   Widget appBarTitle = Text(
     locateCurrent == 'vi' ? "Tin nhắn" : 'Message',
@@ -81,7 +82,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
     PreferenceUtils.setBool('firstLoadMore', false);
     _cubit.fetchChats(index: 0, first: true);
     _cubit.fetchParamsDynamic();
-    _controller = TextEditingController();
+    _searchController = TextEditingController();
     widget.scrollController?.addListener(setupScrollController);
     _tabbarController = TabController(length: 4, vsync: this, initialIndex: 0);
     // _tabbarController.addListener(addListenertabController);
@@ -148,76 +149,27 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
       return Scaffold(
           appBar: AppBar(
             elevation: 0,
-            title: appBarTitle,
+            // title: appBarTitle,
             centerTitle: true,
-            // title: Column(children: [
-            //   SizedBox(
-            //       width: 200,
-            //       child: Row(children: [
-            //         Expanded(
-            //             child: CustomDropDown(
-            //                 height: 40,
-            //                 isExpanded: true,
-            //                 items: listChannel,
-            //                 data: selectChannel,
-            //                 hint: "All Chat",
-            //                 onBackSelected: (p0) => setState(() {
-            //                       selectChannel = p0;
-            //                     })))
-            //       ]))
-            // ]),
+            title: Column(children: [
+              SizedBox(
+                  width: 200,
+                  child: Row(children: [
+                    Expanded(
+                        child: CustomDropDown(
+                            height: 40,
+                            isExpanded: true,
+                            items: listChannel,
+                            data: selectChannel,
+                            hint: "All Chat",
+                            onBackSelected: (p0) => setState(() {
+                                  selectChannel = p0;
+                                })))
+                  ]))
+            ]),
             actions: <Widget>[
               IconButton(
-                  icon: actionIcon,
-                  onPressed: () {
-                    setState(() {
-                      if (this.actionIcon.icon == Icons.search) {
-                        this.actionIcon = const Icon(Icons.close);
-                        this.appBarTitle = TextField(
-                          onChanged: (value) {
-                            if (value.isEmpty) {
-                              _cubit.searchContactsCubit(data: _controller.text);
-                            }
-                          },
-                          controller: _controller,
-                          style: const TextStyle(color: Colors.white),
-                          onSubmitted: (value) {
-                            _cubit.searchContactsCubit(data: _controller.text);
-                          },
-                          decoration: InputDecoration(
-                            prefixIcon: IconButton(
-                              icon: const Icon(Icons.search),
-                              onPressed: () {
-                                debouncing(
-                                  function: () {
-                                    print('get search from keyword: ${_controller.text}');
-                                    _cubit.searchContactsCubit(data: _controller.text);
-                                  },
-                                );
-                              },
-                              color: Colors.white,
-                            ),
-                            hintText: translation(context).search,
-                            contentPadding: const EdgeInsets.fromLTRB(0, 15.0, 0, 0),
-                            hintStyle: const TextStyle(color: Colors.white),
-                            enabledBorder: const UnderlineInputBorder(
-                              borderSide: BorderSide(color: Colors.white),
-                            ),
-                            focusedBorder: const UnderlineInputBorder(
-                              borderSide: BorderSide(color: Colors.white),
-                            ),
-                          ),
-                        );
-                      } else {
-                        actionIcon = const Icon(Icons.search);
-                        appBarTitle = Text(translation(context).message);
-                        _controller.text = "";
-                        _cubit.fetchChats(index: state.pageIndex);
-                      }
-                    });
-                  }),
-              IconButton(
-                  icon: const Icon(Icons.filter_alt),
+                  icon: Icon(Icons.filter_alt),
                   onPressed: () {
                     _handleFilter(state, formatDateChat, context);
                   }),
@@ -231,7 +183,24 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
   }
 
   String? selectChannel;
-  List<String> listChannel = ['Facebook', 'Viber', 'Instagram', 'Zalo', 'LiveChat', 'Solved'];
+  List<String> listChannel = ['Facebook', 'Zalo', 'LiveChat', 'Solved'];
+
+  // translation name
+  _translationFilter(String input) {
+    log('input name $input');
+    switch (input) {
+      case 'Channels' || "Kênh":
+        return translation(context).channel;
+      case 'Options' || "Trạng thái":
+        return translation(context).options;
+      case 'Assignee' || "Chỉ định xử lý":
+        return translation(context).assignee;
+      case 'Fanpage' || "Trang":
+        return translation(context).fanpage;
+      default:
+        return input;
+    }
+  }
 
   void _handleFilter(ChatState state, DateFormat formatDateChat, BuildContext context) {
     showDialog(
@@ -254,6 +223,8 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                             Flexible(
                                 child: SingleChildScrollView(
                                     child: Column(mainAxisSize: MainAxisSize.min, children: [
+                              _buildSearch(context, setState),
+                              const SizedBox(height: 5),
                               for (var element in state.rowDialogFilter)
                                 Padding(
                                   padding: const EdgeInsets.all(4.0),
@@ -262,7 +233,8 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                       collapsedBackgroundColor: Colors.grey.shade100,
                                       textColor: Colors.blue,
                                       backgroundColor: Colors.grey.shade100,
-                                      title: Text(element.subject, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14)),
+                                      title: Text(_translationFilter(element.subject),
+                                          style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14)),
                                       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
                                       collapsedShape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
                                       children: [
@@ -343,7 +315,8 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                           mainAxisAlignment:
                                               (initDateChat() != currentDate) ? MainAxisAlignment.spaceBetween : MainAxisAlignment.start,
                                           children: [
-                                            const Text("Custom", style: TextStyle(fontWeight: FontWeight.w500, fontSize: 14, color: Colors.black)),
+                                            Text(translation(context).custom,
+                                                style: TextStyle(fontWeight: FontWeight.w500, fontSize: 14, color: Colors.black)),
                                             Text("\t\t${selectDate.split('-').first} to ", style: const TextStyle(fontSize: 12, color: Colors.grey)),
                                             Text(selectDate.split('-').last, style: const TextStyle(fontSize: 12, color: Colors.grey)),
                                             if (initDateChat() != currentDate)
@@ -379,6 +352,7 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
                                     _cubit.filterChat(
                                         channels: selectChannels,
                                         options: selectOptions,
+                                        search: _searchController.text,
                                         assignee: selectAssignee,
                                         fanpages: selectFanpages,
                                         tags: selectTags,
@@ -416,6 +390,31 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
         log('người dùng bấm ra ngoài hộp thoại');
       }
     });
+  }
+
+  Widget _buildSearch(BuildContext context, dynamic setState) {
+    return Container(
+        margin: const EdgeInsets.symmetric(horizontal: 10.0),
+        child: TextFormField(
+            onChanged: (value) {
+              if (value.isNotEmpty) setState(() => isShowDelete = _searchController.text.isNotEmpty);
+            },
+            controller: _searchController,
+            decoration: InputDecoration(
+                suffixIcon: isShowDelete
+                    ? IconButton(
+                        icon: const Icon(Icons.highlight_remove_sharp, color: Colors.black),
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => isShowDelete = !isShowDelete);
+                        })
+                    : null,
+                isDense: true,
+                hintText: translation(context).searchByName,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(14.0)),
+                filled: true,
+                hintStyle: TextStyle(color: Colors.grey[800]),
+                fillColor: Colors.white70)));
   }
 
   String formatTime() {
@@ -654,60 +653,5 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
       ]);
       // return LoadingShimmer.loadingShimmer(type: TypeLoading.chat);
     });
-  }
-
-  Widget _loadingIndicator() {
-    return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: Center(child: ItemLoading()),
-    );
-  }
-
-  _buildChild(BuildContext context) {
-    return Container(
-      height: 150,
-      decoration: const BoxDecoration(color: Colors.redAccent, shape: BoxShape.rectangle, borderRadius: BorderRadius.all(Radius.circular(12))),
-      child: Column(
-        children: <Widget>[
-          Container(
-            // ignore: sort_child_properties_last
-            child: Padding(
-              padding: const EdgeInsets.all(12.0),
-              child: Image.asset(
-                dialogImage,
-                height: 40,
-                width: 40,
-              ),
-            ),
-            width: double.infinity,
-            decoration: const BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.rectangle,
-                borderRadius: BorderRadius.only(topLeft: Radius.circular(12), topRight: Radius.circular(12))),
-          ),
-          const SizedBox(
-            height: 20,
-          ),
-          const Padding(
-            padding: EdgeInsets.only(bottom: 5.0),
-            child: Text(
-              'Login Expired',
-              style: TextStyle(fontSize: 20, color: Colors.white, fontWeight: FontWeight.bold),
-            ),
-          ),
-          Container(
-            alignment: Alignment.center,
-            child: const Padding(
-              padding: EdgeInsets.only(right: 16, left: 16),
-              child: Text(
-                'Log back into the app',
-                style: TextStyle(color: Colors.white, fontSize: 14),
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }

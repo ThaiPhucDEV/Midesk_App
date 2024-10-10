@@ -508,6 +508,7 @@ class ChatCubit extends Cubit<ChatState> {
       List<String>? fanpages,
       List<String>? channels,
       List<String>? assignee,
+      String? search,
       String startDate = '',
       String endDate = ''}) async {
     emit(state.copyWith(status: StateStatus.loadingShadow, enableFilter: true));
@@ -523,7 +524,9 @@ class ChatCubit extends Cubit<ChatState> {
     _startDate = startDate;
     _endDate = endDate;
     // insertNotEmpty(queryFanpage, outPutData);
-    await chatRepo.fetchChat(filterAdvanced: data, index: state.index, enableFilter: true, startDate: startDate, endDate: endDate).then((value) {
+    await chatRepo
+        .fetchChat(filterAdvanced: data, dataSearch: search, index: state.index, enableFilter: true, startDate: startDate, endDate: endDate)
+        .then((value) {
       var data = (value['data']['data'] as List).map((e) => ChatMessage.fromRawJson(e)).toList();
       emit(state.copyWith(status: StateStatus.loaded, enableFilter: true, chats: data, canLoadmore: false));
     });
