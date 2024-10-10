@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/auth_bloc/auth_state.dart';
 import 'package:midesk/repositories/user_repository.dart';
+import 'package:midesk/bloc/sip/cubit.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/service_singleton.dart';
@@ -45,6 +46,7 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
     removeKeys();
     IsarService().deleteAllIsar();
     locator<DioHttpProvider>().setBaseUrl("");
+    SipCubit.instance.unregister();
     emit(state.copyWith(page: AuthenticationPage.login));
   }
 

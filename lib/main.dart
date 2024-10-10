@@ -1,3 +1,4 @@
+import 'package:is_lock_screen/is_lock_screen.dart';
 import 'dart:developer';
 
 import 'package:midesk/bloc/order/order_cubit.dart';
@@ -13,6 +14,7 @@ import 'package:midesk/service/libs/dart_sip/src/mifone_helper.dart';
 import 'package:midesk/utils/aes_cruypto.dart';
 import 'package:midesk/utils/app_method_channel.dart';
 import 'package:mitek_callkeep/mitek_callkeep.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:uuid/uuid.dart';
 import 'bloc/close_chat/close_chat_cubit.dart';
 import 'bloc/contact_bloc/cubit/contact_cubit.dart';
@@ -26,6 +28,7 @@ class ListenRejectCallSip implements MiFoneHelperListener {
   MiFoneHelper helper;
   late Timer _timer;
   Call? _call;
+
   ListenRejectCallSip(this.helper) {
     _timer = Timer.periodic(
       const Duration(seconds: androidTimeOutAwaitCall),
@@ -51,7 +54,6 @@ class ListenRejectCallSip implements MiFoneHelperListener {
 
   @override
   void registrationStateChanged(RegistrationState state) {
-    print("RegistrationState reject call: ${state.state}");
   }
 
   @override
@@ -72,8 +74,9 @@ class ListenRejectCallSip implements MiFoneHelperListener {
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await dotenv.load(fileName: ".env");
   await Firebase.initializeApp();
-  AppMethodChannel.init();
   await PreferenceUtils.init(isFromPusher: true);
   FirebaseMessaging messaging = FirebaseMessaging.instance;
   Map<String, dynamic> data = message.data;
@@ -81,11 +84,10 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   print("Raw message: $dataMessageRaw");
   String type = data['type'];
   if (type == "logout") {
-    // Logout
     return;
   }
   if (type == "endcall") {
-    await PreferenceUtils.setBool(PrefKey.isEndCallFromFCM, true);
+    await PreferenceUtils.setBool(PrefKey.isLaunchedApp, false);
     await CallKeep.instance.endAllCalls();
     final callKeepBaseConfig = CallKeepBaseConfig(
       appName: 'MiDesk',
@@ -110,6 +112,13 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     return;
   }
   if (type == "incoming") {
+    bool isLocked = (await isLockScreen()) ?? true;
+    if (isLocked == false) {
+      if (PreferenceUtils.getBool(PrefKey.isAllowLaunchApp) == true &&
+          await Permission.systemAlertWindow.isGranted) {
+        return;
+      }
+    }
     String callNum = data['call-num'];
     String displayName = callNum;
     await PreferenceUtils.setString(PrefKey.prevCallNum, callNum);
@@ -141,17 +150,13 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     await CallKeep.instance.displayIncomingCall(config);
     await PreferenceUtils.setBool(PrefKey.isIncomingFromFCM, true);
     CallKeep.instance.onEvent.listen((event) async {
+      print("CK EVENT: ${event?.type}");
       if (event == null) return;
       switch (event.type) {
         case CallKeepEventType.callAccept:
           await PreferenceUtils.setBool(PrefKey.isAnswerCall, true);
           break;
         case CallKeepEventType.callDecline:
-          if (PreferenceUtils.getBool(PrefKey.isEndCallFromFCM) ?? false) {
-            await PreferenceUtils.setBool(PrefKey.isEndCallFromFCM, false);
-            await PreferenceUtils.setBool(PrefKey.isIncomingFromFCM, false);
-            return;
-          }
           await PreferenceUtils.setBool(PrefKey.isIncomingFromFCM, false);
           print("DECLINED =========================================");
           MiFoneHelper helper = MiFoneHelper();
@@ -254,6 +259,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   final seemoreRepo = SeemoreRepository();
   final notifiRepo = NotificationRepo();
   final socketChat = SocketChat();
+
   // late TicketsCubit cubitTickets;
 
   Timer? timer;
@@ -261,6 +267,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   var _locale = const Locale('en');
   ScrollController scrollController = ScrollController();
   final RouteObserver<PageRoute> routeObserver = RouteObserver<PageRoute>();
+
   setLocale(Locale locale) {
     setState(() {
       _locale = locale;

@@ -1,4 +1,7 @@
 {
+    "autoLaunchApp":"Launch app when incoming call",
+    "warning":"Warning",
+    "requestLaunchApp":"To receive incoming calls from the background most stably, please allow the application to \"Display over other applications\"",
     "pleaseEnterKey":"Enter key ",
     "initialization":"Initialization",
     "cancel":"Cancel",
@@ -9,6 +12,8 @@
     "close":"Close",
     "invalidSipState": "Invalid voip state. Please turn on/configure voip",
     "accNotCfgVoip":"Your account has not configured voip. Please configure on the system and try again",
+    "warningLaunchApp":"If you turn this feature off, when a call comes in but you don't answer, there will be no call history. Are you sure?",
+    "gotIt":"Got it",
     "alertCloseAllTicketChild":"Please close all child tickets",
     "selectZaloToCall":"Select zalo to call",
     "alertTransferChat":"Do you want to transfer chat to",
