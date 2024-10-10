@@ -819,182 +819,196 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
             const SizedBox(height: 10.0),
             Text(translation(context).settings,
                 style: const TextStyle(fontWeight: FontWeight.w500)),
-            Container(
-                margin: const EdgeInsets.symmetric(vertical: 8.0),
-                // padding: const EdgeInsets.all(8.0),
-                decoration: BoxDecoration(
-                    // color: Colors.grey[200],
-                    borderRadius: BorderRadius.circular(20.0)),
-                alignment: Alignment.centerLeft,
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      GestureDetector(
-                        onTap: () => handleLaunchApp(!canAutoLaunch),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            buildButton(
-                                icon: Icons.launch,
-                                data:
-                                    "\t" + translation(context).autoLaunchApp),
-                            Switch(
-                              value: canAutoLaunch,
-                              onChanged: handleLaunchApp,
-                              inactiveTrackColor:
-                                  canAutoLaunch ? Colors.green : Colors.grey,
-                              activeTrackColor:
-                                  canAutoLaunch ? Colors.green : Colors.grey,
-                              activeColor:
-                                  canAutoLaunch ? Colors.white : Colors.white,
-                            ),
-                          ],
+            if (Platform.isAndroid)
+              Container(
+                  margin: const EdgeInsets.symmetric(vertical: 8.0),
+                  // padding: const EdgeInsets.all(8.0),
+                  decoration: BoxDecoration(
+                      // color: Colors.grey[200],
+                      borderRadius: BorderRadius.circular(20.0)),
+                  alignment: Alignment.centerLeft,
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        GestureDetector(
+                          onTap: () => handleLaunchApp(!canAutoLaunch),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              buildButton(
+                                  icon: Icons.launch,
+                                  data: "\t" +
+                                      translation(context).autoLaunchApp),
+                              Switch(
+                                value: canAutoLaunch,
+                                onChanged: handleLaunchApp,
+                                inactiveTrackColor:
+                                    canAutoLaunch ? Colors.green : Colors.grey,
+                                activeTrackColor:
+                                    canAutoLaunch ? Colors.green : Colors.grey,
+                                activeColor:
+                                    canAutoLaunch ? Colors.white : Colors.white,
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      GestureDetector(
-                        // borderRadius:
-                        //     const BorderRadius.all(Radius.circular(5.0)),
-                        onTap: () => {
-                          showDialog(
-                            builder: (context) {
-                              return Dialog(
-                                  shape: const RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.all(
-                                          Radius.circular(20.0))),
-                                  child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Container(
-                                            decoration: const BoxDecoration(
-                                                color: kAppBar,
-                                                borderRadius: BorderRadius.only(
-                                                    topLeft:
-                                                        Radius.circular(20.0),
-                                                    topRight:
-                                                        Radius.circular(20.0))),
-                                            alignment: Alignment.center,
-                                            height: 50.0,
-                                            child: Text(
-                                                translation(context)
-                                                    .selectLanguage,
-                                                style: const TextStyle(
-                                                    fontSize: 18.0,
-                                                    color: kWhiteColor,
-                                                    fontWeight:
-                                                        FontWeight.bold))),
-                                        Container(
-                                            decoration: const BoxDecoration(
-                                                borderRadius: BorderRadius.all(
-                                                    Radius.circular(20.0))),
-                                            child: Column(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  buildFlagItem(
-                                                      context: context,
-                                                      onTap: () {
-                                                        changeLanguages(
-                                                            0, "en");
-                                                        Navigator.pop(context);
-                                                      },
-                                                      country: '🇬🇧   English',
-                                                      trailing: 0),
-                                                  Container(
-                                                      height: 1.0,
-                                                      color: Colors.grey[350]),
-                                                  buildFlagItem(
-                                                      context: context,
-                                                      onTap: () {
-                                                        changeLanguages(
-                                                            1, "vi");
-                                                        Navigator.pop(context);
-                                                      },
-                                                      country:
-                                                          '🇻🇳   Việt Nam',
-                                                      trailing: 1)
-                                                ]))
-                                      ]));
-                            },
-                            context: context,
-                          )
+                        GestureDetector(
+                          // borderRadius:
+                          //     const BorderRadius.all(Radius.circular(5.0)),
+                          onTap: () => {
+                            showDialog(
+                              builder: (context) {
+                                return Dialog(
+                                    shape: const RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.all(
+                                            Radius.circular(20.0))),
+                                    child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Container(
+                                              decoration: const BoxDecoration(
+                                                  color: kAppBar,
+                                                  borderRadius:
+                                                      BorderRadius.only(
+                                                          topLeft:
+                                                              Radius.circular(
+                                                                  20.0),
+                                                          topRight:
+                                                              Radius.circular(
+                                                                  20.0))),
+                                              alignment: Alignment.center,
+                                              height: 50.0,
+                                              child: Text(
+                                                  translation(context)
+                                                      .selectLanguage,
+                                                  style: const TextStyle(
+                                                      fontSize: 18.0,
+                                                      color: kWhiteColor,
+                                                      fontWeight:
+                                                          FontWeight.bold))),
+                                          Container(
+                                              decoration: const BoxDecoration(
+                                                  borderRadius:
+                                                      BorderRadius.all(
+                                                          Radius.circular(
+                                                              20.0))),
+                                              child: Column(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  children: [
+                                                    buildFlagItem(
+                                                        context: context,
+                                                        onTap: () {
+                                                          changeLanguages(
+                                                              0, "en");
+                                                          Navigator.pop(
+                                                              context);
+                                                        },
+                                                        country:
+                                                            '🇬🇧   English',
+                                                        trailing: 0),
+                                                    Container(
+                                                        height: 1.0,
+                                                        color:
+                                                            Colors.grey[350]),
+                                                    buildFlagItem(
+                                                        context: context,
+                                                        onTap: () {
+                                                          changeLanguages(
+                                                              1, "vi");
+                                                          Navigator.pop(
+                                                              context);
+                                                        },
+                                                        country:
+                                                            '🇻🇳   Việt Nam',
+                                                        trailing: 1)
+                                                  ]))
+                                        ]));
+                              },
+                              context: context,
+                            )
 
-                          // Navigator.of(context).push(CupertinoPageRoute(
-                          //   builder: (_) => const SettingsScreenDetail(),
-                          // )),
-                        },
-                        child: buildButton(
-                            icon: FontAwesomeIcons.globe,
-                            data: "\t" + translation(context).language),
-                      ),
-                      GestureDetector(
-                          // borderRadius:
-                          //     const BorderRadius.all(Radius.circular(5.0)),
+                            // Navigator.of(context).push(CupertinoPageRoute(
+                            //   builder: (_) => const SettingsScreenDetail(),
+                            // )),
+                          },
                           child: buildButton(
-                              icon: FontAwesomeIcons.lock,
-                              data: "\t" + translation(context).password),
-                          onTap: () {
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (context) => BlocProvider(
-                                        create: (context) =>
-                                            SettingCubit(SettingRepo()),
-                                        child: const ChangePasswordScreen())));
-                          }),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 8),
-                        child: Text("Module mở rộng",
-                            style: TextStyle(fontWeight: FontWeight.w500)),
-                      ),
-                      GestureDetector(
-                          // borderRadius:
-                          //     const BorderRadius.all(Radius.circular(5.0)),
-                          child: buildButton(
-                              icon: null,
-                              image: Image.asset('assets/icon/calendar.png',
-                                  color: '737373'.HexToColor()),
-                              data: "\t" + translation(context).event),
-                          onTap: () {
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (context) => const ScreenEvent()));
-                          }),
-                      GestureDetector(
-                          // borderRadius:
-                          //     const BorderRadius.all(Radius.circular(5.0)),
-                          child: buildButton(
-                              icon: null,
-                              image: Image.asset('assets/icon/bag-shopping.png',
-                                  color: '737373'.HexToColor()),
-                              data: "\t" + 'Order'),
-                          onTap: () {
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (context) => BlocProvider(
-                                          create: (context) => OrderCubit(),
-                                          child: const ScreenOrder(),
-                                          lazy: true,
-                                        )));
-                            // BlocProvider<OrderCubit>(create: (context) => OrderCubit(), child: const ScreenOrder()),
-                          }),
-                      // if (kDebugMode)
-                      // GestureDetector(
-                      //     // borderRadius:
-                      //     //     const BorderRadius.all(Radius.circular(5.0)),
-                      //     child: buildButton(icon: FontAwesomeIcons.chartColumn, data: "\t" '${translation(context).report}'),
-                      //     onTap: () {
-                      //       Navigator.push(
-                      //           context,
-                      //           MaterialPageRoute(
-                      //               builder: (context) => BlocProvider(
-                      //                     create: (context) => ChartCubit(SettingRepo()),
-                      //                     child: const ChartScreenMain(),
-                      //                   ))).then((data) {
-                      //         BlocProvider.of<TicketsCubit>(context).fetchAgentByName('');
-                      //       });
-                      //     })
-                    ])),
+                              icon: FontAwesomeIcons.globe,
+                              data: "\t" + translation(context).language),
+                        ),
+                        GestureDetector(
+                            // borderRadius:
+                            //     const BorderRadius.all(Radius.circular(5.0)),
+                            child: buildButton(
+                                icon: FontAwesomeIcons.lock,
+                                data: "\t" + translation(context).password),
+                            onTap: () {
+                              Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                      builder: (context) => BlocProvider(
+                                          create: (context) =>
+                                              SettingCubit(SettingRepo()),
+                                          child:
+                                              const ChangePasswordScreen())));
+                            }),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 8),
+                          child: Text("Module mở rộng",
+                              style: TextStyle(fontWeight: FontWeight.w500)),
+                        ),
+                        GestureDetector(
+                            // borderRadius:
+                            //     const BorderRadius.all(Radius.circular(5.0)),
+                            child: buildButton(
+                                icon: null,
+                                image: Image.asset('assets/icon/calendar.png',
+                                    color: '737373'.HexToColor()),
+                                data: "\t" + translation(context).event),
+                            onTap: () {
+                              Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                      builder: (context) =>
+                                          const ScreenEvent()));
+                            }),
+                        GestureDetector(
+                            // borderRadius:
+                            //     const BorderRadius.all(Radius.circular(5.0)),
+                            child: buildButton(
+                                icon: null,
+                                image: Image.asset(
+                                    'assets/icon/bag-shopping.png',
+                                    color: '737373'.HexToColor()),
+                                data: "\t" + 'Order'),
+                            onTap: () {
+                              Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                      builder: (context) => BlocProvider(
+                                            create: (context) => OrderCubit(),
+                                            child: const ScreenOrder(),
+                                            lazy: true,
+                                          )));
+                              // BlocProvider<OrderCubit>(create: (context) => OrderCubit(), child: const ScreenOrder()),
+                            }),
+                        // if (kDebugMode)
+                        // GestureDetector(
+                        //     // borderRadius:
+                        //     //     const BorderRadius.all(Radius.circular(5.0)),
+                        //     child: buildButton(icon: FontAwesomeIcons.chartColumn, data: "\t" '${translation(context).report}'),
+                        //     onTap: () {
+                        //       Navigator.push(
+                        //           context,
+                        //           MaterialPageRoute(
+                        //               builder: (context) => BlocProvider(
+                        //                     create: (context) => ChartCubit(SettingRepo()),
+                        //                     child: const ChartScreenMain(),
+                        //                   ))).then((data) {
+                        //         BlocProvider.of<TicketsCubit>(context).fetchAgentByName('');
+                        //       });
+                        //     })
+                      ])),
             Container(
               padding: const EdgeInsets.only(right: 8.0),
               alignment: Alignment.centerRight,

@@ -37,19 +37,10 @@ class MainActivity: FlutterActivity() {
                     stopService(intent)
                     result.success("Service Stopped")
                 }
-                "isTurnOffScreen" -> {
-                    val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
-                    result.success(!powerManager.isInteractive)
-                }
                 else -> {
                     result.notImplemented()
                 }
             }
         }
-        FlutterEngineCache.getInstance().put("my_engine_id", flutterEngine)
-    }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
     }
 }
