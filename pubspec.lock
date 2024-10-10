@@ -1545,10 +1545,10 @@ packages:
     dependency: "direct main"
     description:
       name: mitek_callkeep
-      sha256: "6cb72f414196cb00c4f4bdde42dff38da0b0a425f81bd52189b9134736f6d846"
+      sha256: "9a08a53649334c93d22fe81972fa1cc4af444bede377fa5fbb109e4634a0949c"
       url: "https://pub.dev"
     source: hosted
-    version: "1.1.9"
+    version: "1.2.0"
   nested:
     dependency: transitive
     description:

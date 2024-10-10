@@ -132,7 +132,7 @@ dependencies:
   qr_code_scanner: ^1.0.1
   syncfusion_flutter_charts: ^25.2.7
   flutter_background_service: ^5.0.0
-  mitek_callkeep: ^1.1.9
+  mitek_callkeep: ^1.2.0
   is_lock_screen: ^2.0.0
 
   # isar: ^3.0.0
