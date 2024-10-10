@@ -1,8 +1,13 @@
 import 'dart:developer';
+import 'dart:io';
 
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:html_unescape/html_unescape.dart';
 
+import '../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import '../model/user/User.dart';
 import '../model/user/user_locator.dart';
+import '../repositories/firebase_push_token.dart';
 import '../screen/home_screen/bottomNav/ticket/export/export_main.dart';
 import '../screen/navigation/Argument/agrument.dart';
 import 'local_notification_service.dart';
@@ -28,24 +33,49 @@ class FireBaseService {
         log('run when kill 2');
         handleFetchNotify();
       }
-    });
+    }); // get UniqueDevice
+    Future<String> _getId() async {
+      var deviceInfo = DeviceInfoPlugin();
+      if (Platform.isIOS) {
+        // import 'dart:io'
+        IosDeviceInfo iosDeviceInfo = await deviceInfo.iosInfo;
+        return iosDeviceInfo.identifierForVendor ?? ""; // unique ID on iOS
+      } else if (Platform.isAndroid) {
+        AndroidDeviceInfo androidDeviceInfo = await deviceInfo.androidInfo;
+        return androidDeviceInfo.id; // unique ID on Android
+      }
+      return "";
+    }
 
     //get token
     var token = await FirebaseMessaging.instance.getToken();
     print('getToken Device:$token');
     //when app foreground // app using open
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
       print("Message nhận được:  ${message.data}");
+
       if (message.notification != null) {
+        // if this message is a Logout message
+        bool isLogout = message.data['logoutAccount'] == '1';
+
         print('Message also contained a notification: ${message.notification}');
         LocalNotificationService().showNotification(
             id: message.notification.hashCode,
             title: message.notification?.title ?? "",
             body: _parseHtmlString(message.notification!.body ?? ""),
-            payload: message.data['payload']);
+            payload: message.data['payload'] ?? 'payload is null');
+
+        if (isLogout) {
+          var context = locator<NavigationService>().navigatorKey.currentContext!;
+          //case 2 : no remove token and logout
+          print("####==deleteToken==######");
+          _resetData(context);
+          return;
+        }
         handleFetchNotify();
       }
     });
+
     //start when tap on notify
     ///When the app is in background but opened and user taps
     ///on the notification
@@ -65,6 +95,13 @@ class FireBaseService {
       handleFetchNotify();
       print('Background Tapped Notification  ${message}');
     });
+  }
+
+  void _resetData(BuildContext context) {
+    BlocProvider.of<TicketsCubit>(context).closeSocketChat();
+    BlocProvider.of<AuthenticationBloc>(context).add(AuthenticationLoggedOut());
+    BlocProvider.of<TicketsCubit>(context).resetState();
+    BlocProvider.of<ChatCubit>(context).resetState();
   }
 
   //handle call update notify for badge

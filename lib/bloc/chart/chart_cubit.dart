@@ -1,10 +1,10 @@
 import 'dart:developer';
 import 'package:bloc/bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:midesk/respository/setting_repository.dart';
 import '../../model/home/contacts/contacts.dart';
 import '../../model/home/setting/pieChart.dart';
 import '../../model/home/setting/report.dart';
+import '../../repositories/setting_repository.dart';
 import '../../screen/home_screen/bottomNav/setting/chartScreen/chart_screen.dart';
 import '../../screen/home_screen/bottomNav/setting/chartScreen/sample-view.dart';
 import 'chart_state.dart';

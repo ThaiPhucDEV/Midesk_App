@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
-import 'package:midesk/respository/user_repository.dart';
+import 'package:midesk/repositories/user_repository.dart';
 import 'package:midesk/screen/login/login_screen.dart';
 import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:midesk/screen/splash_screen/intro_page.dart';

@@ -6,6 +6,7 @@ import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/network/constants_base.dart';
 
 import '../../model/home/contacts/contact.dart';
+import '../../screen/home_screen/bottomNav/customer/screen_profile.dart';
 import '../../service/service_singleton.dart';
 import '../rest_api.dart';
 
@@ -60,11 +61,14 @@ class ContactAPI {
   }
 
 //fetch details contact
-  Future<Map<String, dynamic>> fetchDetailContact(int id) async {
+  Future<Map<String, dynamic>> fetchDetailContact(int id, {TypeContact type = TypeContact.fromMain}) async {
     try {
       // var res = await _apiDioHttpProvider.dioGetRequestWithV2(Url);
-      var res = await _apiDioHttpProvider.dioGetRequest('${ConstantBase.getContactsV2}$id');
-      return res;
+      if (type == TypeContact.fromMain || type == TypeContact.fromChat) {
+        return await _apiDioHttpProvider.dioGetRequest('${ConstantBase.getContactsV2}$id');
+      } else {
+        return await _apiDioHttpProvider.dioGetRequest('v3/customer/$id');
+      }
     } on AppException catch (e) {
       return Future.error(e);
     }

@@ -1,8 +1,10 @@
 import 'package:is_lock_screen/is_lock_screen.dart';
+import 'dart:developer';
+
 import 'package:midesk/bloc/order/order_cubit.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/call/sip_info.dart';
-import 'package:midesk/respository/order_repository.dart';
+import 'package:midesk/repositories/order_repository.dart';
 import 'package:midesk/screen/home_screen/bottomNav/setting/screen/module_order/screen_order.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_ticket_detail.dart';
@@ -223,15 +225,11 @@ Future main() async {
         RepositoryProvider(create: (context) => OrderRepository()),
       ],
       child: MultiBlocProvider(providers: [
-        BlocProvider<TicketsCubit>(
-            create: (context) => TicketsCubit(TicketRepository(), SocketChat()),
-            child: MyApp()),
+        BlocProvider<TicketsCubit>(create: (context) => TicketsCubit(TicketRepository(), SocketChat()), child: MyApp()),
         BlocProvider<AuthenticationBloc>(create: (context) {
           // return AuthenticationBloc(
           // userRepository: context.read<UserRepository>());
-          return AuthenticationBloc(
-              userRepository: context.read<UserRepository>())
-            ..add(AuthenticationInited());
+          return AuthenticationBloc(userRepository: context.read<UserRepository>())..add(AuthenticationInited());
         })
       ], child: MyApp())));
 }
@@ -303,8 +301,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     PreferenceUtils.setBool('stateInternet', false);
     listenConnect();
     WidgetsBinding.instance.addObserver(this);
-    isIncomingFlag =
-        PreferenceUtils.getBool(PrefKey.isIncomingFromFCM) ?? false;
+    isIncomingFlag = PreferenceUtils.getBool(PrefKey.isIncomingFromFCM) ?? false;
     if (isIncomingFlag) {}
     // authenBloc = context.read<AuthenticationBloc>();
     // authenBloc.add(AuthenticationInited());
@@ -315,24 +312,14 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       (InternetConnectionStatus status) {
         switch (status) {
           case InternetConnectionStatus.connected:
-            print('có internet');
+            log('có internet');
             setState(() => MyApp.network = NetworkStatus.connect);
             bool data = PreferenceUtils.getBool('stateInternet') ?? false;
-            print('value stateInternet $data');
-            if (data) {
-              _showAlertNetwork();
-            } else {
-              PreferenceUtils.setBool('stateInternet', true);
-              bool data = PreferenceUtils.getBool('stateInternet') ?? false;
-              print('value stateInternet after update $data');
-            }
+            (data) ? _showAlertNetwork() : PreferenceUtils.setBool('stateInternet', true);
             break;
           case InternetConnectionStatus.disconnected:
-            print('không có internet');
-            setState(() => {
-                  MyApp.network = NetworkStatus.disconnect,
-                  _showAlertNetwork()
-                });
+            log('không có internet');
+            setState(() => {MyApp.network = NetworkStatus.disconnect, _showAlertNetwork()});
             break;
         }
       },
@@ -348,26 +335,19 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     print('có internet main');
     String hasConnect = "has internet";
     String noConnect = "no internet";
-    ScaffoldMessenger.of(
-            locator<NavigationService>().navigatorKey.currentContext!)
-        .showSnackBar(
+    ScaffoldMessenger.of(locator<NavigationService>().navigatorKey.currentContext!).showSnackBar(
       SnackBar(
         // behavior: SnackBarBehavior.floating,
-        backgroundColor:
-            NetworkStatus.connect == MyApp.network ? kThemeApp : kredAccent,
+        backgroundColor: NetworkStatus.connect == MyApp.network ? kThemeApp : kredAccent,
         content: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            NetworkStatus.connect == MyApp.network
-                ? const Icon(Icons.wifi)
-                : const Icon(Icons.wifi_off),
+            NetworkStatus.connect == MyApp.network ? const Icon(Icons.wifi) : const Icon(Icons.wifi_off),
             const SizedBox(width: 8.0),
             SizedBox(
               width: 300,
               child: Text(
-                NetworkStatus.connect == MyApp.network
-                    ? FunctionCommon.getAlert(hasConnect)
-                    : FunctionCommon.getAlert(noConnect),
+                NetworkStatus.connect == MyApp.network ? FunctionCommon.getAlert(hasConnect) : FunctionCommon.getAlert(noConnect),
                 maxLines: 2,
               ),
             )
@@ -382,51 +362,25 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     return MultiBlocProvider(
         providers: [
           BlocProvider<TicketsCubit>(
-              create: (context) => TicketsCubit(ticketRepo, socketChat),
-              child: TicketScreen(scrollController: scrollController)),
-          BlocProvider<ShowHideBottomCubit>(
-              create: (context) => ShowHideBottomCubit(),
-              child: TicketScreen(scrollController: scrollController)),
+              create: (context) => TicketsCubit(ticketRepo, socketChat), child: TicketScreen(scrollController: scrollController)),
+          BlocProvider<ShowHideBottomCubit>(create: (context) => ShowHideBottomCubit(), child: TicketScreen(scrollController: scrollController)),
           BlocProvider<TicketDetailCubit>(
-              create: (context) =>
-                  TicketDetailCubit(ticketRepo, seemoreRepo, socketChat),
-              child: TicketScreen(scrollController: scrollController)),
-          BlocProvider<ChatCubit>(
-              create: (context) => ChatCubit(SocketChat()),
-              child: ChatsScreen()),
+              create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketChat), child: TicketScreen(scrollController: scrollController)),
+          BlocProvider<ChatCubit>(create: (context) => ChatCubit(SocketChat()), child: ChatsScreen()),
           // BlocProvider<ChatPageCubit>(create: (context) => ChatPageCubit(SocketChat(), ChatRepository(), ticketRepo)),
-          BlocProvider<ContactsCubit>(
-              create: (context) => ContactsCubit(customersRepo),
-              child: ContactScreen()),
-          BlocProvider<SettingCubit>(
-              create: (context) => SettingCubit(SettingRepo()),
-              child: ContactScreen()),
+          BlocProvider<ContactsCubit>(create: (context) => ContactsCubit(customersRepo), child: ContactScreen()),
+          BlocProvider<SettingCubit>(create: (context) => SettingCubit(SettingRepo()), child: ContactScreen()),
           // BlocProvider<NotificationCubit>(create: (context) => NotificationCubit(notifiRepo, socketChat)),
-          BlocProvider<NotificationCubit>(
-              create: (context) => NotificationCubit(notifiRepo, socketChat),
-              child: HomeScreen()),
+          BlocProvider<NotificationCubit>(create: (context) => NotificationCubit(notifiRepo, socketChat), child: HomeScreen()),
           BlocProvider<TicketNewCubit>(
-              create: (context) =>
-                  TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat),
+              create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat),
               child: ScreenNewTicket(newContact: const Contact.empty())),
-          BlocProvider<ChatCubit>(
-              create: (context) => ChatCubit(SocketChat()),
-              child: TicketScreen()),
-          BlocProvider<CloseChatCubit>(
-              create: (context) =>
-                  CloseChatCubit(TicketRepository(), socketChat),
-              child: ScreenCloseChat()),
-          BlocProvider<ContactNewCubit>(
-              create: (context) => ContactNewCubit(customersRepo),
-              child: const ScreenNewContact()),
-          BlocProvider<ChartCubit>(
-              create: (context) => ChartCubit(SettingRepo())),
-          BlocProvider<TicketNewCubit>(
-              create: (context) =>
-                  TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat),
-              child: const HomeScreen()),
-          BlocProvider<OrderCubit>(
-              create: (context) => OrderCubit(), child: const ScreenOrder()),
+          BlocProvider<ChatCubit>(create: (context) => ChatCubit(SocketChat()), child: TicketScreen()),
+          BlocProvider<CloseChatCubit>(create: (context) => CloseChatCubit(TicketRepository(), socketChat), child: ScreenCloseChat()),
+          BlocProvider<ContactNewCubit>(create: (context) => ContactNewCubit(customersRepo), child: const ScreenNewContact()),
+          BlocProvider<ChartCubit>(create: (context) => ChartCubit(SettingRepo())),
+          BlocProvider<TicketNewCubit>(create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat), child: const HomeScreen()),
+          BlocProvider<OrderCubit>(create: (context) => OrderCubit(), child: const ScreenOrder()),
         ],
         child: ScreenUtilInit(
           designSize: const Size(360, 690),
@@ -439,9 +393,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             navigatorKey: locator<NavigationService>().navigatorKey,
             theme: ThemeData(
                 useMaterial3: false,
-                textTheme: const TextTheme(
-                    displayMedium: TextStyle(color: Colors.red),
-                    bodyLarge: TextStyle(color: Colors.black)),
+                textTheme: const TextTheme(displayMedium: TextStyle(color: Colors.red), bodyLarge: TextStyle(color: Colors.black)),
                 appBarTheme: const AppBarTheme(color: kThemeApp),
                 fontFamily: 'Rubik',
                 primarySwatch: Colors.blueGrey),
@@ -451,8 +403,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             locale: _locale,
-            home: BlocBuilder<AuthenticationBloc, AuthenticationState>(
-                builder: (context, state) {
+            home: BlocBuilder<AuthenticationBloc, AuthenticationState>(builder: (context, state) {
               switch (state.page) {
                 case AuthenticationPage.intro:
                   return IntroPage(

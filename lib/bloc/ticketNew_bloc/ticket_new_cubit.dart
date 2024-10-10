@@ -12,7 +12,7 @@ import '../../model/home/ticket/new_ticket/department.dart';
 import '../../model/home/ticket/ticket/macros.dart';
 import '../../model/home/ticket/ticket/tags.dart';
 import '../../network/app_exception.dart';
-import '../../respository/ticket_repository.dart';
+import '../../repositories/ticket_repository.dart';
 import '../../screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import '../../service/file_local_txt/read_write_category.dart';
 import '../../service/file_local_txt/read_write_tag.dart';

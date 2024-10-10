@@ -24,9 +24,9 @@ import '../ticket/item_ticket/item_ticket.dart';
 import 'item_customer/item_sms.dart';
 import 'item_customer/item_zns.dart';
 
-enum TypeScreen { fromTicket, fromChat }
+enum TypeScreen { fromTicket, fromChat, fromOrder }
 
-enum TypeContact { fromChat, fromMain }
+enum TypeContact { fromChat, fromMain, fromOrder }
 
 typedef ButtonCallback = void Function();
 
@@ -78,7 +78,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
   var phoneNumberController = TextEditingController();
   var contentController = TextEditingController();
 
-  final _formkey = GlobalKey<FormState>();
+  final _formKey = GlobalKey<FormState>();
   String? receivedMsg;
   String? receivedState;
   BuildContext? mContext;
@@ -90,14 +90,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
     super.initState();
     // authPermission.init(locator.get<UserLocator>().getUserMap());
     cubit = context.read<ContactsCubit>();
-    cubit.getApiDropdown();
-    cubit.getRelationships();
-    cubit.getOwners();
-    cubit.getTags();
-    // cubit.getListZaloID();
-    cubit.getGroup();
-    cubit.getActivityContact(widget.id);
-    cubit.fetchDetailContacts(id: widget.id, idKey: widget.idKey, type: widget.tContact);
+    initialScreen();
   }
 
   @override
@@ -105,6 +98,21 @@ class _ScreenProfileState extends State<ScreenProfile> {
     // TODO: implement dispose
     super.dispose();
     cubit.resetTextFields();
+  }
+
+  void initialScreen() {
+    if (widget.type == TypeScreen.fromOrder) {
+      cubit.fetchDetailContacts(id: widget.id, idKey: widget.idKey, type: widget.tContact);
+      return;
+    }
+
+    cubit.getApiDropdown();
+    cubit.getRelationships();
+    cubit.getOwners();
+    cubit.getTags();
+    // cubit.getListZaloID();
+    cubit.getGroup();
+    cubit.getActivityContact(widget.id);
   }
 
   void setButtonCallback(ButtonCallback callback) {
@@ -994,7 +1002,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                     child: Container(
                         margin: const EdgeInsets.all(20),
                         child: Form(
-                            key: _formkey,
+                            key: _formKey,
                             child: SingleChildScrollView(
                                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                               Padding(
@@ -1020,7 +1028,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                                 TextButton(
                                     child: Text(translation(context).submit.toUpperCase()),
                                     onPressed: () {
-                                      if (_formkey.currentState!.validate()) {
+                                      if (_formKey.currentState!.validate()) {
                                         Navigator.pop(context);
                                         cubit.createCompany(
                                             textName: nameCompanyCtroller.text,
@@ -1155,7 +1163,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
           context: context,
           builder: (BuildContext context) {
             return Form(
-              key: _formkey,
+              key: _formKey,
               child: AlertDialog(
                 backgroundColor: kF4F4F4,
                 shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
@@ -1197,7 +1205,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                     padding: const EdgeInsets.only(right: 25, bottom: 15),
                     child: GestureDetector(
                       onTap: () {
-                        if (_formkey.currentState!.validate()) {
+                        if (_formKey.currentState!.validate()) {
                           submit();
                           Navigator.pop(context);
                         }
@@ -1254,7 +1262,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                   insetPadding: const EdgeInsets.only(top: 10, bottom: 10, left: 10, right: 10),
                   title: Text(title),
                   content: Form(
-                    key: _formkey,
+                    key: _formKey,
                     child: TextFormField(
                       keyboardType: title == translation(context).phone ? TextInputType.number : TextInputType.text,
                       validator: (value) {
@@ -1334,7 +1342,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                         padding: const EdgeInsets.only(right: 25, bottom: 15),
                         child: GestureDetector(
                             onTap: () {
-                              if (_formkey.currentState!.validate()) {
+                              if (_formKey.currentState!.validate()) {
                                 submit();
                                 Navigator.pop(context);
                               }

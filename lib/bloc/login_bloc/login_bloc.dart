@@ -4,9 +4,9 @@ import 'package:midesk/bloc/login_bloc/login_event.dart';
 import 'package:midesk/bloc/login_bloc/login_state.dart';
 import 'package:midesk/main.dart';
 import 'package:midesk/model/home/ticket/ticket/tags.dart';
-import 'package:midesk/respository/firebase_push_token.dart';
-import 'package:midesk/respository/ticket_repository.dart';
-import 'package:midesk/respository/user_repository.dart';
+import 'package:midesk/repositories/firebase_push_token.dart';
+import 'package:midesk/repositories/ticket_repository.dart';
+import 'package:midesk/repositories/user_repository.dart';
 import 'package:midesk/service/file_local_txt/read_write_label.dart';
 import 'package:midesk/service/status_network/network_service.dart';
 import 'package:midesk/utils/preference_utils.dart';
@@ -37,6 +37,8 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       var responseAuth =
           (await dio.Dio(dio.BaseOptions(baseUrl: "https://webapp-api-dev.micxm.vn/")).post("user/middleware/auth?code=Prd2023%23", data: mapData));
       if (responseAuth.data["status"] as bool) {
+        //this  domain test fcm LogOut
+        //  String url = 'https://omni-api-uat.midesk.vn';
         String url = responseAuth.data!['data']['url'];
         String socketUrl = responseAuth.data!['data']['socket_url'];
 

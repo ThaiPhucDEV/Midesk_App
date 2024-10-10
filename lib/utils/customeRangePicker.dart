@@ -287,7 +287,7 @@ class CustomDateRangePickerState extends State<CustomDateRangePicker> with Ticke
   }
 }
 
-void showCustomDateRangePicker(
+Future<void> showCustomDateRangePicker(
   BuildContext context, {
   required bool dismissible,
   required DateTime minimumDate,
@@ -299,12 +299,12 @@ void showCustomDateRangePicker(
   required Color backgroundColor,
   required Color primaryColor,
   String? fontFamily,
-}) {
+}) async {
   /// Request focus to take it away from any input field that might be in focus
   FocusScope.of(context).requestFocus(FocusNode());
 
   /// Show the CustomDateRangePicker dialog box
-  showDialog<dynamic>(
+  await showDialog<dynamic>(
     context: context,
     builder: (BuildContext context) => CustomDateRangePicker(
       barrierDismissible: true,

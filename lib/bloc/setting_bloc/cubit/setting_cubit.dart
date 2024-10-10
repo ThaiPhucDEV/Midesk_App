@@ -1,13 +1,10 @@
 import 'dart:convert';
 import 'dart:developer';
-
 import 'package:bloc/bloc.dart';
-import 'package:equatable/equatable.dart';
 import 'package:midesk/bloc/setting_bloc/cubit/setting_state.dart';
 import 'package:midesk/network/app_exception.dart';
-
 import '../../../model/user/User.dart';
-import '../../../respository/setting_repository.dart';
+import '../../../repositories/setting_repository.dart';
 import '../../../utils/preference_utils.dart';
 
 class SettingCubit extends Cubit<SettingState> {

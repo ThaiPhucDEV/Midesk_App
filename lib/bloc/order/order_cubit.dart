@@ -1,25 +1,38 @@
 import 'dart:developer';
 
 import 'package:bloc/bloc.dart';
-import 'package:midesk/respository/order_repository.dart';
-
+import 'package:midesk/repositories/order_repository.dart';
 import '../../model/order/Order.dart';
 import '../../network/app_exception.dart';
 import 'order_state.dart';
 
 class OrderCubit extends Cubit<OrderState> {
-  OrderCubit() : super(OrderState());
+  OrderCubit() : super(const OrderState());
   final repository = OrderRepository();
 
-  void fetchListOrder({String? search}) async {
+  //get profile customer
+  getProfileCustomer(int id) {
+    repository.getProfileCustomer(id: 11).then((value) {
+      log('data profile $value');
+    });
+  }
+
+// get list order
+  void fetchListOrder({String? search, bool loadMore = false, int? page}) async {
     try {
-      await repository.fetchListOrder(search: search).then((value) {
+      if (search != null) emit(state.copyWith(status: OrderStatus.searching));
+      if (loadMore) emit(state.copyWith(status: OrderStatus.loadMore));
+      await repository.fetchListOrder(search: search, page: page).then((value) {
         final listOrder = (value['data']['data'] as List).map((e) => Order.fromJson(e)).toList();
         if (listOrder.isEmpty) {
-          emit(state.copyWith(orders: [], status: OrderStatus.empty));
+          emit(state.copyWith(orders: [], status: OrderStatus.empty, loadMore: null));
           return;
         }
-        emit(state.copyWith(orders: listOrder, status: OrderStatus.loaded));
+        if (search != null) {
+          emit(state.copyWith(orders: listOrder, status: OrderStatus.loaded, loadMore: null));
+        } else {
+          emit(state.copyWith(orders: [...?state.orders, ...listOrder], status: OrderStatus.loaded, loadMore: true));
+        }
       });
     } on AppException catch (e, st) {
       tryCatchError(e);
@@ -31,7 +44,7 @@ class OrderCubit extends Cubit<OrderState> {
     if (e is TimeOutException) {
       emit(state.copyWith(status: OrderStatus.failure));
     } else if (e is PageNotFoundException) {
-      emit(state.copyWith(status: OrderStatus.empty, message: 'not found', orders: []));
+      emit(state.copyWith(status: OrderStatus.empty, message: 'not found', orders: [], loadMore: null));
     } else if (e is ManyRequestException) {
       emit(state.copyWith(status: OrderStatus.failure));
     } else if (e is UnauthorisedException) {

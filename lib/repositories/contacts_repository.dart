@@ -1,14 +1,17 @@
 // ignore_for_file: unused_catch_clause
 
 import 'dart:async';
+import 'dart:developer';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/model/home/contacts/ZaloID.dart';
+import 'package:midesk/model/order/ProfileCustomer.dart';
 import 'package:midesk/network/api_provider/contacts_api.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/network/rest_api.dart';
 import '../model/home/contacts/contact.dart';
 import '../model/home/contacts/contacts.dart';
 import '../model/home/ticket/ticket/tags.dart';
+import '../screen/home_screen/bottomNav/customer/screen_profile.dart';
 import '../service/service_singleton.dart';
 import '../utils/app_string.dart';
 
@@ -87,13 +90,16 @@ class ContactsRepo {
   }
 
   //detail contact fetchDetailContact
-  Future<Contact> fetchDetailContact(int id) async {
+  Future<Contact> fetchDetailContact(int id, {TypeContact type = TypeContact.fromMain}) async {
     try {
-      var rs = await api.fetchDetailContact(id);
-      var data = Contact.fromJson(rs['data']); //.data!;
-      print('detail Contact from api');
-      print(data.toString());
-      return data;
+      var rs = await api.fetchDetailContact(id, type: type);
+      if (type == TypeContact.fromChat || type == TypeContact.fromMain) {
+        return Contact.fromJson(rs['data']);
+      } else {
+        var dd = ProfileCustomer.convertChatContact(ProfileCustomer.fromJson(rs['data']));
+        log('dd32 $dd');
+        return dd;
+      }
     } on AppException catch (e) {
       return Future.error(e);
     }

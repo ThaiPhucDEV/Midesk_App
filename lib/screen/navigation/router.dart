@@ -3,12 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
-import 'package:midesk/respository/contacts_repository.dart';
-import 'package:midesk/respository/seemore_repository.dart';
-import 'package:midesk/respository/ticket_repository.dart';
-import 'package:midesk/respository/user_repository.dart';
+import 'package:midesk/repositories/contacts_repository.dart';
+import 'package:midesk/repositories/seemore_repository.dart';
+import 'package:midesk/repositories/ticket_repository.dart';
+import 'package:midesk/repositories/user_repository.dart';
 import 'package:midesk/screen/login/login_screen.dart';
-import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/chat/views/chat/chat_page.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_information.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_new_contact.dart';
@@ -16,11 +15,9 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_Webview
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_seemore.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
-
 import '../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import '../../bloc/contact_bloc/cubit/contact_cubit.dart';
-import '../../respository/chat_respository.dart';
-import '../../service/socket/socket_service_viewticket.dart';
+import '../../repositories/chat_respository.dart';
 import '../home_screen/bottomNav/ticket/screen/screen_details_ticket.dart';
 import 'Argument/agrument.dart';
 

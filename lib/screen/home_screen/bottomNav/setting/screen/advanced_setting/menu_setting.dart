@@ -4,7 +4,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:lottie/lottie.dart';
 import 'package:midesk/lang/l10n/language_constant.dart';
 import 'package:midesk/model/user/User.dart';
-import 'package:midesk/respository/firebase_push_token.dart';
+import 'package:midesk/repositories/firebase_push_token.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/utils/common.dart';
 import 'package:midesk/utils/preference_utils.dart';
