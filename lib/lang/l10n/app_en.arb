@@ -12,7 +12,7 @@
     "close":"Close",
     "invalidSipState": "Invalid voip state. Please turn on/configure voip",
     "accNotCfgVoip":"Your account has not configured voip. Please configure on the system and try again",
-    "warningLaunchApp":"Nếu bạn tắt tính năng này, khi có cuộc gọi đến nhưng không bắt máy thì sẽ không có lịch sử gọi. Bạn chắc chứ?",
+    "warningLaunchApp":"If you turn this feature off, when a call comes in but you don't answer, there will be no call history. Are you sure?",
     "gotIt":"Got it",
     "alertCloseAllTicketChild":"Please close all child tickets",
     "selectZaloToCall":"Select zalo to call",
