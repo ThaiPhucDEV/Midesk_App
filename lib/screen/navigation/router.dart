@@ -18,6 +18,7 @@ import 'package:midesk/service/socket/socket_service_chat.dart';
 import '../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import '../../bloc/contact_bloc/cubit/contact_cubit.dart';
 import '../../repositories/chat_respository.dart';
+import '../home_screen/bottomNav/customer/screen_profile.dart';
 import '../home_screen/bottomNav/ticket/screen/screen_details_ticket.dart';
 import 'Argument/agrument.dart';
 
@@ -93,7 +94,7 @@ class AppRoute {
                 id: agrument.id,
                 idKey: agrument.idKey,
                 contactType: agrument.contactType,
-                type: agrument.type,
+                type: agrument.type ?? TypeScreen.fromTicket,
               ),
             );
           },

@@ -53,8 +53,7 @@ class ListenRejectCallSip implements MiFoneHelperListener {
   }
 
   @override
-  void registrationStateChanged(RegistrationState state) {
-  }
+  void registrationStateChanged(RegistrationState state) {}
 
   @override
   void onNewMessage(MiFoneMessageRequest msg) {
@@ -114,8 +113,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   if (type == "incoming") {
     bool isLocked = (await isLockScreen()) ?? true;
     if (isLocked == false) {
-      if (PreferenceUtils.getBool(PrefKey.isAllowLaunchApp) == true &&
-          await Permission.systemAlertWindow.isGranted) {
+      if (PreferenceUtils.getBool(PrefKey.isAllowLaunchApp) == true && await Permission.systemAlertWindow.isGranted) {
         return;
       }
     }
@@ -215,6 +213,10 @@ Future main() async {
   );
   IsarService().openDB();
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
   runApp(MultiRepositoryProvider(
       providers: [
         RepositoryProvider(create: (context) => UserRepository()),

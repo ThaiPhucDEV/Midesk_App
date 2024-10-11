@@ -120,10 +120,12 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     try {
       SipCubit.instance.isBlockLife = true;
       XFile? image = await ImagePicker().pickImage(source: ImageSource.camera);
-      cubit.loadingImageCamera(imagePatch: image!);
-      SipCubit.instance.isBlockLife = false;
-    } on PlatformException catch (e) {
-      print('object error');
+      Future.delayed(const Duration(milliseconds: 200), () {
+        SipCubit.instance.isBlockLife = false;
+      });
+      await cubit.loadingImageCamera(imagePatch: image!);
+    } catch (e, stacktrace) {
+      print('object error $e , stacktrace $stacktrace');
     }
   }
 
