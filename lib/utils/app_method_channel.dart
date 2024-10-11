@@ -27,4 +27,6 @@ class MethodKey {
   static const String putToggleTurnOnAccount = "put_toggle_turn_on_account";
   static const String toggleIsAllowNotify = "toggle_is_allow_notify";
   static const String checkIsAllowNotify = "check_is_allow_notify";
+  static const String startService = "startMicroService";
+  static const String stopService = "stopMicroService";
 }

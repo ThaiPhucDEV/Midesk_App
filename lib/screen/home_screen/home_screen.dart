@@ -1,6 +1,7 @@
 // ignore_for_file: use_build_context_synchronously, unused_local_variable, prefer_interpolation_to_compose_strings
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:midesk/utils/action/app_dialog.dart';
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../screen/home_screen/export_home.dart';
 
@@ -18,6 +19,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
   late TicketNewCubit cubit;
   late TicketsCubit cubitTickets;
   late TicketDetailCubit cubitDetail;
+
   // SocketChat socket;
   String deviceTokenVOIP = "";
   int count = 1;
@@ -26,6 +28,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
   bool isIncomingFlag = false;
 
   List<String> listBottomBar = [];
+
   @override
   void dispose() {
     super.dispose();
@@ -53,6 +56,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
     _handleBottomBar();
     log('listBottomBars $listBottomBar');
   }
+
   // //mockup bottombar
   //  initBottomBarMockup() {
   //    Authorize().IsView('social')
@@ -272,19 +276,36 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
     }
   }
 
-  init() async {
+  Future<void> checkOverlayPermission() async {
+    final isGranted = await Permission.systemAlertWindow.isGranted;
+    if (!isGranted) {
+      AppDialog.requestOverlay(context: context);
+    } else {
+      PreferenceUtils.setBool(PrefKey.isAllowLaunchApp, true);
+    }
+  }
+
+  void init() async {
+    if (Platform.isAndroid && PreferenceUtils.getBool(PrefKey.isAllowLaunchApp) == null) {
+      checkOverlayPermission();
+    }
     SipCubit.initial();
     SipCubit.instance.initCubit();
     bool isIncomingFromPusher = await checkIncomingFlag();
     if (isIncomingFromPusher) {
+      bool isLaunchedApp = false;
+      if (Platform.isAndroid) {
+        isLaunchedApp = PreferenceUtils.getBool(PrefKey.isLaunchedApp) ?? false;
+      }
       Navigator.push(
         context,
         MaterialPageRoute(
           builder: (context) => CallingPage(
-            isCallOut: false,
-            isFromPusher: true,
-            extension: "Incoming call",
-            displayName: 'Incoming call',
+            isCallOut: !isLaunchedApp,
+            isFromPusher: isIncomingFromPusher,
+            isLaunchedApp: isLaunchedApp,
+            extension: PreferenceUtils.getString(PrefKey.prevCallNum) ?? "Incoming call",
+            displayName: PreferenceUtils.getString(PrefKey.prevDisplayName) ?? 'Incoming call',
           ),
         ),
       );
@@ -418,7 +439,9 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
                         label: translation(context).notification,
                         icon: BlocConsumer<TicketsCubit, TicketsState>(listener: (context, state) {
                           timer.run(() {
-                            context.read<NotificationCubit>().fetchNotifications(id: locator.get<UserLocator>().getId());
+                            try {
+                              context.read<NotificationCubit>().fetchNotifications(id: locator.get<UserLocator>().getId());
+                            } catch (_) {}
                           }, milisecon: 3000);
                         }, builder: (context, state) {
                           return BlocBuilder<NotificationCubit, NotificationState>(builder: (context, state) {
@@ -483,6 +506,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
 
   String? selectedEvent;
   String? selectedOrder;
+
   // List of items in our dropdown menu
   var listOption = ['Ghim', 'Ẩn'];
 

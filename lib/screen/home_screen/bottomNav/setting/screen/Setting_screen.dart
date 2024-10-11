@@ -12,6 +12,7 @@ import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
 import 'package:midesk/bloc/setting_bloc/cubit/setting_cubit.dart';
 import 'package:midesk/bloc/setting_bloc/cubit/setting_state.dart';
 import 'package:midesk/bloc/sip/cubit.dart';
+import 'package:midesk/utils/action/app_dialog.dart';
 import 'package:midesk/utils/components/text_customize.dart';
 import 'package:midesk/core/sip_observe.dart';
 import 'package:midesk/model/user/User.dart';
@@ -24,8 +25,10 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/component/avatar_widg
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_ticket_detail.dart';
 import 'package:midesk/service/call_service.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
+import 'package:midesk/utils/preference_utils.dart';
 import 'package:midesk/utils/validator/custom_validator.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:permission_handler/permission_handler.dart';
 import '../../../../../bloc/chat_bloc/chat_cubit.dart';
 import '../../../../../bloc/order/order_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
@@ -48,6 +51,7 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
   String? valueSip = '';
   String? userExtension = '';
   bool checkRegister = false;
+  bool canAutoLaunch = false;
   Timer? _timer;
   late SettingCubit cubit;
   late NotificationCubit cubit2;
@@ -65,8 +69,24 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
     }
   }
 
+  Future<bool> checkLaunchApp({bool isFromSettingApp = false}) async {
+    bool isGranted = await Permission.systemAlertWindow.isGranted;
+    if (isGranted) {
+      canAutoLaunch = PreferenceUtils.getBool(PrefKey.isAllowLaunchApp) ?? false;
+      if (isFromSettingApp) {
+        setState(() {});
+      }
+    } else {
+      setState(() {
+        canAutoLaunch = false;
+      });
+    }
+    return canAutoLaunch;
+  }
+
   @override
   void initState() {
+    if (Platform.isAndroid) checkLaunchApp();
     SipCubit.addSipObserve(this);
     checkRegister = SipCubit.instance.helper.registered;
     getLocale().then((value) {
@@ -94,6 +114,7 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
 
   // bool notificationsEnabled = true;
   String language = "English";
+
   void _changeSettings(String name) {
     setState(() {
       language = name;
@@ -136,7 +157,7 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
         backgroundColor: color,
         // padding: EdgeInsets.all(4.0),
         behavior: SnackBarBehavior.floating,
-        padding: color == kThemeApp ? EdgeInsets.all(4.0) : EdgeInsets.all(12.0),
+        padding: color == kThemeApp ? const EdgeInsets.all(4.0) : const EdgeInsets.all(12.0),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
         content: color == kThemeApp
             ? Row(children: [
@@ -209,6 +230,7 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
   }
 
   var key = Key;
+
   @override
   Widget build(BuildContext context) {
     SizeExtension().init(context);
@@ -232,7 +254,7 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
               Expanded(
                 child: TabBarView(
                   physics: const NeverScrollableScrollPhysics(),
-                  children: [_buildBody(context), ChartScreenMain()], //ChartScreenMain()//CustomScreen(dataChart) //ChartScreenMain
+                  children: [_buildBody(context), const ChartScreenMain()], //ChartScreenMain()//CustomScreen(dataChart) //ChartScreenMain
                   // children: [_buildBody(context), LegendDefault(listColor: [],listData: [],)], //ChartScreenMain()//CustomScreen(dataChart) //ChartScreenMain
                 ),
               ),
@@ -330,6 +352,7 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
   // List of items in our dropdown menu
   var items = ['CS', 'Sales'];
   bool isLoading = false;
+
   Widget _buildBody(BuildContext context) {
     var user = User.fromJson(locator.get<UserLocator>().getUserMap());
 
@@ -400,7 +423,7 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
             ])),
         body: Container(
           height: _pageSize,
-          padding: EdgeInsets.symmetric(horizontal: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
           child: ListView(padding: EdgeInsets.zero, children: [
             Column(children: [
               const SizedBox(height: 20.0),
@@ -463,7 +486,7 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                                                       IconButton(
                                                         onPressed: () {},
                                                         padding: EdgeInsets.zero,
-                                                        icon: Icon(null),
+                                                        icon: const Icon(null),
                                                       ),
                                                       Expanded(
                                                           child: Center(
@@ -476,7 +499,7 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                                                           },
                                                           padding: EdgeInsets.zero,
                                                           color: Colors.redAccent,
-                                                          icon: Icon(Icons.highlight_remove_sharp))
+                                                          icon: const Icon(Icons.highlight_remove_sharp))
                                                     ]),
                                                 decoration: const BoxDecoration(color: kThemeApp),
                                                 height: 50.0),
@@ -620,7 +643,7 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                                   color: checkRegister ? kThemeApp : Colors.grey.withOpacity(0.6), borderRadius: BorderRadius.circular(10.0)),
                               child: Container(width: 10.0, height: 10.0))
                         ],
-                      )
+                      ),
                     ]),
                 Switch(
                     value: checkRegister,
@@ -630,7 +653,7 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                     inactiveTrackColor: checkRegister ? Colors.green : Colors.grey,
                     activeTrackColor: checkRegister ? Colors.green : Colors.grey,
                     activeColor: checkRegister ? Colors.white : Colors.white)
-              ])
+              ]),
             ]),
             const Divider(thickness: 1.5),
             const SizedBox(height: 10.0),
@@ -643,6 +666,23 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                     borderRadius: BorderRadius.circular(20.0)),
                 alignment: Alignment.centerLeft,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  if (Platform.isAndroid)
+                    GestureDetector(
+                      onTap: () => handleLaunchApp(!canAutoLaunch),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          buildButton(icon: Icons.launch, data: "\t" + translation(context).autoLaunchApp),
+                          Switch(
+                            value: canAutoLaunch,
+                            onChanged: handleLaunchApp,
+                            inactiveTrackColor: canAutoLaunch ? Colors.green : Colors.grey,
+                            activeTrackColor: canAutoLaunch ? Colors.green : Colors.grey,
+                            activeColor: canAutoLaunch ? Colors.white : Colors.white,
+                          ),
+                        ],
+                      ),
+                    ),
                   GestureDetector(
                     // borderRadius:
                     //     const BorderRadius.all(Radius.circular(5.0)),
@@ -846,8 +886,9 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
 
   Widget buildButton({required String data, IconData? icon, dynamic image, double size = 14.0}) {
     return Container(
-        margin: const EdgeInsets.only(bottom: 15.0),
-        child: Row(children: [
+      margin: const EdgeInsets.only(bottom: 15.0),
+      child: Row(
+        children: [
           SizedBox(
             child: icon == null ? image : Icon(icon, size: size, color: Colors.black54),
             width: 18,
@@ -855,7 +896,33 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
           ),
           const SizedBox(width: 5.0),
           Text(data, style: const TextStyle(color: Color.fromARGB(255, 93, 153, 95), fontWeight: FontWeight.w500))
-        ]));
+        ],
+      ),
+    );
+  }
+
+  void handleLaunchApp(bool canLaunch) async {
+    if (canLaunch) {
+      canAutoLaunch = await Permission.systemAlertWindow.isGranted;
+      if (!canAutoLaunch) {
+        SipCubit.instance.isBlockLife = true;
+        canAutoLaunch = (await Permission.systemAlertWindow.request()).isGranted;
+        SipCubit.instance.isBlockLife = false;
+      } else {
+        PreferenceUtils.setBool(PrefKey.isAllowLaunchApp, true);
+      }
+      setState(() {});
+    } else {
+      AppDialog.warningLaunchApp(
+        context: context,
+        onOk: () {
+          setState(() {
+            canAutoLaunch = false;
+          });
+        },
+        onCancel: () {},
+      );
+    }
   }
 
   String? getInfoExtension() {

@@ -1,24 +1,52 @@
-import 'dart:developer';
 import 'dart:io';
-
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:html_unescape/html_unescape.dart';
-
+import 'package:logger/logger.dart';
+import 'package:path_provider/path_provider.dart';
 import '../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
-import '../model/user/User.dart';
 import '../model/user/user_locator.dart';
-import '../repositories/firebase_push_token.dart';
 import '../screen/home_screen/bottomNav/ticket/export/export_main.dart';
 import '../screen/navigation/Argument/agrument.dart';
 import 'local_notification_service.dart';
 
 class FireBaseService {
   FireBaseService();
+
+  File? _logFile;
+  Future<void> writeLog(String message) async {
+    if (_logFile != null) {
+      final logMessage = "${DateTime.now()}: $message\n";
+      await _logFile!.writeAsString(logMessage, mode: FileMode.append);
+      logger.i(logMessage); // In ra log nếu cần debug trong lúc phát triển
+    }
+  }
+
+  Future<void> initLogFile() async {
+    final directory = await getApplicationDocumentsDirectory();
+    _logFile = File('${directory.path}/app_log_fcm.txt');
+    logger.d('_logFile $_logFile');
+    print('_logFile $_logFile');
+    if (!(await _logFile!.exists())) {
+      await _logFile!.create();
+    }
+  }
+
+  var logger = Logger();
   init() async {
+    initLogFile();
     //run when kill
     await LocalNotificationService().intialize();
     FirebaseMessaging.instance.getInitialMessage().then((message) {
       if (message != null) {
+        writeLog('${message.data}');
+        bool isLogout = message.data['logoutAccount'] == '1';
+        if (isLogout) {
+          var context = locator<NavigationService>().navigatorKey.currentContext!;
+          //case 2 : no remove token and logout
+          logger.d("Logging to file in release mode");
+          _resetData(context);
+          return;
+        }
         var route = message.data['screen'];
         var dataId = message.data["code"];
         // var datatitle = message.data["title"];
@@ -30,7 +58,7 @@ class FireBaseService {
                 ),
               );
         }
-        log('run when kill 2');
+        logger.d('run when kill 2');
         handleFetchNotify();
       }
     }); // get UniqueDevice
@@ -81,7 +109,6 @@ class FireBaseService {
     ///on the notification
     FirebaseMessaging.onMessageOpenedApp.listen((message) {
       print('[FCM] Tab in Background:  ${message.data}');
-      LocalNotificationService().onSelectNotification(message.data['payload']);
       // var route = message.data['screen'];
       // var dataId = message.data["code"];
       // // var datatitle = message.data["title"];
@@ -92,8 +119,16 @@ class FireBaseService {
       //       ?.pushNamed('/$route', arguments: ArgDetailTicket(id: int.parse(dataId)));
       // }
       //handle call update notify for badge
+      bool isLogout = message.data['logoutAccount'] == '1';
+      if (isLogout) {
+        var context = locator<NavigationService>().navigatorKey.currentContext!;
+        //case 2 : no remove token and logout
+        print("####==deleteToken==######");
+        _resetData(context);
+        return;
+      }
+      LocalNotificationService().onSelectNotification(message.data['payload']);
       handleFetchNotify();
-      print('Background Tapped Notification  ${message}');
     });
   }
 

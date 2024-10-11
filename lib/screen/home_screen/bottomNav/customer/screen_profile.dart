@@ -105,7 +105,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
       cubit.fetchDetailContacts(id: widget.id, idKey: widget.idKey, type: widget.tContact);
       return;
     }
-
+    cubit.fetchDetailContacts(id: widget.id, idKey: widget.idKey, type: widget.tContact);
     cubit.getApiDropdown();
     cubit.getRelationships();
     cubit.getOwners();
