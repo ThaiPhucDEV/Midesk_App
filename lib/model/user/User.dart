@@ -103,7 +103,7 @@ class User extends Equatable {
     int? expires_in,
     DataUser? data_user,
     Roles? roles,
-    dynamic? permissionUser,
+    dynamic permissionUser,
     List<Department>? departments,
   }) {
     return User(

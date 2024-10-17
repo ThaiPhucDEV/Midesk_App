@@ -1,27 +1,39 @@
 import 'package:equatable/equatable.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import '../../model/chat/paramsChat.dart';
+import 'chat_cubit.dart';
 
-enum StateStatus { init, loading, loaded, failure, searchFailure, noInternet, handleByStatusCode, loadingShadow }
+enum StateStatus {
+  init,
+  loading,
+  loaded,
+  failure,
+  searchFailure,
+  noInternet,
+  handleByStatusCode,
+  loadingShadow,
+}
 
 class ChatState extends Equatable {
+  bool alertFilter;
   final List<ChatMessage> chats;
   final List<ChatMessage> chatsNew;
   final String mess;
+  PageChat pageChat;
   final StateStatus status;
   bool canLoadmore;
   bool firstLChat;
+  bool firstZaloChat;
   bool firstInbox;
   bool firstSolved;
   bool firstComment;
   bool isVisibi;
   int page;
-  int pageIndex;
   int pageInbox;
   int pageComment;
   int pageLiveChat;
   int pageSolved;
-  int index;
+  int indexFacebook;
   int countNewChat;
   String type;
   int timestamp;
@@ -32,20 +44,21 @@ class ChatState extends Equatable {
   String dateUpdate;
   ChatState(
       {this.chatsNew = const [],
+      this.pageChat = PageChat.allChat,
       this.chats = const [],
       this.rowDialogFilter = const [],
       this.page = 1,
-      this.pageIndex = 0,
       this.pageInbox = 1,
       this.pageComment = 1,
       this.pageLiveChat = 1,
       this.pageSolved = 1,
-      this.index = 0,
+      this.indexFacebook = 0,
       this.countNewChat = 0,
       this.timestamp = 0,
       this.type = 'inbox',
       this.dateUpdate = '',
       this.mess = '',
+      this.alertFilter = false,
       this.enableFilter = false,
       this.loadPin = false,
       this.canLoadmore = false,
@@ -54,6 +67,7 @@ class ChatState extends Equatable {
       this.firstSolved = false,
       this.firstLChat = false,
       this.firstInbox = false,
+      this.firstZaloChat = false,
       this.status = StateStatus.init,
       this.dynamicFilter});
   ChatState copyWith(
@@ -66,16 +80,19 @@ class ChatState extends Equatable {
       String? mess,
       int? pageIndex,
       int? page,
-      int? index,
+      PageChat? pageChat,
+      int? indexFacebook,
       int? pageInbox,
       int? pageComment,
       int? pageLiveChat,
       int? pageSolved,
       int? timestamp,
+      bool? alertFilter,
       bool? enableFilter,
       bool? firstLChat,
       bool? firstComment,
       bool? firstInbox,
+      bool? firstZaloChat,
       bool? isVisibi,
       bool? loadPin,
       int? countNewChat,
@@ -84,10 +101,11 @@ class ChatState extends Equatable {
       bool? canLoadmore}) {
     print('dynamicFilter ${this.dynamicFilter} ');
     return ChatState(
+      alertFilter: alertFilter ?? this.alertFilter,
+      pageChat: pageChat ?? this.pageChat,
       dateUpdate: dateUpdate ?? this.dateUpdate,
       enableFilter: enableFilter ?? this.enableFilter,
       rowDialogFilter: rowDialogFilter ?? this.rowDialogFilter,
-      pageIndex: pageIndex ?? this.pageIndex,
       loadPin: loadPin ?? this.loadPin,
       page: page ?? this.page,
       dynamicFilter: dynamicFilter,
@@ -102,11 +120,12 @@ class ChatState extends Equatable {
       mess: mess ?? this.mess,
       pageLiveChat: pageLiveChat ?? this.pageLiveChat,
       pageSolved: pageSolved ?? this.pageSolved,
+      firstZaloChat: firstZaloChat ?? this.firstZaloChat,
       firstInbox: firstInbox ?? this.firstInbox,
       pageInbox: pageInbox ?? this.pageInbox,
       pageComment: pageComment ?? this.pageComment,
       firstSolved: firstSolved ?? this.firstSolved,
-      index: index ?? this.index,
+      indexFacebook: indexFacebook ?? this.indexFacebook,
       type: type ?? this.type,
       countNewChat: countNewChat ?? this.countNewChat,
     );
@@ -115,11 +134,13 @@ class ChatState extends Equatable {
   @override
   // TODO: implement props
   List<Object?> get props => [
+        alertFilter,
+        pageChat,
+        firstZaloChat,
         rowDialogFilter,
         dateUpdate,
         dynamicFilter,
         enableFilter,
-        pageIndex,
         chatsNew,
         loadPin,
         chats,
@@ -128,7 +149,7 @@ class ChatState extends Equatable {
         pageComment,
         pageLiveChat,
         pageSolved,
-        index,
+        indexFacebook,
         countNewChat,
         timestamp,
         type,

@@ -1,4 +1,6 @@
+import 'package:isar/isar.dart';
 import 'package:midesk/utils/show_hide_info.dart';
+import 'package:simple_ripple_animation/simple_ripple_animation.dart';
 import '../../../../service/libs/auths/authorize.dart';
 import '../../../../utils/components/widgets/widget_emptydata.dart';
 import 'export/export_ticket_screen.dart';
@@ -24,7 +26,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   bool showPin = false;
   bool isAlert = false;
   late TabController tabbarController;
-  String? _valuestatus;
+  String? _valueStatus;
   static String? idRequesterSelected;
   String? _nameRequesterSelected;
   static String? idAssigneeSelected;
@@ -133,7 +135,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
             requesterId: idRequesterSelected,
             priority: _valuepriority,
             departmentId: _valueDepartmentSelected,
-            status: _valuestatus,
+            status: _valueStatus,
             filter: TicketsCubit.valueFilterSelected);
       }
     }
@@ -162,24 +164,15 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     }, builder: (context, state) {
       return Scaffold(
         backgroundColor: Colors.white,
-        appBar: AppBar(
-          elevation: 0,
-          centerTitle: true,
-          title: buildAppBar(state),
-          automaticallyImplyLeading: false,
-          actions: [
-            if (MyApp.network == NetworkStatus.connect)
-              Visibility(
+        appBar: AppBar(elevation: 0, centerTitle: true, title: buildAppBar(state), automaticallyImplyLeading: false, actions: [
+          if (MyApp.network == NetworkStatus.connect)
+            Visibility(
                 visible: _cubit.departments.isNotEmpty,
-                child: IconButton(
-                    padding: EdgeInsets.zero,
-                    icon: const Icon(Icons.filter_alt),
-                    onPressed: () {
-                      showDialogFilter();
-                    }),
-              )
-          ],
-        ),
+                child: Stack(children: [
+                  IconButton(padding: EdgeInsets.zero, icon: const Icon(Icons.filter_alt), onPressed: () => showDialogFilter()),
+                  if (_getStateFilterAdvanced()) const Positioned(right: 12.0, top: 14.0, child: Badge())
+                ]))
+        ]),
         floatingActionButton: (Authorize().IsAdd('timeline'))
             ? FloatingActionButton(
                 backgroundColor: Colors.green,
@@ -194,7 +187,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                           id: id,
                           userMap: locator.get<UserLocator>().getUser(),
                           time: _valueTime,
-                          status: _valuestatus,
+                          status: _valueStatus,
                           assigneeId: idAssigneeSelected,
                           departmentId: (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
                           priority: _valuepriority,
@@ -321,7 +314,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
               id: locator.get<UserLocator>().getId(),
               userMap: locator.get<UserLocator>().getUser(),
               time: _valueTime,
-              status: _valuestatus,
+              status: _valueStatus,
               assigneeId: idAssigneeSelected,
               departmentId: (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
               priority: _valuepriority,
@@ -341,7 +334,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                 id: locator.get<UserLocator>().getId(),
                 time: _valueTime,
                 userMap: locator.get<UserLocator>().getUser(),
-                status: _valuestatus,
+                status: _valueStatus,
                 assigneeId: idAssigneeSelected,
                 departmentId: (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
                 priority: _valuepriority,
@@ -358,7 +351,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   }
 
   void resetFilter() {
-    _valuestatus = null;
+    _valueStatus = null;
     statusList.clear();
     _nameAssigneeSelected = null;
     _nameRequesterSelected = null;
@@ -406,7 +399,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
               filters: filters,
               time: _valueTime,
               userMap: locator.get<UserLocator>().getUser(),
-              status: _valuestatus,
+              status: _valueStatus,
               id: locator.get<UserLocator>().getId(),
               assigneeId: idAssigneeSelected,
               departmentId: (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
@@ -564,7 +557,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                       filter: TicketsCubit.valueFilterSelected,
                                                       priority: _valuepriority,
                                                       requesterId: idRequesterSelected,
-                                                      status: _valuestatus,
+                                                      status: _valueStatus,
                                                       time: _valueTime);
                                                 });
                                                 _cubit.addItemMergesAndClear(isClearMerges: true);
@@ -598,7 +591,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                               priority: _valuepriority,
                                               refresh: true,
                                               requesterId: idRequesterSelected,
-                                              status: _valuestatus,
+                                              status: _valueStatus,
                                               time: _valueTime,
                                               filters: TicketsCubit.valueFilterSelected,
                                               id: locator.get<UserLocator>().getId());
@@ -718,7 +711,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                 isFilterAdvance: _cubit.isFilterAdvance,
                                 dataChannel: _valueChannel,
                                 idTicket: controllerIdFilterAdvance.text.isEmpty ? null : controllerIdFilterAdvance.text,
-                                status: _valuestatus,
+                                status: _valueStatus,
                                 assigneeId: idAssigneeSelected,
                                 departmentId: (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
                                 priority: _valuepriority,
@@ -917,7 +910,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                       id: locator.get<UserLocator>().getId(),
                                                       userMap: locator.get<UserLocator>().getUser(),
                                                       time: _valueTime,
-                                                      status: _valuestatus,
+                                                      status: _valueStatus,
                                                       assigneeId: idAssigneeSelected,
                                                       departmentId:
                                                           (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
@@ -1398,10 +1391,11 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   TextEditingController controllerIdFilterAdvance = TextEditingController();
   TextEditingController controllerIdFilterModule = TextEditingController();
 
-  showDialogFilter() {
+  Future showDialogFilter() async {
     // var start = dateTimeRange.start;
     showDialog(
         context: context,
+        barrierDismissible: false,
         builder: (BuildContext context) {
           return BlocProvider.value(
               value: _cubit,
@@ -1593,19 +1587,19 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                 ),
                                 dropDownSelector(
                                   hint: translation(context).status,
-                                  value: _valuestatus,
+                                  value: _valueStatus,
                                   onChange: (newValue) {
                                     setState(() {
                                       statusList.clear();
                                       statusList.add(newValue.toString());
-                                      _valuestatus = newValue.toString();
-                                      _cubit.status = _valuestatus;
+                                      _valueStatus = newValue.toString();
+                                      _cubit.status = _valueStatus;
                                       // _cubit.onUpdateDropDown();
                                     });
                                   },
                                   onClear: () {
                                     setState(() {
-                                      _valuestatus = null;
+                                      _valueStatus = null;
                                       statusList.clear();
                                       // _cubit.onUpdateDropDown();
                                     });
@@ -1809,7 +1803,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                             filters: TicketsCubit.valueFilterSelected,
                                             time: _valueTime,
                                             userMap: locator.get<UserLocator>().getUser(),
-                                            status: _valuestatus,
+                                            status: _valueStatus,
                                             id: locator.get<UserLocator>().getId(),
                                             dataChannel: _valueChannel?.toLowerCase(),
                                             isFilterAdvance: true,
@@ -1818,6 +1812,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                             departmentId: (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
                                             priority: _valuepriority,
                                             requesterId: idRequesterSelected);
+
                                         // _cubit.isHideTime(true);
                                         setState(() {
                                           isSelectItem = false;
@@ -1840,6 +1835,27 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                 );
               }));
         });
+  }
+
+  //check enable filter advanced to hide/display badge
+  bool _getStateFilterAdvanced() {
+    var idFilterAdv = controllerIdFilterAdvance.text;
+    List<dynamic> listCurrentState = [
+      isSelectDate,
+      isSelectDate,
+      isSelectNoDateMost,
+      timeEnd,
+      timeStart,
+      _valueTime,
+      _valueStatus,
+      _valueChannel,
+      idAssigneeSelected,
+      idFilterAdv.isEmpty ? null : '',
+      _valueDepartmentSelected,
+      _valuepriority,
+      idRequesterSelected
+    ];
+    return (listCurrentState.any((element) => element != null)) ? true : false;
   }
 
   void showCustomeDialogRangePicker(BuildContext context, StateSetter setState) {

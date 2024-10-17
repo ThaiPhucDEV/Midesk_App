@@ -17,6 +17,11 @@ class OrderCubit extends Cubit<OrderState> {
     });
   }
 
+//update state enableFilter
+  changeStateFilter(bool data) {
+    emit(state.copyWith(enableFilter: data, status: OrderStatus.loaded));
+  }
+
 // get list order
   void fetchListOrder({String? search, bool loadMore = false, int? page}) async {
     try {

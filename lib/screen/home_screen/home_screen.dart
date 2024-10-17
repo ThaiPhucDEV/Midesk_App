@@ -309,8 +309,10 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
           ),
         ),
       );
-    } else {}
-    initChat();
+    }
+    //call api for chat save to isar
+    initialChat();
+
     await checkMicroPermission();
     FirebaseMessaging firebaseMessage = FirebaseMessaging.instance;
     String tokenFirebase = await firebaseMessage.getToken() ?? '';
@@ -333,12 +335,15 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
   }
 
   // initial for chat
-  void initChat() {
+  void initialChat() async {
     var cubit = BlocProvider.of<ChatCubit>(context);
-    List.generate(4, (index) {
-      log('element chat $index');
-      return cubit.fetchChatFromNetwork(index: index);
+    List.generate(PageChat.values.length, (index) {
+      log('element pagechat ${PageChat.values[index]} ::: index => $index');
+      return cubit.fetchChatFromNetwork(pageChat: PageChat.values[index]);
     });
+    await cubit.fetchChatFromNetwork(pageChat: PageChat.facebook, indexFacebook: 1);
+    cubit.isLoadedData = true;
+    log('aaa2 ${cubit.isLoadedData}');
     // cubit.fetchChatFromNetwork(index: 0);
     // cubit.fetchChatFromNetwork(index: 1);
     // cubit.fetchChatFromNetwork(index: 2);
@@ -784,9 +789,11 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
             child: Padding(padding: const EdgeInsets.only(bottom: 5.0), child: Image.asset(pathIcon, width: width, height: height))));
   }
 
+  //check selected Index in list BottomBar
+  bool isHideBottom(String label) => listBottomBar[selectedIndex] == label;
+
   _buildBody() {
     bool isAgent = Authorize().IsView('social');
-
     if (isAgent == false) {
       if (isHideBottom('Ticket')) {
         return TicketScreen(scrollController: scrollController);
@@ -795,9 +802,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
       } else if (isHideBottom('Order')) {
         return ScreenOrder(scrollController: scrollController);
       } else if (isHideBottom('Event')) {
-        return ScreenEvent(
-          scrollController: scrollController,
-        );
+        return ScreenEvent(scrollController: scrollController);
       } else if (isHideBottom('Setting')) {
         return SettingScreen(scrollController: scrollController);
       }
@@ -819,8 +824,6 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
       }
     }
   }
-
-  bool isHideBottom(String label) => listBottomBar[selectedIndex] == label;
 
   @override
   void didChangeAccessibilityFeatures() {

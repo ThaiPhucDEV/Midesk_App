@@ -55,6 +55,22 @@ class _ScreenOrderState extends State<ScreenOrder> {
   }
 
   // ScrollController scrollController = ScrollController();
+  String? startForOneDate;
+  String? endForOneDate;
+  DateTime selectedDate = DateTime.now();
+
+  Future _selectDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2035),
+    );
+    if (picked != null && picked != selectedDate) {
+      setState(() => selectedDate = picked);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -69,7 +85,7 @@ class _ScreenOrderState extends State<ScreenOrder> {
                 listKey = List.generate(state.orders?.length ?? 0, (index) => GlobalKey());
                 return Stack(children: [
                   Column(children: [
-                    Container(padding: const EdgeInsets.only(left: 20, right: 20, top: 10), child: _buildHeader()),
+                    Container(padding: const EdgeInsets.only(left: 20, right: 20, top: 10), child: _buildHeader(state)),
                     Container(
                         margin: const EdgeInsets.only(top: 10),
                         padding: const EdgeInsets.only(bottom: 10),
@@ -125,7 +141,8 @@ class _ScreenOrderState extends State<ScreenOrder> {
   }
 
   bool countDownSearch = false;
-  _buildHeader() {
+
+  _buildHeader(OrderState state) {
     return Row(children: [
       Flexible(
           child: TextFormField(
@@ -167,16 +184,24 @@ class _ScreenOrderState extends State<ScreenOrder> {
       const SizedBox(width: 10),
       SizedBox(
           width: 40,
-          child: TextButton(
-              style: TextButton.styleFrom(
-                  backgroundColor: Colors.grey[300],
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16.0),
-                  )),
-              onPressed: () {
-                _showDialogFilter();
-              },
-              child: buildIconFilter()))
+          child: Stack(
+            children: [
+              TextButton(
+                  style: TextButton.styleFrom(
+                      backgroundColor: Colors.grey[300],
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16.0),
+                      )),
+                  onPressed: () => _showDialogFilter().whenComplete(() => cubit.changeStateFilter(_getStateFilterAdvanced())),
+                  child: buildIconFilter()),
+              if (state.enableFilter)
+                const Positioned(
+                  top: 13.0,
+                  right: 8.0,
+                  child: Badge(),
+                ),
+            ],
+          ))
     ]);
   }
 
@@ -260,7 +285,7 @@ class _ScreenOrderState extends State<ScreenOrder> {
               Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: _buildText("Mã đơn:", '${order.ordCode}', enableColor: true, isLeft: true)),
-              _buildText("Phiếu:", "${order.ticketId ?? 'Trống'}", isLeft: true),
+              _buildText("Phiếu:", "${order.ticketCode ?? 'Trống'}", isLeft: true),
               Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: _buildText("Kênh:", "${order.ordGroupName ?? 'Trống'}", isLeft: true)),
             ])),
             const SizedBox(width: 10.0),
@@ -276,6 +301,7 @@ class _ScreenOrderState extends State<ScreenOrder> {
     );
   }
 
+  //convert time by require
   String handleTime(String data) {
     var outPut = DateFormat('dd-MM-yyyy HH:mm').format(DateTime.parse(data));
     return outPut;
@@ -284,7 +310,23 @@ class _ScreenOrderState extends State<ScreenOrder> {
   final ordTextController = TextEditingController();
   final customerTextController = TextEditingController();
   final ticketTextController = TextEditingController();
+  final dateCustomeTextController = TextEditingController();
   final dateTextController = TextEditingController();
+
+  //get current state filter to show/hide notify
+  bool _getStateFilterAdvanced() {
+    List<dynamic> listState = [
+      ordTextController.text.isEmpty ? false : true,
+      customerTextController.text.isEmpty ? false : true,
+      ticketTextController.text.isEmpty ? false : true,
+      dateCustomeTextController.text.isEmpty ? false : true,
+      dateTextController.text.isEmpty ? false : true,
+      selectChannel == null ? false : true,
+      selectCreator == null ? false : true,
+      selectStatus == null ? false : true
+    ];
+    return listState.any((element) => element == true) ? true : false;
+  }
 
   Future<void> _showDialogFilter() async {
     var getKey = PreferenceUtils.getString('keyDomain') ?? "";
@@ -319,13 +361,36 @@ class _ScreenOrderState extends State<ScreenOrder> {
                                     hint: "Ngày tạo",
                                     readOnly: true,
                                     onTap: () async {
+                                      _selectDate(context).then((value) {
+                                        log('selected Date $selectedDate');
+                                        // Lúc bắt đầu ngày: 2024-10-31 00:00:00.000
+                                        DateTime startOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 0, 0, 0);
+                                        int startTimestamp = startOfDay.millisecondsSinceEpoch ~/ 1000;
+                                        // Lúc kết thúc ngày: 2024-10-31 23:59:59.999
+                                        DateTime endOfDay = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                                        int endTimestamp = endOfDay.millisecondsSinceEpoch ~/ 1000;
+                                        var formatTime = DateFormat('dd/MM/yyyy');
+                                        setState(() {
+                                          startForOneDate = startTimestamp.toString();
+                                          endForOneDate = endTimestamp.toString();
+                                        });
+                                        log('start $startForOneDate end:: $endForOneDate');
+                                        dateTextController.text = formatTime.format(selectedDate);
+                                      });
+                                    },
+                                    setState: setState),
+                                _buildTField(
+                                    controller: dateCustomeTextController,
+                                    hint: "Tuỳ chỉnh ngày",
+                                    readOnly: true,
+                                    onTap: () async {
                                       print('show Dialog filter date');
                                       await _filterByDate(context, setState).then((value) {
                                         print('end filter:: $value');
                                         var formatTime = DateFormat('dd/MM/yyyy');
                                         if (startDate1 != null) {
-                                          setState(
-                                              () => dateTextController.text = '${formatTime.format(startDate1!)} - ${formatTime.format(endDate1!)}');
+                                          setState(() =>
+                                              dateCustomeTextController.text = '${formatTime.format(startDate1!)} - ${formatTime.format(endDate1!)}');
                                         }
                                       });
                                     },
@@ -342,7 +407,7 @@ class _ScreenOrderState extends State<ScreenOrder> {
                                     },
                                   )),
                                   if (selectChannel != null)
-                                    _handleClearDrop(setState, selectChannel, (p0) {
+                                    _handleClearDrop(selectChannel, (p0) {
                                       setState(() => selectChannel = null);
                                     })
                                 ]),
@@ -351,7 +416,7 @@ class _ScreenOrderState extends State<ScreenOrder> {
                                       child: _buildDropDown(selectCreator, data2, 'Creator', setState, (p0) {
                                     setState(() => selectCreator = p0);
                                   })),
-                                  if (selectCreator != null) _handleClearDrop(setState, selectCreator, (p0) => setState(() => selectCreator = null))
+                                  if (selectCreator != null) _handleClearDrop(selectCreator, (p0) => setState(() => selectCreator = null))
                                 ]),
                                 Row(children: [
                                   Expanded(
@@ -359,7 +424,7 @@ class _ScreenOrderState extends State<ScreenOrder> {
                                     setState(() => selectStatus = p0);
                                   })),
                                   if (selectStatus != null)
-                                    _handleClearDrop(setState, selectStatus, (p0) {
+                                    _handleClearDrop(selectStatus, (p0) {
                                       setState(() => selectStatus = null);
                                     })
                                 ]),
@@ -367,6 +432,7 @@ class _ScreenOrderState extends State<ScreenOrder> {
                                   OutlinedButton(
                                     onPressed: () {
                                       _handleFilter();
+                                      cubit.changeStateFilter(_getStateFilterAdvanced());
                                       MyNavigator.pop(context);
                                     },
                                     style: OutlinedButton.styleFrom(
@@ -376,9 +442,7 @@ class _ScreenOrderState extends State<ScreenOrder> {
                                   const SizedBox(width: 10),
                                   OutlinedButton(
                                       style: OutlinedButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
-                                      onPressed: () {
-                                        Navigator.pop(context);
-                                      },
+                                      onPressed: () => Navigator.pop(context),
                                       child: Text(translation(context).cancel))
                                 ])
                               ]))))),
@@ -391,11 +455,11 @@ class _ScreenOrderState extends State<ScreenOrder> {
             ])));
   }
 
-  InkWell _handleClearDrop(StateSetter setState, String? data, Function(String)? onTap) {
+  InkWell _handleClearDrop(String? data, Function(String)? onTap) {
     return InkWell(
         child: const Padding(
-          padding: EdgeInsets.only(left: 4.0),
-          child: Icon(Icons.highlight_remove_sharp, color: kGreyText),
+          padding: EdgeInsets.only(left: 6.0),
+          child: Icon(Icons.highlight_remove_sharp, color: Colors.grey),
         ),
         onTap: () {
           onTap!(data!);
@@ -415,9 +479,9 @@ class _ScreenOrderState extends State<ScreenOrder> {
 
     if (ticketTextController.text.isNotEmpty) {
       if (searchParams.isNotEmpty) searchParams = '$searchParams,';
-      searchParams = '${searchParams}ticket_id<=>${ticketTextController.text}';
+      searchParams = '${searchParams}ticket_code<=>${ticketTextController.text}';
     }
-    if (dateTextController.text.isNotEmpty) {
+    if (dateCustomeTextController.text.isNotEmpty) {
       if (searchParams.isNotEmpty) searchParams = '$searchParams,';
       searchParams = '${searchParams}created_at<between>$timeStart-$timeEnd';
     }
@@ -429,6 +493,11 @@ class _ScreenOrderState extends State<ScreenOrder> {
       if (searchParams.isNotEmpty) searchParams = '$searchParams,';
       searchParams = '${searchParams}ord_status_value<like>$selectStatus';
     }
+    if (startForOneDate != null && endForOneDate != null) {
+      if (searchParams.isNotEmpty) searchParams = '$searchParams,';
+      searchParams = '${searchParams}created_at<between>$startForOneDate-$endForOneDate';
+    }
+    // call api get order
     cubit.fetchListOrder(search: searchParams);
   }
 
@@ -453,13 +522,16 @@ class _ScreenOrderState extends State<ScreenOrder> {
       primaryColor: kThemeApp,
       onApplyClick: (start, end) async {
         timeStart = start.millisecondsSinceEpoch.toString();
-        timeEnd = end.millisecondsSinceEpoch.toString();
+        DateTime endOfDay = DateTime(end.year, end.month, end.day, 23, 59, 59, 999);
+
+        timeEnd = endOfDay.millisecondsSinceEpoch.toString();
+
         setState(() {
           startDate1 = start;
           endDate1 = end;
           timeStart = (int.parse(timeStart!) / 1000).round().toString();
           timeEnd = (int.parse(timeEnd!) / 1000).round().toString();
-          log('onApplyClick ==> start: $timeStart end:: $timeEnd ');
+          log('onApplyClick ==> start: $timeStart end:: $endOfDay ');
         });
       },
       onCancelClick: () {},
@@ -471,23 +543,30 @@ class _ScreenOrderState extends State<ScreenOrder> {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 3),
       height: 40,
-      child: TextFormField(
-        controller: controller,
-        onTap: onTap != null ? () => onTap() : null,
-        readOnly: readOnly,
-        onChanged: (value) {
-          setState(() {});
-        },
-        decoration: InputDecoration(
-            hintStyle: const TextStyle(fontSize: 14),
-            contentPadding: const EdgeInsets.all(12),
-            isCollapsed: true,
-            isDense: true,
-            hintText: hint,
-            suffixIcon: controller.text.isNotEmpty
-                ? IconButton(icon: const Icon(Icons.highlight_remove_sharp), onPressed: () => setState(() => controller.text = ''))
-                : const SizedBox(),
-            border: OutlineInputBorder(borderRadius: borderRadius)),
+      child: Row(
+        children: [
+          Expanded(
+              child: TextFormField(
+                  style: const TextStyle(fontSize: 14.0),
+                  controller: controller,
+                  onTap: onTap != null ? () => onTap() : null,
+                  readOnly: readOnly,
+                  onChanged: (value) {
+                    setState(() {});
+                  },
+                  decoration: InputDecoration(
+                      hintStyle: const TextStyle(fontSize: 14, color: Colors.grey),
+                      contentPadding: const EdgeInsets.all(12),
+                      isCollapsed: true,
+                      isDense: true,
+                      hintText: hint,
+                      border: OutlineInputBorder(borderRadius: borderRadius)))),
+          if (controller.text.isNotEmpty)
+            _handleClearDrop(
+              '',
+              (fn) => setState(() => controller.text = ''),
+            )
+        ],
       ),
     );
   }
@@ -514,7 +593,7 @@ class _ScreenOrderState extends State<ScreenOrder> {
         items: data,
         height: 40.0,
         hint: hint,
-        onBackSelected: (p0) {
+        onSelected: (p0) {
           onTap!(p0);
         },
       ),

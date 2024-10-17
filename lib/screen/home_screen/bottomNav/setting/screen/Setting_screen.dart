@@ -207,6 +207,7 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
         BlocProvider.of<AuthenticationBloc>(context).add(AuthenticationLoggedOut());
         BlocProvider.of<TicketsCubit>(context).resetState();
         BlocProvider.of<ChatCubit>(context).resetState();
+        BlocProvider.of<ChatCubit>(context).isLoadedData = false;
       });
     } else {
       FunctionCommon().dialogHandleByStatusCode('noInternet', 'noInternet', () {
@@ -745,7 +746,7 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                       }),
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 8),
-                    child: Text("Module mở rộng", style: TextStyle(fontWeight: FontWeight.w500)),
+                    child: Text("Module", style: TextStyle(fontWeight: FontWeight.w500)),
                   ),
                   GestureDetector(
                       // borderRadius:
@@ -866,7 +867,7 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
             }
           }
           if (label == 'Điện thoại' || label == 'Phone') {
-            if (value!.length < 8 || value.length > 15) {
+            if (value.length < 8 || value.length > 15) {
               return translation(context).alertlengthPhone;
             }
             bool containCharacter = MyValidator.containsNonNumeric(value);
@@ -886,7 +887,7 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
 
   Widget buildButton({required String data, IconData? icon, dynamic image, double size = 14.0}) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 15.0),
+      margin: const EdgeInsets.only(bottom: 8.0),
       child: Row(
         children: [
           SizedBox(
@@ -895,7 +896,10 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
             height: 18,
           ),
           const SizedBox(width: 5.0),
-          Text(data, style: const TextStyle(color: Color.fromARGB(255, 93, 153, 95), fontWeight: FontWeight.w500))
+          Container(
+            margin: const EdgeInsets.symmetric(vertical: 4.0),
+            child: Text(data, style: const TextStyle(color: Color.fromARGB(255, 93, 153, 95), fontWeight: FontWeight.w500)),
+          )
         ],
       ),
     );

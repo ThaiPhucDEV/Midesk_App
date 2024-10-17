@@ -35,10 +35,9 @@ class ScreenCloseChat extends StatefulWidget {
 
 class _ScreenCloseChatState extends State<ScreenCloseChat> {
   late CloseChatCubit cubit;
-
   TextEditingController controller = TextEditingController();
   TextEditingController controllerRequester = TextEditingController();
-
+  String titleChat = '';
   Map<int, String> pris = {1: AppString.textUrgent, 2: AppString.textHigh, 3: AppString.textNormal, 4: AppString.textLow};
 
   final colorPri = [kUrgentPriority, kHighPriority, kNormalPriority, kLowPriority];
@@ -49,7 +48,9 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
     "solved": AppString.textSolved
   };
 
-  final colorStatus = [kNewStatus, kOpenStatus, kPendingStatus, kSolvedStatus];
+  bool visibility = false;
+  List<Color> colorStatus = [kNewStatus, kOpenStatus, kPendingStatus, kSolvedStatus];
+
   @override
   void initState() {
     super.initState();
@@ -58,16 +59,15 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
     // cubit.getTags();
     cubit.initCloseChat();
     // cubit.getCategorysCubit();
+    initTranslationTitle();
   }
 
-  // @override
-  // void dispose() {
-  //   // TODO: implement dispose
-  //   // cubit.close();
-  //   super.dispose();
-  // }
-
-  bool visibility = false;
+//translation title
+  void initTranslationTitle() {
+    getLocale().then((value) {
+      (value.languageCode == 'vi') ? titleChat = 'Phiếu' : titleChat = 'Ticket';
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -184,72 +184,65 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
     );
   }
 
-  String dataTitle = '';
   Scaffold buildBody(CloseChatState state, BuildContext context) {
-    getLocale().then((value) {
-      if (value.languageCode == 'vi') {
-        dataTitle = 'Phiếu';
-      } else {
-        dataTitle = 'Ticket';
-      }
-    });
     return Scaffold(
         appBar: AppBar(
-          title: Text(
-            (state.ticket.ticketId == "") ? translation(context).closeChat : '$dataTitle ${state.ticket.ticketId}',
-            style: TextStyle(fontSize: textMedium, fontWeight: FontWeight.bold),
-          ),
-          centerTitle: true,
-          elevation: 0,
-          actions: <Widget>[
-            ButtonBar(
-              children: [
-                (widget.flag == 1)
-                    ? const SizedBox()
-                    : InkResponse(
-                        child: Text(translation(context).create),
-                        onTap: () {
-                          showDialog(
-                            context: context,
-                            builder: (context) {
-                              return AlertDialog(
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-                                title: Text(translation(context).closeChat),
-                                content: Text(translation(context).alertCloseChat),
-                                actions: [
-                                  TextButton(
-                                      onPressed: () async {
-                                        var item = state.ticket;
-                                        Navigator.pop(context);
-                                        await cubit.createChat(
-                                            idCate: state.onTapCategoryId,
-                                            title: item.title,
-                                            category: int.tryParse(state.idCate),
-                                            idRequester: item.requester,
-                                            idTicket: widget.id,
-                                            priority: item.priority,
-                                            idAgent: item.assignAgent,
-                                            status: item.status);
-                                        await cubit.notifyCloseChat(widget.idkey);
-                                        Navigator.of(context).popUntil((route) => route.isFirst);
-                                      },
-                                      child: Text(translation(context).submit)),
-                                  TextButton(
-                                      onPressed: () {
-                                        Navigator.pop(context);
-                                        cubit.updateSubjectFirst();
-                                      },
-                                      child: Text(translation(context).cancel))
-                                ],
-                              );
-                            },
-                          );
-                        },
-                      )
-              ],
-            )
-          ],
-        ),
+            title: Text(
+              (state.ticket.ticketId == "") ? translation(context).closeChat : '$titleChat ${state.ticket.ticketId}',
+              style: TextStyle(fontSize: textMedium, fontWeight: FontWeight.bold),
+            ),
+            centerTitle: true,
+            elevation: 0,
+            actions: <Widget>[
+              ButtonBar(children: [
+                if (widget.flag == 1)
+                  const SizedBox()
+                else
+                  InkResponse(
+                      child: Text(translation(context).create),
+                      onTap: () {
+                        showDialog(
+                          context: context,
+                          builder: (context) {
+                            return AlertDialog(
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+                              title: Text(translation(context).closeChat),
+                              content: Text(translation(context).alertCloseChat),
+                              actions: [
+                                TextButton(
+                                    onPressed: () async {
+                                      var item = state.ticket;
+                                      Navigator.pop(context, 'close_chat');
+                                      await cubit.createChat(
+                                          idCate: state.onTapCategoryId,
+                                          title: item.title,
+                                          category: int.tryParse(state.idCate),
+                                          idRequester: item.requester,
+                                          idTicket: widget.id,
+                                          priority: item.priority,
+                                          idAgent: item.assignAgent,
+                                          status: item.status);
+                                      await cubit.notifyCloseChat(widget.idkey);
+                                    },
+                                    child: Text(translation(context).submit)),
+                                TextButton(
+                                    onPressed: () {
+                                      Navigator.pop(context);
+                                      cubit.updateSubjectFirst();
+                                    },
+                                    child: Text(translation(context).cancel))
+                              ],
+                            );
+                          },
+                        ).then((value) {
+                          bool isClosed = "$value".contains('close_chat');
+                          if (isClosed) {
+                            Future.delayed(const Duration(seconds: 1), () => Navigator.of(context).popUntil((route) => route.isFirst));
+                          }
+                        });
+                      })
+              ])
+            ]),
         body: Padding(padding: const EdgeInsets.symmetric(vertical: 10.0, horizontal: 10.0), child: buildSuccess(context, state)));
   }
 

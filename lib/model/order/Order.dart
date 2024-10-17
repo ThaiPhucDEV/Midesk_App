@@ -26,7 +26,7 @@ class Order {
     this.updatedAt,
     this.payedAt,
     this.flagDelete,
-    this.ticketId,
+    this.ticketCode,
   });
 
   Order.fromJson(dynamic json) {
@@ -54,10 +54,10 @@ class Order {
     updatedAt = json['updated_at'];
     payedAt = json['payed_at'];
     flagDelete = json['flag_delete'];
-    ticketId = json['ticket_id'];
+    ticketCode = json['ticket_code'];
   }
   String toString() {
-    return 'Order{id: $id, ordCode: $ordCode, ordAddress: $ordAddress, ordDescription: $ordDescription, ordGroupName: $ordGroupName, ordGroup: $ordGroup, ordStatusValue: $ordStatusValue, ordStatus: $ordStatus, ordDiscount: $ordDiscount, ordSurcharge: $ordSurcharge, ordTotal: $ordTotal, ordRestOfTotal: $ordRestOfTotal, ordShip: $ordShip, ordCustomerId: $ordCustomerId, ordCustomerName: $ordCustomerName, actionDate: $actionDate, actionAt: $actionAt, actionBy: $actionBy, createdBy: $createdBy, updatedBy: $updatedBy, createdAt: $createdAt, updatedAt: $updatedAt, payedAt: $payedAt, flagDelete: $flagDelete, ticketId: $ticketId}';
+    return 'Order{id: $id, ordCode: $ordCode, ordAddress: $ordAddress, ordDescription: $ordDescription, ordGroupName: $ordGroupName, ordGroup: $ordGroup, ordStatusValue: $ordStatusValue, ordStatus: $ordStatus, ordDiscount: $ordDiscount, ordSurcharge: $ordSurcharge, ordTotal: $ordTotal, ordRestOfTotal: $ordRestOfTotal, ordShip: $ordShip, ordCustomerId: $ordCustomerId, ordCustomerName: $ordCustomerName, actionDate: $actionDate, actionAt: $actionAt, actionBy: $actionBy, createdBy: $createdBy, updatedBy: $updatedBy, createdAt: $createdAt, updatedAt: $updatedAt, payedAt: $payedAt, flagDelete: $flagDelete, ticketId: $ticketCode}';
   }
 
   String formattedTotal(int total) {
@@ -89,7 +89,7 @@ class Order {
   String? updatedAt;
   dynamic payedAt;
   int? flagDelete;
-  dynamic ticketId;
+  dynamic ticketCode;
 
   Map<String, dynamic> toJson() {
     final map = <String, dynamic>{};
@@ -117,7 +117,7 @@ class Order {
     map['updated_at'] = updatedAt;
     map['payed_at'] = payedAt;
     map['flag_delete'] = flagDelete;
-    map['ticket_id'] = ticketId;
+    map['ticket_id'] = ticketCode;
     return map;
   }
 }

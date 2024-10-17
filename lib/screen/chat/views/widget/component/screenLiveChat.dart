@@ -44,7 +44,7 @@ class _ScreenLiveChatState extends State<ScreenLiveChat> {
   buildSuccess(ChatState state, {int? index = -1}) {
     return RefreshIndicator(
         onRefresh: () async {
-          _cubit.fetchChats(index: 2, isBackChat: true, loadingShadow: true);
+          _cubit.fetchChats(index: 2, isBackChat: true, loadingShadow: true, pageChat: state.pageChat);
         },
         child: Column(
           children: [
@@ -107,7 +107,7 @@ class _ScreenLiveChatState extends State<ScreenLiveChat> {
     ).then((value) {
       // _cubit.fetchChats(index: 2, isBackChat: true);
       if (!ChatCubit.enableFilterChat) {
-        _cubit.fetchChats(index: 2);
+        _cubit.fetchChats(index: 2, pageChat: state.pageChat);
       }
       ChatCubit.isContextDetail = false;
     });
