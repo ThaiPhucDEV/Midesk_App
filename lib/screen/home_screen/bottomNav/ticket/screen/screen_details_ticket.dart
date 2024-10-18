@@ -14,6 +14,7 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_qa.dart
 import 'package:midesk/utils/accessories/size/scale_size.dart';
 import 'package:midesk/utils/show_hide_info.dart';
 import 'package:path/path.dart' as p;
+import 'package:simple_ripple_animation/simple_ripple_animation.dart';
 import '../../../../../service/libs/auths/authorize.dart';
 import '../../../../../utils/components/item_loading.dart';
 import '../../../../../service/libs/src_action_sheets/bottom_sheet_action.dart';

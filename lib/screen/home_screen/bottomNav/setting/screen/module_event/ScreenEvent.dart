@@ -11,24 +11,26 @@ import '../../../../../../utils/custom_dropdown.dart';
 import '../../../../../navigation/Argument/agrument.dart';
 
 class ScreenEvent extends StatelessWidget {
-  const ScreenEvent({super.key});
-
+  ScreenEvent({super.key, this.scrollController});
+  ScrollController? scrollController;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        child: CalendarScreen(),
-      ),
+      body: CalendarScreen(scrollController: scrollController),
     );
   }
 }
 
 class CalendarScreen extends StatefulWidget {
+  CalendarScreen({super.key, this.scrollController});
+  ScrollController? scrollController;
+
   @override
   _CalendarScreenState createState() => _CalendarScreenState();
 }
 
 class _CalendarScreenState extends State<CalendarScreen> {
+  ScrollController? scrollController;
   String? filterMonth = 'Tháng này';
   String? filterMonth2 = 'Ngày';
   String? filterMonth3 = 'Kích hoạt';
@@ -76,9 +78,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
           children: [
             const SizedBox(height: 10.0),
             SizedBox(
-              height: 30,
-              child: Row(
-                children: [
+                height: 30,
+                child: Row(children: [
                   PopupMenuButton<int>(
                     padding: EdgeInsets.zero, splashRadius: 20.0,
                     itemBuilder: (context) {
@@ -105,68 +106,45 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     elevation: 2,
                     // on selected we show the dialog box
                     onSelected: (value) {
-                      setState(() {
-                        if (value == 0) {
-                          isModeDefault = true;
-                        } else {
-                          isModeDefault = false;
-                        }
-                      });
+                      setState(() => (value == 0) ? isModeDefault = true : isModeDefault = false);
                     },
                     icon: const Icon(FontAwesomeIcons.sliders, size: 20),
                   ),
                   Expanded(
-                    child: Scaffold(
-                      body: ListView(scrollDirection: Axis.horizontal, children: [
-                        Row(
-                          children: [
-                            CustomDropDown(items: items, data: filterMonth ?? ""),
-                            (isModeDefault)
-                                ? CustomDropDown(items: items2, data: filterMonth2 ?? "")
-                                : CustomDropDown(items: items3, data: filterMonth3 ?? ""),
-                            const SizedBox(width: 4),
-                            InkWell(
-                              borderRadius: BorderRadius.circular(10),
-                              onTap: () {
-                                showCustomeDialogRangePicker(context, setState);
-                              },
-                              child: Ink(
-                                height: 35.0,
-                                decoration:
-                                    BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(width: 0.5, color: Colors.grey)),
-                                child: Container(
+                      child: Scaffold(
+                          body: ListView(scrollDirection: Axis.horizontal, children: [
+                    Row(children: [
+                      CustomDropDown(items: items, data: filterMonth ?? ""),
+                      (isModeDefault)
+                          ? CustomDropDown(items: items2, data: filterMonth2 ?? "")
+                          : CustomDropDown(items: items3, data: filterMonth3 ?? ""),
+                      const SizedBox(width: 4),
+                      InkWell(
+                          borderRadius: BorderRadius.circular(10),
+                          onTap: () => showCustomeDialogRangePicker(context, setState),
+                          child: Ink(
+                              height: 35.0,
+                              decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(width: 0.5, color: Colors.grey)),
+                              child: Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 6),
-                                  child: const Row(
-                                    children: [
-                                      Icon(Icons.calendar_month),
-                                      Text("Tuỳ chỉnh"),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            )
-                          ],
-                        )
-                      ]),
-                    ),
-                  ),
+                                  child: const Row(children: [Icon(Icons.calendar_month), Text("Tuỳ chỉnh")]))))
+                    ])
+                  ])))
                   // IconButton(padding: EdgeInsets.zero, onPressed: () {}, icon: const Icon(FontAwesomeIcons.sliders, size: 20))
-                ],
-              ),
-            ),
+                ])),
             const SizedBox(height: 10),
             const Divider(height: 5.0),
             Expanded(
               child: isModeDefault
-                  ? Column(
-                      mainAxisSize: MainAxisSize.min,
+                  ? ListView(
+                      controller: widget.scrollController,
+                      physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
                       children: [
-                        _buildHeader(),
-                        _buildWeekDays(),
-                        _buildCalendar(),
-                      ],
-                    )
-                  : ListView(children: [
+                          SizedBox(height: 80.0, width: double.infinity, child: _buildHeader()),
+                          SizedBox(height: 40.0, width: double.infinity, child: _buildWeekDays()),
+                          SizedBox(height: 270.0, width: double.infinity, child: _buildCalendar())
+                        ])
+                  : ListView(controller: widget.scrollController, physics: const AlwaysScrollableScrollPhysics(), children: [
                       for (int index = 0; index < dataMock.length; index++)
                         GestureDetector(
                           key: listKey[index],
@@ -410,11 +388,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
       dayWidgets.add(_buildDayTile(nextMonthDate, changeColor: true));
     }
 
-    return Expanded(
-      child: GridView.count(
-        crossAxisCount: 7, // 7 cột cho các ngày trong tuần
-        children: dayWidgets,
-      ),
+    return GridView.count(
+      crossAxisCount: 7, physics: const NeverScrollableScrollPhysics(), // 7 cột cho các ngày trong tuần
+      children: dayWidgets,
     );
   }
 
@@ -628,7 +604,7 @@ class _ScreenDetailEventState extends State<ScreenDetailEvent> {
           buildItemTField('Phiếu :', onlyRead: true),
           buildItemDropDown('Bộ phận xử lý*', ['Hoang han', 'Van quoc', 'Tan tien'], isExpanded: true, value: filter3),
           buildItemDropDown('Người xử lý*', ['Hoang han', 'Van quoc', 'Tan tien'], isExpanded: true, value: filter3),
-          SizedBox(height: 14),
+          const SizedBox(height: 14),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 100),
             child: ElevatedButton(
@@ -657,7 +633,7 @@ class _ScreenDetailEventState extends State<ScreenDetailEvent> {
   Widget _buildSelectDay(String title) {
     return Expanded(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text.rich(TextSpan(children: _buildTextSpans('$title*'), style: TextStyle(fontWeight: FontWeight.w600))),
+      Text.rich(TextSpan(children: _buildTextSpans('$title*'), style: const TextStyle(fontWeight: FontWeight.w600))),
       Row(children: [
         Expanded(
             child: Padding(
@@ -771,7 +747,7 @@ class _ScreenDetailEventState extends State<ScreenDetailEvent> {
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       // Sử dụng DefaultTextStyle
-      Text.rich(TextSpan(children: _buildTextSpans(title), style: TextStyle(fontWeight: FontWeight.w600))),
+      Text.rich(TextSpan(children: _buildTextSpans(title), style: const TextStyle(fontWeight: FontWeight.w600))),
       Padding(
           padding: const EdgeInsets.all(8.0),
           child: TextFormField(
@@ -797,7 +773,7 @@ class _ScreenDetailEventState extends State<ScreenDetailEvent> {
 
   Column buildItemDropDown(String title, List<String> listData, {bool isExpanded = false, String? value}) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text.rich(TextSpan(children: _buildTextSpans(title), style: TextStyle(fontWeight: FontWeight.w600))),
+      Text.rich(TextSpan(children: _buildTextSpans(title), style: const TextStyle(fontWeight: FontWeight.w600))),
       Row(children: [
         Expanded(
             child: Container(

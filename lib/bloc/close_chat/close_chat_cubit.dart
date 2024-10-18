@@ -78,7 +78,7 @@ class CloseChatCubit extends Cubit<CloseChatState> {
   Future notifyCloseChat(String idChats) async {
     print('idChats $idChats');
     print("step 2");
-    IsarService().openDB().then((value) async {
+    return IsarService().openDB().then((value) async {
       var data = await value.chatMessages.where().filter().id_keyContains(idChats).findFirst();
       if (data != null) {
         data.flag = 1;
@@ -87,8 +87,8 @@ class CloseChatCubit extends Cubit<CloseChatState> {
           log('data update flag : ${data}');
         });
       }
+      socket.sendCloseTab(idChats);
     });
-    socket.sendCloseTab(idChats);
   }
 
 //submit data to API , creat chat

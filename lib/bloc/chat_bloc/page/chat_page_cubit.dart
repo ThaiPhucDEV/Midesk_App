@@ -349,10 +349,16 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     //change seen
     if (dd.isNotEmpty) {
       List<ChatMessage> data = ChatMessage.decode(dd);
-      await fetchData(id: chats.channel == 'chat' ? chats.id_channel : chats.id_key, dataChat: data, typeChat: typeChat, channel: chats.channel);
+      await fetchData(
+          id: chats.channel == 'chat' ? chats.id_channel : chats.id_key,
+          dataChat: data,
+          typeChat: typeChat,
+          channel: chats.channel,
+          flag: chats.flag);
       // await initNewChat(data, id, countNewChat);
     } else {
-      await fetchData(id: chats.channel == 'chat' ? chats.id_channel : chats.id_key, dataChat: [], typeChat: typeChat, channel: chats.channel);
+      await fetchData(
+          id: chats.channel == 'chat' ? chats.id_channel : chats.id_key, dataChat: [], typeChat: typeChat, channel: chats.channel, flag: chats.flag);
     }
     await IsarService().changeSeenChatMessage("${chats.id}");
     emit(state.copyWith(chatSolved: chats.flag == 1 ? true : false));
@@ -389,7 +395,8 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       bool isReload = false,
       List<ChatMessage> dataChat = const [],
       String? channel,
-      String? typeChat}) async {
+      String? typeChat,
+      int flag = 0}) async {
     await IsarService().getDetailChat(id, dataChat).then((values) async {
       print('LENGTH VALUES ${values.length}');
       // if (isReload == true) {
@@ -538,7 +545,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
             }
             if (state.chatMessage.isNotEmpty) {
               var lastDateSend = state.chatMessage.firstWhere((element) => element.reply == 0); //1721009521
-              if (!isWithinSevenDays(lastDateSend.datecreate) && channel == 'facebook' && typeChat == 'inbox') {
+              if (!isWithinSevenDays(lastDateSend.datecreate) && channel == 'facebook' && typeChat == 'inbox' || channel == 'facebook' && flag == 1) {
                 emit(state.copyWith(isBlockSendMessFB: true, isSended: false, sendByMe: 0));
               } else {
                 emit(state.copyWith(isBlockSendMessFB: false));
@@ -560,7 +567,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     DateTime currentTime = DateTime.now();
     DateTime comparisonTime = DateTime.fromMillisecondsSinceEpoch(timespan * 1000);
     // Sử dụng Duration để kiểm tra khoảng cách 7 ngày
-    return currentTime.difference(comparisonTime) <= Duration(days: 7);
+    return currentTime.difference(comparisonTime) <= const Duration(days: 7);
   }
 
   List<BaseMessenger> filterElement(List<ChatDataChild> newData) {

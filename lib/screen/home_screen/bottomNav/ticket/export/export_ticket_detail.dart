@@ -32,7 +32,6 @@ export 'package:midesk/utils/date_common.dart';
 export 'package:midesk/utils/funtion_common.dart';
 export 'package:midesk/utils/translateError.dart';
 export 'package:open_file_plus/open_file_plus.dart';
-export 'package:simple_ripple_animation/simple_ripple_animation.dart';
 export 'package:url_launcher/url_launcher.dart';
 export 'package:zoom_widget/zoom_widget.dart';
 export '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';

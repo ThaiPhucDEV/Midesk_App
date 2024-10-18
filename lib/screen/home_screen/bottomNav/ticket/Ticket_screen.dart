@@ -1,6 +1,11 @@
+import 'package:isar/isar.dart';
+import 'package:midesk/utils/my_navigator.dart';
 import 'package:midesk/utils/show_hide_info.dart';
+import 'package:simple_ripple_animation/simple_ripple_animation.dart';
+import '../../../../bloc/sip/cubit.dart';
 import '../../../../service/libs/auths/authorize.dart';
 import '../../../../utils/components/widgets/widget_emptydata.dart';
+import '../../../chat/call/callscreen.dart';
 import 'export/export_ticket_screen.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart' as sc;
 import 'package:flutter/material.dart';
@@ -24,7 +29,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   bool showPin = false;
   bool isAlert = false;
   late TabController tabbarController;
-  String? _valuestatus;
+  String? _valueStatus;
   static String? idRequesterSelected;
   String? _nameRequesterSelected;
   static String? idAssigneeSelected;
@@ -133,7 +138,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
             requesterId: idRequesterSelected,
             priority: _valuepriority,
             departmentId: _valueDepartmentSelected,
-            status: _valuestatus,
+            status: _valueStatus,
             filter: TicketsCubit.valueFilterSelected);
       }
     }
@@ -162,51 +167,57 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     }, builder: (context, state) {
       return Scaffold(
         backgroundColor: Colors.white,
-        appBar: AppBar(
-          elevation: 0,
-          centerTitle: true,
-          title: buildAppBar(state),
-          automaticallyImplyLeading: false,
-          actions: [
-            if (MyApp.network == NetworkStatus.connect)
-              Visibility(
+        appBar: AppBar(elevation: 0, centerTitle: true, title: buildAppBar(state), automaticallyImplyLeading: false, actions: [
+          if (MyApp.network == NetworkStatus.connect)
+            Visibility(
                 visible: _cubit.departments.isNotEmpty,
-                child: IconButton(
-                    padding: EdgeInsets.zero,
-                    icon: const Icon(Icons.filter_alt),
-                    onPressed: () {
-                      showDialogFilter();
-                    }),
-              )
-          ],
-        ),
+                child: Stack(children: [
+                  IconButton(padding: EdgeInsets.zero, icon: const Icon(Icons.filter_alt), onPressed: () => showDialogFilter()),
+                  if (_getStateFilterAdvanced()) const Positioned(right: 12.0, top: 14.0, child: Badge())
+                ]))
+        ]),
         floatingActionButton: (Authorize().IsAdd('timeline'))
-            ? FloatingActionButton(
-                backgroundColor: Colors.green,
-                onPressed: () {
-                  // PreferenceUtils.remove('ticketsOff');
-                  ArgNewTicket data = ArgNewTicket();
-                  Navigator.pushNamed<String>(context, RoutePaths.screen_createTicket, arguments: data).whenComplete(() {
-                    if (MyApp.network == NetworkStatus.connect) {
-                      clearFilterTime();
-                      _cubit.changeTicketFilter(
-                          filters: TicketsCubit.valueFilterSelected,
-                          id: id,
-                          userMap: locator.get<UserLocator>().getUser(),
-                          time: _valueTime,
-                          status: _valuestatus,
-                          assigneeId: idAssigneeSelected,
-                          departmentId: (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
-                          priority: _valuepriority,
-                          requesterId: idRequesterSelected);
-                    } else {
-                      // PreferenceUtils.remove('ticketsOff') ?? "";
-                      // PreferenceUtils.remove('ticketOff') ?? "";
-                      _cubit.initialPinTicketLocal();
-                    }
-                  });
-                },
-                child: const Icon(Icons.add, color: Colors.white))
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  FloatingActionButton(
+                    heroTag: "btn1",
+                    backgroundColor: Colors.green,
+                    onPressed: () {
+                      MyNavigator.pushScreen(context, DialPad());
+                    },
+                    child: const Icon(Icons.call),
+                  ),
+                  const SizedBox(height: 10),
+                  FloatingActionButton(
+                      heroTag: "btn2",
+                      backgroundColor: Colors.green,
+                      onPressed: () {
+                        // PreferenceUtils.remove('ticketsOff');
+                        ArgNewTicket data = ArgNewTicket();
+                        Navigator.pushNamed<String>(context, RoutePaths.screen_createTicket, arguments: data).whenComplete(() {
+                          if (MyApp.network == NetworkStatus.connect) {
+                            clearFilterTime();
+                            _cubit.changeTicketFilter(
+                                filters: TicketsCubit.valueFilterSelected,
+                                id: id,
+                                userMap: locator.get<UserLocator>().getUser(),
+                                time: _valueTime,
+                                status: _valueStatus,
+                                assigneeId: idAssigneeSelected,
+                                departmentId: (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
+                                priority: _valuepriority,
+                                requesterId: idRequesterSelected);
+                          } else {
+                            // PreferenceUtils.remove('ticketsOff') ?? "";
+                            // PreferenceUtils.remove('ticketOff') ?? "";
+                            _cubit.initialPinTicketLocal();
+                          }
+                        });
+                      },
+                      child: const Icon(Icons.add, color: Colors.white)),
+                ],
+              )
             : null,
         body: BlocConsumer<TicketsCubit, TicketsState>(
           bloc: _cubit,
@@ -321,7 +332,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
               id: locator.get<UserLocator>().getId(),
               userMap: locator.get<UserLocator>().getUser(),
               time: _valueTime,
-              status: _valuestatus,
+              status: _valueStatus,
               assigneeId: idAssigneeSelected,
               departmentId: (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
               priority: _valuepriority,
@@ -341,7 +352,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                 id: locator.get<UserLocator>().getId(),
                 time: _valueTime,
                 userMap: locator.get<UserLocator>().getUser(),
-                status: _valuestatus,
+                status: _valueStatus,
                 assigneeId: idAssigneeSelected,
                 departmentId: (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
                 priority: _valuepriority,
@@ -358,7 +369,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   }
 
   void resetFilter() {
-    _valuestatus = null;
+    _valueStatus = null;
     statusList.clear();
     _nameAssigneeSelected = null;
     _nameRequesterSelected = null;
@@ -406,7 +417,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
               filters: filters,
               time: _valueTime,
               userMap: locator.get<UserLocator>().getUser(),
-              status: _valuestatus,
+              status: _valueStatus,
               id: locator.get<UserLocator>().getId(),
               assigneeId: idAssigneeSelected,
               departmentId: (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
@@ -564,7 +575,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                       filter: TicketsCubit.valueFilterSelected,
                                                       priority: _valuepriority,
                                                       requesterId: idRequesterSelected,
-                                                      status: _valuestatus,
+                                                      status: _valueStatus,
                                                       time: _valueTime);
                                                 });
                                                 _cubit.addItemMergesAndClear(isClearMerges: true);
@@ -598,7 +609,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                               priority: _valuepriority,
                                               refresh: true,
                                               requesterId: idRequesterSelected,
-                                              status: _valuestatus,
+                                              status: _valueStatus,
                                               time: _valueTime,
                                               filters: TicketsCubit.valueFilterSelected,
                                               id: locator.get<UserLocator>().getId());
@@ -718,7 +729,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                 isFilterAdvance: _cubit.isFilterAdvance,
                                 dataChannel: _valueChannel,
                                 idTicket: controllerIdFilterAdvance.text.isEmpty ? null : controllerIdFilterAdvance.text,
-                                status: _valuestatus,
+                                status: _valueStatus,
                                 assigneeId: idAssigneeSelected,
                                 departmentId: (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
                                 priority: _valuepriority,
@@ -917,7 +928,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                                       id: locator.get<UserLocator>().getId(),
                                                       userMap: locator.get<UserLocator>().getUser(),
                                                       time: _valueTime,
-                                                      status: _valuestatus,
+                                                      status: _valueStatus,
                                                       assigneeId: idAssigneeSelected,
                                                       departmentId:
                                                           (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
@@ -1398,10 +1409,11 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
   TextEditingController controllerIdFilterAdvance = TextEditingController();
   TextEditingController controllerIdFilterModule = TextEditingController();
 
-  showDialogFilter() {
+  Future showDialogFilter() async {
     // var start = dateTimeRange.start;
     showDialog(
         context: context,
+        barrierDismissible: false,
         builder: (BuildContext context) {
           return BlocProvider.value(
               value: _cubit,
@@ -1593,19 +1605,19 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                 ),
                                 dropDownSelector(
                                   hint: translation(context).status,
-                                  value: _valuestatus,
+                                  value: _valueStatus,
                                   onChange: (newValue) {
                                     setState(() {
                                       statusList.clear();
                                       statusList.add(newValue.toString());
-                                      _valuestatus = newValue.toString();
-                                      _cubit.status = _valuestatus;
+                                      _valueStatus = newValue.toString();
+                                      _cubit.status = _valueStatus;
                                       // _cubit.onUpdateDropDown();
                                     });
                                   },
                                   onClear: () {
                                     setState(() {
-                                      _valuestatus = null;
+                                      _valueStatus = null;
                                       statusList.clear();
                                       // _cubit.onUpdateDropDown();
                                     });
@@ -1809,7 +1821,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                             filters: TicketsCubit.valueFilterSelected,
                                             time: _valueTime,
                                             userMap: locator.get<UserLocator>().getUser(),
-                                            status: _valuestatus,
+                                            status: _valueStatus,
                                             id: locator.get<UserLocator>().getId(),
                                             dataChannel: _valueChannel?.toLowerCase(),
                                             isFilterAdvance: true,
@@ -1818,6 +1830,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                             departmentId: (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
                                             priority: _valuepriority,
                                             requesterId: idRequesterSelected);
+
                                         // _cubit.isHideTime(true);
                                         setState(() {
                                           isSelectItem = false;
@@ -1840,6 +1853,27 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                 );
               }));
         });
+  }
+
+  //check enable filter advanced to hide/display badge
+  bool _getStateFilterAdvanced() {
+    var idFilterAdv = controllerIdFilterAdvance.text;
+    List<dynamic> listCurrentState = [
+      isSelectDate,
+      isSelectDate,
+      isSelectNoDateMost,
+      timeEnd,
+      timeStart,
+      _valueTime,
+      _valueStatus,
+      _valueChannel,
+      idAssigneeSelected,
+      idFilterAdv.isEmpty ? null : '',
+      _valueDepartmentSelected,
+      _valuepriority,
+      idRequesterSelected
+    ];
+    return (listCurrentState.any((element) => element != null)) ? true : false;
   }
 
   void showCustomeDialogRangePicker(BuildContext context, StateSetter setState) {
@@ -2193,5 +2227,163 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
               },
               child: Container(margin: const EdgeInsets.only(right: 12), child: const Icon(Icons.highlight_remove_outlined))))
     ]));
+  }
+}
+
+class DialPad extends StatefulWidget {
+  @override
+  _DialPadState createState() => _DialPadState();
+}
+
+class _DialPadState extends State<DialPad> {
+  String phoneNumber = '';
+
+  void addNumber(String number) {
+    setState(() {
+      phoneNumber += number;
+    });
+  }
+
+  void deleteNumber() {
+    setState(() {
+      if (phoneNumber.isNotEmpty) {
+        phoneNumber = phoneNumber.substring(0, phoneNumber.length - 1);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Dial Pad'),
+        elevation: 0,
+      ),
+      body: Column(
+        children: [
+          const Padding(
+            padding: EdgeInsets.only(top: 12.0),
+            child: Text('Nhập số điện thoại để gọi'),
+          ),
+          Expanded(
+            child: Center(
+              child: Text(
+                phoneNumber,
+                style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+          GridView.count(
+            physics: const NeverScrollableScrollPhysics(),
+            crossAxisCount: 3,
+            shrinkWrap: true,
+            padding: const EdgeInsets.all(20.0),
+            children: [
+              for (var i = 1; i <= 9; i++)
+                DialButton(
+                  text: i.toString(),
+                  onTap: () => addNumber('$i'),
+                ),
+              DialButton(
+                text: '*',
+                onTap: () => addNumber('*'),
+              ),
+              DialButton(
+                text: '0',
+                onTap: () => addNumber('0'),
+              ),
+              DialButton(
+                text: '#',
+                onTap: () => addNumber('#'),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              // mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                const SizedBox(
+                  width: 40, // Chiều rộng của FAB
+                  height: 40,
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 40),
+                  child: FloatingActionButton(
+                    heroTag: 'btn3',
+                    onPressed: () {
+                      // Handle call action
+                      print('Calling: $phoneNumber');
+                      validateAndCall(phoneNumber, 'Hân');
+                    },
+                    child: Icon(Icons.phone),
+                  ),
+                ),
+                SizedBox(
+                  width: 40, // Chiều rộng của FAB
+                  height: 40,
+                  child: FloatingActionButton(
+                    heroTag: 'btn4',
+                    onPressed: deleteNumber,
+                    child: Icon(
+                      Icons.backspace,
+                      size: 18,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 40.0)
+        ],
+      ),
+    );
+  }
+
+  String inputText = '';
+
+  void addCharacter(String character) {
+    setState(() {
+      inputText += character;
+    });
+  }
+
+  void validateAndCall(String phone, String name) {
+    if (SipCubit.instance.helper.registered) {
+      Navigator.push(context,
+              MaterialPageRoute(builder: (context) => CallingPage(isCallOut: true, extension: phone, displayName: name.isNotEmpty ? name : phone)))
+          .whenComplete(() => Navigator.of(context).pop());
+    } else {
+      Navigator.pop(context);
+      MySnackBar.showSnackBar(context, title: translation(context).invalidSipState, color: Colors.red);
+    }
+  }
+}
+
+class DialButton extends StatelessWidget {
+  final String text;
+  final VoidCallback onTap;
+
+  const DialButton({
+    required this.text,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      customBorder: const CircleBorder(),
+      onTap: onTap,
+      child: Container(
+        alignment: Alignment.center,
+        margin: const EdgeInsets.all(20.0),
+        decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.grey[300]),
+        child: Text(
+          text,
+          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+        ),
+      ),
+    );
   }
 }

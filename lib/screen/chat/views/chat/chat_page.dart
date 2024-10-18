@@ -498,7 +498,7 @@ class ChatPageChild extends State<ChatPage> {
                         Container(
                           color: kThemeApp.withOpacity(0.2),
                           child: Container(
-                              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                               color: '#FFEEC7'.HexToColor(),
                               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                 const Padding(
@@ -930,7 +930,8 @@ class ChatPageChild extends State<ChatPage> {
                                   PopupMenuItem(
                                       padding: EdgeInsets.only(left: 14),
                                       value: 5,
-                                      child: Text(translation(context).transferChat, style: TextStyle(fontWeight: FontWeight.w500, fontSize: 14))),
+                                      child:
+                                          Text(translation(context).transferChat, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14))),
                               ];
                             },
                             onSelected: (int menu) {

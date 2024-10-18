@@ -9,8 +9,7 @@ enum RemoveRestore { restore, removed, normal }
 class UserLocator {
   getUserMap() {
     var data = PreferenceUtils.getString("profile") ?? "";
-    log('data user $data');
-    if (data != '' || data != null) {
+    if (data != '') {
       return jsonDecode(PreferenceUtils.getString("profile") ?? "");
     }
   }

@@ -3,7 +3,6 @@
 import 'dart:convert';
 import 'dart:core';
 import 'dart:math' as DartMath;
-
 import 'package:crypto/crypto.dart';
 import 'package:random_string/random_string.dart';
 import 'package:uuid/uuid.dart';
@@ -44,11 +43,7 @@ String decodeURIComponent(String str) {
 }
 
 bool isDecimal(dynamic input) =>
-    input != null &&
-    (input is num && !input.isNaN ||
-        (input is! num &&
-            (double.tryParse(input) != null ||
-                int.tryParse(input, radix: 10) != null)));
+    input != null && (input is num && !input.isNaN || (input is! num && (double.tryParse(input) != null || int.tryParse(input, radix: 10) != null)));
 
 // Used by 'newTag'.
 String createRandomsToken(int size, {int base = 32}) {
@@ -119,8 +114,7 @@ URI? normalizeTarget(dynamic target, [String? domain]) {
     }
 
     // Remove the URI scheme (if present).
-    targetUser = targetUser.replaceAll(
-        RegExp(r'^(sips?|tel):', caseSensitive: false), '');
+    targetUser = targetUser.replaceAll(RegExp(r'^(sips?|tel):', caseSensitive: false), '');
 
     // Remove 'tel' visual separators if the user portion just contains 'tel' number symbols.
     if (targetUser.contains(RegExp(r'^[-.()]*\+?[0-9\-.()]+$'))) {
@@ -138,11 +132,7 @@ URI? normalizeTarget(dynamic target, [String? domain]) {
 }
 
 String headerize(String str) {
-  Map<String, String> exceptions = <String, String>{
-    'Call-Id': 'Call-ID',
-    'Cseq': 'CSeq',
-    'Www-Authenticate': 'WWW-Authenticate'
-  };
+  Map<String, String> exceptions = <String, String>{'Call-Id': 'Call-ID', 'Cseq': 'CSeq', 'Www-Authenticate': 'WWW-Authenticate'};
 
   List<String> names = str.toLowerCase().replaceAll('_', '-').split('-');
   String hname = '';
@@ -153,9 +143,7 @@ String headerize(String str) {
     if (part != 0) {
       hname += '-';
     }
-    hname +=
-        String.fromCharCodes(<int>[names[part].codeUnitAt(0)]).toUpperCase() +
-            names[part].substring(1);
+    hname += String.fromCharCodes(<int>[names[part].codeUnitAt(0)]).toUpperCase() + names[part].substring(1);
   }
   if (exceptions[hname] != null) {
     hname = exceptions[hname]!;

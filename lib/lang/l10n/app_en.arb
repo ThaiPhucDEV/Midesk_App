@@ -1,4 +1,8 @@
 {
+    "customizeTab":"Customize the tab bar",
+    "order":"Order",
+    "fanpage":"Fanpage",
+    "options":"Options",
     "autoLaunchApp":"Launch app when incoming call",
     "warning":"Warning",
     "requestLaunchApp":"To receive incoming calls from the background most stably, please allow the application to \"Display over other applications\"",

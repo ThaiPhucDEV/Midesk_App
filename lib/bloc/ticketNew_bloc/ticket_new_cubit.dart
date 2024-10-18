@@ -250,7 +250,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   }
 
 //handle get image from camera
-  loadingImageCamera({required XFile imagePatch}) async {
+  Future loadingImageCamera({required XFile imagePatch}) async {
     var dataImage = state.images.toList();
     dataImage.add(imagePatch);
     emit(state.copyWith(images: dataImage, state: StateStatus.success));

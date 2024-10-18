@@ -53,8 +53,7 @@ class ListenRejectCallSip implements MiFoneHelperListener {
   }
 
   @override
-  void registrationStateChanged(RegistrationState state) {
-  }
+  void registrationStateChanged(RegistrationState state) {}
 
   @override
   void onNewMessage(MiFoneMessageRequest msg) {
@@ -114,8 +113,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   if (type == "incoming") {
     bool isLocked = (await isLockScreen()) ?? true;
     if (isLocked == false) {
-      if (PreferenceUtils.getBool(PrefKey.isAllowLaunchApp) == true &&
-          await Permission.systemAlertWindow.isGranted) {
+      if (PreferenceUtils.getBool(PrefKey.isAllowLaunchApp) == true && await Permission.systemAlertWindow.isGranted) {
         return;
       }
     }
@@ -215,6 +213,10 @@ Future main() async {
   );
   IsarService().openDB();
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
   runApp(MultiRepositoryProvider(
       providers: [
         RepositoryProvider(create: (context) => UserRepository()),
@@ -380,7 +382,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           BlocProvider<ContactNewCubit>(create: (context) => ContactNewCubit(customersRepo), child: const ScreenNewContact()),
           BlocProvider<ChartCubit>(create: (context) => ChartCubit(SettingRepo())),
           BlocProvider<TicketNewCubit>(create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat), child: const HomeScreen()),
-          BlocProvider<OrderCubit>(create: (context) => OrderCubit(), child: const ScreenOrder()),
+          BlocProvider<OrderCubit>(create: (context) => OrderCubit(), child:   ScreenOrder(scrollController: scrollController)),
         ],
         child: ScreenUtilInit(
           designSize: const Size(360, 690),

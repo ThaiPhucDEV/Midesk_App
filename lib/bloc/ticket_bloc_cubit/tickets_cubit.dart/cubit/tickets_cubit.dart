@@ -118,7 +118,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     emit(state.copyWith(status: StateStatus.searchLoading));
     var data = await repository.fetchRequester(name: name);
     agents = data.data;
-    emit(TicketsState(searchedAgents: data.data, status: StateStatus.success, channels: state.channels));
+    emit(TicketsState(searchedAgents: data.data, channels: state.channels)); //status: StateStatus.success,
   }
 
 //search agent by name

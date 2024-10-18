@@ -13,10 +13,11 @@ import '../../../../navigation/Argument/agrument.dart';
 import '../../../../navigation/router.dart';
 
 class ScreenInbox extends StatefulWidget {
-  const ScreenInbox({super.key, required this.scrollController, required this.newChats, this.countNewChat = -1});
+  const ScreenInbox({super.key, required this.scrollController, required this.onRefresh, required this.newChats, this.countNewChat = -1});
   final ScrollController scrollController;
   final int countNewChat;
   final List<ChatMessage> newChats;
+  final VoidCallback onRefresh;
   @override
   State<ScreenInbox> createState() => _ScreenInboxState();
 }
@@ -48,12 +49,13 @@ class _ScreenInboxState extends State<ScreenInbox> with TickerProviderStateMixin
   Widget buildSuccess(ChatState state, {int? index = -1}) {
     return RefreshIndicator(
         onRefresh: () async {
-          _cubit.fetchChats(index: 0, first: true, isBackChat: true, loadingShadow: true);
+          widget.onRefresh();
+          _cubit.fetchChats(index: state.indexFacebook, first: true, isBackChat: true, loadingShadow: true, pageChat: state.pageChat);
         },
         child: Column(children: [
           Expanded(
               child: ListView.builder(
-                  physics: AlwaysScrollableScrollPhysics(),
+                  physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.only(top: 14.0),
                   shrinkWrap: true,
                   controller: widget.scrollController,
@@ -116,13 +118,13 @@ class _ScreenInboxState extends State<ScreenInbox> with TickerProviderStateMixin
         // _cubit.fetchChats(index: 0, isBackChat: true, first: true);
         //Call local data to update when notified
         if (!ChatCubit.enableFilterChat) {
-          _cubit.fetchChats(index: 0);
-
-          print("step 3");
+          _cubit.fetchChats(index: state.indexFacebook, pageChat: state.pageChat);
+          print("back from screen::  ${state.pageChat} current index :${state.indexFacebook} ");
         }
-      } else {
-        _cubit.fetchChats(index: 0);
       }
+      // else {
+      //   _cubit.fetchChats(index: 0, pageChat: state.pageChat);
+      // }
     });
   }
 }
