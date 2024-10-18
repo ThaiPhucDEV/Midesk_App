@@ -1,8 +1,11 @@
 import 'package:isar/isar.dart';
+import 'package:midesk/utils/my_navigator.dart';
 import 'package:midesk/utils/show_hide_info.dart';
 import 'package:simple_ripple_animation/simple_ripple_animation.dart';
+import '../../../../bloc/sip/cubit.dart';
 import '../../../../service/libs/auths/authorize.dart';
 import '../../../../utils/components/widgets/widget_emptydata.dart';
+import '../../../chat/call/callscreen.dart';
 import 'export/export_ticket_screen.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart' as sc;
 import 'package:flutter/material.dart';
@@ -174,32 +177,47 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                 ]))
         ]),
         floatingActionButton: (Authorize().IsAdd('timeline'))
-            ? FloatingActionButton(
-                backgroundColor: Colors.green,
-                onPressed: () {
-                  // PreferenceUtils.remove('ticketsOff');
-                  ArgNewTicket data = ArgNewTicket();
-                  Navigator.pushNamed<String>(context, RoutePaths.screen_createTicket, arguments: data).whenComplete(() {
-                    if (MyApp.network == NetworkStatus.connect) {
-                      clearFilterTime();
-                      _cubit.changeTicketFilter(
-                          filters: TicketsCubit.valueFilterSelected,
-                          id: id,
-                          userMap: locator.get<UserLocator>().getUser(),
-                          time: _valueTime,
-                          status: _valueStatus,
-                          assigneeId: idAssigneeSelected,
-                          departmentId: (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
-                          priority: _valuepriority,
-                          requesterId: idRequesterSelected);
-                    } else {
-                      // PreferenceUtils.remove('ticketsOff') ?? "";
-                      // PreferenceUtils.remove('ticketOff') ?? "";
-                      _cubit.initialPinTicketLocal();
-                    }
-                  });
-                },
-                child: const Icon(Icons.add, color: Colors.white))
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  FloatingActionButton(
+                    heroTag: "btn1",
+                    backgroundColor: Colors.green,
+                    onPressed: () {
+                      MyNavigator.pushScreen(context, DialPad());
+                    },
+                    child: const Icon(Icons.call),
+                  ),
+                  const SizedBox(height: 10),
+                  FloatingActionButton(
+                      heroTag: "btn2",
+                      backgroundColor: Colors.green,
+                      onPressed: () {
+                        // PreferenceUtils.remove('ticketsOff');
+                        ArgNewTicket data = ArgNewTicket();
+                        Navigator.pushNamed<String>(context, RoutePaths.screen_createTicket, arguments: data).whenComplete(() {
+                          if (MyApp.network == NetworkStatus.connect) {
+                            clearFilterTime();
+                            _cubit.changeTicketFilter(
+                                filters: TicketsCubit.valueFilterSelected,
+                                id: id,
+                                userMap: locator.get<UserLocator>().getUser(),
+                                time: _valueTime,
+                                status: _valueStatus,
+                                assigneeId: idAssigneeSelected,
+                                departmentId: (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
+                                priority: _valuepriority,
+                                requesterId: idRequesterSelected);
+                          } else {
+                            // PreferenceUtils.remove('ticketsOff') ?? "";
+                            // PreferenceUtils.remove('ticketOff') ?? "";
+                            _cubit.initialPinTicketLocal();
+                          }
+                        });
+                      },
+                      child: const Icon(Icons.add, color: Colors.white)),
+                ],
+              )
             : null,
         body: BlocConsumer<TicketsCubit, TicketsState>(
           bloc: _cubit,
@@ -2209,5 +2227,163 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
               },
               child: Container(margin: const EdgeInsets.only(right: 12), child: const Icon(Icons.highlight_remove_outlined))))
     ]));
+  }
+}
+
+class DialPad extends StatefulWidget {
+  @override
+  _DialPadState createState() => _DialPadState();
+}
+
+class _DialPadState extends State<DialPad> {
+  String phoneNumber = '';
+
+  void addNumber(String number) {
+    setState(() {
+      phoneNumber += number;
+    });
+  }
+
+  void deleteNumber() {
+    setState(() {
+      if (phoneNumber.isNotEmpty) {
+        phoneNumber = phoneNumber.substring(0, phoneNumber.length - 1);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Dial Pad'),
+        elevation: 0,
+      ),
+      body: Column(
+        children: [
+          const Padding(
+            padding: EdgeInsets.only(top: 12.0),
+            child: Text('Nhập số điện thoại để gọi'),
+          ),
+          Expanded(
+            child: Center(
+              child: Text(
+                phoneNumber,
+                style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+          GridView.count(
+            physics: const NeverScrollableScrollPhysics(),
+            crossAxisCount: 3,
+            shrinkWrap: true,
+            padding: const EdgeInsets.all(20.0),
+            children: [
+              for (var i = 1; i <= 9; i++)
+                DialButton(
+                  text: i.toString(),
+                  onTap: () => addNumber('$i'),
+                ),
+              DialButton(
+                text: '*',
+                onTap: () => addNumber('*'),
+              ),
+              DialButton(
+                text: '0',
+                onTap: () => addNumber('0'),
+              ),
+              DialButton(
+                text: '#',
+                onTap: () => addNumber('#'),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              // mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                const SizedBox(
+                  width: 40, // Chiều rộng của FAB
+                  height: 40,
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 40),
+                  child: FloatingActionButton(
+                    heroTag: 'btn3',
+                    onPressed: () {
+                      // Handle call action
+                      print('Calling: $phoneNumber');
+                      validateAndCall(phoneNumber, 'Hân');
+                    },
+                    child: Icon(Icons.phone),
+                  ),
+                ),
+                SizedBox(
+                  width: 40, // Chiều rộng của FAB
+                  height: 40,
+                  child: FloatingActionButton(
+                    heroTag: 'btn4',
+                    onPressed: deleteNumber,
+                    child: Icon(
+                      Icons.backspace,
+                      size: 18,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 40.0)
+        ],
+      ),
+    );
+  }
+
+  String inputText = '';
+
+  void addCharacter(String character) {
+    setState(() {
+      inputText += character;
+    });
+  }
+
+  void validateAndCall(String phone, String name) {
+    if (SipCubit.instance.helper.registered) {
+      Navigator.push(context,
+              MaterialPageRoute(builder: (context) => CallingPage(isCallOut: true, extension: phone, displayName: name.isNotEmpty ? name : phone)))
+          .whenComplete(() => Navigator.of(context).pop());
+    } else {
+      Navigator.pop(context);
+      MySnackBar.showSnackBar(context, title: translation(context).invalidSipState, color: Colors.red);
+    }
+  }
+}
+
+class DialButton extends StatelessWidget {
+  final String text;
+  final VoidCallback onTap;
+
+  const DialButton({
+    required this.text,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      customBorder: const CircleBorder(),
+      onTap: onTap,
+      child: Container(
+        alignment: Alignment.center,
+        margin: const EdgeInsets.all(20.0),
+        decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.grey[300]),
+        child: Text(
+          text,
+          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+        ),
+      ),
+    );
   }
 }

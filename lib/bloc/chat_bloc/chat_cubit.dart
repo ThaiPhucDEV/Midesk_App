@@ -340,7 +340,6 @@ class ChatCubit extends Cubit<ChatState> {
     }
     //show loading widget
     if (loadingShadow) emit(state.copyWith(status: StateStatus.loadingShadow));
-
     emit(state.copyWith(page: 1, pageChat: pageChat, indexFacebook: index));
     log('current page Chat:: ${state.pageChat}');
 
