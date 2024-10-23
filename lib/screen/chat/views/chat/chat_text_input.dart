@@ -468,7 +468,9 @@ class _InputMessage extends State<ChatTextInput> {
                       onData: () {
                         SipCubit.instance.isBlockLife = true;
                         getImagePicker().then((data) {
-                          SipCubit.instance.isBlockLife = false;
+                          Future.delayed(const Duration(milliseconds: 500), () {
+                            SipCubit.instance.isBlockLife = false;
+                          });
                           if (!data) {
                             Navigator.pop(context);
                           } else {
@@ -505,7 +507,9 @@ class _InputMessage extends State<ChatTextInput> {
                           return;
                         }
                         getFile().then((data) {
-                          SipCubit.instance.isBlockLife = false;
+                          Future.delayed(const Duration(milliseconds: 500), () {
+                            SipCubit.instance.isBlockLife = false;
+                          });
                           if (!data) {
                             Navigator.pop(context);
                           } else {
@@ -582,32 +586,17 @@ class _InputMessage extends State<ChatTextInput> {
 
   Widget itemBottomSheet({required Function onData, required String title, required String url}) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
-      child: GestureDetector(
-        onTap: () {
-          onData();
-        },
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8.0),
-              decoration: BoxDecoration(color: kThemeApp.withOpacity(0.7), borderRadius: const BorderRadius.all(Radius.circular(24.0))),
-              child: Image.asset(
-                url,
-                height: 30.0,
-                width: 30.0,
-              ),
-            ),
-            const SizedBox(width: 12.0),
-            Text(
-              title,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            )
-          ],
-        ),
-      ),
-    );
+        padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
+        child: GestureDetector(
+            onTap: () => onData(),
+            child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
+              Container(
+                  padding: const EdgeInsets.all(8.0),
+                  decoration: BoxDecoration(color: kThemeApp.withOpacity(0.7), borderRadius: const BorderRadius.all(Radius.circular(24.0))),
+                  child: Image.asset(url, height: 30.0, width: 30.0)),
+              const SizedBox(width: 12.0),
+              Text(title, style: const TextStyle(fontWeight: FontWeight.bold))
+            ])));
   }
 
   // void showModal2() {
@@ -732,7 +721,7 @@ class _InputMessage extends State<ChatTextInput> {
       source: ImageSource.gallery,
       maxHeight: 800,
       maxWidth: 800,
-      imageQuality: 1,
+      imageQuality: 100,
       // source: ImageSource.gallery
     );
     if (images != null) {

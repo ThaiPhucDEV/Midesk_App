@@ -1,4 +1,7 @@
 {
+    "addButtonCall":"Add button call",
+    "call":"Call",
+    "enterPhoneToCall":"Enter the phone number",
     "customizeTab":"Customize the tab bar",
     "order":"Order",
     "fanpage":"Fanpage",
@@ -295,7 +298,7 @@
     "titlePageNotFound": "Page not found, please try again !",
     "timeoutRequest": "This request takes too long to process, please try again!",
     "titleTimeoutRequest": "Expired Time!",
-    "manyRequestException": "Sorry! You have sent too many requests in a given amount of time, please try again!",
+    "manyRequestException": "You have sent too many requests in a given amount of time, please try again!",
     "duplicates": "Duplicates",
     "manyRequest": "Many requester to server",
     "alertManyRequest": "Too many requests",

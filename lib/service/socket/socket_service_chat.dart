@@ -42,7 +42,7 @@ class SocketChat {
   }
 
   String get getTicketCall {
-    print("get method idCALL => ${idTicketCall}");
+    print("get method idCALL => $idTicketCall");
     return idTicketCall;
   }
 

@@ -1,4 +1,7 @@
 {
+    "addButtonCall":"Thêm nút gọi",
+    "call":"Gọi điện",
+    "enterPhoneToCall":"Nhập số điện thoại",
     "customizeTab":"Tuỳ chỉnh thanh Tab",
     "order":"Đơn hàng",
     "fanpage":"Trang",
@@ -293,7 +296,7 @@
     "titlePageNotFound": "Không tìm thấy trang, Vui lòng thử lại sau !",
     "timeoutRequest": "Yêu cầu này mất quá nhiều thời gian để xử lý,vui lòng thử lại sau!",
     "titleTimeoutRequest": "Hết thời gian chờ!",
-    "manyRequestException": "Xin lỗi, bạn đã gửi yêu cầu nhiều lần trong một lúc, vui lòng thử lại sau!",
+    "manyRequestException": "Bạn đã gửi yêu cầu nhiều lần trong một lúc, vui lòng thử lại sau!",
     "duplicates": "Dữ liệu đã tồn tại",
     "manyRequest": "Máy chủ bị quá tải",
      "alertManyRequest": "Lỗi gửi yêu cầu",

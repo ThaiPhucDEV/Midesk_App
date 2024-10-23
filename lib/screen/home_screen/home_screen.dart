@@ -1,5 +1,6 @@
 // ignore_for_file: use_build_context_synchronously, unused_local_variable, prefer_interpolation_to_compose_strings
 import 'dart:ui';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:midesk/utils/action/app_dialog.dart';
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
@@ -337,17 +338,11 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
   // initial for chat
   void initialChat() async {
     var cubit = BlocProvider.of<ChatCubit>(context);
-    List.generate(PageChat.values.length, (index) {
+    List.generate(PageChat.values.length, (index) async {
       log('element pagechat ${PageChat.values[index]} ::: index => $index');
-      return cubit.fetchChatFromNetwork(pageChat: PageChat.values[index]);
+      return await cubit.fetchChatFromNetwork(pageChat: PageChat.values[index]);
     });
     await cubit.fetchChatFromNetwork(pageChat: PageChat.facebook, indexFacebook: 1);
-    cubit.isLoadedData = true;
-    log('aaa2 ${cubit.isLoadedData}');
-    // cubit.fetchChatFromNetwork(index: 0);
-    // cubit.fetchChatFromNetwork(index: 1);
-    // cubit.fetchChatFromNetwork(index: 2);
-    // cubit.fetchChatFromNetwork(index: 3);
   }
 
   Future<bool> checkIncomingFlag() async {
@@ -364,7 +359,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
   bool statusCallback = false;
   Debouncer timer = Debouncer();
 
-  _checkPermissionEventOrder() {
+  void _checkPermissionEventOrder() {
     //check per event , key event: other_event//check per order , key order: order
     if (Authorize().IsView('other_event') || Authorize().IsView('order')) {
       customizeBottomBar(context);
@@ -378,8 +373,8 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
 
     SizeExtension().init(context);
     return Builder(builder: (context) {
-      return WillPopScope(
-        onWillPop: () async => false,
+      return PopScope(
+        canPop: false,
         child: Scaffold(
           bottomNavigationBar: ShowHideBottomBar(
             scrollController: scrollController,
@@ -777,14 +772,14 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
     return BottomNavigationBarItem(
         activeIcon: GestureDetector(
             onLongPress: () {
-              if (onLongPress != null) onLongPress();
+              if (kDebugMode) if (onLongPress != null) onLongPress();
             },
             child:
                 Padding(padding: const EdgeInsets.only(bottom: 5.0), child: Image.asset(pathIcon, color: kBlueColor, width: width, height: height))),
         label: label,
         icon: GestureDetector(
             onLongPress: () {
-              if (onLongPress != null) onLongPress();
+              if (kDebugMode) if (onLongPress != null) onLongPress();
             },
             child: Padding(padding: const EdgeInsets.only(bottom: 5.0), child: Image.asset(pathIcon, width: width, height: height))));
   }

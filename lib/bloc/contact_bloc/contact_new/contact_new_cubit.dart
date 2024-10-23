@@ -30,7 +30,7 @@ class ContactNewCubit extends Cubit<ContactNewState> {
     if (e is NoInternet) {
       emit(state.copyWith(status: StateNewContact.noInternet, message: 'NoInternet'));
     } else if (e is TimeOutException) {
-      emit(state.copyWith(status: StateNewContact.appException, message: 'TimeOutException'));
+      emit(state.copyWith(message: 'TimeOutException', status: StateNewContact.success));
     } else if (e is PageNotFoundException) {
       emit(state.copyWith(status: StateNewContact.appException, message: 'PageNotFoundException'));
     } else if (e is ManyRequestException) {

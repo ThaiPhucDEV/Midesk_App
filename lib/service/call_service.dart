@@ -39,6 +39,10 @@ class CallService {
     call.answer(SipCubit.instance.helper.buildCallOptions(true), mediaStream: localStream);
   }
 
+  static SipInfo? getInfoSip() {
+    return DecryptionUtil.getSipInfo();
+  }
+
   static Future<void> registerSip({Function? onSipNone}) async {
     SipInfo? sipInfo = DecryptionUtil.getSipInfo();
     if (sipInfo == null) {
@@ -52,10 +56,7 @@ class CallService {
     String domain = sipInfo.domain;
     UaSettings settings = UaSettings();
     settings.webSocketUrl = "wss://$sipProxy:$port/wss";
-    final Map<String, String> wsExtraHeaders = {
-      'Origin': 'https://$sipProxy',
-      'Host': '$sipProxy:$port'
-    };
+    final Map<String, String> wsExtraHeaders = {'Origin': 'https://$sipProxy', 'Host': '$sipProxy:$port'};
     settings.domain = domain;
     settings.webSocketSettings.extraHeaders = wsExtraHeaders;
     settings.webSocketSettings.allowBadCertificate = true;

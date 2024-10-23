@@ -47,7 +47,7 @@ class SettingCubit extends Cubit<SettingState> {
     //       'Character length error! Characters must be more than 6');
     // }
     if (e is TimeOutException) {
-      emit(state.copyWith(status: StatusSetting.updateFailed, message: 'TimeOutException'));
+      // emit(state.copyWith(status: StatusSetting.updateFailed, message: 'TimeOutException'));
     } else if (e is PageNotFoundException) {
       if (e.message.toString().contains('invalid')) {
         emit(state.copyWith(status: StatusSetting.updateFailed, message: 'WrongOldPass'));

@@ -31,7 +31,7 @@ enum StatusDetail {
   loadingDataCategory,
   exitsTagLabel,
   updateTagLabelFail,
-  timeOutRequest,
+  handleByStatus,
   noInternet,
   failure,
   failureSearch,

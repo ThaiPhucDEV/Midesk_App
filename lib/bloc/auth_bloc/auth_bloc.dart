@@ -63,6 +63,7 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
       prefs.remove('ticketOff');
       prefs.remove("profile");
       prefs.remove("socketChat");
+      prefs.remove("addButtonCall");
       //   prefs.remove("keyDomain");
       prefs.remove('RegisterFailed');
       prefs.remove('isTurnOn');

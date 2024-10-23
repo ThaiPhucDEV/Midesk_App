@@ -86,6 +86,14 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     _cubit = context.read<TicketDetailCubit>();
     //get detail
     fetchInfoTicket();
+    listenConnect();
+    controller.setFullScreen();
+    // _cubit.initSocketChat();
+    // _cubit.initSIPUser();
+  }
+
+  fetchInfoTicket() async {
+    _cubit.fetchTicket(id: "${widget.id}", refresh: true);
     if (MyApp.network == NetworkStatus.connect) {
       _cubit.getMacros();
       _cubit.fetchRequester();
@@ -100,17 +108,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       // debugPrint("Focus: ${focusNode.hasFocus.toString()}");
       if (!focusNode.hasFocus) {
         _cubit.changeStateIsShowOption(true);
-      } else {}
+      }
     });
     _cubit.initSocketTicket(widget.id);
-    listenConnect();
-    controller.setFullScreen();
-    // _cubit.initSocketChat();
-    // _cubit.initSIPUser();
-  }
-
-  void fetchInfoTicket() async {
-    await _cubit.fetchTicket(id: widget.id.toString(), refresh: true);
     _cubit.initAddView();
   }
 
@@ -1381,74 +1381,74 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0)),
                             )
                           ])),
-                    if (checkDelete)
+                    if (kDebugMode)
+                      if (checkDelete)
+                        PopupMenuItem(
+                            height: 40,
+                            onTap: () async {
+                              Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => BlocProvider(create: (context) => TicketOrderCubit(), child: const ScreenOrderTicket()),
+                                  ));
+                            },
+                            value: 5,
+                            child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                              Icon(FontAwesomeIcons.bagShopping, color: Colors.black87, size: 14.0),
+                              SizedBox(width: 8.0),
+                              SizedBox(
+                                width: 100.0,
+                                child: Text('Order',
+                                    //create child tickets
+                                    style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0)),
+                              )
+                            ])),
+                    if (kDebugMode)
                       PopupMenuItem(
                           height: 40,
                           onTap: () async {
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => BlocProvider(
-                                    create: (context) => TicketOrderCubit(),
-                                    child: ScreenOrderTicket(),
-                                  ),
-                                ));
+                            var scored = state.ticket.title.length % 2 == 0 ? true : false;
+                            Navigator.push(context, MaterialPageRoute(
+                              builder: (context) {
+                                return ScreenQA(scored: scored);
+                              },
+                            ));
                           },
-                          value: 5,
+                          value: 6,
                           child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                            Icon(FontAwesomeIcons.bagShopping, color: Colors.black87, size: 14.0),
+                            Icon(FontAwesomeIcons.squareCheck, color: Colors.black87, size: 14.0),
                             SizedBox(width: 8.0),
                             SizedBox(
-                              width: 100.0,
-                              child: Text('Order',
+                              child: Text('QA',
                                   //create child tickets
                                   style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0)),
                             )
                           ])),
-                    PopupMenuItem(
-                        height: 40,
-                        onTap: () async {
-                          var scored = state.ticket.title.length % 2 == 0 ? true : false;
-                          Navigator.push(context, MaterialPageRoute(
-                            builder: (context) {
-                              return ScreenQA(scored: scored);
-                            },
-                          ));
-                        },
-                        value: 6,
-                        child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                          Icon(FontAwesomeIcons.squareCheck, color: Colors.black87, size: 14.0),
-                          SizedBox(width: 8.0),
-                          SizedBox(
-                            child: Text('QA',
-                                //create child tickets
-                                style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0)),
-                          )
-                        ])),
-                    PopupMenuItem(
-                        height: 40,
-                        onTap: () async {
-                          Navigator.push(context, MaterialPageRoute(builder: (context) => ScreenFAQ())).then((value) {
-                            if (value == null) return;
-                            if (value.isNotEmpty) {
-                              log('selected ::::FAQ::::  $value');
-                              txtWriteReplyController.text = value;
-                              _cubit.isSend(isSend: true);
-                              _cubit.changeReply(true);
-                              _cubit.changeUpdate(isComment: true);
-                            }
-                          });
-                        },
-                        value: 6,
-                        child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                          Icon(FontAwesomeIcons.circleQuestion, color: Colors.black87, size: 14.0),
-                          SizedBox(width: 8.0),
-                          SizedBox(
-                            child: Text('FAQ',
-                                //create child tickets
-                                style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0)),
-                          )
-                        ])),
+                    if (kDebugMode)
+                      PopupMenuItem(
+                          height: 40,
+                          onTap: () async {
+                            Navigator.push(context, MaterialPageRoute(builder: (context) => ScreenFAQ())).then((value) {
+                              if (value == null) return;
+                              if (value.isNotEmpty) {
+                                log('selected ::::FAQ::::  $value');
+                                txtWriteReplyController.text = value;
+                                _cubit.isSend(isSend: true);
+                                _cubit.changeReply(true);
+                                _cubit.changeUpdate(isComment: true);
+                              }
+                            });
+                          },
+                          value: 6,
+                          child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                            Icon(FontAwesomeIcons.circleQuestion, color: Colors.black87, size: 14.0),
+                            SizedBox(width: 8.0),
+                            SizedBox(
+                              child: Text('FAQ',
+                                  //create child tickets
+                                  style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500, fontSize: 14.0)),
+                            )
+                          ])),
                   ],
               icon: const Icon(Icons.more_vert_rounded, color: kWhiteColor),
               offset: const Offset(40, 50.0));
@@ -1504,8 +1504,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     try {
       SipCubit.instance.isBlockLife = true;
       var image = await ImagePicker().pickImage(source: ImageSource.camera);
-      SipCubit.instance.isBlockLife = false;
-      _cubit.loadingImageCamera(imagePatch: image ?? XFile(''));
+      Future.delayed(const Duration(milliseconds: 500), () => SipCubit.instance.isBlockLife = false);
+      await _cubit.loadingImageCamera(imagePatch: image ?? XFile(''));
     } on PlatformException catch (e) {
       print('object error');
     }
@@ -2135,7 +2135,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                       Padding(padding: const EdgeInsets.only(top: 22.0), child: ItemLoading(title: translation(context).loading))))))
                 ]);
               }
-              if (state.ticketStatus == StatusDetail.timeOutRequest) {
+              if (state.ticketStatus == StatusDetail.handleByStatus) {
                 return buildAppBar(
                     body: Center(
                       child: Column(

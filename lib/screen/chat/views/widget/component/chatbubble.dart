@@ -181,7 +181,7 @@ class _ChatBubbleState extends State<ChatBubble> {
                     )
                   : DocsMessage(
                       linkFile: item,
-                      // fileName: "Tai-lieu-pm.file",
+                      // fileName: "Tai-lieu-pm.pdf",
                       fileName: baseMessenger.photo,
                       message: baseMessenger,
                       isSender: _isSenderMe(baseMessenger.reply),

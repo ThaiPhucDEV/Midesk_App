@@ -1,4 +1,6 @@
 import 'package:is_lock_screen/is_lock_screen.dart';
+import 'package:midesk/bloc/home/home_cubit.dart';
+import 'package:midesk/bloc/home/home_state.dart';
 import 'dart:developer';
 
 import 'package:midesk/bloc/order/order_cubit.dart';
@@ -191,6 +193,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 }
 
 String locateCurrent = '';
+
 Future main() async {
   debugPaintSizeEnabled = false;
   WidgetsFlutterBinding.ensureInitialized();
@@ -363,6 +366,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
         providers: [
+          BlocProvider<HomeCubit>(create: (context) => HomeCubit(), child: TicketScreen(scrollController: scrollController)),
           BlocProvider<TicketsCubit>(
               create: (context) => TicketsCubit(ticketRepo, socketChat), child: TicketScreen(scrollController: scrollController)),
           BlocProvider<ShowHideBottomCubit>(create: (context) => ShowHideBottomCubit(), child: TicketScreen(scrollController: scrollController)),
@@ -382,7 +386,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           BlocProvider<ContactNewCubit>(create: (context) => ContactNewCubit(customersRepo), child: const ScreenNewContact()),
           BlocProvider<ChartCubit>(create: (context) => ChartCubit(SettingRepo())),
           BlocProvider<TicketNewCubit>(create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat), child: const HomeScreen()),
-          BlocProvider<OrderCubit>(create: (context) => OrderCubit(), child:   ScreenOrder(scrollController: scrollController)),
+          BlocProvider<OrderCubit>(create: (context) => OrderCubit(), child: ScreenOrder(scrollController: scrollController)),
         ],
         child: ScreenUtilInit(
           designSize: const Size(360, 690),
@@ -405,20 +409,23 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             locale: _locale,
-            home: BlocBuilder<AuthenticationBloc, AuthenticationState>(builder: (context, state) {
-              switch (state.page) {
-                case AuthenticationPage.intro:
-                  return IntroPage(
-                    userRepository: userRepository,
-                  );
-                case AuthenticationPage.login:
-                  return LoginScreen(
-                    userRepository: userRepository,
-                  );
-                case AuthenticationPage.main:
-                  return const HomeScreen();
-              }
-            }),
+            home: BlocBuilder<HomeCubit, HomeState>(
+              builder: (context, state) {
+                bool keyButton = PreferenceUtils.getBool('addButtonCall') ?? false;
+                log('keyButton main:: $keyButton');
+                BlocProvider.of<HomeCubit>(context).updateStateButton(keyButton);
+                return BlocBuilder<AuthenticationBloc, AuthenticationState>(builder: (context, state) {
+                  switch (state.page) {
+                    case AuthenticationPage.intro:
+                      return IntroPage(userRepository: userRepository);
+                    case AuthenticationPage.login:
+                      return LoginScreen(userRepository: userRepository);
+                    case AuthenticationPage.main:
+                      return const HomeScreen();
+                  }
+                });
+              },
+            ),
           ),
         ));
   }

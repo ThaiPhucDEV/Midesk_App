@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:bloc/bloc.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:midesk/core/sip_observe.dart';
@@ -62,7 +64,8 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
       emit(SipIncomingCallState(call));
     }
     if (state.state == CallStateEnum.ENDED) {
-      var dataId = SocketChat().getTicketCall;
+      var dataId = SocketChat.idTicketCall;
+      log('dataId Call $dataId');
       if (dataId.isNotEmpty) {
         timer.run(() {
           Navigator.pushReplacement(locator<NavigationService>().navigatorKey.currentContext!,

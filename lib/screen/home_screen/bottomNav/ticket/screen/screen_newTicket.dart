@@ -120,7 +120,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     try {
       SipCubit.instance.isBlockLife = true;
       XFile? image = await ImagePicker().pickImage(source: ImageSource.camera);
-      Future.delayed(const Duration(milliseconds: 200), () {
+      Future.delayed(const Duration(milliseconds: 500), () {
         SipCubit.instance.isBlockLife = false;
       });
       await cubit.loadingImageCamera(imagePatch: image!);

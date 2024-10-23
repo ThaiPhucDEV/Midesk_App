@@ -50,6 +50,11 @@ class TicketsCubit extends Cubit<TicketsState> {
     });
   }
 
+  //add float button call
+  updateButtonCall(bool data) {
+    emit(state.copyWith(addButtonCall: data, status: StateStatus.success));
+  }
+
 //delete multiple tickets
   Future removeMultipleTicket() async {
     try {
@@ -833,7 +838,7 @@ class TicketsCubit extends Cubit<TicketsState> {
 //try catch error
   void tryCatchError(AppException e, {bool alert = false}) {
     if (e is TimeOutException) {
-      emit(state.copyWith(status: StateStatus.handleByStatusCode, message: 'TimeOutException'));
+      // emit(state.copyWith(status: StateStatus.handleByStatusCode, message: 'TimeOutException'));
     } else if (e is NoInternet) {
       if (alert) {
         emit(state.copyWith(status: StateStatus.noInternet, message: 'noInternet'));

@@ -616,16 +616,16 @@ class LoginFormState extends State<LoginForm> {
                               Text(translation(context).remember)
                             ],
                           ),
-                          // if (kDebugMode)
-                          TextButton(
-                              onPressed: () {
-                                Navigator.push(context, MaterialPageRoute(
-                                  builder: (context) {
-                                    return ScreenSendOTP();
-                                  },
-                                ));
-                              },
-                              child: const Text("Forgot password", style: TextStyle(color: Colors.blue)))
+                          if (kDebugMode)
+                            TextButton(
+                                onPressed: () {
+                                  Navigator.push(context, MaterialPageRoute(
+                                    builder: (context) {
+                                      return ScreenSendOTP();
+                                    },
+                                  ));
+                                },
+                                child: const Text("Forgot password", style: TextStyle(color: Colors.blue)))
                         ],
                       ),
 

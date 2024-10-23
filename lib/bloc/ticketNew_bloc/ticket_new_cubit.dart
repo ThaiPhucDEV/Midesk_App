@@ -467,7 +467,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   }
 
 //update Category
-  Future changeCategory({required String data, String? idcate}) async {
+  changeCategory({required String data, String? idcate}) async {
     emit(state.copyWith(category: data, state: StateStatus.success, idCategory: idcate));
   }
 
@@ -553,7 +553,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
 //try catch error
   void tryCatchError(AppException e) {
     if (e is TimeOutException) {
-      emit(state.copyWith(state: StateStatus.appException, message: 'TimeOutException'));
+      // emit(state.copyWith(state: StateStatus.appException, message: 'TimeOutException'));
     } else if (e is NoInternet) {
       emit(state.copyWith(state: StateStatus.noInternet, message: 'no internet'));
     } else if (e is PageNotFoundException) {

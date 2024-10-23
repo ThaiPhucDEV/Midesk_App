@@ -1,10 +1,17 @@
+import 'dart:developer';
+
+import 'package:flutter/foundation.dart';
 import 'package:isar/isar.dart';
+import 'package:midesk/bloc/home/home_cubit.dart';
+import 'package:midesk/service/call_service.dart';
 import 'package:midesk/utils/my_navigator.dart';
 import 'package:midesk/utils/show_hide_info.dart';
 import 'package:simple_ripple_animation/simple_ripple_animation.dart';
+import '../../../../bloc/home/home_state.dart';
 import '../../../../bloc/sip/cubit.dart';
 import '../../../../service/libs/auths/authorize.dart';
 import '../../../../utils/components/widgets/widget_emptydata.dart';
+import '../../../call_out/screen_call_out.dart';
 import '../../../chat/call/callscreen.dart';
 import 'export/export_ticket_screen.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart' as sc;
@@ -162,150 +169,161 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
     showPin = PreferenceUtils.getBool('showPin') ?? false;
     var data = locator.get<UserLocator>().getUser();
     var id = data.data_user.agent_id;
-    return BlocBuilder<TicketsCubit, TicketsState>(buildWhen: (prev, curr) {
-      return curr.status == StateStatus.success;
-    }, builder: (context, state) {
-      return Scaffold(
-        backgroundColor: Colors.white,
-        appBar: AppBar(elevation: 0, centerTitle: true, title: buildAppBar(state), automaticallyImplyLeading: false, actions: [
-          if (MyApp.network == NetworkStatus.connect)
-            Visibility(
-                visible: _cubit.departments.isNotEmpty,
-                child: Stack(children: [
-                  IconButton(padding: EdgeInsets.zero, icon: const Icon(Icons.filter_alt), onPressed: () => showDialogFilter()),
-                  if (_getStateFilterAdvanced()) const Positioned(right: 12.0, top: 14.0, child: Badge())
-                ]))
-        ]),
-        floatingActionButton: (Authorize().IsAdd('timeline'))
-            ? Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  FloatingActionButton(
-                    heroTag: "btn1",
-                    backgroundColor: Colors.green,
-                    onPressed: () {
-                      MyNavigator.pushScreen(context, DialPad());
+    return BlocConsumer<TicketsCubit, TicketsState>(
+        listener: (context, state) {},
+        buildWhen: (prev, curr) {
+          return curr.status == StateStatus.success;
+        },
+        builder: (context, state) {
+          return Scaffold(
+            backgroundColor: Colors.white,
+            appBar: AppBar(elevation: 0, centerTitle: true, title: buildAppBar(state), automaticallyImplyLeading: false, actions: [
+              if (MyApp.network == NetworkStatus.connect)
+                Visibility(
+                    visible: _cubit.departments.isNotEmpty,
+                    child: Stack(children: [
+                      IconButton(padding: EdgeInsets.zero, icon: const Icon(Icons.filter_alt), onPressed: () => showDialogFilter()),
+                      if (_getStateFilterAdvanced()) const Positioned(right: 12.0, top: 14.0, child: Badge())
+                    ]))
+            ]),
+            floatingActionButton: (Authorize().IsAdd('timeline'))
+                ? BlocBuilder<HomeCubit, HomeState>(
+                    builder: (context, state) {
+                      //initial for button call
+                      var keyButton = PreferenceUtils.getBool('addButtonCall') ?? false;
+                      log('keyButton ticket screen:: $keyButton');
+                      Future.delayed(const Duration(milliseconds: 80), () => BlocProvider.of<HomeCubit>(context).updateStateButton(keyButton));
+                      return Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // if (kDebugMode)
+                          if (state.activeCall)
+                            if (CallService.getInfoSip()?.extension != null)
+                              FloatingActionButton(
+                                heroTag: "btn1",
+                                backgroundColor: Colors.green,
+                                onPressed: () => MyNavigator.pushScreen(context, ScreenCallOut()),
+                                child: const Icon(Icons.call),
+                              ),
+                          const SizedBox(height: 10),
+                          FloatingActionButton(
+                              heroTag: "btn2",
+                              backgroundColor: Colors.green,
+                              onPressed: () {
+                                // PreferenceUtils.remove('ticketsOff');
+                                ArgNewTicket data = ArgNewTicket();
+                                Navigator.pushNamed<String>(context, RoutePaths.screen_createTicket, arguments: data).whenComplete(() {
+                                  if (MyApp.network == NetworkStatus.connect) {
+                                    clearFilterTime();
+                                    _cubit.changeTicketFilter(
+                                        filters: TicketsCubit.valueFilterSelected,
+                                        id: id,
+                                        userMap: locator.get<UserLocator>().getUser(),
+                                        time: _valueTime,
+                                        status: _valueStatus,
+                                        assigneeId: idAssigneeSelected,
+                                        departmentId: (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
+                                        priority: _valuepriority,
+                                        requesterId: idRequesterSelected);
+                                  } else {
+                                    // PreferenceUtils.remove('ticketsOff') ?? "";
+                                    // PreferenceUtils.remove('ticketOff') ?? "";
+                                    _cubit.initialPinTicketLocal();
+                                  }
+                                });
+                              },
+                              child: const Icon(Icons.add, color: Colors.white)),
+                        ],
+                      );
                     },
-                    child: const Icon(Icons.call),
-                  ),
-                  const SizedBox(height: 10),
-                  FloatingActionButton(
-                      heroTag: "btn2",
-                      backgroundColor: Colors.green,
-                      onPressed: () {
-                        // PreferenceUtils.remove('ticketsOff');
-                        ArgNewTicket data = ArgNewTicket();
-                        Navigator.pushNamed<String>(context, RoutePaths.screen_createTicket, arguments: data).whenComplete(() {
-                          if (MyApp.network == NetworkStatus.connect) {
-                            clearFilterTime();
-                            _cubit.changeTicketFilter(
-                                filters: TicketsCubit.valueFilterSelected,
-                                id: id,
-                                userMap: locator.get<UserLocator>().getUser(),
-                                time: _valueTime,
-                                status: _valueStatus,
-                                assigneeId: idAssigneeSelected,
-                                departmentId: (_valueDepartmentSelected != null) ? _valueDepartmentSelected['team_id'].toString() : null,
-                                priority: _valuepriority,
-                                requesterId: idRequesterSelected);
-                          } else {
-                            // PreferenceUtils.remove('ticketsOff') ?? "";
-                            // PreferenceUtils.remove('ticketOff') ?? "";
-                            _cubit.initialPinTicketLocal();
-                          }
-                        });
-                      },
-                      child: const Icon(Icons.add, color: Colors.white)),
-                ],
-              )
-            : null,
-        body: BlocConsumer<TicketsCubit, TicketsState>(
-          bloc: _cubit,
-          listener: (context, state) {
-            if (state.status == StateStatus.handleByStatusCode && state.message != '' ||
-                state.status == StateStatus.noInternet && state.message == 'noInternet') {
-              FunctionCommon().dialogHandleByStatusCode(state.message, state.message, () => Navigator.pop(context));
-            }
-            if (state.status == StateStatus.notifiSocket) {
-              // ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              //     duration: const Duration(seconds: 2),
-              //     width: MediaQuery.of(context).size.width - 140,
-              //     elevation: 0,
-              //     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20.0))),
-              //     backgroundColor: kThemeApp,
-              //     content: Align(
-              //         child: Row(mainAxisSize: MainAxisSize.min, children: [
-              //       const SizedBox(width: 22.0, height: 22.0, child: CircularProgressIndicator(color: Colors.blue)),
-              //       const SizedBox(width: 8.0),
-              //       Flexible(
-              //         child: Text(translation(context).updateTicketFromServer,
-              //             overflow: TextOverflow.ellipsis, style: const TextStyle(color: kWhiteColor)),
-              //       )
-              //     ])),
-              //     behavior: SnackBarBehavior.floating));
-            }
-            if (state.status == StateStatus.createTicketOff) {
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                content: Text(translation(context).addTicketOff),
-                backgroundColor: kThemeApp,
-              ));
-            }
-            if (state.status == StateStatus.mergeFailed || state.message == 'mergeSuccess' && state.status == StateStatus.mergeSucces) {
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                  padding: const EdgeInsets.all(12.0),
-                  backgroundColor: state.message == 'mergeSuccess' ? kThemeApp : kRedColor,
-                  behavior: SnackBarBehavior.floating,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10.0),
-                  ),
-                  content: Text(state.message == 'mergeSuccess' ? translation(context).mergeSuccess : FunctionCommon.getAlert(state.message))));
-            }
-            if (state.status == StateStatus.deleteSucces) {
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                  padding: const EdgeInsets.all(12.0),
-                  backgroundColor: kThemeApp,
-                  behavior: SnackBarBehavior.floating,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10.0),
-                  ),
-                  content: Text(translation(context).deletedSuccess)));
-            }
-            // if (state.status == StateStatus.mergeFailed) {
-            //   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(FunctionCommon.getAlert(state.m))));
-            // }
-          },
-          buildWhen: (prev, curr) {
-            return curr.status == StateStatus.failureToken ||
-                curr.status == StateStatus.loading ||
-                curr.status == StateStatus.failure ||
-                curr.status == StateStatus.success;
-          },
-          builder: (context, state) {
-            print('state of ticket screen ${state}');
-            if (state.status == StateStatus.failureToken) {
-              return handleRefreshToken(state);
-            }
-            if (state.status == StateStatus.loading) {
-              return LoadingShimmer.loadingShimmer(type: TypeLoading.ticket);
-            }
-            if (state.status == StateStatus.failure) {
-              return Center(
-                  child: Text(
-                state.message,
-                style: TextStyleCustom.dynamicLightTextStyle(fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
-              ));
-            }
-            if (state.status == StateStatus.success) {
-              return SafeArea(child: buildBody());
-            }
-            return LoadingShimmer.loadingShimmer(type: TypeLoading.ticket);
-          },
-        ),
-      );
-    });
+                  )
+                : null,
+            body: BlocConsumer<TicketsCubit, TicketsState>(
+              bloc: _cubit,
+              listener: (context, state) {
+                if (state.status == StateStatus.handleByStatusCode && state.message != '' ||
+                    state.status == StateStatus.noInternet && state.message == 'noInternet') {
+                  FunctionCommon().dialogHandleByStatusCode(state.message, state.message, () => Navigator.pop(context));
+                }
+                if (state.status == StateStatus.notifiSocket) {
+                  // ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                  //     duration: const Duration(seconds: 2),
+                  //     width: MediaQuery.of(context).size.width - 140,
+                  //     elevation: 0,
+                  //     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20.0))),
+                  //     backgroundColor: kThemeApp,
+                  //     content: Align(
+                  //         child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  //       const SizedBox(width: 22.0, height: 22.0, child: CircularProgressIndicator(color: Colors.blue)),
+                  //       const SizedBox(width: 8.0),
+                  //       Flexible(
+                  //         child: Text(translation(context).updateTicketFromServer,
+                  //             overflow: TextOverflow.ellipsis, style: const TextStyle(color: kWhiteColor)),
+                  //       )
+                  //     ])),
+                  //     behavior: SnackBarBehavior.floating));
+                }
+                if (state.status == StateStatus.createTicketOff) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text(translation(context).addTicketOff),
+                    backgroundColor: kThemeApp,
+                  ));
+                }
+                if (state.status == StateStatus.mergeFailed || state.message == 'mergeSuccess' && state.status == StateStatus.mergeSucces) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      padding: const EdgeInsets.all(12.0),
+                      backgroundColor: state.message == 'mergeSuccess' ? kThemeApp : kRedColor,
+                      behavior: SnackBarBehavior.floating,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10.0),
+                      ),
+                      content: Text(state.message == 'mergeSuccess' ? translation(context).mergeSuccess : FunctionCommon.getAlert(state.message))));
+                }
+                if (state.status == StateStatus.deleteSucces) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      padding: const EdgeInsets.all(12.0),
+                      backgroundColor: kThemeApp,
+                      behavior: SnackBarBehavior.floating,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10.0),
+                      ),
+                      content: Text(translation(context).deletedSuccess)));
+                }
+                // if (state.status == StateStatus.mergeFailed) {
+                //   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(FunctionCommon.getAlert(state.m))));
+                // }
+              },
+              buildWhen: (prev, curr) {
+                return curr.status == StateStatus.failureToken ||
+                    curr.status == StateStatus.loading ||
+                    curr.status == StateStatus.failure ||
+                    curr.status == StateStatus.success;
+              },
+              builder: (context, state) {
+                print('state of ticket screen ${state}');
+                if (state.status == StateStatus.failureToken) {
+                  return handleRefreshToken(state);
+                }
+                if (state.status == StateStatus.loading) {
+                  return LoadingShimmer.loadingShimmer(type: TypeLoading.ticket);
+                }
+                if (state.status == StateStatus.failure) {
+                  return Center(
+                      child: Text(
+                    state.message,
+                    style: TextStyleCustom.dynamicLightTextStyle(fontStyle: FontStyle.italic, fontSize: 13, fontWeight: FontWeight.w300),
+                  ));
+                }
+                if (state.status == StateStatus.success) {
+                  return SafeArea(child: buildBody());
+                }
+                return LoadingShimmer.loadingShimmer(type: TypeLoading.ticket);
+              },
+            ),
+          );
+        });
   }
 
-  String aa = '';
   buildAppBar(TicketsState state) {
     if (state.status == StateStatus.loading) {
       return const Text(
@@ -2227,163 +2245,5 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
               },
               child: Container(margin: const EdgeInsets.only(right: 12), child: const Icon(Icons.highlight_remove_outlined))))
     ]));
-  }
-}
-
-class DialPad extends StatefulWidget {
-  @override
-  _DialPadState createState() => _DialPadState();
-}
-
-class _DialPadState extends State<DialPad> {
-  String phoneNumber = '';
-
-  void addNumber(String number) {
-    setState(() {
-      phoneNumber += number;
-    });
-  }
-
-  void deleteNumber() {
-    setState(() {
-      if (phoneNumber.isNotEmpty) {
-        phoneNumber = phoneNumber.substring(0, phoneNumber.length - 1);
-      }
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Dial Pad'),
-        elevation: 0,
-      ),
-      body: Column(
-        children: [
-          const Padding(
-            padding: EdgeInsets.only(top: 12.0),
-            child: Text('Nhập số điện thoại để gọi'),
-          ),
-          Expanded(
-            child: Center(
-              child: Text(
-                phoneNumber,
-                style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
-              ),
-            ),
-          ),
-          GridView.count(
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisCount: 3,
-            shrinkWrap: true,
-            padding: const EdgeInsets.all(20.0),
-            children: [
-              for (var i = 1; i <= 9; i++)
-                DialButton(
-                  text: i.toString(),
-                  onTap: () => addNumber('$i'),
-                ),
-              DialButton(
-                text: '*',
-                onTap: () => addNumber('*'),
-              ),
-              DialButton(
-                text: '0',
-                onTap: () => addNumber('0'),
-              ),
-              DialButton(
-                text: '#',
-                onTap: () => addNumber('#'),
-              ),
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              // mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                const SizedBox(
-                  width: 40, // Chiều rộng của FAB
-                  height: 40,
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 40),
-                  child: FloatingActionButton(
-                    heroTag: 'btn3',
-                    onPressed: () {
-                      // Handle call action
-                      print('Calling: $phoneNumber');
-                      validateAndCall(phoneNumber, 'Hân');
-                    },
-                    child: Icon(Icons.phone),
-                  ),
-                ),
-                SizedBox(
-                  width: 40, // Chiều rộng của FAB
-                  height: 40,
-                  child: FloatingActionButton(
-                    heroTag: 'btn4',
-                    onPressed: deleteNumber,
-                    child: Icon(
-                      Icons.backspace,
-                      size: 18,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 40.0)
-        ],
-      ),
-    );
-  }
-
-  String inputText = '';
-
-  void addCharacter(String character) {
-    setState(() {
-      inputText += character;
-    });
-  }
-
-  void validateAndCall(String phone, String name) {
-    if (SipCubit.instance.helper.registered) {
-      Navigator.push(context,
-              MaterialPageRoute(builder: (context) => CallingPage(isCallOut: true, extension: phone, displayName: name.isNotEmpty ? name : phone)))
-          .whenComplete(() => Navigator.of(context).pop());
-    } else {
-      Navigator.pop(context);
-      MySnackBar.showSnackBar(context, title: translation(context).invalidSipState, color: Colors.red);
-    }
-  }
-}
-
-class DialButton extends StatelessWidget {
-  final String text;
-  final VoidCallback onTap;
-
-  const DialButton({
-    required this.text,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      customBorder: const CircleBorder(),
-      onTap: onTap,
-      child: Container(
-        alignment: Alignment.center,
-        margin: const EdgeInsets.all(20.0),
-        decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.grey[300]),
-        child: Text(
-          text,
-          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-        ),
-      ),
-    );
   }
 }

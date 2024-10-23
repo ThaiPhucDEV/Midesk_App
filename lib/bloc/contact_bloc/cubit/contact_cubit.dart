@@ -429,36 +429,31 @@ class ContactsCubit extends Cubit<ContactsState> {
   List<DataContacts> dataBackup = [];
   //get profile contact
   Future fetchContacts({int page = 1, bool refresh = false}) async {
-    if (refresh) {
-      emit(state.copyWith(status: StateContact.loading, page: 1));
-      if (firstRefresh == false) {
-        emit(state.copyWith(status: StateContact.loading, contacts: [], page: 1));
-      }
-      try {
-        firstRefresh = true;
-        await contactsRepo.fetchContacts(page: page).then((value) {
-          int lengthTotal = value['data']['total'] ?? 0;
-          int lengthTo = value['data']['to'] ?? 0;
-          List<DataContacts> data =
-              value['data']['data'] != null ? (value['data']['data'] as List).map((e) => DataContacts.fromJson(e)).toList() : [];
-          dataBackup = data;
-          if (lengthTo == lengthTotal) {
-            emit(state.copyWith(canLoadmore: false));
-          } else {
-            emit(state.copyWith(canLoadmore: true));
-          }
-          emit(state.copyWith(status: StateContact.success, contacts: data, message: 'success'));
-        }).onError((String error, stackTrace) {
-          emit(state.copyWith(status: StateContact.failure, message: error));
-        });
-      } on AppException catch (e) {
-        tryCatchError(e);
-      }
-      // } else {
-      //   Contacts data = await IsarService().getAllContacts();
-      //   emit(state.copyWith(status: StateContact.success, contacts: data.data, message: 'success'));
-      // }
+    if (refresh) emit(state.copyWith(status: StateContact.loading, page: 1));
+
+    if (firstRefresh == false) emit(state.copyWith(status: StateContact.loading, contacts: [], page: 1));
+    try {
+      firstRefresh = true;
+      await contactsRepo.fetchContacts(page: page).then((value) {
+        int lengthTotal = value['data']['total'] ?? 0;
+        int lengthTo = value['data']['to'] ?? 0;
+        List<DataContacts> data = value['data']['data'] != null ? (value['data']['data'] as List).map((e) => DataContacts.fromJson(e)).toList() : [];
+
+        dataBackup = data;
+
+        (lengthTo == lengthTotal) ? emit(state.copyWith(canLoadmore: false)) : emit(state.copyWith(canLoadmore: true));
+
+        emit(state.copyWith(status: StateContact.success, contacts: data, message: 'success'));
+      }).onError((String error, stackTrace) {
+        emit(state.copyWith(status: StateContact.failure, message: error));
+      });
+    } on AppException catch (e) {
+      tryCatchError(e);
     }
+    // } else {
+    //   Contacts data = await IsarService().getAllContacts();
+    //   emit(state.copyWith(status: StateContact.success, contacts: data.data, message: 'success'));
+    // }
   }
 
 //close , open dialog
@@ -473,7 +468,7 @@ class ContactsCubit extends Cubit<ContactsState> {
       emit(state.copyWith(status: StateContact.noInternet, message: 'NoInternet', isVisib: true, updateTime: now));
     }
     if (e is TimeOutException) {
-      emit(state.copyWith(status: StateContact.handleStatusCode, message: 'TimeOutException', isVisib: true, updateTime: now));
+      // emit(state.copyWith(status: StateContact.handleStatusCode, message: 'TimeOutException', isVisib: true, updateTime: now));
     } else if (e is PageNotFoundException) {
       emit(state.copyWith(status: StateContact.handleStatusCode, message: 'PageNotFoundException', updateTime: now));
     } else if (e is ManyRequestException) {

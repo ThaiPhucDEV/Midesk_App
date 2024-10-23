@@ -7,7 +7,7 @@ import '../../service/service_singleton.dart';
 class NotificationAPI {
   final _apiDioHttpProvider = locator<DioHttpProvider>();
 
-  Future<dynamic> fetchNotificationsAPI({required int id, int page = 1}) async {
+  Future<dynamic> fetchNotifyAPI({required int id, int page = 1}) async {
     var param = {'order_by': 'id:desc', 'page': page};
     try {
       print('fetch notification');
@@ -24,7 +24,6 @@ class NotificationAPI {
     try {
       // var result =
       //     await _apiDioHttpProvider.dioPatchRequest('notification/ViewAll/$id');
-
       var result = await _apiDioHttpProvider.dioPatchRequest('${ConstantBase.maskReadAll}$id');
       if (result != null) {
         return result;

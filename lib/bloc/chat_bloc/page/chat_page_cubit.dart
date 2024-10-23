@@ -36,7 +36,6 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       // var inValid = 'Access token is invalid';
       // var reconnectOA = 'Reconnect OA';
       var keyErrorJson = "${p0['errorMessage']}";
-
       // if (keyErrorJson.contains(reconnectOA) || keyErrorJson.contains(inValid)) {
       if (!_isDisposed) {
         emit(state.copyWith(mess: keyErrorJson, status: Status.reconnectOA, isSended: false));
@@ -54,10 +53,8 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       }
     });
     _socket.listenMessage((newMessages) {
-      log('NEW listenMess3age $newMessages');
-      if (_isDisposed) {
-        return;
-      }
+      log('NEW listenMessage $newMessages');
+      if (_isDisposed) return;
       String? idNewMess;
       // if (state.status == Status.success) {
       // if (newMessages.first.channel == 'facebook') {
@@ -94,7 +91,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
                 break;
               }
           }
-        }, milliseconds: state.chatMessage.first.channel == 'facebook' && state.chatMessage.first.type == 'inbox' ? 2000 : 0);
+        }, milliseconds: state.chatMessage.first.channel == 'facebook' && state.chatMessage.first.type == 'inbox' ? 1500 : 0);
 
         // if (newMessages.last.reply == 1) {
         //   print('data reply1 ${newMessages.last.reply}');
@@ -582,7 +579,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
 
   void tryCatchError(AppException e) {
     if (e is TimeOutException) {
-      emit(state.copyWith(status: Status.handleByStatusCode, mess: 'TimeOutException', canLoadmore: false));
+      // emit(state.copyWith(status: Status.handleByStatusCode, mess: 'TimeOutException', canLoadmore: false));
     } else if (e is NoInternet) {
       emit(state.copyWith(status: Status.handleByStatusCode, mess: 'NoInternet', canLoadmore: false, isHideMoreAction: true));
     } else if (e is PageNotFoundException) {

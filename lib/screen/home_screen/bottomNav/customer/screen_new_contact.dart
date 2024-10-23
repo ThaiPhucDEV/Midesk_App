@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_ticket_screen.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/contact_new/contact_new_cubit.dart';
 import 'package:midesk/bloc/contact_bloc/contact_new/contact_new_state.dart';
@@ -137,7 +138,7 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
       } else if (state.status == StateNewContact.submited) {
         Navigator.popUntil(context, (route) => route.isFirst);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            padding: EdgeInsets.all(12.0),
+            padding: const EdgeInsets.all(12.0),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
             content: Text(translation(context).success),
             behavior: SnackBarBehavior.floating,
@@ -153,6 +154,9 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
         FunctionCommon().dialogHandleByStatusCode(state.message, state.message, () {
           Navigator.pop(context);
         });
+      }
+      if (state.message == 'TimeOutException') {
+        Navigator.pop(context);
       }
     }, builder: (context, state) {
       if (state.status == StateNewContact.success) {

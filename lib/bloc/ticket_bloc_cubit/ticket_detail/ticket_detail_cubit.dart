@@ -604,8 +604,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     // }
   }
 
+  String idTicket = '';
 // Get ticket show one
   Future fetchTicket({required String id, bool refresh = false}) async {
+    idTicket = id;
     // emit(state.copyWith(ticketStatus: StatusDetail.loading));
     if (refresh == true) {
       emit(state.copyWith(ticketStatus: StatusDetail.loading));
@@ -613,7 +615,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     if (state.checkLoad == true || refresh == false) {
       try {
         await ticketRepo.fetchTicketDetail(id).then((value) async {
-          log('LOG $value');
+          log('LOG fetchTicketDetail $value');
           await IsarService().saveTicketDetail(value);
           emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: value, originalTicket: value));
 
@@ -622,13 +624,11 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       } on AppException catch (e) {
         tryCatchError(e);
       }
-      //     .onError((String error, stackTrace) {
-      //   emit(state.copyWith(ticketStatus: StatusDetail.failure, mess: error));
-      // });
     } else {
       IsarService().getTicketDetail(int.parse(id)).then((valueIsar) async {
-        //have data
+        // get data from isar and not null
         if (valueIsar != const mod.Ticketdetail.empty()) {
+          print('abcs');
           // if (valueIsar.ticketId.contains('*')) {
           //   mod.GetTicketsCreator ss = valueIsar.getTicketsDetail.first.getTicketCreator.copyWith(fullname: 'hando');
           //   List<mod.GetTicketsDetail> ds = [mod.GetTicketsDetail(getTicketCreator: ss, audio: 'null', content: 'valueIsar.t')];
@@ -638,14 +638,14 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
           //       ticketCopy: valueIsar));
           // }
           emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: valueIsar, originalTicket: valueIsar));
-          //if has disconnect will dont show alert disconnected->dont call this function,will trycatch error(showDialogError)
-          Future.delayed(const Duration(milliseconds: 500), () {
-            ticketRepo.fetchTicketDetail(id).then((value) async {
-              log('log detail $value');
-              await IsarService().saveTicketDetail(value);
-              emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: value, originalTicket: value));
-            });
-          });
+          //If disconnected, the disconnected warning will not be displayed-> do not call this function, will try to catch the error (showDialogError)
+          // Future.delayed(const Duration(milliseconds: 500), () {
+          //   ticketRepo.fetchTicketDetail(id).then((value) async {
+          //     log('log detail $value');
+          //     await IsarService().saveTicketDetail(value);
+          //     emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: value, originalTicket: value));
+          //   });
+          // });
           if (MyApp.network == NetworkStatus.connect) {
             await getTicketContact(state.ticket.requester);
           }
@@ -675,7 +675,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
 //try catch error , show error by status code
-  void tryCatchError(AppException e) {
+  void tryCatchError(AppException e) async {
+    log('tryCatchError $e');
     if (e is NoInternet) {
       emit(state.copyWith(ticketStatus: StatusDetail.noInternet, mess: 'NoInternet'));
     }
@@ -683,18 +684,18 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     //   emit(state.copyWith(ticketStatus: StatusDetail.noInternet, mess: 'offlineNetwork'));
     // }
     else if (e is TimeOutException) {
-      emit(state.copyWith(ticketStatus: StatusDetail.timeOutRequest, mess: 'TimeOutException'));
+      // fetchTicket(id: idTicket);
     } else if (e is PageNotFoundException) {
-      emit(state.copyWith(ticketStatus: StatusDetail.timeOutRequest, mess: 'PageNotFoundException'));
+      emit(state.copyWith(ticketStatus: StatusDetail.handleByStatus, mess: 'PageNotFoundException'));
     } else if (e is ManyRequestException) {
-      emit(state.copyWith(ticketStatus: StatusDetail.timeOutRequest, mess: 'ManyRequestException'));
+      emit(state.copyWith(ticketStatus: StatusDetail.handleByStatus, mess: 'ManyRequestException'));
     } else if (e is UnauthorisedException) {
-      emit(state.copyWith(ticketStatus: StatusDetail.timeOutRequest, mess: 'UnauthorisedException'));
+      emit(state.copyWith(ticketStatus: StatusDetail.handleByStatus, mess: 'UnauthorisedException'));
     } else if (e is BadRequestException) {
       if (e.message.toString().contains('Please closed child ticket')) {
         emit(state.copyWith(ticketStatus: StatusDetail.cannotSolvedTicketParent, mess: 'BadRequestException'));
       } else {
-        emit(state.copyWith(ticketStatus: StatusDetail.timeOutRequest, mess: 'BadRequestException'));
+        emit(state.copyWith(ticketStatus: StatusDetail.handleByStatus, mess: 'BadRequestException'));
       }
     }
   }

@@ -30,8 +30,9 @@ class DioHttpProvider {
     dio = Dio(BaseOptions(
       headers: {'Accept': 'application/json', 'Content-Type': 'application/json'},
       receiveDataWhenStatusError: true,
-      connectTimeout: const Duration(seconds: 15),
-      receiveTimeout: const Duration(seconds: 15),
+      connectTimeout: const Duration(seconds: 8),
+      receiveTimeout: const Duration(seconds: 8),
+      sendTimeout: const Duration(seconds: 8),
       baseUrl: url,
     ));
     dio!.interceptors.clear();
@@ -90,10 +91,10 @@ class DioHttpProvider {
       print('HTTP STATUS CODE ${res.statusCode}');
       responseJson = _returnResponse(res);
       // return responseJson;
-    } on DioError catch (e) {
+    } on DioException catch (e) {
       print(e.error);
-      if (e.type == DioErrorType.receiveTimeout || e.type == DioErrorType.connectionTimeout) {
-        print('Exception connecttimout or timeout');
+      if (e.type == DioExceptionType.receiveTimeout || e.type == DioExceptionType.connectionTimeout) {
+        print('Exception connecttimout or timeout ${e.message}');
         throw TimeOutException(message: "No internet!!! connectimeout or timeout");
       }
       responseJson = _returnResponse(e.response);
