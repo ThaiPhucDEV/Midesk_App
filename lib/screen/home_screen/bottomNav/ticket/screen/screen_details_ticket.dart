@@ -930,15 +930,17 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     return newSt;
   }
 
-  void clearMacros(TicketDetailState state) {
-    setState(() => isSelected = null);
+  void clearMacros(TicketDetailState state) async {
     _cubit.resetMacros();
-    _cubit.clearHtml();
+    controller.disable();
+    await _cubit.clearHtml().then((value) {
+      if (state.dataMic.action.type == 'public_reply_template') {
+        txtWriteReplyController.text = "";
+        _cubit.resetReply(reset: false);
+      }
+      setState(() => isSelected = null);
+    });
     // _cubit.resetChangeState();
-    if (state.dataMic.action.type == 'public_reply_template') {
-      txtWriteReplyController.text = "";
-      _cubit.resetReply(reset: false);
-    }
   }
 
   Widget iconChanged() =>
@@ -1643,7 +1645,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         icon: const Icon(Icons.highlight_remove_rounded, size: 18.0),
                                         onPressed: () {
                                           SipCubit.instance.isOpenInFile = true;
-                                          Future.delayed(const Duration(milliseconds: 200), () => clearMacros(state));
+                                          Future.delayed(const Duration(milliseconds: 500), () => clearMacros(state));
                                         })
                                 ])
                             ]),

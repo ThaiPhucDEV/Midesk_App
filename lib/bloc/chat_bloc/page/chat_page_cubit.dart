@@ -47,10 +47,11 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     _socket.listenHandleMessNotToken((p0) {
       log('handle Message1 ::${p0['message']}');
       bool data = "${p0['message']}".contains('Not found');
+      log("handle listenHandleMessNotToken:::  $data");
       if (data) {
         emit(state.copyWith(mess: 'DisconnectZalo', status: Status.reconnectOA, isSended: false));
         emit(state.copyWith(status: Status.success, isSended: false));
-        log('===:: EVENT HANDLE MESSAGE SOCKET $p0');
+        log('===:: EVENT HANDLE MESSAGE SOCKET Response  $p0');
       }
     });
     _socket.listenMessage((newMessages) {

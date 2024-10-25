@@ -697,7 +697,7 @@ class _DocsMessageState extends State<DocsMessage> {
                     MySnackBar.showSnackBar(context, title: translation(context).notifyCanOpenFile, color: kredAccent);
                   }
                 } else {
-                  OpenFile.open(file.path) ;
+                  OpenFile.open(file.path);
                 }
               },
               child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [

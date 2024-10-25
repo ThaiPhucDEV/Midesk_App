@@ -368,7 +368,7 @@ class ChatPageChild extends State<ChatPage> {
                                     physics: const BouncingScrollPhysics(),
                                   ),
                                 ),
-                                if (!state.isSended!) sendingWidget(state, timeCreate, context),
+                                if (state.isSended!) sendingWidget(state, timeCreate, context),
                                 // //button alert newmess
                                 // if (state.newMess == true)
                                 //   Align(

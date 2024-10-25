@@ -1098,8 +1098,12 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
 // clear data html
-  clearHtml() {
-    emit(state.copyWith(isAnswerText: true, isSelectMacro: false, dataMic: state.dataMic.copyWith(action: ActionMacro(type: 'public_reply'))));
+  Future<void> clearHtml() async {
+    emit(state.copyWith(
+        isAnswerText: true,
+        ticketStatus: StatusDetail.success,
+        isSelectMacro: false,
+        dataMic: state.dataMic.copyWith(action: ActionMacro(type: 'public_reply'))));
   }
 
 //action notify success  merge

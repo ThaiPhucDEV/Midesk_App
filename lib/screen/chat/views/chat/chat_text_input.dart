@@ -260,20 +260,6 @@ class _InputMessage extends State<ChatTextInput> {
                               onTap: () {
                                 showModal();
                               }),
-
-                          // ignore: prefer_const_constructors
-                          // suffixIcon: IconButton(
-                          //   icon: _emojiIcon,
-                          //   onPressed: () {
-                          //     FocusScope.of(context).unfocus();
-                          //     focusNode.canRequestFocus = false;
-                          //     setState(() {
-                          //       showEmoji = !showEmoji;
-                          //       _emojiIcon = const Icon(
-                          //           FontAwesomeIcons.keyboard);
-                          //     });
-                          //   },
-                          // ),
                         ),
                         keyboardType: TextInputType.text,
                         textInputAction: TextInputAction.send,
@@ -281,10 +267,12 @@ class _InputMessage extends State<ChatTextInput> {
                         controller: textController,
                         onSubmitted: (value) {
                           if (textController.text.isNotEmpty || state.imageList.isNotEmpty) {
+                            if (state.isSended!) return;
                             widget.onChatSubmitted(textController.text);
                           }
                         },
                         onChanged: (text) {
+                          if (state.isSended!) return;
                           cubit.changeContent(text);
                         },
                         textCapitalization: TextCapitalization.sentences)),
@@ -345,12 +333,8 @@ class _InputMessage extends State<ChatTextInput> {
                       color: Theme.of(context).primaryColor,
                       onPressed: (!widget.isBlockSendFB)
                           ? () {
-                              // //socket?.sendMessage(widget.chats, textController.text);
-                              // if (textController.text.isNotEmpty || state.imageList.isNotEmpty) {
-                              //   widget.onChatSubmitted(textController.text);
-                              // }
-
                               if (textController.text.isNotEmpty || state.imageList.isNotEmpty) {
+                                if (state.isSended!) return;
                                 widget.onChatSubmitted(textController.text);
                                 textController.text = '';
                               }
