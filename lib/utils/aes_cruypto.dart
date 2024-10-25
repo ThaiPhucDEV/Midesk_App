@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer';
 
 import 'package:encrypt/encrypt.dart' as encrypt;
 import 'package:encrypt/encrypt.dart';
@@ -19,7 +20,9 @@ class DecryptionUtil {
         Encrypted(encrypted),
         iv: IV(iv),
       );
-      return utf8.decode(decrypted);
+      var dd = utf8.decode(decrypted);
+      log('dd1 $dd');
+      return dd;
     } catch (e) {
       return null;
     }
@@ -31,12 +34,12 @@ class DecryptionUtil {
     String? parseData = DecryptionUtil.DecryptAES(sipEncrypted);
     if (parseData == null) return null;
     Map<String, dynamic> decodedData = jsonDecode(parseData);
+    log('decoded key-ship $decodedData');
     String proxy = decodedData['pr'];
     String port = decodedData['wss'];
     String extension = decodedData['u'];
     String password = decodedData['p'];
     String domain = decodedData['d'];
-    return SipInfo(
-        proxy: proxy, domain: domain, port: port, extension: extension, password: password);
+    return SipInfo(proxy: proxy, domain: domain, port: port, extension: extension, password: password);
   }
 }

@@ -1121,7 +1121,6 @@ class TicketAPI {
     try {
       Map<String, dynamic> body = {"page": "1", "order_by": "datecreate:desc,id:asc"};
       var rs = await _apiDioHttpProvider.dioGetRequest('v3/marco', params: body);
-      log('list data Macros $rs');
       return rs;
     } catch (e) {
       print('bug getMacros ' + e.toString());

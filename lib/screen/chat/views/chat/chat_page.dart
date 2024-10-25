@@ -368,7 +368,7 @@ class ChatPageChild extends State<ChatPage> {
                                     physics: const BouncingScrollPhysics(),
                                   ),
                                 ),
-                                if (state.isSended!) sendingWidget(state, timeCreate, context),
+                                if (!state.isSended!) sendingWidget(state, timeCreate, context),
                                 // //button alert newmess
                                 // if (state.newMess == true)
                                 //   Align(
@@ -947,8 +947,7 @@ class ChatPageChild extends State<ChatPage> {
                                   );
                                 }));
                               } else if (menu == 3) {
-                                ArgInforContact data = ArgInforContact(
-                                    tContact: TypeContact.fromChat, id: state.idContact, type: TypeScreen.fromChat, idKey: widget.idKey);
+                                ArgInforContact data = ArgInforContact(tContact: TypeContact.fromChat, id: state.idContact, idKey: widget.idKey);
                                 Navigator.pushNamed(context, RoutePaths.screen_inforContact, arguments: data);
                               } else if (menu == 4) {
                                 print('state.ticket.id ${state.ticket.id}');

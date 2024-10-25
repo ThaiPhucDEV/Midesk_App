@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'package:midesk/model/chat/paramsChat.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_ticket_detail.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
@@ -63,20 +64,14 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
   DateTime? end;
   bool isShowDelete = false;
 
-  Widget appBarTitle = Text(
-    locateCurrent == 'vi' ? "Tin nhắn" : 'Message',
-    style: const TextStyle(color: Colors.white),
-  );
+  Widget appBarTitle = Text(locateCurrent == 'vi' ? "Tin nhắn" : 'Message', style: const TextStyle(color: Colors.white));
 
   Icon actionIcon = const Icon(Icons.search, color: Colors.white);
-
-  Debouncer timer = Debouncer();
   void setupScrollController() {
     if (mounted) {
+      //widget.scrollController?.position.pixels == widget.scrollController?.position.maxScrollExtent
       if (widget.scrollController?.position.pixels == widget.scrollController?.position.maxScrollExtent) {
-        timer.run(() {
-          _cubit.loadMoreChats();
-        }, milisecon: 1000);
+        if (!_cubit.loadMoreChat) _cubit.loadMoreChats();
       }
     }
   }
@@ -530,10 +525,6 @@ class _ChatsScreenState extends State<ChatsScreen> with TickerProviderStateMixin
     startDate = formattedStartDate;
     endDate = formattedEndDate;
     return formattedStartDate;
-  }
-
-  _removeAll(List<String> value) {
-    value.clear();
   }
 
   void _appendData(ItemFilter key, List<String> value, {bool? sendQuery}) {

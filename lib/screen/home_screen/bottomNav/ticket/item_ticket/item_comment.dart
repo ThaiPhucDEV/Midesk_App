@@ -175,7 +175,7 @@ class _ItemCommentState extends State<ItemComment> {
     });
 
     if (_isPlaying) {
-      Timer(Duration(seconds: 2), () async {
+      Timer(const Duration(seconds: 2), () async {
         if (wavFilePath != null) {
           _isLoading = false;
           await player.play((DeviceFileSource(wavFilePath)));
@@ -201,7 +201,7 @@ class _ItemCommentState extends State<ItemComment> {
             toastLength: Toast.LENGTH_SHORT,
             gravity: ToastGravity.BOTTOM,
             timeInSecForIosWeb: 1,
-            backgroundColor: Color.fromARGB(255, 199, 199, 199),
+            backgroundColor: const Color.fromARGB(255, 199, 199, 199),
             textColor: Colors.white,
             fontSize: 16.0,
           );
@@ -510,21 +510,22 @@ class _ItemCommentState extends State<ItemComment> {
                         onTap: () async {
                           if (i.link == '') {
                             print("[TEST] openFile offline");
-                            Navigator.push(
+                            await Navigator.push(
                                 context,
                                 MaterialPageRoute(
                                     builder: (context) =>
                                         ImageMore(name: i.fileOriginal.toString().split('-').last, src: i.fileOriginal.toString(), offline: true)));
                           } else {
-                            SipCubit.instance.isBlockLife = true;
-                            var data = await openFile(context,
-                                name: i.fileName,
-                                fileOriginal: i.fileOriginal.toString().split('-').last ?? "",
-                                url: i.link.toString(),
-                                fileName: i.fileName);
-                            if (!data) {
-                              if (mounted) {
-                                MySnackBar.showSnackBar(context, title: 'Can not open this file,please try again!', color: kredAccent);
+                            if (isOpening == false) {
+                              setState(() => isOpening = true);
+                              var data = await openFile(context,
+                                  name: i.fileName,
+                                  fileOriginal: i.fileOriginal.toString().split('-').last ?? "",
+                                  url: i.link.toString(),
+                                  fileName: i.fileName,
+                                  onTap: (p0) => setState(() => isOpening = p0));
+                              if (!data) {
+                                if (mounted) MySnackBar.showSnackBar(context, title: 'Can not open this file,please try again!', color: kredAccent);
                               }
                             }
                           }
@@ -533,7 +534,7 @@ class _ItemCommentState extends State<ItemComment> {
                             tag: i.link,
                             child: SingleChildScrollView(
                                 child: Container(
-                                    padding: EdgeInsets.only(right: 5),
+                                    padding: const EdgeInsets.only(right: 5),
                                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                                       i.link == ''
                                           ? Container(
@@ -543,7 +544,15 @@ class _ItemCommentState extends State<ItemComment> {
                                                   borderRadius: BorderRadius.circular(12.0),
                                                   image: DecorationImage(fit: BoxFit.cover, image: FileImage(File(i.fileOriginal)))),
                                             )
-                                          : FunctionCommon().iconFile(i.fileExtension, i.link ?? ""),
+                                          : Stack(
+                                              children: [
+                                                FunctionCommon().iconFile(i.fileExtension, i.link ?? ""),
+                                                if (isOpening)
+                                                  const CupertinoActivityIndicator(
+                                                    color: Colors.white,
+                                                  )
+                                              ],
+                                            ),
                                       Container(
                                           width: 80,
                                           padding: const EdgeInsets.symmetric(horizontal: 4.0),
@@ -562,11 +571,14 @@ class _ItemCommentState extends State<ItemComment> {
   bool showWebView(String data) => widget.title.toString().contains('$data');
 }
 
-Future openFile(BuildContext context, {required String name, required String fileOriginal, required String url, String? fileName}) async {
-  File data = await DownLoadService.downloadFile(url, fileName!).whenComplete(() {
-    // SipCubit.instance.isBlockLife = false;
-  });
+bool isOpening = false;
+
+Future openFile(BuildContext context,
+    {required String name, required String fileOriginal, required String url, String? fileName, Function(bool)? onTap}) async {
+  SipCubit.instance.isOpenInFile = true;
+  var data = await DownLoadService.downloadFile(url, fileName!);
   try {
+    log('opening closed1 $isOpening');
     if (name.contains('png') || name.contains('jpg')) {
       // Navigator.push(context, MaterialPageRoute(builder: (context) => ImageMore(src: url, name: fileOriginal)));
       if (context.mounted) {
@@ -579,14 +591,18 @@ Future openFile(BuildContext context, {required String name, required String fil
               offline: true,
             );
           },
-        ));
+        )).then((value) {
+          isOpening = false;
+          return onTap!(isOpening);
+        });
       }
     } else {
       log('data file $data');
       if (data != null) {
         log('Path:${data.path}');
-        OpenFile.open(data.path).whenComplete(() {
-          SipCubit.instance.isBlockLife = false;
+        OpenFile.open(data.path).then((value) {
+          isOpening = false;
+          return onTap!(isOpening);
         });
       }
     }

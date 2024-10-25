@@ -133,6 +133,7 @@ class FireBaseService {
   }
 
   void _resetData(BuildContext context) {
+    Navigator.of(context).popUntil((route) => route.isFirst);
     BlocProvider.of<TicketsCubit>(context).closeSocketChat();
     BlocProvider.of<AuthenticationBloc>(context).add(AuthenticationLoggedOut());
     BlocProvider.of<TicketsCubit>(context).resetState();

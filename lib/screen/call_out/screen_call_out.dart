@@ -135,10 +135,9 @@ class _ScreenCallOutState extends State<ScreenCallOut> {
                     icon: Icons.call,
                     onPressed: (p0) {
                       //Handle call action
-                      if (ShowHideInfo.isValidPhoneNumber(_textController.text)) {
+                      if (ShowHideInfo.isValidLengthPhone(_textController.text)) {
                         String name = _textController.text;
                         print('Calling: ${_textController.text}');
-
                         validateAndCall(_textController.text, name);
                       } else {
                         MySnackBar.showSnackBar(context, title: translation(context).incorrectNumber, color: kredAccent);
@@ -200,7 +199,8 @@ class DialButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       // constraints: BoxConstraints(maxHeight: 100, minHeight: 90),
-      // height:r0.0,
+      height: 100.0,
+      width: 90.0,
       padding: const EdgeInsets.all(8.0),
       child: ElevatedButton(
         onPressed: () => onPressed(number),

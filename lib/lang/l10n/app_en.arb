@@ -1,4 +1,5 @@
 {
+    "alertsmallthanfile":"Please choose files smaller than 5MB",
     "addButtonCall":"Add button call",
     "call":"Call",
     "enterPhoneToCall":"Enter the phone number",

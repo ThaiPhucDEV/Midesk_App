@@ -491,7 +491,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                       builder: (context) => AlertDialog(
                                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                             content: const Text("Bạn đang cập nhật Ticket,Bạn sẽ huỷ các thay đổi nếu chọn OK"),
-                                            title: Text("Chuyển màn hình"),
+                                            title: const Text("Chuyển màn hình"),
                                             actions: [
                                               TextButton(
                                                   onPressed: () {
@@ -677,7 +677,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           // alignment: Alignment.topCenter,
 
                           child: Container(
-                              padding: EdgeInsets.all(4), alignment: Alignment.topCenter, child: const Icon(Icons.edit, color: k9E9E9E, size: 15))),
+                              padding: const EdgeInsets.all(4),
+                              alignment: Alignment.topCenter,
+                              child: const Icon(Icons.edit, color: k9E9E9E, size: 15))),
                     )
                   ]),
                 )
@@ -929,9 +931,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   }
 
   void clearMacros(TicketDetailState state) {
-    setState(() {
-      isSelected = null;
-    });
+    setState(() => isSelected = null);
     _cubit.resetMacros();
     _cubit.clearHtml();
     // _cubit.resetChangeState();
@@ -1428,7 +1428,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       PopupMenuItem(
                           height: 40,
                           onTap: () async {
-                            Navigator.push(context, MaterialPageRoute(builder: (context) => ScreenFAQ())).then((value) {
+                            Navigator.push(context, MaterialPageRoute(builder: (context) => const ScreenFAQ())).then((value) {
                               if (value == null) return;
                               if (value.isNotEmpty) {
                                 log('selected ::::FAQ::::  $value');
@@ -1468,7 +1468,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   }
 
   Future loadingImage() async {
-    SipCubit.instance.isBlockLife = true;
+    SipCubit.instance.isOpenInFile = true;
     List<XFile>? dataImage = await ImagePicker.platform.getMultiImage(
       maxHeight: 800,
       maxWidth: 800,
@@ -1480,7 +1480,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       return;
     }
     _cubit.loadingImages(dataImage);
-    SipCubit.instance.isBlockLife = false;
   }
 
   Future loadingFile(int id) async {
@@ -1502,9 +1501,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
   Future getImageFromCamera() async {
     try {
-      SipCubit.instance.isBlockLife = true;
+      SipCubit.instance.isOpenInFile = true;
       var image = await ImagePicker().pickImage(source: ImageSource.camera);
-      Future.delayed(const Duration(milliseconds: 500), () => SipCubit.instance.isBlockLife = false);
+      if (image == null) return;
       await _cubit.loadingImageCamera(imagePatch: image ?? XFile(''));
     } on PlatformException catch (e) {
       print('object error');
@@ -1512,7 +1511,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   }
 
   Future getFile() async {
-    SipCubit.instance.isBlockLife = true;
+    SipCubit.instance.isOpenInFile = true;
     FilePickerResult? rs =
         await FilePicker.platform.pickFiles(allowMultiple: true, type: FileType.custom, allowedExtensions: ['docx', 'pdf', 'xlsx', 'pptx', 'ppt']);
 
@@ -1524,7 +1523,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       List<XFile> files = rs.paths.map((path) => XFile(path!)).toList();
       _cubit.loadingFile(files);
     }
-    SipCubit.instance.isBlockLife = false;
   }
 
   @override
@@ -1575,9 +1573,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     child: InkResponse(
                                         onTap: () {
                                           if (checkDelete) {
-                                            setState(() {
-                                              expandText = !expandText;
-                                            });
+                                            setState(() => expandText = !expandText);
                                             _cubit.changeStateIsShowOption(true);
                                           }
                                         },
@@ -1636,18 +1632,19 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                     child: Padding(
                                                         padding: const EdgeInsets.only(left: 8.0),
                                                         child: Text(i.action.value,
-                                                            maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12)))))
+                                                            maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)))))
                                         ],
                                         onChanged: (data) {
-                                          if (checkDelete) {
-                                            setState(() {
-                                              isSelected = data;
-                                            });
-                                          }
+                                          if (checkDelete) setState(() => isSelected = data);
                                         }),
                                   ),
                                   if (state.isSelectMacro)
-                                    IconButton(icon: const Icon(Icons.highlight_remove_rounded, size: 18.0), onPressed: () => clearMacros(state))
+                                    IconButton(
+                                        icon: const Icon(Icons.highlight_remove_rounded, size: 18.0),
+                                        onPressed: () {
+                                          SipCubit.instance.isOpenInFile = true;
+                                          Future.delayed(const Duration(milliseconds: 200), () => clearMacros(state));
+                                        })
                                 ])
                             ]),
                             Container(
@@ -1829,10 +1826,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     child: Column(children: [
                                   GestureDetector(
                                       onTap: () {
-                                        SipCubit.instance.isBlockLife = true;
-                                        OpenFile.open(state.files[index].path).whenComplete(() {
-                                          SipCubit.instance.isBlockLife = false;
-                                        });
+                                        SipCubit.instance.isOpenInFile = true;
+                                        Future.delayed(const Duration(milliseconds: 200), () => OpenFile.open(state.files[index].path));
                                       },
                                       child: Column(children: [
                                         isPdf == true
@@ -1977,7 +1972,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     }
     _cubit.clearHtml();
     _cubit.resetSend();
-    _cubit.updateTicketAll(
+    await _cubit.updateTicketAll(
         category: state.idCategory,
         content: content,
         idAgent: state.idAgent,
@@ -1993,6 +1988,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       isSelected = null;
       expandText = false;
     });
+    _cubit.resetChangeState();
   }
 
   offsetPopup(ClassifyComment classifyComment, BuildContext context, TicketDetailState state) => DropdownButtonHideUnderline(

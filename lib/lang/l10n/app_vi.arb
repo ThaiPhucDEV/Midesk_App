@@ -1,4 +1,6 @@
 {
+
+    "alertsmallthanfile":"Vui lòng chọn file nhỏ hơn 5MB",
     "addButtonCall":"Thêm nút gọi",
     "call":"Gọi điện",
     "enterPhoneToCall":"Nhập số điện thoại",

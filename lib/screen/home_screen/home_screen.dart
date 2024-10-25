@@ -251,15 +251,21 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
     if (SipCubit.instance.isBlockLife) return;
     print("[CHECK LifeCycleState:  $state]");
     if (Platform.isAndroid) {
-      if (state == AppLifecycleState.hidden) {
+      if (state == AppLifecycleState.hidden && !SipCubit.instance.isOpenInFile) {
         if (SipCubit.instance.helper.registered || SipCubit.instance.helper.connecting) {
           SipCubit.instance.unregister(isFromMinimizeState: true);
         }
       } else if (state == AppLifecycleState.resumed) {
+        if (SipCubit.instance.isOpenInFile) {
+          SipCubit.instance.isOpenInFile = false;
+        }
         if (!SipCubit.instance.helper.registered) CallService.registerSip();
       }
     } else {
       if (state == AppLifecycleState.resumed) {
+        if (SipCubit.instance.isOpenInFile) {
+          SipCubit.instance.isOpenInFile = false;
+        }
         if (!SipCubit.instance.helper.registered) {
           CallService.registerSip();
         }
@@ -267,7 +273,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
         if (SipCubit.instance.helper.registered || SipCubit.instance.helper.connecting) {
           SipCubit.instance.unregister();
         }
-      } else if (state == AppLifecycleState.hidden) {
+      } else if (state == AppLifecycleState.hidden && !SipCubit.instance.isOpenInFile) {
         await AppMethodChannel.instance.invokeMethod(MethodKey.closeApp);
       }
     }

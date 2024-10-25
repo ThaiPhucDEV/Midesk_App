@@ -466,11 +466,7 @@ class _InputMessage extends State<ChatTextInput> {
                   ),
                   itemBottomSheet(
                       onData: () {
-                        SipCubit.instance.isBlockLife = true;
                         getImagePicker().then((data) {
-                          Future.delayed(const Duration(milliseconds: 500), () {
-                            SipCubit.instance.isBlockLife = false;
-                          });
                           if (!data) {
                             Navigator.pop(context);
                           } else {
@@ -500,16 +496,13 @@ class _InputMessage extends State<ChatTextInput> {
                   //     url: 'assets/images/camera_4.png'),
                   itemBottomSheet(
                       onData: () {
-                        SipCubit.instance.isBlockLife = true;
                         if (isTypeFB()) {
                           MySnackBar.showSnackBar(context, title: translation(context).alertNoSupportFileFB, color: kredAccent);
                           Navigator.of(context).pop();
                           return;
                         }
+                        SipCubit.instance.isOpenInFile = true;
                         getFile().then((data) {
-                          Future.delayed(const Duration(milliseconds: 500), () {
-                            SipCubit.instance.isBlockLife = false;
-                          });
                           if (!data) {
                             Navigator.pop(context);
                           } else {
@@ -556,9 +549,17 @@ class _InputMessage extends State<ChatTextInput> {
     final extension = p.extension(path);
     print('extension $extension');
     if (rs != null) {
+      //gioi han 5mb
+      const int maxFileSize = 5 * 1024 * 1024;
       List<File> files = rs.paths.map((path) => File(path!)).toList();
-      cubit.loadingFile(files);
-      return true;
+      if (files.first.lengthSync() < maxFileSize) {
+        cubit.loadingFile(files);
+        return true;
+      } else {
+        if (mounted) {
+          MySnackBar.showSnackBar(context, title: translation(context).alertsmallthanfile, color: kredAccent);
+        }
+      }
     }
     return false;
   }

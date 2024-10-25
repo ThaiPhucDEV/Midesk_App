@@ -45,7 +45,8 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       // }
     });
     _socket.listenHandleMessNotToken((p0) {
-      var data = "${p0['message']}".contains('Not found');
+      log('handle Message1 ::${p0['message']}');
+      bool data = "${p0['message']}".contains('Not found');
       if (data) {
         emit(state.copyWith(mess: 'DisconnectZalo', status: Status.reconnectOA, isSended: false));
         emit(state.copyWith(status: Status.success, isSended: false));
@@ -309,6 +310,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     // if (state.isSended == false) {
     emit(state.copyWith(isSended: true));
     imagesSending = state.imageList.toList();
+
     _socket.sendMessage(chat, message, state.imageList, typeChat);
     if (message != state.content) {
       emit(state.copyWith(content: '', mess: 'clear content'));

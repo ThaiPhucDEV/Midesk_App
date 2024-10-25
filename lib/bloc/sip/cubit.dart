@@ -21,6 +21,7 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
   bool isBlockLife = false;
 
   static bool isCallOut = false;
+  bool isOpenInFile = false;
 
   static List<SipListener> observes = [];
 
@@ -64,11 +65,11 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
       emit(SipIncomingCallState(call));
     }
     if (state.state == CallStateEnum.ENDED) {
-      var dataId = SocketChat.idTicketCall;
+      var dataId = SocketChat().getTicketCall;
       log('dataId Call $dataId');
       if (dataId.isNotEmpty) {
         timer.run(() {
-          Navigator.pushReplacement(locator<NavigationService>().navigatorKey.currentContext!,
+          Navigator.push(locator<NavigationService>().navigatorKey.currentContext!,
               CupertinoPageRoute(builder: (context) => DetailTicketScreen(id: int.parse(dataId))));
         }, milisecon: 1500);
       }

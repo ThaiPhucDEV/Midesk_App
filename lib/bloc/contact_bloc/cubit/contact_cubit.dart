@@ -381,9 +381,7 @@ class ContactsCubit extends Cubit<ContactsState> {
   void loadMoreContacts(String data) async {
     try {
       emit(state.copyWith(canLoadmore: true));
-      if (state.canLoadmore == false) {
-        return;
-      }
+      if (state.canLoadmore == false) return;
       emit(state.copyWith(page: state.page + 1));
       await contactsRepo.fetchContacts(page: state.page, search: data).then((value) {
         var newData = value['data']['data'] != null ? (value['data']['data'] as List).map((e) => DataContacts.fromJson(e)).toList() : [];

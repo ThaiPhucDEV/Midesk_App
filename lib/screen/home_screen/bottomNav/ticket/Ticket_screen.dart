@@ -130,6 +130,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
 
   void _scrollListener() {
     if (mounted) {
+      //widget.scrollController?.position.pixels == widget.scrollController?.position.maxScrollExtent
       if (widget.scrollController!.position.pixels == widget.scrollController!.position.maxScrollExtent) {
         String idFilterAdv = controllerIdFilterAdvance.text;
         _cubit.loadMoreTicket(

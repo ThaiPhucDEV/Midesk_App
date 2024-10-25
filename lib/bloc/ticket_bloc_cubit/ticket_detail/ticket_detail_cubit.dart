@@ -140,6 +140,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         changeAssign: false,
         changeRequester: false,
         changeReply: false,
+        changeFiles: false,
         changeCategory: false));
   }
 

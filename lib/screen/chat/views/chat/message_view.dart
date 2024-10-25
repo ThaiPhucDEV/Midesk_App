@@ -21,6 +21,7 @@ import 'package:midesk/utils/date_common.dart';
 import 'package:midesk/utils/show_hide_info.dart';
 import 'package:open_file_plus/open_file_plus.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:zoom_widget/zoom_widget.dart';
 import '../../../../bloc/sip/cubit.dart';
 import '../../../../model/chat/ChatMessage.dart';
 import '../../../../utils/components/snackCustom.dart';
@@ -416,8 +417,8 @@ class _MessageViewState extends State<MessageView> {
       var size = SizeExtension.maxWidth;
       print("BUILD MESSAGE IMGGGG------------ ${baseMessenger.photo}");
       return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
-        SizedBox(
-          width: enablePadding ? size * 0.6 : 180.0,
+        Container(
+          constraints: BoxConstraints(maxWidth: enablePadding ? size * 0.6 : 200.0, minWidth: 180),
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Wrap(children: [
@@ -539,19 +540,21 @@ class TextMessage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var size = MediaQuery.of(context).size;
-    return Container(
-      padding: message?.message != '' ? const EdgeInsets.all(10) : const EdgeInsets.all(0),
-      constraints: BoxConstraints(
-        maxWidth: size.width * 0.5,
-        minWidth: size.width * 0.01,
+    return Center(
+      child: Container(
+        padding: message?.message != '' ? const EdgeInsets.all(10) : const EdgeInsets.all(0),
+        constraints: BoxConstraints(
+          maxWidth: size.width * 0.5,
+          minWidth: size.width * 0.01,
+        ),
+        decoration: BoxDecoration(
+            border: Border.all(color: !isSender ? Colors.grey.withOpacity(0.5) : Colors.grey.withOpacity(0.5), width: 0.3),
+            borderRadius: isSender
+                ? const BorderRadius.only(topLeft: Radius.circular(12.0), topRight: Radius.circular(15.0), bottomLeft: Radius.circular(12.0))
+                : const BorderRadius.only(topRight: Radius.circular(12.0), topLeft: Radius.circular(15.0), bottomRight: Radius.circular(12.0)),
+            color: isSender ? kThemeApp.withOpacity(0.25) : Colors.white.withOpacity(0.7)),
+        child: _buildContentTextMessage(message, isSender, name, context, id, datetime),
       ),
-      decoration: BoxDecoration(
-          border: Border.all(color: !isSender ? Colors.grey.withOpacity(0.5) : Colors.grey.withOpacity(0.5), width: 0.3),
-          borderRadius: isSender
-              ? const BorderRadius.only(topLeft: Radius.circular(12.0), topRight: Radius.circular(15.0), bottomLeft: Radius.circular(12.0))
-              : const BorderRadius.only(topRight: Radius.circular(12.0), topLeft: Radius.circular(15.0), bottomRight: Radius.circular(12.0)),
-          color: isSender ? kThemeApp.withOpacity(0.25) : Colors.white.withOpacity(0.7)),
-      child: _buildContentTextMessage(message, isSender, name, context, id, datetime),
     );
   }
 
@@ -685,6 +688,7 @@ class _DocsMessageState extends State<DocsMessage> {
           const SizedBox(height: 5.0),
           InkWell(
               onTap: () async {
+                SipCubit.instance.isOpenInFile = true;
                 // await openFile(context, name: fileName, url: linkFile, fileName: fileName);
                 final file = await DownLoadService.downloadFile(widget.linkFile, widget.fileName);
 
@@ -693,9 +697,7 @@ class _DocsMessageState extends State<DocsMessage> {
                     MySnackBar.showSnackBar(context, title: translation(context).notifyCanOpenFile, color: kredAccent);
                   }
                 } else {
-                  OpenFile.open(file.path).whenComplete(() {
-                    SipCubit.instance.isBlockLife = false;
-                  });
+                  OpenFile.open(file.path) ;
                 }
               },
               child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [

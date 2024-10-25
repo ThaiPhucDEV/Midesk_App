@@ -446,7 +446,7 @@ class SocketChat {
 
   openTicket(Function(Map<String, dynamic>) onData) {
     _socket.on('OPEN TICKET', (data) {
-      log('openn TICKET ' + data.toString());
+      log('open TICKET ' + data.toString());
       int id = data['id'];
       print('ticket id called openTicket $id');
       SocketChat().setTicketCall("${data['id']}");
