@@ -29,10 +29,12 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/component/avatar_widg
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_ticket_detail.dart';
 import 'package:midesk/service/call_service.dart';
 import 'package:midesk/utils/accessories/size/scale_size.dart';
+import 'package:midesk/utils/my_navigator.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:midesk/utils/validator/custom_validator.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:quill_html_editor/quill_html_editor.dart';
 import '../../../../../bloc/chat_bloc/chat_cubit.dart';
 import '../../../../../bloc/home/home_state.dart';
 import '../../../../../bloc/order/order_cubit.dart';

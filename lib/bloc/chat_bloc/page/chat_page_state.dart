@@ -54,6 +54,7 @@ class ChatsPageState extends Equatable {
   String content;
   int countNewMess;
   int sendByMe;
+  int pageSampleMess;
   String timeUpdate = '';
   List<EBaseMessenger> pinedList = [];
   int selectedPin;
@@ -89,6 +90,7 @@ class ChatsPageState extends Equatable {
       this.idKey = '',
       this.idChat = '',
       this.idContact = -1,
+      this.pageSampleMess = 1,
       this.page = 1,
       this.sendByMe = 1,
       this.selectedPin = 0,
@@ -121,6 +123,7 @@ class ChatsPageState extends Equatable {
       String? content,
       String? idChat,
       Ticketdetail? ticket,
+      int? pageSampleMess,
       int? idContact,
       int? countNewMess,
       int? selectedPin,
@@ -134,6 +137,7 @@ class ChatsPageState extends Equatable {
       String? idKey,
       Status? status}) {
     return ChatsPageState(
+        pageSampleMess: pageSampleMess ?? this.pageSampleMess,
         chatSolved: chatSolved ?? this.chatSolved,
         chatEmpty: chatEmpty ?? this.chatEmpty,
         isBlockSendMessFB: isBlockSendMessFB ?? this.isBlockSendMessFB,
@@ -174,6 +178,7 @@ class ChatsPageState extends Equatable {
   @override
   // TODO: implement props
   List<Object?> get props => [
+        pageSampleMess,
         chatEmpty,
         chatSolved,
         isHideMoreAction,

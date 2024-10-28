@@ -1860,7 +1860,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
                                       },
                                       style: ElevatedButton.styleFrom(
                                         shape: const StadiumBorder(),
-                                        primary: Colors.green[400],
+                                        backgroundColor: Colors.green[400],
                                       ),
                                       child: Padding(
                                           padding: const EdgeInsets.symmetric(horizontal: 5),
@@ -2129,7 +2129,7 @@ class TicketScreenState extends State<TicketScreen> with TickerProviderStateMixi
         },
         style: ElevatedButton.styleFrom(
           shape: const StadiumBorder(),
-          primary: colorbutton,
+          backgroundColor: colorbutton,
         ),
         child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 5), child: Text(text, style: TextStyle(color: colortext, fontWeight: FontWeight.w500))));

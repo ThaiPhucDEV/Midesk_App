@@ -615,11 +615,11 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     }
     if (state.checkLoad == true || refresh == false) {
       try {
+        emit(TicketDetailState());
         await ticketRepo.fetchTicketDetail(id).then((value) async {
           log('LOG fetchTicketDetail $value');
           await IsarService().saveTicketDetail(value);
           emit(state.copyWith(ticketStatus: StatusDetail.success, ticket: value, originalTicket: value));
-
           await getTicketContact(state.ticket.requester);
         });
       } on AppException catch (e) {

@@ -1058,7 +1058,7 @@ class ChatPageChild extends State<ChatPage> {
 
 final ButtonStyle raisedButtonStyle = ElevatedButton.styleFrom(
     foregroundColor: Colors.black87,
-    primary: const Color.fromARGB(255, 11, 147, 115),
+    backgroundColor: const Color.fromARGB(255, 11, 147, 115),
     minimumSize: const Size(88, 36),
     padding: const EdgeInsets.symmetric(horizontal: 16),
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(2))));

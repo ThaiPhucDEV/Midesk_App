@@ -141,8 +141,9 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   int lengthOffset = 0;
   late bool resultCompare;
   int numberLiked = 0;
-
+  String? sampleMessSearch;
   bool _isDisposed = false;
+
   void dispose() {
     // _socket.dispose();
     _isDisposed = true;
@@ -301,9 +302,19 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     }
   }
 
-  void getTemplateMessage({String? dataSearch}) async {
-    var data = await ticketRepo.getTemplateMessage(dataSearch);
-    emit(state.copyWith(templates: data, status: Status.success, mess: 'search template'));
+  void changePageSampleMess(int page) {
+    emit(state.copyWith(pageSampleMess: page, status: Status.success, mess: 'page template'));
+  }
+
+  void getTemplateMessage({String? dataSearch, int? page = 1, bool loadMore = false}) async {
+    sampleMessSearch = dataSearch;
+
+    var data = await ticketRepo.getTemplateMessage(sampleMessSearch, page: page);
+    if (loadMore) {
+      emit(state.copyWith(templates: [...state.templates, ...data], status: Status.success, mess: 'search template', pageSampleMess: page));
+    } else {
+      emit(state.copyWith(templates: data, status: Status.success, mess: 'search template', pageSampleMess: page));
+    }
     print('templates ${state.templates}');
   }
 

@@ -61,7 +61,6 @@ class _InputMessage extends State<ChatTextInput> {
       FontAwesomeIcons.smileWink,
       color: Colors.grey,
       size: 20);
-  var result;
   late ChatPageCubit cubit;
   var chatBackup = ChatMessage();
   final scrollController = ScrollController();
@@ -80,6 +79,19 @@ class _InputMessage extends State<ChatTextInput> {
         });
       }
     });
+    controller.addListener(() {
+      _scrollListener();
+    });
+  }
+
+  void _scrollListener() {
+    if (mounted) {
+      if (controller.position.pixels == controller.position.maxScrollExtent) {
+        int page = cubit.state.pageSampleMess + 1;
+        cubit.getTemplateMessage(dataSearch: cubit.sampleMessSearch, page: page, loadMore: true);
+        print('page loadmore sample message:: $page');
+      }
+    }
   }
 
   //
@@ -195,7 +207,7 @@ class _InputMessage extends State<ChatTextInput> {
                                     },
                                     child: Stack(children: [
                                       Container(
-                                          margin: EdgeInsets.only(top: 10.0, right: 4.0),
+                                          margin: const EdgeInsets.only(top: 10.0, right: 4.0),
                                           decoration: item.split('/').last.contains('png') || item.split('/').last.contains('jpg')
                                               ? null
                                               : BoxDecoration(
@@ -419,8 +431,8 @@ class _InputMessage extends State<ChatTextInput> {
   }
 
   final ButtonStyle raisedButtonStyle = ElevatedButton.styleFrom(
-    onPrimary: Colors.black87,
-    primary: const Color.fromARGB(255, 11, 147, 115),
+    foregroundColor: Colors.black87,
+    backgroundColor: const Color.fromARGB(255, 11, 147, 115),
     minimumSize: const Size(88, 36),
     padding: const EdgeInsets.symmetric(horizontal: 16),
     shape: const RoundedRectangleBorder(
@@ -635,22 +647,6 @@ class _InputMessage extends State<ChatTextInput> {
   //   );
   // }
 
-  Widget setupAlertDialoadContainer() {
-    return SizedBox(
-      height: 300.0, // Change as per your requirement
-      width: 300.0, // Change as per your requirement
-      child: ListView.builder(
-        shrinkWrap: true,
-        itemCount: 5,
-        itemBuilder: (BuildContext context, int index) {
-          return const ListTile(
-            title: Text('Gujarat, India'),
-          );
-        },
-      ),
-    );
-  }
-
   Widget showEmojiPicker() {
     return SizedBox(
       height: 250,
@@ -758,6 +754,7 @@ class _InputMessage extends State<ChatTextInput> {
     }
   }
 
+  ScrollController controller = ScrollController();
   TextEditingController searchTemplateController = TextEditingController();
   Widget buildChatTemplate(BuildContext context) {
     return BlocBuilder<ChatPageCubit, ChatsPageState>(
@@ -794,9 +791,9 @@ class _InputMessage extends State<ChatTextInput> {
                         borderSide: const BorderSide(color: Colors.grey, width: 0.0),
                       ),
                       hintText: translation(context).search,
-                      hintStyle: TextStyle(color: kCFCFCF),
+                      hintStyle: const TextStyle(color: kCFCFCF),
                       suffixIcon: IconButton(
-                        icon: Icon(Icons.highlight_remove),
+                        icon: const Icon(Icons.highlight_remove),
                         onPressed: () {
                           searchTemplateController.clear();
                           cubit.getTemplateMessage();
@@ -814,13 +811,14 @@ class _InputMessage extends State<ChatTextInput> {
                       children: [
                         Row(
                           children: [
-                            Expanded(child: Text(translation(context).shortcut, style: TextStyle(fontWeight: FontWeight.bold))),
-                            Expanded(child: Text(translation(context).category, style: TextStyle(fontWeight: FontWeight.bold))),
+                            Expanded(child: Text(translation(context).shortcut, style: const TextStyle(fontWeight: FontWeight.bold))),
+                            Expanded(child: Text(translation(context).category, style: const TextStyle(fontWeight: FontWeight.bold))),
                           ],
                         ),
                         Expanded(
                           child: ListView(
-                            padding: EdgeInsets.only(top: 8.0),
+                            controller: controller,
+                            padding: const EdgeInsets.only(top: 8.0),
                             children: [
                               for (var i in state.templates)
                                 InkWell(
@@ -851,7 +849,7 @@ class _InputMessage extends State<ChatTextInput> {
                                         crossAxisAlignment: CrossAxisAlignment.center,
                                         mainAxisAlignment: MainAxisAlignment.center,
                                         children: [
-                                          Expanded(child: Text("/${i.keyWord}", style: TextStyle(fontSize: 12))),
+                                          Expanded(child: Text("/${i.keyWord}", style: const TextStyle(fontSize: 12))),
                                           (i.images.isNotEmpty)
                                               ? Expanded(
                                                   child: Stack(
