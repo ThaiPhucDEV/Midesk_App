@@ -409,7 +409,8 @@ class LoginFormState extends State<LoginForm> {
                             print('key valueVersion:: $valueVersion');
                           },
                           decoration: InputDecoration(
-                            labelText: translation(context).version,
+                            labelText: 'Domain',
+                            // labelText: translation(context).customDomain,
                             hintText: translation(context).pleaseEnterKey,
                             // suffixIcon: Icon(Icons.key)
                           ),

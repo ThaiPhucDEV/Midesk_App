@@ -709,6 +709,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     ));
   }
 
+  changeTitleMacros(String? title) {
+    emit(state.copyWith(ticketStatus: StatusDetail.success, isSelected: title));
+  }
+
 //handle logic restore ticket
   Future restoreTicket(int id) async {
     emit(state.copyWith(ticketStatus: StatusDetail.loadingImage));

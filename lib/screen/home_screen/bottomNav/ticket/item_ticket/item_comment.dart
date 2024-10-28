@@ -87,7 +87,6 @@ class _ItemCommentState extends State<ItemComment> {
   String content6 = "";
   String wavFilePath = "";
 
-  late WebViewController _webViewController;
   late WebViewController _webViewController2;
   UniqueKey _key = UniqueKey();
   final Set<Factory<OneSequenceGestureRecognizer>> gestureRecognizers = {Factory(() => EagerGestureRecognizer())};
@@ -156,7 +155,7 @@ class _ItemCommentState extends State<ItemComment> {
                     gestureRecognizers: gestureRecognizers,
                     key: _key,
                     gestureNavigationEnabled: true,
-                    zoomEnabled: false,
+                    // zoomEnabled: false,
                     initialUrl: '',
                     onWebViewCreated: (WebViewController webViewController) {
                       _webViewController2 = webViewController;
@@ -448,7 +447,7 @@ class _ItemCommentState extends State<ItemComment> {
                                     gestureRecognizers: gestureRecognizers,
                                     key: _key,
                                     gestureNavigationEnabled: true,
-                                    zoomEnabled: false,
+                                    // zoomEnabled: false,
                                     initialUrl: '',
                                     onWebViewCreated: (WebViewController webViewController) {
                                       _webViewController2 = webViewController;
