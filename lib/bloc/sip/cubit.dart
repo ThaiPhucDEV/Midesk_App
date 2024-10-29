@@ -64,15 +64,20 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
     if (state.state == CallStateEnum.CALL_INITIATION && !CallingPage.isOpening) {
       emit(SipIncomingCallState(call));
     }
+    if (state.state == CallStateEnum.ACCEPTED) {
+      Future.delayed(const Duration(milliseconds: 1000), () {
+        var dataId = SocketChat().getTicketCall;
+        log('dataId Call $dataId');
+        if (dataId.isNotEmpty) {
+          timer.run(() {
+            Navigator.push(locator<NavigationService>().navigatorKey.currentContext!,
+                CupertinoPageRoute(builder: (context) => DetailTicketScreen(id: int.parse(dataId))));
+          }, milisecon: 1500);
+        }
+      });
+    }
     if (state.state == CallStateEnum.ENDED) {
-      var dataId = SocketChat().getTicketCall;
-      log('dataId Call $dataId');
-      if (dataId.isNotEmpty) {
-        timer.run(() {
-          Navigator.push(locator<NavigationService>().navigatorKey.currentContext!,
-              CupertinoPageRoute(builder: (context) => DetailTicketScreen(id: int.parse(dataId))));
-        }, milisecon: 1500);
-      }
+      return;
     }
   }
 

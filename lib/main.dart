@@ -1,8 +1,8 @@
+import 'package:flutter/cupertino.dart';
 import 'package:is_lock_screen/is_lock_screen.dart';
 import 'package:midesk/bloc/home/home_cubit.dart';
 import 'package:midesk/bloc/home/home_state.dart';
 import 'dart:developer';
-
 import 'package:midesk/bloc/order/order_cubit.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/call/sip_info.dart';
@@ -20,6 +20,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:uuid/uuid.dart';
 import 'bloc/close_chat/close_chat_cubit.dart';
 import 'bloc/contact_bloc/cubit/contact_cubit.dart';
+import 'bloc/sip/cubit.dart';
 import 'bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'lang/l10n/language_constant.dart';
 import 'model/home/contacts/contact.dart';
@@ -362,6 +363,20 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     );
   }
 
+  Widget _buildMovableWidget() {
+    return Material(
+      child: Container(
+        width: 100,
+        height: 100,
+        color: Colors.red,
+        child: Center(
+          child: Text('Move Me', style: TextStyle(color: Colors.white)),
+        ),
+      ),
+    );
+  }
+
+  Offset _offset = const Offset(100, 100); // Vị trí ban đầu
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(

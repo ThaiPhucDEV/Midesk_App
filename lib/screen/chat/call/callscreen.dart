@@ -39,16 +39,13 @@ class AnimationComponent {
   double maxSizeAni;
 
   AnimationComponent({required this.controller, required this.maxSizeAni}) {
-    colorAnimation =
-        ColorTween(begin: kPrimaryColor, end: Colors.white).animate(controller);
-    sizeAnimation =
-        Tween<double>(begin: 0, end: maxSizeAni).animate(controller);
+    colorAnimation = ColorTween(begin: kPrimaryColor, end: Colors.white).animate(controller);
+    sizeAnimation = Tween<double>(begin: 0, end: maxSizeAni).animate(controller);
     opacity = Tween<double>(begin: 1, end: 0).animate(controller);
   }
 }
 
-class CallingPageState extends State<CallingPage>
-    with TickerProviderStateMixin, WidgetsBindingObserver {
+class CallingPageState extends State<CallingPage> with TickerProviderStateMixin, WidgetsBindingObserver {
   late CallCubit callCubit;
   List<AnimationComponent> components = [];
 
@@ -91,27 +88,16 @@ class CallingPageState extends State<CallingPage>
     if (!widget.isFromPusher) {
       components = [
         AnimationComponent(
-            controller: AnimationController(
-                vsync: this,
-                duration: const Duration(seconds: 1, milliseconds: 800)),
-            maxSizeAni: maxSizeAni),
+            controller: AnimationController(vsync: this, duration: const Duration(seconds: 1, milliseconds: 800)), maxSizeAni: maxSizeAni),
         AnimationComponent(
-            controller: AnimationController(
-                vsync: this,
-                duration: const Duration(seconds: 1, milliseconds: 800)),
-            maxSizeAni: maxSizeAni),
+            controller: AnimationController(vsync: this, duration: const Duration(seconds: 1, milliseconds: 800)), maxSizeAni: maxSizeAni),
         AnimationComponent(
-            controller: AnimationController(
-                vsync: this,
-                duration: const Duration(seconds: 1, milliseconds: 800)),
-            maxSizeAni: maxSizeAni)
+            controller: AnimationController(vsync: this, duration: const Duration(seconds: 1, milliseconds: 800)), maxSizeAni: maxSizeAni)
       ];
       components[0].controller.addListener(() {
         callCubit.buildWave();
       });
-      components[0]
-          .controller
-          .repeat(period: const Duration(milliseconds: 1800));
+      components[0].controller.repeat(period: const Duration(milliseconds: 1800));
       timer = Timer.periodic(const Duration(milliseconds: 600), (timer) {
         ++indexComp;
         if (indexComp == 3) {
@@ -119,9 +105,7 @@ class CallingPageState extends State<CallingPage>
           return;
         }
         try {
-          components[indexComp]
-              .controller
-              .repeat(period: const Duration(milliseconds: 1800));
+          components[indexComp].controller.repeat(period: const Duration(milliseconds: 1800));
         } catch (e) {}
       });
     }
@@ -135,8 +119,7 @@ class CallingPageState extends State<CallingPage>
         },
         listener: (context, state) {
           if (state is AppCallingState) {
-            if (state.callingState == AppCallingStateEnum.end ||
-                state.callingState == AppCallingStateEnum.answer) {
+            if (state.callingState == AppCallingStateEnum.end || state.callingState == AppCallingStateEnum.answer) {
               try {
                 for (var e in components) {
                   e.controller.clearListeners();
@@ -184,43 +167,25 @@ class CallingPageState extends State<CallingPage>
                                     FadeTransition(
                                       opacity: components[0].opacity,
                                       child: Container(
-                                        height:
-                                            components[0].sizeAnimation.value,
-                                        width:
-                                            components[0].sizeAnimation.value,
-                                        decoration: BoxDecoration(
-                                            color: components[0]
-                                                .colorAnimation
-                                                .value,
-                                            shape: BoxShape.circle),
+                                        height: components[0].sizeAnimation.value,
+                                        width: components[0].sizeAnimation.value,
+                                        decoration: BoxDecoration(color: components[0].colorAnimation.value, shape: BoxShape.circle),
                                       ),
                                     ),
                                     FadeTransition(
                                       opacity: components[1].opacity,
                                       child: Container(
-                                        height:
-                                            components[1].sizeAnimation.value,
-                                        width:
-                                            components[1].sizeAnimation.value,
-                                        decoration: BoxDecoration(
-                                            color: components[1]
-                                                .colorAnimation
-                                                .value,
-                                            shape: BoxShape.circle),
+                                        height: components[1].sizeAnimation.value,
+                                        width: components[1].sizeAnimation.value,
+                                        decoration: BoxDecoration(color: components[1].colorAnimation.value, shape: BoxShape.circle),
                                       ),
                                     ),
                                     FadeTransition(
                                       opacity: components[2].opacity,
                                       child: Container(
-                                        height:
-                                            components[2].sizeAnimation.value,
-                                        width:
-                                            components[2].sizeAnimation.value,
-                                        decoration: BoxDecoration(
-                                            color: components[2]
-                                                .colorAnimation
-                                                .value,
-                                            shape: BoxShape.circle),
+                                        height: components[2].sizeAnimation.value,
+                                        width: components[2].sizeAnimation.value,
+                                        decoration: BoxDecoration(color: components[2].colorAnimation.value, shape: BoxShape.circle),
                                       ),
                                     ),
                                     Container(
@@ -228,14 +193,12 @@ class CallingPageState extends State<CallingPage>
                                       height: (150),
                                       decoration: const BoxDecoration(
                                         color: Colors.white,
-                                        borderRadius: BorderRadius.all(
-                                            Radius.circular(300)),
+                                        borderRadius: BorderRadius.all(Radius.circular(300)),
                                       ),
                                       child: const Icon(
                                         Icons.person,
                                         size: (80),
-                                        color:
-                                            Color.fromARGB(255, 196, 196, 196),
+                                        color: Color.fromARGB(255, 196, 196, 196),
                                       ),
                                     ),
                                   ],
@@ -243,8 +206,7 @@ class CallingPageState extends State<CallingPage>
                               ),
                             );
                           } else if (state is AppCallingState) {
-                            if (state.callingState ==
-                                AppCallingStateEnum.answer) {
+                            if (state.callingState == AppCallingStateEnum.answer) {
                               for (var e in components) {
                                 e.controller.clearListeners();
                               }
@@ -260,15 +222,11 @@ class CallingPageState extends State<CallingPage>
                                     Container(
                                       width: (150),
                                       height: (150),
-                                      decoration: const BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.all(
-                                              Radius.circular(100))),
+                                      decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.all(Radius.circular(100))),
                                       child: const Icon(
                                         Icons.person,
                                         size: (80),
-                                        color:
-                                            Color.fromARGB(255, 196, 196, 196),
+                                        color: Color.fromARGB(255, 196, 196, 196),
                                       ),
                                     ),
                                   ],
@@ -287,15 +245,11 @@ class CallingPageState extends State<CallingPage>
                                     Container(
                                       width: (150),
                                       height: (150),
-                                      decoration: const BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.all(
-                                              Radius.circular(100))),
+                                      decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.all(Radius.circular(100))),
                                       child: const Icon(
                                         Icons.person,
                                         size: (80),
-                                        color:
-                                            Color.fromARGB(255, 196, 196, 196),
+                                        color: Color.fromARGB(255, 196, 196, 196),
                                       ),
                                     ),
                                   ],
@@ -311,10 +265,7 @@ class CallingPageState extends State<CallingPage>
                           const SizedBox(height: 348),
                           Text(
                             widget.displayName,
-                            style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: (24),
-                                fontWeight: FontWeight.bold),
+                            style: const TextStyle(color: Colors.white, fontSize: (24), fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 12),
                           BlocBuilder<CallCubit, AppCallState>(
@@ -323,14 +274,11 @@ class CallingPageState extends State<CallingPage>
                             },
                             builder: (context, state) {
                               if (state is TimerSate) {
-                                return buildDuration(
-                                    context, state.durationString);
+                                return buildDuration(context, state.durationString);
                               }
                               return buildDuration(
                                 context,
-                                (widget.isCallOut)
-                                    ? "Calling"
-                                    : "Incoming call",
+                                (widget.isCallOut) ? "Calling" : "Incoming call",
                               );
                             },
                           ),
@@ -341,19 +289,14 @@ class CallingPageState extends State<CallingPage>
                             builder: (context, state) {
                               if (state is AppCallingState) {
                                 return Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: (30), vertical: 24),
-                                    child: buildOptionAction(
-                                        context, state.callingState));
+                                    padding: const EdgeInsets.symmetric(horizontal: (30), vertical: 24),
+                                    child: buildOptionAction(context, state.callingState));
                               } else {
                                 return Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: (30), vertical: 24),
+                                    padding: const EdgeInsets.symmetric(horizontal: (30), vertical: 24),
                                     child: buildOptionAction(
                                       context,
-                                      (widget.isCallOut)
-                                          ? AppCallingStateEnum.callOut
-                                          : AppCallingStateEnum.incoming,
+                                      (widget.isCallOut) ? AppCallingStateEnum.callOut : AppCallingStateEnum.incoming,
                                     ));
                               }
                             },
@@ -361,19 +304,13 @@ class CallingPageState extends State<CallingPage>
                           const Spacer(),
                           BlocBuilder<CallCubit, AppCallState>(
                             buildWhen: (prev, curr) {
-                              return curr is AppCallingState ||
-                                  curr is DisableHangupButton;
+                              return curr is AppCallingState || curr is DisableHangupButton;
                             },
                             builder: (context, state) {
                               if (state is AppCallingState) {
-                                return buildAnswerDecline(
-                                    context, state.callingState);
+                                return buildAnswerDecline(context, state.callingState);
                               } else {
-                                return buildAnswerDecline(
-                                    context,
-                                    widget.isCallOut
-                                        ? AppCallingStateEnum.callOut
-                                        : AppCallingStateEnum.incoming);
+                                return buildAnswerDecline(context, widget.isCallOut ? AppCallingStateEnum.callOut : AppCallingStateEnum.incoming);
                               }
                             },
                           ),
@@ -398,10 +335,8 @@ class CallingPageState extends State<CallingPage>
     );
   }
 
-  Widget buildOptionAction(
-      BuildContext context, AppCallingStateEnum stateCalling) {
-    bool isAnswerCall = stateCalling == AppCallingStateEnum.answer ||
-        stateCalling == AppCallingStateEnum.disableButton;
+  Widget buildOptionAction(BuildContext context, AppCallingStateEnum stateCalling) {
+    bool isAnswerCall = stateCalling == AppCallingStateEnum.answer || stateCalling == AppCallingStateEnum.disableButton;
     return (isAnswerCall || widget.isCallOut)
         ? BlocBuilder<CallCubit, AppCallState>(
             buildWhen: (prev, curr) {
@@ -456,16 +391,14 @@ class CallingPageState extends State<CallingPage>
                     children: [
                       GestureDetector(
                         onTap: () {},
-                        child: buildButtonAction(
-                            context, Icons.phone_forwarded, "Transfer", false),
+                        child: buildButtonAction(context, Icons.phone_forwarded, "Transfer", false),
                       ),
                       const Spacer(),
                       GestureDetector(
                         onTap: () {
                           callCubit.toggleSpeaker();
                         },
-                        child: buildButtonAction(context, Icons.volume_up,
-                            "Speaker", callCubit.isEnableSpeaker),
+                        child: buildButtonAction(context, Icons.volume_up, "Speaker", callCubit.isEnableSpeaker),
                       ),
                       const Spacer(),
                       GestureDetector(
@@ -486,8 +419,7 @@ class CallingPageState extends State<CallingPage>
         : Container();
   }
 
-  Widget buildButtonAction(BuildContext context, IconData iconData,
-      String actionName, bool isTapped) {
+  Widget buildButtonAction(BuildContext context, IconData iconData, String actionName, bool isTapped) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisAlignment: MainAxisAlignment.center,
@@ -496,9 +428,7 @@ class CallingPageState extends State<CallingPage>
           width: (65),
           height: (65),
           margin: const EdgeInsets.only(bottom: 4),
-          decoration: BoxDecoration(
-              color: (isTapped) ? Colors.white : Colors.white24,
-              borderRadius: const BorderRadius.all(Radius.circular(50))),
+          decoration: BoxDecoration(color: (isTapped) ? Colors.white : Colors.white24, borderRadius: const BorderRadius.all(Radius.circular(50))),
           child: Icon(
             iconData,
             color: isTapped ? Colors.black : Colors.white,
@@ -512,8 +442,7 @@ class CallingPageState extends State<CallingPage>
     );
   }
 
-  Widget buildAnswerDecline(
-      BuildContext context, AppCallingStateEnum stateCalling) {
+  Widget buildAnswerDecline(BuildContext context, AppCallingStateEnum stateCalling) {
     double size = 65;
     print("buildAnswerDecline: $stateCalling");
     if (stateCalling == AppCallingStateEnum.disableButton) {
@@ -530,6 +459,7 @@ class CallingPageState extends State<CallingPage>
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
+        ///
         GestureDetector(
           onTap: () {
             if (stateCalling == AppCallingStateEnum.disableButton) return;
@@ -543,9 +473,7 @@ class CallingPageState extends State<CallingPage>
             width: size,
             height: size,
             decoration: BoxDecoration(
-                color: (stateCalling == AppCallingStateEnum.disableButton)
-                    ? Colors.red[200]
-                    : Colors.red[700],
+                color: (stateCalling == AppCallingStateEnum.disableButton) ? Colors.red[200] : Colors.red[700],
                 borderRadius: const BorderRadius.all(Radius.circular(100))),
             child: const Icon(
               Icons.call_end,
@@ -554,8 +482,8 @@ class CallingPageState extends State<CallingPage>
             ),
           ),
         ),
-        if (stateCalling == AppCallingStateEnum.incoming &&
-            !widget.isFromPusher || (widget.isLaunchedApp && stateCalling == AppCallingStateEnum.incoming))
+        if (stateCalling == AppCallingStateEnum.incoming && !widget.isFromPusher ||
+            (widget.isLaunchedApp && stateCalling == AppCallingStateEnum.incoming))
           GestureDetector(
             onTap: () {
               callCubit.acceptCall();
@@ -564,9 +492,7 @@ class CallingPageState extends State<CallingPage>
               margin: const EdgeInsets.only(left: (50)),
               width: size,
               height: size,
-              decoration: const BoxDecoration(
-                  color: Colors.green,
-                  borderRadius: BorderRadius.all(Radius.circular(100))),
+              decoration: const BoxDecoration(color: Colors.green, borderRadius: BorderRadius.all(Radius.circular(100))),
               child: const Icon(
                 Icons.phone,
                 color: Colors.white,

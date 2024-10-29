@@ -376,7 +376,6 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
   @override
   Widget build(BuildContext context) {
     //hide mess and notification
-
     SizeExtension().init(context);
     return Builder(builder: (context) {
       return PopScope(

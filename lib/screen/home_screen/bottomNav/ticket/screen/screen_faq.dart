@@ -2,6 +2,7 @@ import 'dart:developer';
 
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 
 import '../../../../../utils/accessories/style/HexColor.dart';
 import '../../../../../utils/components/text_customize.dart';
@@ -184,12 +185,14 @@ class _ShowDetailFAQState extends State<ShowDetailFAQ> {
                           Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
                               child: Row(children: [
-                                InkWell(
-                                    borderRadius: BorderRadius.circular(8),
-                                    onTap: () => Navigator.pop(context, item.content),
-                                    child: Ink(
-                                        decoration: BoxDecoration(color: Colors.grey.withOpacity(0.4), borderRadius: BorderRadius.circular(8)),
-                                        child: const Padding(padding: EdgeInsets.all(4), child: Text("+ Use")))),
+                                Material(
+                                  child: InkWell(
+                                      borderRadius: BorderRadius.circular(8),
+                                      onTap: () => Navigator.pop(context, item.content),
+                                      child: Ink(
+                                          decoration: BoxDecoration(color: Colors.grey.withOpacity(0.4), borderRadius: BorderRadius.circular(8)),
+                                          child: const Padding(padding: EdgeInsets.all(4), child: Text("+ Use")))),
+                                ),
                                 const SizedBox(width: 10),
                                 Expanded(child: Text(item.content, style: const TextStyle(color: Colors.black87, fontSize: 12)))
                               ]))
@@ -221,7 +224,8 @@ class _ShowDetailFAQState extends State<ShowDetailFAQ> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(widget.title, style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16), textAlign: TextAlign.center),
+                Text(widget.title, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 16), textAlign: TextAlign.center),
+                const Divider(color: Colors.black54),
                 Flexible(
                   child: SingleChildScrollView(
                     child: Column(

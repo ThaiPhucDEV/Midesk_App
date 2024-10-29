@@ -449,7 +449,8 @@ class SocketChat {
       log('open TICKET ' + data.toString());
       int id = data['id'];
       print('ticket id called openTicket $id');
-      SocketChat().setTicketCall("${data['id']}");
+      idTicketCall = "${data['id']}";
+      // SocketChat().setTicketCall("${data['id']}");
       onData(data);
     });
   }

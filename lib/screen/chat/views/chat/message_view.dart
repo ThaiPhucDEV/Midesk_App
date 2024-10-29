@@ -259,7 +259,7 @@ class _MessageViewState extends State<MessageView> {
   // }
   //
   Widget isCustomerSend(BuildContext context, bool isSendByUser, String idKey, int id, String datetime, int index, BaseMessenger chat) {
-    return Column(children: [
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
         // if (!isSendByUser)
         GestureDetector(
