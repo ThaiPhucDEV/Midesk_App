@@ -1,16 +1,23 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:is_lock_screen/is_lock_screen.dart';
 import 'package:midesk/bloc/home/home_cubit.dart';
 import 'package:midesk/bloc/home/home_state.dart';
 import 'dart:developer';
 import 'package:midesk/bloc/order/order_cubit.dart';
+import 'package:midesk/bloc/sip/state.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/call/sip_info.dart';
 import 'package:midesk/repositories/order_repository.dart';
+import 'package:midesk/screen/home_screen/bottomNav/setting/screen/Setting_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/setting/screen/module_order/screen_order.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_new_ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_ticket_detail.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_ticket_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
+import 'package:midesk/service/call_service.dart';
 import 'package:midesk/service/libs/dart_sip/src/constants.dart';
 import 'package:midesk/service/libs/dart_sip/src/mifone_helper.dart';
 import 'package:midesk/utils/aes_cruypto.dart';
@@ -18,6 +25,7 @@ import 'package:midesk/utils/app_method_channel.dart';
 import 'package:mitek_callkeep/mitek_callkeep.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:uuid/uuid.dart';
+import 'bloc/call/cubit.dart';
 import 'bloc/close_chat/close_chat_cubit.dart';
 import 'bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'bloc/sip/cubit.dart';
@@ -231,7 +239,7 @@ Future main() async {
         RepositoryProvider(create: (context) => OrderRepository()),
       ],
       child: MultiBlocProvider(providers: [
-        BlocProvider<TicketsCubit>(create: (context) => TicketsCubit(TicketRepository(), SocketChat()), child: MyApp()),
+        // BlocProvider<TicketsCubit>(create: (context) => TicketsCubit(TicketRepository(), SocketChat()), child: MyApp()),
         BlocProvider<AuthenticationBloc>(create: (context) {
           // return AuthenticationBloc(
           // userRepository: context.read<UserRepository>());
@@ -255,7 +263,7 @@ class MyApp extends StatefulWidget {
   State<StatefulWidget> createState() => _MyAppState();
 }
 
-class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
+class _MyAppState extends State<MyApp> with WidgetsBindingObserver implements ObserveTimer {
   // late AuthenticationBloc authenBloc;
   // DioHttpProvider api = DioHttpProvider();
   final _firebase = FireBaseService();
@@ -267,6 +275,111 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   final socketChat = SocketChat();
 
   // late TicketsCubit cubitTickets;
+  String timerDuration = 'Đang kết nối';
+
+  Offset _offset = const Offset(100, 100); // Vị trí ban đầu
+
+  var overlayEntry;
+  void showGlobalOverlay(BuildContext context, String timer) {
+    final overlay = Overlay.of(context);
+    overlayEntry = OverlayEntry(
+      builder: (context) => Positioned(
+        left: _offset.dx,
+        top: _offset.dy,
+        child: Draggable(
+          feedback: _buildMovableWidget(),
+          childWhenDragging: Container(),
+          onDragEnd: (details) {
+            final screenSize = MediaQuery.of(context).size;
+            double widgetSize = 250.0; // Kích thước của widget giả định
+            setState(() {
+              // Giới hạn vị trí của widget trong màn hình
+              // Đảm bảo widget không ra khỏi các cạnh màn hình
+              _offset = Offset(
+                details.offset.dx.clamp(0.0, screenSize.width - widgetSize),
+                details.offset.dy.clamp(0.0, screenSize.height - widgetSize),
+              );
+              // Cập nhật vị trí mới của overlay .// Yêu cầu build lại overlay
+              overlayEntry?.markNeedsBuild();
+            });
+          },
+          child: _buildMovableWidget(),
+        ),
+      ),
+    );
+    overlay.insert(overlayEntry); // Để tự động xóa overlay sau 3 giây
+  }
+
+  void _removeOverlay() {
+    overlayEntry?.remove();
+    overlayEntry = null;
+  }
+
+  Widget _buildMovableWidget() {
+    bool isEnableSpeaker = CallingPageState.callCubit.isEnableSpeaker;
+    return GestureDetector(
+      onTap: () => {},
+      child: DefaultTextStyle(
+        style: const TextStyle(),
+        child: Container(
+          padding: const EdgeInsets.all(12.0),
+          decoration: BoxDecoration(color: Colors.black87, borderRadius: BorderRadius.circular(16.0)),
+          // height: 60.0,
+          child: Row(
+            children: [
+              Container(
+                constraints: const BoxConstraints(maxWidth: 160.0, minWidth: 80.0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('${CallingPage.displayNameDraggble}',
+                        style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600), maxLines: 2),
+                    const SizedBox(height: 5.0),
+                    Text(timerDuration, style: const TextStyle(color: Colors.white, fontSize: 12.0)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 5.0),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  Container(
+                      margin: const EdgeInsets.only(right: 8.0),
+                      height: 45,
+                      width: 45,
+                      child: Card(
+                          color: Colors.redAccent,
+                          shape: const CircleBorder(),
+                          child: IconButton(
+                              splashRadius: 20,
+                              iconSize: 16.0,
+                              onPressed: () {
+                                CallingPageState.callCubit.cancelCall();
+                              },
+                              icon: const Icon(
+                                Icons.call,
+                                color: Colors.white,
+                              )))),
+                  SizedBox(
+                      height: 45,
+                      width: 45,
+                      child: Card(
+                          color: isEnableSpeaker ? Colors.green : Colors.grey,
+                          shape: const CircleBorder(),
+                          child: IconButton(
+                              splashRadius: 20,
+                              iconSize: 16.0,
+                              onPressed: () => CallingPageState.callCubit.toggleSpeaker(),
+                              icon: Icon(isEnableSpeaker ? Icons.volume_up : Icons.volume_down, color: Colors.white)))),
+                ],
+              )
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   Timer? timer;
   TicketAPI api = TicketAPI();
@@ -298,17 +411,14 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     super.didChangeDependencies();
   }
 
-  bool isIncomingFlag = false;
-
   @override
   void initState() {
     _firebase.init();
     super.initState();
+    CallCubit.observers.add(this);
     PreferenceUtils.setBool('stateInternet', false);
     listenConnect();
     WidgetsBinding.instance.addObserver(this);
-    isIncomingFlag = PreferenceUtils.getBool(PrefKey.isIncomingFromFCM) ?? false;
-    if (isIncomingFlag) {}
     // authenBloc = context.read<AuthenticationBloc>();
     // authenBloc.add(AuthenticationInited());
   }
@@ -363,27 +473,12 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     );
   }
 
-  Widget _buildMovableWidget() {
-    return Material(
-      child: Container(
-        width: 100,
-        height: 100,
-        color: Colors.red,
-        child: Center(
-          child: Text('Move Me', style: TextStyle(color: Colors.white)),
-        ),
-      ),
-    );
-  }
-
-  Offset _offset = const Offset(100, 100); // Vị trí ban đầu
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
         providers: [
           BlocProvider<HomeCubit>(create: (context) => HomeCubit(), child: TicketScreen(scrollController: scrollController)),
-          BlocProvider<TicketsCubit>(
-              create: (context) => TicketsCubit(ticketRepo, socketChat), child: TicketScreen(scrollController: scrollController)),
+          BlocProvider<TicketsCubit>(create: (context) => TicketsCubit(ticketRepo, socketChat), child: const HomeScreen()),
           BlocProvider<ShowHideBottomCubit>(create: (context) => ShowHideBottomCubit(), child: TicketScreen(scrollController: scrollController)),
           BlocProvider<TicketDetailCubit>(
               create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo, socketChat), child: TicketScreen(scrollController: scrollController)),
@@ -392,7 +487,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           BlocProvider<ContactsCubit>(create: (context) => ContactsCubit(customersRepo), child: ContactScreen()),
           BlocProvider<SettingCubit>(create: (context) => SettingCubit(SettingRepo()), child: ContactScreen()),
           // BlocProvider<NotificationCubit>(create: (context) => NotificationCubit(notifiRepo, socketChat)),
-          BlocProvider<NotificationCubit>(create: (context) => NotificationCubit(notifiRepo, socketChat), child: HomeScreen()),
+          BlocProvider<NotificationCubit>(create: (context) => NotificationCubit(notifiRepo, socketChat), child: const HomeScreen()),
           BlocProvider<TicketNewCubit>(
               create: (context) => TicketNewCubit(ticketRepo: ticketRepo, socket: socketChat),
               child: ScreenNewTicket(newContact: const Contact.empty())),
@@ -424,8 +519,16 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             locale: _locale,
-            home: BlocBuilder<HomeCubit, HomeState>(
+            home: BlocConsumer<HomeCubit, HomeState>(
+              listener: (context, state) {
+                if (state.message == 'show') {
+                  showGlobalOverlay(context, timerDuration);
+                } else if (state.message == 'hidden') {
+                  _removeOverlay();
+                }
+              },
               builder: (context, state) {
+                print('state builder ${state.status}');
                 bool keyButton = PreferenceUtils.getBool('addButtonCall') ?? false;
                 log('keyButton main:: $keyButton');
                 BlocProvider.of<HomeCubit>(context).updateStateButton(keyButton);
@@ -443,5 +546,12 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             ),
           ),
         ));
+  }
+
+  @override
+  void onDurationTimer(String timer) {
+    setState(() {
+      timerDuration = timer;
+    });
   }
 }

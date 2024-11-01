@@ -455,7 +455,7 @@ class DialogAssignee {
                                     },
                                     child: Text(
                                       translation(context).takeme,
-                                      style: TextStyle(color: Colors.blue),
+                                      style: const TextStyle(color: Colors.blue),
                                     ))
                               ],
                             ),
@@ -473,7 +473,6 @@ class DialogAssignee {
       {required BuildContext context, required String idTicket, required TicketDetailState state, TextEditingController? editingController}) {
     var size = MediaQuery.of(context).size;
     cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
-
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -504,7 +503,7 @@ class DialogAssignee {
                             alignment: Alignment.center,
                             child: Text(
                               translation(context).assignee,
-                              style: TextStyle(color: Colors.black, fontSize: 18.0, fontWeight: FontWeight.bold),
+                              style: const TextStyle(color: Colors.black, fontSize: 18.0, fontWeight: FontWeight.bold),
                             ),
                           ),
                           Card(
@@ -570,7 +569,7 @@ class DialogAssignee {
                                               onTap: () {
                                                 Navigator.pop(context);
                                                 if (state.departments[index].countAgent != 0) {
-                                                  dialogAgent(
+                                                  dialogAgent(cubitDetails,
                                                       idTicket: idTicket,
                                                       id: state.departments[index].teamId,
                                                       context: context,
@@ -622,7 +621,7 @@ class DialogAssignee {
                               },
                               child: Text(
                                 translation(context).takeme,
-                                style: TextStyle(color: Colors.blue),
+                                style: const TextStyle(color: Colors.blue),
                               ))
                         ],
                       )),
@@ -633,7 +632,7 @@ class DialogAssignee {
         });
   }
 
-  dialogAgent({required BuildContext context, required int id, required String idTicket, String name = ''}) {
+  dialogAgent(TicketDetailCubit cubit, {required BuildContext context, required int id, required String idTicket, String name = ''}) {
     cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
     bool check = true;
     cubitDetails.fetchAgentByDepartmentsCubit(id: id).then((value) => check = false);
@@ -648,7 +647,7 @@ class DialogAssignee {
         transitionDuration: const Duration(milliseconds: 200),
         pageBuilder: (BuildContext buildContext, Animation animation, Animation secondaryAnimation) {
           return BlocProvider.value(
-              value: BlocProvider.of<TicketDetailCubit>(context),
+              value: cubit,
               child: BlocBuilder<TicketDetailCubit, TicketDetailState>(builder: (context, state) {
                 return Dialog(
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -667,7 +666,7 @@ class DialogAssignee {
                                   alignment: Alignment.center,
                                   child: Text(
                                     name,
-                                    style: TextStyle(color: Colors.black, fontSize: 18.0, fontWeight: FontWeight.bold),
+                                    style: const TextStyle(color: Colors.black, fontSize: 18.0, fontWeight: FontWeight.bold),
                                   )),
                               const Divider(thickness: 1.0, color: Colors.black26),
                               // Card(

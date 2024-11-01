@@ -131,6 +131,7 @@ class ChatPageChild extends State<ChatPage> {
     super.dispose();
     _cubit.dispose();
     mountedSocket = false;
+    ChatPageCubit.isDispose = true;
   }
 
   void setupScrollController() {

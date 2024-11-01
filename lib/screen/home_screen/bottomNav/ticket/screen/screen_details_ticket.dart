@@ -79,9 +79,14 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   String valueCboEvent = '';
 
   @override
+  void didChangeDependencies() {
+    // TODO: implement didChangeDependencies
+    super.didChangeDependencies();
+  }
+
+  @override
   void initState() {
     super.initState();
-
     editRequesterController = TextEditingController();
     _cubit = context.read<TicketDetailCubit>();
     //get detail
@@ -95,7 +100,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   fetchInfoTicket() async {
     _cubit.fetchTicket(id: "${widget.id}", refresh: true);
     if (MyApp.network == NetworkStatus.connect) {
-      _cubit.getMacros();
+      // _cubit.getMacros();
       _cubit.fetchRequester();
       _cubit.fetchListEvent("${widget.id}");
       _cubit.fetchParentChild(widget.id);
@@ -937,7 +942,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
   void clearMacros(TicketDetailState state) async {
     _cubit.resetMacros();
-    controller.disable();
+    // controller.disable();
     await _cubit.clearHtml().then((value) {
       if (state.dataMic.action.type == 'public_reply_template') {
         txtWriteReplyController.text = "";
@@ -1555,7 +1560,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   }
 
   String? isSelected;
-
+  bool isLoadMacro = false;
+  final GlobalKey _popupKey = GlobalKey();
   buildBottom() {
     return BlocBuilder<TicketDetailCubit, TicketDetailState>(builder: (context, state) {
       return Container(
@@ -1590,69 +1596,83 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         ))),
                               ]),
                               if (Authorize().IsAdd('macro'))
-                                Row(mainAxisSize: MainAxisSize.min, children: [
-                                  DropdownButtonHideUnderline(
-                                    child: DropdownButton2(
-                                        offset: const Offset(0.0, 100.0),
-                                        dropdownMaxHeight: 150,
-                                        scrollbarAlwaysShow: true,
-                                        dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
-                                        alignment: AlignmentDirectional.center,
-                                        itemPadding: EdgeInsets.zero,
-                                        hint: Align(
-                                          alignment: Alignment.centerRight,
-                                          child: state.macros.isEmpty
-                                              ? Text(translation(context).emptyMacros,
-                                                  textAlign: TextAlign.end,
-                                                  style: const TextStyle(fontSize: 14, color: Colors.grey),
-                                                  overflow: TextOverflow.ellipsis)
-                                              : Text(translation(context).macros,
-                                                  textAlign: TextAlign.end,
-                                                  style: const TextStyle(fontSize: 14, color: Colors.grey),
-                                                  overflow: TextOverflow.ellipsis),
+                                (state.macros.isEmpty)
+                                    ? GestureDetector(
+                                        child: SizedBox(
+                                          height: 48.0,
+                                          child: Row(
+                                            children: [_buildTextMacros(context), const SizedBox(width: 10), const Icon(Icons.arrow_drop_down)],
+                                          ),
                                         ),
-                                        value: isSelected,
-                                        items: <DropdownMenuItem>[
-                                          for (var i in state.macros)
-                                            DropdownMenuItem<String>(
-                                                value: i.action.value,
-                                                onTap: () async {
-                                                  if (checkDelete) {
-                                                    focusNode.requestFocus();
-                                                    // _cubit.changeTitle(i.action.value);
-                                                    txtWriteReplyController.text = _cubit.changeTextFieldAnswer(i.action.value, i.action.type);
-                                                    await _cubit.changeDataMacro(i);
-
-                                                    txtWriteReplyController.selection =
-                                                        TextSelection.fromPosition(TextPosition(offset: txtWriteReplyController.text.length));
-                                                    controller.clear();
-                                                    String replaceData = buildReplaceAll(i.answer, state);
-                                                    controller.insertHtml(replaceData);
-
-                                                    if (i.action.value.isEmpty || i.action.type.isEmpty) {
-                                                      _cubit.initDropdown();
-                                                    }
-                                                  }
-                                                },
-                                                child: ConstrainedBox(
-                                                    constraints: const BoxConstraints(maxWidth: 120),
-                                                    child: Padding(
-                                                        padding: const EdgeInsets.only(left: 8.0),
-                                                        child: Text(i.action.value,
-                                                            maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)))))
-                                        ],
-                                        onChanged: (data) {
-                                          if (checkDelete) setState(() => isSelected = data);
-                                        }),
-                                  ),
-                                  if (state.isSelectMacro)
-                                    IconButton(
-                                        icon: const Icon(Icons.highlight_remove_rounded, size: 18.0),
-                                        onPressed: () {
-                                          SipCubit.instance.isOpenInFile = true;
-                                          Future.delayed(const Duration(milliseconds: 500), () => clearMacros(state));
-                                        })
-                                ])
+                                        onTap: () async {
+                                          await _cubit.getMacros();
+                                          Future.delayed(const Duration(milliseconds: 200), () {
+                                            final popupButton = _popupKey.currentState as DropdownButton2State?;
+                                            popupButton?.callTap();
+                                          });
+                                        },
+                                      )
+                                    : Row(mainAxisSize: MainAxisSize.min, children: [
+                                        DropdownButtonHideUnderline(
+                                          child: DropdownButton2(
+                                              key: _popupKey,
+                                              offset: const Offset(0.0, 100.0),
+                                              dropdownMaxHeight: 150,
+                                              scrollbarAlwaysShow: true,
+                                              dropdownDecoration: const BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10.0))),
+                                              alignment: AlignmentDirectional.center,
+                                              itemPadding: EdgeInsets.zero,
+                                              hint: Align(
+                                                alignment: Alignment.centerRight,
+                                                child: state.macros.isEmpty
+                                                    ? _buildTextMacros(context)
+                                                    : Text(translation(context).macros,
+                                                        textAlign: TextAlign.end,
+                                                        style: const TextStyle(fontSize: 14, color: Colors.grey),
+                                                        overflow: TextOverflow.ellipsis),
+                                              ),
+                                              value: isSelected,
+                                              items: <DropdownMenuItem>[
+                                                for (var i in state.macros)
+                                                  DropdownMenuItem<String>(
+                                                      value: i.action.value,
+                                                      onTap: () async {
+                                                        if (checkDelete) {
+                                                          focusNode.requestFocus();
+                                                          // _cubit.changeTitle(i.action.value);
+                                                          txtWriteReplyController.text = _cubit.changeTextFieldAnswer(i.action.value, i.action.type);
+                                                          await _cubit.changeDataMacro(i);
+                                                          txtWriteReplyController.selection =
+                                                              TextSelection.fromPosition(TextPosition(offset: txtWriteReplyController.text.length));
+                                                          controller.clear();
+                                                          String replaceData = buildReplaceAll(i.answer, state);
+                                                          controller.insertHtml(replaceData);
+                                                          if (i.action.value.isEmpty || i.action.type.isEmpty) {
+                                                            _cubit.initDropdown();
+                                                          }
+                                                        }
+                                                      },
+                                                      child: ConstrainedBox(
+                                                          constraints: const BoxConstraints(maxWidth: 120),
+                                                          child: Padding(
+                                                              padding: const EdgeInsets.only(left: 8.0),
+                                                              child: Text(i.action.value,
+                                                                  maxLines: 2,
+                                                                  overflow: TextOverflow.ellipsis,
+                                                                  style: const TextStyle(fontSize: 12)))))
+                                              ],
+                                              onChanged: (data) {
+                                                if (checkDelete) setState(() => isSelected = data);
+                                              }),
+                                        ),
+                                        if (state.isSelectMacro)
+                                          IconButton(
+                                              icon: const Icon(Icons.highlight_remove_rounded, size: 18.0),
+                                              onPressed: () {
+                                                SipCubit.instance.isOpenInFile = true;
+                                                Future.delayed(const Duration(milliseconds: 500), () => clearMacros(state));
+                                              })
+                                      ])
                             ]),
                             Container(
                                 color: kWhiteColor,
@@ -1875,6 +1895,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     });
   }
 
+  Text _buildTextMacros(BuildContext context) {
+    return Text(translation(context).macros,
+        textAlign: TextAlign.end, style: const TextStyle(fontSize: 14, color: Colors.grey), overflow: TextOverflow.ellipsis);
+  }
+
   //*init value for HTML when create,edit ticket*/
   String buildReplaceAll(String data, TicketDetailState state) {
     return data
@@ -1954,8 +1979,15 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
   void validateAndCall(String phone) {
     if (SipCubit.instance.helper.registered) {
-      Navigator.push(context, MaterialPageRoute(builder: (context) => CallingPage(isCallOut: true, extension: phone, displayName: phone)))
-          .whenComplete(() => Navigator.of(context).pop());
+      Navigator.push(context, MaterialPageRoute(builder: (context) {
+        CallingPageState.isOpenTicket = true;
+        log('page112 ${CallingPageState.isOpenTicket}');
+        return CallingPage(isCallOut: true, extension: phone, displayName: phone);
+      })).whenComplete(() {
+        CallingPageState.isOpenTicket = false;
+        CallingPageState.callCubit.disposeWave();
+        Navigator.of(context).pop();
+      });
     } else {
       Navigator.pop(context);
       MySnackBar.showSnackBar(context, title: translation(context).invalidSipState, color: Colors.red);

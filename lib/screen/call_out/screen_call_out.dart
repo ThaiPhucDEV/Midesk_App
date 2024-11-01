@@ -170,9 +170,14 @@ class _ScreenCallOutState extends State<ScreenCallOut> {
 
   void validateAndCall(String phone, String name) {
     if (SipCubit.instance.helper.registered) {
+      CallingPageState.isOpenTicket = true;
       Navigator.push(context,
               MaterialPageRoute(builder: (context) => CallingPage(isCallOut: true, extension: phone, displayName: name.isNotEmpty ? name : phone)))
-          .whenComplete(() => Navigator.of(context).pop());
+          .whenComplete(() {
+        CallingPageState.isOpenTicket = false;
+        CallingPageState.callCubit.disposeWave();
+        Navigator.of(context).pop();
+      });
     } else {
       Navigator.pop(context);
       MySnackBar.showSnackBar(context, title: translation(context).invalidSipState, color: Colors.red);

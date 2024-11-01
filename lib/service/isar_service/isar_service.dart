@@ -307,6 +307,20 @@ class IsarService<T> {
     });
   }
 
+  //change state of variable seen
+
+  Future updateSeenChat(String idChats) async {
+    openDB().then((value) async {
+      var data = await value.chatMessages.where().filter().id_keyContains(idChats).findFirst();
+      if (data != null) {
+        if (data.seen) return;
+        data.seen = true;
+        value.writeTxnSync(() => value.chatMessages.putSync(data));
+        print('updateSeenChat ==> ${data.seen}');
+      }
+    });
+  }
+
   Future plushNew(String id, List<ChatMessage> data) async {
     await openDB().then((value) async {});
   }

@@ -153,6 +153,10 @@ class TicketsCubit extends Cubit<TicketsState> {
   //initial socket
   void initSocket() {
     socket.connect();
+    socket.openTicket((p0) {
+      //handle update when call
+      print("open ticket TicketsCubit $p0");
+    });
     socket.insertTicket(
       (data) async {
         int id = locator.get<UserLocator>().getId();

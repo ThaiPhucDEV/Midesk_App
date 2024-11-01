@@ -2,6 +2,9 @@ import 'dart:developer';
 
 import 'package:bloc/bloc.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
+import 'package:midesk/bloc/home/home_cubit.dart';
 import 'package:midesk/core/sip_observe.dart';
 import 'package:midesk/model/call/sip_info.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
@@ -65,18 +68,26 @@ class SipCubit extends Cubit<SipState> implements MiFoneHelperListener {
       emit(SipIncomingCallState(call));
     }
     if (state.state == CallStateEnum.ACCEPTED) {
-      Future.delayed(const Duration(milliseconds: 1000), () {
-        var dataId = SocketChat().getTicketCall;
-        log('dataId Call $dataId');
+      Future.delayed(const Duration(milliseconds: 800), () {
+        var dataId = SocketChat.idTicketCall;
         if (dataId.isNotEmpty) {
+          // dataId = '11292';
+          log('idTicketCall Call:: $dataId');
+          var context = locator<NavigationService>().navigatorKey.currentContext!;
+          var cubit = BlocProvider.of<HomeCubit>(context);
           timer.run(() {
-            Navigator.push(locator<NavigationService>().navigatorKey.currentContext!,
-                CupertinoPageRoute(builder: (context) => DetailTicketScreen(id: int.parse(dataId))));
-          }, milisecon: 1500);
+            Navigator.push(context, CupertinoPageRoute(builder: (context) {
+              if (CallingPageState.isOpenTicket) cubit.showDragCall('show');
+              return DetailTicketScreen(id: int.parse(dataId));
+            })).then((value) => Navigator.pop(context));
+          }, milisecon: 1000);
         }
       });
     }
     if (state.state == CallStateEnum.ENDED) {
+      var context = locator<NavigationService>().navigatorKey.currentContext!;
+      var cubit = BlocProvider.of<HomeCubit>(context);
+      cubit.showDragCall('hidden');
       return;
     }
   }

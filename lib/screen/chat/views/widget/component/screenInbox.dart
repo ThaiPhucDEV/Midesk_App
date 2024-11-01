@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/bloc/chat_bloc/chat_state.dart';
@@ -76,7 +77,6 @@ class _ScreenInboxState extends State<ScreenInbox> with TickerProviderStateMixin
                         chats: state.chats[index],
                         press: () {
                           onTap(context, state, index);
-                          // onTap(state.chats[index]);
                         });
                   },
                   itemCount: state.chats.length + 1))
@@ -99,26 +99,29 @@ class _ScreenInboxState extends State<ScreenInbox> with TickerProviderStateMixin
     //     ),
     //   ),
     // )
+    var item = state.chats[index];
     Navigator.pushNamed(context, RoutePaths.screen_chatDetail,
             arguments: ArgChatDetail(
-                flag: state.chats[index].flag,
+                flag: item.flag,
                 newChats: widget.newChats,
-                avatar: state.chats[index].avatar,
+                avatar: item.avatar,
                 countNewChat: widget.countNewChat,
-                idChat: state.chats[index].id,
-                chats: state.chats[index],
-                typeChat: state.chats[index].type,
-                idKey: state.chats[index].id_key.toString()))
-        .then((value) {
+                idChat: item.id,
+                chats: item,
+                typeChat: item.type,
+                idKey: item.id_key.toString()))
+        .then((value) async {
       ChatCubit.isContextDetail = false;
       print("current currentDetailChat ${ChatCubit.isContextDetail}");
       if (MyApp.network == NetworkStatus.connect) {
         // _cubit.fetchChats(index: 0, isBackChat: true, first: true);
         //Call local data to update when notified
-        if (!ChatCubit.enableFilterChat) {
-          _cubit.fetchChats(index: state.indexFacebook, pageChat: state.pageChat);
-          print("back from screen::  ${state.pageChat} current index :${state.indexFacebook} ");
-        }
+
+        await IsarService().updateSeenChat(item.id_key.toString());
+        // if (!ChatCubit.enableFilterChat) {
+        _cubit.fetchChats(index: state.indexFacebook, pageChat: state.pageChat);
+        print("back from screen::  ${state.pageChat} current index :${state.indexFacebook} ");
+        // }
       }
       // else {
       //   _cubit.fetchChats(index: 0, pageChat: state.pageChat);

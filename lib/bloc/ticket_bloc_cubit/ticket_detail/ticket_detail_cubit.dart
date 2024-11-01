@@ -110,6 +110,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         }
       },
     );
+    socketChat.listenOn(
+      (p0) => log('data from namtest $p0'),
+    );
   }
 
   initAddView() {

@@ -351,10 +351,13 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     }
   }
 
+  static bool isDispose = false;
   String? idChat;
   Future initData(ChatMessage chats, {List<ChatMessage>? dataChat = const [], int countNewChat = -1, String? typeChat}) async {
     //currentDetailChat
+    isDispose = false;
     ChatCubit.isContextDetail = true;
+
     idChat = chats.id.toString();
     var dd = PreferenceUtils.getString('newChat') ?? "";
     //change seen
@@ -372,6 +375,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
           id: chats.channel == 'chat' ? chats.id_channel : chats.id_key, dataChat: [], typeChat: typeChat, channel: chats.channel, flag: chats.flag);
     }
     await IsarService().changeSeenChatMessage("${chats.id}");
+    // if (isDispose) return;
     emit(state.copyWith(chatSolved: chats.flag == 1 ? true : false));
   }
 

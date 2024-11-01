@@ -4,6 +4,7 @@ import 'dart:developer';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:archive/archive.dart';
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
@@ -18,8 +19,7 @@ import 'package:socket_io_client/socket_io_client.dart' as io;
 import '../../bloc/chat_bloc/chat_state.dart';
 import '../../model/user/user_locator.dart';
 import '../../network/rest_api.dart';
-import '../../utils/app_env.dart';
-import '../../utils/app_string.dart';
+import '../../utils/MyBuffer.dart';
 
 class SocketChat {
   // static final SocketChat _socket = SocketChat._internal();
@@ -128,6 +128,13 @@ class SocketChat {
     _socket.on('CLOSED_TAB', (value) {
       log("value data CLOSED_TAB $value");
       onData(value);
+    });
+  } //event close ticket
+
+  listenOn(Function(Map<String, dynamic>) onData) {
+    _socket.on('NAMTESTT', (value) {
+      String data = ConvertBuffer().convert(value);
+      log('convert $data');
     });
   }
 
@@ -446,10 +453,10 @@ class SocketChat {
 
   openTicket(Function(Map<String, dynamic>) onData) {
     _socket.on('OPEN TICKET', (data) {
-      log('open TICKET ' + data.toString());
-      int id = data['id'];
-      print('ticket id called openTicket $id');
+      log('open TICKET $data');
+      // int id = data['id'];
       idTicketCall = "${data['id']}";
+      print('ticket id called openTicket $idTicketCall');
       // SocketChat().setTicketCall("${data['id']}");
       onData(data);
     });

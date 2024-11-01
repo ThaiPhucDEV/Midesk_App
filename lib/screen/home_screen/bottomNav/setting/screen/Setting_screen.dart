@@ -674,26 +674,6 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                     borderRadius: BorderRadius.circular(20.0)),
                 alignment: Alignment.centerLeft,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  if (Platform.isAndroid)
-                    GestureDetector(
-                      onTap: () => handleLaunchApp(!canAutoLaunch),
-                      child: SizedBox(
-                        height: 35,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            buildButton(icon: Icons.launch, data: "\t" + translation(context).autoLaunchApp),
-                            Switch(
-                              value: canAutoLaunch,
-                              onChanged: handleLaunchApp,
-                              inactiveTrackColor: canAutoLaunch ? Colors.green : Colors.grey,
-                              activeTrackColor: canAutoLaunch ? Colors.green : Colors.grey,
-                              activeColor: canAutoLaunch ? Colors.white : Colors.white,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
                   GestureDetector(
                     onTap: () => {
                       showDialog(
@@ -789,17 +769,38 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
                         //     });
                       },
                     ),
+                  if (Platform.isAndroid)
+                    GestureDetector(
+                      onTap: () => handleLaunchApp(!canAutoLaunch),
+                      child: Container(
+                        margin: const EdgeInsets.only(top: 8.0),
+                        height: 35.0,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            buildButton(icon: Icons.launch, data: "\t" + translation(context).autoLaunchApp),
+                            Switch(
+                              value: canAutoLaunch,
+                              onChanged: handleLaunchApp,
+                              inactiveTrackColor: canAutoLaunch ? Colors.green : Colors.grey,
+                              activeTrackColor: canAutoLaunch ? Colors.green : Colors.grey,
+                              activeColor: canAutoLaunch ? Colors.white : Colors.white,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   if (kDebugMode)
                     Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        TextButton(
-                          child: Text("avc"),
-                          onPressed: () {
-                            MyNavigator.pushScreen(context, UserDetailScreen());
-                          },
-                        ),
+                        // TextButton(
+                        //   child: Text("avc"),
+                        //   onPressed: () {
+                        //     // MyNavigator.pushScreen(context, UserDetailScreen());
+                        //   },
+                        // ),
                         const Padding(
                           padding: EdgeInsets.symmetric(vertical: 8),
                           child: Text("Module", style: TextStyle(fontWeight: FontWeight.w500)),
@@ -998,53 +999,3 @@ class _SettingScreenState extends State<SettingScreen> with SipListener {
 }
 
 enum TypeUpdateUser { firstName, lastName, phone, email, roles }
-
-class UserDetailScreen extends StatefulWidget {
-  @override
-  _UserDetailScreenState createState() => _UserDetailScreenState();
-}
-
-class _UserDetailScreenState extends State<UserDetailScreen> {
-  Offset _offset = const Offset(100, 100); // Vị trí ban đầu
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('User Detail'),
-      ),
-      body: Stack(
-        children: [
-          Center(child: Text('Thông tin chi tiết user')),
-          Positioned(
-            left: _offset.dx,
-            top: _offset.dy,
-            child: Draggable(
-              onDragStarted: () => print('startr'),
-              feedback: _buildMovableWidget(),
-              onDragCompleted: () => print('abc'),
-              childWhenDragging: Container(),
-              onDragEnd: (details) {
-                setState(() => _offset = details.offset);
-              },
-              child: _buildMovableWidget(),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMovableWidget() {
-    return Material(
-      child: Container(
-        width: 100,
-        height: 100,
-        color: Colors.blue,
-        child: Center(
-          child: Text('Move Me', style: TextStyle(color: Colors.white)),
-        ),
-      ),
-    );
-  }
-}

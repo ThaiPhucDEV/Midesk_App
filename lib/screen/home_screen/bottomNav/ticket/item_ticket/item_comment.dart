@@ -11,12 +11,14 @@ import 'package:ffmpeg_kit_flutter/return_code.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:midesk/bloc/sip/cubit.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/export/export_main.dart';
 import 'package:midesk/utils/components/snackCustom.dart';
 import 'package:midesk/utils/accessories/style/HexColor.dart';
 import 'package:midesk/utils/accessories/size/size.dart';
@@ -443,16 +445,38 @@ class _ItemCommentState extends State<ItemComment> {
                                 showWebView('Nội dung chat')
                             ? SizedBox(
                                 height: 300.0.h,
-                                child: WebView(
-                                    gestureRecognizers: gestureRecognizers,
-                                    key: _key,
-                                    gestureNavigationEnabled: true,
-                                    // zoomEnabled: false,
-                                    initialUrl: '',
-                                    onWebViewCreated: (WebViewController webViewController) {
-                                      _webViewController2 = webViewController;
-                                      _webViewController2.loadHtmlString(ShowHideInfo.maskPhoneAndEmail(widget.title));
-                                    })
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        _buildIconNavigation(const Icon(Icons.arrow_back), () async {
+                                          if (await _webViewController2.canGoBack()) {
+                                            _webViewController2.goBack();
+                                          }
+                                        }),
+                                        _buildIconNavigation(const Icon(Icons.arrow_forward), () async {
+                                          if (await _webViewController2.canGoForward()) {
+                                            _webViewController2.goForward();
+                                          }
+                                        }),
+                                      ],
+                                    ),
+                                    Flexible(
+                                      child: WebView(
+                                          gestureRecognizers: gestureRecognizers,
+                                          key: _key,
+                                          gestureNavigationEnabled: true,
+                                          // zoomEnabled: false,
+                                          initialUrl: '',
+                                          onWebViewCreated: (WebViewController webViewController) {
+                                            _webViewController2 = webViewController;
+                                            _webViewController2.loadHtmlString(ShowHideInfo.maskPhoneAndEmail(widget.title));
+                                          }),
+                                    ),
+                                  ],
+                                )
                                 // Zoom(
                                 //     child: Material(
                                 //         child: Container(
@@ -565,6 +589,10 @@ class _ItemCommentState extends State<ItemComment> {
                                     ])))))
                 ]))
             ])));
+  }
+
+  TextButton _buildIconNavigation(Icon icon, Function onTap) {
+    return TextButton(child: icon, onPressed: () => onTap());
   }
 
   bool showWebView(String data) => widget.title.toString().contains('$data');

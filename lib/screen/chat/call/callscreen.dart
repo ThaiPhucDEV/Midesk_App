@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -26,6 +27,7 @@ class CallingPage extends StatefulWidget {
   Call? currCall;
   final String extension;
   static bool isOpening = false;
+  static String? displayNameDraggble;
 
   @override
   State<CallingPage> createState() => CallingPageState();
@@ -46,7 +48,8 @@ class AnimationComponent {
 }
 
 class CallingPageState extends State<CallingPage> with TickerProviderStateMixin, WidgetsBindingObserver {
-  late CallCubit callCubit;
+  static late CallCubit callCubit;
+  static bool isOpenTicket = false;
   List<AnimationComponent> components = [];
 
   int indexComp = 0;
@@ -65,6 +68,7 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
   void initState() {
     // TODO: implement initState
     super.initState();
+
     CallingPage.isOpening = true;
     WidgetsBinding.instance.addObserver(this);
     callCubit = CallCubit(
@@ -74,12 +78,15 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
       isCallOut: widget.isCallOut,
       currCall: widget.currCall,
     );
+    CallingPage.displayNameDraggble = widget.displayName;
+    callCubit.disposeWave(data: false);
   }
 
   @override
   void dispose() async {
     CallingPage.isOpening = false;
     super.dispose();
+    CallingPageState.callCubit.disposeWave(); // callCubit.disposeWave();
   }
 
   @override
@@ -119,6 +126,7 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
         },
         listener: (context, state) {
           if (state is AppCallingState) {
+            print('callscreen state ${state.callingState}');
             if (state.callingState == AppCallingStateEnum.end || state.callingState == AppCallingStateEnum.answer) {
               try {
                 for (var e in components) {
@@ -127,8 +135,12 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
                 }
               } catch (e) {}
               if (state.callingState == AppCallingStateEnum.end) {
+                if (CallingPageState.isOpenTicket) return;
                 Navigator.pop(context);
               }
+            }
+            if (state.callingState == AppCallingStateEnum.failed) {
+              Navigator.pop(context);
             }
           }
         },
@@ -466,6 +478,7 @@ class CallingPageState extends State<CallingPage> with TickerProviderStateMixin,
             if (stateCalling == AppCallingStateEnum.incoming) {
               callCubit.declineCall();
             } else {
+              CallingPageState.isOpenTicket = false;
               callCubit.cancelCall();
             }
           },

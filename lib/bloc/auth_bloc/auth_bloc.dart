@@ -41,6 +41,10 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
     }
   }
 
+  aa() {
+    emit(state.copyWith(page: AuthenticationPage.main, mess: 'alert'));
+  }
+
 //handle logout action
   void loggedOut(AuthenticationLoggedOut event, Emitter<AuthenticationState> emit) async {
     removeKeys();

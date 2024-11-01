@@ -58,13 +58,6 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
     log('listBottomBars $listBottomBar');
   }
 
-  // //mockup bottombar
-  //  initBottomBarMockup() {
-  //    Authorize().IsView('social')
-  //        ? listBottomBar = ['Ticket', 'Message', 'Contact', 'Notification', 'Setting']
-  //        : listBottomBar = ['Ticket', 'Contact', 'Setting'];
-  //  }
-
   _handleBottomBar() async {
     var getProfile = PreferenceUtils.getString("profile") ?? "";
     var userMenu = PreferenceUtils.getString("userMenu") ?? "";
@@ -315,7 +308,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
             displayName: PreferenceUtils.getString(PrefKey.prevDisplayName) ?? 'Incoming call',
           ),
         ),
-      );
+      ).whenComplete(() => CallingPageState.callCubit.disposeWave());
     }
     //call api for chat save to isar
     initialChat();
@@ -488,6 +481,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
             child: BlocListener<SipCubit, SipState>(
               listener: (context, state) {
                 if (state is SipIncomingCallState) {
+                  log("abcdef");
                   Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -498,7 +492,7 @@ class HomeScreenState extends State<HomeScreen> implements WidgetsBindingObserve
                         displayName: state.call.remote_identity!,
                       ),
                     ),
-                  );
+                  ).whenComplete(() => CallingPageState.callCubit.disposeWave());
                 }
               },
               child: _buildBody(),
